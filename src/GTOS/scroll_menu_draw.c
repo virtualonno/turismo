@@ -1,12 +1,37 @@
 #include "scroll_menu.h"
 #include "screen_rect.h"
+#include "texture_sprite.h"
 #include "gtos_internal.h"
 
-typedef struct {
-    char pad[8];
-    unsigned short w;
-} SprHeader;
+enum {
+    SCROLL_DIR_NONE = 0,
+    SCROLL_DIR_UP = 3,
+    SCROLL_DIR_DOWN = 4
+};
 
+enum {
+    SCROLL_ALIGN_CENTER = 0,
+    SCROLL_ALIGN_LEFT = 1,
+    SCROLL_ALIGN_RIGHT = 2
+};
+
+enum {
+    SCROLL_ITEM_FONT3 = 0,
+    SCROLL_ITEM_FONT2 = 1,
+    SCROLL_ITEM_SPRITE = 2,
+    SCROLL_ITEM_SPRITE_SCALED = 3,
+    SCROLL_ITEM_FONT3_GAP = 4,
+    SCROLL_ITEM_FONT2_GAP = 5,
+    SCROLL_ITEM_SPRITE_GAP = 6,
+    SCROLL_ITEM_SPRITE_SCALED_GAP = 7,
+    SCROLL_ITEM_CUSTOM = 8,
+    SCROLL_ITEM_CUSTOM_GAP = 9,
+    SCROLL_ITEM_CUSTOM_SPRITE = 10,
+    SCROLL_ITEM_CUSTOM_SPRITE_GAP = 11,
+    SCROLL_ITEM_BAR_FULL = 12,
+    SCROLL_ITEM_BAR_FULL_GAP = 13,
+    SCROLL_ITEM_BAR_FIT = 14
+};
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 #ifndef GTMAIN_JP_CUP_LABELS
@@ -14,20 +39,20 @@ const char g_gtos_cup_pad[4] = "";
 #include "gtos_cup_labels_jp.inc"
 #endif
 #endif
-int menu_palette_color();
-int pack_gray_rgb();
-int menu_pulse_channel();
-int draw_sprite();
-void draw_sprite_scaled();
-void *add_draw_mode();
-void *add_rect_f4();
-void bmp_font_select();
-void font_set_code();
-void bmp_font_set_color();
-int font_string_width_gtos();
-int bmp_font_draw_string();
+int menu_palette_color(int index, int level);
+int menu_gray_color(int gray);
+int menu_pulse_channel(int channel, int scale);
+void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
+void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale);
+void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void font_set_face(int font);
+void font_set_mode(int code);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int str);
 
-void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, int layout)
+void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int bright, int record_layout, ScrollMenuLayout *layout)
 {
     ScreenRect rect;
     short draw_y;
@@ -46,51 +71,51 @@ void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int 
     int count;
     int half;
 
-    font_set_code(0);
-    vis_or_scroll = ((struct ScrollMenu *)m)->rows;
+    font_set_mode(0);
+    vis_or_scroll = m->rows;
     draw_y = y;
     half = vis_or_scroll / 2;
-    cur = ((struct ScrollMenu *)m)->selected;
-    step = ((struct ScrollMenu *)m)->item_height + ((struct ScrollMenu *)m)->item_gap;
-    align = ((struct ScrollMenu *)m)->align_flags & 0x1f;
-    no_hl = ((struct ScrollMenu *)m)->align_flags & 0x20;
-    extra_y = ((struct ScrollMenu *)m)->extra_y;
+    cur = m->selected;
+    step = m->item_height + m->item_gap;
+    align = m->align_flags & 0x1f;
+    no_hl = m->align_flags & 0x20;
+    extra_y = m->extra_y;
     start = cur - half;
     if (start < 0) {
         start = 0;
     }
-    if (start + vis_or_scroll > ((struct ScrollMenu *)m)->count) {
-        start = ((struct ScrollMenu *)m)->count - vis_or_scroll;
+    if (start + vis_or_scroll > m->count) {
+        start = m->count - vis_or_scroll;
     }
     end = start + vis_or_scroll;
-    prev_or_first = ((struct ScrollMenu *)m)->previous - half;
+    prev_or_first = m->previous - half;
     if (prev_or_first < 0) {
         prev_or_first = 0;
     }
-    if (prev_or_first + vis_or_scroll > ((struct ScrollMenu *)m)->count) {
-        prev_or_first = ((struct ScrollMenu *)m)->count - vis_or_scroll;
+    if (prev_or_first + vis_or_scroll > m->count) {
+        prev_or_first = m->count - vis_or_scroll;
     }
     if (start != prev_or_first) {
-        ((struct ScrollMenu *)m)->scroll_direction = (start > prev_or_first) ? 3 : 4;
-        ((struct ScrollMenu *)m)->scroll_timer = 8;
+        m->scroll_direction = (start > prev_or_first) ? SCROLL_DIR_UP : SCROLL_DIR_DOWN;
+        m->scroll_timer = 8;
     }
     vis_or_scroll = 0;
-    if (((struct ScrollMenu *)m)->scroll_direction != 0) {
-        if (--((struct ScrollMenu *)m)->scroll_timer <= 0) {
-            ((struct ScrollMenu *)m)->scroll_direction = 0;
-            ((struct ScrollMenu *)m)->scroll_timer = 0;
+    if (m->scroll_direction != SCROLL_DIR_NONE) {
+        if (--m->scroll_timer <= 0) {
+            m->scroll_direction = SCROLL_DIR_NONE;
+            m->scroll_timer = 0;
         } else {
-            switch (((struct ScrollMenu *)m)->scroll_direction) {
-            case 3:
+            switch (m->scroll_direction) {
+            case SCROLL_DIR_UP:
                 start--;
-                vis_or_scroll = (step * (8 - ((struct ScrollMenu *)m)->scroll_timer)) / 8;
+                vis_or_scroll = (step * (8 - m->scroll_timer)) / 8;
                 draw_y -= vis_or_scroll;
                 fade_out_idx = start;
                 fade_in_idx = end - 1;
                 break;
-            case 4:
+            case SCROLL_DIR_DOWN:
                 end++;
-                vis_or_scroll = (step * ((struct ScrollMenu *)m)->scroll_timer) / 8;
+                vis_or_scroll = (step * m->scroll_timer) / 8;
                 draw_y -= vis_or_scroll;
                 fade_in_idx = start;
                 fade_out_idx = end - 1;
@@ -102,152 +127,152 @@ void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int 
 
     prev_or_first = start;
     count = 0;
-    it = &((struct ScrollMenu *)m)->items[start];
+    it = &m->items[start];
     for (; start < end; it++, start++, count++) {
         int b;
         short draw_x;
-        SprHeader *spr;
+        TextureSprite *spr;
 
         if (record_layout) {
-            ((ScrollMenuLayout *)layout)->idx[count] = start;
+            layout->idx[count] = start;
         }
         b = bright;
         if (it->flags & 0x40) {
             b >>= 1;
         }
-        if (((struct ScrollMenu *)m)->scroll_direction != 0) {
+        if (m->scroll_direction != SCROLL_DIR_NONE) {
             if (start == fade_out_idx) {
-                b = (b * ((struct ScrollMenu *)m)->scroll_timer) / 8;
+                b = (b * m->scroll_timer) / 8;
             } else if (start == fade_in_idx) {
-                b -= (b * ((struct ScrollMenu *)m)->scroll_timer) / 8;
+                b -= (b * m->scroll_timer) / 8;
             }
         }
         switch (it->flags & 0x3f) {
-        case 2:
-        case 3:
-        case 10:
-        case 11:
+        case SCROLL_ITEM_SPRITE:
+        case SCROLL_ITEM_SPRITE_SCALED:
+        case SCROLL_ITEM_CUSTOM_SPRITE:
+        case SCROLL_ITEM_CUSTOM_SPRITE_GAP:
             if ((start == cur) & (no_hl == 0)) {
                 b = menu_pulse_channel(PULSE_CH_R, b);
             }
             break;
         default:
             if ((start == cur) & (no_hl == 0)) {
-                bmp_font_set_color(menu_pulse_rgb(b >> 1));
+                font_set_tint(menu_pulse_color(b >> 1));
             } else {
-                bmp_font_set_color(pack_gray_rgb(b >> 1));
+                font_set_tint(menu_gray_color(b >> 1));
             }
             break;
         }
 
         draw_x = x;
         switch (it->flags & 0x3f) {
-        case 9:
-        case 11:
+        case SCROLL_ITEM_CUSTOM_GAP:
+        case SCROLL_ITEM_CUSTOM_SPRITE_GAP:
             draw_y += extra_y;
-        case 8:
-        case 10:
+        case SCROLL_ITEM_CUSTOM:
+        case SCROLL_ITEM_CUSTOM_SPRITE:
             draw_x = x;
             break;
-        case 7:
+        case SCROLL_ITEM_SPRITE_SCALED_GAP:
             draw_y += extra_y;
-        case 3:
-            spr = (SprHeader *)it->data;
+        case SCROLL_ITEM_SPRITE_SCALED:
+            spr = (TextureSprite *)it->data;
             switch (align) {
-            case 0:
+            case SCROLL_ALIGN_CENTER:
                 draw_x = x - ((spr->w * it->param) >> 8);
                 break;
-            case 2:
+            case SCROLL_ALIGN_RIGHT:
                 draw_x = x - ((spr->w * it->param) >> 7);
                 break;
             }
-            draw_sprite_scaled(it->data, ot + 4, draw_x, draw_y, b >> 1, it->param);
+            draw_sprite_scaled((TextureSprite *)it->data, (char *)(ot + 4), draw_x, draw_y, b >> 1, it->param);
             break;
-        case 6:
+        case SCROLL_ITEM_SPRITE_GAP:
             draw_y += extra_y;
-        case 2: {
+        case SCROLL_ITEM_SPRITE: {
             int off;
-            spr = (SprHeader *)it->data;
+            spr = (TextureSprite *)it->data;
             switch (align) {
-            case 0:
+            case SCROLL_ALIGN_CENTER:
                 off = spr->w >> 1;
                 goto set_x2;
-            case 2:
+            case SCROLL_ALIGN_RIGHT:
                 off = spr->w;
             set_x2:
                 draw_x = x - off;
                 break;
             }
-            draw_sprite(spr, ot + 4, draw_x, draw_y, b >> 1);
+            draw_sprite(spr, (unsigned int *)(ot + 4), draw_x, draw_y, b >> 1);
             break;
         }
-        case 14: {
+        case SCROLL_ITEM_BAR_FIT: {
             char *str = (char *)it->data;
-            int w = font_string_width_gtos(2, str);
+            int w = font_string_width(2, str);
             ScreenRect *rp;
             goto draw_bar;
-        case 13:
+        case SCROLL_ITEM_BAR_FULL_GAP:
             draw_y += extra_y;
-        case 12:
+        case SCROLL_ITEM_BAR_FULL:
             w = 320;
             str = (char *)it->data;
         draw_bar:
             rp = &rect;
             rect = screen_rect_init(draw_x, draw_y + 17, draw_x + w - 1, draw_y + 17);
-            add_rect_f4(ot + 4, rp, menu_palette_color(it->param, b) | 0x02000000);
+            draw_rect_poly((unsigned int *)(ot + 4), (unsigned int *)rp, menu_palette_color(it->param, b) | 0x02000000);
             rect = screen_rect_init(draw_x - 20, draw_y + 3, draw_x - 10, draw_y + 13);
-            add_rect_f4(ot + 4, rp, menu_palette_color(it->param, b));
-            bmp_font_select(2);
+            draw_rect_poly((unsigned int *)(ot + 4), (unsigned int *)rp, menu_palette_color(it->param, b));
+            font_set_face(2);
             switch (align) {
-            case 0:
-                draw_x = x - (font_string_width_gtos(2, str) >> 1);
+            case SCROLL_ALIGN_CENTER:
+                draw_x = x - (font_string_width(2, str) >> 1);
                 break;
-            case 2:
-                draw_x = x - font_string_width_gtos(2, str);
+            case SCROLL_ALIGN_RIGHT:
+                draw_x = x - font_string_width(2, str);
                 break;
             }
-            bmp_font_draw_string(ot + 4, draw_x, draw_y, str);
+            font_print_string(ot + 4, draw_x, draw_y, (int)str);
             break;
         }
-        case 5:
+        case SCROLL_ITEM_FONT2_GAP:
             draw_y += extra_y;
-        case 1: {
+        case SCROLL_ITEM_FONT2: {
             char *str = (char *)it->data;
-            bmp_font_select(2);
+            font_set_face(2);
             switch (align) {
-            case 0:
-                draw_x = x - (font_string_width_gtos(2, str) >> 1);
+            case SCROLL_ALIGN_CENTER:
+                draw_x = x - (font_string_width(2, str) >> 1);
                 break;
-            case 2:
-                draw_x = x - font_string_width_gtos(2, str);
+            case SCROLL_ALIGN_RIGHT:
+                draw_x = x - font_string_width(2, str);
                 break;
             }
-            bmp_font_draw_string(ot + 4, draw_x, draw_y, str);
+            font_print_string(ot + 4, draw_x, draw_y, (int)str);
             break;
         }
-        case 4:
+        case SCROLL_ITEM_FONT3_GAP:
             draw_y += extra_y;
-        case 0:
+        case SCROLL_ITEM_FONT3:
         default: {
             char *str = (char *)it->data;
-            bmp_font_select(3);
+            font_set_face(3);
             switch (align) {
-            case 0:
-                draw_x = x - (font_string_width_gtos(3, str) >> 1);
+            case SCROLL_ALIGN_CENTER:
+                draw_x = x - (font_string_width(3, str) >> 1);
                 break;
-            case 2:
-                draw_x = x - font_string_width_gtos(3, str);
+            case SCROLL_ALIGN_RIGHT:
+                draw_x = x - font_string_width(3, str);
                 break;
             }
-            bmp_font_draw_string(ot + 4, draw_x, draw_y, str);
+            font_print_string(ot + 4, draw_x, draw_y, (int)str);
             break;
         }
         }
 
         if (record_layout) {
-            ((ScrollMenuLayout *)layout)->alpha[count] = b >> 1;
-            ((ScrollMenuLayout *)layout)->x[count] = draw_x;
-            ((ScrollMenuLayout *)layout)->y[count] = draw_y;
+            layout->alpha[count] = b >> 1;
+            layout->x[count] = draw_x;
+            layout->y[count] = draw_y;
         }
         draw_y += step;
     }
@@ -257,14 +282,14 @@ void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int 
         if (prev_or_first != 0) {
             draw_arrow_up(ot, x, y - 8, col);
         }
-        if (end != ((struct ScrollMenu *)m)->count) {
+        if (end != m->count) {
             int dy = vis_or_scroll + 9;
             draw_arrow_down(ot, x, draw_y + dy, col);
         }
-        add_draw_mode(ot, 0x220);
+        add_tpage_prim((unsigned int *)ot, 0x220);
     }
     if (record_layout) {
-        ((ScrollMenuLayout *)layout)->scroll_off = vis_or_scroll;
-        ((ScrollMenuLayout *)layout)->idx[count] = -1;
+        layout->scroll_off = vis_or_scroll;
+        layout->idx[count] = -1;
     }
 }

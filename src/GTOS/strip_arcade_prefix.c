@@ -1,4 +1,4 @@
-int strncmp();
+#include <strings.h>
 
 char *strip_arcade_prefix(char *str)
 {

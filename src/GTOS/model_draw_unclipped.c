@@ -7,8 +7,6 @@
 #include "gtos_internal.h"
 
 /* Local GTE data transfer helpers. */
-#define MODEL_SCHED_LOAD(x) __asm__ volatile ("" : : : "memory")
-#define MODEL_SCHED_VAL(x) __asm__ volatile ("" : "=r"(x) : "0"(x))
 
 #define GTE_LOAD_V01(v0, v1) __asm__ volatile ( \
     ".set noreorder\n\t" \
@@ -50,148 +48,7 @@ static inline void link_prim_ot(unsigned int *ot, void *p)
     __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
 }
 
-/* Packed vertex/normal vector word overlay for 32-bit GTE transfers. */
-typedef union {
-    SVECTOR sv;
-    struct {
-        unsigned int xy;
-        unsigned int zp;
-    } w;
-} ModelVert;
-
-/* Model polygon stream record layouts. */
-
-
-
-
-
-
-
-
-/* PlayStation GPU primitive packets overlaid with libgpu POLY_* types. */
-typedef union {
-    POLY_F3 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int sxy1;
-        unsigned int sxy2;
-    } w;
-} PolyF3Pkt;
-
-typedef union {
-    POLY_F4 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int sxy1;
-        unsigned int sxy2;
-        unsigned int sxy3;
-    } w;
-} PolyF4Pkt;
-
-typedef union {
-    POLY_G3 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int rgb1;
-        unsigned int sxy1;
-        unsigned int rgb2;
-        unsigned int sxy2;
-    } w;
-} PolyG3Pkt;
-
-typedef union {
-    POLY_G4 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int rgb1;
-        unsigned int sxy1;
-        unsigned int rgb2;
-        unsigned int sxy2;
-        unsigned int rgb3;
-        unsigned int sxy3;
-    } w;
-} PolyG4Pkt;
-
-typedef union {
-    POLY_FT3 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int uv0_clut;
-        unsigned int sxy1;
-        unsigned int uv1_tpage;
-        unsigned int sxy2;
-        unsigned int uv2;
-    } w;
-    struct {
-        unsigned char addr[3];
-        unsigned char len;
-    } hdr;
-} PolyFT3Pkt;
-
-typedef union {
-    POLY_FT4 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int uv0_clut;
-        unsigned int sxy1;
-        unsigned int uv1_tpage;
-        unsigned int sxy2;
-        unsigned int uv2;
-        unsigned int sxy3;
-        unsigned int uv3;
-    } w;
-    struct {
-        unsigned char addr[3];
-        unsigned char len;
-    } hdr;
-} PolyFT4Pkt;
-
-typedef union {
-    POLY_GT3 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int uv0_clut;
-        unsigned int rgb1;
-        unsigned int sxy1;
-        unsigned int uv1_tpage;
-        unsigned int rgb2;
-        unsigned int sxy2;
-        unsigned int uv2;
-    } w;
-} PolyGT3Pkt;
-
-typedef union {
-    POLY_GT4 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int uv0_clut;
-        unsigned int rgb1;
-        unsigned int sxy1;
-        unsigned int uv1_tpage;
-        unsigned int rgb2;
-        unsigned int sxy2;
-        unsigned int uv2;
-        unsigned int rgb3;
-        unsigned int sxy3;
-        unsigned int uv3;
-    } w;
-} PolyGT4Pkt;
+#include "model_vert.h"
 
 typedef struct {
     unsigned short pad;     /* 0 */
@@ -200,8 +57,8 @@ typedef struct {
             unsigned char u; /* 2 */
             unsigned char v; /* 3 */
         } b;
-        unsigned short uv;   /* 2 */
-    } tex;
+        unsigned short h;   /* 2 */
+    } uv;
     ModelVert pos;          /* 4 */
     unsigned int sxy;       /* 12 */
 } SubVert; /* 16 bytes */
@@ -489,7 +346,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     ModelVert *v3;
                     GTE_LOAD_V012(v1, v2, v0);
                     verts = ctx->verts;
-                    MODEL_SCHED_LOAD(verts);
+                    __asm__ volatile ("" : : : "memory");
                     sh_15_cur = sh_14_w0;
                     GTE_RTPT();
                     w1 = poly->nidx0;
@@ -509,13 +366,13 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     sh_f4sh_ft3v = (ModelVert *)(int)ctx->pos_shift;
                     GTE_RTPS();
                     sh_g4_ft3_w0 = poly->nidx1;
-                    MODEL_SCHED_LOAD(sh_g4_ft3_w0);
+                    __asm__ volatile ("" : : : "memory");
                     v2 = MODEL_V2(verts, sh_14_w0);
                     GTE_LWC2(6, poly->rgb);
                     z_opz = w1 >> 31;
                     GTE_MFC2(19, sz4);
                     env_flag = ctx->env_mask;
-                    MODEL_SCHED_LOAD(env_flag);
+                    __asm__ volatile ("" : : : "memory");
                     cmp = sz1 < sz2;
                     GTE_NCLIP();
                     pass_v2 = (ModelVert *)((int)pass_v2 - 1);
@@ -673,7 +530,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     ModelVert *v3;
                     GTE_LOAD_V012(v1, v2, v0);
                     verts = ctx->verts;
-                    MODEL_SCHED_LOAD(verts);
+                    __asm__ volatile ("" : : : "memory");
                     quad_cur_w0 = sh_g4_ft3_w0;
                     GTE_RTPT();
                     w1 = poly->nidx0;
@@ -693,13 +550,13 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     sh_14_w0 = ctx->pos_shift;
                     GTE_RTPS();
                     sh_v1_ot = (void *)poly->nidx1;
-                    MODEL_SCHED_LOAD(sh_v1_ot);
+                    __asm__ volatile ("" : : : "memory");
                     v2 = MODEL_V2(verts, sh_g4_ft3_w0);
                     GTE_LWC2(6, poly->rgb0);
                     z_opz = w1 >> 31;
                     GTE_MFC2(19, sz4);
                     env_flag = ctx->env_mask;
-                    MODEL_SCHED_LOAD(env_flag);
+                    __asm__ volatile ("" : : : "memory");
                     cmp = sz1 < sz2;
                     GTE_NCLIP();
                     count--;
@@ -835,9 +692,9 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                 ctx->sub_ot = ot_e;
                                 ctx->sub_head = pkt;
                                 ctx->sub_thresh = 1152;
-                                ctx->sub_verts[0].tex.uv = uv0;
-                                ctx->sub_verts[1].tex.uv = uv1;
-                                ctx->sub_verts[2].tex.uv = uv2;
+                                ctx->sub_verts[0].uv.h = uv0;
+                                ctx->sub_verts[1].uv.h = uv1;
+                                ctx->sub_verts[2].uv.h = uv2;
                                 if (env_flag == 0) {
                                     GTE_SAVE_V012(ctx->sub_verts[2].pos, ctx->sub_verts[1].pos, ctx->sub_verts[0].pos);
                                 }
@@ -881,12 +738,12 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                         ".set reorder"
                                         : : "r"(vp));
                                     {
-                                        int a = p0->tex.b.u, b = sh_p1->tex.b.u, c;
+                                        int a = p0->uv.b.u, b = sh_p1->uv.b.u, c;
                                         GTE_RTPT();
-                                        c = sh_p2->tex.b.u;
-                                        vp[0].tex.b.u = (a + b) >> 1; vp[1].tex.b.u = (b + c) >> 1; vp[2].tex.b.u = (c + a) >> 1;
+                                        c = sh_p2->uv.b.u;
+                                        vp[0].uv.b.u = (a + b) >> 1; vp[1].uv.b.u = (b + c) >> 1; vp[2].uv.b.u = (c + a) >> 1;
                                     }
-                                    { int a = p0->tex.b.v, b = sh_p1->tex.b.v, c = sh_p2->tex.b.v; vp[0].tex.b.v = (a + b) >> 1; vp[1].tex.b.v = (b + c) >> 1; vp[2].tex.b.v = (c + a) >> 1; }
+                                    { int a = p0->uv.b.v, b = sh_p1->uv.b.v, c = sh_p2->uv.b.v; vp[0].uv.b.v = (a + b) >> 1; vp[1].uv.b.v = (b + c) >> 1; vp[2].uv.b.v = (c + a) >> 1; }
                                     GTE_SWC2_V(12, vp[0].sxy);
                                     GTE_SWC2_V(13, vp[1].sxy);
                                     GTE_SWC2_V(14, vp[2].sxy);
@@ -896,12 +753,12 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                     PolyFT3Pkt *cp = (PolyFT3Pkt *)ctx->sub_cur;
                                     unsigned int rgb;
                                     unsigned int clut;
-                                    MODEL_SCHED_LOAD(cp);
+                                    __asm__ volatile ("" : : : "memory");
                                     env_flag = 7;
                                     rgb = ctx->sub_rgb0;
                                     LWL_OFF(clut, ctx, 165);
                                     sh_p1 = (SubVert *)ctx->sub_clut_tp;
-                                    MODEL_SCHED_VAL(sh_p1);
+                                    __asm__ volatile ("" : "=r"(sh_p1) : "0"(sh_p1));
                                     pass_ei = 2;
                                     {
                                         int prev = 1;
@@ -1102,7 +959,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     GTE_SWC2_V(1, ctx->sub_verts[1].pos.w.zp);
                     GTE_LOAD_V2(v0);
                     verts = ctx->verts;
-                    MODEL_SCHED_LOAD(verts);
+                    __asm__ volatile ("" : : : "memory");
                     cur_w0 = (unsigned int)pass_v2;
                     GTE_RTPT();
                     w1 = poly->nidx0;
@@ -1122,13 +979,13 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     shift = ctx->pos_shift;
                     GTE_RTPS();
                     w2 = poly->nidx1;
-                    MODEL_SCHED_LOAD(w2);
+                    __asm__ volatile ("" : : : "memory");
                     v2 = MODEL_V2(verts, (unsigned int)pass_v2);
                     GTE_LWC2(6, poly->rgb0);
                     z_mode = w1 >> 31;
                     GTE_MFC2(19, sz4);
                     pass_env_flag = ctx->env_mask;
-                    MODEL_SCHED_LOAD(pass_env_flag);
+                    __asm__ volatile ("" : : : "memory");
                     cmp = sz1 < sz2;
                     GTE_NCLIP();
                     count--;
@@ -1180,9 +1037,9 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                     ctx->sub_ot = ot_e;
                                     ctx->sub_head = pkt;
                                     ctx->sub_thresh = 2048;
-                                    ctx->sub_verts[0].tex.uv = uv0;
-                                    ctx->sub_verts[1].tex.uv = uv1;
-                                    ctx->sub_verts[2].tex.uv = uv23;
+                                    ctx->sub_verts[0].uv.h = uv0;
+                                    ctx->sub_verts[1].uv.h = uv1;
+                                    ctx->sub_verts[2].uv.h = uv23;
                                     SWL_OFF(uv23, ctx, 355);
                                     if (pass_env_flag == 0) {
                                         GTE_SAVE_V012(ctx->sub_verts[3].pos, ctx->sub_verts[2].pos, ctx->sub_verts[0].pos);
@@ -1249,14 +1106,14 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                             ".set reorder"
                                             : : "r"(vp));
                                         {
-                                            int u0 = p0->tex.b.u, u1 = p1->tex.b.u, u2, u3;
+                                            int u0 = p0->uv.b.u, u1 = p1->uv.b.u, u2, u3;
                                             GTE_RTPT();
-                                            u2 = p2->tex.b.u; u3 = p3->tex.b.u;
-                                            vp[2].tex.b.u = (u1 + u2) >> 1;
-                                            *(volatile unsigned char *)&vp[4].tex.b.u = (u3 + u0) >> 1;
-                                            *(volatile unsigned char *)&vp[1].tex.b.u = (u0 + u1) >> 1;
-                                            vp[3].tex.b.u = (u2 + u3) >> 1;
-                                            vp[0].tex.b.u = (u0 + u1 + u2 + u3) >> 2;
+                                            u2 = p2->uv.b.u; u3 = p3->uv.b.u;
+                                            vp[2].uv.b.u = (u1 + u2) >> 1;
+                                            *(volatile unsigned char *)&vp[4].uv.b.u = (u3 + u0) >> 1;
+                                            *(volatile unsigned char *)&vp[1].uv.b.u = (u0 + u1) >> 1;
+                                            vp[3].uv.b.u = (u2 + u3) >> 1;
+                                            vp[0].uv.b.u = (u0 + u1 + u2 + u3) >> 2;
                                         }
                                         GTE_SWC2_V(12, vp[0].sxy);
                                         GTE_SWC2_V(13, vp[1].sxy);
@@ -1270,14 +1127,14 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                             ".set reorder"
                                             : : "r"(vp));
                                         {
-                                            int v0_ = p0->tex.b.v, v1_ = p1->tex.b.v, v2_, v3_;
+                                            int v0_ = p0->uv.b.v, v1_ = p1->uv.b.v, v2_, v3_;
                                             GTE_RTPT();
-                                            v2_ = p2->tex.b.v; v3_ = p3->tex.b.v;
-                                            vp[2].tex.b.v = (v1_ + v2_) >> 1;
-                                            *(volatile unsigned char *)&vp[4].tex.b.v = (v3_ + v0_) >> 1;
-                                            *(volatile unsigned char *)&vp[1].tex.b.v = (v0_ + v1_) >> 1;
-                                            vp[3].tex.b.v = (v2_ + v3_) >> 1;
-                                            vp[0].tex.b.v = (v0_ + v1_ + v2_ + v3_) >> 2;
+                                            v2_ = p2->uv.b.v; v3_ = p3->uv.b.v;
+                                            vp[2].uv.b.v = (v1_ + v2_) >> 1;
+                                            *(volatile unsigned char *)&vp[4].uv.b.v = (v3_ + v0_) >> 1;
+                                            *(volatile unsigned char *)&vp[1].uv.b.v = (v0_ + v1_) >> 1;
+                                            vp[3].uv.b.v = (v2_ + v3_) >> 1;
+                                            vp[0].uv.b.v = (v0_ + v1_ + v2_ + v3_) >> 2;
                                         }
                                         GTE_SWC2_V(13, vp[3].sxy);
                                         GTE_SWC2_V(14, vp[4].sxy);
@@ -1286,11 +1143,11 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                     {
                                         PolyFT3Pkt *cp = (PolyFT3Pkt *)ctx->sub_cur;
                                         unsigned int clut;
-                                        MODEL_SCHED_LOAD(cp);
+                                        __asm__ volatile ("" : : : "memory");
                                         shift = 7;
                                         LWL_OFF(clut, ctx, 165);
                                         sh_p1 = (SubVert *)ctx->sub_clut_tp;
-                                        MODEL_SCHED_VAL(sh_p1);
+                                        __asm__ volatile ("" : "=r"(sh_p1) : "0"(sh_p1));
                                         pass_ei = 3;
                                         do {
                                             SubVert *vb = stk[1];
@@ -1394,7 +1251,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                                     max_d = ctx->sub_max_d;
                                                     GTE_MFC2(24, area2);
                                                     thresh = ctx->sub_thresh;
-                                                    MODEL_SCHED_LOAD(thresh);
+                                                    __asm__ volatile ("" : : : "memory");
                                                     diff = area1 - area2;
                                                     GTE_SWC2(13, cp->w.sxy1);
                                                     if (diff < 0) diff = -diff;
@@ -1602,7 +1459,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     ModelVert *v3;
                     GTE_LOAD_V012(v1, v2, v0);
                     verts = ctx->verts;
-                    MODEL_SCHED_LOAD(verts);
+                    __asm__ volatile ("" : : : "memory");
                     quad_cur_w0 = sh_g4_ft3_w0;
                     GTE_RTPT();
                     w1 = poly->nidx0;
@@ -1622,13 +1479,13 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     sh_depth_shift = ctx->pos_shift;
                     GTE_RTPS();
                     sh_v1_ot = (void *)poly->nidx1;
-                    MODEL_SCHED_LOAD(sh_v1_ot);
+                    __asm__ volatile ("" : : : "memory");
                     v2 = MODEL_V2(verts, sh_g4_ft3_w0);
                     GTE_LWC2(6, poly->rgb0);
                     z_opz = w1 >> 31;
                     GTE_MFC2(19, sz4);
                     env_flag = ctx->env_mask;
-                    MODEL_SCHED_LOAD(env_flag);
+                    __asm__ volatile ("" : : : "memory");
                     cmp = sz1 < sz2;
                     GTE_NCLIP();
                     count--;

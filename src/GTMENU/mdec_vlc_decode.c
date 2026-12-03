@@ -2,9 +2,9 @@
 
 extern unsigned int k_gtmenu_huff_decode_table[];
 
-void mdec_vlc_decode(unsigned short *src, unsigned short *dst)
+void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out)
 {
-    unsigned short *out;
+    unsigned short *out_p;
     unsigned short *in;
     int left;
     unsigned int bits;
@@ -16,21 +16,21 @@ void mdec_vlc_decode(unsigned short *src, unsigned short *dst)
     int n;
     int t;
 
-    out = dst + 2;
-    in = src + 6;
+    out_p = out + 2;
+    in = in_hdr + 6;
     left = 16;
-    dst[0] = src[0];
-    dst[1] = src[1];
-    bits = src[4];
-    q = src[2] << 10;
-    end = out + src[0] * 2;
+    out[0] = in_hdr[0];
+    out[1] = in_hdr[1];
+    bits = in_hdr[4];
+    q = in_hdr[2] << 10;
+    end = out_p + in_hdr[0] * 2;
     bits <<= 16;
-    bits |= src[5];
+    bits |= in_hdr[5];
     for (;;) {
         unsigned int dc = bits >> 22;
         if (dc == 511)
             break;
-        *out++ = q | dc;
+        *out_p++ = q | dc;
         n = 10;
         for (;;) {
             left -= n;
@@ -50,7 +50,7 @@ void mdec_vlc_decode(unsigned short *src, unsigned short *dst)
                 v = 1023;
                 if (code == 6)
                     v = 1;
-                *out++ = v;
+                *out_p++ = v;
             } else {
                 __asm__ ("mfc2 %0, $31" : "=r"(n));
                 t = n << 8;
@@ -69,18 +69,18 @@ void mdec_vlc_decode(unsigned short *src, unsigned short *dst)
                         left += 16;
                         bits |= *in++ << (16 - left);
                     }
-                    *out++ = bits >> 16;
+                    *out_p++ = bits >> 16;
                     n = 16;
                     continue;
                 }
                 t += (bits >> (23 - n)) & 0xfc;
                 e = *(unsigned int *)(((char *)k_gtmenu_huff_decode_table - 0x100) + t);
-                out++;
+                out_p++;
                 n = e >> 26;
-                out[-1] = e;
+                out_p[-1] = e;
             }
         }
-        *out++ = 0xfe00;
+        *out_p++ = 0xfe00;
         left -= n;
         bits <<= n;
         if (left <= 0) {
@@ -88,6 +88,6 @@ void mdec_vlc_decode(unsigned short *src, unsigned short *dst)
             bits |= *in++ << (16 - left);
         }
     }
-    while (out < end)
-        *out++ = 0xfe00;
+    while (out_p < end)
+        *out_p++ = 0xfe00;
 }

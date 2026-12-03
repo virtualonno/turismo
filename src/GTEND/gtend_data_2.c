@@ -1,24 +1,14 @@
-/* GTEND (US and Europe) ending credits source table and draw-timer tick counter. */
+/* Western (US and Europe) ending credits source table and draw-timer tick counter. */
 
 /* Entry type codes consumed by credits_layout_build.c and credits_draw_text.c. */
 #include "gtend_internal.h"
 
-enum {
-    CREDIT_ENTRY_HEADING = 0,
-    CREDIT_ENTRY_ROLE = 1,
-    CREDIT_ENTRY_PERSON = 2,
-    CREDIT_ENTRY_AFFILIATION = 3,
-    CREDIT_ENTRY_BANNER = 4,
-    CREDIT_ENTRY_SUBTITLE = 5,
-    CREDIT_ENTRY_COPYRIGHT = 6,
-    CREDIT_ENTRY_SPACER = 8,
-    CREDIT_ENTRY_END = 9
-};
+#include "credit_entry_heading.h"
 
 
 int g_gtend_draw_timer_ticks = 0;
 /* 4-byte zero word in .data separating g_gtend_draw_timer_ticks from
- * k_gtend_credits_source_table in all three GTEND regions. */
+ * k_gtend_credits_source_table across all three regional builds. */
 static int s_gtend_draw_timer_pad = 0;
 
 /* Writable .data table (not const / .rdata); array length matches exact retail

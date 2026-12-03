@@ -20,8 +20,7 @@ enum NegconCalibRow {
     NEGCON_ROW_EXIT
 };
 
-
-void menu_play_sfx(int);
+void menu_play_sfx(int index);
 
 int negcon_calib_update(int sel, PadState *primary_input, PadState *secondary_input, int slot, struct PadConfig *profile)
 {

@@ -26,13 +26,11 @@ extern short g_gtmain_player_car_ids[];
 extern char g_gtmain_str_results_title[];
 #endif
 
-void result_start_music(int);
-char *strip_arcade_course_prefix(char *);
-int car_name_by_index(int);
-char *format_race_time(char *, unsigned int);
-int course_name_by_index(int);
-
-
+void result_start_music(int mode);
+char *strip_arcade_course_prefix(char *name);
+int car_name_by_index(int car_index);
+char *format_race_time(char *buf, unsigned int time_ms);
+int course_name_by_index(int course_index);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_str_ordinal_1st_base[];
@@ -49,17 +47,16 @@ extern char *g_gtmain_west_rank_ordinal_ptrs[];
 #endif
 extern char k_gtmain_podium_rank_color_table[][4];
 
-void scroll_menu_draw();
+void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int slide, int record, int lap, int alternate);
 void draw_text_slide_in_fast(int ctx, int x, int y, char *text, int brightness, int frames, int color);
 int menu_layout_find(void *layout, int item, int *alpha);
 void result_draw_names(int ot, int x, int y, int brightness);
-int menu_gray_color();
-void font_set_face();
-void font_set_mode();
-void font_set_tint();
-int font_string_width();
-
+int menu_gray_color(int level);
+void font_set_face(int font);
+void font_set_mode(int mode);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
 
 enum {
     RESULT_SCR_MODE_GT_TT = 5,
@@ -166,7 +163,7 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
 
     {
         int dy = y_off2 - 168;
-        scroll_menu_draw(ot, &state->scroll, x_list, origin_y - dy, menu_state, fade, 1, list_box);
+        scroll_menu_draw((int)ot, &state->scroll, x_list, origin_y - dy, menu_state, fade, 1, list_box);
     }
     font_set_face(RACE_FONT_8);
     font_set_mode(0);

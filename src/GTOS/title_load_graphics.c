@@ -11,7 +11,7 @@ extern char g_gtos_eu_shared_scratch_buf[];
 #else
 extern char g_gtos_jp_shared_scratch_buf[];
 #endif
-void decode_image();
+void decode_image(u_short *data, RECT *rect);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 
@@ -68,7 +68,7 @@ asm("\t.globl\tg_gtos_title_btn_vram_rects_jp\ng_gtos_title_btn_vram_rects_jp = 
 #else
 asm("\t.globl\tg_gtos_title_btn_vram_rects_jp\ng_gtos_title_btn_vram_rects_jp = g_gtos_title_btn_vram_rects_eu\n");
 #endif
-int cd_load_file_retry(int, int, int, int);
+int cd_load_file_retry(char *, int, int, int);
 #endif
 
 void title_load_graphics(void)
@@ -91,9 +91,9 @@ void title_load_graphics(void)
     unsigned char *lower;
 
 #ifdef VERSION_US
-    archive = (char *)cd_load_file_retry((int)"title.dat", (int)(g_gtos_us_shared_scratch_buf + 0x40000), 0, 0);
+    archive = (char *)cd_load_file_retry("title.dat", (int)(g_gtos_us_shared_scratch_buf + 0x40000), 0, 0);
 #else
-    archive = (char *)cd_load_file_retry((int)"title.dat", (int)(g_gtos_eu_shared_scratch_buf + 0x40000), 0, 0);
+    archive = (char *)cd_load_file_retry("title.dat", (int)(g_gtos_eu_shared_scratch_buf + 0x40000), 0, 0);
 #endif
     i = 0;
     do {
@@ -167,7 +167,7 @@ void title_load_graphics(void)
         rect_off = idx * 8;
         tile_rect = rect_off + btn_rects;
         slot_mul = rect_off - idx;
-        StoreImage((RECT *)tile_rect, (u_long *)(((slot_mul << 4) - slot_mul << 8) + scratch_buf));
+        StoreImage((RECT *)tile_rect, (u_long *)((((slot_mul << 4) - slot_mul) << 8) + scratch_buf));
         DrawSync(0);
         rect[0] = *(short *)((int)g_gtos_title_btn_vram_rects_jp + rect_off);
         rect_y = *(unsigned short *)((int)&g_gtos_title_btn_vram_rects_y_jp + rect_off);

@@ -1,0 +1,17 @@
+#ifdef VERSION_WEST
+extern void mc_dialog_set_font(int brightness);
+extern int kanji_string_width(int text);
+extern void draw_kanji_string(int ot, int x, int y, int text);
+
+void mc_dialog_draw_two_lines_us(int ot, int x, int y, int first, int second, int fade)
+{
+    int firstOffset;
+    int secondOffset;
+
+    mc_dialog_set_font(fade);
+    firstOffset = (kanji_string_width(first) >> 1) - 160;
+    draw_kanji_string(ot, x - firstOffset, y + 114, first);
+    secondOffset = (kanji_string_width(second) >> 1) - 160;
+    draw_kanji_string(ot, x - secondOffset, y + 130, second);
+}
+#endif

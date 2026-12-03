@@ -1,4 +1,4 @@
-/* GTMAIN car setup table k_gtmain_car_vram_tex_slots..end of car-loader table block (40 B, identical JP/US/EU). */
+/* Car VRAM texture slot indices and CLUT coordinates. */
 
 const unsigned short k_gtmain_car_vram_tex_slots[6] = { 7, 8, 9, 23, 24, 25 };
 asm("\t.globl\tk_gtmain_car_vram_tex_slots_sub\nk_gtmain_car_vram_tex_slots_sub = k_gtmain_car_vram_tex_slots + 2\n");

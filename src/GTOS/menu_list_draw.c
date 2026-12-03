@@ -2,13 +2,21 @@
 #include "gtos_internal.h"
 
 struct Item;
-int menu_palette_color(int, int);
-void draw_arrow_up(int, int, int, int);
-void draw_arrow_down(int, int, int, int);
-int draw_arrow_right(int, int, int, int);
-void draw_arrow_left(int, int, int, int);
-void menu_list_draw_item();
-void *add_draw_mode(unsigned int *, unsigned short);
+int menu_palette_color(int index, int level);
+void draw_arrow_up(int ot, int x, int y, int color);
+void draw_arrow_down(int ot, int x, int y, int color);
+void draw_arrow_right(int ot, int x, int y, int color);
+void draw_arrow_left(int ot, int x, int y, int color);
+void menu_list_draw_item(int ot, struct Item *item, int cx, int cy, int shade, int unused_selected);
+void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+
+enum {
+    MENU_LIST_DIR_NONE = 0,
+    MENU_LIST_DIR_RIGHT = 1,
+    MENU_LIST_DIR_LEFT = 2,
+    MENU_LIST_DIR_DOWN = 3,
+    MENU_LIST_DIR_UP = 4
+};
 
 void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags)
 {
@@ -20,10 +28,10 @@ void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, in
     prev_x = cur_x = x;
     prev_y = cur_y = y;
     out->previous = -1;
-    if (choice->direction != 0) {
+    if (choice->direction != MENU_LIST_DIR_NONE) {
         out->previous = choice->previous;
         switch (choice->direction) {
-        case 4: {
+        case MENU_LIST_DIR_UP: {
             short size = choice->height;
             char step = choice->timer;
             int dy = size * step;
@@ -33,7 +41,7 @@ void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, in
             cur_y = prev_y + size;
             break;
         }
-        case 3: {
+        case MENU_LIST_DIR_DOWN: {
             short size = choice->height;
             char step = choice->timer;
             int dy = size * step;
@@ -43,7 +51,7 @@ void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, in
             cur_y = prev_y - size;
             break;
         }
-        case 1: {
+        case MENU_LIST_DIR_RIGHT: {
             short size = choice->width;
             char step = choice->timer;
             int dx = size * step;
@@ -53,7 +61,7 @@ void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, in
             cur_x = prev_x - size;
             break;
         }
-        case 2: {
+        case MENU_LIST_DIR_LEFT: {
             short size = choice->width;
             char step = choice->timer;
             int dx = size * step;
@@ -77,7 +85,7 @@ void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, in
             draw_arrow_right(ot, (short)x + (choice->width >> 1) + 12, (short)y, color);
             break;
         }
-        add_draw_mode((unsigned int *)ot, 0x220);
+        add_tpage_prim((unsigned int *)ot, 0x220);
     }
     menu_list_draw_item(ot, (struct Item *)(choice->items + choice->selected * 12), cur_x, cur_y, cur_alpha >> 1, 1);
     {

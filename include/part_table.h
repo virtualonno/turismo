@@ -38,7 +38,7 @@ struct Tab {
 #define PART_CMD_SCALE_U16(s, d)  ((2u << 24) | (1u << 20) | ((unsigned int)(s) << 10) | (unsigned int)(d))
 #define PART_CMD_END              0u
 
-void apply_part_commands(char *car, char *row, unsigned int *cmds, struct DbHdr *db);
+void apply_part_commands(char *spec, char *part_data, unsigned int *cmds, struct DbHdr *db);
 char *table_row(int table, int id, struct DbHdr *db);
 
 struct PartLabel {

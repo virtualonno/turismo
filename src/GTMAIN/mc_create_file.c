@@ -1,7 +1,9 @@
-/* Memory card: creates a file of blocks 8 KB blocks on the selected card. */
 #include <sys/file.h>
 #include "gtmain_internal.h"
+#include "mc_dir_frame.h"
+#include "gt_crt.h"
 
+/* Memory card: creates a file of blocks 8 KB blocks on the selected card. */
 
 int mc_create_file(char *name, int blocks)
 {
@@ -14,4 +16,16 @@ int mc_create_file(char *name, int blocks)
         created = 0;
     }
     return created;
+}
+
+int heap_largest_free(McDirFrame *dir, char *name)
+{
+    int i;
+
+    for (i = 0; i < 15; i++) {
+        if (dir[i].state == 0x51 && strcmp(dir[i].name, name) == 0) {
+            return i;
+        }
+    }
+    return -1;
 }

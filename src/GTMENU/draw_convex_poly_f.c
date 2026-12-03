@@ -10,7 +10,7 @@ unsigned char *draw_convex_poly_f(unsigned int *ot, unsigned int *points, int co
     color ^= 0x29000000;
     lo = 0;
     hi = count - 1;
-    last = g_gtmenu_pkt_ptr;
+    last = g_gpu_pkt_ptr;
     p = last;
     first = last;
     a = points[lo];
@@ -51,6 +51,6 @@ unsigned char *draw_convex_poly_f(unsigned int *ot, unsigned int *points, int co
     __asm__("lwl %0, %1" : "=r"(link) : "m"(((unsigned char *)ot)[2]));
     __asm__("swl %1, %0" : "=m"(((unsigned char *)ot)[2]) : "r"(head));
     __asm__("swl %1, %0" : "=m"(last[2]) : "r"(link));
-    g_gtmenu_pkt_ptr = p;
+    g_gpu_pkt_ptr = p;
     return last;
 }

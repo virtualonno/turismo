@@ -1,4 +1,4 @@
-/* GTMAIN .rdata constants k_gtmain_mc_format_path_seed and _crt_buf_size (12 B, identical JP/US/EU). */
+/* File-search glob seed and CRT I/O buffer size constants. */
 #include "gt_crt.h"
 
 const int k_gtmain_mc_format_path_seed[2] = { 0, 42 };

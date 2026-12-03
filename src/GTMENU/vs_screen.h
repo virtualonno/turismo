@@ -4,7 +4,7 @@
 #include "mc_request.h"
 
 /* A player's game data as read from their memory card: the garage's car count and its 96-byte cars. */
-typedef struct {
+typedef struct VsGarage {
     unsigned char lead_padding[14];
     short count;
     unsigned char between_count_and_cars_padding[400];
@@ -38,7 +38,7 @@ enum {
 };
 
 /* Paired fields are per player; player 0 reads memory card 1. */
-typedef struct {
+typedef struct VsState {
     short input_delay;      /* drawn frames left before pad input is taken */
     short button[2];        /* two-button choice: 0 YES or START, 1 EXIT */
     short top[2];           /* first garage row shown */

@@ -8,7 +8,7 @@ int menu_screen_noop(void);
 static void mc_setup_file(int is_load, char *buf, const char *filename, int mode,
                    int blocks, const char *title)
 {
-    struct MemoryCardState *card = (struct MemoryCardState *)g_gtos_mc_op_ctx;
+    struct MemoryCardState *card = &g_gtos_mc_op_ctx;
 
     card->buf = buf;
     card->mode = mode;

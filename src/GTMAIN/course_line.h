@@ -3,6 +3,11 @@
 #ifndef COURSE_LINE_H
 #define COURSE_LINE_H
 
+enum {
+    COURSE_LINE_SEG_STRAIGHT = 0,
+    COURSE_LINE_SEG_CORNER = 1
+};
+
 typedef struct {
     int f00;
     int x;

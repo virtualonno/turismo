@@ -1,4 +1,4 @@
-#include "sequence.h"
+#include "gt_sound.h"
 
 #include <sys/types.h>
 #include <stdio.h>
@@ -89,7 +89,6 @@ unsigned int k_gtos_car_spinner_uvcluts[] = {
     0x7ebcc0d8
 };
 #endif
-
 
 int arcade_car_index(int maker_index, int car_slot)
 {
@@ -205,8 +204,8 @@ void arcade_midi_start(int track_index)
         seq_stop(&g_gtos_arcade_bgm_sequence);
     }
     buf = &g_gtos_arcade_bgm_sequence;
-    seq_init(buf, &g_gtos_arcade_seq_bank->entries[track_index], (struct InstBank *)g_gtos_arcade_seq_inst_bank);
-    seq_start(buf);
+    seq_open(buf, &g_gtos_arcade_seq_bank->entries[track_index], (struct InstBank *)g_gtos_arcade_seq_inst_bank);
+    seq_play(buf);
     *st = 1;
     printf("start midi %d.\n", track_index);
 }

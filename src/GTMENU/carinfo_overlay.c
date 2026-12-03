@@ -26,12 +26,12 @@ static __inline__ int is_imperial_units(void)
     return *(unsigned char *)&g_gtmenu_lang_unit_mode == 0;
 }
 #endif
-void draw_logo();
+void draw_logo(int ot, int spriteX, int spriteY);
 int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-int get_front_ot();
-int car_preview_get_color_gtmenu();
-int car_preview_color_count_gtmenu();
+int get_front_ot(void);
+int car_preview_get_color_gtmenu(int car_slot);
+int car_preview_color_count_gtmenu(int car_slot);
 
 typedef union {
     struct {
@@ -46,7 +46,7 @@ typedef union {
 void carinfo_draw_overlay(void)
 {
     int ot = get_front_ot();
-    struct CarDbEntry *car = ((CarListItem *)carinfo_item)->entry.car;
+    CarDbEntry *car = ((CarListItem *)carinfo_item)->entry.car;
 #if defined(VERSION_US) || defined(VERSION_EU)
     char *hp_unit;
     char *wt_unit;

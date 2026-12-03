@@ -3,7 +3,9 @@
 #define GTMAIN_CAR_PHYSICS_H
 
 #include "camera_path.h"
-#include "sound_driver.h"
+#include "car_pose.h"
+#include "gt_sound.h"
+#include "ctrl_stream.h"
 
 typedef struct {
     unsigned char grounded;
@@ -18,10 +20,10 @@ typedef struct {
     short w0e;
     int ground_height;
     int force_total;
-    int f18;
-    int f1c;
-    short f20;
-    short f22;
+    int grip_load;              /* load curve * camber roll * surface grip */
+    int effective_load;         /* vertical load scaled by tire temperature grip */
+    short spin_slip;            /* longitudinal slip magnitude for tire heat */
+    short lat_slip;             /* lateral slip magnitude for tire heat */
     int temperature;
     short grip;
     unsigned char heat;
@@ -71,7 +73,7 @@ typedef struct {
     int front_len;
     int rear_len;
     short width;
-    short pad0a;
+    short height;
     short c0c;
     short c0e;
     short c10;
@@ -82,34 +84,45 @@ typedef struct {
     short c1a;
     unsigned char physics_mode;
     char pad1d;
-    short c1e;
-    short c20;
+    short cg_track_ratio;       /* lateral load transfer ratio (CG height / track) */
+    short cg_wheelbase_ratio;   /* longitudinal load transfer ratio (CG height / wheelbase) */
     short c22;
     char before_mass_gap[4];
     int mass;
     int inv_mass;
     int c30;
-    char before_inertia_gap[44];
+    short c34;
+    short steer_rate_limit;
+    unsigned char steer_curve[0x24];
+    short max_steer;
+    short steer_rate;
     int c60;
-    int c64;
-    int c68;
-    int c6c;
-    int c70;
+    int pitch_lever_inv_inertia_f; /* front wheelbase arm / pitch inertia */
+    int pitch_lever_inv_inertia_r; /* rear wheelbase arm / pitch inertia */
+    int roll_lever_inv_inertia_f;  /* front half-track / roll inertia */
+    int roll_lever_inv_inertia_r;  /* rear half-track / roll inertia */
     EngineCurve torque_curve;
     char after_torque_curve_gap[0x100 - 0x80];
     unsigned short rev_limit;   /* rpm */
     unsigned short idle_rpm;
-    char before_susp_gap[292 - 0x104];
+    int engine_brake_slope;
+    int pad108;
+    short turbo_center[2];
+    int turbo_spool_rate[2];
+    int turbo_scale[2];
+    short has_turbo;
+    short pad122;
     SuspSpec susp_f;
     SuspSpec susp_r;
     int top_speed;
-    unsigned char slip_angle_curves[0x218 - 0x1c0];
-    char before_front_peak_slip_gap[0x254 - 0x218];
+    unsigned char slip_angle_curve_f[0x2c];
+    unsigned char slip_angle_curve_r[0x2c];
+    unsigned char long_slip_curve_f[0x3c];
     /* the slip at which each axle's grip curve peaks, driving (read by
      * car_apply_tcs) and braking (car_apply_abs); from car_build_tire_curves */
     short drive_peak_slip_f;
     short brake_peak_slip_f;
-    char before_rear_peak_slip_gap[0x294 - 0x258];
+    unsigned char long_slip_curve_r[0x3c];
     short drive_peak_slip_r;
     short brake_peak_slip_r;
     char before_lat_curves_gap[0x2e0 - 0x298];
@@ -121,14 +134,19 @@ typedef struct {
     int peak_lat_grip_accel;    /* lateral grip coefficient * g (q12) */
     unsigned char lat_curve_f[0x35c - 0x330];
     unsigned char lat_curve_r[0x388 - 0x35c];
-    char after_lat_curves_gap[0x418 - 0x388];
+    unsigned char load_grip_curve_f[0x2c];
+    unsigned char load_grip_curve_r[0x2c];
+    unsigned char camber_grip_curve_f[0x1c];
+    unsigned char camber_grip_curve_r[0x1c];
     int c418;
     short c41c;
     short c41e;
     unsigned char drivetrain;
     unsigned char transmission;
     unsigned char gear_count;
-    char before_shift_rpm_gap[0x42a - 0x423];
+    unsigned char auto_clutch_flag;
+    int vcd_ratio;
+    unsigned short clutch_rpm;
     unsigned short max_shift_rpm;
     unsigned short gear_shift_up[6];    /* rpm to shift up from gear i + 1 */
     unsigned short gear_shift_down[6];  /* rpm to shift down from gear i + 2 */
@@ -137,23 +155,29 @@ typedef struct {
     short tire_radius[2];       /* per axle */
     short inv_tire_radius[2];   /* per axle */
     char pad48c[4];
-    int c490;
-    char after_clutch_gap[4];
+    int clutch_k;
+    short clutch_t3;
+    short clutch_t2;
     short c498[2];              /* per axle */
     int c49c[8];                /* indexed by gear */
-    short c4bc;
-    short c4be;
+    short inertia_f;
+    short inertia_r;
     int brake_torque_f;
     int brake_torque_r;
     int handbrake_torque_r;
     int c4cc;
-    char before_total_weight_gap[8];
+    int front_abs_gain;
+    int rear_abs_gain;
     int total_weight;
     int c4dc;
-    int rear_sprung_weight;
+    int rear_sprung_weight;     /* also tire wear load bias */
     int drag_k;
     int downforce_k_f;
     int downforce_k_r;
+    short front_lateral_heat_gain;
+    short rear_lateral_heat_gain;
+    short front_spin_heat_gain;
+    short rear_spin_heat_gain;
 } CarCfg;
 
 /* CarCfg's drive type, built by car_build_transmission from the car's FR,
@@ -182,6 +206,13 @@ enum DriveMode {
     DRIVE_STOPPED
 };
 
+/* CarPhys.state: simulation control path for a car slot. */
+enum {
+    CAR_PHYS_PLAYER = 0,
+    CAR_PHYS_AI = 2,
+    CAR_PHYS_INACTIVE = 4
+};
+
 /* g_gtmain_ai_rubberband_mode: how AI catch-up adjusts speed or pace scale. */
 enum AiRubberbandMode {
     AI_RUBBERBAND_GRIP,
@@ -189,7 +220,7 @@ enum AiRubberbandMode {
     AI_RUBBERBAND_SPEED_OFFSET
 };
 
-typedef struct {
+typedef struct CarPhys {
     unsigned char idx;
     signed char hit_response;
     unsigned short impact_peak; /* the largest impact while the hit timer runs */
@@ -228,18 +259,16 @@ typedef struct {
     short axis_z[3];
     short pad5e;
     int body_pos[3];
-    short vec_a[3];
-    short vec_a_align;
-    short vec_b[3];
-    short pad7a;
-    char pad7c[4];
-    short f80;
-    short before_wheels_align;
+    short body_axis_x[3];
+    short body_axis_x_align;
+    short body_axis_y[3];
+    short body_axis_y_align;
+    short body_axis_z[3];
+    short body_axis_z_align;
     WheelPhys w[4];
     CarCfg cfg;
-    char after_cfg_gap[8];
-    short f68c;
-    short f68e;
+    short body_yaw;
+    short body_yaw_vel;
     int f690;
     int f694;
     unsigned char flag_698;
@@ -270,7 +299,7 @@ typedef struct {
     int front_drive_force;
     int rear_drive_force;
     int front_resist_force;
-    int f6ec;
+    int rear_resist_force;
     short slip_weight[2];       /* 0 at low speed .. 4096 */
     unsigned char ai_recovery_state;
     unsigned char next_checkpoint;
@@ -288,37 +317,41 @@ typedef struct {
     signed char lane_clear[8];  /* per-sector obstacle flags checked by AI lane logic */
     short slipstream_in;
     short slipstream;
-    CarEdgePoint edge[2][4];
+    union {
+        CarEdgePoint pt[2][4];
+        int xy[2][4][2];
+    } edge;
     int engine_speed;           /* revolutions a second, 1/4096 */
     int course_sector;
     short drag_force;
-    short brake_grip_ratio;     /* tire grip vs brake decel ratio (q12, max 4096) */
-    short f76c;
-    short f76e;
+    unsigned short brake_grip_ratio; /* tire grip vs brake decel ratio (q12, max 4096) */
+    short ground_pitch;
+    short ground_roll;
     int downforce_f;
     int downforce_r;
     unsigned char line;
     unsigned char line_seg;
-    char pad77a[2];
+    unsigned char f77a;
+    unsigned char f77b;
     int f77c;
     int f780;
-    int f784;
-    int f788;
+    int lon_accel;
+    int lat_accel;
     int axle_side_speed[2];     /* side_speed corrected for yaw_vel at each axle */
-    int f794;
-    int f798;
-    int f79c;
+    int collision_lon_force;
+    int collision_lat_force;
+    int lon_force_total;
     short boost_ratio;          /* turbo boost ratio (q12) */
     short boost;                /* current turbo boost output */
     short spool[2];             /* per-turbine spool rpm */
     unsigned char finished;
     unsigned char edge_side;
     unsigned char f7aa;
-    unsigned char f7ab;
+    unsigned char collision_disabled;
     unsigned char f7ac;
     unsigned char timer_7ad;
     unsigned char f7ae;
-    char pad7af;
+    unsigned char f7af;
     unsigned int travel;        /* speed and dust levels over time, saturating; nothing reads it */
     short hit_normal[2];        /* [0] = z (nz), [1] = x (nx) */
     int external_force[2];      /* world-space external force integrated in car_integrate_world_velocity */
@@ -334,6 +367,12 @@ enum CarCtrl {
     CAR_CTRL_REPLAY_ONCE = 6    /* at the stream's end, clears flags bit 0 */
 };
 
+typedef struct {
+    Vec3i pos;                  /* the wheel's world position */
+    SVECTOR offset;             /* suspension offset vector */
+    int f14;
+} WheelPlacement;
+
 typedef struct CarSlot {
     struct CarSlot *render_next; /* the next car out from the camera, from sort_car_by_camera_distance */
     struct CarSlot *race_next;  /* the race order list, leader first */
@@ -341,8 +380,7 @@ typedef struct CarSlot {
     int flags;
     short entry;                /* index of the car's race entry */
     char after_entry_align[2];
-    unsigned short track_pos;
-    char after_track_pos_align[2];
+    int track_pos;
     short ctrl_type;
     short driver; /* 0 computer, 1 and 2 the players, 3 the ghost */
     struct InputStream *input;
@@ -350,24 +388,27 @@ typedef struct CarSlot {
     unsigned short race_place;  /* 0 for the winner */
     unsigned short champ_points;
     CarPhys phys;
-    struct {
-        Vec3i pos;              /* the wheel's world position */
-        char pad0c[12];
-    } wheel_place[4];
-    struct EngineInitState engine[2]; /* 0x848, 0x870 (two 0x28-byte engine sound states) */
+    WheelPlacement wheel_place[4];
+    struct EngineSoundState engine[2]; /* 0x848, 0x870 (two 0x28-byte engine sound states) */
     unsigned int camera_dist;  /* approximate distance from the active camera */
     int camera_scale;          /* 0x80000 (0x18000 for the computer's and the ghost's cars outside
                                   replays) over camera_dist / 0x10000 + 1, at most 0x4000 */
-    int camera_delta[3];       /* world_pos less the active camera's position */
-    char pad8ac[4];
+    int camera_delta[3];       /* pose[0].pos less the active camera's position */
+    signed char skid_voice_handle;
+    signed char turbo_voice_handle;
+    unsigned short skid_volume_sum;
     short camera_visibility;
     char after_camera_visibility_align[2];
-    int world_pos[3];
-    unsigned short world_rot[3]; /* pitch, yaw, roll */
-    char after_world_rot_gap[0x91c - 0x8c6];
+    RenderPose pose[2];        /* [0] chassis pose (0x8b4), [1] body pose (0x8dc) */
+    Vec3i old_pos;
+    Vec3i delta;               /* 0x910: frame-to-frame render position delta */
     int car_index;
     struct CarSlotData *data;
-    char pad_tail[3380 - 0x924];
+    unsigned short f924;
+    unsigned short f926;
+    short f928;
+    short f92a;
+    char pad_tail[3380 - 0x92c];
 } CarSlot;
 
 /* The physics step time, kept in the scratchpad's first word. */
@@ -389,14 +430,14 @@ typedef struct {
 /* A car's working values in the scratchpad during a physics step. */
 typedef struct {
     CarScratchAxle axle[2];
-    int f38;
-    int f3c;
+    int rpm_copy;
+    int gear_rpm;
     short steer_sin;            /* of the front wheels' steering angle */
     short steer_cos;
-    int f44;
-    int f48;
-    int f4c;
-    int f50;
+    int inv_inertia;
+    int saved_speed;
+    int ref_speed;
+    int drag;
 } CarScratch;
 
 /* Per-car shift and clutch control bytes in the scratchpad. */
@@ -416,6 +457,10 @@ typedef struct {
 
 #define PHYS_SCRATCH ((PhysScratch *)0x1f800000)
 
+#define DIV4096(x) ({ int _t = (x); if (_t < 0) _t += 4095; _t >> 12; })
+#define MUL_FX12(a, b) ({ long long _p = (long long)(a) * (b); if (_p < 0) _p += 4095; (int)(_p >> 12); })
+#define MUL_FX16(a, b) ({ long long _p = (long long)(a) * (b); if (_p < 0) _p += 65535; (int)(_p >> 16); })
+
 void car_reset_wheels(CarPhys *car);
 void car_reset_tires(CarPhys *car);
 int car_place(CarPhys *car, int sector, int x, int z, int sin, int cos);
@@ -427,6 +472,7 @@ void update_wheel_offsets(CarPhys *car);
 int car_apply_body_height_floor(CarPhys *car, int offset);
 int solve_wheel_suspension(CarPhys *car, WheelPhys *wheel, int comp,
                           SuspSpec *spec, int *air_count);
+void step_car_dynamics(CarSlot *cars, int count);
 
 #ifdef VERSION_EU
 int car_select_gear(CarPhys *car, signed char *ctrl, int hold_shift);
@@ -441,5 +487,6 @@ void car_wall_hit_response(CarPhys *car);
 enum { ADVANCE_STEP, ADVANCE_SLIDE, ADVANCE_PUSH };
 int car_advance_check_wall(CarPhys *car, int *delta, int *out_remaining, int mode);
 void update_car_collisions(CarSlot *entries, int count);
+void for_each_car(void (*player1)(CarSlot *), void (*player2)(CarSlot *), void (*other)(CarSlot *));
 
 #endif

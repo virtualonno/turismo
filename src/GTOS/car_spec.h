@@ -13,7 +13,7 @@ typedef struct {
 typedef ArcadeCarSpec CarSpec;
 
 #ifndef GTOS_DEFINE_CAR_SPEC_TABLE
-extern char g_gtos_arcade_car_spec_table[];
+extern ArcadeCarSpec g_gtos_arcade_car_spec_table[];
 #endif
 
 #endif

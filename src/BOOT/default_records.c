@@ -68,9 +68,29 @@ void init_default_records(struct Board *board)
  *   to SPU 0x2000), initialized by BOOT/main.c and stored by store_gtos_state().
  * - g_boot_gtzip_unpack_buf_data: TIM unpack scratch buffer (160 KiB JP, 320 KiB
  *   US/EU), used by load_gtzip_tim(). */
-char g_boot_gtos_state[46048];
+GtosSpuStateBuf g_boot_gtos_state;
 #if defined(VERSION_US) || defined(VERSION_EU)
 char g_boot_gtzip_unpack_buf_data[0x50000];
 #else
 char g_boot_gtzip_unpack_buf_data[0x28000];
 #endif
+
+#if defined(VERSION_US) || defined(VERSION_EU)
+void init_shuffle(unsigned char *shuffle, int count);
+
+void init_gtos_state_tables(void)
+{
+    char *s = (char *)&g_boot_gtos_state + 0x40;
+
+    init_default_records((struct Board *)(s + 0x2b54));
+    init_shuffle(s + 0x6c80, 10);
+    init_shuffle(s + 0x6c90, 10);
+}
+#else
+void init_gtos_state_tables(void)
+{
+    init_default_records((struct Board *)((char *)&g_boot_gtos_state + 0x2b94));
+}
+#endif
+
+char g_boot_ot_buf[0x100];

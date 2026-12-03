@@ -9,7 +9,7 @@
 #endif
 
 extern unsigned char g_gtmain_active_event_kind;
-CarSlot *find_car_by_rank(int);
+CarSlot *find_car_by_rank(int rank);
 
 void camera_cycle_car(RaceCamera *cam, int buttons)
 {

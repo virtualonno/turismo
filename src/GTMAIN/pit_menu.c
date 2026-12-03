@@ -3,17 +3,16 @@
 #include "gtmain_internal.h"
 #include "gt_screen_descriptor.h"
 
-extern struct MenuScreen g_gtmain_pit_screen_desc;
+extern struct MenuScreen tune_pit_screen;
 extern struct MenuScreen g_gtmain_tune_file_screen_desc;
 extern struct GTScreenDescriptor g_gtmain_menu_root_screen_desc;
 void race_menu_set_initial_screen(int screen_ptr);
 void load_pit_menu_assets(void);
 void xa_init_stream_sector(void);
-void xa_stop(int);
+void xa_stop(int wait);
 int race_menu_run_loop(void);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-void xa_init_stream_sector_west(void);
 #endif
 #ifdef VERSION_EU
 int race_menu_run_loop_eu(void);
@@ -27,12 +26,12 @@ int pit_menu(int mode)
     if (mode == 2) {
         race_menu_set_initial_screen((int)&g_gtmain_tune_file_screen_desc);
     } else {
-        race_menu_set_initial_screen((int)&g_gtmain_pit_screen_desc);
+        race_menu_set_initial_screen((int)&tune_pit_screen);
     }
     pit_menu_open((struct MenuContext *)g_gtmain_menu_root_ctx, &g_gtmain_menu_root_screen_desc);
     load_pit_menu_assets();
 #if defined(VERSION_US) || defined(VERSION_EU)
-    xa_init_stream_sector_west();
+    xa_init_stream_sector();
 #else
     xa_init_stream_sector();
 #endif
@@ -76,7 +75,6 @@ void menu_bgm_play(int song_id)
     xa_set_track(v3, 1);
 }
 
-
 void menu_bgm_stop(void)
 {
     *(char *)&g_gtmain_menu_xa_bgm_active = 0;
@@ -84,11 +82,14 @@ void menu_bgm_stop(void)
 }
 
 void xa_start_track(void);
-int xa_poll();
+int xa_poll(void);
+
+#if defined(VERSION_US) || defined(VERSION_EU)
+int xa_resume_if_active(void);
+#endif
 
 #ifdef VERSION_US
 extern int g_gtmain_us_xa_poll_state;
-int xa_resume_if_active();
 
 void menu_bgm_poll(void)
 {
@@ -104,7 +105,6 @@ void menu_bgm_poll(void)
 #endif
 #ifdef VERSION_EU
 extern int g_gtmain_eu_xa_poll_state;
-int xa_resume_if_active();
 
 void menu_bgm_poll(void)
 {

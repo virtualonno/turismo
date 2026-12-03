@@ -5,7 +5,6 @@
 #include "psx_hw.h"
 #include "gtmain_internal.h"
 
-
 int camera_is_forward_bumper(void)
 {
     RaceCamera *cam;
@@ -35,7 +34,7 @@ int camera_follows_car(CarSlot *car)
 }
 
 long long __negdi2(long long);
-unsigned long long __udivmoddi4(unsigned long long, unsigned long long, unsigned long long *);
+unsigned long long __udivmoddi4(unsigned long long n, unsigned long long d, unsigned long long *rp);
 
 long long __divdi3(long long u, long long v)
 {

@@ -3,9 +3,9 @@
 
 int mc_read_blocks(int slot, const char *name, void *buf, int blocks)
 {
-    mc_select_slot(slot);
-    if (!(mc_io_wait() == 1 && mc_io_read_start(name, buf, 0, blocks << 6) != 0)) {
+    mc_select_port(slot);
+    if (!(mc_wait() == 1 && mc_io_read_start(name, buf, 0, blocks << 6) != 0)) {
         return 0;
     }
-    return (unsigned char)((mc_io_wait() ^ 1) == 0);
+    return (unsigned char)((mc_wait() ^ 1) == 0);
 }

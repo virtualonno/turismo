@@ -7,11 +7,9 @@ void save_state_reset(void);
 void gtmenu_run(void);
 
 #ifdef VERSION_US
-int get_player_credits_us(void);
-void set_player_credits_us(int);
-#else
 int credits_get(void);
 void credits_set(int);
+#else
 #endif
 
 void gtmenu_hw_init(void);
@@ -26,11 +24,12 @@ int exec_overlay_image(int);
 void heap_init(void);
 #endif
 
-
-extern char g_gtmenu_gtos_player_state[];
+extern unsigned char g_gtmenu_gtos_player_state[];
 extern unsigned int g_gtmenu_unlock_flags;
+int credits_get(void);
+void credits_set(int credits);
 
-int main(void)
+int main(int argc, char **argv)
 {
 #if !defined(VERSION_US) && !defined(VERSION_EU)
     char *exe;
@@ -43,8 +42,8 @@ int main(void)
     } else {
         garage_unpack_car_ids();
 #ifdef VERSION_US
-        if (get_player_credits_us() > 2000000000) {
-            set_player_credits_us(2000000000);
+        if (credits_get() > 2000000000) {
+            credits_set(2000000000);
         }
 #else
         if (credits_get() > 2000000000) {

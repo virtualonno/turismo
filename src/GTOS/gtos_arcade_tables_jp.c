@@ -1,4 +1,4 @@
-/* GTOS (Japan) arcade UI/course tables, car specs, and track-length strings. */
+/* Arcade menu and course tables, car specifications, and track-length strings. */
 
 #include "scroll_menu.h"
 #include "texture_sprite.h"
@@ -33,13 +33,13 @@ const char k_gtos_arcade_track_len_ss_route_11[8] = "4.894km";
 
 int g_gtos_carcade_stream_busy = 0;
 
-unsigned char k_gtos_arcade_car_slot_map[40] = {
-    0, 3, 1, 2, 2, 0, 1, 3, 2, 3, 0, 1, 2, 3, 1, 0,
-    0, 1, 3, 2, 1, 2, 0, 3, 0, 1, 0, 0, 0, 1, 2, 0,
-    0, 1, 2, 0, 0, 1, 2, 0,
+signed char k_gtos_arcade_car_slot_map[10][4] = {
+    { 0, 3, 1, 2 }, { 2, 0, 1, 3 }, { 2, 3, 0, 1 }, { 2, 3, 1, 0 },
+    { 0, 1, 3, 2 }, { 1, 2, 0, 3 }, { 0, 1, 0, 0 }, { 0, 1, 2, 0 },
+    { 0, 1, 2, 0 }, { 0, 1, 2, 0 },
 };
 
-unsigned char k_gtos_carcade_maker_base_entries[12] = {
+signed char k_gtos_carcade_maker_base_entries[12] = {
     0x38, 0x40, 0x30, 0x18, 0x00, 0x28, 0x20, 0x08, 0x10, 0x48, 0x00, 0x00,
 };
 
@@ -172,7 +172,7 @@ struct MenuHdr g_gtos_arcade_difficulty_menu = {
     0x08030003u, g_gtos_arcade_difficulty_menu_items_jp, 0x00081900u, 0,
 };
 
-unsigned char g_gtos_course_movie_ids_normal_jp[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+unsigned char g_gtos_course_movie_ids_normal_west[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
 
 const char *g_gtos_course_title_ptrs_normal[8] = {
     k_gtos_arcade_track_len_high_speed_ring,
@@ -196,11 +196,11 @@ struct ArcadeDualMenuItem g_gtos_course_list_normal_items_jp[8] = {
     { 2, &g_gtos_arcade_maker_logo_sprites[20], k_gtos_jp_course_grand_valley },
 };
 
-struct ListHdr g_gtos_course_list_normal_jp = {
+struct ListHdr g_gtos_course_list_normal_west = {
     0x01000008u, 0x00000010u, g_gtos_course_list_normal_items_jp, 0,
 };
 
-unsigned char g_gtos_course_movie_ids_hifi_jp[4] = { 3, 6, 8, 0 };
+unsigned char g_gtos_course_movie_ids_hifi_west[4] = { 3, 6, 8, 0 };
 
 const char *g_gtos_course_title_ptrs_hifi[3] = {
     k_gtos_arcade_track_len_clubman_route_5,
@@ -214,7 +214,7 @@ struct ArcadeDualMenuItem g_gtos_course_list_hifi_items_jp[3] = {
     { 2, &g_gtos_arcade_maker_logo_sprites[15], k_gtos_jp_course_ss_route_11 },
 };
 
-struct ListHdr g_gtos_course_list_hifi_jp = {
+struct ListHdr g_gtos_course_list_hifi_west = {
     0x01000003u, 0x00000010u, g_gtos_course_list_hifi_items_jp, 0,
 };
 
@@ -241,9 +241,7 @@ struct ScrollMenu g_gtos_2p_maker_menu_p2 = {
 
 unsigned short g_gtos_course_movie_vram_xy_jp[4] = { 0x01c0, 0x0000, 0x01c0, 0x0080 };
 
-asm("\t.globl\tg_gtos_carcade_stream_busy_eu\n"
-    "g_gtos_carcade_stream_busy_eu = g_gtos_carcade_stream_busy\n"
-    "\t.globl\tg_gtos_arcade_maker_logo_sprite_1\n"
+asm("\t.globl\tg_gtos_arcade_maker_logo_sprite_1\n"
     "g_gtos_arcade_maker_logo_sprite_1 = g_gtos_arcade_maker_logo_sprites + 16\n"
     "\t.globl\tg_gtos_arcade_maker_logo_sprite_2\n"
     "g_gtos_arcade_maker_logo_sprite_2 = g_gtos_arcade_maker_logo_sprites + 32\n"
@@ -281,7 +279,5 @@ asm("\t.globl\tg_gtos_carcade_stream_busy_eu\n"
     "k_gtos_arcade_car_badge_base = k_gtos_arcade_maker_car_counts + 4\n"
     "\t.globl\tg_gtos_arcade_car_spec_stats_base\n"
     "g_gtos_arcade_car_spec_stats_base = g_gtos_arcade_car_spec_table + 4\n"
-    "\t.globl\tg_gtos_quick_arcade_menu_draw\n"
-    "g_gtos_quick_arcade_menu_draw = g_gtos_quick_arcade_menu\n"
-    "\t.globl\tg_gtos_course_unlock_flags_jp\n"
-    "g_gtos_course_unlock_flags_jp = g_gtos_course_list_normal_items_jp + 48\n");
+    "\t.globl\tg_gtos_course_unlock_flags_west\n"
+    "g_gtos_course_unlock_flags_west = g_gtos_course_list_normal_items_jp + 48\n");

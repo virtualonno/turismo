@@ -20,14 +20,14 @@ typedef struct {
     u_char saved_btns;
 } AnalogBindings;
 
-int pad_bind_digital_action(int row, int btn, unsigned char *bindings);
-int pad_cycle_analog_axis(int row, int key, AnalogBindings *bind);
-int pad_bind_analog_action(int row, int btn, AnalogBindings *bind);
-int pad_toggle_negcon_steer(int row, int key, unsigned char *bindings);
-int pad_bind_negcon_action(int row, int btn, unsigned char *bindings);
-
-typedef struct {
+typedef struct PadActionMap {
     unsigned char button[9];
 } PadActionMap;
+
+int pad_bind_digital_action(int row, int btn, PadActionMap *map);
+int pad_cycle_analog_axis(int row, int key, AnalogBindings *bind);
+int pad_bind_analog_action(int row, int btn, AnalogBindings *bind);
+int pad_toggle_negcon_steer(int row, int key, PadActionMap *map);
+int pad_bind_negcon_action(int row, int btn, PadActionMap *map);
 
 #endif

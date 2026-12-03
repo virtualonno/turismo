@@ -11,13 +11,12 @@
 #include "gtmain_race_menu_data_jp.inc"
 #endif
 
-
 static int quick_menu_hifi_init(void)
 {
     menu_bgm_play(22);
     g_gtmain_qm_hifi_items[0].flags &= 0x3f;
     g_gtmain_qm_hifi_items[3].flags &= 0x3f;
-    if (g_gtmain_quick_menu_state.can_replay == 0) {
+    if (QUICK_MENU_STATE.can_replay == 0) {
         g_gtmain_qm_hifi_items[0].flags |= 0x40;
         g_gtmain_qm_hifi_items[3].flags |= 0x40;
     }
@@ -30,7 +29,7 @@ static int quick_menu_single_race_init(void)
     menu_bgm_play(22);
     g_gtmain_qm_single_race_items[0].flags &= 0x3f;
     g_gtmain_qm_single_race_items[3].flags &= 0x3f;
-    if (g_gtmain_quick_menu_state.can_replay == 0) {
+    if (QUICK_MENU_STATE.can_replay == 0) {
         g_gtmain_qm_single_race_items[0].flags |= 0x40;
         g_gtmain_qm_single_race_items[3].flags |= 0x40;
     }
@@ -51,7 +50,7 @@ int quick_menu_time_attack_init(void)
     menu_bgm_play(22);
     g_gtmain_qm_time_attack_items[0].flags &= 0x3f;
     g_gtmain_qm_time_attack_items[4].flags &= 0x3f;
-    if (g_gtmain_quick_menu_state.can_replay == 0) {
+    if (QUICK_MENU_STATE.can_replay == 0) {
         g_gtmain_qm_time_attack_items[0].flags |= 0x40;
         g_gtmain_qm_time_attack_items[4].flags |= 0x40;
     }
@@ -64,7 +63,7 @@ int quick_menu_time_attack_init(void)
     menu_bgm_play(22);
     g_gtmain_qm_time_attack_items[0].flags &= 0x3f;
     g_gtmain_qm_time_attack_items[3].flags &= 0x3f;
-    if (g_gtmain_quick_menu_state.can_replay == 0) {
+    if (QUICK_MENU_STATE.can_replay == 0) {
         g_gtmain_qm_time_attack_items[0].flags |= 0x40;
         g_gtmain_qm_time_attack_items[3].flags |= 0x40;
     }
@@ -78,7 +77,7 @@ static int quick_menu_2p_battle_init(void)
     menu_bgm_play(22);
     g_gtmain_qm_2p_vs_items[0].flags &= 0x3f;
     g_gtmain_qm_2p_vs_items[2].flags &= 0x3f;
-    if (g_gtmain_quick_menu_state.can_replay == 0) {
+    if (QUICK_MENU_STATE.can_replay == 0) {
         g_gtmain_qm_2p_vs_items[0].flags |= 0x40;
         g_gtmain_qm_2p_vs_items[2].flags |= 0x40;
     }
@@ -91,7 +90,7 @@ static int quick_menu_challenge_init(void)
     menu_bgm_play(22);
     g_gtmain_qm_challenge_items[0].flags &= 0x3f;
     g_gtmain_qm_challenge_items[3].flags &= 0x3f;
-    if (g_gtmain_quick_menu_state.can_replay == 0) {
+    if (QUICK_MENU_STATE.can_replay == 0) {
         g_gtmain_qm_challenge_items[0].flags |= 0x40;
         g_gtmain_qm_challenge_items[3].flags |= 0x40;
     }
@@ -109,7 +108,7 @@ static int quick_menu_championship_init(void)
     g_gtmain_qm_championship_next_items[2].flags &= 0x3f;
     g_gtmain_qm_championship_end_items[0].flags &= 0x3f;
     g_gtmain_qm_championship_end_items[1].flags &= 0x3f;
-    if (g_gtmain_quick_menu_state.can_replay == 0) {
+    if (QUICK_MENU_STATE.can_replay == 0) {
         g_gtmain_qm_championship_next_items[0].flags |= 0x40;
         g_gtmain_qm_championship_next_items[2].flags |= 0x40;
         g_gtmain_qm_championship_end_items[0].flags |= 0x40;
@@ -117,11 +116,11 @@ static int quick_menu_championship_init(void)
     }
     menu = &g_gtmain_qm_championship_menu;
     rows = 3;
-    g_gtmain_quick_menu_state.actions = k_gtmain_qm_championship_end_actions;
+    QUICK_MENU_STATE.actions = k_gtmain_qm_championship_end_actions;
     menu->items = g_gtmain_qm_championship_end_items;
-    if (g_gtmain_quick_menu_state.has_next_session != 0) {
+    if (QUICK_MENU_STATE.has_next_session != 0) {
         menu->items = g_gtmain_qm_championship_next_items;
-        g_gtmain_quick_menu_state.actions = k_gtmain_qm_championship_next_actions;
+        QUICK_MENU_STATE.actions = k_gtmain_qm_championship_next_actions;
     }
     menu->rows = rows;
     menu->count = rows;

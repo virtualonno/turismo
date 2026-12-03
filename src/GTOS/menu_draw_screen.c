@@ -17,7 +17,6 @@ enum {
     MENU_FOOTER_NONE = 4
 };
 
-
 typedef struct {
     char lead_padding[1];
     signed char align;
@@ -30,7 +29,7 @@ typedef struct {
     unsigned char u18;
 } HeaderEntry;
 
-typedef struct {
+typedef struct MenuCtx {
     char lead_padding[152];
     unsigned char *u98;
     char pad9c[28];
@@ -61,26 +60,26 @@ extern unsigned short g_gtmain_ui_font_clut_id;
 extern IconInfo k_gtos_frontend_icon_table[];
 extern int g_gtmain_active_draw_buf_idx;
 
-int menu_palette_color(int, int);
+int menu_palette_color(int index, int level);
 #if defined(VERSION_US) || defined(VERSION_EU)
-int draw_text_kerned(int ot, int x, int y, int text, int spacing);
-int font_text_width_spaced(int, int, int);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+int font_text_width_spaced(int font, char *str, int spacing);
 #else
 int font_text_width(unsigned char *);
 #endif
-void *add_draw_mode(unsigned int *, unsigned short);
-void *add_rect_f4(unsigned int *, unsigned int *, unsigned int);
-void bmp_font_select(int);
-void font_set_code(int);
-void bmp_font_set_color(unsigned int);
-int font_string_width_gtos(int, char *);
-int bmp_font_draw_string(int, int, int, int);
+void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void font_set_face(int font);
+void font_set_mode(int code);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int str);
 
 static __inline__ void draw_box_ot(MenuDrawRect *dst, unsigned int *ot, short left, short top, short right, short bottom, unsigned int col)
 {
     MenuDrawRect t = { { left, top, right, bottom } };
     *dst = t;
-    add_rect_f4(ot, dst->words, col);
+    draw_rect_poly(ot, dst->words, col);
 }
 
 static __inline__ void set_rect(MenuDrawRect *dst, short left, short top, short right, short bottom)
@@ -91,12 +90,12 @@ static __inline__ void set_rect(MenuDrawRect *dst, short left, short top, short 
 
 #define DRAW_LINE(ot_, x0_, y0_, x1_, y1_, col_) { \
     set_rect(&box, (x0_), (y0_), (x1_), (y1_)); \
-    add_rect_f4((ot_), box.words, (col_)); \
+    draw_rect_poly((ot_), box.words, (col_)); \
 }
 
 #define DRAW_BAR(ot_, x0_, y0_, x1_, y1_, col_) do { \
     set_rect(&box, (x0_), (y0_), (x1_), (y1_)); \
-    add_rect_f4((ot_), box.words, (col_)); \
+    draw_rect_poly((ot_), box.words, (col_)); \
 } while (0)
 
 void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
@@ -136,7 +135,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
     if (str != 0) {
         centered = 0;
         if (flag == 0) {
-            w = font_text_width_spaced(3, (int)str, 0);
+            w = font_text_width_spaced(3, (char *)str, 0);
             {
                 int d;
                 switch (entry->align) {
@@ -161,19 +160,19 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                 unsigned int *ot4;
                 set_rect(&box, x, y + 19, x + w - 1, y + 19);
                 ot4 = ot + 4;
-                add_rect_f4(ot4, box.words, (unsigned char)t);
+                draw_rect_poly(ot4, box.words, (unsigned char)t);
                 bright = t >> 1;
-                bmp_font_select(3);
-                font_set_code(2);
-                bmp_font_set_color((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
-                draw_text_kerned((int)ot4, x, y - 5, (int)str, 0);
+                font_set_face(3);
+                font_set_mode(2);
+                font_set_tint((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
+                draw_spaced_text((int)ot4, x, y - 5, (int)str, 0);
             }
         } else {
             bright = t >> 1;
-            bmp_font_select(3);
-            font_set_code(2);
-            bmp_font_set_color((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
-            w = font_string_width_gtos(3, str);
+            font_set_face(3);
+            font_set_mode(2);
+            font_set_tint((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
+            w = font_string_width(3, str);
             x = x_off + ((320 - w) >> 1);
             if (entry->align != MENU_HDR_ALIGN_LEFT) {
                 if (entry->align == MENU_HDR_ALIGN_SPLASH) {
@@ -188,7 +187,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
         draw_sys_text:
             {
                 unsigned int *ot4 = ot + 4;
-                bmp_font_draw_string((int)ot4, x, y, (int)str);
+                font_print_string((int)ot4, x, y, (int)str);
                 DRAW_BAR(ot4, x, y + 24, x + w - 1, y + 24, (unsigned char)t);
             }
         }
@@ -202,7 +201,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             int rx;
             set_rect(&box, x_off, y + 13, x - 3, y + 14);
             ot4 = ot + 4;
-            add_rect_f4(ot4, box.words, col);
+            draw_rect_poly(ot4, box.words, col);
             left_w = x - x_off;
             rx = left_w - 322;
             rx = x_off - rx;
@@ -221,10 +220,10 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                     case MENU_FOOTER_NONE:
                         break;
                     case MENU_FOOTER_CANCEL_LEFT:
-                        add_sprt(ot, 0x00d00070, k_gtos_frontend_icon_table[4].uv, k_gtos_frontend_icon_table[4].wh, col);
+                        add_sprite_prim(ot, 0x00d00070, k_gtos_frontend_icon_table[4].uv, k_gtos_frontend_icon_table[4].wh, col);
                         break;
                     case MENU_FOOTER_CANCEL_CENTER:
-                        add_sprt(ot, 0x00d00078, k_gtos_frontend_icon_table[4].uv, k_gtos_frontend_icon_table[4].wh, col);
+                        add_sprite_prim(ot, 0x00d00078, k_gtos_frontend_icon_table[4].uv, k_gtos_frontend_icon_table[4].wh, col);
                         break;
                 }
                 x = 192;
@@ -235,11 +234,11 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                 }
                 {
                     IconInfo *ic = &k_gtos_frontend_icon_table[y];
-                    add_sprt(ot, (x & 0xffff) | 0x00d00000, ic->uv, ic->wh, col);
+                    add_sprite_prim(ot, (x & 0xffff) | 0x00d00000, ic->uv, ic->wh, col);
                 }
             }
             draw_box_ot(&box, ot, 0, 208, 319, 208, 0x00333333);
-            add_draw_mode(ot, (unsigned short)(((signed char)(k_gtos_frontend_icon_table[0].tpage | 0x20)) | 0x200));
+            add_tpage_prim(ot, (unsigned short)(((signed char)(k_gtos_frontend_icon_table[0].tpage | 0x20)) | 0x200));
         }
         add_draw_area(ot + 4, fb_y << 11, fb_y << 10, ((fb_y + 239) << 10) | 0x13f);
     }
@@ -311,18 +310,18 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                 do {
                     unsigned int xy = (x & 0xffff) | y_hi;
                     struct FontGlyph *g = (struct FontGlyph *)(((unsigned int)ch << 3) + glyphs);
-                    add_sprt(ot + 4, xy, g->uv | (g_gtmain_ui_font_clut_id << 16), g->wh, rgb);
+                    add_sprite_prim(ot + 4, xy, g->uv | (g_gtmain_ui_font_clut_id << 16), g->wh, rgb);
                     ch = (unsigned char)*str++;
                     x += g->adv;
                 } while (ch != 0);
             }
-            add_draw_mode(ot + 4, 552);
+            add_tpage_prim(ot + 4, 552);
         } else {
             bright = t >> 1;
-            bmp_font_select(3);
-            font_set_code(2);
-            bmp_font_set_color((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
-            w = font_string_width_gtos(3, str);
+            font_set_face(3);
+            font_set_mode(2);
+            font_set_tint((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
+            w = font_string_width(3, str);
             x = x_off + ((320 - w) >> 1);
             if (entry->align != MENU_HDR_ALIGN_LEFT) {
                 if (entry->align == MENU_HDR_ALIGN_SPLASH) {
@@ -335,7 +334,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             }
             y = y_off + 17;
         draw_sys_text:
-            bmp_font_draw_string((int)(ot + 4), x, y, (int)str);
+            font_print_string((int)(ot + 4), x, y, (int)str);
             DRAW_LINE(ot + 4, x, y + 24, x + w - 1, y + 24, (unsigned char)t);
         }
 
@@ -370,12 +369,12 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                     case MENU_FOOTER_CANCEL_LEFT:
                         x = 128;
                         y = 5;
-                        add_sprt(ot, 0x00d00030, k_gtos_frontend_icon_table[6].uv, k_gtos_frontend_icon_table[6].wh, col);
+                        add_sprite_prim(ot, 0x00d00030, k_gtos_frontend_icon_table[6].uv, k_gtos_frontend_icon_table[6].wh, col);
                         break;
                     case MENU_FOOTER_CANCEL_CENTER:
                         x = 56;
                         y = 5;
-                        add_sprt(ot, 0x00d00078, k_gtos_frontend_icon_table[6].uv, k_gtos_frontend_icon_table[6].wh, col);
+                        add_sprite_prim(ot, 0x00d00078, k_gtos_frontend_icon_table[6].uv, k_gtos_frontend_icon_table[6].wh, col);
                         break;
                     case MENU_FOOTER_NONE:
                         y = -1;
@@ -383,7 +382,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                 }
                 if (y >= 0) {
                     IconInfo *ic = &k_gtos_frontend_icon_table[y];
-                    add_sprt(ot, (x & 0xffff) | 0x00d00000, ic->uv, ic->wh, col);
+                    add_sprite_prim(ot, (x & 0xffff) | 0x00d00000, ic->uv, ic->wh, col);
                 }
                 x = 192;
                 y = ((ctx->u98[1] & 0xf0) == 0x20) ? 1 : 0;
@@ -393,11 +392,11 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                 }
                 {
                     IconInfo *ic = &k_gtos_frontend_icon_table[y];
-                    add_sprt(ot, (x & 0xffff) | 0x00d00000, ic->uv, ic->wh, col);
+                    add_sprite_prim(ot, (x & 0xffff) | 0x00d00000, ic->uv, ic->wh, col);
                 }
             }
             draw_box_ot(&box, ot, 0, 208, 319, 208, 0x00333333);
-            add_draw_mode(ot, (unsigned short)(((signed char)(k_gtos_frontend_icon_table[0].tpage | 0x20)) | 0x200));
+            add_tpage_prim(ot, (unsigned short)(((signed char)(k_gtos_frontend_icon_table[0].tpage | 0x20)) | 0x200));
         }
         add_draw_area(ot + 4, fb_y << 11, fb_y << 10, ((fb_y + 239) << 10) | 0x13f);
     }

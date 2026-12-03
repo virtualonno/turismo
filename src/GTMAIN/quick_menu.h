@@ -18,7 +18,8 @@ struct QuickMenuState {
     unsigned char course;       /* records row drawn highlighted */
 };
 
-extern struct QuickMenuState g_gtmain_quick_menu_state;
+extern char g_gtmain_quick_menu_state[];
+#define QUICK_MENU_STATE (*(struct QuickMenuState *)g_gtmain_quick_menu_state)
 
 int quick_menu_run(struct GTScreenDescriptor *screen, int can_replay, struct ScrollMenu *menu, char *actions, int kind);
 

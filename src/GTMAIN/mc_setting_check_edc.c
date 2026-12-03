@@ -2,9 +2,8 @@
 #include "setting.h"
 #include "gtmain_internal.h"
 
-
-int mc_setting_check_edc(struct SettingData *settings)
+int setting_verify_edc(struct SettingData *settings)
 {
-    return 0 - (unsigned char)((settings->edc ^ compute_edc_checksum(settings, 0x3860)) != 0);
+    return 0 - (unsigned char)((settings->edc ^ calc_edc(settings, 0x3860)) != 0);
 }
-asm("\t.globl\tsetting_verify_edc\nsetting_verify_edc = mc_setting_check_edc\n");
+

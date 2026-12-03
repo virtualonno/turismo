@@ -1,10 +1,10 @@
 #ifdef VERSION_US
 /* The machine name string for a car index. */
 extern int g_gtos_us_sysdat_car_names;
-int pstr_skip();
+char *pstr_skip(char *p, int count);
 
 int machine_name(int car)
 {
-    return pstr_skip(g_gtos_us_sysdat_car_names, car) + 1;
+    return (int)(pstr_skip((char *)g_gtos_us_sysdat_car_names, car) + 1);
 }
 #endif

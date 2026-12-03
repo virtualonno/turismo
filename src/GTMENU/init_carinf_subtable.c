@@ -2,8 +2,7 @@
 #include "carinf_db.h"
 #include "gtmenu_internal.h"
 
-
-void init_carinf_subtable(CarinfTable *table)
+void carinf_relocate_table(CarinfTable *table)
 {
     char *entries = (char *)(table + 1);
     int size = table->count * table->entry_size;

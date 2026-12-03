@@ -1,5 +1,6 @@
 #include "pause_menu.h"
 #include "player_pad.h"
+#include "race_font.h"
 
 extern char g_gtmain_pause_selected_idx;
 extern char g_gtmain_pause_item_count;
@@ -232,4 +233,111 @@ void update_pause_menu(void)
     }
     play_race_sfx(v3);
 #endif
+}
+
+/* Pause menu and Ghost setting. */
+
+extern RECT g_gtmain_pause_menu_box;
+extern short g_gtmain_finish_phase;
+extern int g_gtmain_ot_cur_prio1_overlay;
+extern char g_gtmain_pause_blink_frame;
+#ifdef VERSION_WEST
+extern char *g_gtmain_us_pause_label_table[8];
+extern char g_gtmain_locale_text_bank_off_on[];
+int crt_sprintf_gtos_alias(char *, const char *, ...);
+#else
+#endif
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int text);
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
+
+void draw_pause_menu(void)
+{
+    RECT *box;
+    short bounds[4];
+#ifdef VERSION_WEST
+    char buf[256];
+#endif
+    int x;
+    int y;
+    int w;
+    int h;
+    int prim;
+    int i;
+    int count;
+    int selected;
+    char *str;
+#ifdef VERSION_WEST
+    char *setting_text;
+    int item;
+#endif
+    int text_width;
+    int color;
+    int blink_frame;
+#ifdef VERSION_WEST
+    int blink;
+    char *out;
+#endif
+
+    if (g_gtmain_pause_active == 0) {
+        return;
+    }
+    if (g_gtmain_finish_phase != 0) {
+        return;
+    }
+    /* kept: holds &g_gtmain_pause_menu_box in a base register across field loads */
+    __asm__("" : "=r"(box) : "0"(&g_gtmain_pause_menu_box));
+    y = box->y;
+    x = box->x;
+    bounds[0] = x;
+    bounds[1] = y;
+    w = box->w;
+    h = box->h;
+    bounds[2] = x + w;
+    bounds[3] = y + h;
+    prim = g_gtmain_ot_cur_prio1_overlay;
+    prim = add_tpage_prim(prim, 64);
+    prim = draw_rect_poly(prim, bounds, 0x2606060);
+    font_set_face(RACE_FONT_8);
+    y += 3;
+    blink_frame = g_gtmain_pause_blink_frame++;
+    count = g_gtmain_pause_item_count;
+    selected = g_gtmain_pause_selected_idx;
+    for (i = 0; i < count; i++) {
+#ifdef VERSION_WEST
+        blink = blink_frame & 1;
+        item = g_gtmain_pause_active_list_ptr[i];
+        str = g_gtmain_us_pause_label_table[item];
+        color = 0x808080;
+        /* preserves buf base pointer reload inside the pause item loop */
+        out = buf;
+        if (blink && i == selected) {
+            color = 0x80;
+        }
+        font_set_tint(color);
+        if (item == PAUSE_ITEM_GHOST) {
+            setting_text = g_gtmain_locale_text_bank_off_on + 5;
+            if (g_gtmain_ghost_visibility_flag) {
+                setting_text = g_gtmain_locale_text_bank_off_on;
+            }
+            crt_sprintf_gtos_alias(out, "%s %s", str, setting_text);
+            str = buf;
+            font_string_width(RACE_FONT_8, str);
+        }
+        text_width = font_string_width(RACE_FONT_8, str);
+#else
+        str = g_gtmain_pause_active_list_ptr[i] + 1;
+        text_width = font_string_width(RACE_FONT_8, str);
+        color = 0x808080;
+        if ((blink_frame & 1) && i == selected) {
+            color = 0x80;
+        }
+        font_set_tint(color);
+#endif
+        font_print_string(prim, x + ((w - text_width) >> 1), y, str);
+        y += 10;
+    }
 }

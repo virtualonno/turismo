@@ -49,7 +49,7 @@ void load_pit_menu_assets(void)
     cd_set_drive_mode(0x80);
     i = 0;
     j = 0;
-    h = cd_load_file_retry(crt_getenv((int)"pitmenu.file"), (int)g_gtmain_race_prim_pool_0, 0, 0);
+    h = cd_load_file_retry((char *)crt_getenv((int)"pitmenu.file"), (int)g_gtmain_race_prim_pool_0, 0, 0);
     do {
         if (((PitSprite *)g_gtmain_frontend_icon_sprites)[j].page >= 16) {
             x = (((PitSprite *)g_gtmain_frontend_icon_sprites)[j].page - 16) << 6;
@@ -104,8 +104,7 @@ void load_pit_menu_assets(void)
     tim_upload_image((g_gtmain_car_staging_buf_1 + tim_offset), row << 16 | 0x200, -1, 0x780200, -1, 0);
     i++;
     row = n;
-    /* cba (CLUT Base Address; France/US demo GTMAIN 0x80041ce4 prints "cba: %d\n"
-     * after masking with 0xffe0; retail JP stores the unmasked CLUT word directly). */
+    /* Store the pit-font CLUT base address directly from the upload row. */
     *(short *)&g_gtmain_pit_font_clut_b = row << 6 | 0x20;
     pack_decompress_entry(h, i, (int)(g_gtmain_car_staging_buf_1 + tim_offset), 0);
     tim_upload_image((g_gtmain_car_staging_buf_1 + tim_offset), row << 16 | 0x200, -1, 0x240, -1, 0);

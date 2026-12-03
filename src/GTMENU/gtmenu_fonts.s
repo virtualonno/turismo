@@ -1,4 +1,4 @@
-; GTMENU bitmap fonts 0..3, glyph row pointer tables, font atlases, and JP Shift-JIS table.
+; Menu bitmap fonts 0..3, glyph row pointer tables, font atlases, and Shift-JIS table.
 	opt	c+
 	xdef	k_gtmenu_font0_glyphs
 	xdef	k_gtmenu_font0_kern_rows

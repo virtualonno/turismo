@@ -1,9 +1,8 @@
-/* Japan GTMAIN menu descriptors, custom-font tuning captions, race/memory-card
- * strings (ASCII and EUC-JP), and cup event name table (.data, 4,656 B). */
+/* Menu descriptors, custom-font tuning captions, race/memory-card strings,
+ * and cup event name table. */
 
 #include "gt_screen_descriptor.h"
 #include "gtmain_internal.h"
-
 
 extern char g_gtos_cup_s_0[];
 extern char g_gtos_cup_s_1[];
@@ -181,7 +180,7 @@ unsigned char k_gt_tune_desc_muffler_sports[12] = { 0x2b, 0x46, 0x0a, 0x33, 0x47
 unsigned char k_gt_tune_desc_muffler_competition[8] = { 0x5f, 0x5d, 0x8e, 0x47, 0x40, 0x4e, 0x0a, 0x00 };
 unsigned char k_gt_tune_desc_muffler_racing[16] = { 0x51, 0x0a, 0x2b, 0x8e, 0x2b, 0x36, 0x51, 0x0a, 0x36, 0x47, 0x40, 0x4e, 0x0a, 0x00, 0x00, 0x00 };
 unsigned char k_gt_tune_desc_intercooler_high_cap[12] = { 0x80, 0x8d, 0x91, 0x1b, 0x54, 0x2f, 0x0a, 0x24, 0x0a, 0x4e, 0x0a, 0x00 };
-char k_gtmain_ui_end_label[4] = "END";
+char k_osk_end_key_str[4] = "END";
 
 /* Race types and results. */
 char k_gtmain_str_single_race[12] = "Single Race";
@@ -213,7 +212,7 @@ char k_gtmain_str_records_ellipsis[12] = "Records ...";
 char k_gtmain_str_menu_replay[8] = "Replay";
 char k_gtmain_str_save_replay[16] = "Save Replay ...";
 char k_gtmain_str_load_ghost_replay[24] = "Load Ghost Replay ...";
-char k_gtmain_str_menu_exit[8] = "Exit";
+char g_rpl_lbl_4[8] = "Exit";
 char k_gtmain_str_check_grid[16] = "Check Grid ...";
 char k_gtmain_str_grid[8] = "Grid";
 char k_gtmain_str_machine[8] = "Machine";
@@ -282,7 +281,7 @@ char k_gtmain_unit_power_ps_slash[4] = "PS/";
 char g_gtmain_str_max_power[12] = "Max Power";
 char k_gtmain_str_max_torque[12] = "Max Torque";
 char k_gtmain_btn_label_r1[4] = "R1";
-char g_gtmain_btn_label_l1[4] = "L1";
+char tune_part_summary_screen[4] = "L1";
 char g_gtmain_btn_label_r[4] = "R";
 char k_gtmain_btn_label_l[4] = "L";
 char k_gtmain_mc_files_free_fmt[20] = "%d/%d files free.";
@@ -345,7 +344,7 @@ char k_gtmain_str_gear_final[8] = "Final";
 char k_gtmain_str_turbo_boost[8] = "Boost";
 char k_gt_tune_lbl_front_stabilizer[20] = "Front Stabilizer";
 char k_gt_tune_lbl_rear_stabilizer[16] = "Rear Stabilizer";
-char k_gtmain_tire_str_normal[8] = "Normal";
+char k_gt_tune_lbl_normal[8] = "Normal";
 char k_gtmain_tire_fmt_front[8] = "F:%s";
 char k_gtmain_tire_fmt_rear[8] = "R:%s";
 char k_gt_tune_lbl_semi_r_hh[16] = "Semi-R : H H";
@@ -360,9 +359,9 @@ char k_gt_tune_lbl_racing[8] = "Racing";
 char k_gt_tune_lbl_sports[8] = "Sports";
 char k_gt_tune_lbl_semi_racing[12] = "Semi Racing";
 char k_gt_tune_lbl_racing_support[16] = "Racing Support";
-char k_gtmain_tire_str_soft[8] = "Soft";
+char k_gt_tune_lbl_soft[8] = "Soft";
 char k_gt_tune_lbl_medium[8] = "Midium";
-char k_gtmain_tire_str_hard[8] = "Hard";
+char k_gt_tune_lbl_hard[8] = "Hard";
 char k_gt_tune_lbl_tuned_rom[12] = "Tuned Rom";
 char k_gt_tune_lbl_spec1[8] = "Spec 1";
 char k_gt_tune_lbl_spec2[8] = "Spec 2";
@@ -497,16 +496,9 @@ struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc = {
     race_menu_exit_init, menu_screen_noop, 0,
 };
 
-asm(
-    "\t.globl\tg_rpl_lbl_4\ng_rpl_lbl_4 = k_gtmain_str_menu_exit\n"
-    "\t.globl\tk_gtmain_empty_label_str\nk_gtmain_empty_label_str = k_gtmain_empty_text_label\n"
-    "\t.globl\tg_tune_empty\ng_tune_empty = k_gtmain_empty_text_label\n"
-    "\t.globl\tk_gt_tune_lbl_normal\nk_gt_tune_lbl_normal = k_gtmain_tire_str_normal\n"
-    "\t.globl\tk_gt_tune_lbl_soft\nk_gt_tune_lbl_soft = k_gtmain_tire_str_soft\n"
-    "\t.globl\tk_gt_tune_lbl_hard\nk_gt_tune_lbl_hard = k_gtmain_tire_str_hard\n"
-    "\t.globl\tk_gtmain_replay_list_str_new_file\nk_gtmain_replay_list_str_new_file = k_gtmain_eu_mc_new_file_label\n"
-    "\t.globl\tk_gtmain_replay_list_str_exit\nk_gtmain_replay_list_str_exit = k_gtmain_eu_mc_exit_label\n"
-    "\t.globl\tg_mc_act_0\ng_mc_act_0 = k_gtmain_eu_mc_overwrite_txt\n"
-    "\t.globl\tg_mc_act_7\ng_mc_act_7 = k_gtmain_eu_mc_cancel_txt\n"
-    "\t.globl\tg_mc_act_6\ng_mc_act_6 = k_gtmain_eu_mc_new_file_txt\n"
-    "\t.globl\tg_mc_act_1\ng_mc_act_1 = k_gtmain_mc_delete_txt\n");
+asm("\t.globl\tk_gtmain_empty_label_str\n"
+    "k_gtmain_empty_label_str = k_gtmain_empty_text_label\n"
+    "\t.globl\tg_tune_empty\n"
+    "g_tune_empty = k_gtmain_empty_text_label\n"
+    "\t.globl\tg_mc_act_1\n"
+    "g_mc_act_1 = k_gtmain_mc_delete_txt\n");

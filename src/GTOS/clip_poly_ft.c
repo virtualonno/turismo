@@ -1,38 +1,6 @@
 /* View-frustum polygon clipping and flat-textured GPU packet emission. */
 #include "gt_render.h"
 
-#define GTE_CTC2(reg, val) __asm__ volatile ("ctc2 %0, $" #reg : : "r"(val))
-#define GTE_CTC2_MEM(reg, val) __asm__ volatile ("ctc2 %0, $" #reg : : "r"(val) : "memory")
-#define GTE_MTC2(reg, val) \
-    __asm__ volatile (".set noreorder; mtc2 %0, $" #reg "; .set reorder" : : "r"(val))
-#define GTE_MFC2_NR(reg, dst) \
-    __asm__ volatile (".set noreorder; mfc2 %0, $" #reg "; .set reorder" : "=r"(dst))
-#define GTE_SWC2_NR(reg, mem) \
-    __asm__ volatile (".set noreorder; swc2 $" #reg ", %0; .set reorder" : "=m"(mem))
-
-#define GTE_LOAD_MAT5(arr, c0, c1, c2, c3, c4) { \
-    int _mat0 = *(volatile int *)&(arr)[0]; \
-    int _mat1 = *(volatile int *)&(arr)[1]; \
-    GTE_CTC2(c0, _mat0); \
-    _mat0 = *(volatile int *)&(arr)[2]; \
-    GTE_CTC2(c1, _mat1); \
-    _mat1 = *(volatile int *)&(arr)[3]; \
-    GTE_CTC2(c2, _mat0); \
-    _mat0 = *(volatile int *)&(arr)[4]; \
-    GTE_CTC2(c3, _mat1); \
-    GTE_CTC2(c4, _mat0); \
-}
-
-#define GTE_LOAD_VEC3(arr, c0, c1, c2) { \
-    int _vec0 = *(volatile int *)&(arr)[0]; \
-    int _vec1 = *(volatile int *)&(arr)[1]; \
-    GTE_CTC2(c0, _vec0); \
-    _vec0 = *(volatile int *)&(arr)[2]; \
-    GTE_CTC2(c1, _vec1); \
-    GTE_CTC2(c2, _vec0); \
-}
-
-
 typedef struct {
     union {
         struct {
@@ -54,7 +22,7 @@ typedef struct {
     unsigned int rgb;
     short dist[5];
     unsigned short outcode;
-} ClipVert;
+} FrustumClipVert;
 
 typedef struct {
     unsigned int tag;
@@ -87,39 +55,7 @@ typedef struct {
     unsigned short uv2_pad;
 } ClipPolyFT3;
 
-typedef struct {
-    int before_near_z_padding[2];
-    unsigned short near_z;
-    unsigned short after_near_z_padding;
-    int far_color[3];
-    int before_geom_screen_padding[2];
-    unsigned short geom_screen;
-    unsigned short dqa;
-    int dqb;
-    int before_mv_tr_padding[11];
-    int mv_tr[3];
-    int mv_mat[5];
-    int light_mat[5];
-    int color_mat[5];
-    unsigned int rgb_code;
-    int pad_a0;
-    unsigned short clut;
-    unsigned short tpage;
-    void *ot;
-    unsigned char *pkt_start;
-    unsigned char *pkt_head;
-    unsigned char *pkt_end;
-    short vert_count;
-    unsigned short clip_or;
-    short cross_budget;
-    short pad_be;
-    ClipVert **list_in;
-    ClipVert **list_out;
-    ClipVert *vert_pool;
-    ClipVert *buf_a[15];
-    ClipVert *buf_b[15];
-    ClipVert verts[1];
-} ClipPolyCtx;
+#include "clip_poly_ctx.h"
 
 int clip_poly_ft(ClipPolyCtx *ctx)
 {
@@ -128,8 +64,8 @@ int clip_poly_ft(ClipPolyCtx *ctx)
     int clip_and;
     unsigned int clip_or;
     unsigned int near_z;
-    ClipVert *vp;
-    ClipVert **list_ptr;
+    FrustumClipVert *vp;
+    FrustumClipVert **list_ptr;
     unsigned char *pkt;
     unsigned int rem_or;
     int plane;
@@ -217,9 +153,9 @@ int clip_poly_ft(ClipPolyCtx *ctx)
     mask = 1;
     do {
         unsigned int hit;
-        ClipVert **in_p;
-        ClipVert **out_p;
-        ClipVert **out_base;
+        FrustumClipVert **in_p;
+        FrustumClipVert **out_p;
+        FrustumClipVert **out_base;
         int n;
 
         mask <<= plane;
@@ -240,8 +176,8 @@ int clip_poly_ft(ClipPolyCtx *ctx)
             ctx->cross_budget = 2;
 
             while (n != 0) {
-                ClipVert *v0 = in_p[0];
-                ClipVert *v1 = in_p[1];
+                FrustumClipVert *v0 = in_p[0];
+                FrustumClipVert *v1 = in_p[1];
                 unsigned int o0 = v0->outcode;
                 unsigned int o1 = v1->outcode;
                 o0 &= mask;
@@ -251,7 +187,7 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                     *out_p++ = v0;
                 n--;
                 if (o0 != o1) {
-                    ClipVert *new_v;
+                    FrustumClipVert *new_v;
                     int d0;
                     if (o0 != 0) {
                         new_v = v0;
@@ -393,10 +329,10 @@ int clip_poly_ft(ClipPolyCtx *ctx)
         unsigned short tpage;
         unsigned short clut;
         int n;
-        ClipVert **head;
-        ClipVert **tail;
-        ClipVert *va;
-        ClipVert *vb;
+        FrustumClipVert **head;
+        FrustumClipVert **tail;
+        FrustumClipVert *va;
+        FrustumClipVert *vb;
         unsigned char *last_pkt;
         unsigned int p0_sh;
         unsigned char *ot;

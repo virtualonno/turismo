@@ -1,6 +1,6 @@
 /* Plays a sound-effect entry at a volume and pan; a negative priority takes
  * the entry's own. */
-#include "sound_driver.h"
+#include "gt_sound.h"
 #include "sound_entry_def.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -30,4 +30,14 @@ void sfx_play_entry(SoundEntry *entry, int vol, int pan, int prio)
     }
     param.rev = entry->rev;
     voice_play(0, &param);
+}
+
+void sfx_play_stereo(SoundEntry *entry, int stereo)
+{
+    if (stereo == 0) {
+        sfx_play_entry(entry, 0x4000, 0x40, 0);
+    } else {
+        sfx_play_entry(entry, 0x4000, 0, 0);
+        sfx_play_entry(entry + 1, 0x4000, 0x7f, 0);
+    }
 }

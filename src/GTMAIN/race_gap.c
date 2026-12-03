@@ -1,18 +1,13 @@
 /* Race gap text and its display lifetime. */
 
+#include "car_physics.h"
 #include "race_gap.h"
 #include "race_timing.h"
 #include "gt_crt.h"
 
 extern char gap_text[];
 extern int frame_rate;
-int format_race_time();
-
-typedef struct {
-    char before_kind_padding[26];
-    short kind;
-    char tail_padding[3352];
-} RaceCar;
+char *format_race_time(char *buf, unsigned int time_ms);
 
 extern char g_gtmain_car_slots[];
 
@@ -24,7 +19,7 @@ void race_set_gap(int car_idx, int ms)
     int i;
     char *text;
 
-    kind = ((RaceCar *)g_gtmain_car_slots)[car_idx].kind;
+    kind = ((CarSlot *)g_gtmain_car_slots)[car_idx].driver;
     if (kind >= 4)
         return;
     if (kind <= 0)

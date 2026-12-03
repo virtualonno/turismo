@@ -2,9 +2,8 @@
 #include <libspu.h>
 #include "gtos_state.h"
 #include "gtmain_internal.h"
-void spu_set_transfer_mode();
-
 #include "psx_hw.h"
+void spu_set_transfer_mode(int mode);
 
 #if defined(VERSION_US)
 extern int g_gtmain_us_vsync_tick_count;
@@ -16,17 +15,15 @@ extern int g_gtmain_eu_vsync_tick_count;
 #define TICK_COUNT g_gtmain_vsync_tick_count
 #endif
 
-/* Original Polyphony name: gtosExit (Test Drive GTMAIN 0x8004c390:
- * "gtosExit(%dbyte): EDC = %08X\n"). */
-void gtosExit(int state_buf)
+/* Serialize SPU driver state with its EDC checksum into the handoff buffer. */
+void gtosExit(GtosSpuState *state)
 {
-    GtosSpuState *state = (GtosSpuState *)state_buf;
     int i;
     int elapsed = TICK_COUNT / GTOS_STATE_FRAME_RATE;
-    int total = ((int *)state->data)[GTOS_STATE_ELAPSED_SECONDS_OFFSET / 4];
+    int total = state->elapsed_seconds;
     state->magic = GTOS_STATE_MAGIC;
-    ((int *)state->data)[GTOS_STATE_ELAPSED_SECONDS_OFFSET / 4] = elapsed + total;
-    state->checksum = compute_edc_checksum((void *)state, offsetof(GtosSpuState, checksum));
+    state->elapsed_seconds = elapsed + total;
+    state->checksum = calc_edc((void *)state, offsetof(GtosSpuState, checksum));
     i = 0;
     do {
         short *voice = (volatile short *)(SPU_REG_BASE + (i * SPU_VREG_COUNT * sizeof(short)));
@@ -36,6 +33,6 @@ void gtosExit(int state_buf)
     } while (i < SPU_VOICE_COUNT);
     spu_set_transfer_addr(0x2000);
     spu_set_transfer_mode(0);
-    SpuWrite((unsigned char *)state_buf, 0xb3c0);
+    SpuWrite((unsigned char *)state, 0xb3c0);
     SpuIsTransferCompleted(1);
 }

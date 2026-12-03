@@ -1,25 +1,22 @@
+#include "car_physics.h"
 #include "gt_crt.h"
 #include "race_font.h"
 
-struct LapCounterCarSlot {
-    unsigned char pad[0x60];
-    short lap;
-};
 extern short g_gtmain_race_lap_limit;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char k_gtmain_hud_lap_label[];
 #else
 const char k_gtmain_hud_lap_label[4] = "LAP";
 #endif
-void font_set_tint(int);
-void font_set_face(int);
+void font_set_tint(unsigned int rgb);
+void font_set_face(int font);
 void font_printf(int ot, int x, int y, char *fmt, ...);
 int font_print_string(int ot, int x, int y, int text);
 
-void draw_lap_counter(void *ot, int x, int y, struct LapCounterCarSlot *car)
+void draw_lap_counter(void *ot, int x, int y, CarSlot *car)
 {
     char buf[32];
-    int lap = car->lap;
+    int lap = car->phys.lap;
     int total;
     if (lap <= 0) {
         lap = 1;

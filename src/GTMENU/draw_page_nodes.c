@@ -8,26 +8,15 @@ typedef struct {
     int *prev;
 } PagePrevDrawnNode;
 
-typedef struct {
-    int *image_type;
-    int *unused_slot_1;
-    int *text_type;
-    int *table_type;
-    int *tag_type;
-    int *unused_slot_5;
-    PageNode *image_node;
-} PageLastDrawnNodes;
-
 extern int g_gtmenu_nav_rects_built;
 extern PagePrevDrawnNode g_gtmenu_page_prev_drawn_node;
-extern PageLastDrawnNodes g_gtmenu_page_last_drawn_nodes;
 
-void draw_page_text(void *ot, void *node_p);
+void draw_page_text(void *ot, PageTextDrawNode **node_p);
 void apply_volume_noop_us(void *ot, PageImage *node);
-void begin_page_anchor(void *node);
+void begin_page_anchor(MenuNode *node);
 void draw_page_table(void *ot, PageTable **table_p);
 void draw_page_box(u_long *ot, PageBox *box);
-void apply_page_tag(void *node);
+void apply_page_tag(TagNode *node);
 
 void draw_page_nodes(void *ot, PageNode **head)
 {
@@ -37,7 +26,7 @@ void draw_page_nodes(void *ot, PageNode **head)
     for (cur = *head; cur != 0; cur = cur->next) {
         switch (*cur->data.type) {
         case PAGE_NODE_TEXT:
-            draw_page_text(ot, cur);
+            draw_page_text(ot, (PageTextDrawNode **)cur);
             g_gtmenu_page_last_drawn_nodes.text_type = cur->data.type;
             break;
         case PAGE_NODE_IMAGE:
@@ -46,17 +35,17 @@ void draw_page_nodes(void *ot, PageNode **head)
             g_gtmenu_page_last_drawn_nodes.image_type = cur->data.type;
             break;
         case PAGE_NODE_ANCHOR:
-            begin_page_anchor(cur);
+            begin_page_anchor((MenuNode *)cur);
             break;
         case PAGE_NODE_TABLE:
-            draw_page_table(ot, cur);
+            draw_page_table(ot, (PageTable **)cur);
             g_gtmenu_page_last_drawn_nodes.table_type = cur->data.type;
             break;
         case PAGE_NODE_BOX:
             draw_page_box(ot, cur->data.box);
             break;
         default:
-            apply_page_tag(cur->data.raw);
+            apply_page_tag((TagNode *)cur->data.raw);
             g_gtmenu_page_last_drawn_nodes.tag_type = cur->data.type;
             break;
         }

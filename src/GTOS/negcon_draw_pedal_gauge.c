@@ -15,16 +15,16 @@ extern char k_gtos_jp_ctrl_max_label[];
 extern char k_gtos_jp_ctrl_not_avail_label[];
 #endif
 
-int menu_palette_color(int, int);
-int pack_gray_rgb(int);
-int menu_pulse_channel(int, int);
+int menu_palette_color(int index, int level);
+int menu_gray_color(int gray);
+int menu_pulse_channel(int channel, int scale);
 void draw_sprite(TextureSprite *, unsigned int *, int, int, int);
-int draw_text_kerned(int, int, int, int, int);
-void *add_draw_mode(unsigned int *, unsigned short);
-void bmp_font_select(int);
-void font_set_code(int);
-void bmp_font_set_color(unsigned int);
-void *add_rect_outline(void *, int *, unsigned int);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void font_set_face(int font);
+void font_set_mode(int code);
+void font_set_tint(unsigned int rgb);
+void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
                    int ot, int x, int y, int shade, int selection, char *label)
@@ -35,19 +35,19 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
     int halfShade;
     int labelY;
 
-    bmp_font_select(2);
-    font_set_code(0);
+    font_set_face(2);
+    font_set_mode(0);
     halfShade = shade >> 1;
-    bmp_font_set_color(menu_palette_color(7, halfShade));
+    font_set_tint(menu_palette_color(7, halfShade));
     labelY = y + 9;
     span = hi - lo;
-    draw_text_kerned(ot, x, labelY, (int)label, 0);
+    draw_spaced_text(ot, x, labelY, (int)label, 0);
     if (value < 0) {
-        bmp_font_set_color(pack_gray_rgb(halfShade));
+        font_set_tint(menu_gray_color(halfShade));
 #if defined(VERSION_US) || defined(VERSION_EU)
-        draw_text_kerned(ot, x + 128, labelY, (int)(ADJUST_LABELS + 236), 0);
+        draw_spaced_text(ot, x + 128, labelY, (int)(ADJUST_LABELS + 236), 0);
 #else
-        draw_text_kerned(ot, x + 128, labelY, (int)k_gtos_jp_ctrl_not_avail_label, 0);
+        draw_spaced_text(ot, x + 128, labelY, (int)k_gtos_jp_ctrl_not_avail_label, 0);
 #endif
     } else {
         int labelX;
@@ -87,8 +87,8 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
         }
         draw_sprite(&k_gtos_analog_gauge_cursor_sprite, (unsigned int *)ot, x + gauge_scale_x(v, span) - 3, y + 1, halfShade);
 #endif
-        bmp_font_select(1);
-        font_set_code(0);
+        font_set_face(1);
+        font_set_mode(0);
         gauge_draw_band(ot, 0, margin, lo, hi, x, span, y, 5, shade);
         labelX = x + 192;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -112,7 +112,7 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
             coords.y1 = ry1;
             rect = coords;
         }
-        add_rect_outline((void *)ot, (int *)&rect, 0x02000000);
+        draw_rect_outline((void *)ot, (int *)&rect, 0x02000000);
         {
             short rx0 = x - 1;
             short rx1 = x + 257;
@@ -123,7 +123,7 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
             coords.y1 = ry1;
             rect = coords;
         }
-        add_rect_outline((void *)ot, (int *)&rect, pack_gray_rgb(shade));
-        add_draw_mode((unsigned int *)ot, 512);
+        draw_rect_outline((void *)ot, (int *)&rect, menu_gray_color(shade));
+        add_tpage_prim((unsigned int *)ot, 512);
     }
 }

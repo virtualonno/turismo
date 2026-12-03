@@ -1,4 +1,5 @@
 #include "cd_load.h"
+#include "cd_toc.h"
 #include "ordering_table.h"
 #include "boot_internal.h"
 
@@ -8,7 +9,6 @@ static int k_boot_splash_stage_sentinel[4] = {
     (int)draw_splash_page1,
     0,
 };
-asm("\t.globl\tk_boot_splash_draw_stages\nk_boot_splash_draw_stages = k_boot_splash_stage_sentinel + 4\n");
 int g_boot_splash_stage_idx = 0;
 int g_boot_splash_frame_timer = 0;
 
@@ -41,15 +41,13 @@ void splash_update(void)
     }
 }
 
-extern int k_boot_splash_draw_stages[3];
-
 int splash_is_done(void)
 {
-    if (k_boot_splash_draw_stages[g_boot_splash_stage_idx] == 0 && g_boot_splash_frame_timer >= 34) {
+    if ((k_boot_splash_stage_sentinel + 1)[g_boot_splash_stage_idx] == 0 && g_boot_splash_frame_timer >= 34) {
         return 1;
     }
     return 0;
 }
 
 struct OtPool g_boot_ot_pool_state;
-unsigned char g_boot_cd_toc_entries[104][2];
+struct Toc g_boot_cd_toc_entries[104];

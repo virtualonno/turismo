@@ -7,7 +7,6 @@
 #include "movie_ring.h"
 /* MDEC slice decoder: clear a decoder and mark it idle. */
 
-
 void mdec_slice_reset(MdecSlice *m)
 {
     crt_memset(m, 0, 0x1c);
@@ -59,7 +58,6 @@ void mdec_slice_start(MdecSlice *m, int x, int y, int rl)
 }
 
 /* MDEC slice decoder: reset the MDEC and ask the slice loop to stop. */
-
 
 void mdec_slice_abort(MdecSlice *m)
 {

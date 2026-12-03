@@ -1,4 +1,4 @@
-/* GTMAIN low .bss globals. */
+/* Low .bss globals. */
 #include "bss_layout.h"
 #include "inst_bank.h"
 #include "spu_voice.h"
@@ -79,17 +79,17 @@ struct GtmainLowBssWest {
     unsigned char g_gtmain_gap_sector_write_cnt[0x20];
     unsigned char g_gtmain_gap_sector_read_idx[0x20];
     unsigned char g_gtmain_gap_sector_car_ids[0xc0];
-    void *g_gtmain_cd_stream_ring_ptrs;
-    int g_gtmain_cd_stream_cur_dst;
-    int g_gtmain_cd_stream_ring_idx;
-    int g_gtmain_cd_stream_buffered_cnt;
-    int g_gtmain_cd_stream_rem_sectors;
+    void *g_cd_ring_ptrs;
+    int g_cd_ring_cur_dst;
+    int g_cd_ring_write_idx;
+    int g_cd_ring_queued_cnt;
+    int g_cd_ring_rem_sectors;
     char g_gtmain_carinf_filename_buf[0x10];
     int g_gtmain_mc_open_fd;
     int g_gtmain_sprintf_cursor;
-    unsigned char g_gtmain_spu_driver_state[0x1];
-    unsigned char g_gtmain_spu_reverb_active;
-    unsigned char g_gtmain_spu_reverb_dirty;
+    unsigned char g_sound_voice_state[0x1];
+    unsigned char g_sound_reverb_active;
+    unsigned char g_sound_reverb_dirty;
     unsigned char bss_padding_8[0x5];
     struct { struct SpuVoiceState state; unsigned char tail_gap[8]; } spu_voice_pool;
     unsigned char bss_padding_9[0x2d8];
@@ -165,17 +165,17 @@ struct GtmainLowBssJp {
     unsigned char g_gtmain_gap_sector_write_cnt[0x20];
     unsigned char g_gtmain_gap_sector_read_idx[0x20];
     unsigned char g_gtmain_gap_sector_car_ids[0xc0];
-    void *g_gtmain_cd_stream_ring_ptrs;
-    int g_gtmain_cd_stream_cur_dst;
-    int g_gtmain_cd_stream_ring_idx;
-    int g_gtmain_cd_stream_buffered_cnt;
-    int g_gtmain_cd_stream_rem_sectors;
+    void *g_cd_ring_ptrs;
+    int g_cd_ring_cur_dst;
+    int g_cd_ring_write_idx;
+    int g_cd_ring_queued_cnt;
+    int g_cd_ring_rem_sectors;
     char g_gtmain_carinf_filename_buf[0x10];
     int g_gtmain_mc_open_fd;
     int g_gtmain_sprintf_cursor;
-    unsigned char g_gtmain_spu_driver_state[0x1];
-    unsigned char g_gtmain_spu_reverb_active;
-    unsigned char g_gtmain_spu_reverb_dirty;
+    unsigned char g_sound_voice_state[0x1];
+    unsigned char g_sound_reverb_active;
+    unsigned char g_sound_reverb_dirty;
     unsigned char bss_padding_8[0x5];
     struct { struct SpuVoiceState state; unsigned char tail_gap[8]; } spu_voice_pool;
     unsigned char bss_padding_9[0x2d8];
@@ -265,20 +265,20 @@ asm(
     "\t.globl\tg_gtmain_gap_sector_write_cnt\ng_gtmain_gap_sector_write_cnt = s_gtmain_low_bss + 0x1bac\n"
     "\t.globl\tg_gtmain_gap_sector_read_idx\ng_gtmain_gap_sector_read_idx = s_gtmain_low_bss + 0x1bcc\n"
     "\t.globl\tg_gtmain_gap_sector_car_ids\ng_gtmain_gap_sector_car_ids = s_gtmain_low_bss + 0x1bec\n"
-    "\t.globl\tg_gtmain_cd_stream_ring_ptrs\ng_gtmain_cd_stream_ring_ptrs = s_gtmain_low_bss + 0x1cac\n"
-    "\t.globl\tg_gtmain_cd_stream_cur_dst\ng_gtmain_cd_stream_cur_dst = s_gtmain_low_bss + 0x1cb0\n"
-    "\t.globl\tg_gtmain_cd_stream_ring_idx\ng_gtmain_cd_stream_ring_idx = s_gtmain_low_bss + 0x1cb4\n"
-    "\t.globl\tg_gtmain_cd_stream_buffered_cnt\ng_gtmain_cd_stream_buffered_cnt = s_gtmain_low_bss + 0x1cb8\n"
-    "\t.globl\tg_gtmain_cd_stream_rem_sectors\ng_gtmain_cd_stream_rem_sectors = s_gtmain_low_bss + 0x1cbc\n"
+    "\t.globl\tg_cd_ring_ptrs\ng_cd_ring_ptrs = s_gtmain_low_bss + 0x1cac\n"
+    "\t.globl\tg_cd_ring_cur_dst\ng_cd_ring_cur_dst = s_gtmain_low_bss + 0x1cb0\n"
+    "\t.globl\tg_cd_ring_write_idx\ng_cd_ring_write_idx = s_gtmain_low_bss + 0x1cb4\n"
+    "\t.globl\tg_cd_ring_queued_cnt\ng_cd_ring_queued_cnt = s_gtmain_low_bss + 0x1cb8\n"
+    "\t.globl\tg_cd_ring_rem_sectors\ng_cd_ring_rem_sectors = s_gtmain_low_bss + 0x1cbc\n"
     "\t.globl\tg_gtmain_carinf_filename_buf\ng_gtmain_carinf_filename_buf = s_gtmain_low_bss + 0x1cc0\n"
     "\t.globl\tg_gtmain_mc_open_fd\ng_gtmain_mc_open_fd = s_gtmain_low_bss + 0x1cd0\n"
     "\t.globl\tg_gtmain_sprintf_cursor\ng_gtmain_sprintf_cursor = s_gtmain_low_bss + 0x1cd4\n"
-    "\t.globl\tg_gtmain_spu_driver_state\ng_gtmain_spu_driver_state = s_gtmain_low_bss + 0x1cd8\n"
-    "\t.globl\tg_gtmain_spu_reverb_active\ng_gtmain_spu_reverb_active = s_gtmain_low_bss + 0x1cd9\n"
-    "\t.globl\tg_gtmain_spu_reverb_dirty\ng_gtmain_spu_reverb_dirty = s_gtmain_low_bss + 0x1cda\n"
-    "\t.globl\tg_gtmain_spu_voice_pool\ng_gtmain_spu_voice_pool = s_gtmain_low_bss + 0x1ce0\n"
-    "\t.globl\tg_gtmain_seq_engine_state\ng_gtmain_seq_engine_state = s_gtmain_low_bss + 0x20a8\n"
-    "\t.globl\tg_gtmain_seq_engine_tick_rate\ng_gtmain_seq_engine_tick_rate = s_gtmain_low_bss + 0x20ac\n"
+    "\t.globl\tg_sound_voice_state\ng_sound_voice_state = s_gtmain_low_bss + 0x1cd8\n"
+    "\t.globl\tg_sound_reverb_active\ng_sound_reverb_active = s_gtmain_low_bss + 0x1cd9\n"
+    "\t.globl\tg_sound_reverb_dirty\ng_sound_reverb_dirty = s_gtmain_low_bss + 0x1cda\n"
+    "\t.globl\tg_sound_voices\ng_sound_voices = s_gtmain_low_bss + 0x1ce0\n"
+    "\t.globl\tg_seq_state\ng_seq_state = s_gtmain_low_bss + 0x20a8\n"
+    "\t.globl\tg_seq_tick_rate\ng_seq_tick_rate = s_gtmain_low_bss + 0x20ac\n"
 #elif defined(VERSION_EU)
     "\t.globl\tg_gtmain_main_vsync_node\ng_gtmain_main_vsync_node = s_gtmain_low_bss + 0x14\n"
     "\t.globl\tg_gtmain_camera_event_frac_q12\ng_gtmain_camera_event_frac_q12 = s_gtmain_low_bss + 0x1c\n"
@@ -355,20 +355,20 @@ asm(
     "\t.globl\tg_gtmain_gap_sector_write_cnt\ng_gtmain_gap_sector_write_cnt = s_gtmain_low_bss + 0x1bac\n"
     "\t.globl\tg_gtmain_gap_sector_read_idx\ng_gtmain_gap_sector_read_idx = s_gtmain_low_bss + 0x1bcc\n"
     "\t.globl\tg_gtmain_gap_sector_car_ids\ng_gtmain_gap_sector_car_ids = s_gtmain_low_bss + 0x1bec\n"
-    "\t.globl\tg_gtmain_cd_stream_ring_ptrs\ng_gtmain_cd_stream_ring_ptrs = s_gtmain_low_bss + 0x1cac\n"
-    "\t.globl\tg_gtmain_cd_stream_cur_dst\ng_gtmain_cd_stream_cur_dst = s_gtmain_low_bss + 0x1cb0\n"
-    "\t.globl\tg_gtmain_cd_stream_ring_idx\ng_gtmain_cd_stream_ring_idx = s_gtmain_low_bss + 0x1cb4\n"
-    "\t.globl\tg_gtmain_cd_stream_buffered_cnt\ng_gtmain_cd_stream_buffered_cnt = s_gtmain_low_bss + 0x1cb8\n"
-    "\t.globl\tg_gtmain_cd_stream_rem_sectors\ng_gtmain_cd_stream_rem_sectors = s_gtmain_low_bss + 0x1cbc\n"
+    "\t.globl\tg_cd_ring_ptrs\ng_cd_ring_ptrs = s_gtmain_low_bss + 0x1cac\n"
+    "\t.globl\tg_cd_ring_cur_dst\ng_cd_ring_cur_dst = s_gtmain_low_bss + 0x1cb0\n"
+    "\t.globl\tg_cd_ring_write_idx\ng_cd_ring_write_idx = s_gtmain_low_bss + 0x1cb4\n"
+    "\t.globl\tg_cd_ring_queued_cnt\ng_cd_ring_queued_cnt = s_gtmain_low_bss + 0x1cb8\n"
+    "\t.globl\tg_cd_ring_rem_sectors\ng_cd_ring_rem_sectors = s_gtmain_low_bss + 0x1cbc\n"
     "\t.globl\tg_gtmain_carinf_filename_buf\ng_gtmain_carinf_filename_buf = s_gtmain_low_bss + 0x1cc0\n"
     "\t.globl\tg_gtmain_mc_open_fd\ng_gtmain_mc_open_fd = s_gtmain_low_bss + 0x1cd0\n"
     "\t.globl\tg_gtmain_sprintf_cursor\ng_gtmain_sprintf_cursor = s_gtmain_low_bss + 0x1cd4\n"
-    "\t.globl\tg_gtmain_spu_driver_state\ng_gtmain_spu_driver_state = s_gtmain_low_bss + 0x1cd8\n"
-    "\t.globl\tg_gtmain_spu_reverb_active\ng_gtmain_spu_reverb_active = s_gtmain_low_bss + 0x1cd9\n"
-    "\t.globl\tg_gtmain_spu_reverb_dirty\ng_gtmain_spu_reverb_dirty = s_gtmain_low_bss + 0x1cda\n"
-    "\t.globl\tg_gtmain_spu_voice_pool\ng_gtmain_spu_voice_pool = s_gtmain_low_bss + 0x1ce0\n"
-    "\t.globl\tg_gtmain_seq_engine_state\ng_gtmain_seq_engine_state = s_gtmain_low_bss + 0x20a8\n"
-    "\t.globl\tg_gtmain_seq_engine_tick_rate\ng_gtmain_seq_engine_tick_rate = s_gtmain_low_bss + 0x20ac\n"
+    "\t.globl\tg_sound_voice_state\ng_sound_voice_state = s_gtmain_low_bss + 0x1cd8\n"
+    "\t.globl\tg_sound_reverb_active\ng_sound_reverb_active = s_gtmain_low_bss + 0x1cd9\n"
+    "\t.globl\tg_sound_reverb_dirty\ng_sound_reverb_dirty = s_gtmain_low_bss + 0x1cda\n"
+    "\t.globl\tg_sound_voices\ng_sound_voices = s_gtmain_low_bss + 0x1ce0\n"
+    "\t.globl\tg_seq_state\ng_seq_state = s_gtmain_low_bss + 0x20a8\n"
+    "\t.globl\tg_seq_tick_rate\ng_seq_tick_rate = s_gtmain_low_bss + 0x20ac\n"
 #else
     "\t.globl\tg_gtmain_main_vsync_node\ng_gtmain_main_vsync_node = s_gtmain_low_bss + 0x8\n"
     "\t.globl\tg_gtmain_camera_event_frac_q12\ng_gtmain_camera_event_frac_q12 = s_gtmain_low_bss + 0x10\n"
@@ -436,19 +436,19 @@ asm(
     "\t.globl\tg_gtmain_gap_sector_write_cnt\ng_gtmain_gap_sector_write_cnt = s_gtmain_low_bss + 0x1b30\n"
     "\t.globl\tg_gtmain_gap_sector_read_idx\ng_gtmain_gap_sector_read_idx = s_gtmain_low_bss + 0x1b50\n"
     "\t.globl\tg_gtmain_gap_sector_car_ids\ng_gtmain_gap_sector_car_ids = s_gtmain_low_bss + 0x1b70\n"
-    "\t.globl\tg_gtmain_cd_stream_ring_ptrs\ng_gtmain_cd_stream_ring_ptrs = s_gtmain_low_bss + 0x1c30\n"
-    "\t.globl\tg_gtmain_cd_stream_cur_dst\ng_gtmain_cd_stream_cur_dst = s_gtmain_low_bss + 0x1c34\n"
-    "\t.globl\tg_gtmain_cd_stream_ring_idx\ng_gtmain_cd_stream_ring_idx = s_gtmain_low_bss + 0x1c38\n"
-    "\t.globl\tg_gtmain_cd_stream_buffered_cnt\ng_gtmain_cd_stream_buffered_cnt = s_gtmain_low_bss + 0x1c3c\n"
-    "\t.globl\tg_gtmain_cd_stream_rem_sectors\ng_gtmain_cd_stream_rem_sectors = s_gtmain_low_bss + 0x1c40\n"
+    "\t.globl\tg_cd_ring_ptrs\ng_cd_ring_ptrs = s_gtmain_low_bss + 0x1c30\n"
+    "\t.globl\tg_cd_ring_cur_dst\ng_cd_ring_cur_dst = s_gtmain_low_bss + 0x1c34\n"
+    "\t.globl\tg_cd_ring_write_idx\ng_cd_ring_write_idx = s_gtmain_low_bss + 0x1c38\n"
+    "\t.globl\tg_cd_ring_queued_cnt\ng_cd_ring_queued_cnt = s_gtmain_low_bss + 0x1c3c\n"
+    "\t.globl\tg_cd_ring_rem_sectors\ng_cd_ring_rem_sectors = s_gtmain_low_bss + 0x1c40\n"
     "\t.globl\tg_gtmain_carinf_filename_buf\ng_gtmain_carinf_filename_buf = s_gtmain_low_bss + 0x1c44\n"
     "\t.globl\tg_gtmain_mc_open_fd\ng_gtmain_mc_open_fd = s_gtmain_low_bss + 0x1c54\n"
     "\t.globl\tg_gtmain_sprintf_cursor\ng_gtmain_sprintf_cursor = s_gtmain_low_bss + 0x1c58\n"
-    "\t.globl\tg_gtmain_spu_driver_state\ng_gtmain_spu_driver_state = s_gtmain_low_bss + 0x1c5c\n"
-    "\t.globl\tg_gtmain_spu_reverb_active\ng_gtmain_spu_reverb_active = s_gtmain_low_bss + 0x1c5d\n"
-    "\t.globl\tg_gtmain_spu_reverb_dirty\ng_gtmain_spu_reverb_dirty = s_gtmain_low_bss + 0x1c5e\n"
-    "\t.globl\tg_gtmain_spu_voice_pool\ng_gtmain_spu_voice_pool = s_gtmain_low_bss + 0x1c64\n"
-    "\t.globl\tg_gtmain_seq_engine_state\ng_gtmain_seq_engine_state = s_gtmain_low_bss + 0x202c\n"
-    "\t.globl\tg_gtmain_seq_engine_tick_rate\ng_gtmain_seq_engine_tick_rate = s_gtmain_low_bss + 0x2030\n"
+    "\t.globl\tg_sound_voice_state\ng_sound_voice_state = s_gtmain_low_bss + 0x1c5c\n"
+    "\t.globl\tg_sound_reverb_active\ng_sound_reverb_active = s_gtmain_low_bss + 0x1c5d\n"
+    "\t.globl\tg_sound_reverb_dirty\ng_sound_reverb_dirty = s_gtmain_low_bss + 0x1c5e\n"
+    "\t.globl\tg_sound_voices\ng_sound_voices = s_gtmain_low_bss + 0x1c64\n"
+    "\t.globl\tg_seq_state\ng_seq_state = s_gtmain_low_bss + 0x202c\n"
+    "\t.globl\tg_seq_tick_rate\ng_seq_tick_rate = s_gtmain_low_bss + 0x2030\n"
 #endif
 );

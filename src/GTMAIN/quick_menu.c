@@ -9,13 +9,12 @@
 asm("\t.extern\tg_gtmain_quick_menu_state, 20\n");
 extern char g_gtmain_menu_root_screen_desc[];
 
-void race_menu_set_initial_screen();
+void race_menu_set_initial_screen(int screen_ptr);
 #if defined(VERSION_US) || defined(VERSION_EU)
-void xa_init_stream_sector_west(void);
-#else
 void xa_init_stream_sector(void);
+#else
 #endif
-void xa_stop(int);
+void xa_stop(int wait);
 #ifdef VERSION_EU
 int race_menu_run_loop_eu(void);
 #else
@@ -24,17 +23,17 @@ int race_menu_run_loop(void);
 
 int quick_menu_run(struct GTScreenDescriptor *screen, int can_replay, struct ScrollMenu *menu, char *actions, int kind)
 {
-    g_gtmain_quick_menu_state.menu = menu;
-    g_gtmain_quick_menu_state.actions = actions;
-    g_gtmain_quick_menu_state.can_replay = can_replay;
-    g_gtmain_quick_menu_state.car_yaw = 0xe00;
-    g_gtmain_quick_menu_state.show_car = 0;
-    g_gtmain_quick_menu_state.kind = kind;
-    g_gtmain_quick_menu_state.course = g_gtmain_course_ranking_idx;
+    QUICK_MENU_STATE.menu = menu;
+    QUICK_MENU_STATE.actions = actions;
+    QUICK_MENU_STATE.can_replay = can_replay;
+    QUICK_MENU_STATE.car_yaw = 0xe00;
+    QUICK_MENU_STATE.show_car = 0;
+    QUICK_MENU_STATE.kind = kind;
+    QUICK_MENU_STATE.course = g_gtmain_course_ranking_idx;
     race_menu_set_initial_screen(screen);
     race_menu_set_root((struct MenuContext *)g_gtmain_menu_root_ctx, (struct GTScreenDescriptor *)g_gtmain_menu_root_screen_desc);
 #if defined(VERSION_US) || defined(VERSION_EU)
-    xa_init_stream_sector_west();
+    xa_init_stream_sector();
 #else
     xa_init_stream_sector();
 #endif
@@ -45,8 +44,8 @@ int quick_menu_run(struct GTScreenDescriptor *screen, int can_replay, struct Scr
     race_menu_run_loop();
 #endif
     xa_stop(1);
-    printf("---- quick end ( ret = %d ) -----\n", g_gtmain_quick_menu_state.result);
-    return g_gtmain_quick_menu_state.result;
+    printf("---- quick end ( ret = %d ) -----\n", QUICK_MENU_STATE.result);
+    return QUICK_MENU_STATE.result;
 }
 
 /* The GT HiFi quick menu. */
@@ -207,7 +206,6 @@ int quick_menu_1000m(int can_replay)
 }
 #endif
 #endif
-
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #ifdef VERSION_US

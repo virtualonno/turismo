@@ -6,12 +6,12 @@
 #define CURRENT_CAR g_gtmain_us_current_car_ptr
 #define OWNED_PARTS g_gtmain_us_owned_parts_ptr
 #define PART_DATA g_gtos_us_shared_scratch_buf
-#define PART_COUNT part_count_stub_us
+#define PART_COUNT car_db_section_count
 #elif defined(VERSION_EU)
 #define CURRENT_CAR g_gtmain_eu_current_car_ptr
 #define OWNED_PARTS g_gtmain_eu_owned_parts_ptr
 #define PART_DATA g_gtos_eu_shared_scratch_buf
-#define PART_COUNT part_count_stub_eu
+#define PART_COUNT car_db_section_count
 #else
 #define CURRENT_CAR g_gtos_current_car_setting_ptr
 #define OWNED_PARTS g_gtmain_jp_owned_parts_ptr
@@ -58,10 +58,10 @@ void tune_populate_part_slots(struct PartSlotState *state, struct PartSlot *slot
         printf("special model : disable 0\n");
         state[0].flags |= 0x40;
     }
-    owned = (unsigned char *)part_owned_bitmap(OWNED_PARTS, category);
+    owned = (unsigned char *)part_owned_bits(OWNED_PARTS, category);
     count = PART_COUNT(category);
     for (i = 1; i <= count; i++) {
-        if (part_fits_car(car, category, i, (int)PART_DATA))
+        if (gtmain_part_fits_car(car, category, i, (struct DbHdr *)PART_DATA))
             goto havePart;
     }
     printf("not exist : disable 0\n");
@@ -71,12 +71,12 @@ havePart:
         int byte = owned[(i - 1) >> 3];
         int mask = 1 << ((i - 1) & 7);
         if (byte & mask) {
-            type = part_get_type(category, i, PART_DATA);
+            type = part_stage(category, i, PART_DATA);
 #if !defined(VERSION_US) && !defined(VERSION_EU)
             get_part_name(category, i, name);
 #endif
             slot = type + 1;
-            if (part_fits_car(*(unsigned short *)CURRENT_CAR & 0xfff, category, i, (int)PART_DATA)) {
+            if (gtmain_part_fits_car(*(unsigned short *)CURRENT_CAR & 0xfff, category, i, (struct DbHdr *)PART_DATA)) {
 #if defined(VERSION_US) || defined(VERSION_EU)
                 printf("ENABLE  number<%-3.3d> type<%d> name<%s>\n", i, type, "test");
 #else

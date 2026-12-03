@@ -1,15 +1,14 @@
 #include "car_setup.h"
 #include "tune_setting.h"
 #include "gtmain_internal.h"
-extern int g_gtmain_slider_downforce_front_val;
-extern int g_gtmain_slider_downforce_rear_val;
+extern SettingItem g_gtmain_slider_downforce[];
 
 static void tune_write_downforce(void)
 {
     TuneCar **car_ptr = (TuneCar **)&g_gtmain_tune_car_record_ptr;
     unsigned char *front = &(*car_ptr)->downforce_f;
-    *front = (unsigned char)*(unsigned short *)&g_gtmain_slider_downforce_front_val;
-    (*car_ptr)->downforce_r = (unsigned char)*(unsigned short *)&g_gtmain_slider_downforce_rear_val;
+    *front = (unsigned char)g_gtmain_slider_downforce[0].value;
+    (*car_ptr)->downforce_r = (unsigned char)g_gtmain_slider_downforce[1].value;
 }
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
@@ -39,21 +38,19 @@ extern SettingItem g_gtmain_slider_spring_rate[];
 extern SettingItem g_gtmain_slider_ride_height[];
 extern SettingItem g_gtmain_slider_damper[];
 extern SettingItem g_gtmain_slider_camber[];
-struct DamperAdjustment;
-extern struct DamperAdjustment g_gtmain_slider_stabilizer[2];
+extern SettingItem g_gtmain_slider_stabilizer[2];
 extern SettingItem g_gtmain_slider_brake_balance[];
 extern SettingItem g_gtmain_slider_turbo_boost;
 extern SettingItem g_gtmain_slider_gear_ratios[];
-extern SettingItem g_gtmain_slider_downforce[];
 static void tune_write_downforce(void);
 
 unsigned char k_gtmain_setup_suspension_slider_counts[8] = { 2, 2, 2, 2, 2, 2 };
 unsigned char k_gtmain_setup_engine_slider_counts[4] = { 1, 8 };
 unsigned char k_gtmain_setup_aero_slider_counts[4] = { 2 };
-SettingItem *tune_suspension_settings[6] = { g_gtmain_slider_spring_rate, g_gtmain_slider_ride_height, g_gtmain_slider_damper, g_gtmain_slider_camber, (SettingItem *)g_gtmain_slider_stabilizer, g_gtmain_slider_brake_balance };
+SettingItem *tune_suspension_settings[6] = { g_gtmain_slider_spring_rate, g_gtmain_slider_ride_height, g_gtmain_slider_damper, g_gtmain_slider_camber, g_gtmain_slider_stabilizer, g_gtmain_slider_brake_balance };
 SettingItem *tune_engine_settings[2] = { &g_gtmain_slider_turbo_boost, g_gtmain_slider_gear_ratios };
 SettingItem *tune_aero_settings[1] = { g_gtmain_slider_downforce };
-struct {
+struct TuneSettingSelection {
     unsigned char count;
     unsigned char selected;
     SettingItem *items;
@@ -98,12 +95,7 @@ asm("\t.globl k_gtmain_setup_engine_read_cbs\nk_gtmain_setup_engine_read_cbs = t
 asm("\t.globl k_gtmain_setup_engine_write_cbs\nk_gtmain_setup_engine_write_cbs = tune_setting_callbacks + 52\n");
 asm("\t.globl k_gtmain_setup_aero_read_cb\nk_gtmain_setup_aero_read_cb = tune_setting_callbacks + 64\n");
 asm("\t.globl k_gtmain_setup_aero_write_cb\nk_gtmain_setup_aero_write_cb = tune_setting_callbacks + 68\n");
-asm("\t.globl g_gtmain_active_slider_menu\ng_gtmain_active_slider_menu = tune_setting_selection\n");
+
 asm("\t.globl g_gtmain_active_slider_selected_idx\ng_gtmain_active_slider_selected_idx = tune_setting_selection + 1\n");
 asm("\t.globl g_gtmain_active_slider_items_ptr\ng_gtmain_active_slider_items_ptr = tune_setting_selection + 4\n");
-asm("\t.globl k_gtmain_setup_suspension_slider_ptrs\nk_gtmain_setup_suspension_slider_ptrs = tune_suspension_settings\n");
-asm("\t.globl k_gtmain_setup_engine_slider_ptrs\nk_gtmain_setup_engine_slider_ptrs = tune_engine_settings\n");
-asm("\t.globl k_gtmain_setup_aero_slider_ptrs\nk_gtmain_setup_aero_slider_ptrs = tune_aero_settings\n");
-asm("\t.globl k_gtmain_setup_suspension_descs\nk_gtmain_setup_suspension_descs = tune_suspension_details\n");
-asm("\t.globl k_gtmain_setup_engine_descs\nk_gtmain_setup_engine_descs = tune_engine_details\n");
-asm("\t.globl k_gtmain_setup_aero_descs\nk_gtmain_setup_aero_descs = tune_aero_details\n");
+

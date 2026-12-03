@@ -2,7 +2,7 @@
 
 extern int (*g_gtos_cd_sector_callback)(void);
 
-int cd_set_sector_cb_gtos(int callback)
+int cd_set_sector_cb(int callback)
 {
     int (*v1)(void);
     int (*v2)(void);
@@ -16,7 +16,6 @@ int cd_set_sector_cb_gtos(int callback)
     g_gtos_cd_sector_callback = v2;
     return (int)v1;
 }
-
 
 int cd_read_wait(void)
 {

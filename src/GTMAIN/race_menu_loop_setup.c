@@ -6,7 +6,7 @@
 #ifndef VERSION_EU
 #include "frame_loop.h"
 #include "player_pad.h"
-extern KeyRepeat g_gtmain_pad_repeat_timing;
+extern KeyRepeat g_key_repeat_default;
 void menu_system_draw(void);
 int menu_system_done(void);
 int menu_system_update(void);
@@ -21,8 +21,8 @@ void race_menu_loop_setup(FrameLoop *loop)
 {
     menu_setup_ot_buffers();
     video_set_mode(1);
-    g_gtmain_pad_repeat_timing.delay = 30;
-    g_gtmain_pad_repeat_timing.repeat = 10;
+    g_key_repeat_default.delay = 30;
+    g_key_repeat_default.repeat = 10;
     video_set_vsync_interval(1);
     video_set_bg_color(1, 0, 0, 0);
     RACE_MENU_FONT_INIT(5);

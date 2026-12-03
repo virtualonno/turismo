@@ -12,17 +12,16 @@ typedef struct {
     unsigned char padc[386 - 12];
 } CarBankIds;
 
-struct EngineInitBank;
-extern struct EngineInitBank *g_gtmain_car_engine_inst_ptrs[];
+struct EngineSampleBank;
+extern struct EngineSampleBank *g_gtmain_car_engine_inst_ptrs[];
 extern char g_gtmain_car_engine_inst_buf[];
 extern short g_gtmain_car_engine_loaded_ids[];
-extern char g_gtmain_car_specs[];
+extern unsigned char g_gtmain_car_specs[];
 extern unsigned char g_gtmain_active_event_kind;
 
-struct EngineSampleBank;
 struct EngineSampleBank *load_engine_audio_bank(struct EngineSampleBank *bank, int spu_addr, int header, int base_sector, int index);
-void *archive_read_header(char *, int *, void *, unsigned int);
-int sound_archive_path();
+void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
+int sound_archive_path(void);
 
 void load_car_banks(void)
 {
@@ -65,7 +64,7 @@ void load_car_banks(void)
         for (i = 0; i < count; i++) {
             struct InstBank *res;
 
-            g_gtmain_car_engine_inst_ptrs[i] = (struct EngineInitBank *)(g_gtmain_car_engine_inst_buf + offset);
+            g_gtmain_car_engine_inst_ptrs[i] = (struct EngineSampleBank *)(g_gtmain_car_engine_inst_buf + offset);
             res = (struct InstBank *)load_engine_audio_bank(g_gtmain_car_engine_inst_buf + offset, spu_addr, stream, header, ids[i] + 3);
             offset += (res->header_size + 3) & ~3;
             spu_addr += (res->spu_data_size + 15) & ~15;

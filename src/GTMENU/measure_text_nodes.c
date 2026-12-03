@@ -13,7 +13,7 @@ typedef struct TextNode {
 } TextNode;
 
 extern TextExtent measure_text_span(TextExtent, char *);
-extern TextExtent measure_text_control(TextExtent, unsigned char);
+extern TextExtent measure_text_control(TextExtent extent, unsigned char code);
 
 TextExtent measure_text_nodes(TextNode *list)
 {
@@ -34,4 +34,29 @@ TextExtent measure_text_nodes(TextNode *list)
     }
     bounds.s.height += cursor.s.height;
     return bounds;
+}
+
+extern short g_gtmenu_page_font_width;
+
+TextExtent measure_text_span(TextExtent extent, char *text)
+{
+    int i;
+    int w;
+    int cw;
+
+    i = 0;
+    cw = g_gtmenu_page_font_width;
+    w = 0;
+    while (text[i] != 0) {
+        if ((unsigned char)text[i] & 0x80) {
+            w += cw;
+            i += 2;
+        } else {
+            w += cw;
+            i++;
+        }
+    }
+    extent.s.width += w;
+    extent.s.height += g_gtmenu_page_font_vmetrics[0] + g_gtmenu_page_font_vmetrics[1];
+    return extent;
 }

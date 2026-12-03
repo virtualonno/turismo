@@ -11,13 +11,13 @@ extern char g_gtos_localized_course_str_buf[];
 extern char g_gtos_loc_strings_buf[];
 #endif
 
-int cd_load_file_retry(int, int, int, int);
-void cd_set_mode(unsigned char);
-void arc_unpack_entry(int, int, int, int);
-void load_tim(int *, int, int, int, int, int);
-void load_texture_page();
+int cd_load_file_retry(char *, int, int, int);
+void cd_set_mode(unsigned char mode);
+void arc_unpack_entry(int arc, int index, int dst, int unpack_flags);
+void load_tim(int *tim, int clut_xy, int clut_wh, int image_xy, int image_wh, int image_first);
+void load_texture_page(u_char *data, int tpage);
 void load_car_clut(unsigned char *, int, int);
-void car_model_relocate();
+void car_model_relocate(char *base, unsigned int clut);
 
 void shell_load_arcade2_assets(int replay)
 {
@@ -30,7 +30,7 @@ void shell_load_arcade2_assets(int replay)
     if (replay)
         index = 5;
 
-    archive = cd_load_file_retry(crt_getenv((int)"arcade2.file"), (int)g_gtos_arcade_archive_buf, 0, 0);
+    archive = cd_load_file_retry((char *)crt_getenv((int)"arcade2.file"), (int)g_gtos_arcade_archive_buf, 0, 0);
     arc_unpack_entry(archive, index, (int)g_gtos_p1_car_model_buf, 0);
     load_tim((int *)g_gtos_p1_car_model_buf, 0xff0300, -1, 0x300, -1, 1);
     arc_unpack_entry(archive, 0, (int)g_gtos_p1_car_model_buf, 0);
@@ -38,7 +38,7 @@ void shell_load_arcade2_assets(int replay)
     arc_unpack_entry(archive, 1, (int)g_gtos_p1_car_model_buf, 0);
     load_tim((int *)g_gtos_p1_car_model_buf, 0x1f00380, -1, 0x1000340, -1, 1);
     arc_unpack_entry(archive, 3, (int)tex, 0);
-    load_texture_page((int)tex, 21);
+    load_texture_page((u_char *)tex, 21);
     clut = 256;
     count = tex->count;
     for (i = 0; i < count; i++) {
@@ -53,16 +53,16 @@ void shell_load_arcade2_assets(int replay)
     arc_unpack_entry(archive, index + 9, (int)g_gtos_loc_strings_buf, 0);
 #endif
     if (replay)
-        cd_load_file_retry((int)"replay.dat", (int)g_gtos_arcade_archive_buf, 0, 0);
+        cd_load_file_retry("replay.dat", (int)g_gtos_arcade_archive_buf, 0, 0);
 }
 
-extern char g_gtos_root_screen[];
+extern struct GTScreenDescriptor g_gtos_root_screen;
 
 void option_screen_run(void)
 {
     printf((int)"option menu.\n");
     root_screen_set_child((int)g_gtos_options_screen);
-    menu_first_screen((int)g_gtos_menu_ctx_storage, (int)g_gtos_root_screen);
+    menu_first_screen((struct MenuContext *)g_gtos_menu_ctx_storage, &g_gtos_root_screen);
     shell_load_arcade2_assets(0);
     music_file_init();
     cd_pause(1);
@@ -76,7 +76,7 @@ extern char g_gtos_launch_replay_flag;
 int replay_screen(void)
 {
     root_screen_set_child(g_gtos_replay_theater_screen);
-    menu_first_screen(g_gtos_menu_ctx_storage, g_gtos_root_screen);
+    menu_first_screen((struct MenuContext *)g_gtos_menu_ctx_storage, &g_gtos_root_screen);
     shell_load_arcade2_assets(1);
     music_file_init();
     cd_pause(1);

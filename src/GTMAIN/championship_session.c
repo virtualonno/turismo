@@ -39,7 +39,7 @@ const char *g_gtmain_pause_pre_final_items[] = {
     g_gtmain_pause_exit, 0,
 };
 #endif
-void set_pause_menu_items(char **table);
+void set_pause_menu_items(void *table);
 
 void run_championship_session(void)
 {

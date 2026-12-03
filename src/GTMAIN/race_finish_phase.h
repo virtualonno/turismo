@@ -1,0 +1,9 @@
+#ifndef GTMAIN_RACE_FINISH_PHASE_H
+#define GTMAIN_RACE_FINISH_PHASE_H
+
+enum {
+    RACE_FINISH_BANNER = 6,
+    RACE_FINISH_STANDINGS = 9
+};
+
+#endif

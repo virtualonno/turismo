@@ -1,3 +1,5 @@
-/* GTEND common block 13 (0x80058a34). */
+/* Common storage block 13: last CD command argument, opcode, and result. */
 
-unsigned int g_gtend_cd_last_cmd_op;
+int g_gtend_cd_last_cmd_arg;
+unsigned char g_gtend_cd_last_cmd_op;
+int g_gtend_cd_last_result;

@@ -1,4 +1,4 @@
-/* GTMAIN race/car parameter table g_gtmain_event_race_params_tbl (2,816 B; US and EU share identical bytes). */
+/* Race and car event parameter table. */
 #if defined(VERSION_US) || defined(VERSION_EU)
 unsigned char g_gtmain_event_race_params_tbl[2816] = {
     0x64, 0x64, 0x64, 0x5f, 0x64, 0x64, 0x64, 0x5f, 0x4b, 0x4b, 0x50, 0x50, 0x55, 0x55, 0x55, 0x55,

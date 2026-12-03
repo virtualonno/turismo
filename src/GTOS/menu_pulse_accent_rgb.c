@@ -19,19 +19,19 @@ static int menu_pulse_accent_rgb(int scale)
     unsigned char *rgb;
 
     rgb = k_gtos_ui_alert_pulse_rgb[g_gtos_ui_pulse_frame];
-    return scale * rgb[0] / 255 & 0xff | (scale * rgb[1] / 255 & 0xff) << 8 | (scale * rgb[2] / 255 & 0xff) << 16;
+    return ((scale * rgb[0] / 255) & 0xff) | (((scale * rgb[1] / 255) & 0xff) << 8) | (((scale * rgb[2] / 255) & 0xff) << 16);
 }
 
 /* Menu cursor colour: the pulse table's current RGB entry scaled by scale/255, as 0x00BBGGRR. */
 
 extern unsigned char k_gtos_ui_cursor_pulse_rgb[21][3];
 
-int menu_pulse_rgb(int scale)
+int menu_pulse_color(int scale)
 {
     unsigned char *rgb;
 
     rgb = k_gtos_ui_cursor_pulse_rgb[g_gtos_ui_pulse_frame];
-    return scale * rgb[0] / 255 & 0xff | (scale * rgb[1] / 255 & 0xff) << 8 | (scale * rgb[2] / 255 & 0xff) << 16;
+    return ((scale * rgb[0] / 255) & 0xff) | (((scale * rgb[1] / 255) & 0xff) << 8) | (((scale * rgb[2] / 255) & 0xff) << 16);
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -144,7 +144,7 @@ void menu_play_sfx(int index)
 
 /* Menu input: reads the pads once a frame into the running menu's two pad states. */
 
-unsigned char *pad_raw_buffer(unsigned int);
+unsigned char *pad_raw_buffer(unsigned int port);
 void player_pad_update(PadState *pad, unsigned char *buf);
 int gtos_pad_update(void);
 
@@ -177,26 +177,32 @@ asm("\t.extern\tg_gtmain_shared_kanji_cache, 0x830\n");
 asm(
     "\t.globl\tblink_on\nblink_on = g_gtos_ui_blink_phase + 1\n"
 #if defined(VERSION_US) || defined(VERSION_EU)
-    "\t.globl\tg_gtmain_eu_ui_blink_on\ng_gtmain_eu_ui_blink_on = g_gtos_ui_blink_phase + 1\n"
+    "\t.globl\tblink_on\nblink_on = g_gtos_ui_blink_phase + 1\n"
     "\t.globl\tg_gtos_mc_screen_desc\ng_gtos_mc_screen_desc = kanji_cache_rect + 8\n"
     "\t.globl\tg_gtos_mc_screen_flags_hi\ng_gtos_mc_screen_flags_hi = kanji_cache_rect + 9\n"
 #endif
 );
-int invoke_callback(int (*)());
+#include <libgte.h>
+#include <libgpu.h>
+#include "kanji_glyph_cache.h"
+
+int invoke_callback(int (*fn)(void));
 int menu_pop_screen(void);
-void menu_set_footer_mode(int);
+void menu_set_fade_speed(int mode);
 static void kanji_cache_disable(void);
-void glyph_cache_init_gtos(void *);
 struct GlyphCache;
+struct GlyphCacheVramView;
 struct GlyphRect;
-void glyph_cache_set_rect_gtos(struct GlyphCache *cache, struct GlyphRect *rect);
-int draw_text_kerned(int, int, int, int, int);
-int font_text_width_spaced(int, char *, int);
-unsigned short jis_to_sjis_gtos(unsigned short);
-void glyph_draw(void *, unsigned short, void *, unsigned int, unsigned int);
+struct MenuCtx;
+void glyph_cache_reset(struct GlyphCache *cache);
+void glyph_cache_set_rect(struct GlyphCacheVramView *cache, struct GlyphRect *rect);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+int font_text_width_spaced(int font, char *str, int spacing);
+unsigned short jis_to_sjis(unsigned short jis);
+void glyph_draw(MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size);
 
 void kanji_cache_init(void);
-void menu_draw_screen(struct MenuContext *, int, int, int);
+void menu_draw_screen(struct MenuCtx *ctx, int x_off, int y_off, int mode);
 
 void menu_draw_frame(void)
 {
@@ -208,30 +214,30 @@ void menu_draw_frame(void)
     }
     switch (menu->slide) {
     case MENU_SCREEN_SLIDE_NONE:
-        menu_draw_screen(g_gtos_active_menu_ctx, 0, 0, 0);
+        menu_draw_screen((struct MenuCtx *)g_gtos_active_menu_ctx, 0, 0, 0);
         break;
     case MENU_SCREEN_SLIDE_DOWN: {
         struct MenuContext **ctx_ptr = &g_gtos_active_menu_ctx;
-        menu_draw_screen(*ctx_ptr, 0, -menu->slide_y, 0);
-        menu_draw_screen(*ctx_ptr, 0, menu->height - menu->slide_y, 1);
+        menu_draw_screen((struct MenuCtx *)*ctx_ptr, 0, -menu->slide_y, 0);
+        menu_draw_screen((struct MenuCtx *)*ctx_ptr, 0, menu->height - menu->slide_y, 1);
         break;
     }
     case MENU_SCREEN_SLIDE_UP: {
         struct MenuContext **ctx_ptr = &g_gtos_active_menu_ctx;
-        menu_draw_screen(*ctx_ptr, 0, menu->slide_y - menu->height, 1);
-        menu_draw_screen(*ctx_ptr, 0, menu->slide_y, 0);
+        menu_draw_screen((struct MenuCtx *)*ctx_ptr, 0, menu->slide_y - menu->height, 1);
+        menu_draw_screen((struct MenuCtx *)*ctx_ptr, 0, menu->slide_y, 0);
         break;
     }
     case MENU_SCREEN_SLIDE_RIGHT: {
         struct MenuContext **ctx_ptr = &g_gtos_active_menu_ctx;
-        menu_draw_screen(*ctx_ptr, -menu->slide_x, 0, 0);
-        menu_draw_screen(*ctx_ptr, menu->width - menu->slide_x, 0, 1);
+        menu_draw_screen((struct MenuCtx *)*ctx_ptr, -menu->slide_x, 0, 0);
+        menu_draw_screen((struct MenuCtx *)*ctx_ptr, menu->width - menu->slide_x, 0, 1);
         break;
     }
     case MENU_SCREEN_SLIDE_LEFT: {
         struct MenuContext **ctx_ptr = &g_gtos_active_menu_ctx;
-        menu_draw_screen(*ctx_ptr, menu->slide_x - menu->width, 0, 1);
-        menu_draw_screen(*ctx_ptr, menu->slide_x, 0, 0);
+        menu_draw_screen((struct MenuCtx *)*ctx_ptr, menu->slide_x - menu->width, 0, 1);
+        menu_draw_screen((struct MenuCtx *)*ctx_ptr, menu->slide_x, 0, 0);
         break;
     }
     }
@@ -243,7 +249,7 @@ int menu_is_exiting(void)
     int exiting;
 
     menu = g_gtos_active_menu_ctx;
-    if (menu->pad == 0) {
+    if ((unsigned int)menu->pad == 0) {
         exiting = 0;
     } else {
         exiting = (menu->exiting != 0) << 1;
@@ -283,7 +289,6 @@ void menu_slide_start(signed char slide)
     menu->slide = slide;
 }
 
-
 static void menu_slide_step(void)
 {
     struct MenuContext *menu = g_gtos_active_menu_ctx;
@@ -318,7 +323,7 @@ int menu_update_frame(void)
 
     menu = g_gtos_active_menu_ctx;
     kanji_cache_disable();
-    menu_set_footer_mode(4);
+    menu_set_fade_speed(4);
     pulse_ptr = &g_gtos_ui_pulse_frame;
     pulse = *pulse_ptr;
     *pulse_ptr = pulse + 1;
@@ -417,7 +422,7 @@ int menu_screen_noop(void)
 void kanji_cache_flush(void)
 {
     if (g_gtos_menu_overlay_active) {
-        glyph_cache_flush_gtos((struct GlyphCache *)g_gtmain_shared_kanji_cache);
+        glyph_cache_flush((struct GlyphCache *)g_gtmain_shared_kanji_cache);
     }
 }
 
@@ -426,13 +431,13 @@ void kanji_cache_init(void)
     struct TextureCache *cache;
 
     cache = (struct TextureCache *)g_gtmain_shared_kanji_cache;
-    glyph_cache_init_gtos(cache);
+    glyph_cache_reset((struct GlyphCache *)cache);
     cache->next = cache->pool;
     cache->entries = cache->pool;
     cache->pixels = cache->pool + sizeof(cache->pool);
     cache->clut = 0x114;
     cache->tpage = 0x220;
-    glyph_cache_set_rect_gtos(cache, kanji_cache_rect);
+    glyph_cache_set_rect((struct GlyphCacheVramView *)cache, (struct GlyphRect *)kanji_cache_rect);
     cache->color = 0x02c0c0c0;
 }
 
@@ -447,19 +452,18 @@ void draw_kanji_string(void *ot, int x, int y, unsigned char *str)
     while ((ch = *str) != 0) {
         ch = (ch << 8) | str[1];
         str += 2;
-        glyph_draw(g_gtmain_shared_kanji_cache, jis_to_sjis_gtos(ch & 0x7f7f), ot, (x & 0xffff) | (y << 16), 0x000c000c);
+        glyph_draw((MenuGlyphCache *)g_gtmain_shared_kanji_cache, jis_to_sjis(ch & 0x7f7f), ot, (x & 0xffff) | (y << 16), 0x000c000c);
         x += 12;
     }
 }
 #else
-void draw_kanji_string_west(int ot, int x, int y, int text)
+void draw_kanji_string(int ot, int x, int y, int text)
 {
     if (g_gtos_menu_overlay_active == 1) {
-        draw_text_kerned(ot, x, y + 2, text, 0);
+        draw_spaced_text(ot, x, y + 2, text, 0);
     }
 }
 
-asm("\t.globl\tdraw_kanji_string\ndraw_kanji_string = draw_kanji_string_west\n");
 #endif
 
 static void draw_mixed_sjis_string(void *ot, int x, int y, unsigned char *str)
@@ -478,12 +482,12 @@ static void draw_mixed_sjis_string(void *ot, int x, int y, unsigned char *str)
                 /* a Shift-JIS lead byte: 0x80-0x9F or 0xE0-0xFF */
                 if ((unsigned char)((c ^ 0xa0) - 0x20) < 0x40) {
                     c = (c << 8) | str[1];
-                    glyph_draw(g_gtmain_shared_kanji_cache, c, ot, (x & 0xffff) | row, size);
+                    glyph_draw((MenuGlyphCache *)g_gtmain_shared_kanji_cache, c, (P_TAG *)ot, (x & 0xffff) | row, size);
                     x += 12;
                     str += 2;
                 } else {
                     text[0] = c;
-                    draw_text_kerned((int)ot, x, y + 2, (int)text, 0);
+                    draw_spaced_text((int)ot, x, y + 2, (int)text, 0);
                     x += 8;
                     ++str;
                 }
@@ -508,15 +512,14 @@ int kanji_string_width(unsigned char *text)
     return width;
 }
 #else
-int kanji_string_width_west(int text)
+int kanji_string_width(int text)
 {
     return font_text_width_spaced(2, (char *)text, 0);
 }
 
-asm("\t.globl\tkanji_string_width\nkanji_string_width = kanji_string_width_west\n");
 #endif
 
-void kanji_cache_enable(void)
+void kanji_enable(void)
 {
     g_gtos_menu_overlay_active = 1;
 }

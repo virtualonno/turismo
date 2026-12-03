@@ -11,7 +11,7 @@ enum {
     REPLAY_KB_CONFIRM = 0
 };
 
-static int mc_replay_name_input(int pad)
+int replay_name_input(int pad)
 {
     int r = REPLAY_KB_ACTIVE;
     switch (keyboard_input((KbState *)g_gtmain_replay_title_kb_state, (unsigned short *)pad)) {
@@ -25,7 +25,6 @@ static int mc_replay_name_input(int pad)
     }
     return r;
 }
-asm("\t.globl\treplay_name_input\nreplay_name_input = mc_replay_name_input\n");
 
 /* Memory-card replay file: the first free block from block on, -1 when none is. */
 
@@ -42,7 +41,6 @@ int mc_replay_find_free_block(ReplayFileHeader *file, int block)
 }
 
 /* Replay directory in the memory-card buffer: fills in the entry for one slot. */
-
 
 void mc_replay_entry_set(char *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode,
                          int course, int time, int exec_mode, int mode_detail, int edc)
@@ -64,7 +62,6 @@ void mc_replay_entry_set(char *card_buf, int slot, int first_block, int blocks, 
 }
 
 /* Sets the name of one replay in a memory-card replay file's directory. */
-
 
 void mc_replay_entry_rename(ReplayFileHeader *file, int index, char *name)
 {
@@ -123,11 +120,10 @@ void mc_replay_entry_insert(char *card_buf, int size, char *name, int p_idx, int
     dir->used_blocks += blocks;
     i = (int)(card_buf + sizeof(ReplayFileHeader));
     save_replay_buffer((char *)i);
-    dir->entries[idx].edc = compute_edc_checksum((unsigned char *)i, blocks << 7);
+    dir->entries[idx].edc = calc_edc((unsigned char *)i, blocks << 7);
 }
 
 /* Replay directory: deletes one replay, freeing its blocks and moving the later entries down. */
-
 
 void mc_replay_entry_delete(ReplayFileHeader *file, int slot)
 {
@@ -174,12 +170,11 @@ void mc_replay_entry_delete(ReplayFileHeader *file, int slot)
     }
 }
 
-static void mc_replay_entry_replace(int card_buf, int name, int size, int idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail)
+void replay_dir_replace(int card_buf, int name, int size, int idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail)
 {
     mc_replay_entry_delete(card_buf, idx);
     mc_replay_entry_insert(card_buf, size, name, idx, car_id, course, run_mode, time, exec_mode, mode_detail);
 }
-asm("\t.globl\treplay_dir_replace\nreplay_dir_replace = mc_replay_entry_replace\n");
 
 int mc_replay_get_block(char *buf, int entry_idx, int block_idx)
 {
@@ -194,13 +189,10 @@ int mc_replay_get_block(char *buf, int entry_idx, int block_idx)
     }
     return cur;
 }
-asm("\t.globl\treplay_fat_nth_sector\nreplay_fat_nth_sector = mc_replay_get_block\n");
 
 /* Renames a replay in a memory-card replay file, taking the name before the index. */
 
-
-static void mc_replay_rename_slot(ReplayFileHeader *file, char *name, int index)
+void replay_dir_rename(ReplayFileHeader *file, char *name, int index)
 {
     mc_replay_entry_rename(file, index, name);
 }
-asm("\t.globl\treplay_dir_rename\nreplay_dir_rename = mc_replay_rename_slot\n");

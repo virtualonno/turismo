@@ -2,10 +2,10 @@
 #include "race_font.h"
 
 extern char g_gtmain_eu_str_loading[];
-int font_set_face();
-int font_set_tint();
-int font_string_width();
-int font_print_string();
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int text);
 u_long *video_ot_last_tag(int buffer_select);
 
 int draw_loading_banner(void)
@@ -41,16 +41,14 @@ int loading_banner_done(void)
 #include <libetc.h>
 #include "frame_loop.h"
 
-extern int g_gtmain_eu_font_load_countdown;
-
 void load_font_page(int);
 int draw_loading_banner(void);
 void loading_banner_tick(void);
 int loading_banner_done(void);
 void video_set_mode(int);
-int video_set_disp_mask(int);
+void video_set_disp_mask(int);
 void ot_init_buffers(int, int, int);
-void prim_buf_init_gtmain(int, int, int);
+void prim_buf_init(int, int, int);
 void video_set_bg_color(unsigned char, unsigned char, unsigned char, unsigned char);
 void video_set_vsync_interval(int);
 void *crt_memset(void *, int, unsigned int);
@@ -64,7 +62,7 @@ void show_loading_screen_west(void)
     int packet1[2048];
 
     ot_init_buffers((int)ot0, (int)ot1, 32);
-    prim_buf_init_gtmain((int)packet0, (int)packet1, sizeof(packet0));
+    prim_buf_init((int)packet0, (int)packet1, sizeof(packet0));
 #ifdef REGION_PAL
     video_set_mode(33);
 #else

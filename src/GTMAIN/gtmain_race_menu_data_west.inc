@@ -1,13 +1,14 @@
 /* Western race menu records and the labels in the localized string arena. */
 extern char g_gtmain_str_menu_records[], g_gtmain_str_menu_start[], g_gtmain_str_menu_ghost[], k_gtmain_empty_label_str[];
 extern char g_gtmain_str_congratulations[];
+extern char k_osk_end_key_str[];
 #ifdef VERSION_US
-extern char g_gtmain_us_str_end_menu_base[], g_gtmain_us_str_challenge_400m[];
-#define MENU_TITLES g_gtmain_us_str_end_menu_base
+extern char g_gtmain_us_str_challenge_400m[];
+#define MENU_TITLES k_osk_end_key_str
 #define CHAMPIONSHIP_TITLE g_gtmain_us_str_challenge_400m
 #else
-extern char g_gtmain_eu_str_end_menu_base[], g_gtmain_eu_str_challenge_400m[];
-#define MENU_TITLES g_gtmain_eu_str_end_menu_base
+extern char g_gtmain_eu_str_challenge_400m[];
+#define MENU_TITLES k_osk_end_key_str
 #define CHAMPIONSHIP_TITLE g_gtmain_eu_str_challenge_400m
 #endif
 
@@ -26,13 +27,13 @@ int challenge_records_init();
 int time_records_update(void);
 int time_records_draw(int, int, int, int, int);
 int time_records_init(void);
-int quick_menu_hifi_init(void);
-int quick_menu_single_race_init(void);
-int quick_menu_start_init(void);
+static int quick_menu_hifi_init(void);
+static int quick_menu_single_race_init(void);
+static int quick_menu_start_init(void);
 int quick_menu_time_attack_init(void);
-int quick_menu_2p_battle_init(void);
-int quick_menu_challenge_init(void);
-int quick_menu_championship_init(void);
+static int quick_menu_2p_battle_init(void);
+static int quick_menu_challenge_init(void);
+static int quick_menu_championship_init(void);
 
 #define MENU_LABEL_14   (g_gtmain_str_menu_records + 0x14)
 #define MENU_LABEL_SAVE     (g_gtmain_str_menu_start + 9)

@@ -121,12 +121,12 @@ struct Item {
 /* Keep int shade here: unsigned char parameter adds andi 0xff at both call sites. */
 void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale);
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
-int pack_gray_rgb(int gray);
-void bmp_font_set_color(unsigned int rgb);
-void bmp_font_select(int font);
-void font_set_code(int code);
-int font_string_width_gtos(int font, char *s);
-int bmp_font_draw_string(int ot, int x, int y, int str);
+int menu_gray_color(int gray);
+void font_set_tint(unsigned int rgb);
+void font_set_face(int font);
+void font_set_mode(int code);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int str);
 
 enum {
     MENU_LIST_ITEM_SCALED_SPRITE = 0,
@@ -134,7 +134,7 @@ enum {
     MENU_LIST_ITEM_ICON_TEXT = 2
 };
 
-void menu_list_draw_item(int ot, struct Item *item, int cx, int cy, int shade)
+void menu_list_draw_item(int ot, struct Item *item, int cx, int cy, int shade, int unused_selected)
 {
     switch (item->flags & 0x3f) {
     case MENU_LIST_ITEM_SCALED_SPRITE: {
@@ -152,16 +152,16 @@ void menu_list_draw_item(int ot, struct Item *item, int cx, int cy, int shade)
         char *txt;
         TextureSprite *s;
         int w, x, y, h;
-        bmp_font_set_color(pack_gray_rgb(shade));
-        bmp_font_select(2);
-        font_set_code(2);
+        font_set_tint(menu_gray_color(shade));
+        font_set_face(2);
+        font_set_mode(2);
         txt = (char *)item->val;
         s = item->spr;
-        w = font_string_width_gtos(2, txt);
+        w = font_string_width(2, txt);
         h = s->h;
         x = cx - ((w + s->w) >> 1);
         y = cy - (h >> 1);
-        bmp_font_draw_string(ot, x + s->w, y, (int)txt);
+        font_print_string(ot, x + s->w, y, (int)txt);
         draw_sprite(s, (unsigned int *)ot, x, y, shade);
         break;
     }

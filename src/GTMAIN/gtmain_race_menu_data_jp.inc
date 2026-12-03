@@ -7,7 +7,7 @@ extern char k_gtmain_str_records_ellipsis[];
 extern char k_gtmain_str_menu_replay[];
 extern char k_gtmain_str_save_replay[];
 extern char k_gtmain_str_load_ghost_replay[];
-extern char k_gtmain_str_menu_exit[];
+extern char g_rpl_lbl_4[];
 extern char k_gtmain_str_check_grid[];
 extern char k_gtmain_str_menu_continue[];
 extern char k_gtmain_str_next_session[];
@@ -40,20 +40,20 @@ int challenge_records_init();
 int time_records_update();
 int time_records_draw();
 int time_records_init();
-int quick_menu_hifi_init();
-int quick_menu_single_race_init();
-int quick_menu_start_init();
-int quick_menu_time_attack_init();
-int quick_menu_2p_battle_init();
-int quick_menu_challenge_init();
-int quick_menu_championship_init();
+static int quick_menu_hifi_init(void);
+static int quick_menu_single_race_init(void);
+static int quick_menu_start_init(void);
+int quick_menu_time_attack_init(void);
+static int quick_menu_2p_battle_init(void);
+static int quick_menu_challenge_init(void);
+static int quick_menu_championship_init(void);
 
 struct ScrollMenuItem g_gtmain_qm_single_race_items[5] = {
     { 1, 0, k_gtmain_str_menu_replay },
     { 1, 4, k_gtmain_str_try_again },
     { 5, 23, k_gtmain_str_check_grid },
     { 5, 5, k_gtmain_str_save_replay },
-    { 5, 2, k_gtmain_str_menu_exit },
+    { 5, 2, g_rpl_lbl_4 },
 };
 char k_gtmain_qm_single_race_actions[] = { 2, 3, 5, 4, 0, 0, 0, 0 };
 struct ScrollMenu g_gtmain_qm_single_race_menu = { 5, 0, 5, 7, g_gtmain_qm_single_race_items, 1, 15, 2, 1, 0 };
@@ -72,7 +72,7 @@ asm("\t.globl\tg_gtmain_race_grid_screen_desc\ng_gtmain_race_grid_screen_desc = 
 struct ScrollMenuItem g_gtmain_qm_start_items[3] = {
     { 1, 3, k_gtmain_str_start },
     { 1, 7, k_gtmain_str_load_ghost_replay },
-    { 5, 0, k_gtmain_str_menu_exit },
+    { 5, 0, g_rpl_lbl_4 },
 };
 char k_gtmain_qm_start_actions[] = { 3, 7, 0, 0 };
 struct ScrollMenu g_gtmain_qm_start_menu = { 3, 0, 3, 7, g_gtmain_qm_start_items, 1, 15, 2, 1, 0 };
@@ -88,7 +88,7 @@ struct ScrollMenuItem g_gtmain_qm_time_attack_items[6] = {
     { 5, 6, k_gtmain_str_records_ellipsis },
     { 5, 4, k_gtmain_str_save_replay },
     { 1, 7, k_gtmain_str_load_ghost_replay },
-    { 5, 0, k_gtmain_str_menu_exit },
+    { 5, 0, g_rpl_lbl_4 },
 };
 char k_gtmain_qm_time_attack_actions[] = { 2, 3, 6, 4, 7, 0, 0, 0 };
 struct ScrollMenu g_gtmain_qm_time_attack_menu = { 6, 0, 6, 7, g_gtmain_qm_time_attack_items, 1, 15, 2, 1, 0 };
@@ -108,7 +108,7 @@ struct ScrollMenuItem g_gtmain_qm_2p_vs_items[4] = {
     { 1, 2, k_gtmain_str_menu_replay },
     { 1, 3, k_gtmain_str_try_again },
     { 5, 4, k_gtmain_str_save_replay },
-    { 5, 0, k_gtmain_str_menu_exit },
+    { 5, 0, g_rpl_lbl_4 },
 };
 char k_gtmain_qm_2p_battle_actions[] = { 2, 3, 4, 0 };
 struct ScrollMenu g_gtmain_qm_2p_vs_menu = { 4, 0, 4, 7, g_gtmain_qm_2p_vs_items, 1, 15, 2, 1, 0 };
@@ -120,7 +120,7 @@ struct ScrollMenuItem g_gtmain_qm_challenge_items[5] = {
     { 1, 3, k_gtmain_str_try_again },
     { 5, 8, k_gtmain_str_records_ellipsis },
     { 5, 4, k_gtmain_str_save_replay },
-    { 5, 0, k_gtmain_str_menu_exit },
+    { 5, 0, g_rpl_lbl_4 },
 };
 char k_gtmain_qm_challenge_actions[] = { 2, 3, 8, 4, 0, 0, 0, 0 };
 struct ScrollMenu g_gtmain_qm_challenge_menu = { 5, 0, 5, 7, g_gtmain_qm_challenge_items, 1, 15, 2, 1, 0 };
@@ -151,7 +151,7 @@ struct ScrollMenuItem g_gtmain_qm_hifi_items[5] = {
     { 1, 3, k_gtmain_str_try_again },
     { 5, 6, k_gtmain_str_records_ellipsis },
     { 5, 4, k_gtmain_str_save_replay },
-    { 5, 0, k_gtmain_str_menu_exit },
+    { 5, 0, g_rpl_lbl_4 },
 };
 char k_gtmain_qm_hifi_actions[] = { 2, 3, 6, 4, 0, 0, 0, 0 };
 struct ScrollMenu g_gtmain_qm_hifi_menu = { 5, 0, 5, 7, g_gtmain_qm_hifi_items, 1, 15, 2, 1, 0 };

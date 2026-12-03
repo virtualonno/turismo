@@ -1,3 +1,3 @@
-/* GTEND common block 24 (0x80058c84). */
+/* Common storage block 24: current XA audio playback sector. */
 
 int g_gtend_xa_current_lba;

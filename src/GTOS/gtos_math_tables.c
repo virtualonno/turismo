@@ -1,6 +1,6 @@
-/* GTOS sqrt(1-x^2), atan2 octant, asin, and atan lookup tables (24,612 B). */
+/* Fixed-point sqrt(1-x^2), atan2 octant, asin, and atan lookup tables. */
 
-short k_gtos_sqrt_one_minus_sq_tbl[4098] = {
+short k_cos_from_sin_q12_table[4098] = {
     4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096,
     4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096,
     4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096,
@@ -260,15 +260,15 @@ short k_gtos_sqrt_one_minus_sq_tbl[4098] = {
     0, 0,
 };
 
-signed char k_gtos_atan2_octant_xor[8] = {
+signed char k_atan2_octant_xor[8] = {
     0, -1, -1, 0, -1, 0, 0, -1,
 };
 
-short k_gtos_atan2_octant_offset[8] = {
+short k_atan2_octant_offset[8] = {
     0, 1025, 2049, 1024, 1, -1024, -2048, -1023,
 };
 
-short k_gtos_asin_tbl[4098] = {
+short k_asin_q12_table[4098] = {
     0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
     3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5,
     5, 5, 5, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7,
@@ -528,7 +528,7 @@ short k_gtos_asin_tbl[4098] = {
     1024, 0,
 };
 
-short k_gtos_atan_tbl[4098] = {
+short k_atan_q12_table[4098] = {
     0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
     2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5,
     5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,

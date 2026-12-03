@@ -6,14 +6,14 @@
 #include "gtend_internal.h"
 /* Select the primitive buffer belonging to the front (0) or back display buffer. */
 
+extern DispState g_gtend_disp;
 
-
-void disp_reset_prim_buf(int which)
+void disp_reset_prim_buf(int back)
 {
     DispState *ds = &g_gtend_disp;
     int value;
 
-    if (which == 0)
+    if (back == 0)
         value = ds->front;
     else
         value = ds->back;
@@ -22,14 +22,14 @@ void disp_reset_prim_buf(int which)
 
 void disp_wait_vsync(void)
 {
-    int *ds = g_gtend_disp;
-    int m = g_gtend_disp_vsync_mode;
+    DispState *ds = &g_gtend_disp;
+    int m = ds->vsync;
 
     if (m != 0) {
         if (m == 1) {
             VSync(0);
         } else {
-            VSync(ds[0x104 / 4]);
+            VSync(ds->vsync);
         }
     }
 }

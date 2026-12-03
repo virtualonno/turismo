@@ -4,10 +4,11 @@
 #include "font_glyph.h"
 
 extern BitmapFontState g_gtos_font_state;
-extern unsigned int *g_gtos_gpu_pkt_ptr;
+extern unsigned int *g_gpu_pkt_ptr;
 
-int font_mono_putc(unsigned char ch)
+int font_mono_putc(int ch)
 {
+    unsigned char uc = ch;
     BitmapFontState *fs = &g_gtos_font_state;
     int origin = fs->origin_xy;
     GlyphPair *glyph = fs->glyphs;
@@ -24,7 +25,7 @@ int font_mono_putc(unsigned char ch)
     int height;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-    glyph += ch;
+    glyph += uc;
     y >>= 16;
     uv_size = glyph->w0;
     offset = glyph->w1;
@@ -32,7 +33,7 @@ int font_mono_putc(unsigned char ch)
     x >>= 16;
 #else
     x >>= 16;
-    glyph += ch;
+    glyph += uc;
     uv_size = glyph->w0;
     offset = glyph->w1;
     height = uv_size >> 24;
@@ -43,7 +44,7 @@ int font_mono_putc(unsigned char ch)
 #if defined(VERSION_US) || defined(VERSION_EU)
         int py = y + ((offset >> 8) & 0xff) - 4;
 #endif
-        SPRT *p = (SPRT *)g_gtos_gpu_pkt_ptr;
+        SPRT *p = (SPRT *)g_gpu_pkt_ptr;
         void *ot = g_gtos_font_state.ot;
         unsigned int color = g_gtos_font_state.color;
         unsigned short clut = g_gtos_font_state.clut;
@@ -67,7 +68,7 @@ int font_mono_putc(unsigned char ch)
         __asm__ volatile ("swl %0, 2(%1)" : : "r"(link), "r"(ot) : "memory");
         __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
         g_gtos_font_state.ot = p;
-        g_gtos_gpu_pkt_ptr = (unsigned int *)(p + 1);
+        g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     }
     fs->cursor_x = cursor + pitch;
     return 0;

@@ -1,7 +1,6 @@
 #include "gtmain_internal.h"
 
-
-int transmission_choice_update(void)
+void transmission_choice_update(void)
 {
     int choice;
     int v2;
@@ -18,7 +17,7 @@ int transmission_choice_update(void)
         }
     }
     v3 = g_gtmain_footer_choice_index;
-    return set_player_transmission((unsigned char)(v3 != 0));
+    set_player_transmission((unsigned char)(v3 != 0));
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)

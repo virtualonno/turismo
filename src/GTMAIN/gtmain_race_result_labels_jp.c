@@ -85,7 +85,7 @@ struct RaceResultLabel g_gtmain_race_caption_labels[22] = {
     { 0, 0, 0 },
 };
 
-int g_gtmain_replay_blink_counter = 0;
+signed char g_gtmain_replay_blink_counter = 0;
 
 asm("\t.globl\tg_gtmain_track_banner_text_base\n"
     "g_gtmain_track_banner_text_base = g_gtmain_track_banner_labels + 4\n"

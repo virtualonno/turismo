@@ -1,0 +1,145 @@
+#ifndef GTMAIN_SCENE_MESH_TYPES_H
+#define GTMAIN_SCENE_MESH_TYPES_H
+
+#include <sys/types.h>
+#include <libgte.h>
+#include "camera_view.h"
+#include "vec.h"
+#include "scene_mesh_draw.h"
+
+typedef union {
+    struct {
+        unsigned short uv;
+        unsigned short attr;
+    } h;
+    unsigned int w;
+} TexWord;
+
+typedef union {
+    struct {
+        short sx;
+        short sy;
+    } s;
+    unsigned int w;
+} SxyWord;
+
+typedef struct {
+    short flags;             /* 0 */
+    UvHalf uv;               /* 2..3 */
+    Vec3Word pos;            /* 4..11 */
+    unsigned int sxy;        /* 12..15 */
+} SceneSubVert;
+
+typedef struct {
+    CameraView *camera;       /* 0 */
+    short scr_w;              /* 4 */
+    short scr_h;              /* 6 */
+    unsigned short near_z;    /* 8 */
+    short pad0a[15];          /* 10..39 */
+    unsigned short pos_shift; /* 40 */
+    short mat_shift;          /* 42 */
+    int pad2c[28];            /* 44..155 */
+    unsigned int clip_rgb;    /* 156 */
+    unsigned int subdiv_rgb;  /* 160 */
+    TexWord clip_tex;         /* 164 (clut at 164..165, tpage at 166..167) */
+    void *clip_ot;            /* 168 */
+    void *clip_pkt;           /* 172 */
+    void *subdiv_last;        /* 176 */
+    void *clip_pkt_out;       /* 180 */
+    int subdiv_thresh;        /* 184 */
+    unsigned short subdiv_max_depth; /* 188 */
+    short padbe[3];           /* 190..195 */
+    signed char subdiv_idx[8];/* 196..203 */
+    SceneSubVert *subdiv_stk[25];  /* 204..303 */
+    SceneSubVert subdiv_v[38];     /* 304..911 */
+    CourseMesh *mesh;         /* 912 */
+    Vec3Word *verts;          /* 916 */
+    unsigned short *fog_lut;  /* 920 */
+    unsigned int *ot;         /* 924 */
+    void *pkt;                /* 928 */
+    void *poly_ptr;           /* 932 */
+    Vec3Word *save_v0;        /* 936 */
+    Vec3Word *save_v1;        /* 940 */
+    Vec3Word *save_v2;        /* 944 */
+    int unused_before_save_hdr; /* 948 */
+    unsigned int save_hdr;    /* 952 */
+    int pad3bc;               /* 956 */
+    int save_count;           /* 960 */
+} SceneMeshRenderCtx;
+
+typedef struct {
+    Vec3Word pos;     /* 0..7 */
+    SxyWord sxy;      /* 8..11 */
+    short u, v;       /* 12..15 */
+    unsigned int rgb; /* 16..19 */
+    int pad[3];       /* 20..31 */
+} SceneClipVert;
+
+typedef struct {
+    short flags;      /* 0..1 */
+    UvHalf uv;        /* 2..3 */
+    Vec3Word pos;     /* 4..11 */
+    SxyWord sxy;      /* 12..15 */
+} SceneSubdivVert;
+
+typedef struct {
+    CameraView *camera;           /* 0 */
+    short scr_w;                  /* 4 */
+    short scr_h;                  /* 6 */
+    unsigned short near_z;        /* 8 */
+    short pad0a[15];              /* 10..39 */
+    unsigned short pos_shift;     /* 40 */
+    short mat_shift;              /* 42 */
+    int cam_pos[3];               /* 44, 48, 52 */
+    SVECTOR obj_cam;              /* 56 */
+    short cam_mat[10];            /* 64 */
+    int cam_trans[3];             /* 84, 88, 92 */
+    union {
+        short s[10];
+        int w[5];
+    } mv_mat;                     /* 96..115 */
+    int after_mv_mat_padding[10]; /* 116..155 */
+    unsigned int clip_rgb;        /* 156 */
+    unsigned int subdiv_rgb;      /* 160 */
+    unsigned int clip_tex;        /* 164 */
+    void *clip_ot;                /* 168 */
+    void *clip_pkt;               /* 172 */
+    void *subdiv_last;            /* 176 */
+    void *clip_pkt_out;           /* 180 */
+    union {
+        short clip_nverts;
+        int subdiv_thresh;
+    } u184;
+    unsigned short subdiv_max_depth; /* 188 */
+    short padbe[3];               /* 190..195 */
+    signed char subdiv_idx[8];    /* 196..203 */
+    SceneSubdivVert *subdiv_stk[25];   /* 204..303 */
+    union {
+        SceneSubdivVert subdiv_v[38];  /* 304..911 */
+        struct {
+            int pad[5];           /* 304..323 (+20 bytes) */
+            SceneClipVert v[18];       /* 324..899 */
+        } clip;
+    } vbuf;
+    CourseMesh *mesh;             /* 912 */
+    union {
+        Vec3Word *v;
+        unsigned char *b;
+    } verts;                      /* 916 */
+    unsigned short *fog_lut;      /* 920 */
+    union {
+        unsigned int *w;
+        unsigned char *b;
+    } ot;                         /* 924 */
+    void *pkt;                    /* 928 */
+    void *poly_ptr;               /* 932 */
+    void *save_v0;                /* 936 */
+    void *save_v1;                /* 940 */
+    void *save_v2;                /* 944 */
+    int unused_before_save_hdr;   /* 948 */
+    unsigned int save_hdr;        /* 952 */
+    int pad3bc;                   /* 956 */
+    int save_count;               /* 960 */
+} SceneMeshClippedCtx;
+
+#endif

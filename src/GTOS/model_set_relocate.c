@@ -16,9 +16,9 @@ void model_set_relocate(char *base, unsigned int clut)
         set->entries[i].model = (struct Model *)p;
         p = model_relocate(p);
     }
-    model_lod_square_dists((int)&set->count);
+    model_lod_square_dists((ModelLodTable *)&set->count);
     set->tail = p;
-    model_tail_relocate(p);
+    model_relocate_tail(p);
     for (i = 0; i < count; i++) {
         model_set_clut(set->entries[i].model, clut);
     }

@@ -4,8 +4,8 @@
 #include "replay_file.h"
 #include "scroll_menu.h"
 
-void scroll_menu_reset_gtos(int);
-int scroll_menu_sync_previous_gtos(int);
+void scroll_menu_reset_gtos(struct ScrollMenu *menu);
+int scroll_menu_sync_previous_gtos(struct ScrollMenu *menu);
 
 int RLB_FUNC(char *buffer, int size, int mode, int execMode, int course, int runMode)
 {
@@ -84,7 +84,7 @@ int RLB_FUNC(char *buffer, int size, int mode, int execMode, int course, int run
     ((struct ScrollMenu *)RLB_MENU)->count = n;
     ((struct ScrollMenu *)RLB_MENU)->rows = n < 4 ? n : 3;
     ((struct ScrollMenu *)RLB_MENU)->items = (struct ScrollMenuItem *)RLB_ENTRIES;
-    scroll_menu_reset_gtos((int)RLB_MENU);
+    scroll_menu_reset_gtos((struct ScrollMenu *)RLB_MENU);
     ((struct ScrollMenu *)RLB_MENU)->selected = cursor;
-    return scroll_menu_sync_previous_gtos((int)RLB_MENU);
+    return scroll_menu_sync_previous_gtos((struct ScrollMenu *)RLB_MENU);
 }

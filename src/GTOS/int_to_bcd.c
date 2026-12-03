@@ -1,4 +1,4 @@
-extern unsigned char k_gtos_bin_to_bcd_table[];
+static unsigned char k_gtos_bin_to_bcd_table[];
 
 unsigned int int_to_bcd(unsigned int number)
 {

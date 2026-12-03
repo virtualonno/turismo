@@ -1,4 +1,4 @@
-/* Japanese GTMAIN's memory-card screen; its captions are defined in gtmain_memcard_data_jp.c. */
+/* Memory-card screen with externally defined caption strings. */
 #define GTOS_MC_JOINED
 #define GTMAIN_EXTERNAL_MC_STRINGS
 extern char k_gtos_mc_title_save_replay_jp[];

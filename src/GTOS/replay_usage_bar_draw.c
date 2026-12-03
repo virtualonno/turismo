@@ -21,16 +21,16 @@ extern char k_gtos_jp_mc_need_sector_fmt[];
 extern char k_gtos_jp_mc_files_free_sector_fmt[];
 extern short g_gtos_replay_need_sectors;
 
-int menu_palette_color(int, int);
-int pack_gray_rgb(int);
-void *add_draw_mode(unsigned int *, unsigned short);
-void *add_rect_f4(unsigned int *, unsigned int *, unsigned int);
-void bmp_font_select(int);
-void font_set_code(int);
-void bmp_font_set_color(unsigned int);
-int font_string_width_gtos(int, char *);
-void bmp_font_draw_string(int, int, int, char *);
-void *add_rect_outline();
+int menu_palette_color(int index, int level);
+int menu_gray_color(int gray);
+void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void font_set_face(int font);
+void font_set_mode(int code);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int str);
+void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
 {
@@ -43,20 +43,20 @@ void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
     int files = mc->file_count;
     int base_used, end_used, x_start, x_end;
 
-    font_set_code(0);
-    bmp_font_set_color(menu_palette_color(6, (fade >> 1) - (fade >> 3)));
-    bmp_font_select(1);
+    font_set_mode(0);
+    font_set_tint(menu_palette_color(6, (fade >> 1) - (fade >> 3)));
+    font_set_face(1);
 
     if (mode != 0) {
         int need = g_gtos_replay_need_sectors;
         int dx;
         crt_sprintf_gtos_alias(buf, k_gtos_jp_mc_need_sector_fmt, need);
-        dx = font_string_width_gtos(1, buf) - 136;
-        bmp_font_draw_string(ot, x - dx, y, buf);
+        dx = font_string_width(1, buf) - 136;
+        font_print_string(ot, x - dx, y, (int)buf);
     }
 
     crt_sprintf_gtos_alias(buf, k_gtos_jp_mc_files_free_sector_fmt, files, total - used, total);
-    bmp_font_draw_string(ot, x - (font_string_width_gtos(1, buf) >> 1), y + 9, buf);
+    font_print_string(ot, x - (font_string_width(1, buf) >> 1), y + 9, (int)buf);
 
     if (mode != 0) {
         if (sel >= files)
@@ -79,12 +79,12 @@ void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
                 t.x1 = x1;
                 t.y1 = y1;
                 rect = t;
-                add_rect_f4((unsigned int *)ot, (unsigned int *)&rect, ((fade << 7) & 0xff00) | ((fade & 0xff) << 16) | 0x02000000);
+                draw_rect_poly((unsigned int *)ot, (unsigned int *)&rect, ((fade << 7) & 0xff00) | ((fade & 0xff) << 16) | 0x02000000);
             }
         }
     }
 
-    add_draw_mode((unsigned int *)ot, 0x220);
+    add_tpage_prim((unsigned int *)ot, 0x220);
 
     if (sel < files) {
         end_used = used;
@@ -103,8 +103,8 @@ void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
             t.x1 = x1;
             t.y1 = y1;
             rect = t;
-            add_rect_f4((unsigned int *)ot, (unsigned int *)&rect, 0x02000000);
-            add_draw_mode((unsigned int *)ot, 0x200);
+            draw_rect_poly((unsigned int *)ot, (unsigned int *)&rect, 0x02000000);
+            add_tpage_prim((unsigned int *)ot, 0x200);
         }
     }
 
@@ -119,7 +119,7 @@ void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
         t.x1 = x1;
         t.y1 = y1;
         rect = t;
-        add_rect_f4((unsigned int *)ot, (unsigned int *)&rect, menu_palette_color(4, fade));
+        draw_rect_poly((unsigned int *)ot, (unsigned int *)&rect, menu_palette_color(4, fade));
     }
 
     {
@@ -134,7 +134,7 @@ void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
         t.y1 = y1;
         rect = t;
     }
-    add_rect_outline(ot, &rect, pack_gray_rgb(fade >> 2));
-    add_rect_f4((unsigned int *)ot, (unsigned int *)&rect, pack_gray_rgb(1));
-    add_draw_mode((unsigned int *)ot, 0x220);
+    draw_rect_outline((void *)ot, &rect, menu_gray_color(fade >> 2));
+    draw_rect_poly((unsigned int *)ot, (unsigned int *)&rect, menu_gray_color(1));
+    add_tpage_prim((unsigned int *)ot, 0x220);
 }

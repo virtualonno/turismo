@@ -14,9 +14,7 @@ char blink_on = 0;
 short kanji_cache_rect[4] = { 0x180, 0x80, 0x40, 0x80 };
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-asm("\t.globl g_gtmain_west_pulse_phase\ng_gtmain_west_pulse_phase = pulse_phase\n"
-    "\t.globl g_gtmain_eu_kanji_enabled_flag\ng_gtmain_eu_kanji_enabled_flag = kanji_enabled\n"
-    "\t.globl g_gtmain_eu_ui_blink_on\ng_gtmain_eu_ui_blink_on = blink_on\n");
+
 #endif
 
 void kanji_enable(void)
@@ -28,4 +26,4 @@ void kanji_disable(void)
 {
     kanji_enabled = 0;
 }
-asm("\t.globl\tkanji_cache_enable\nkanji_cache_enable = kanji_enable\n");
+

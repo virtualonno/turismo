@@ -24,4 +24,11 @@ typedef struct {
 
 extern SkyModel *g_gtmain_active_sky_model;
 
+/* The line nx * x + ny * y (1.0 = 4096) + d = 0. */
+typedef struct {
+    short nx;
+    short ny;
+    short d;
+} Plane2D;
+
 #endif

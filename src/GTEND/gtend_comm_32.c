@@ -1,3 +1,3 @@
-/* GTEND common block 32 (0x8005952c). */
+/* Common storage block 32: session VSync tick counter. */
 
 int g_gtend_session_vsync_ticks;

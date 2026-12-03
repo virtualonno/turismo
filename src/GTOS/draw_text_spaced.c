@@ -2,8 +2,8 @@
 #include "gtos_internal.h"
 
 const char char_text[2] = " ";
-int font_string_width_gtos(int, char *);
-void bmp_font_draw_string(int, int, int, char *);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int str);
 
 void draw_text_spaced(int ot, int x, int y, char *text, int pitch, int font)
 {
@@ -16,8 +16,8 @@ void draw_text_spaced(int ot, int x, int y, char *text, int pitch, int font)
         }
         *buf = c;
         text++;
-        w = font_string_width_gtos(font, buf);
-        bmp_font_draw_string(ot, x + ((pitch - w) >> 1), y, buf);
+        w = font_string_width(font, buf);
+        font_print_string(ot, x + ((pitch - w) >> 1), y, (int)buf);
         x += pitch;
     }
 }

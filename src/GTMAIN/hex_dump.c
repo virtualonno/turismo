@@ -1,6 +1,5 @@
 #include "gtmain_internal.h"
-
-void printf(char *, ...);
+#include <stdio.h>
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 static const char dump_hex_byte[8] = " %02X";

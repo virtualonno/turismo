@@ -183,7 +183,6 @@ int fmt_emit_decimal(int (*putc_fn)(int), int flags, int width, int prec, unsign
     return fmt_emit_number(putc_fn, flags, width, prec, (char)sign, buf, len, 10);
 }
 
-
 int fmt_emit_octal(int (*putc_fn)(int), int flags, int width, int prec, unsigned long long val, int sign)
 {
     char buf[32];

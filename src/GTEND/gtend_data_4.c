@@ -1,4 +1,4 @@
-/* GTEND MDEC VLC Huffman table continuation (704 words) and default CD sector callback. */
+/* MDEC VLC Huffman table continuation (704 words) and default CD sector callback. */
 
 int cd_read_default_sector_cb(void);
 

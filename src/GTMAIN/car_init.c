@@ -22,10 +22,10 @@ static char g_gtmain_drivetrain_aid_awd[24] = {
 void car_set_control_mode(CarPhys *car, int mode);
 void car_set_transmission_mode(CarPhys *car, int mode);
 void car_build_physics_params(void *p, void *s, int mode, int update_speed_limit, int physics_mode);
-void car_reset_heading(CarPhys *);
-int course_line_pick(unsigned int);
-void car_set_line(int, int);
-void car_update_time_step(void *car);
+void car_reset_heading(CarPhys *car);
+int course_line_pick(unsigned int pref);
+void car_set_line(int car_addr, int line);
+void car_update_time_step(CarPhys *car);
 
 void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
                    int sin, int cos, int a7, int a8, int a9, int a10)
@@ -41,7 +41,7 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
     car->flags_3a = 0;
     car_place(car, sector, x, z, sin, cos);
     car_reset_heading(car);
-    car_reset((int)car);
+    car_reset(car);
     car_reset_tires(car);
     car_update_time_step(car);
 
@@ -62,7 +62,7 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
         break;
     }
     car_set_transmission_mode(car, a8);
-    car->f7ab = a9;
+    car->collision_disabled = a9;
     course = g_gtmain_track_nodes_ptr;
     car->lap = 0;
     half = (unsigned int)*course >> 1;

@@ -28,7 +28,6 @@ struct CarInfTable {
     char rows[1];
 };
 
-
 void carinf_relocate_table(struct CarInfTable *data)
 {
     char *rows = data->rows;

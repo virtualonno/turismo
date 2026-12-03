@@ -12,10 +12,10 @@ int course_name_by_index(int);
 struct TexList;
 extern int g_gtmain_loaded_course_idx;
 extern char g_gtmain_car_param_db_buf[];
-void course_set_pointers(CourseData *);
-void course_lines_init(CourseLineTbl *);
-void *archive_read_header(char *, int *, void *, unsigned int);
-int archive_load_entry(char *, ArchiveHeader *, int, int, void *, unsigned int);
+void course_set_pointers(CourseData *data);
+void course_lines_init(CourseLineTbl *tbl);
+void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
+int archive_read_entry(char *, ArchiveHeader *, int, int, void *, unsigned int);
 
 typedef struct {
     int words[4];
@@ -41,7 +41,6 @@ typedef struct {
     CourseSection first;
 } CourseLoad;
 
-
 void load_course(int index)
 {
     int offset;
@@ -66,10 +65,10 @@ void load_course(int index)
             + sizeof(CourseHeader) + sizeof(CourseSection));
         desc->first = *(CourseSection *)((((index << 1) + index) << 3)
             + (unsigned)table + sizeof(CourseHeader));
-        resource = archive_load_entry((char *)file, (ArchiveHeader *)desc, offset, 1, g_gtmain_car_param_db_buf, 0);
+        resource = archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 1, g_gtmain_car_param_db_buf, 0);
         tex_table_init((int)__builtin_alloca(tex_table_byte_size(resource)));
         tex_table_load_tims((struct TexList *)resource);
-        course_set_pointers((CourseData *)archive_load_entry((char *)file, (ArchiveHeader *)desc, offset, 0, g_gtmain_car_param_db_buf, 0));
+        course_set_pointers((CourseData *)archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 0, g_gtmain_car_param_db_buf, 0));
         course_lines_init((CourseLineTbl *)g_gtmain_course_ai_lines_ptr);
     }
 }

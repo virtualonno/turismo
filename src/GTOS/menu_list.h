@@ -27,6 +27,14 @@ struct Info {
     unsigned char alpha, prev_alpha;
 };
 
+/* Return codes from menu_list_update / choice_input_gtos (non-negative = confirmed index). */
+enum {
+    MENU_LIST_RESULT_MOVED = -3,
+    MENU_LIST_RESULT_CANCEL = -2,
+    MENU_LIST_RESULT_NONE = -1,
+    MENU_LIST_RESULT_CONFIRM = 0
+};
+
 extern struct MenuList g_gtos_machine_select_list;
 
 #endif

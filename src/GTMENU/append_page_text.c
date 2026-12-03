@@ -2,12 +2,10 @@
    inside a table's caption the text becomes that table's caption instead. */
 #include "page_node.h"
 
-extern PageParseState g_gtmenu_page_parse_flags;
-extern PageNode *g_gtmenu_page_cell_cursor;
 int strlen(char *);
-int append_page_node(int list, int node);
+int append_page_node(PageNode **list, PageNode *node);
 
-void append_page_text(int list, char *text, int len)
+void append_page_text(PageNode **list, char *text, int len)
 {
     PageNode *node;
     PageParseState *state;
@@ -15,7 +13,7 @@ void append_page_text(int list, char *text, int len)
     if ((g_gtmenu_page_parse_flags.flags & (PAGE_PARSE_IN_CELL | PAGE_PARSE_IN_CAPTION))
         == (PAGE_PARSE_IN_CELL | PAGE_PARSE_IN_CAPTION)) {
         g_gtmenu_page_active_table_node->data.table->caption = (int)text;
-        (&g_gtmenu_page_cell_cursor)[-1]->data.table->caption_len = strlen(text);
+        (*(PageNode **)((char *)&g_gtmenu_page_cell_cursor - sizeof(PageNode *)))->data.table->caption_len = strlen(text);
         return;
     }
     node = new_page_node();
@@ -27,7 +25,25 @@ void append_page_text(int list, char *text, int len)
     node->next = 0;
     state = &g_gtmenu_page_parse_flags;
     if ((state->flags & PAGE_PARSE_IN_CELL) != 0) {
-        append_page_node((int)&state->cell->head, node);
+        append_page_node((PageNode **)&state->cell->head, node);
+    } else {
+        append_page_node(list, node);
+    }
+}
+
+void append_page_tag_node(PageNode **list, unsigned char tag)
+{
+    PageNode *node;
+    PageParseState *state;
+
+    node = new_page_node();
+    node->data.type = alloc_page_data(8);
+    node->data.type[0] = tag + 0x8008;
+    node->data.type[1] = 0;
+    node->next = 0;
+    state = &g_gtmenu_page_parse_flags;
+    if ((state->flags & PAGE_PARSE_IN_CELL) != 0) {
+        append_page_node((PageNode **)&state->cell->head, node);
     } else {
         append_page_node(list, node);
     }

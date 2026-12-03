@@ -1,4 +1,6 @@
 /* Shows the boot splash screens while gtos.exe loads. */
+#include <sys/types.h>
+#include <libetc.h>
 #include "player_pad.h"
 #include "gt_crt.h"
 #include "boot_internal.h"
@@ -20,11 +22,7 @@ extern char g_boot_prim_buf_1[0x8000];
 extern char g_boot_ot_buf[0x100];
 int boot_frame_loop_run(FrameLoop *loop);
 #if defined(VERSION_US) || defined(VERSION_EU)
-void show_region_screen();
-#endif
-#if defined(VERSION_EU)
-void disp_set_mask();
-void VSync();
+void show_region_screen(void);
 #endif
 
 void show_boot_splash(void)
@@ -59,8 +57,8 @@ void show_boot_splash(void)
     disp_set_mask(0);
     VSync(2);
 #endif
-    load_gtzip_tim(0x01ff0280, 640, k_boot_splash_sub_gtzip);
-    load_gtzip_tim(0x01ff0340, 832, k_boot_splash_main_gtzip);
+    load_gtzip_tim(0x01ff0280, 640, (GtZip *)k_boot_splash_sub_gtzip);
+    load_gtzip_tim(0x01ff0340, 832, (GtZip *)k_boot_splash_main_gtzip);
     g_boot_splash_frame_timer = 0;
     g_boot_splash_stage_idx = 0;
     boot_frame_loop_run(ctx);

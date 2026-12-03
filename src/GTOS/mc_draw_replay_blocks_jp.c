@@ -7,15 +7,15 @@ asm("\t.rdata\n\t.align\t2\n\t.globl\tk_gtos_replay_blocks_text_zero_init\nk_gto
 extern char k_gtos_jp_replay_create_prompt[];
 extern char k_gtos_jp_replay_select_blocks_prompt[];
 int menu_palette_color(int index, int level);
-int pack_gray_rgb(int gray);
+int menu_gray_color(int gray);
 void mc_draw_two_line_notice(void *ot, int x, int y, unsigned char *first, unsigned char *second);
-void bmp_font_select(int font);
-void font_set_code(int code);
-void bmp_font_set_color(unsigned int rgb);
-int font_string_width_gtos(int font, char *s);
-int bmp_font_draw_string(int ot, int x, int y, int str);
+void font_set_face(int font);
+void font_set_mode(int code);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int str);
 
-void mc_draw_replay_blocks_jp(int ot, int x, int y, int screen_state, int fade)
+void mc_replay_blocks_draw(int ot, int x, int y, int screen_state, int fade)
 {
     struct Four { char text[4]; } text;
     char blocks;
@@ -31,11 +31,11 @@ void mc_draw_replay_blocks_jp(int ot, int x, int y, int screen_state, int fade)
     } else {
         text.text[0] = blocks + '0';
     }
-    font_set_code(0);
-    bmp_font_set_color(pack_gray_rgb(fade >> 1));
-    bmp_font_select(2);
-    offset = (font_string_width_gtos(2, text.text) >> 1) - 160;
-    bmp_font_draw_string(ot, x - offset, y + 150, (int)text.text);
+    font_set_mode(0);
+    font_set_tint(menu_gray_color(fade >> 1));
+    font_set_face(2);
+    offset = (font_string_width(2, text.text) >> 1) - 160;
+    font_print_string(ot, x - offset, y + 150, (int)text.text);
     if (blink_on) {
         signed char *chosen;
 

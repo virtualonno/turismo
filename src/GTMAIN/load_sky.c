@@ -6,13 +6,8 @@
 extern int loaded_sky;
 extern char g_gtmain_jp_sky_resource_buf[];
 void init_sky_model(SkyModel *data);
-int archive_read_header();
-int archive_load_entry();
-
-
-
-
-
+void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
+int archive_read_entry();
 
 void load_sky(int index)
 {
@@ -35,9 +30,9 @@ void load_sky(int index)
             + sizeof(SkyHeader) + sizeof(SkySection));
         desc->first = *(SkySection *)((((index << 1) + index) << 3)
             + (unsigned)table + sizeof(SkyHeader));
-        resource = archive_load_entry(file, (int)desc, offset, 1, g_gtmain_race_prim_pool_0, 0);
+        resource = archive_read_entry(file, (int)desc, offset, 1, g_gtmain_race_prim_pool_0, 0);
         tex_table_init((int)__builtin_alloca(tex_table_byte_size(resource)));
         tex_table_load_tims(resource);
-        init_sky_model(archive_load_entry(file, (int)desc, offset, 0, g_gtmain_jp_sky_resource_buf, 0));
+        init_sky_model(archive_read_entry(file, (int)desc, offset, 0, g_gtmain_jp_sky_resource_buf, 0));
     }
 }

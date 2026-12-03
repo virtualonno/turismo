@@ -1,9 +1,13 @@
+/* The car table index of a car code string, or -1. */
 #include "gtos_internal.h"
+#include <strings.h>
 
-#ifndef VERSION_EU
-int car_table_count();
+#ifdef VERSION_EU
+int course_table_count(void);
+#else
+int car_table_count(void);
+#endif
 void *car_code_string(int index);
-int strcmp();
 
 int car_code_index(char *code)
 {
@@ -11,7 +15,11 @@ int car_code_index(char *code)
     int i;
     int frame_slot[2];
 
+#ifdef VERSION_EU
+    count = course_table_count();
+#else
     count = car_table_count();
+#endif
     if (count <= 0) {
         return -1;
     }
@@ -24,4 +32,3 @@ int car_code_index(char *code)
     } while (i < count);
     return -1;
 }
-#endif

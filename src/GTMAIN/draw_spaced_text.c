@@ -15,7 +15,7 @@ static void font_draw_text_spaced(BitmapFontState *font, void *ot, int x, int y,
     y -= 4;
 #endif
     head = font_emit_tpage((unsigned short *)font, ot);
-    packet = (GlyphPacket *)g_gtmain_prim_alloc_ptr;
+    packet = (GlyphPacket *)g_gpu_pkt_ptr;
     glyphs = font->glyphs;
     kern = font->kerns;
     color = font->color;
@@ -62,11 +62,11 @@ static void font_draw_text_spaced(BitmapFontState *font, void *ot, int x, int y,
         x += ((metrics >> 16) & 0xff) - adj + spacing;
         code = next;
     }
-    g_gtmain_prim_alloc_ptr = (unsigned int *)packet;
+    g_gpu_pkt_ptr = (unsigned int *)packet;
 }
 
 int draw_spaced_text(int ot, int x, int y, int text, int spacing)
 {
-    font_draw_text_spaced((BitmapFontState *)g_gtmain_font_state, (void *)ot, x, y, (char *)text, spacing);
+    font_draw_text_spaced(&g_gtmain_font_state, (void *)ot, x, y, (char *)text, spacing);
 }
-asm("\t.globl\tdraw_text_kerned\ndraw_text_kerned = draw_spaced_text\n");
+

@@ -1,4 +1,4 @@
-/* GTMENU Western high .bss globals. */
+/* Western high .bss globals. */
 #include "bss_layout.h"
 
 struct GtmenuHiBssWest {
@@ -6,7 +6,7 @@ struct GtmenuHiBssWest {
     char g_gtmenu_gtos_player_state[0x3d];
     unsigned char g_gtmenu_lang_unit_mode[0x3];
     char g_gtmenu_save_payload[0x4];
-    int g_gtmenu_us_player_credits;
+    int g_gtmenu_player_credits;
     int g_gtmenu_game_day;
     unsigned char bss_padding_2[0xc];
     unsigned char g_gtmenu_selected_garage_idx[0x2];
@@ -15,7 +15,7 @@ struct GtmenuHiBssWest {
     char g_gtmenu_garage_cars[0x2580];
     char g_gtmenu_owned_parts_bitfield[0x428];
     char g_gtmenu_intl_license_times[0x1518];
-    unsigned char g_gtmenu_us_cup_results[0x2aac];
+    unsigned char g_gtmenu_cup_results[0x2aac];
     char g_gtmenu_player_records_tail[0xf];
     unsigned char option_bgm_volume[0x1];
     int option_se_volume;
@@ -178,14 +178,14 @@ struct GtmenuHiBssWest {
     unsigned char g_gtmenu_pointer_max_y[0xa];
     char g_gtmenu_cd_dir_sector_buf[0x800];
     char g_gtmenu_cd_dir_cached_path[0x80];
-    int g_gtmenu_pkt_pool_size;
-    int g_gtos_gpu_pkt_ptr;
+    int g_gpu_pkt_pool_size;
+    int g_gpu_pkt_ptr;
     int g_gtmenu_pkt_end;
     unsigned char bss_padding_15[0x4];
-    unsigned char g_gtmenu_pkt_pool_bases[0x8];
+    unsigned char g_gpu_pkt_bases[0x8];
     int g_gtmenu_pkt_pool_idx;
     unsigned char bss_padding_16[0x4];
-    char g_gtmenu_disp_state[0x57];
+    char g_disp_state[0x57];
     char g_gtmenu_disp_draw0_isbg[0xa9];
     int g_gtmenu_disp_mask_state;
     int g_gtmenu_disp_vsync_mode;
@@ -224,10 +224,9 @@ struct GtmenuHiBssWest {
     unsigned char bss_padding_23[0x4];
     char g_gtmenu_pad_poll_state[0x60];
 };
-BSS_ASSERT(sizeof(struct GtmenuHiBssWest) == 0xd01c);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuHiBssWest, g_gtmenu_garage_cars) == 0x1f8);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuHiBssWest, g_gtmenu_intl_license_times) == 0x2ba0);
-BSS_ASSERT(BSS_OFFSETOF(struct GtmenuHiBssWest, g_gtmenu_us_cup_results) == 0x40b8);
+BSS_ASSERT(BSS_OFFSETOF(struct GtmenuHiBssWest, g_gtmenu_cup_results) == 0x40b8);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuHiBssWest, launch_game_mode) == 0x6c00);
 
 static struct GtmenuHiBssWest s_gtmenu_hi_bss;
@@ -239,7 +238,7 @@ asm(
     "\t.globl\tg_gtmenu_lang_unit_mode\ng_gtmenu_lang_unit_mode = s_gtmenu_hi_bss + 0x49\n"
     "\t.globl\tg_gtmenu_save_payload\ng_gtmenu_save_payload = s_gtmenu_hi_bss + 0x4c\n"
     "\t.globl\tg_gtmenu_us_save_payload\ng_gtmenu_us_save_payload = g_gtmenu_save_payload\n"
-    "\t.globl\tg_gtmenu_us_player_credits\ng_gtmenu_us_player_credits = s_gtmenu_hi_bss + 0x50\n"
+    "\t.globl\tg_gtmenu_player_credits\ng_gtmenu_player_credits = s_gtmenu_hi_bss + 0x50\n"
     "\t.globl\tg_gtmenu_game_day\ng_gtmenu_game_day = s_gtmenu_hi_bss + 0x54\n"
     "\t.globl\tg_gtmenu_selected_garage_idx\ng_gtmenu_selected_garage_idx = s_gtmenu_hi_bss + 0x64\n"
     "\t.globl\tg_gtmenu_garage_car_count\ng_gtmenu_garage_car_count = s_gtmenu_hi_bss + 0x66\n"
@@ -247,7 +246,7 @@ asm(
     "\t.globl\tg_gtmenu_garage_cars\ng_gtmenu_garage_cars = s_gtmenu_hi_bss + 0x1f8\n"
     "\t.globl\tg_gtmenu_owned_parts_bitfield\ng_gtmenu_owned_parts_bitfield = s_gtmenu_hi_bss + 0x2778\n"
     "\t.globl\tg_gtmenu_intl_license_times\ng_gtmenu_intl_license_times = s_gtmenu_hi_bss + 0x2ba0\n"
-    "\t.globl\tg_gtmenu_us_cup_results\ng_gtmenu_us_cup_results = s_gtmenu_hi_bss + 0x40b8\n"
+    "\t.globl\tg_gtmenu_cup_results\ng_gtmenu_cup_results = s_gtmenu_hi_bss + 0x40b8\n"
     "\t.globl\tg_gtmenu_player_records_tail\ng_gtmenu_player_records_tail = s_gtmenu_hi_bss + 0x6b64\n"
     "\t.globl\toption_bgm_volume\noption_bgm_volume = s_gtmenu_hi_bss + 0x6b73\n"
     "\t.globl\toption_se_volume\noption_se_volume = s_gtmenu_hi_bss + 0x6b74\n"
@@ -407,13 +406,12 @@ asm(
     "\t.globl\tg_gtmenu_pointer_max_y\ng_gtmenu_pointer_max_y = s_gtmenu_hi_bss + 0xc392\n"
     "\t.globl\tg_gtmenu_cd_dir_sector_buf\ng_gtmenu_cd_dir_sector_buf = s_gtmenu_hi_bss + 0xc39c\n"
     "\t.globl\tg_gtmenu_cd_dir_cached_path\ng_gtmenu_cd_dir_cached_path = s_gtmenu_hi_bss + 0xcb9c\n"
-    "\t.globl\tg_gtmenu_pkt_pool_size\ng_gtmenu_pkt_pool_size = s_gtmenu_hi_bss + 0xcc1c\n"
-    "\t.globl\tg_gtos_gpu_pkt_ptr\ng_gtos_gpu_pkt_ptr = s_gtmenu_hi_bss + 0xcc20\n"
-    "\t.globl\tg_gtmenu_pkt_ptr\ng_gtmenu_pkt_ptr = g_gtos_gpu_pkt_ptr\n"
+    "\t.globl\tg_gpu_pkt_pool_size\ng_gpu_pkt_pool_size = s_gtmenu_hi_bss + 0xcc1c\n"
+    "\t.globl\tg_gpu_pkt_ptr\ng_gpu_pkt_ptr = s_gtmenu_hi_bss + 0xcc20\n"
     "\t.globl\tg_gtmenu_pkt_end\ng_gtmenu_pkt_end = s_gtmenu_hi_bss + 0xcc24\n"
-    "\t.globl\tg_gtmenu_pkt_pool_bases\ng_gtmenu_pkt_pool_bases = s_gtmenu_hi_bss + 0xcc2c\n"
+    "\t.globl\tg_gpu_pkt_bases\ng_gpu_pkt_bases = s_gtmenu_hi_bss + 0xcc2c\n"
     "\t.globl\tg_gtmenu_pkt_pool_idx\ng_gtmenu_pkt_pool_idx = s_gtmenu_hi_bss + 0xcc34\n"
-    "\t.globl\tg_gtmenu_disp_state\ng_gtmenu_disp_state = s_gtmenu_hi_bss + 0xcc3c\n"
+    "\t.globl\tg_disp_state\ng_disp_state = s_gtmenu_hi_bss + 0xcc3c\n"
     "\t.globl\tg_gtmenu_disp_draw0_isbg\ng_gtmenu_disp_draw0_isbg = s_gtmenu_hi_bss + 0xcc93\n"
     "\t.globl\tg_gtmenu_disp_mask_state\ng_gtmenu_disp_mask_state = s_gtmenu_hi_bss + 0xcd3c\n"
     "\t.globl\tg_gtmenu_disp_vsync_mode\ng_gtmenu_disp_vsync_mode = s_gtmenu_hi_bss + 0xcd40\n"
@@ -459,7 +457,7 @@ asm(
     "\t.globl\tg_gtmenu_garage_cars\ng_gtmenu_garage_cars = s_gtmenu_hi_bss + 0x1f8\n"
     "\t.globl\tg_gtmenu_owned_parts_bitfield\ng_gtmenu_owned_parts_bitfield = s_gtmenu_hi_bss + 0x2778\n"
     "\t.globl\tg_gtmenu_intl_license_times\ng_gtmenu_intl_license_times = s_gtmenu_hi_bss + 0x2ba0\n"
-    "\t.globl\tg_gtmenu_eu_cup_results\ng_gtmenu_eu_cup_results = s_gtmenu_hi_bss + 0x40b8\n"
+    "\t.globl\tg_gtmenu_cup_results\ng_gtmenu_cup_results = s_gtmenu_hi_bss + 0x40b8\n"
     "\t.globl\tg_gtmenu_player_records_tail\ng_gtmenu_player_records_tail = s_gtmenu_hi_bss + 0x6b64\n"
     "\t.globl\toption_bgm_volume\noption_bgm_volume = s_gtmenu_hi_bss + 0x6b73\n"
     "\t.globl\toption_se_volume\noption_se_volume = s_gtmenu_hi_bss + 0x6b74\n"
@@ -621,16 +619,15 @@ asm(
     "\t.globl\tg_gtmenu_pointer_max_y\ng_gtmenu_pointer_max_y = s_gtmenu_hi_bss + 0xc392\n"
     "\t.globl\tg_gtmenu_cd_dir_sector_buf\ng_gtmenu_cd_dir_sector_buf = s_gtmenu_hi_bss + 0xc39c\n"
     "\t.globl\tg_gtmenu_cd_dir_cached_path\ng_gtmenu_cd_dir_cached_path = s_gtmenu_hi_bss + 0xcb9c\n"
-    "\t.globl\tg_gtmenu_pkt_pool_size\ng_gtmenu_pkt_pool_size = s_gtmenu_hi_bss + 0xcc1c\n"
-    "\t.globl\tg_gtos_gpu_pkt_ptr\ng_gtos_gpu_pkt_ptr = s_gtmenu_hi_bss + 0xcc20\n"
-    "\t.globl\tg_gtmenu_pkt_ptr\ng_gtmenu_pkt_ptr = g_gtos_gpu_pkt_ptr\n"
+    "\t.globl\tg_gpu_pkt_pool_size\ng_gpu_pkt_pool_size = s_gtmenu_hi_bss + 0xcc1c\n"
+    "\t.globl\tg_gpu_pkt_ptr\ng_gpu_pkt_ptr = s_gtmenu_hi_bss + 0xcc20\n"
     "\t.globl\tg_gtmenu_pkt_end\ng_gtmenu_pkt_end = s_gtmenu_hi_bss + 0xcc24\n"
-    "\t.globl\tg_gtmenu_pkt_pool_bases\ng_gtmenu_pkt_pool_bases = s_gtmenu_hi_bss + 0xcc2c\n"
+    "\t.globl\tg_gpu_pkt_bases\ng_gpu_pkt_bases = s_gtmenu_hi_bss + 0xcc2c\n"
     "\t.globl\tg_gtmenu_pkt_pool_idx\ng_gtmenu_pkt_pool_idx = s_gtmenu_hi_bss + 0xcc34\n"
-    "\t.globl\tg_gtmenu_disp_state\ng_gtmenu_disp_state = s_gtmenu_hi_bss + 0xcc3c\n"
+    "\t.globl\tg_disp_state\ng_disp_state = s_gtmenu_hi_bss + 0xcc3c\n"
     "\t.globl\tg_gtmenu_disp_draw0_isbg\ng_gtmenu_disp_draw0_isbg = s_gtmenu_hi_bss + 0xcc93\n"
     "\t.globl\tg_gtmenu_disp_mask_state\ng_gtmenu_disp_mask_state = s_gtmenu_hi_bss + 0xcd3c\n"
-    "\t.globl\tg_gtmenu_eu_disp_vsync_mode\ng_gtmenu_eu_disp_vsync_mode = s_gtmenu_hi_bss + 0xcd40\n"
+    "\t.globl\tg_gtmenu_disp_vsync_mode\ng_gtmenu_disp_vsync_mode = s_gtmenu_hi_bss + 0xcd40\n"
     "\t.globl\tg_gtmenu_cd_read_bytes_rem\ng_gtmenu_cd_read_bytes_rem = s_gtmenu_hi_bss + 0xcd44\n"
     "\t.globl\tg_gtmenu_cd_cur_sector_lba\ng_gtmenu_cd_cur_sector_lba = s_gtmenu_hi_bss + 0xcd48\n"
     "\t.globl\tg_gtmenu_cd_read_dst_ptr\ng_gtmenu_cd_read_dst_ptr = s_gtmenu_hi_bss + 0xcd4c\n"

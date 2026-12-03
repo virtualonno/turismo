@@ -1,3 +1,4 @@
+#include "mc_screen_enums.h"
 #include "replay_file.h"
 #include "scroll_menu.h"
 #include "gtos_internal.h"
@@ -23,7 +24,7 @@ int replay_list_build(char *buffer, int size, int mode, int execMode, int course
 {
     int n = 0;
     int i = 0;
-    int kind = 1;
+    int kind = REPLAY_ROW_ENTRY_DISABLED;
     int count, freeBlocks, blocks, total, cursor;
     ReplayDir *header;
 
@@ -44,18 +45,18 @@ int replay_list_build(char *buffer, int size, int mode, int execMode, int course
         g_gtos_replay_list_items[n].flags = 8;
         blocks = ((ReplayDir *)g_gtos_replay_header_ptr)->entries[i].blocks;
         switch (mode) {
-        case 4:
+        case MC_REPLAY_OP_LOAD_GHOST:
             kind = (((ReplayDir *)g_gtos_replay_header_ptr)->entries[i].exec_mode != execMode) | (((ReplayDir *)g_gtos_replay_header_ptr)->entries[i].course != course) | (((ReplayDir *)g_gtos_replay_header_ptr)->entries[i].run_mode != runMode);
             printf(" %d : exec mode %d\n", i, ((ReplayDir *)g_gtos_replay_header_ptr)->entries[i].exec_mode);
             printf("      run mode %d\n", ((ReplayDir *)g_gtos_replay_header_ptr)->entries[i].run_mode);
             printf("      course %d\n", ((ReplayDir *)g_gtos_replay_header_ptr)->entries[i].course);
             break;
-        case 1:
-        case 2:
-        case 3:
-            kind = 0;
+        case MC_REPLAY_OP_DELETE:
+        case MC_REPLAY_OP_RENAME:
+        case MC_REPLAY_OP_LOAD:
+            kind = REPLAY_ROW_ENTRY_OK;
             break;
-        case 0:
+        case MC_REPLAY_OP_SAVE:
             total = freeBlocks + blocks;
             kind = total < g_gtos_replay_need_sectors;
             break;
@@ -65,34 +66,34 @@ int replay_list_build(char *buffer, int size, int mode, int execMode, int course
     }
     cursor = n - 1;
     switch (mode) {
-    case 0:
+    case MC_REPLAY_OP_SAVE:
         if (n < 64) {
             g_gtos_replay_list_items[n].flags = 8;
             if (freeBlocks >= g_gtos_replay_need_sectors) {
-                kind = 2;
+                kind = REPLAY_ROW_NEW_FILE;
             } else {
-                kind = 3;
+                kind = REPLAY_ROW_NEW_FILE_FULL;
             }
             g_gtos_replay_list_items[n++].param = kind;
             ++cursor;
         }
         break;
-    case 1:
-    case 2:
+    case MC_REPLAY_OP_DELETE:
+    case MC_REPLAY_OP_RENAME:
         if (g_gtos_replay_list_dirty) {
             g_gtos_replay_list_items[n].flags = 8;
-            g_gtos_replay_list_items[n++].param = 5;
+            g_gtos_replay_list_items[n++].param = REPLAY_ROW_OK;
         }
         cursor = n;
         break;
-    case 3:
-    case 4:
+    case MC_REPLAY_OP_LOAD:
+    case MC_REPLAY_OP_LOAD_GHOST:
     default:
         cursor = 0;
         break;
     }
     g_gtos_replay_list_items[n].flags = 8;
-    g_gtos_replay_list_items[n++].param = 4;
+    g_gtos_replay_list_items[n++].param = REPLAY_ROW_EXIT;
     ((struct ScrollMenu *)g_gtos_replay_list_menu_state)->count = n;
     ((struct ScrollMenu *)g_gtos_replay_list_menu_state)->rows = n < 4 ? n : 3;
     ((struct ScrollMenu *)g_gtos_replay_list_menu_state)->items = g_gtos_replay_list_items;

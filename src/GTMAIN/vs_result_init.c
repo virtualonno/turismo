@@ -18,11 +18,15 @@ extern struct GTScreenDescriptor vs_result_screen;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_loc_string_block[];
 #endif
-void result_start_music(int);
-char *strip_arcade_course_prefix(char *);
-int car_name_by_index();
-char *format_race_time(char *text, unsigned int value);
-int course_name_by_index(int);
+void result_start_music(int mode);
+char *strip_arcade_course_prefix(char *name);
+int car_name_by_index(int car_index);
+char *format_race_time(char *buf, unsigned int time_ms);
+int course_name_by_index(int course_index);
+
+enum {
+    RESULT_MUSIC_VS_BATTLE = 2
+};
 
 int vs_result_init(void)
 {
@@ -62,6 +66,6 @@ int vs_result_init(void)
     format_race_time(menu->total_text, winner);
     menu->car_name = (char *)car_name_by_index(((unsigned short *)menu->total_records)[4]);
     menu->course_name = strip_arcade_course_prefix((char *)course_name_by_index(current_course));
-    result_start_music(2);
+    result_start_music(RESULT_MUSIC_VS_BATTLE);
     return 0;
 }

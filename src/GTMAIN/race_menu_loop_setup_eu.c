@@ -1,6 +1,6 @@
 #ifdef VERSION_EU
 #include "frame_loop.h"
-extern int g_gtmain_eu_key_repeat_delay;
+extern int g_key_repeat_default;
 extern int g_gtmain_eu_key_repeat_rate;
 void menu_system_draw(void);
 int menu_system_done();
@@ -11,12 +11,12 @@ void video_set_mode(int video_flags);
 void video_set_vsync_interval(int interval);
 void video_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b);
 void load_font_page(int);
-int crt_memset();
+void *crt_memset(void *buf, int c, unsigned int n);
 void race_menu_loop_setup_eu(FrameLoop *loop)
 {
     menu_setup_ot_buffers();
     video_set_mode(0x21);
-    *(char *)&g_gtmain_eu_key_repeat_delay = 0x1e;
+    *(char *)&g_key_repeat_default = 0x1e;
     *(char *)&g_gtmain_eu_key_repeat_rate = 0xa;
     video_set_vsync_interval(1);
     video_set_bg_color(1, 0, 0, 0);

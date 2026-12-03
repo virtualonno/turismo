@@ -3,7 +3,8 @@
 
 void heap_free(void *ptr)
 {
-    HeapBlock *blk = (HeapBlock *)ptr - 1;
+    HeapBlock *raw = ptr;
+    HeapBlock *blk = raw - 1;
     HeapBlock *p;
 
     blk->flag &= ~1;

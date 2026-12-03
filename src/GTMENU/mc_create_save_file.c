@@ -2,7 +2,6 @@
 #include <sys/file.h>
 #include "gtmenu_internal.h"
 
-
 int mc_create_save_file(const char *name, int blocks)
 {
     int created;

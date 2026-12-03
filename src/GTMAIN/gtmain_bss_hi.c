@@ -1,4 +1,4 @@
-/* GTMAIN high .bss globals. */
+/* High .bss globals. */
 #include "bss_layout.h"
 
 union GtmainSystemDatSlot {
@@ -198,7 +198,7 @@ struct GtmainHiBssUs {
     char g_gtmain_us_mc_str_complete[0x9a];
     char g_gtmain_us_mc_str_try_again[0x77];
     char g_gtmain_us_mc_str_overwrite[0x89];
-    unsigned char g_gtmain_us_str_end_menu_base[0x61];
+    unsigned char k_osk_end_key_str[0x61];
     char g_gtmain_str_results_title[0x22];
     char g_gtmain_str_enter_your_name[0x16];
     char g_gtmain_str_total_time[0x1e];
@@ -342,7 +342,7 @@ struct GtmainHiBssUs {
     char k_gtmain_hud_mt_label[0x30];
     unsigned char g_gtmain_hud_pause_str_pad[0xa];
     char g_gtmain_str_pause_pit_in[0x5a];
-    char g_gtmain_us_str_hud_replay[0x2d];
+    char g_gtmain_replay_label[0x2d];
     char g_gtmain_str_pause_skip_qualify[0x24];
     char g_gtmain_str_pause_start_finals[0x11];
     char g_gtmain_str_pause_start_qualify[0x16];
@@ -472,12 +472,12 @@ struct GtmainHiBssUs {
     char g_gtmain_coll_corner_valid[0xf0];
     unsigned char g_gtmain_coll_toi_frac[0x40];
     char g_gtmain_cars_by_rank[0x8];
-    int g_gtmain_prim_buf_size;
-    int g_gtos_gpu_pkt_ptr;
-    int g_gtmain_prim_buf_end;
+    int g_gpu_pkt_pool_size;
+    int g_gpu_pkt_ptr;
+    int g_gpu_pkt_end;
     unsigned char bss_padding_34[0x4];
-    char g_gtmain_prim_buf_bases[0x8];
-    int g_gtmain_prim_buf_idx;
+    char g_gpu_pkt_bases[0x8];
+    int g_gpu_pkt_buf_idx;
     unsigned char bss_padding_35[0xc];
     unsigned char g_gtmain_disp_state[0xf8];
     int g_gtmain_back_buffer_idx;
@@ -492,15 +492,15 @@ struct GtmainHiBssUs {
     unsigned char g_gtmain_font_color_cmd[0x2];
     char g_gtmain_font_color_hi_bytes[0x1];
     unsigned char g_gtmain_font_gpu_code[0x1];
-    short g_gtmain_font_cursor_xy;
-    short g_gtmain_font_cursor_y;
+    short g_font_origin_x;
+    short g_font_origin_y;
     int g_gtmain_font_ot_ptr;
     unsigned char g_gtmain_font_active_tpage[0x4];
-    short g_gtmain_font_pen_x;
+    short g_font_cursor_x;
     unsigned char g_gtmain_us_font_glyph_spacing[0x2];
     int g_gtmain_loop_vsync_cb;
     int g_gtmain_loop_total_ticks;
-    unsigned char g_gtmain_us_loop_scene_desc[0x4];
+    unsigned char g_gtmain_active_loop_desc[0x4];
     int g_gtmain_loop_frame_ticks;
     int g_gtmain_xa_cur_sector;
     int g_gtmain_xa_sector_mask;
@@ -508,8 +508,8 @@ struct GtmainHiBssUs {
     int g_gtmain_xa_end_sector;
     unsigned char g_gtmain_xa_cd_mode;
     unsigned char bss_padding_38[0x7];
-    int g_gtmain_cd_last_cmd_param;
-    int g_gtmain_cd_last_cmd_code;
+    int g_cd_last_cmd_param;
+    int g_cd_last_cmd_code;
     int g_gtmain_cd_last_status;
     unsigned char bss_padding_39[0x4];
     short g_gtmain_car_loader_tex_limit;
@@ -519,9 +519,9 @@ struct GtmainHiBssUs {
     int g_gtmain_car_loader_file_id;
     char g_gtmain_car_loader_offset[0x4];
     void *g_gtmain_car_loader_pal_slots;
-    unsigned char g_gtmain_ot_pool_state[0x20];
+    unsigned char g_ot_pool_state[0x20];
     unsigned char g_gtmain_cd_toc_table[0xd0];
-    char g_gtmain_iso_sector_buf[0x800];
+    char g_iso_sector_buf[0x800];
     char g_gtmain_iso_path_buf[0x7c];
     int g_gtmain_cd_read_rem_bytes;
     int g_gtmain_cd_read_lba;
@@ -534,7 +534,7 @@ struct GtmainHiBssUs {
     int g_gtmain_vsync_aux_counter;
     char g_gtmain_pad_driver_state[0x60];
     char g_gtmain_pad_dma_buf[0x80];
-    char g_gtmain_pad_snapshot_buf[0x80];
+    char g_pad_snapshot_buf[0x80];
     union GtmainSystemDatSlot system_dat_buf;
     unsigned char sdk_startTime[0x4];
     unsigned char sdk_waitTime[0xc];
@@ -850,7 +850,7 @@ struct GtmainHiBssEu {
     char g_gtmain_eu_mc_str_complete[0x9a];
     char g_gtmain_eu_mc_str_try_again[0x77];
     char g_gtmain_eu_mc_str_overwrite[0x89];
-    unsigned char g_gtmain_eu_str_end_menu_base[0x61];
+    unsigned char k_osk_end_key_str[0x61];
     char g_gtmain_str_results_title[0x22];
     char g_gtmain_str_enter_your_name[0x16];
     char g_gtmain_str_total_time[0x1e];
@@ -993,7 +993,7 @@ struct GtmainHiBssEu {
     char k_gtmain_hud_mt_label[0x30];
     unsigned char g_gtmain_hud_pause_str_pad[0xa];
     char g_gtmain_str_pause_pit_in[0x5a];
-    char g_gtmain_eu_str_hud_replay[0x2d];
+    char g_gtmain_replay_label[0x2d];
     char g_gtmain_str_pause_skip_qualify[0x24];
     char g_gtmain_str_pause_start_finals[0x11];
     char g_gtmain_str_pause_start_qualify[0x16];
@@ -1123,12 +1123,12 @@ struct GtmainHiBssEu {
     char g_gtmain_coll_corner_valid[0xf0];
     unsigned char g_gtmain_coll_toi_frac[0x40];
     char g_gtmain_cars_by_rank[0x8];
-    int g_gtmain_prim_buf_size;
-    int g_gtos_gpu_pkt_ptr;
-    int g_gtmain_prim_buf_end;
+    int g_gpu_pkt_pool_size;
+    int g_gpu_pkt_ptr;
+    int g_gpu_pkt_end;
     unsigned char bss_padding_34[0x4];
-    char g_gtmain_prim_buf_bases[0x8];
-    int g_gtmain_prim_buf_idx;
+    char g_gpu_pkt_bases[0x8];
+    int g_gpu_pkt_buf_idx;
     unsigned char bss_padding_35[0xc];
     unsigned char g_gtmain_disp_state[0xf8];
     int g_gtmain_back_buffer_idx;
@@ -1143,15 +1143,15 @@ struct GtmainHiBssEu {
     unsigned char g_gtmain_font_color_cmd[0x2];
     char g_gtmain_font_color_hi_bytes[0x1];
     unsigned char g_gtmain_font_gpu_code[0x1];
-    short g_gtmain_font_cursor_xy;
-    short g_gtmain_font_cursor_y;
+    short g_font_origin_x;
+    short g_font_origin_y;
     int g_gtmain_font_ot_ptr;
     unsigned char g_gtmain_font_active_tpage[0x4];
-    short g_gtmain_font_pen_x;
+    short g_font_cursor_x;
     unsigned char g_gtmain_eu_font_glyph_spacing[0x2];
     int g_gtmain_loop_vsync_cb;
     int g_gtmain_loop_total_ticks;
-    unsigned char g_gtmain_eu_loop_scene_desc[0x4];
+    unsigned char g_gtmain_active_loop_desc[0x4];
     int g_gtmain_loop_frame_ticks;
     int g_gtmain_xa_cur_sector;
     int g_gtmain_xa_sector_mask;
@@ -1159,8 +1159,8 @@ struct GtmainHiBssEu {
     int g_gtmain_xa_end_sector;
     unsigned char g_gtmain_xa_cd_mode;
     unsigned char bss_padding_38[0x7];
-    int g_gtmain_cd_last_cmd_param;
-    int g_gtmain_cd_last_cmd_code;
+    int g_cd_last_cmd_param;
+    int g_cd_last_cmd_code;
     int g_gtmain_cd_last_status;
     unsigned char bss_padding_39[0x4];
     short g_gtmain_car_loader_tex_limit;
@@ -1170,9 +1170,9 @@ struct GtmainHiBssEu {
     int g_gtmain_car_loader_file_id;
     char g_gtmain_car_loader_offset[0x4];
     void *g_gtmain_car_loader_pal_slots;
-    unsigned char g_gtmain_ot_pool_state[0x20];
+    unsigned char g_ot_pool_state[0x20];
     unsigned char g_gtmain_cd_toc_table[0xd0];
-    char g_gtmain_iso_sector_buf[0x800];
+    char g_iso_sector_buf[0x800];
     char g_gtmain_iso_path_buf[0x7c];
     int g_gtmain_cd_read_rem_bytes;
     int g_gtmain_cd_read_lba;
@@ -1185,7 +1185,7 @@ struct GtmainHiBssEu {
     int g_gtmain_vsync_aux_counter;
     char g_gtmain_pad_driver_state[0x60];
     char g_gtmain_pad_dma_buf[0x80];
-    char g_gtmain_pad_snapshot_buf[0x80];
+    char g_pad_snapshot_buf[0x80];
     union GtmainSystemDatSlot system_dat_buf;
     unsigned char sdk_startTime[0x4];
     unsigned char sdk_waitTime[0xc];
@@ -1538,12 +1538,12 @@ struct GtmainHiBssJp {
     char g_gtmain_coll_corner_valid[0xf0];
     unsigned char g_gtmain_coll_toi_frac[0x40];
     char g_gtmain_cars_by_rank[0x8];
-    int g_gtmain_prim_buf_size;
-    int g_gtos_gpu_pkt_ptr;
-    int g_gtmain_prim_buf_end;
+    int g_gpu_pkt_pool_size;
+    int g_gpu_pkt_ptr;
+    int g_gpu_pkt_end;
     unsigned char bss_padding_32[0x4];
-    char g_gtmain_prim_buf_bases[0x8];
-    int g_gtmain_prim_buf_idx;
+    char g_gpu_pkt_bases[0x8];
+    int g_gpu_pkt_buf_idx;
     unsigned char bss_padding_33[0xc];
     unsigned char g_gtmain_disp_state[0xf8];
     int g_gtmain_back_buffer_idx;
@@ -1558,11 +1558,11 @@ struct GtmainHiBssJp {
     unsigned char g_gtmain_font_color_cmd[0x2];
     char g_gtmain_font_color_hi_bytes[0x1];
     unsigned char g_gtmain_font_gpu_code[0x1];
-    short g_gtmain_font_cursor_xy;
-    short g_gtmain_font_cursor_y;
+    short g_font_origin_x;
+    short g_font_origin_y;
     int g_gtmain_font_ot_ptr;
     unsigned char g_gtmain_font_active_tpage[0x4];
-    short g_gtmain_font_pen_x;
+    short g_font_cursor_x;
     unsigned char g_gtmain_font_glyph_width[0x2];
     int g_gtmain_xa_cur_sector;
     int g_gtmain_xa_sector_mask;
@@ -1570,8 +1570,8 @@ struct GtmainHiBssJp {
     int g_gtmain_xa_end_sector;
     unsigned char g_gtmain_xa_cd_mode;
     unsigned char bss_padding_36[0x7];
-    int g_gtmain_cd_last_cmd_param;
-    int g_gtmain_cd_last_cmd_code;
+    int g_cd_last_cmd_param;
+    int g_cd_last_cmd_code;
     int g_gtmain_cd_last_status;
     unsigned char bss_padding_37[0x4];
     int g_gtmain_loop_vsync_cb;
@@ -1585,9 +1585,9 @@ struct GtmainHiBssJp {
     int g_gtmain_car_loader_file_id;
     char g_gtmain_car_loader_offset[0x4];
     void *g_gtmain_car_loader_pal_slots;
-    unsigned char g_gtmain_ot_pool_state[0x20];
+    unsigned char g_ot_pool_state[0x20];
     unsigned char g_gtmain_cd_toc_table[0xd0];
-    char g_gtmain_iso_sector_buf[0x800];
+    char g_iso_sector_buf[0x800];
     char g_gtmain_iso_path_buf[0x7c];
     int g_gtmain_cd_read_rem_bytes;
     int g_gtmain_cd_read_lba;
@@ -1600,7 +1600,7 @@ struct GtmainHiBssJp {
     int g_gtmain_vsync_aux_counter;
     char g_gtmain_pad_driver_state[0x60];
     char g_gtmain_pad_dma_buf[0x80];
-    char g_gtmain_pad_snapshot_buf[0x80];
+    char g_pad_snapshot_buf[0x80];
     union GtmainSystemDatSlot system_dat_buf;
     unsigned char sdk_padFuncIntGun[0x4];
     unsigned char sdk_padFuncSetGunPort[0x4];
@@ -1906,7 +1906,7 @@ asm(
     "\t.globl\tg_gtmain_us_mc_str_complete\ng_gtmain_us_mc_str_complete = s_gtmain_hi_bss + 0x668c\n"
     "\t.globl\tg_gtmain_us_mc_str_try_again\ng_gtmain_us_mc_str_try_again = s_gtmain_hi_bss + 0x6726\n"
     "\t.globl\tg_gtmain_us_mc_str_overwrite\ng_gtmain_us_mc_str_overwrite = s_gtmain_hi_bss + 0x679d\n"
-    "\t.globl\tg_gtmain_us_str_end_menu_base\ng_gtmain_us_str_end_menu_base = s_gtmain_hi_bss + 0x6826\n"
+    "\t.globl\tk_osk_end_key_str\nk_osk_end_key_str = s_gtmain_hi_bss + 0x6826\n"
     "\t.globl\tg_gtmain_str_results_title\ng_gtmain_str_results_title = s_gtmain_hi_bss + 0x6887\n"
     "\t.globl\tg_gtmain_str_enter_your_name\ng_gtmain_str_enter_your_name = s_gtmain_hi_bss + 0x68a9\n"
     "\t.globl\tg_gtmain_str_total_time\ng_gtmain_str_total_time = s_gtmain_hi_bss + 0x68bf\n"
@@ -2060,7 +2060,7 @@ asm(
     "\t.globl\tk_gtmain_hud_mt_label\nk_gtmain_hud_mt_label = s_gtmain_hi_bss + 0x781d\n"
     "\t.globl\tg_gtmain_hud_pause_str_pad\ng_gtmain_hud_pause_str_pad = s_gtmain_hi_bss + 0x784d\n"
     "\t.globl\tg_gtmain_str_pause_pit_in\ng_gtmain_str_pause_pit_in = s_gtmain_hi_bss + 0x7857\n"
-    "\t.globl\tg_gtmain_us_str_hud_replay\ng_gtmain_us_str_hud_replay = s_gtmain_hi_bss + 0x78b1\n"
+    "\t.globl\tg_gtmain_replay_label\ng_gtmain_replay_label = s_gtmain_hi_bss + 0x78b1\n"
     "\t.globl\tg_gtmain_str_pause_skip_qualify\ng_gtmain_str_pause_skip_qualify = s_gtmain_hi_bss + 0x78de\n"
     "\t.globl\tg_gtmain_str_pause_start_finals\ng_gtmain_str_pause_start_finals = s_gtmain_hi_bss + 0x7902\n"
     "\t.globl\tg_gtmain_str_pause_start_qualify\ng_gtmain_str_pause_start_qualify = s_gtmain_hi_bss + 0x7913\n"
@@ -2196,12 +2196,11 @@ asm(
     "\t.globl\tg_gtmain_coll_corner_valid\ng_gtmain_coll_corner_valid = s_gtmain_hi_bss + 0x9bd4\n"
     "\t.globl\tg_gtmain_coll_toi_frac\ng_gtmain_coll_toi_frac = s_gtmain_hi_bss + 0x9cc4\n"
     "\t.globl\tg_gtmain_cars_by_rank\ng_gtmain_cars_by_rank = s_gtmain_hi_bss + 0x9d04\n"
-    "\t.globl\tg_gtmain_prim_buf_size\ng_gtmain_prim_buf_size = s_gtmain_hi_bss + 0x9d0c\n"
-    "\t.globl\tg_gtos_gpu_pkt_ptr\ng_gtos_gpu_pkt_ptr = s_gtmain_hi_bss + 0x9d10\n"
-    "\t.globl\tg_gtmain_prim_alloc_ptr\ng_gtmain_prim_alloc_ptr = g_gtos_gpu_pkt_ptr\n"
-    "\t.globl\tg_gtmain_prim_buf_end\ng_gtmain_prim_buf_end = s_gtmain_hi_bss + 0x9d14\n"
-    "\t.globl\tg_gtmain_prim_buf_bases\ng_gtmain_prim_buf_bases = s_gtmain_hi_bss + 0x9d1c\n"
-    "\t.globl\tg_gtmain_prim_buf_idx\ng_gtmain_prim_buf_idx = s_gtmain_hi_bss + 0x9d24\n"
+    "\t.globl\tg_gpu_pkt_pool_size\ng_gpu_pkt_pool_size = s_gtmain_hi_bss + 0x9d0c\n"
+    "\t.globl\tg_gpu_pkt_ptr\ng_gpu_pkt_ptr = s_gtmain_hi_bss + 0x9d10\n"
+    "\t.globl\tg_gpu_pkt_end\ng_gpu_pkt_end = s_gtmain_hi_bss + 0x9d14\n"
+    "\t.globl\tg_gpu_pkt_bases\ng_gpu_pkt_bases = s_gtmain_hi_bss + 0x9d1c\n"
+    "\t.globl\tg_gpu_pkt_buf_idx\ng_gpu_pkt_buf_idx = s_gtmain_hi_bss + 0x9d24\n"
     "\t.globl\tg_gtmain_disp_state\ng_gtmain_disp_state = s_gtmain_hi_bss + 0x9d34\n"
     "\t.globl\tg_gtmain_us_frame_timing_buf\ng_gtmain_us_frame_timing_buf = g_gtmain_disp_state\n"
     "\t.globl\tg_gtmain_back_buffer_idx\ng_gtmain_back_buffer_idx = s_gtmain_hi_bss + 0x9e2c\n"
@@ -2215,25 +2214,25 @@ asm(
     "\t.globl\tg_gtmain_font_color_cmd\ng_gtmain_font_color_cmd = s_gtmain_hi_bss + 0x9f40\n"
     "\t.globl\tg_gtmain_font_color_hi_bytes\ng_gtmain_font_color_hi_bytes = s_gtmain_hi_bss + 0x9f42\n"
     "\t.globl\tg_gtmain_font_gpu_code\ng_gtmain_font_gpu_code = s_gtmain_hi_bss + 0x9f43\n"
-    "\t.globl\tg_gtmain_font_cursor_xy\ng_gtmain_font_cursor_xy = s_gtmain_hi_bss + 0x9f44\n"
-    "\t.globl\tg_gtmain_font_cursor_y\ng_gtmain_font_cursor_y = s_gtmain_hi_bss + 0x9f46\n"
+    "\t.globl\tg_font_origin_x\ng_font_origin_x = s_gtmain_hi_bss + 0x9f44\n"
+    "\t.globl\tg_font_origin_y\ng_font_origin_y = s_gtmain_hi_bss + 0x9f46\n"
     "\t.globl\tg_gtmain_font_ot_ptr\ng_gtmain_font_ot_ptr = s_gtmain_hi_bss + 0x9f48\n"
     "\t.globl\tg_gtmain_font_active_tpage\ng_gtmain_font_active_tpage = s_gtmain_hi_bss + 0x9f4c\n"
-    "\t.globl\tg_gtmain_font_pen_x\ng_gtmain_font_pen_x = s_gtmain_hi_bss + 0x9f50\n"
+    "\t.globl\tg_font_cursor_x\ng_font_cursor_x = s_gtmain_hi_bss + 0x9f50\n"
     "\t.globl\tg_gtmain_us_font_glyph_spacing\ng_gtmain_us_font_glyph_spacing = s_gtmain_hi_bss + 0x9f52\n"
     "\t.globl\tg_gtmain_loop_vsync_cb\ng_gtmain_loop_vsync_cb = s_gtmain_hi_bss + 0x9f54\n"
     "\t.globl\tg_gtmain_us_loop_draw_cb\ng_gtmain_us_loop_draw_cb = g_gtmain_loop_vsync_cb\n"
     "\t.globl\tg_gtmain_loop_total_ticks\ng_gtmain_loop_total_ticks = s_gtmain_hi_bss + 0x9f58\n"
     "\t.globl\tg_gtmain_us_loop_frame_state\ng_gtmain_us_loop_frame_state = g_gtmain_loop_total_ticks\n"
-    "\t.globl\tg_gtmain_us_loop_scene_desc\ng_gtmain_us_loop_scene_desc = s_gtmain_hi_bss + 0x9f5c\n"
+    "\t.globl\tg_gtmain_active_loop_desc\ng_gtmain_active_loop_desc = s_gtmain_hi_bss + 0x9f5c\n"
     "\t.globl\tg_gtmain_loop_frame_ticks\ng_gtmain_loop_frame_ticks = s_gtmain_hi_bss + 0x9f60\n"
     "\t.globl\tg_gtmain_xa_cur_sector\ng_gtmain_xa_cur_sector = s_gtmain_hi_bss + 0x9f64\n"
     "\t.globl\tg_gtmain_xa_sector_mask\ng_gtmain_xa_sector_mask = s_gtmain_hi_bss + 0x9f68\n"
     "\t.globl\tg_gtmain_xa_start_sector\ng_gtmain_xa_start_sector = s_gtmain_hi_bss + 0x9f6c\n"
     "\t.globl\tg_gtmain_xa_end_sector\ng_gtmain_xa_end_sector = s_gtmain_hi_bss + 0x9f70\n"
     "\t.globl\tg_gtmain_xa_cd_mode\ng_gtmain_xa_cd_mode = s_gtmain_hi_bss + 0x9f74\n"
-    "\t.globl\tg_gtmain_cd_last_cmd_param\ng_gtmain_cd_last_cmd_param = s_gtmain_hi_bss + 0x9f7c\n"
-    "\t.globl\tg_gtmain_cd_last_cmd_code\ng_gtmain_cd_last_cmd_code = s_gtmain_hi_bss + 0x9f80\n"
+    "\t.globl\tg_cd_last_cmd_param\ng_cd_last_cmd_param = s_gtmain_hi_bss + 0x9f7c\n"
+    "\t.globl\tg_cd_last_cmd_code\ng_cd_last_cmd_code = s_gtmain_hi_bss + 0x9f80\n"
     "\t.globl\tg_gtmain_cd_last_status\ng_gtmain_cd_last_status = s_gtmain_hi_bss + 0x9f84\n"
     "\t.globl\tg_gtmain_car_loader_tex_limit\ng_gtmain_car_loader_tex_limit = s_gtmain_hi_bss + 0x9f8c\n"
     "\t.globl\tg_gtmain_car_loader_pal_limit\ng_gtmain_car_loader_pal_limit = s_gtmain_hi_bss + 0x9f8e\n"
@@ -2242,9 +2241,9 @@ asm(
     "\t.globl\tg_gtmain_car_loader_file_id\ng_gtmain_car_loader_file_id = s_gtmain_hi_bss + 0x9f98\n"
     "\t.globl\tg_gtmain_car_loader_offset\ng_gtmain_car_loader_offset = s_gtmain_hi_bss + 0x9f9c\n"
     "\t.globl\tg_gtmain_car_loader_pal_slots\ng_gtmain_car_loader_pal_slots = s_gtmain_hi_bss + 0x9fa0\n"
-    "\t.globl\tg_gtmain_ot_pool_state\ng_gtmain_ot_pool_state = s_gtmain_hi_bss + 0x9fa4\n"
+    "\t.globl\tg_ot_pool_state\ng_ot_pool_state = s_gtmain_hi_bss + 0x9fa4\n"
     "\t.globl\tg_gtmain_cd_toc_table\ng_gtmain_cd_toc_table = s_gtmain_hi_bss + 0x9fc4\n"
-    "\t.globl\tg_gtmain_iso_sector_buf\ng_gtmain_iso_sector_buf = s_gtmain_hi_bss + 0xa094\n"
+    "\t.globl\tg_iso_sector_buf\ng_iso_sector_buf = s_gtmain_hi_bss + 0xa094\n"
     "\t.globl\tg_gtmain_iso_path_buf\ng_gtmain_iso_path_buf = s_gtmain_hi_bss + 0xa894\n"
     "\t.globl\tg_gtmain_cd_read_rem_bytes\ng_gtmain_cd_read_rem_bytes = s_gtmain_hi_bss + 0xa910\n"
     "\t.globl\tg_gtmain_cd_read_lba\ng_gtmain_cd_read_lba = s_gtmain_hi_bss + 0xa914\n"
@@ -2257,7 +2256,7 @@ asm(
     "\t.globl\tg_gtmain_vsync_aux_counter\ng_gtmain_vsync_aux_counter = s_gtmain_hi_bss + 0xa950\n"
     "\t.globl\tg_gtmain_pad_driver_state\ng_gtmain_pad_driver_state = s_gtmain_hi_bss + 0xa954\n"
     "\t.globl\tg_gtmain_pad_dma_buf\ng_gtmain_pad_dma_buf = s_gtmain_hi_bss + 0xa9b4\n"
-    "\t.globl\tg_gtmain_pad_snapshot_buf\ng_gtmain_pad_snapshot_buf = s_gtmain_hi_bss + 0xaa34\n"
+    "\t.globl\tg_pad_snapshot_buf\ng_pad_snapshot_buf = s_gtmain_hi_bss + 0xaa34\n"
     "\t.globl\tg_system_dat_buf\ng_system_dat_buf = s_gtmain_hi_bss + 0xaab4\n"
     "\t.globl\tg_gtmain_sysdat_course_count\ng_gtmain_sysdat_course_count = s_gtmain_hi_bss + 0xaac0\n"
     "\t.globl\tg_gtmain_sysdat_car_count\ng_gtmain_sysdat_car_count = s_gtmain_hi_bss + 0xaac2\n"
@@ -2439,7 +2438,7 @@ asm(
     "\t.globl\tarcade_course_text\narcade_course_text = g_rpl_desc_3 + 0x138\n"
     "\t.globl\tarcade_machine_cards\narcade_machine_cards = g_rpl_desc_3 + 0x867\n"
     "\t.globl\tarcade_distance_text\narcade_distance_text = g_gtmain_tuning_active_flag + 0x10\n"
-    "\t.globl\tarcade_race_type_text\narcade_race_type_text = g_gtmain_us_str_end_menu_base + 5\n"
+    "\t.globl\tarcade_race_type_text\narcade_race_type_text = k_osk_end_key_str + 5\n"
 #elif defined(VERSION_EU)
     "\t.globl\t_que\n_que = s_gtmain_hi_bss + 0x4\n"
     "\t.globl\t_spu_RQ\n_spu_RQ = s_gtmain_hi_bss + 0x184\n"
@@ -2579,7 +2578,7 @@ asm(
     "\t.globl\tg_gtmain_eu_mc_str_complete\ng_gtmain_eu_mc_str_complete = s_gtmain_hi_bss + 0x668c\n"
     "\t.globl\tg_gtmain_eu_mc_str_try_again\ng_gtmain_eu_mc_str_try_again = s_gtmain_hi_bss + 0x6726\n"
     "\t.globl\tg_gtmain_eu_mc_str_overwrite\ng_gtmain_eu_mc_str_overwrite = s_gtmain_hi_bss + 0x679d\n"
-    "\t.globl\tg_gtmain_eu_str_end_menu_base\ng_gtmain_eu_str_end_menu_base = s_gtmain_hi_bss + 0x6826\n"
+    "\t.globl\tk_osk_end_key_str\nk_osk_end_key_str = s_gtmain_hi_bss + 0x6826\n"
     "\t.globl\tg_gtmain_str_results_title\ng_gtmain_str_results_title = s_gtmain_hi_bss + 0x6887\n"
     "\t.globl\tg_gtmain_str_enter_your_name\ng_gtmain_str_enter_your_name = s_gtmain_hi_bss + 0x68a9\n"
     "\t.globl\tg_gtmain_str_total_time\ng_gtmain_str_total_time = s_gtmain_hi_bss + 0x68bf\n"
@@ -2733,7 +2732,7 @@ asm(
     "\t.globl\tk_gtmain_hud_mt_label\nk_gtmain_hud_mt_label = s_gtmain_hi_bss + 0x781d\n"
     "\t.globl\tg_gtmain_hud_pause_str_pad\ng_gtmain_hud_pause_str_pad = s_gtmain_hi_bss + 0x784d\n"
     "\t.globl\tg_gtmain_str_pause_pit_in\ng_gtmain_str_pause_pit_in = s_gtmain_hi_bss + 0x7857\n"
-    "\t.globl\tg_gtmain_eu_str_hud_replay\ng_gtmain_eu_str_hud_replay = s_gtmain_hi_bss + 0x78b1\n"
+    "\t.globl\tg_gtmain_replay_label\ng_gtmain_replay_label = s_gtmain_hi_bss + 0x78b1\n"
     "\t.globl\tg_gtmain_str_pause_skip_qualify\ng_gtmain_str_pause_skip_qualify = s_gtmain_hi_bss + 0x78de\n"
     "\t.globl\tg_gtmain_str_pause_start_finals\ng_gtmain_str_pause_start_finals = s_gtmain_hi_bss + 0x7902\n"
     "\t.globl\tg_gtmain_str_pause_start_qualify\ng_gtmain_str_pause_start_qualify = s_gtmain_hi_bss + 0x7913\n"
@@ -2869,13 +2868,12 @@ asm(
     "\t.globl\tg_gtmain_coll_corner_valid\ng_gtmain_coll_corner_valid = s_gtmain_hi_bss + 0x9bd4\n"
     "\t.globl\tg_gtmain_coll_toi_frac\ng_gtmain_coll_toi_frac = s_gtmain_hi_bss + 0x9cc4\n"
     "\t.globl\tg_gtmain_cars_by_rank\ng_gtmain_cars_by_rank = s_gtmain_hi_bss + 0x9d04\n"
-    "\t.globl\tg_gtmain_prim_buf_size\ng_gtmain_prim_buf_size = s_gtmain_hi_bss + 0x9d0c\n"
-    "\t.globl\tg_gtos_gpu_pkt_ptr\ng_gtos_gpu_pkt_ptr = s_gtmain_hi_bss + 0x9d10\n"
-    "\t.globl\tg_gtmain_prim_alloc_ptr\ng_gtmain_prim_alloc_ptr = g_gtos_gpu_pkt_ptr\n"
-    "\t.globl\tg_gtmain_eu_gpu_prim_cursor\ng_gtmain_eu_gpu_prim_cursor = g_gtos_gpu_pkt_ptr\n"
-    "\t.globl\tg_gtmain_prim_buf_end\ng_gtmain_prim_buf_end = s_gtmain_hi_bss + 0x9d14\n"
-    "\t.globl\tg_gtmain_prim_buf_bases\ng_gtmain_prim_buf_bases = s_gtmain_hi_bss + 0x9d1c\n"
-    "\t.globl\tg_gtmain_prim_buf_idx\ng_gtmain_prim_buf_idx = s_gtmain_hi_bss + 0x9d24\n"
+    "\t.globl\tg_gpu_pkt_pool_size\ng_gpu_pkt_pool_size = s_gtmain_hi_bss + 0x9d0c\n"
+    "\t.globl\tg_gpu_pkt_ptr\ng_gpu_pkt_ptr = s_gtmain_hi_bss + 0x9d10\n"
+    "\t.globl\tg_gtmain_eu_gpu_prim_cursor\ng_gtmain_eu_gpu_prim_cursor = g_gpu_pkt_ptr\n"
+    "\t.globl\tg_gpu_pkt_end\ng_gpu_pkt_end = s_gtmain_hi_bss + 0x9d14\n"
+    "\t.globl\tg_gpu_pkt_bases\ng_gpu_pkt_bases = s_gtmain_hi_bss + 0x9d1c\n"
+    "\t.globl\tg_gpu_pkt_buf_idx\ng_gpu_pkt_buf_idx = s_gtmain_hi_bss + 0x9d24\n"
     "\t.globl\tg_gtmain_disp_state\ng_gtmain_disp_state = s_gtmain_hi_bss + 0x9d34\n"
     "\t.globl\tg_gtmain_eu_frame_timing_buf\ng_gtmain_eu_frame_timing_buf = g_gtmain_disp_state\n"
     "\t.globl\tg_gtmain_back_buffer_idx\ng_gtmain_back_buffer_idx = s_gtmain_hi_bss + 0x9e2c\n"
@@ -2889,18 +2887,18 @@ asm(
     "\t.globl\tg_gtmain_font_color_cmd\ng_gtmain_font_color_cmd = s_gtmain_hi_bss + 0x9f40\n"
     "\t.globl\tg_gtmain_font_color_hi_bytes\ng_gtmain_font_color_hi_bytes = s_gtmain_hi_bss + 0x9f42\n"
     "\t.globl\tg_gtmain_font_gpu_code\ng_gtmain_font_gpu_code = s_gtmain_hi_bss + 0x9f43\n"
-    "\t.globl\tg_gtmain_font_cursor_xy\ng_gtmain_font_cursor_xy = s_gtmain_hi_bss + 0x9f44\n"
-    "\t.globl\tg_gtmain_font_cursor_y\ng_gtmain_font_cursor_y = s_gtmain_hi_bss + 0x9f46\n"
+    "\t.globl\tg_font_origin_x\ng_font_origin_x = s_gtmain_hi_bss + 0x9f44\n"
+    "\t.globl\tg_font_origin_y\ng_font_origin_y = s_gtmain_hi_bss + 0x9f46\n"
     "\t.globl\tg_gtmain_font_ot_ptr\ng_gtmain_font_ot_ptr = s_gtmain_hi_bss + 0x9f48\n"
     "\t.globl\tg_gtmain_font_active_tpage\ng_gtmain_font_active_tpage = s_gtmain_hi_bss + 0x9f4c\n"
-    "\t.globl\tg_gtmain_font_pen_x\ng_gtmain_font_pen_x = s_gtmain_hi_bss + 0x9f50\n"
+    "\t.globl\tg_font_cursor_x\ng_font_cursor_x = s_gtmain_hi_bss + 0x9f50\n"
     "\t.globl\tg_gtmain_eu_font_glyph_spacing\ng_gtmain_eu_font_glyph_spacing = s_gtmain_hi_bss + 0x9f52\n"
     "\t.globl\tg_gtmain_us_font_glyph_spacing\ng_gtmain_us_font_glyph_spacing = g_gtmain_eu_font_glyph_spacing\n"
     "\t.globl\tg_gtmain_loop_vsync_cb\ng_gtmain_loop_vsync_cb = s_gtmain_hi_bss + 0x9f54\n"
     "\t.globl\tg_gtmain_eu_loop_draw_cb\ng_gtmain_eu_loop_draw_cb = g_gtmain_loop_vsync_cb\n"
     "\t.globl\tg_gtmain_loop_total_ticks\ng_gtmain_loop_total_ticks = s_gtmain_hi_bss + 0x9f58\n"
     "\t.globl\tg_gtmain_eu_loop_frame_state\ng_gtmain_eu_loop_frame_state = g_gtmain_loop_total_ticks\n"
-    "\t.globl\tg_gtmain_eu_loop_scene_desc\ng_gtmain_eu_loop_scene_desc = s_gtmain_hi_bss + 0x9f5c\n"
+    "\t.globl\tg_gtmain_active_loop_desc\ng_gtmain_active_loop_desc = s_gtmain_hi_bss + 0x9f5c\n"
     "\t.globl\tg_gtmain_loop_frame_ticks\ng_gtmain_loop_frame_ticks = s_gtmain_hi_bss + 0x9f60\n"
     "\t.globl\tg_gtmain_eu_loop_vsync_ticks\ng_gtmain_eu_loop_vsync_ticks = g_gtmain_loop_frame_ticks\n"
     "\t.globl\tg_gtmain_xa_cur_sector\ng_gtmain_xa_cur_sector = s_gtmain_hi_bss + 0x9f64\n"
@@ -2908,8 +2906,8 @@ asm(
     "\t.globl\tg_gtmain_xa_start_sector\ng_gtmain_xa_start_sector = s_gtmain_hi_bss + 0x9f6c\n"
     "\t.globl\tg_gtmain_xa_end_sector\ng_gtmain_xa_end_sector = s_gtmain_hi_bss + 0x9f70\n"
     "\t.globl\tg_gtmain_xa_cd_mode\ng_gtmain_xa_cd_mode = s_gtmain_hi_bss + 0x9f74\n"
-    "\t.globl\tg_gtmain_cd_last_cmd_param\ng_gtmain_cd_last_cmd_param = s_gtmain_hi_bss + 0x9f7c\n"
-    "\t.globl\tg_gtmain_cd_last_cmd_code\ng_gtmain_cd_last_cmd_code = s_gtmain_hi_bss + 0x9f80\n"
+    "\t.globl\tg_cd_last_cmd_param\ng_cd_last_cmd_param = s_gtmain_hi_bss + 0x9f7c\n"
+    "\t.globl\tg_cd_last_cmd_code\ng_cd_last_cmd_code = s_gtmain_hi_bss + 0x9f80\n"
     "\t.globl\tg_gtmain_cd_last_status\ng_gtmain_cd_last_status = s_gtmain_hi_bss + 0x9f84\n"
     "\t.globl\tg_gtmain_car_loader_tex_limit\ng_gtmain_car_loader_tex_limit = s_gtmain_hi_bss + 0x9f8c\n"
     "\t.globl\tg_gtmain_car_loader_pal_limit\ng_gtmain_car_loader_pal_limit = s_gtmain_hi_bss + 0x9f8e\n"
@@ -2918,9 +2916,9 @@ asm(
     "\t.globl\tg_gtmain_car_loader_file_id\ng_gtmain_car_loader_file_id = s_gtmain_hi_bss + 0x9f98\n"
     "\t.globl\tg_gtmain_car_loader_offset\ng_gtmain_car_loader_offset = s_gtmain_hi_bss + 0x9f9c\n"
     "\t.globl\tg_gtmain_car_loader_pal_slots\ng_gtmain_car_loader_pal_slots = s_gtmain_hi_bss + 0x9fa0\n"
-    "\t.globl\tg_gtmain_ot_pool_state\ng_gtmain_ot_pool_state = s_gtmain_hi_bss + 0x9fa4\n"
+    "\t.globl\tg_ot_pool_state\ng_ot_pool_state = s_gtmain_hi_bss + 0x9fa4\n"
     "\t.globl\tg_gtmain_cd_toc_table\ng_gtmain_cd_toc_table = s_gtmain_hi_bss + 0x9fc4\n"
-    "\t.globl\tg_gtmain_iso_sector_buf\ng_gtmain_iso_sector_buf = s_gtmain_hi_bss + 0xa094\n"
+    "\t.globl\tg_iso_sector_buf\ng_iso_sector_buf = s_gtmain_hi_bss + 0xa094\n"
     "\t.globl\tg_gtmain_iso_path_buf\ng_gtmain_iso_path_buf = s_gtmain_hi_bss + 0xa894\n"
     "\t.globl\tg_gtmain_cd_read_rem_bytes\ng_gtmain_cd_read_rem_bytes = s_gtmain_hi_bss + 0xa910\n"
     "\t.globl\tg_gtmain_cd_read_lba\ng_gtmain_cd_read_lba = s_gtmain_hi_bss + 0xa914\n"
@@ -2933,7 +2931,7 @@ asm(
     "\t.globl\tg_gtmain_vsync_aux_counter\ng_gtmain_vsync_aux_counter = s_gtmain_hi_bss + 0xa950\n"
     "\t.globl\tg_gtmain_pad_driver_state\ng_gtmain_pad_driver_state = s_gtmain_hi_bss + 0xa954\n"
     "\t.globl\tg_gtmain_pad_dma_buf\ng_gtmain_pad_dma_buf = s_gtmain_hi_bss + 0xa9b4\n"
-    "\t.globl\tg_gtmain_pad_snapshot_buf\ng_gtmain_pad_snapshot_buf = s_gtmain_hi_bss + 0xaa34\n"
+    "\t.globl\tg_pad_snapshot_buf\ng_pad_snapshot_buf = s_gtmain_hi_bss + 0xaa34\n"
     "\t.globl\tg_system_dat_buf\ng_system_dat_buf = s_gtmain_hi_bss + 0xaab4\n"
     "\t.globl\tg_gtmain_sysdat_course_count\ng_gtmain_sysdat_course_count = s_gtmain_hi_bss + 0xaac0\n"
     "\t.globl\tg_gtmain_sysdat_car_count\ng_gtmain_sysdat_car_count = s_gtmain_hi_bss + 0xaac2\n"
@@ -3116,7 +3114,7 @@ asm(
     "\t.globl\tarcade_course_text\narcade_course_text = g_rpl_desc_3 + 0x138\n"
     "\t.globl\tarcade_machine_cards\narcade_machine_cards = g_rpl_desc_3 + 0x867\n"
     "\t.globl\tarcade_distance_text\narcade_distance_text = g_gtmain_tuning_active_flag + 0x10\n"
-    "\t.globl\tarcade_race_type_text\narcade_race_type_text = g_gtmain_eu_str_end_menu_base + 5\n"
+    "\t.globl\tarcade_race_type_text\narcade_race_type_text = k_osk_end_key_str + 5\n"
 #else
     "\t.globl\tg_crt_main_argc\ng_crt_main_argc = s_gtmain_hi_bss\n"
     "\t.globl\tg_crt_main_argv\ng_crt_main_argv = s_gtmain_hi_bss + 0x4\n"
@@ -3277,12 +3275,11 @@ asm(
     "\t.globl\tg_gtmain_coll_corner_valid\ng_gtmain_coll_corner_valid = s_gtmain_hi_bss + 0x6e44\n"
     "\t.globl\tg_gtmain_coll_toi_frac\ng_gtmain_coll_toi_frac = s_gtmain_hi_bss + 0x6f34\n"
     "\t.globl\tg_gtmain_cars_by_rank\ng_gtmain_cars_by_rank = s_gtmain_hi_bss + 0x6f74\n"
-    "\t.globl\tg_gtmain_prim_buf_size\ng_gtmain_prim_buf_size = s_gtmain_hi_bss + 0x6f7c\n"
-    "\t.globl\tg_gtos_gpu_pkt_ptr\ng_gtos_gpu_pkt_ptr = s_gtmain_hi_bss + 0x6f80\n"
-    "\t.globl\tg_gtmain_prim_alloc_ptr\ng_gtmain_prim_alloc_ptr = g_gtos_gpu_pkt_ptr\n"
-    "\t.globl\tg_gtmain_prim_buf_end\ng_gtmain_prim_buf_end = s_gtmain_hi_bss + 0x6f84\n"
-    "\t.globl\tg_gtmain_prim_buf_bases\ng_gtmain_prim_buf_bases = s_gtmain_hi_bss + 0x6f8c\n"
-    "\t.globl\tg_gtmain_prim_buf_idx\ng_gtmain_prim_buf_idx = s_gtmain_hi_bss + 0x6f94\n"
+    "\t.globl\tg_gpu_pkt_pool_size\ng_gpu_pkt_pool_size = s_gtmain_hi_bss + 0x6f7c\n"
+    "\t.globl\tg_gpu_pkt_ptr\ng_gpu_pkt_ptr = s_gtmain_hi_bss + 0x6f80\n"
+    "\t.globl\tg_gpu_pkt_end\ng_gpu_pkt_end = s_gtmain_hi_bss + 0x6f84\n"
+    "\t.globl\tg_gpu_pkt_bases\ng_gpu_pkt_bases = s_gtmain_hi_bss + 0x6f8c\n"
+    "\t.globl\tg_gpu_pkt_buf_idx\ng_gpu_pkt_buf_idx = s_gtmain_hi_bss + 0x6f94\n"
     "\t.globl\tg_gtmain_disp_state\ng_gtmain_disp_state = s_gtmain_hi_bss + 0x6fa4\n"
     "\t.globl\tg_gtmain_back_buffer_idx\ng_gtmain_back_buffer_idx = s_gtmain_hi_bss + 0x709c\n"
     "\t.globl\tg_gtmain_active_draw_buf_idx\ng_gtmain_active_draw_buf_idx = s_gtmain_hi_bss + 0x70a0\n"
@@ -3295,19 +3292,19 @@ asm(
     "\t.globl\tg_gtmain_font_color_cmd\ng_gtmain_font_color_cmd = s_gtmain_hi_bss + 0x71b0\n"
     "\t.globl\tg_gtmain_font_color_hi_bytes\ng_gtmain_font_color_hi_bytes = s_gtmain_hi_bss + 0x71b2\n"
     "\t.globl\tg_gtmain_font_gpu_code\ng_gtmain_font_gpu_code = s_gtmain_hi_bss + 0x71b3\n"
-    "\t.globl\tg_gtmain_font_cursor_xy\ng_gtmain_font_cursor_xy = s_gtmain_hi_bss + 0x71b4\n"
-    "\t.globl\tg_gtmain_font_cursor_y\ng_gtmain_font_cursor_y = s_gtmain_hi_bss + 0x71b6\n"
+    "\t.globl\tg_font_origin_x\ng_font_origin_x = s_gtmain_hi_bss + 0x71b4\n"
+    "\t.globl\tg_font_origin_y\ng_font_origin_y = s_gtmain_hi_bss + 0x71b6\n"
     "\t.globl\tg_gtmain_font_ot_ptr\ng_gtmain_font_ot_ptr = s_gtmain_hi_bss + 0x71b8\n"
     "\t.globl\tg_gtmain_font_active_tpage\ng_gtmain_font_active_tpage = s_gtmain_hi_bss + 0x71bc\n"
-    "\t.globl\tg_gtmain_font_pen_x\ng_gtmain_font_pen_x = s_gtmain_hi_bss + 0x71c0\n"
+    "\t.globl\tg_font_cursor_x\ng_font_cursor_x = s_gtmain_hi_bss + 0x71c0\n"
     "\t.globl\tg_gtmain_font_glyph_width\ng_gtmain_font_glyph_width = s_gtmain_hi_bss + 0x71c2\n"
     "\t.globl\tg_gtmain_xa_cur_sector\ng_gtmain_xa_cur_sector = s_gtmain_hi_bss + 0x71c4\n"
     "\t.globl\tg_gtmain_xa_sector_mask\ng_gtmain_xa_sector_mask = s_gtmain_hi_bss + 0x71c8\n"
     "\t.globl\tg_gtmain_xa_start_sector\ng_gtmain_xa_start_sector = s_gtmain_hi_bss + 0x71cc\n"
     "\t.globl\tg_gtmain_xa_end_sector\ng_gtmain_xa_end_sector = s_gtmain_hi_bss + 0x71d0\n"
     "\t.globl\tg_gtmain_xa_cd_mode\ng_gtmain_xa_cd_mode = s_gtmain_hi_bss + 0x71d4\n"
-    "\t.globl\tg_gtmain_cd_last_cmd_param\ng_gtmain_cd_last_cmd_param = s_gtmain_hi_bss + 0x71dc\n"
-    "\t.globl\tg_gtmain_cd_last_cmd_code\ng_gtmain_cd_last_cmd_code = s_gtmain_hi_bss + 0x71e0\n"
+    "\t.globl\tg_cd_last_cmd_param\ng_cd_last_cmd_param = s_gtmain_hi_bss + 0x71dc\n"
+    "\t.globl\tg_cd_last_cmd_code\ng_cd_last_cmd_code = s_gtmain_hi_bss + 0x71e0\n"
     "\t.globl\tg_gtmain_cd_last_status\ng_gtmain_cd_last_status = s_gtmain_hi_bss + 0x71e4\n"
     "\t.globl\tg_gtmain_loop_vsync_cb\ng_gtmain_loop_vsync_cb = s_gtmain_hi_bss + 0x71ec\n"
     "\t.globl\tg_gtmain_loop_total_ticks\ng_gtmain_loop_total_ticks = s_gtmain_hi_bss + 0x71f0\n"
@@ -3320,9 +3317,9 @@ asm(
     "\t.globl\tg_gtmain_car_loader_file_id\ng_gtmain_car_loader_file_id = s_gtmain_hi_bss + 0x7208\n"
     "\t.globl\tg_gtmain_car_loader_offset\ng_gtmain_car_loader_offset = s_gtmain_hi_bss + 0x720c\n"
     "\t.globl\tg_gtmain_car_loader_pal_slots\ng_gtmain_car_loader_pal_slots = s_gtmain_hi_bss + 0x7210\n"
-    "\t.globl\tg_gtmain_ot_pool_state\ng_gtmain_ot_pool_state = s_gtmain_hi_bss + 0x7214\n"
+    "\t.globl\tg_ot_pool_state\ng_ot_pool_state = s_gtmain_hi_bss + 0x7214\n"
     "\t.globl\tg_gtmain_cd_toc_table\ng_gtmain_cd_toc_table = s_gtmain_hi_bss + 0x7234\n"
-    "\t.globl\tg_gtmain_iso_sector_buf\ng_gtmain_iso_sector_buf = s_gtmain_hi_bss + 0x7304\n"
+    "\t.globl\tg_iso_sector_buf\ng_iso_sector_buf = s_gtmain_hi_bss + 0x7304\n"
     "\t.globl\tg_gtmain_iso_path_buf\ng_gtmain_iso_path_buf = s_gtmain_hi_bss + 0x7b04\n"
     "\t.globl\tg_gtmain_cd_read_rem_bytes\ng_gtmain_cd_read_rem_bytes = s_gtmain_hi_bss + 0x7b80\n"
     "\t.globl\tg_gtmain_cd_read_lba\ng_gtmain_cd_read_lba = s_gtmain_hi_bss + 0x7b84\n"
@@ -3333,7 +3330,7 @@ asm(
     "\t.globl\tg_gtmain_vsync_aux_counter\ng_gtmain_vsync_aux_counter = s_gtmain_hi_bss + 0x7bc0\n"
     "\t.globl\tg_gtmain_pad_driver_state\ng_gtmain_pad_driver_state = s_gtmain_hi_bss + 0x7bc4\n"
     "\t.globl\tg_gtmain_pad_dma_buf\ng_gtmain_pad_dma_buf = s_gtmain_hi_bss + 0x7c24\n"
-    "\t.globl\tg_gtmain_pad_snapshot_buf\ng_gtmain_pad_snapshot_buf = s_gtmain_hi_bss + 0x7ca4\n"
+    "\t.globl\tg_pad_snapshot_buf\ng_pad_snapshot_buf = s_gtmain_hi_bss + 0x7ca4\n"
     "\t.globl\tg_system_dat_buf\ng_system_dat_buf = s_gtmain_hi_bss + 0x7d24\n"
     "\t.globl\tg_gtmain_sysdat_course_count\ng_gtmain_sysdat_course_count = s_gtmain_hi_bss + 0x7d30\n"
     "\t.globl\tg_gtmain_sysdat_car_count\ng_gtmain_sysdat_car_count = s_gtmain_hi_bss + 0x7d32\n"

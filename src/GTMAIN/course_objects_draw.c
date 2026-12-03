@@ -5,7 +5,6 @@
 #include "gtmain_internal.h"
 #include "model_lod.h"
 
-
 struct SceneView {
     char pad[134];
     unsigned short angle;
@@ -38,7 +37,6 @@ struct ModelTable {
     int count;
     struct Lod *lods[1];
 };
-
 
 struct SceneObject {
     short rx, ry, rz;
@@ -95,19 +93,18 @@ typedef struct DrawContext {
 } DrawContext;
 
 typedef struct Mesh CourseMesh;
-CourseMesh *draw_scene_mesh();
-CourseMesh *draw_scene_mesh_clipped();
-void *draw_billboard_polys();
+CourseMesh *draw_scene_mesh(void *ctx, CourseMesh *mesh);
+CourseMesh *draw_scene_mesh_clipped(void *ctx, CourseMesh *mesh);
+void *draw_billboard_polys(void *ctx, void *poly_ptr, int count);
 void draw_object_light_flares();
-void gte_load_matrix_neg_y();
-void gte_load_frustum_matrices();
-unsigned int frustum_cull_points();
-void gtmain_matrix_mul(short *dst, int *lhs, int *rhs);
-void matrix_scale_vec();
-int gtmain_select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
-void gtmain_matrix_scale(short *dst, int *src, int scale);
-void rotate_vector_short();
-
+void gte_set_rot_neg_y(void *mat);
+void gte_load_clip_planes(void *ctx);
+unsigned int frustum_cull_points(void *view, void *pts, int count);
+void matrix_mul(short *dst, int *lhs, int *rhs);
+void matrix_scale_vec(void *dst, void *src, void *scale);
+int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
+void matrix_scale(short *dst, int *src, int scale);
+void matrix_mul_svec(void *out, const void *matrix, const void *in);
 
 #define WRITE_CTC2(n,x) __asm__ volatile ("ctc2 %0,$" #n : : "r"(x))
 
@@ -159,7 +156,7 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                 ctx->rel[1] = dy;
                 ctx->rel[2] = dz;
                 scale = size << 4;
-                n = gtmain_select_lod(lod, ctx->rel, (long long)scale * cam->fov >> 12);
+                n = select_lod(lod, ctx->rel, (long long)scale * cam->fov >> 12);
             }
             if (n != -1) {
                 mesh = lod->levels[n].mesh;
@@ -198,7 +195,7 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                 } else if (a < 0) {
                     scale <<= -a;
                 }
-                gte_load_matrix_neg_y(light);
+                gte_set_rot_neg_y(light);
                 __asm__ volatile ("lwc2 $0, 260(%0)" : : "r"(r));
                 __asm__ volatile ("lwc2 $1, 264(%0)" : : "r"(r));
                 GTE_RTV0();
@@ -211,11 +208,11 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                     tx = tr[0]; ty = tr[1]; WRITE_CTC2(5, tx);
                     tx = tr[2]; WRITE_CTC2(6, ty); WRITE_CTC2(7, tx);
                 }
-                gtmain_matrix_mul(draw, light, world);
-                gtmain_matrix_scale(draw, draw, (short)scale);
-                gtmain_matrix_shift_right(draw, draw, sh);
-                gtmain_set_mv_matrix_neg_y(r, draw);
-                gte_load_frustum_matrices(r);
+                matrix_mul(draw, light, world);
+                matrix_scale(draw, draw, (short)scale);
+                matrix_shift_right(draw, draw, sh);
+                set_mv_matrix_neg_y((RenderCtx *)r, (int)draw);
+                gte_load_clip_planes(r);
                 minx = mesh->min[0];
                 miny = mesh->min[1];
                 minz = mesh->min[2];
@@ -233,9 +230,9 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                 clip = frustum_cull_points(r, r->box, 8);
                 if ((clip & 0x1f) == 0) {
                     inverse = &r->inverse;
-                    gtmain_matrix_transpose(inverse, world);
-                    gtmain_matrix_scale(inverse, inverse, (short)-scale);
-                    rotate_vector_short(r->localEye, inverse, r->srel);
+                    matrix_transpose(inverse, world);
+                    matrix_scale(inverse, inverse, (short)-scale);
+                    matrix_mul_svec(r->localEye, inverse, r->srel);
                     {
                         volatile int *mat = (volatile int *)r->draw.m;
                         int even, odd;
@@ -265,7 +262,7 @@ void draw_course_objects(void *scratch, unsigned int mask)
 {
     DrawContext *ctx = scratch;
     int data = g_gtmain_ot_cur_prio5_world;
-    unsigned int *primitive = g_gtmain_prim_alloc_ptr;
+    unsigned int *primitive = g_gpu_pkt_ptr;
     struct SceneView *view = (struct SceneView *)g_gtmain_active_camera_ptr;
     int i;
     /* Unused 8-byte stack slot matching the original 40-byte frame layout. */
@@ -282,5 +279,37 @@ void draw_course_objects(void *scratch, unsigned int mask)
         mask >>= 1;
     }
     draw_course_object_list(ctx, g_gtmain_course_data_ptr->objects[32]);
-    g_gtmain_prim_alloc_ptr = ctx->primitive;
+    g_gpu_pkt_ptr = ctx->primitive;
+}
+
+static int k_gtmain_scene_bucket_strides[7] = { 12, 12, 20, 24, 24, 24, 32 };
+
+typedef struct {
+    int base;
+    int tab[8];
+    int a;
+    int b;
+    unsigned short n;
+    unsigned short pad;
+    unsigned short count[8];
+    unsigned short na;
+    unsigned short nb;
+} Pool;
+
+void *course_mesh_pool_relocate(void *q)
+{
+    Pool *p = q;
+    int i;
+
+    q = (void *)((int)q + 88);
+    p->base = (int)q;
+    q = (void *)(p->base + p->n * 8);
+    for (i = 0; i < 8; i++) {
+        ((Pool *)((char *)p + (i << 2)))->tab[0] = (int)q;
+        q = (void *)(p->count[i] * k_gtmain_scene_bucket_strides[i] + (int)q);
+    }
+    p->a = (int)q;
+    q = (void *)(p->a + p->na * 28);
+    p->b = (int)q;
+    return (void *)(p->nb * 20 + (int)q);
 }

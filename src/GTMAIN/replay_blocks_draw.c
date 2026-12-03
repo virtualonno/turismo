@@ -4,20 +4,20 @@
 extern unsigned char k_gtmain_replay_prompt_create_data[];
 extern unsigned char k_gtmain_replay_prompt_select_blocks[];
 
-int menu_palette_color_gtmain(int, int);
-int menu_gray_color(int);
-void draw_arrow_right_gtmain(int, int, int, int);
-void draw_arrow_left_gtmain(int, int, int, int);
+int menu_palette_color(int index, int level);
+int menu_gray_color(int level);
+void draw_arrow_right(int ot, int x, int y, int color);
+void draw_arrow_left(int ot, int x, int y, int color);
 #if defined(VERSION_US) || defined(VERSION_EU)
 void mc_draw_two_line_notice(void *, int, int, unsigned char *, unsigned char *, int);
 #else
 void mc_draw_two_line_notice(void *, int, int, unsigned char *, unsigned char *);
 #endif
-void font_set_face(int);
-void font_set_mode(int);
+void font_set_face(int font);
+void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
-int font_string_width(int, char *);
-int font_print_string(int, int, int, int);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int text);
 void mc_replay_blocks_draw(int ot, int x, int y, int state, int fade)
 {
     char text[4] = "\0\0\0";
@@ -45,16 +45,16 @@ void mc_replay_blocks_draw(int ot, int x, int y, int state, int fade)
     width = (width >> 1) - 160;
     font_print_string(ot, x - width, y + 150, (int)text);
     if (blink_on) {
-        shade = menu_palette_color_gtmain(0, fade);
+        shade = menu_palette_color(0, fade);
         blocksp = &g_gtmain_replay_folder_blocks;
         if (*blocksp >= 3) {
-            draw_arrow_left_gtmain(ot, x + 138, y + 158, shade);
+            draw_arrow_left(ot, x + 138, y + 158, shade);
         }
         if (*blocksp < g_gtmain_replay_folder_max_blocks) {
-            draw_arrow_right_gtmain(ot, x + 182, y + 158, shade);
+            draw_arrow_right(ot, x + 182, y + 158, shade);
         }
     }
 }
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-asm("\t.globl\tmc_draw_replay_blocks_jp\nmc_draw_replay_blocks_jp = mc_replay_blocks_draw\n");
+
 #endif

@@ -11,25 +11,16 @@ static void car_preview_set_visible(int visible)
     g_gtmenu_showroom_render_active = visible;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#ifdef VERSION_US
-int load_car_logo_us(char *name);
-#else
-int load_car_logo_eu(char *name);
-#endif
-#else
-int car_logo_load(const char *name);
-#endif
-
 extern struct MenuCarRequest g_gtmenu_showroom_car_req;
-void *garage_get_car(int index);
+void *garage_get_car(int slot_index);
 int garage_get_current_car(void);
 void car_preview_set_color_gtmenu(int car_slot, int color_idx);
-void car_preview_open_gtmenu(int request, struct CarPreviewViewportRect rect, int racing_mod, int load_flags);
+struct MenuCarRequest;
+int car_preview_open_gtmenu(struct MenuCarRequest *request, struct CarPreviewViewportRect r, int racing_mod, int load_flags);
 
 void car_preview_load_current_car(struct CarPreviewViewportRect *rect)
 {
-    struct CarDbEntry *entry;
+    CarDbEntry *entry;
     char *mode;
     GarageCar *car;
     struct MenuCarRequest *request;
@@ -43,13 +34,13 @@ void car_preview_load_current_car(struct CarPreviewViewportRect *rect)
         request = (struct MenuCarRequest *)(mode - sizeof(request->prefix));
         request->entry = entry->code;
         request->index = car->code & 0xfff;
-        car_preview_open_gtmenu((int)request, *rect, car->racing_modification != 0, 0);
+        car_preview_open_gtmenu((struct MenuCarRequest *)request, *rect, car->racing_modification != 0, 0);
         car_preview_set_color_gtmenu(0, car->code >> 12);
         g_gtmenu_showroom_car_shine = car->dirt;
 #if defined(VERSION_US)
-        load_car_logo_us(entry->code);
+        car_logo_load(entry->code);
 #elif defined(VERSION_EU)
-        load_car_logo_eu(entry->code);
+        car_logo_load(entry->code);
 #else
         car_logo_load(entry->code);
 #endif

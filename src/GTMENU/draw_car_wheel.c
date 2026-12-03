@@ -1,19 +1,25 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <inline_c.h>
+#include "camera_view.h"
 #include "car_model_render.h"
 #include "gtmenu_internal.h"
 
+extern WheelMeshFinest k_gtmenu_wheel_mesh_lod0;
+extern WheelMeshFine k_gtmenu_wheel_mesh_lod1;
+extern WheelMeshMedium k_gtmenu_wheel_mesh_lod2;
+extern WheelMeshCoarse k_gtmenu_wheel_mesh_lod3;
+extern WheelMeshBillboard k_gtmenu_wheel_mesh_lod4;
 
 static void *k_gtmenu_wheel_mesh_lods[5] = {
     (void *)&k_gtmenu_wheel_mesh_lod0, (void *)&k_gtmenu_wheel_mesh_lod1, (void *)&k_gtmenu_wheel_mesh_lod2, (void *)&k_gtmenu_wheel_mesh_lod3,
     (void *)&k_gtmenu_wheel_mesh_lod4,
 };
 
-void gte_load_light_matrices(unsigned int *);
-void gte_rotate_svector(SVECTOR *, const MATRIX *, const SVECTOR *);
+void gte_load_clip_planes(RenderCtx *ctx);
+void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 
-void gtmenu_set_mv_matrix_neg_y(WheelMeshRenderCtx *, short *);
+void set_mv_matrix_neg_y(RenderCtx *ctx, short *m);
 
 void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
 {
@@ -87,12 +93,12 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
 
     inv = p2->inv_mat;
     obj_mat = xf->mat;
-    gtmenu_matrix_transpose(inv, obj_mat);
-    gtmenu_matrix_scale(inv, (int *)inv, (short)-scale);
-    gte_rotate_svector(&p1->obj_cam, (const MATRIX *)inv, &p2->rel_svec);
+    matrix_transpose(inv, obj_mat);
+    matrix_scale(inv, (int *)inv, (short)-scale);
+    matrix_mul_svec(&p1->obj_cam, (const MATRIX *)inv, &p2->rel_svec);
 
     cam_mat = p1->cam_mat;
-    gte_set_rot_mat_neg_y((unsigned int *)cam_mat);
+    gte_set_rot_neg_y((unsigned int *)cam_mat);
     GTE_LWC2(0, *(unsigned int *)&p2->rel_svec.vx);
     GTE_LWC2(1, *(unsigned int *)&p2->rel_svec.vz);
     GTE_RTV0();
@@ -111,11 +117,11 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
     }
 
     mv_mat = p1->mv_mat;
-    gtmenu_matrix_mul(mv_mat, (int *)cam_mat, (int *)obj_mat);
-    gtmenu_matrix_scale(mv_mat, (int *)mv_mat, (short)scale);
+    matrix_mul(mv_mat, (int *)cam_mat, (int *)obj_mat);
+    matrix_scale(mv_mat, (int *)mv_mat, (short)scale);
     matrix_shift_right(mv_mat, mv_mat, s);
-    gtmenu_set_mv_matrix_neg_y(p1, mv_mat);
-    gte_load_light_matrices((unsigned int *)p1);
+    set_mv_matrix_neg_y((RenderCtx *)p1, mv_mat);
+    gte_load_clip_planes((RenderCtx *)p1);
 
     mesh = (short *)k_gtmenu_wheel_mesh_lods[model_idx];
     count = mesh[0];
@@ -126,7 +132,7 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
         unsigned int *ot = ctx->ot;
         unsigned short shift = ctx->pos_shift;
         int flip = ctx->flip;
-        unsigned int *pkt = g_gtmenu_pkt_ptr;
+        unsigned int *pkt = g_gpu_pkt_ptr;
         unsigned int w0 = *verts;
         unsigned int w1 = verts[1];
         unsigned int w2 = verts[2];
@@ -215,6 +221,6 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
             }
             verts += 8;
         } while (count != 0);
-        g_gtmenu_pkt_ptr = pkt;
+        g_gpu_pkt_ptr = pkt;
     }
 }

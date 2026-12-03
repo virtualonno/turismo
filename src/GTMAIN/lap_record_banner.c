@@ -3,8 +3,8 @@
 #include "gtmain_internal.h"
 
 void font_printf(int, int, int, char *, ...);
-void font_set_face(int);
-void font_set_tint(unsigned int);
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
 
 void draw_lap_record_banner(int style, char *text)
 {

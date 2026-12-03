@@ -5,8 +5,8 @@ typedef struct {
     int drawBuf;
 } SkyRenderScratch;
 
-void draw_sky_backdrop(SkyRenderScratch *);
-void draw_sky_mesh(SkyRenderScratch *, int);
+void draw_sky_backdrop(void *);
+void draw_sky_mesh(void *, int);
 
 void draw_sky(SkyRenderScratch *ctx, int drawBuf, int view)
 {

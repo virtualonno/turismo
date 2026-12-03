@@ -2,8 +2,7 @@
 #include "gtos_internal.h"
 /* Menu screen stack: puts a screen on top; -1 when all sixteen are in use. */
 
-
-int menu_push_screen(int screen)
+int menu_stack_push(struct GTScreenDescriptor *screen)
 {
     struct MenuContext *menu = g_gtos_active_menu_ctx;
 
@@ -11,12 +10,11 @@ int menu_push_screen(int screen)
         return -1;
     }
     menu->depth++;
-    menu->screens[menu->depth] = (struct GTScreenDescriptor *)screen;
+    menu->screens[menu->depth] = screen;
     return 0;
 }
 
 /* Menu screen stack: returns to the previous screen; -1 when only the first is left. */
-
 
 int menu_pop_screen(void)
 {
@@ -34,7 +32,6 @@ int menu_pop_screen(void)
 
 /* Menu screen stack: puts a screen in place of the top one. */
 
-
 static void menu_replace_screen(struct GTScreenDescriptor *screen)
 {
     struct MenuContext *menu = g_gtos_active_menu_ctx;
@@ -44,8 +41,7 @@ static void menu_replace_screen(struct GTScreenDescriptor *screen)
 
 /* Menu: sets the running menu's byte at 0x102. */
 
-
-void menu_set_footer_mode(int mode)
+void menu_set_fade_speed(int mode)
 {
     g_gtos_active_menu_ctx->footer_mode = mode;
 }
@@ -63,5 +59,5 @@ int menu_palette_color(int index, int level)
 {
     unsigned char *rgb = k_gtos_ui_rgb_palette + index * 3;
 
-    return level * rgb[0] / 255 & 0xff | (level * rgb[1] / 255 & 0xff) << 8 | (level * rgb[2] / 255 & 0xff) << 16;
+    return ((level * rgb[0] / 255) & 0xff) | (((level * rgb[1] / 255) & 0xff) << 8) | (((level * rgb[2] / 255) & 0xff) << 16);
 }

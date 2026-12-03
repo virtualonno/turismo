@@ -2,7 +2,7 @@
 #include "gtos_internal.h"
 
 extern unsigned int k_gtos_mdec_vlc_biased_base[];
-void *lz77_decompress(void *, void *, int);
+void *gtzip_decompress(void *, void *, int);
 
 #define CONSUME(k) \
     (bits -= (k), buf <<= (k), \
@@ -31,7 +31,7 @@ void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out)
     src = in_hdr + 5;
     dc_src = src;
     src = (unsigned short *)((unsigned char *)src + in_hdr[4]);
-    dc_buf = (unsigned char *)lz77_decompress(__builtin_alloca(blocks * 2), dc_src, blocks * 2);
+    dc_buf = (unsigned char *)gtzip_decompress(__builtin_alloca(blocks * 2), dc_src, blocks * 2);
     buf = src[0];
     w1 = src[1];
     src += 2;

@@ -4,8 +4,7 @@
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 
-
-void append_page_anchor(int list, int color, char *name, char *tag)
+void append_page_anchor(PageNode **list, int color, char *name, char *tag)
 {
     PageNode *node;
     PageParseState *state;
@@ -18,10 +17,10 @@ void append_page_anchor(int list, int color, char *name, char *tag)
     crt_strcpy(node->data.image->tag, tag);
     node->data.image->color = color;
     node->next = 0;
-    state = (PageParseState *)g_gtmenu_page_parse_flags;
+    state = &g_gtmenu_page_parse_flags;
     if ((state->flags & PAGE_PARSE_IN_CELL) != 0) {
-        append_page_node((int)&state->cell->head, (int)node);
+        append_page_node((PageNode **)&state->cell->head, node);
     } else {
-        append_page_node(list, (int)node);
+        append_page_node(list, node);
     }
 }

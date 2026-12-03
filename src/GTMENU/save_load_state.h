@@ -18,4 +18,20 @@ typedef struct {
 
 extern SaveLoadState g_gtmenu_saveload_state;
 
+enum {
+    SL_PAGE_SLOT_SELECT = 0,
+    SL_PAGE_CONFIRM = 1,
+    SL_PAGE_OVERWRITE = 2,
+    SL_PAGE_TRANSFERRING = 3,
+    SL_PAGE_COMPLETE = 4,
+    SL_PAGE_FORMATTING = 5,
+    SL_PAGE_NO_CARD = 6,
+    SL_PAGE_CARD_BROKEN = 7,
+    SL_PAGE_UNFORMATTED = 8,
+    SL_PAGE_IO_ERROR = 9,
+    SL_PAGE_CARD_FULL = 10,
+    SL_PAGE_FORMAT_ERROR = 11,
+    SL_PAGE_NOT_FOUND = 12
+};
+
 #endif

@@ -1,30 +1,21 @@
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
+#include "course_line.h"
 
-int update_course_sector(int, int *);
+int update_course_sector(int sector, int *pos);
 
-typedef struct {
-    int type;
-    int x;
-    int z;
-    int pad0c[3];
-    int radius;
-    int pad1c[2];
-    int angle;
-} CourseSeg;
-
-static int course_line_walk_sector(CourseSeg *segs, int idx, int sector)
+static int course_line_walk_sector(CourseLineWaypoint *segs, int idx, int sector)
 {
     int pos[3];
     int i, steps, t;
     int prev;
 
     prev = idx - 1;
-    if (segs[prev].type == 0) {
+    if (segs[prev].f00 == COURSE_LINE_SEG_STRAIGHT) {
         int x0 = segs[prev].x;
-        int z0 = segs[prev].z;
+        int z0 = segs[prev].y;
         int x1 = segs[idx].x;
-        int z1 = segs[idx].z;
+        int z1 = segs[idx].y;
         int dx = x0 - x1;
         int dz = z0 - z1;
         int min_d, dist;
@@ -52,9 +43,9 @@ static int course_line_walk_sector(CourseSeg *segs, int idx, int sector)
         int c = gt_cos_tbl[ang];
         int s = -gt_sin_tbl[ang];
         int x0 = segs[prev].x;
-        int z0 = segs[prev].z;
+        int z0 = segs[prev].y;
         int x1 = segs[idx].x;
-        int z1 = segs[idx].z;
+        int z1 = segs[idx].y;
         int cx, cz, ang0, ang1;
 
         cx = x0 - ({ long long _p = (long long)(int)(c) * (int)(radius); if (_p < 0) _p += 4095; (int)(_p >> 12); });
@@ -85,9 +76,6 @@ static int course_line_walk_sector(CourseSeg *segs, int idx, int sector)
     }
     return sector;
 }
-
-
-
 
 static int course_line_probe_surface(int *out_y, int *out_rx, int *out_rz, int *out_flag, int x, int z, int angle, unsigned int sector)
 {
@@ -143,30 +131,6 @@ static int course_line_probe_surface(int *out_y, int *out_rx, int *out_rz, int *
     return 0;
 }
 
-typedef struct {
-    int f00;
-    int x;
-    int z;
-    int y;
-    int f10;
-    int dist;
-    int f18;
-    int rx;
-    int rz;
-    int angle;
-} CourseLineSegment;
-
-typedef struct {
-    int count;
-    CourseLineSegment segs[1];
-} CourseLineHeader;
-
-typedef struct {
-    int flag;
-    int pad;
-    CourseLineHeader *lines[8];
-} CourseLineTbl;
-
 extern CourseLineTbl *g_gtmain_course_line_tbl_ptr;
 
 static int course_line_probe_surface(int *, int *, int *, int *, int, int, int, unsigned int);
@@ -181,8 +145,8 @@ void course_lines_init(CourseLineTbl *tbl)
     half_len = track_len / 2;
 
     for (i = 0; i < 7; i++) {
-        CourseLineHeader *line;
-        CourseLineSegment *segs;
+        CourseLine *line;
+        CourseLineWaypoint *segs;
         int count;
         int sector;
 
@@ -191,7 +155,7 @@ void course_lines_init(CourseLineTbl *tbl)
             continue;
         }
         if (g_gtmain_course_line_tbl_ptr->flag > 0) {
-            g_gtmain_course_line_tbl_ptr->lines[i] = (CourseLineHeader *)(j + (int)g_gtmain_course_line_tbl_ptr);
+            g_gtmain_course_line_tbl_ptr->lines[i] = (CourseLine *)(j + (int)g_gtmain_course_line_tbl_ptr);
         }
         line = g_gtmain_course_line_tbl_ptr->lines[i];
         count = line->count;
@@ -203,24 +167,24 @@ void course_lines_init(CourseLineTbl *tbl)
 
             pos[0] = segs[j].x << 4;
             pos[1] = 0;
-            pos[2] = segs[j].z << 4;
+            pos[2] = segs[j].y << 4;
             if (j == 0) {
                 sector = update_course_sector(sector, pos);
             } else {
                 sector = course_line_walk_sector(segs, j, sector);
             }
-            segs[j].dist = course_distance(sector, pos);
-            if (course_line_probe_surface(&y, &rx, &rz, &flag, segs[j].x, segs[j].z, segs[j].angle, sector) != 0) {
-                segs[j].y = 0;
-                segs[j].rx = 0;
-                segs[j].rz = 0;
+            segs[j].pos = course_distance(sector, pos);
+            if (course_line_probe_surface(&y, &rx, &rz, &flag, segs[j].x, segs[j].y, segs[j].angle, sector) != 0) {
+                segs[j].f0c = 0;
+                segs[j].f1c = 0;
+                segs[j].bank_angle = 0;
             } else {
-                segs[j].y = y;
-                segs[j].rx = rx;
-                segs[j].rz = rz;
+                segs[j].f0c = y;
+                segs[j].f1c = rx;
+                segs[j].bank_angle = rz;
             }
-            if (i == 4 && segs[j].dist < half_len) {
-                segs[j].dist += track_len;
+            if (i == 4 && segs[j].pos < half_len) {
+                segs[j].pos += track_len;
             }
         }
     }

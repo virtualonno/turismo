@@ -1,8 +1,10 @@
-/* Load an instrument bank from disc into main RAM and SPU RAM. */
 #include "archive_io.h"
 #include "inst_bank_load.h"
 #include "gt_crt.h"
 #include "gtend_internal.h"
+#include "sound_entry.h"
+
+/* Load an instrument bank from disc into main RAM and SPU RAM. */
 
 
 void gtend_load_inst_bank(struct InstBank *bank, unsigned int spu_addr, void *buf, int header_size, int index)
@@ -19,5 +21,18 @@ void gtend_load_inst_bank(struct InstBank *bank, unsigned int spu_addr, void *bu
     crt_memcpy(bank, src, src->spu_data);
     inst_bank_relocate(src, spu_addr);
     inst_bank_relocate(bank, spu_addr);
-    spu_dma_upload(bank->spu_base, src->spu_data, src->spu_data_size);
+    spu_dma_upload(bank->spu_base, (unsigned char *)src->spu_data, src->spu_data_size);
+}
+
+/* Plays a sound effect centred, or a stereo pair of entries hard left and
+   hard right. */
+
+void sound_entry_play_stereo(SoundEntry *entry, int stereo)
+{
+    if (stereo == 0) {
+        sound_entry_play(entry, 0x4000, 0x40, 0);
+    } else {
+        sound_entry_play(entry, 0x4000, 0, 0);
+        sound_entry_play(entry + 1, 0x4000, 0x7f, 0);
+    }
 }

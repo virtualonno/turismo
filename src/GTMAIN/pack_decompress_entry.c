@@ -1,7 +1,7 @@
 /* Unpacks one member of a loaded pack file into dst. */
 #include "gtmain_internal.h"
 
-void *lz_decompress(void *, void *, int);
+void *gtzip_decompress(void *, void *, int);
 
 /* A pack file: 16 header bytes, then one entry per member; offset is from
    the start of the pack and size is the member's packed size. */
@@ -20,5 +20,5 @@ int pack_decompress_entry(int pack, int idx, int dst, int unused)
     struct Pack *p;
 
     p = (struct Pack *)pack;
-    return (int)lz_decompress((void *)dst, (char *)pack + p->entries[idx].offset, p->entries[idx].size);
+    return (int)gtzip_decompress((void *)dst, (char *)pack + p->entries[idx].offset, p->entries[idx].size);
 }

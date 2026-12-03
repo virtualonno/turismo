@@ -1,4 +1,4 @@
-/* gtmain_matrix_shift_left(dst, src, shift): negates shift and falls through into gtmain_matrix_shift_right. */
+/* gtmain_matrix_shift_left(dst, src, shift): negates shift and falls through into matrix_shift_right. */
 	.text
 	.set	noreorder
 	.set	noat

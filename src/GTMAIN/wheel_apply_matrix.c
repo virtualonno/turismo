@@ -1,7 +1,9 @@
 #include "gte_inline.h"
 #include "car_model_render.h"
+#include "vector_math.h"
+#include "gtmain_internal.h"
 
-void gtmain_matrix_mul(short *, short *, short *);
+void matrix_mul(short *, void *, void *);
 
 void wheel_apply_matrix(WheelTransformCtx *ctx, int aspect)
 {
@@ -27,6 +29,26 @@ void wheel_apply_matrix(WheelTransformCtx *ctx, int aspect)
     ctx->wheel.mat[2] = v2;
     ctx->wheel.mat[5] = v5;
     ctx->wheel.mat[8] = v8;
-    gtmain_matrix_mul(dst, ctx->body.mat, dst);
+    matrix_mul(dst, ctx->body.mat, dst);
 }
-asm("\t.globl\twheel_apply_aspect\nwheel_apply_aspect = wheel_apply_matrix\n");
+
+void wheel_world_pos(WheelTransformCtx *ctx, int x, int y, int z)
+{
+    int bx, by, bz;
+    x <<= 4;
+    y <<= 4;
+    z <<= 4;
+    ctx->wheel.pos[1] = y;
+    ctx->wheel.pos[0] = x;
+    ctx->wheel.pos[2] = z;
+    rotate_vector_long(ctx->wheel.pos, ctx->body.mat, ctx->wheel.pos);
+    x = ctx->wheel.pos[0];
+    y = ctx->wheel.pos[1];
+    z = ctx->wheel.pos[2];
+    bx = ctx->body.pos[0];
+    by = ctx->body.pos[1];
+    bz = ctx->body.pos[2];
+    ctx->wheel.pos[0] = bx + x;
+    ctx->wheel.pos[1] = by + y;
+    ctx->wheel.pos[2] = bz + z;
+}

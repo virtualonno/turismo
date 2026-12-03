@@ -1,4 +1,4 @@
-/* GTMAIN shared 3D geometry meshes and 5-entry lookup table (identical JP/US/EU). */
+/* Shared 3D geometry meshes and 5-entry lookup table. */
 
 static unsigned int s_gtmain_mesh_0[9] = {
     0x00000001u, 0xf0001000u, 0x2406f800u, 0x10001000u, 0x4c06f800u, 0x1000f000u, 0x4c2ef800u, 0xf000f000u,

@@ -1,4 +1,4 @@
-; GTOS (Japan) bitmap fonts 0..3 and glyph kerning pointer tables (21,696 B).
+; Bitmap fonts 0..3 and glyph kerning pointer tables.
 	opt	c+
 	xdef	font0_glyphs
 	xdef	font0_kerns

@@ -1,6 +1,8 @@
 #ifndef GTMENU_MC_REQUEST_H
 #define GTMENU_MC_REQUEST_H
 
+#include "mc_status.h"
+
 /* The request occupies three halfwords in the screen state. */
 typedef struct {
     short channel;
@@ -14,6 +16,17 @@ enum {
     MC_REQUEST_WAIT_CHECK,
     MC_REQUEST_WAIT_READ,
     MC_REQUEST_WAIT_WRITE
+};
+
+enum {
+    MC_STATUS_IO_ERROR = 2
+};
+
+enum {
+    MC_IO_OK = 0,
+    MC_IO_NOT_FOUND = 1,
+    MC_IO_ERROR = 2,
+    MC_IO_FULL = 3
 };
 
 void mc_request_init(void *req);

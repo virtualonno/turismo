@@ -12,16 +12,16 @@ int tire_temperature_color(int temperature)
         if (scaled < 0) {
             color = (scaled + 0xff & 0xff) << 8 | (0 - scaled & 0xff) << 0x10;
         } else if ((unsigned char)(scaled < 0x100) == 0) {
-            color = (scaled & 0xfc ^ 0xff) << 8 | 0xff;
+            color = (((scaled & 0xfc) ^ 0xff) << 8) | 0xff;
         } else {
-            color = scaled & 0xff | 0xff00;
+            color = (scaled & 0xff) | 0xff00;
         }
     }
     return color;
 }
 
 /* Race display: one tyre's temperature bar, filled in the colour of its temperature. */
-int draw_rect_poly();
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 void draw_tire_temperature_bar(int ot, int x, int y, int temperature_index)
 {
@@ -45,6 +45,6 @@ void draw_wheel_icon(unsigned int *ot, int x, int y, CarSlot *car)
     draw_tire_temperature_bar(ot, x + 12, y + 2, car->phys.w[1].temperature_index);
     draw_tire_temperature_bar(ot, x + 1, y + 17, car->phys.w[2].temperature_index);
     draw_tire_temperature_bar(ot, x + 12, y + 17, car->phys.w[3].temperature_index);
-    add_sprite_prim(ot, x & 0xffff | y << 16, 0x1f1a6280, 0x1a0010, 0);
+    add_sprite_prim(ot, (x & 0xffff) | (y << 16), 0x1f1a6280, 0x1a0010, 0);
     add_tpage_prim(ot, 0x206);
 }

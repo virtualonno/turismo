@@ -6,14 +6,13 @@
 
 void spu_set_transfer_mode(int mode);
 
-/* Original Polyphony name: gtosExit (Test Drive GTMAIN 0x8004c390:
- * "gtosExit(%dbyte): EDC = %08X\n"). */
+/* Silence SPU voices, update elapsed playtime and checksum, and write state to SPU RAM. */
 void gtosExit(GtosSpuState *state)
 {
     int i;
 
     state->magic = GTOS_STATE_MAGIC;
-    ((int *)state->data)[GTOS_STATE_ELAPSED_SECONDS_OFFSET / 4] += g_gtmenu_vsync_session_frames / GTOS_STATE_FRAME_RATE;
+    state->elapsed_seconds += g_gtmenu_vsync_session_frames / GTOS_STATE_FRAME_RATE;
     state->checksum = compute_state_checksum(state, (unsigned long)&((GtosSpuState *)0)->checksum);
     for (i = 0; i < 24; i++) {
         ((volatile SpuVoiceReg *)0x1f801c00)[i].vol_r = 0;

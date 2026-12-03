@@ -3,12 +3,12 @@
 #include "menu_event.h"
 #include "gtmenu_internal.h"
 
-int menu_play_sfx_gtmenu();
+void menu_play_sfx_gtmenu(int id);
 void scroll_list_activate_gtmenu(int input_mode);
-int load_menu_page();
-int dispatch_menu_command();
-char *get_back_page();
-int title_timeout();
+void load_menu_page(char *page_name);
+int dispatch_menu_command(void);
+char *get_back_page(void);
+int title_timeout(void);
 
 void menu_default_event(MenuEvent *event)
 {

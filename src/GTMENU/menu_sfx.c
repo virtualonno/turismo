@@ -3,24 +3,23 @@
 #include "inst_bank.h"
 #include "gtmenu_internal.h"
 
-
 extern struct VoiceDesc g_gtmenu_sfx_voice_desc;
 
 static void sfx_trigger_voice(struct Sample *desc, int ch, int note, int vol, int pan)
 {
     struct VoiceDesc *cmd = &g_gtmenu_sfx_voice_desc;
-    spu_pan_volume(&cmd->vol, vol, pan);
+    voice_pan_volume(&cmd->vol, vol, pan);
     if (note >= 0) {
-        g_gtmenu_sfx_voice_desc.pitch = spu_note_to_pitch(note << 8, desc->base_note);
+        g_gtmenu_sfx_voice_desc.pitch = voice_note_to_pitch(note << 8, desc->base_note);
     } else {
-        cmd->pitch = spu_note_to_pitch(desc->min_note << 8, desc->base_note);
+        cmd->pitch = voice_note_to_pitch(desc->min_note << 8, desc->base_note);
     }
     cmd->length = desc->adsr1;
     cmd->adsr = desc->adsr2_and_len;
     cmd->ssa = desc->spu_off;
     cmd->prio = desc->prio;
     cmd->rev = desc->rev;
-    gtmenu_voice_play((signed char *)ch, cmd);
+    voice_play((signed char *)ch, cmd);
 }
 
 struct SeEntry {

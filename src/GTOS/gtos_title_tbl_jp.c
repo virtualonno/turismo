@@ -1,4 +1,4 @@
-/* GTOS (Japan) title screen MDEC frame pointer tables and button VRAM rects (96 B). */
+/* Title screen MDEC frame pointer tables and button VRAM rectangles. */
 
 extern unsigned char k_gtos_title_bg_tile_00_jp[];
 extern unsigned char k_gtos_title_bg_tile_01_jp[];

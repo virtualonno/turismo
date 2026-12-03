@@ -14,10 +14,10 @@
 
 #include "cd_directory.h"
 extern char g_gtmenu_west_cd_root_buf[];
-extern char g_gtmenu_gtos_player_state[];
+extern unsigned char g_gtmenu_gtos_player_state[];
 void load_notices_dat();
 void gtmenu_sound_init();
-void spu_driver_init();
+void sound_init();
 void gtosInit(GtosSpuState *state);
 void model_lod_square_dists(unsigned char mode_bits);
 int load_system_dat(char *path, void *buf, int size);
@@ -29,7 +29,7 @@ void gtmenu_hw_init(void)
 {
     ResetCallback();
     CdInit();
-    spu_driver_init();
+    sound_init();
     InitCARD(0);
     StartCARD();
     _bu_init();

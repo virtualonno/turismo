@@ -5,7 +5,7 @@ typedef struct {
     unsigned char data[32];
 } CarAssetTexBlock;
 
-/* Car model/texture load slot shared by GTMAIN and GTMENU. */
+/* Car model and texture load slot shared across race and menu screens. */
 typedef struct {
     unsigned short id;
     unsigned char color;

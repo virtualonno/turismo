@@ -4,11 +4,11 @@
 #include <libgpu.h>
 #include <libapi.h>
 
-#include "glyph_cache.h"
+#include "kanji_glyph_cache.h"
 
-extern unsigned char *glyph_cache_lookup_gtos(MenuGlyphCache *, unsigned short, int *, int *);
-extern void glyph_expand_1bpp_4bpp(unsigned char *, const unsigned short *, unsigned int, int);
-extern unsigned int *g_gtmenu_pkt_ptr;
+extern unsigned char *glyph_cache_lookup(MenuGlyphCache *, unsigned short, int *, int *);
+extern void glyph_expand_1bpp_4bpp(unsigned int *, const unsigned short *, unsigned int, int);
+extern unsigned int *g_gpu_pkt_ptr;
 
 void draw_glyph_16_us(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                    unsigned int xy, unsigned int size)
@@ -21,9 +21,9 @@ void draw_glyph_16_us(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
     unsigned int next, tag;
     int inset;
 
-    bitmap = glyph_cache_lookup_gtos(cache, code, &u, &v);
+    bitmap = glyph_cache_lookup(cache, code, &u, &v);
     if (bitmap)
-        glyph_expand_1bpp_4bpp(bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->palette, cache->stride);
+        glyph_expand_1bpp_4bpp((unsigned int *)bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->palette, cache->stride);
 
     color = cache->color | 0x2c000000;
     x = (short)xy;
@@ -33,11 +33,11 @@ void draw_glyph_16_us(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
     h = (size >> 16) - 1;
     w1 = w - 1;
     uv = ((v & 255) << 8) | (u & 255);
-    texture = cache->texture;
+    texture = cache->tex.word;
     texture += (u & 0xf00) << 8;
     texture += (v & 0x100) << 12;
-    p = (POLY_FT4 *)g_gtmenu_pkt_ptr;
-    g_gtmenu_pkt_ptr = (unsigned int *)(p + 1);
+    p = (POLY_FT4 *)g_gpu_pkt_ptr;
+    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     tag = (unsigned int)p << 8;
     __asm__ volatile("lwl %0, 2(%1)" : "=r"(next) : "r"(ot));
     __asm__ volatile("swl %0, 2(%1)" : : "r"(tag), "r"(ot) : "memory");
@@ -71,11 +71,11 @@ void draw_glyph_16_us(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
 #include <libgpu.h>
 #include <libapi.h>
 
-#include "glyph_cache.h"
+#include "kanji_glyph_cache.h"
 
-extern unsigned char *glyph_cache_lookup_gtos(MenuGlyphCache *, unsigned short, int *, int *);
-extern void glyph_expand_1bpp_4bpp(unsigned char *, const unsigned short *, unsigned int, int);
-extern unsigned int *g_gtmenu_pkt_ptr;
+extern unsigned char *glyph_cache_lookup(MenuGlyphCache *, unsigned short, int *, int *);
+extern void glyph_expand_1bpp_4bpp(unsigned int *, const unsigned short *, unsigned int, int);
+extern unsigned int *g_gpu_pkt_ptr;
 
 void draw_glyph_16_eu(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                    unsigned int xy, unsigned int size)
@@ -88,9 +88,9 @@ void draw_glyph_16_eu(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
     unsigned int next, tag;
     int inset;
 
-    bitmap = glyph_cache_lookup_gtos(cache, code, &u, &v);
+    bitmap = glyph_cache_lookup(cache, code, &u, &v);
     if (bitmap)
-        glyph_expand_1bpp_4bpp(bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->palette, cache->stride);
+        glyph_expand_1bpp_4bpp((unsigned int *)bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->palette, cache->stride);
 
     color = cache->color | 0x2c000000;
     x = (short)xy;
@@ -100,11 +100,11 @@ void draw_glyph_16_eu(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
     h = (size >> 16) - 1;
     w1 = w - 1;
     uv = ((v & 255) << 8) | (u & 255);
-    texture = cache->texture;
+    texture = cache->tex.word;
     texture += (u & 0xf00) << 8;
     texture += (v & 0x100) << 12;
-    p = (POLY_FT4 *)g_gtmenu_pkt_ptr;
-    g_gtmenu_pkt_ptr = (unsigned int *)(p + 1);
+    p = (POLY_FT4 *)g_gpu_pkt_ptr;
+    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     tag = (unsigned int)p << 8;
     __asm__ volatile("lwl %0, 2(%1)" : "=r"(next) : "r"(ot));
     __asm__ volatile("swl %0, 2(%1)" : : "r"(tag), "r"(ot) : "memory");
@@ -146,7 +146,7 @@ void draw_glyph_12_eu(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
     unsigned int next, tag;
     int inset;
 
-    bitmap = glyph_cache_lookup_gtos(cache, code, &u, &v);
+    bitmap = glyph_cache_lookup(cache, code, &u, &v);
     if (bitmap)
         glyph_rasterize_4bpp(bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->stride);
 
@@ -156,11 +156,11 @@ void draw_glyph_12_eu(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
     y = xy >> 16;
     h = size >> 16;
     uv = ((v & 255) << 8) | (u & 255);
-    texture = cache->texture;
+    texture = cache->tex.word;
     texture += (u & 0xf00) << 8;
     texture += (v & 0x100) << 12;
-    p = (POLY_FT4 *)g_gtmenu_pkt_ptr;
-    g_gtmenu_pkt_ptr = (unsigned int *)(p + 1);
+    p = (POLY_FT4 *)g_gpu_pkt_ptr;
+    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     tag = (unsigned int)p << 8;
     __asm__ volatile("lwl %0, 2(%1)" : "=r"(next) : "r"(ot));
     __asm__ volatile("swl %0, 2(%1)" : : "r"(tag), "r"(ot) : "memory");
@@ -193,12 +193,11 @@ void draw_glyph_12_eu(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
 #include <libgpu.h>
 #include <libapi.h>
 
-#include "glyph_cache.h"
+#include "kanji_glyph_cache.h"
 
-extern unsigned char *glyph_cache_lookup_gtos(MenuGlyphCache *, unsigned short, int *, int *);
+extern unsigned char *glyph_cache_lookup(MenuGlyphCache *, unsigned short, int *, int *);
 extern void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
-extern unsigned int *g_gtmenu_pkt_ptr;
-
+extern unsigned int *g_gpu_pkt_ptr;
 
 void draw_glyph_12_us(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                    unsigned int xy, unsigned int size)
@@ -211,7 +210,7 @@ void draw_glyph_12_us(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
     unsigned int next, tag;
     int inset;
 
-    bitmap = glyph_cache_lookup_gtos(cache, code, &u, &v);
+    bitmap = glyph_cache_lookup(cache, code, &u, &v);
     if (bitmap)
         glyph_rasterize_4bpp(bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->stride);
 
@@ -221,11 +220,11 @@ void draw_glyph_12_us(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
     y = xy >> 16;
     h = size >> 16;
     uv = ((v & 255) << 8) | (u & 255);
-    texture = cache->texture;
+    texture = cache->tex.word;
     texture += (u & 0xf00) << 8;
     texture += (v & 0x100) << 12;
-    p = (POLY_FT4 *)g_gtmenu_pkt_ptr;
-    g_gtmenu_pkt_ptr = (unsigned int *)(p + 1);
+    p = (POLY_FT4 *)g_gpu_pkt_ptr;
+    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     tag = (unsigned int)p << 8;
     __asm__ volatile("lwl %0, 2(%1)" : "=r"(next) : "r"(ot));
     __asm__ volatile("swl %0, 2(%1)" : : "r"(tag), "r"(ot) : "memory");

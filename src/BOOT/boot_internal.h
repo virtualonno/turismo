@@ -1,9 +1,13 @@
 #ifndef BOOT_INTERNAL_H
 #define BOOT_INTERNAL_H
 
+#include "gtzip.h"
+#include "gtos_state.h"
+#include "pad_bindings.h"
+
 /* Shared program globals. */
 extern int g_boot_active_pad_port;
-extern int g_boot_cd_disc_type;
+extern unsigned char g_boot_cd_disc_type;
 extern unsigned char g_boot_cd_err_code;
 extern unsigned char g_boot_cd_init_phase;
 extern unsigned char g_boot_cd_intr_status;
@@ -15,8 +19,8 @@ extern unsigned int g_boot_cd_read_rem;
 extern int g_boot_cd_result;
 extern int (*g_boot_cd_sector_cb)(void);
 extern int g_boot_cd_setmode_param;
-extern char g_boot_gtos_state[];
-extern unsigned int g_boot_pad_mgr_state;
+extern GtosSpuStateBuf g_boot_gtos_state;
+extern unsigned int g_boot_pad_mgr_state[25];
 extern int g_boot_prim_buf_base[2];
 extern unsigned int *g_boot_prim_buf_cur;
 extern int g_boot_prim_buf_size;
@@ -70,21 +74,22 @@ void init_default_records(struct Board *board);
 void init_gtos_state_tables(void);
 int iso_dir_cache_lookup(char *dir_path);
 void *iso_dir_find_entry(char *name, int is_dir, unsigned char *dir);
+void iso_dir_reset(void);
 void iso_dir_start(void);
-void load_gtzip_tim(int clut_xy, int image_xy, void *zip);
+void load_gtzip_tim(int clut_xy, int image_xy, GtZip *zip);
 void load_tim(int *tim, int clut_xy, int clut_wh, int image_xy, int image_wh, int image_first);
 void ot_clear_disp(int buffer_select);
 void ot_init(int ot0, int ot1, int len);
 void ot_pool_clear(int idx);
 void ot_pool_draw(int pool_idx);
-void ot_pool_init(int *ot0, int *ot1, int len);
+void ot_pool_init(unsigned long *ot0, unsigned long *ot1, unsigned int limit);
 void ot_pool_layout(void);
 unsigned char *pad_get_packet(unsigned int port_slot);
 void pad_shutdown(void);
 void prim_buf_init(int buf0, int buf1, int size);
 void prim_buf_reset(int idx);
 void show_boot_splash(void);
-void splash_crossfade(int (*stage)(), int (*next)(), int level);
+void splash_crossfade(int (*stage)(int, int), int (*next)(int, int), int level);
 void splash_draw(void);
 int splash_fill_black(void);
 int splash_is_done(void);
@@ -94,7 +99,7 @@ int spu_set_transfer_addr(int addr);
 void start_program(char *src);
 unsigned int state_checksum(unsigned char *data, unsigned int size);
 unsigned int uint_to_bcd(unsigned int value);
-int vsync_init(void);
+int vsync_init(int mode);
 int vsync_shutdown(void);
 
 #endif

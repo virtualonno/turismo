@@ -9,7 +9,7 @@ struct RaceEntryRecord {
     int f8;
     char pad[64];
 };
-void car_display_render(int, int, int, int, void *, int, unsigned short, int, unsigned short, int, int);
+void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage, unsigned short clut, int env_tpage, unsigned short env_clut, int dist, int flags);
 
 void draw_car_preview(int ot, int x, int y, int yaw, int projection, int car, int flags, int palette)
 {

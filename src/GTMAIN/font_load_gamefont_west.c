@@ -1,10 +1,11 @@
 #include "race_font.h"
+#include "font_glyph.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern signed char g_gtmain_gamefont_loaded_page;
-extern char g_gtmain_font_state[];
+extern BitmapFontState g_gtmain_font_state;
 
-int cd_load_file_retry(int, int, int, int);
+int cd_load_file_retry(char *, int, int, int);
 void font_upload_sheet(void *info, unsigned int page, void *src);
 void font_set_face(int);
 void font_set_mode(int);
@@ -20,9 +21,9 @@ void font_load_gamefont_eu(int page)
     int data;
 
     if (g_gtmain_gamefont_loaded_page != page) {
-        data = cd_load_file_retry((int)"gamefont.dat", (int)buffer, sizeof(buffer), 0);
+        data = cd_load_file_retry("gamefont.dat", (int)buffer, sizeof(buffer), 0);
         g_gtmain_gamefont_loaded_page = page;
-        font_upload_sheet(g_gtmain_font_state, (unsigned int)(signed char)page, (void *)data);
+        font_upload_sheet(&g_gtmain_font_state, (unsigned int)(signed char)page, (void *)data);
         font_set_face(RACE_FONT_8);
         font_set_mode(0);
         font_set_tint(0x808080);

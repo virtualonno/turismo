@@ -6,14 +6,14 @@
 #include "gtos_internal.h"
 
 CbNode *g_gtos_vsync_cb_head = 0;
-int g_gtos_vsync_cb_initialized = 0;
+int g_vsync_list_initialized = 0;
 
 int vsync_list_init(int mode)
 {
-    if (g_gtos_vsync_cb_initialized != 0) {
+    if (g_vsync_list_initialized != 0) {
         return -1;
     }
-    g_gtos_vsync_cb_initialized = 1;
+    g_vsync_list_initialized = 1;
     g_gtos_session_vsync_ticks = 0;
     g_gtos_global_vsync_ticks = 0;
     ResetGraph(mode);

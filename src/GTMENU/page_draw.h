@@ -14,6 +14,8 @@ typedef struct {
     unsigned char tail_padding[132];
 } MenuPageDocState;
 
+extern MenuPageDocState g_gtmenu_page_doc_list;
+
 typedef struct {
     unsigned short left;
     unsigned short right;

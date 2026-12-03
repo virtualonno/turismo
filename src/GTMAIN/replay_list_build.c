@@ -2,6 +2,7 @@
 #include "replay_file.h"
 #include "scroll_menu.h"
 #include "gtmain_internal.h"
+#include "replay_list_mode.h"
 
 extern int g_gtmain_mc_replay_list_visible;
 extern int g_gtmain_mc_replay_list_items_ptr;
@@ -14,7 +15,7 @@ int mc_build_replay_list(char *buf, int size, int mode, int exec_mode, int cours
 {
     int count = 0;
     int i = 0;
-    int status = 1;
+    int status = REPLAY_ROW_ENTRY_DISABLED;
     int free_sectors;
     int n;
     int selected;
@@ -42,7 +43,7 @@ int mc_build_replay_list(char *buf, int size, int mode, int exec_mode, int cours
         g_gtmain_replay_list_items_ptr[count].flags = 8;
         sectors = ((ReplayDir *)g_gtmain_mc_replay_header_ptr)->entries[i].blocks;
         switch (mode) {
-        case 4:
+        case REPLAY_LIST_GHOST:
             status = (((ReplayDir *)g_gtmain_mc_replay_header_ptr)->entries[i].exec_mode != exec_mode) |
                      (((ReplayDir *)g_gtmain_mc_replay_header_ptr)->entries[i].course != course) |
                      (((ReplayDir *)g_gtmain_mc_replay_header_ptr)->entries[i].run_mode != run_mode);
@@ -50,16 +51,16 @@ int mc_build_replay_list(char *buf, int size, int mode, int exec_mode, int cours
             printf("      run mode %d\n", ((ReplayDir *)g_gtmain_mc_replay_header_ptr)->entries[i].run_mode);
             printf("      course %d\n", ((ReplayDir *)g_gtmain_mc_replay_header_ptr)->entries[i].course);
             break;
-        case 1:
-        case 2:
-        case 3:
-            status = 0;
+        case REPLAY_LIST_DELETE:
+        case REPLAY_LIST_EDIT:
+        case REPLAY_LIST_LOAD:
+            status = REPLAY_ROW_ENTRY_OK;
             break;
-        case 0:
+        case REPLAY_LIST_SAVE:
             if (free_sectors + sectors < g_gtmain_replay_need_sectors) {
-                status = 1;
+                status = REPLAY_ROW_ENTRY_DISABLED;
             } else {
-                status = 0;
+                status = REPLAY_ROW_ENTRY_OK;
             }
             break;
         }
@@ -69,36 +70,36 @@ int mc_build_replay_list(char *buf, int size, int mode, int exec_mode, int cours
 
     selected = count - 1;
     switch (mode) {
-    case 0:
+    case REPLAY_LIST_SAVE:
         if (count < 64) {
             g_gtmain_replay_list_items_ptr[count].flags = 8;
-            status = 3;
+            status = REPLAY_ROW_NEW_FILE_FULL;
             if (free_sectors >= g_gtmain_replay_need_sectors) {
-                status = 2;
+                status = REPLAY_ROW_NEW_FILE;
             }
             g_gtmain_replay_list_items_ptr[count].param = status;
             count++;
             selected++;
         }
         break;
-    case 1:
-    case 2:
+    case REPLAY_LIST_DELETE:
+    case REPLAY_LIST_EDIT:
         if (*(signed char *)&g_gtmain_replay_title_edited_flag) {
             g_gtmain_replay_list_items_ptr[count].flags = 8;
-            g_gtmain_replay_list_items_ptr[count].param = 5;
+            g_gtmain_replay_list_items_ptr[count].param = REPLAY_ROW_OK;
             count++;
         }
         selected = count;
         break;
-    case 3:
-    case 4:
+    case REPLAY_LIST_LOAD:
+    case REPLAY_LIST_GHOST:
     default:
         selected = 0;
         break;
     }
 
     g_gtmain_replay_list_items_ptr[count].flags = 8;
-    g_gtmain_replay_list_items_ptr[count].param = 4;
+    g_gtmain_replay_list_items_ptr[count].param = REPLAY_ROW_EXIT;
     count++;
     g_gtmain_mc_replay_list_menu[0] = count;
     visible = count;

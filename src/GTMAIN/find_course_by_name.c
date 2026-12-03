@@ -2,7 +2,6 @@
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
-
 int find_course_by_name(char *name)
 {
     int count;

@@ -1,8 +1,8 @@
 #include "font_glyph.h"
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern struct FontGlyph k_gtos_prop_font_glyph_table[];
-int add_draw_mode();
-void *add_sprt(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 int indexed_font_draw(int ot, int glyph_str, int x, int y, unsigned short clut, int shade)
 {
@@ -31,14 +31,14 @@ int indexed_font_draw(int ot, int glyph_str, int x, int y, unsigned short clut, 
         do {
             int xy = (x & 0xffff) | y_hi;
             glyph = (struct FontGlyph *)((ch << 3) + (int)glyph_tbl);
-            add_sprt(ot, xy, glyph->uv | clut_hi, glyph->wh, rgb);
+            add_sprite_prim(ot, xy, glyph->uv | clut_hi, glyph->wh, rgb);
             ch = *(unsigned char *)glyph_str;
             adv = glyph->adv;
             ++glyph_str;
             x += adv;
         } while (ch != 0);
     }
-    return add_draw_mode(ot, 0x229, ch);
+    return (int)add_tpage_prim((unsigned int *)ot, 0x229);
 }
 
 struct FontGlyph k_gtos_prop_font_glyph_table[147] = {

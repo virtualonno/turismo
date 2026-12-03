@@ -3,17 +3,18 @@
 #include "lap_times.h"
 
 extern char g_gtmain_lap_time_text_buf[];
-extern int g_gtmain_race_lap_limit;
+extern short g_gtmain_race_lap_limit;
 extern char g_gtmain_car_slots[];
 extern int g_gtmain_p1_battle_finish_time;
 extern int g_gtmain_p2_battle_finish_time;
 extern int frame_rate;
 void race_finish();
-void update_total_record(int);
-void update_fastest_lap(int);
-void car_mark_finished(void *car);
+void update_total_record(int time);
+void update_fastest_lap(int time);
+struct CarPhys;
+void car_mark_finished(struct CarPhys *car);
 /* Matches lap_time_display.c included in the same GTMAIN_US/EU translation unit. */
-int format_race_time();
+char *format_race_time(char *buf, unsigned int time_ms);
 
 short g_gtmain_lap_banner_style_idx = 0;
 short lap_time_display_frames = 0;

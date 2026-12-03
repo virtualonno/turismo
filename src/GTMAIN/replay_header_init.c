@@ -17,7 +17,6 @@ extern ReplayModeTag g_gtmain_sim_replay_tag;
 extern char g_gtmain_session_settings[];
 extern char g_gtmain_replay_primary_buf[];
 
-
 void init_replay_header(void)
 {
     SaveHead *p;

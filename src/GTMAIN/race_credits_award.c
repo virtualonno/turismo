@@ -344,7 +344,7 @@ const char *speed_test_titles[3] = { g_gtmain_eu_hud_locale_text_bank + 0x1c, g_
 extern const char k_gtmain_speed_test_400m_label[], k_gtmain_speed_test_1000m_label[], k_gtmain_speed_test_max_label[];
 const char *speed_test_titles[3] = { k_gtmain_speed_test_400m_label, k_gtmain_speed_test_1000m_label, k_gtmain_speed_test_max_label };
 #endif
-asm("\t.globl g_gtmain_speed_test_title_ptrs\ng_gtmain_speed_test_title_ptrs = speed_test_titles\n");
+
 int g_gtmain_active_vis_block_idx = 0;
 
 void award_race_credits(int is_final)

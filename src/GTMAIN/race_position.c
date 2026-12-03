@@ -4,10 +4,10 @@
 
 extern char *g_gtmain_ordinal_suffix_table[];
 const char g_gtmain_decimal_format[4] = "%d";
-void font_set_face();
-void font_set_tint();
-int font_print_string();
-void *draw_rect_poly();
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+int font_print_string(int ot, int x, int y, int text);
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 /* Draws a car's race position: the rank (car +0x6c9, 1-based) in font 3,
    its ordinal suffix in font 2, and the box behind them. */
@@ -42,7 +42,7 @@ static short k_gtmain_hud_pos_rect_1p[4] = { 64, 16, 98, 40 };
 short k_gtmain_split_hud_p2_pos_rect[4] = { 64, 16, 98, 40 };
 short k_gtmain_split_hud_p1_pos_rect[4] = { 64, 4, 98, 28 };
 
-void draw_player_race_position(int ot, int car)
+void draw_player_race_position(int ot, int car, int unused)
 {
     unsigned char kind;
 

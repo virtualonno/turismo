@@ -1,48 +1,53 @@
-int mc_event_set_flag();
+#include "gtos_internal.h"
 
-int mc_event_sw_ioe(void)
+void mc_event_set_flag(unsigned short flag);
+
+void mc_event_sw_ioe(void)
 {
-    return mc_event_set_flag(1);
+    mc_event_set_flag(1);
 }
 
-
-int mc_event_sw_err(void)
+void mc_event_sw_err(void)
 {
-    return mc_event_set_flag(2);
+    mc_event_set_flag(2);
 }
 
-
-int mc_event_sw_timeout(void)
+void mc_event_sw_timeout(void)
 {
-    return mc_event_set_flag(4);
+    mc_event_set_flag(4);
 }
 
-
-int mc_event_sw_new(void)
+void mc_event_sw_new(void)
 {
-    return mc_event_set_flag(8);
+    mc_event_set_flag(8);
 }
 
-
-int mc_event_hw_ioe(void)
+void mc_event_hw_ioe(void)
 {
-    return mc_event_set_flag(0x10);
+    mc_event_set_flag(0x10);
 }
 
-
-int mc_event_hw_err(void)
+void mc_event_hw_err(void)
 {
-    return mc_event_set_flag(0x20);
+    mc_event_set_flag(0x20);
 }
 
-
-int mc_event_hw_timeout(void)
+void mc_event_hw_timeout(void)
 {
-    return mc_event_set_flag(0x40);
+    mc_event_set_flag(0x40);
 }
 
-
-int mc_event_hw_new(void)
+void mc_event_hw_new(void)
 {
-    return mc_event_set_flag(0x80);
+    mc_event_set_flag(0x80);
+}
+
+extern struct McEventSpec k_gtos_mc_event_specs[];
+
+void mc_events_open(void)
+{
+    int i;
+    for (i = 0; i < 8; i++) {
+        g_gtos_mc_event_handles[i] = bios_open_event(k_gtos_mc_event_specs[i].desc, k_gtos_mc_event_specs[i].spec, 4096, (int)k_gtos_mc_event_specs[i].handler);
+    }
 }

@@ -37,46 +37,59 @@ asm(
 #else
 extern TextureSprite g_gtos_arcade_car_badge_sprites[];
 #endif
-void draw_sprite(TextureSprite *, int, int, int, int);
+void draw_sprite(TextureSprite *, unsigned int *, int, int, int);
+
+enum {
+    CAR_BADGE_NONE = 0,
+    CAR_BADGE_PRIMARY = 1,
+    CAR_BADGE_ALT_A = 2,
+    CAR_BADGE_ALT_B = 3,
+    CAR_BADGE_ALT_A_AND_PRIMARY = 4
+};
 
 void draw_car_badge(int badge_type, int ot, int right_x, int y, int shade)
 {
     switch (badge_type) {
-    case 0:
+    case CAR_BADGE_NONE:
         break;
-    case 1:
-        draw_sprite(&g_gtos_arcade_car_badge_sprites[0], ot, right_x - g_gtos_arcade_car_badge_sprites[0].w, y, shade);
+    case CAR_BADGE_PRIMARY:
+        draw_sprite(&g_gtos_arcade_car_badge_sprites[0], (unsigned int *)ot, right_x - g_gtos_arcade_car_badge_sprites[0].w, y, shade);
         break;
-    case 2:
-        draw_sprite(&g_gtos_arcade_car_badge_sprites[1], ot, right_x - g_gtos_arcade_car_badge_sprites[1].w, y, shade);
+    case CAR_BADGE_ALT_A:
+        draw_sprite(&g_gtos_arcade_car_badge_sprites[1], (unsigned int *)ot, right_x - g_gtos_arcade_car_badge_sprites[1].w, y, shade);
         break;
-    case 3:
-        draw_sprite(&g_gtos_arcade_car_badge_sprites[2], ot, right_x - g_gtos_arcade_car_badge_sprites[2].w, y, shade);
+    case CAR_BADGE_ALT_B:
+        draw_sprite(&g_gtos_arcade_car_badge_sprites[2], (unsigned int *)ot, right_x - g_gtos_arcade_car_badge_sprites[2].w, y, shade);
         break;
-    case 4:
-        draw_sprite(&g_gtos_arcade_car_badge_sprites[1], ot, right_x - g_gtos_arcade_car_badge_sprites[1].w - g_gtos_arcade_car_badge_sprites[0].w, y, shade);
-        draw_sprite(&g_gtos_arcade_car_badge_sprites[0], ot, right_x - g_gtos_arcade_car_badge_sprites[0].w, y, shade);
+    case CAR_BADGE_ALT_A_AND_PRIMARY:
+        draw_sprite(&g_gtos_arcade_car_badge_sprites[1], (unsigned int *)ot, right_x - g_gtos_arcade_car_badge_sprites[1].w - g_gtos_arcade_car_badge_sprites[0].w, y, shade);
+        draw_sprite(&g_gtos_arcade_car_badge_sprites[0], (unsigned int *)ot, right_x - g_gtos_arcade_car_badge_sprites[0].w, y, shade);
         break;
     }
 }
 
 /* Arcade car-select spec panel: a car's power, drivetrain icon and class letter. */
+#define GTOS_DEFINE_CAR_SPEC_TABLE
 #include "car_spec.h"
 
 extern TextureSprite g_gtos_arcade_drivetrain_sprites[];
-int pack_gray_rgb(int gray);
+int menu_gray_color(int gray);
 void draw_text_spaced(int ot, int x, int y, char *text, int pitch, int font);
 void format_power(char *text, int value, char *suffix);
-void draw_sprite();
-int draw_text_kerned(int ot, int x, int y, int text, int spacing);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
-void bmp_font_select(int font);
-void font_set_code(int code);
-void bmp_font_set_color(unsigned int rgb);
-int bmp_font_draw_string(int ot, int x, int y, int str);
+void font_set_face(int font);
+void font_set_mode(int code);
+void font_set_tint(unsigned int rgb);
+int font_print_string(int ot, int x, int y, int str);
 
 extern const char k_gtos_str_ps_unit_jp[];
 extern const char k_gtos_jp_car_class_label[];
+#if defined(VERSION_US) || defined(VERSION_EU)
+extern ArcadeCarSpec g_gtos_arcade_car_spec_table[40];
+#else
+extern ArcadeCarSpec g_gtos_arcade_car_spec_table[];
+#endif
 
 void draw_car_specs(int ot, int maker, int car, int x, int y, int label_x, int label_y, int shade, int small)
 {
@@ -101,10 +114,10 @@ void draw_car_specs(int ot, int maker, int car, int x, int y, int label_x, int l
     }
     spec = (CarSpec *)(car * 10 + maker * 40 + (int)g_gtos_arcade_car_spec_table);
     flags = spec->flags;
-    color = pack_gray_rgb(shade);
-    bmp_font_set_color(color);
-    bmp_font_select(2);
-    font_set_code(0);
+    color = menu_gray_color(shade);
+    font_set_tint(color);
+    font_set_face(2);
+    font_set_mode(0);
     power = spec->power;
     format_power(text, power, k_gtos_str_ps_unit_jp);
     draw_text_spaced(ot, x, y, text, 10, 2);
@@ -113,16 +126,16 @@ void draw_car_specs(int ot, int maker, int car, int x, int y, int label_x, int l
     draw_sprite(sprite, ot, x - sprite->w, y, shade);
     text[0] = (flags >> 6) + 'A';
     text[1] = 0;
-    color = pack_gray_rgb(shade >> 1);
-    bmp_font_set_color(color);
-    bmp_font_select(label_font);
+    color = menu_gray_color(shade >> 1);
+    font_set_tint(color);
+    font_set_face(label_font);
     label = k_gtos_jp_car_class_label;
-    draw_text_kerned(ot, label_x, label_y, label, 0);
+    draw_spaced_text(ot, label_x, label_y, label, 0);
     label_width = font_text_width_spaced(label_font, label, 0);
-    bmp_font_select(class_font);
-    color = pack_gray_rgb(shade);
-    bmp_font_set_color(color);
-    bmp_font_draw_string(ot, label_x + label_width + 2, label_y - 7, text);
+    font_set_face(class_font);
+    color = menu_gray_color(shade);
+    font_set_tint(color);
+    font_print_string(ot, label_x + label_width + 2, label_y - 7, text);
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -135,47 +148,47 @@ TextureSprite g_gtos_arcade_drivetrain_sprites[4] = {
 
 unsigned char k_gtos_arcade_maker_car_counts[12] = { 4, 4, 4, 4, 2, 4, 4, 4, 3, 3, 0, 0 };
 
-char g_gtos_arcade_car_spec_table[400] = {
-    0, 48, -51, -1, -1, 0, 15, 0, 24, 1,
-    0, 16, -51, -51, -101, 0, 14, 0, 24, 1,
-    0, 80, -101, -101, -101, 0, 12, 0, -51, 0,
-    0, -128, 105, 55, -101, 0, 13, 0, -106, 0,
-    1, 32, -51, -1, -1, 0, 6, 0, 24, 1,
-    1, 64, -101, -101, -101, 0, 7, 0, -56, 0,
-    1, 64, -101, 105, -1, 0, 5, 0, -56, 0,
-    1, -128, 105, 105, -101, 0, 4, 0, -86, 0,
-    2, 18, -51, -1, -1, 0, 0, 0, 9, 1,
-    2, 80, 105, -101, -51, 0, 1, 0, -41, 0,
-    2, -112, 55, 55, -51, 0, 2, 0, -126, 0,
-    2, -112, 105, 105, -51, 0, 3, 0, -126, 0,
-    3, 50, -51, -1, -51, 0, 9, 0, 24, 1,
-    3, 64, -101, -1, -1, 0, 10, 0, -26, 0,
-    3, 64, -101, -101, -1, 0, 8, 0, -56, 0,
-    3, -128, 105, 105, -51, 0, 11, 0, -81, 0,
-    4, 16, -51, -1, 105, 0, 24, 0, 84, 1,
-    4, 16, -51, -1, 105, 0, 25, 0, 84, 1,
-    4, 16, -1, -1, -1, 0, 24, 0, 24, 1,
-    4, 16, -1, -1, -1, 0, 24, 0, 24, 1,
-    5, 16, -51, -51, 105, 0, 31, 0, 33, 1,
-    5, 16, -1, -1, -101, 0, 30, 0, 79, 1,
-    5, 16, -1, -1, -101, 0, 29, 0, 79, 1,
-    5, 16, -1, -1, 55, 0, 32, 0, -71, 1,
-    6, 18, -51, -51, -1, 0, 22, 0, 24, 1,
-    6, 48, -101, -51, -51, 0, 20, 0, -1, 0,
-    6, 32, -51, -51, -1, 0, 21, 0, -11, 0,
-    6, 80, 105, -101, -101, 0, 23, 0, -16, 0,
-    7, 50, -101, -1, -1, 0, 18, 0, 24, 1,
-    7, 50, -101, -101, -51, 0, 16, 0, 24, 1,
-    7, 50, -101, -1, -1, 0, 19, 0, 24, 1,
-    7, 50, -101, -101, -1, 0, 17, 0, 24, 1,
-    10, 16, -1, -1, -51, 0, 28, 0, -33, 0,
-    10, 16, -1, -1, -51, 0, 27, 0, -56, 1,
-    10, 16, -1, -1, -51, 0, 26, 0, -112, 1,
-    10, 16, -1, -1, -1, 0, 27, 0, -57, 1,
-    9, 16, -1, -1, -101, 0, 33, 0, 99, 1,
-    9, 16, -1, -1, -51, 0, 34, 0, 89, 1,
-    9, 16, -1, -1, -51, 0, 35, 0, 84, 1,
-    9, 16, -1, -1, -1, 0, 35, 0, 24, 1,
+ArcadeCarSpec g_gtos_arcade_car_spec_table[40] = {
+    {  0, 0x30, { 0xcd, 0xff, 0xff }, 0, 15, 280 },
+    {  0, 0x10, { 0xcd, 0xcd, 0x9b }, 0, 14, 280 },
+    {  0, 0x50, { 0x9b, 0x9b, 0x9b }, 0, 12, 205 },
+    {  0, 0x80, { 0x69, 0x37, 0x9b }, 0, 13, 150 },
+    {  1, 0x20, { 0xcd, 0xff, 0xff }, 0,  6, 280 },
+    {  1, 0x40, { 0x9b, 0x9b, 0x9b }, 0,  7, 200 },
+    {  1, 0x40, { 0x9b, 0x69, 0xff }, 0,  5, 200 },
+    {  1, 0x80, { 0x69, 0x69, 0x9b }, 0,  4, 170 },
+    {  2, 0x12, { 0xcd, 0xff, 0xff }, 0,  0, 265 },
+    {  2, 0x50, { 0x69, 0x9b, 0xcd }, 0,  1, 215 },
+    {  2, 0x90, { 0x37, 0x37, 0xcd }, 0,  2, 130 },
+    {  2, 0x90, { 0x69, 0x69, 0xcd }, 0,  3, 130 },
+    {  3, 0x32, { 0xcd, 0xff, 0xcd }, 0,  9, 280 },
+    {  3, 0x40, { 0x9b, 0xff, 0xff }, 0, 10, 230 },
+    {  3, 0x40, { 0x9b, 0x9b, 0xff }, 0,  8, 200 },
+    {  3, 0x80, { 0x69, 0x69, 0xcd }, 0, 11, 175 },
+    {  4, 0x10, { 0xcd, 0xff, 0x69 }, 0, 24, 340 },
+    {  4, 0x10, { 0xcd, 0xff, 0x69 }, 0, 25, 340 },
+    {  4, 0x10, { 0xff, 0xff, 0xff }, 0, 24, 280 },
+    {  4, 0x10, { 0xff, 0xff, 0xff }, 0, 24, 280 },
+    {  5, 0x10, { 0xcd, 0xcd, 0x69 }, 0, 31, 289 },
+    {  5, 0x10, { 0xff, 0xff, 0x9b }, 0, 30, 335 },
+    {  5, 0x10, { 0xff, 0xff, 0x9b }, 0, 29, 335 },
+    {  5, 0x10, { 0xff, 0xff, 0x37 }, 0, 32, 441 },
+    {  6, 0x12, { 0xcd, 0xcd, 0xff }, 0, 22, 280 },
+    {  6, 0x30, { 0x9b, 0xcd, 0xcd }, 0, 20, 255 },
+    {  6, 0x20, { 0xcd, 0xcd, 0xff }, 0, 21, 245 },
+    {  6, 0x50, { 0x69, 0x9b, 0x9b }, 0, 23, 240 },
+    {  7, 0x32, { 0x9b, 0xff, 0xff }, 0, 18, 280 },
+    {  7, 0x32, { 0x9b, 0x9b, 0xcd }, 0, 16, 280 },
+    {  7, 0x32, { 0x9b, 0xff, 0xff }, 0, 19, 280 },
+    {  7, 0x32, { 0x9b, 0x9b, 0xff }, 0, 17, 280 },
+    { 10, 0x10, { 0xff, 0xff, 0xcd }, 0, 28, 223 },
+    { 10, 0x10, { 0xff, 0xff, 0xcd }, 0, 27, 456 },
+    { 10, 0x10, { 0xff, 0xff, 0xcd }, 0, 26, 400 },
+    { 10, 0x10, { 0xff, 0xff, 0xff }, 0, 27, 455 },
+    {  9, 0x10, { 0xff, 0xff, 0x9b }, 0, 33, 355 },
+    {  9, 0x10, { 0xff, 0xff, 0xcd }, 0, 34, 345 },
+    {  9, 0x10, { 0xff, 0xff, 0xcd }, 0, 35, 340 },
+    {  9, 0x10, { 0xff, 0xff, 0xff }, 0, 35, 280 },
 };
 #endif
 
@@ -189,16 +202,16 @@ asm(
 #endif
 
 #include "menu_list.h"
-struct Car {
+typedef struct {
     char pad[9];
-    unsigned char f9;
-};
-extern struct Car k_gtos_arcade_car_badge_base[][4];
+    unsigned char badge_flags;
+} ArcadeCarBadgeEntry;
+extern ArcadeCarBadgeEntry k_gtos_arcade_car_badge_base[][4];
 extern signed char g_gtos_menu_cmd_maker_p1[];
 extern signed char g_gtos_car_sel_step_p1[];
 void draw_car_badge(int, int, int, int, int);
 void draw_car_specs(int, int, int, int, int, int, int, int, int);
-void draw_car_stat_bars(int, int, int, int, int, int);
+void draw_car_stat_bars(int ot, int stats_buf, int x, int y, int brightness, int index);
 
 void draw_machine_card_overlay(int ot, struct Info *info, int stats_buf, int player, int show_badge, int badge_x, int badge_y, int spec_x, int spec_y, int small, int label_x, int label_y, int bars_x, int bars_y)
 {
@@ -207,7 +220,7 @@ void draw_machine_card_overlay(int ot, struct Info *info, int stats_buf, int pla
     v = info->prev_alpha >> 1;
     if (info->previous >= 0) {
         if (show_badge != 0) {
-            draw_car_badge(k_gtos_arcade_car_badge_base[g_gtos_menu_cmd_maker_p1[player]][info->previous].f9 & 0xf, ot, info->prev_x + badge_x, badge_y, v);
+            draw_car_badge(k_gtos_arcade_car_badge_base[g_gtos_menu_cmd_maker_p1[player]][info->previous].badge_flags & 0xf, ot, info->prev_x + badge_x, badge_y, v);
         }
         if (g_gtos_car_sel_step_p1[player] == 1) {
             draw_car_specs(ot, g_gtos_menu_cmd_maker_p1[player], info->previous, info->prev_x + spec_x, spec_y, info->prev_x + label_x, label_y, v, small);
@@ -216,7 +229,7 @@ void draw_machine_card_overlay(int ot, struct Info *info, int stats_buf, int pla
     }
     v = info->alpha >> 1;
     if (show_badge != 0) {
-        draw_car_badge(k_gtos_arcade_car_badge_base[g_gtos_menu_cmd_maker_p1[player]][info->current].f9 & 0xf, ot, info->x + badge_x, badge_y, v);
+        draw_car_badge(k_gtos_arcade_car_badge_base[g_gtos_menu_cmd_maker_p1[player]][info->current].badge_flags & 0xf, ot, info->x + badge_x, badge_y, v);
     }
     if (g_gtos_car_sel_step_p1[player] == 1) {
         draw_car_specs(ot, g_gtos_menu_cmd_maker_p1[player], info->current, info->x + spec_x, spec_y, info->x + label_x, label_y, v, small);

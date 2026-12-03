@@ -4,7 +4,7 @@
 #include "gtmain_internal.h"
 #include "part_table.h"
 
-/* GTMAIN tuning groups: link records, menus and help references are interleaved. */
+/* Tuning groups: link records, menus, and help references are interleaved. */
 
 extern char k_gt_tune_title_stabilizer[];
 extern char k_gt_tune_title_brake_balance[];
@@ -119,7 +119,7 @@ int tuning_draw(void);
 struct GTScreenDescriptor tuning_screen = {
     0x200, 0, tuning_update, TUNING_DRAW, tuning_init, menu_screen_noop, 0,
 };
-/* Shared GTOS/mc_screen.c links into GTMAIN and references k_gtos_replay_launch_screen_desc. */
+/* Tuning main screen descriptor, also exported as the replay-launch screen alias. */
 asm("\t.globl g_gtmain_tuning_main_screen_desc\ng_gtmain_tuning_main_screen_desc = tuning_screen\n"
     "\t.globl k_gtos_replay_launch_screen_desc\nk_gtos_replay_launch_screen_desc = tuning_screen\n");
 

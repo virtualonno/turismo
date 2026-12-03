@@ -4,15 +4,14 @@
 #include "race_font.h"
 
 extern struct RaceResultLabel g_gtmain_track_banner_labels[];
-int font_set_face();
-int font_set_tint();
-int font_print_string();
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+int font_print_string(int ot, int x, int y, int text);
 
 typedef struct {
     unsigned char pad[0x7d4];
     unsigned char type;
 } RenderContext;
-
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern short g_gtmain_finish_phase;

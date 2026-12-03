@@ -1,7 +1,6 @@
-/* Keep int parameter here: unsigned char adds an andi 0xff at the call site. */
-int font_putc_mono(int ch);
-void font_set_pos(int, int);
-void font_begin_ot(void *ot);
+#include "gtend_internal.h"
+#include "font.h"
+#include "gt_crt.h"
 
 static void font_draw_string_mono(void *ot, int x, int y, char *s)
 {
@@ -13,4 +12,94 @@ static void font_draw_string_mono(void *ot, int x, int y, char *s)
         s++;
         font_putc_mono(c);
     }
+}
+
+enum {
+    GTEND_FONT_6PX = 0,
+    GTEND_FONT_8PX = 1,
+    GTEND_FONT_12PX = 2,
+    GTEND_FONT_24PX = 3
+};
+
+void font_select(int font)
+{
+    FontState *fs = (FontState *)&g_gtend_font;
+    unsigned short clut = fs->clut;
+    char *glyphs;
+    char *kerns;
+    int w;
+
+    switch (font) {
+    case GTEND_FONT_6PX:
+        glyphs = font0_glyphs;
+        kerns = font0_kerns;
+        w = 6;
+        break;
+    case GTEND_FONT_8PX:
+        glyphs = font1_glyphs;
+        kerns = font1_kerns;
+        clut += 0x40;
+        w = 8;
+        break;
+    case GTEND_FONT_12PX:
+        glyphs = font2_glyphs;
+        kerns = font2_kerns;
+        clut += 0x80;
+        w = 12;
+        break;
+    case GTEND_FONT_24PX:
+        glyphs = font3_glyphs;
+        kerns = font3_kerns;
+        clut += 0xc0;
+        w = 24;
+        break;
+    default:
+        return;
+    }
+    fs->font = font;
+    fs->glyphs = glyphs;
+    fs->kerns = kerns;
+    fs->width = w;
+    fs->font_clut = clut;
+}
+
+/* Sets the GPU code of the font's glyph sprites: a textured sprite (0x64)
+   plus the flags (2 semi-transparent, 1 raw texture). */
+
+
+void font_set_prim_flags(int flags)
+{
+    ((unsigned char *)&g_gtend_font.color)[3] = flags | 0x64;
+}
+
+/* Sets the glyph sprite's r, g, b (0xBBGGRR) without touching its GPU code byte. */
+
+void font_set_color(unsigned int rgb)
+{
+    __asm__ volatile ("swl %0, 0(%1)" : : "r"(rgb << 8), "r"((unsigned char *)&g_gtend_font.color + 2) : "memory");
+}
+
+/* Width of str in the fixed-pitch cell of font 0-3; 0 for any other font. */
+
+static int font_measure_mono(int font, char *str)
+{
+    int mult;
+
+    switch (font) {
+    case GTEND_FONT_6PX:
+        mult = 6;
+        break;
+    case GTEND_FONT_8PX:
+        mult = 8;
+        break;
+    case GTEND_FONT_12PX:
+        mult = 12;
+        break;
+    case GTEND_FONT_24PX:
+        mult = 24;
+        break;
+    default:
+        return 0;
+    }
+    return crt_strlen(str) * mult;
 }

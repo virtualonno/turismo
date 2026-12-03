@@ -11,46 +11,11 @@ void car_clear_proximity(CarPhys *car)
     }
 }
 
-typedef struct {
-    int front;       /* 0 */
-    int rear;        /* 4 */
-    short halfw;     /* 8 */
-    short height;    /* 10 */
-} CarBodyCfg;
-
-typedef struct {
-    char before_flags_padding[58];
-    unsigned char flags_3a;  /* 58 */
-    char pad3b;
-    int pos[3];         /* 60, 64, 68 */
-    short axis_x[3];    /* 72, 74, 76 */
-    short pad4e;
-    short axis_y[3];    /* 80, 82, 84 */
-    short axis_y_align_padding;
-    char before_cfg_padding[404 - 88];
-    CarBodyCfg cfg;     /* 404 */
-    char before_state_padding[1689 - 404 - sizeof(CarBodyCfg)];
-    signed char state;  /* 1689 */
-    char pad69a[6];
-    unsigned char drive_mode; /* 1696 */
-    char before_vel_padding[15];
-    int vel[3];         /* 1712, 1716, 1720 */
-    int speed;          /* 1724 */
-    char before_lane_blocked_padding[1808 - 1728];
-    int lane_blocked;       /* 1808 (0x710) */
-    signed char lane_clear[8]; /* 1812..1819 (0x714..0x71b) */
-    short slipstream_in;    /* 1820 (0x71c), input before CarPhys.slipstream at 0x71e */
-    char pad71e[1912 - 1822];
-    unsigned char f778; /* 1912 */
-    char before_inactive_padding[1963 - 1913];
-    unsigned char f7ab; /* 1963 */
-} CarProximityState;
-
-int car_update_proximity(CarProximityState *a, CarProximityState *b)
+int car_update_proximity(CarPhys *a, CarPhys *b)
 {
     int dist;
-    CarBodyCfg *ca = &a->cfg;
-    CarBodyCfg *cb = &b->cfg;
+    CarCfg *ca = &a->cfg;
+    CarCfg *cb = &b->cfg;
     int dx, dy, dz;
     int rel_dx, rel_dy, rel_dz;
     int ax, ay, bx, by;
@@ -60,10 +25,10 @@ int car_update_proximity(CarProximityState *a, CarProximityState *b)
     int vb[3];
     int dv[3];
 
-    if (a->f7ab != 0) return 0;
-    if (b->f7ab != 0) return 0;
-    if (a->f778 == 4) return 0;
-    if (b->f778 == 4) return 0;
+    if (a->collision_disabled != 0) return 0;
+    if (b->collision_disabled != 0) return 0;
+    if (a->line == 4) return 0;
+    if (b->line == 4) return 0;
     if ((a->flags_3a & 0x10) != (b->flags_3a & 0x10)) return 0;
 
     dx = a->pos[0] - b->pos[0];
@@ -105,12 +70,12 @@ int car_update_proximity(CarProximityState *a, CarProximityState *b)
     bx = -(FMUL32(b->axis_x[0], rel_dx) + FMUL32(b->axis_x[1], rel_dy) + FMUL32(b->axis_x[2], rel_dz));
     by = -(FMUL32(b->axis_y[0], rel_dx) + FMUL32(b->axis_y[1], rel_dy) + FMUL32(b->axis_y[2], rel_dz));
 
-    a_front = ca->front;
-    a_rear = ca->rear;
-    a_halfw = ca->halfw;
-    b_front = cb->front;
-    b_rear = cb->rear;
-    b_halfw = cb->halfw;
+    a_front = ca->front_len;
+    a_rear = ca->rear_len;
+    a_halfw = ca->width;
+    b_front = cb->front_len;
+    b_rear = cb->rear_len;
+    b_halfw = cb->width;
 
     va[0] = a->vel[0];
     va[1] = a->vel[1];
@@ -245,7 +210,7 @@ int car_update_proximity(CarProximityState *a, CarProximityState *b)
     }
 
     if (a->slipstream_in != 4096) {
-        int spd = b->speed;
+        int spd = b->fwd_speed;
         if (spd > 0x1bc88 && bx < 0 && bx > -spd && by > -b_halfw && by < b_halfw) {
             a->slipstream_in += (int)(((long long)(bx + spd) << 12) / (long long)spd);
             if (a->slipstream_in > 4096) {
@@ -255,7 +220,7 @@ int car_update_proximity(CarProximityState *a, CarProximityState *b)
     }
 
     if (b->slipstream_in != 4096) {
-        int spd = a->speed;
+        int spd = a->fwd_speed;
         if (spd > 0x1bc88 && ax < 0 && ax > -spd && ay > -a_halfw && ay < a_halfw) {
             b->slipstream_in += (int)(((long long)(ax + spd) << 12) / (long long)spd);
             if (b->slipstream_in > 4096) {

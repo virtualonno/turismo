@@ -15,19 +15,19 @@ void *g_gtos_options_screen[7] = {
 
 int menu_palette_color(int index, int level);
 int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness);
-int draw_text_kerned(int ot, int x, int y, int text, int spacing);
-void bmp_font_select(int font);
-void bmp_font_set_color(unsigned int rgb);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
 
 int option_draw_view_page(int screen, int x, int unused, int brightness, short *layout)
 {
     struct Options **options = (struct Options **)g_gtos_options_ptr;
 
-    bmp_font_select(2);
-    bmp_font_set_color(menu_palette_color(2, brightness >> 1));
-    draw_text_kerned(screen, x - 141, layout[49] - 16, k_gtos_jp_opt_view_status_label, 0);
+    font_set_face(2);
+    font_set_tint(menu_palette_color(2, brightness >> 1));
+    draw_spaced_text(screen, x - 141, layout[49] - 16, k_gtos_jp_opt_view_status_label, 0);
     option_draw_choice_row(screen, x, layout[49], g_gtos_opt_view_pos_labels_jp, (*options)->view_position, 2, brightness);
     option_draw_choice_row(screen, x, layout[50], g_gtos_opt_chase_view_labels_jp, (*options)->chase_view, 3, brightness);
     option_draw_choice_row(screen, x, layout[51], g_gtos_opt_on_off_labels, (*options)->course_map, 2, brightness);
-    return option_draw_choice_row(screen, x, layout[52], g_gtos_opt_view_vol_cfg_jp, option_view_volume_index((*options)->view_volume), 3, brightness);
+    return option_draw_choice_row(screen, x, layout[52], (int *)g_gtos_opt_view_vol_cfg_jp.labels, option_view_volume_index((*options)->view_volume), 3, brightness);
 }

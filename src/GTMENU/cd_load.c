@@ -4,7 +4,7 @@
 #include "heap.h"
 #include "gtmenu_internal.h"
 
-int cd_search_file(char *name, CdlFILE *file);
+int cd_find_file(char *name, CdlFILE *file);
 
 int cd_load_file(char *path, int buf, unsigned int size, unsigned int unpacked_size)
 {
@@ -13,7 +13,7 @@ int cd_load_file(char *path, int buf, unsigned int size, unsigned int unpacked_s
     int allocated;
     int lba;
 
-    if (cd_search_file(path, &file) == -1) {
+    if (cd_find_file(path, &file) == -1) {
         return 0;
     }
     if (size == 0) {
@@ -36,7 +36,7 @@ int cd_load_file(char *path, int buf, unsigned int size, unsigned int unpacked_s
     }
     lba = CdPosToInt(&file.pos);
     if (unpacked_size == 0) {
-        if (cd_read_sectors_sync(buf, lba, size) != -1) {
+        if (cd_read_sync((void *)buf, lba, size) != -1) {
             allocated = 0;
         }
     } else {
@@ -50,4 +50,8 @@ int cd_load_file(char *path, int buf, unsigned int size, unsigned int unpacked_s
     }
     ok_mask = -(errno == 0);
     return ok_mask & buf;
+}
+
+void cd_load_retry_hook(void)
+{
 }

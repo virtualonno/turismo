@@ -3,24 +3,18 @@
 
 extern signed char g_gtmain_prestart_gear_select;
 extern unsigned char g_gtmain_active_event_kind;
-int time_attack_draw();
-void draw_license_overlay();
+int time_attack_draw(void);
+void draw_license_overlay(void);
 void draw_race_gap_banner(void);
-void draw_transmission_choice_boxes();
-void championship_draw();
-void speed_test_draw();
-int arcade_draw();
+void draw_transmission_choice_boxes(void);
+void championship_draw(void);
+void speed_test_draw(void);
+int arcade_draw(void);
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern void *g_gtmain_ot_cur_prio2_hud;
 void draw_start_countdown(int ot, int y);
 #endif
-#ifdef VERSION_US
-void draw_replay_label_us();
-#elif defined(VERSION_EU)
-void draw_replay_label_eu();
-#else
-void draw_replay_label();
-#endif
+void draw_replay_label(void);
 
 void draw_mode_race_hud(void)
 {
@@ -28,9 +22,9 @@ void draw_mode_race_hud(void)
     unsigned char mode;
 
 #ifdef VERSION_US
-    draw_replay_label_us();
+    draw_replay_label();
 #elif defined(VERSION_EU)
-    draw_replay_label_eu();
+    draw_replay_label();
 #else
     draw_replay_label();
 #endif

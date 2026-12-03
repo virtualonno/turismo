@@ -5,12 +5,12 @@
 extern char g_boot_gtzip_unpack_buf_data[];
 void *gtzip_unpack(void *dst, GtZip *zip);
 
-void load_gtzip_tim(int clut_xy, int image_xy, void *zip)
+void load_gtzip_tim(int clut_xy, int image_xy, GtZip *zip)
 {
     int *tim;
 
-    tim = (int *)gtzip_unpack(g_boot_gtzip_unpack_buf_data, (GtZip *)zip);
+    tim = (int *)gtzip_unpack(g_boot_gtzip_unpack_buf_data, zip);
     load_tim(tim, clut_xy, -1, image_xy, -1, 1);
 }
 
-unsigned int g_boot_cd_com;
+unsigned char g_boot_cd_com;

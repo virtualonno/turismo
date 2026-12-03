@@ -7,7 +7,7 @@ typedef union {
     unsigned int packed;
 } BgTilePair;
 
-typedef struct {
+typedef struct MenuBgFadeState {
     signed char state;
     signed char flag;
     short timer;

@@ -5,7 +5,7 @@
 
 extern struct ScrollMenu tune_file_menu;
 extern char *tune_file_help[];
-void scroll_menu_draw();
+void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 
 int tune_file_draw(int ot, int x, int y, int fb_y, int shade)
 {
@@ -22,7 +22,6 @@ extern char k_gtmain_str_start[];
 extern char k_gtmain_pit_str_return[];
 #endif
 extern int g_gtmain_tune_file_return_label_ptr;
-extern char g_gtmain_tune_file_scroll_menu[];
 extern int g_gtmain_tune_file_menu_cursor;
 void scroll_menu_reset_gtmain(struct ScrollMenu *menu);
 
@@ -37,7 +36,7 @@ int tune_file_init(void)
 
     *(char *)&g_gtmain_tune_mc_reload_pending = 0;
     tune_car_info_init();
-    menu = (int)(char *)&g_gtmain_tune_file_scroll_menu;
+    menu = (int)(char *)&tune_file_menu;
     scroll_menu_reset_gtmain(menu);
     mode = *(char *)&g_gtmain_pit_menu_status;
 #if defined(VERSION_US) || defined(VERSION_EU)

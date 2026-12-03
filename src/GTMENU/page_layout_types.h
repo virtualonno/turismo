@@ -104,11 +104,11 @@ typedef struct {
 
 /* Raw PS1 SPRT GPU packet used by page image and background drawers. */
 typedef struct {
-    unsigned char ot_addr[3];
+    unsigned char ot_link[3];
     unsigned char len;
     unsigned int code;
-    short x;
-    short y;
+    short x0;
+    short y0;
     unsigned char u;
     unsigned char v;
     unsigned short clut;
@@ -140,5 +140,57 @@ typedef struct {
     short w;
     short h;
 } PageLinkUnderlineRect;
+
+struct TextNode;
+
+typedef struct LayoutItem {
+    int lead_padding[2];
+    TextExtent extent;
+    int padC[3];
+    struct TextNode *text;
+    int pad1C;
+    struct LayoutItem *next;
+} LayoutItem;
+
+typedef struct {
+    unsigned short col_w;
+    unsigned short row_h;
+} CellSize;
+
+typedef struct {
+    int lead_padding[2];
+    short w;
+    short h;
+    int padC;
+    short before_border_padding;
+    short border;
+    short cellpad;
+    short cellspace;
+    short before_cols_padding;
+    short cols;
+    short rows;
+    short pad1E;
+    CellSize sizes[20];
+    LayoutItem *items;
+} LayoutTable;
+
+typedef struct {
+    int lead_padding[2];
+    short w;
+    short h;
+    int padC;
+    short before_border_padding;
+    short border;
+    short cellpad;
+    short cellspace;
+    short before_cols_padding;
+    short cols;
+    short rows;
+    short pad1E;
+    struct {
+        short col_w;
+        short row_h;
+    } sizes[1];
+} PageTableBorderLayout;
 
 #endif

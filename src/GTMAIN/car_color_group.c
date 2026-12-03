@@ -1,6 +1,6 @@
 #include "gtmain_internal.h"
 
-extern signed char k_gtmain_car_code_char_classes[52];
+static signed char k_gtmain_car_code_char_classes[52];
 
 int car_color_group(int ch)
 {

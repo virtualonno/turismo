@@ -3,8 +3,7 @@
 #include "player_pad.h"
 /* Menu runner: puts a screen on top of the stack; -1 when the stack is full. */
 
-
-int menu_stack_push(int screen)
+int menu_stack_push(struct GTScreenDescriptor *screen)
 {
     struct MenuContext *menu;
 
@@ -13,13 +12,11 @@ int menu_stack_push(int screen)
         return -1;
     }
     menu->depth++;
-    menu->screens[menu->depth] = (struct GTScreenDescriptor *)screen;
+    menu->screens[menu->depth] = screen;
     return 0;
 }
-asm("\t.globl\tmenu_push_screen\nmenu_push_screen = menu_stack_push\n");
 
 /* Menu runner: drops the top screen; -1 when only the bottom one is left. */
-
 
 int menu_stack_pop(void)
 {
@@ -38,23 +35,20 @@ int menu_stack_pop(void)
 
 /* Menu runner: puts a screen in place of the top one. */
 
-
-void menu_stack_replace(int screen)
+void menu_stack_replace(struct GTScreenDescriptor *screen)
 {
     struct MenuContext *menu;
 
     menu = (struct MenuContext *)g_gtmain_menu_runner_ptr;
-    menu->screens[menu->depth] = (struct GTScreenDescriptor *)screen;
+    menu->screens[menu->depth] = screen;
 }
 
 /* Menu runner: stores a mode (its callers pass 0, 1, 2 or 4) in the running menu. */
-
 
 void menu_set_fade_speed(int value)
 {
     ((struct MenuContext *)g_gtmain_menu_runner_ptr)->footer_mode = value;
 }
-asm("\t.globl\tmenu_set_footer_mode\nmenu_set_footer_mode = menu_set_fade_speed\n");
 
 /* Ranking screen course-name lists, and the menu colours: a palette entry packed as 0xBBGGRR, scaled by level out of 255. */
 extern const char result_course_testline[], result_course_mountain[], result_course_short[];
@@ -78,13 +72,12 @@ static unsigned char k_gtmain_ui_color_palette_rgb[80] = {
     216, 207, 50, 172, 195, 226, 181, 104, 85, 189, 169, 50, 50, 190, 130, 90, 190, 50, 0,
     0, 0, 0, 0,
 };
-int menu_palette_color_gtmain(int index, int level)
+int menu_palette_color(int index, int level)
 {
     unsigned char *rgb = k_gtmain_ui_color_palette_rgb + index * 3;
 
-    return level * rgb[0] / 255 & 0xff | (level * rgb[1] / 255 & 0xff) << 8 | (level * rgb[2] / 255 & 0xff) << 16;
+    return ((level * rgb[0] / 255) & 0xff) | (((level * rgb[1] / 255) & 0xff) << 8) | (((level * rgb[2] / 255) & 0xff) << 16);
 }
-asm("\t.globl\tmenu_palette_color\nmenu_palette_color = menu_palette_color_gtmain\n");
 
 int menu_gray_color(int level)
 {
@@ -93,7 +86,6 @@ int menu_gray_color(int level)
     c = level & 0xff;
     return c | c << 8 | c << 0x10;
 }
-asm("\t.globl\tpack_gray_rgb\npack_gray_rgb = menu_gray_color\n");
 
 /* Menu alert pulse: scales the current white/red pulse step by a brightness into a packed 0xBBGGRR colour. */
 
@@ -123,7 +115,7 @@ char k_gtmain_gray_pulse_rgb[64] = {
     4, 0, 4, 6, 6, 6, 6,
 };
 asm("\t.globl k_gtmain_podium_rank_color_table\nk_gtmain_podium_rank_color_table = k_gtmain_gray_pulse_rgb + 48\n"
-    "\t.globl k_gtmain_west_podium_color_table\nk_gtmain_west_podium_color_table = k_gtmain_gray_pulse_rgb + 48\n");
+    "\t.globl k_gtmain_podium_rank_color_table\nk_gtmain_podium_rank_color_table = k_gtmain_gray_pulse_rgb + 48\n");
 #else
 char k_gtmain_gray_pulse_rgb[48] = {
     255, 255, 255, 255, 255, 255, 238, 238, 238, 220, 220, 220, 202, 202, 202, 184, 184, 184, 166,
@@ -139,7 +131,6 @@ int menu_pulse_color(int level)
     rgb = (unsigned char *)&k_gtmain_gray_pulse_rgb[*pulse_phase * 3];
     return (level * rgb[0] / 0xff & 0xff) | (level * rgb[1] / 0xff & 0xff) << 8 | (level * rgb[2] / 0xff & 0xff) << 16;
 }
-asm("\t.globl\tmenu_pulse_rgb\nmenu_pulse_rgb = menu_pulse_color\n");
 
 extern char k_gtmain_gray_pulse_rgb[];
 
@@ -160,12 +151,11 @@ int menu_pulse_channel_gtmain(int channel, int scale)
 }
 asm("\t.globl\tmenu_pulse_channel\nmenu_pulse_channel = menu_pulse_channel_gtmain\n");
 
-
 int menu_step_cursor(unsigned short buttons, int value, int count, int dec_mask, int inc_mask, int sound, int wrap)
 {
     if (buttons & dec_mask) {
         if (sound >= 0) {
-            menu_play_sfx_gtmain(sound);
+            menu_play_sfx(sound);
         }
         value--;
         if (value < 0) {
@@ -178,7 +168,7 @@ int menu_step_cursor(unsigned short buttons, int value, int count, int dec_mask,
     }
     if (buttons & inc_mask) {
         if (sound >= 0) {
-            menu_play_sfx_gtmain(sound);
+            menu_play_sfx(sound);
         }
         value++;
         if (value >= count) {
@@ -193,24 +183,22 @@ int menu_step_cursor(unsigned short buttons, int value, int count, int dec_mask,
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-void play_sfx_pan_west(int, int, int, int);
-#else
 void play_sfx_pan(int, int, int, int);
+#else
 #endif
 
-void menu_play_sfx_gtmain(int sfx_id)
+void menu_play_sfx(int sfx_id)
 {
 #if defined(VERSION_US) || defined(VERSION_EU)
-    play_sfx_pan_west(sfx_id, 0x4000, 0x40, 0);
+    play_sfx_pan(sfx_id, 0x4000, 0x40, 0);
 #else
     play_sfx_pan(sfx_id, 0x4000, 0x40, 0);
 #endif
 }
-asm("\t.globl\tmenu_play_sfx\nmenu_play_sfx = menu_play_sfx_gtmain\n");
 
 /* Menu runner: reads both pads into the running menu's pad states. */
 
-void player_pad_update_gtmain(PadState *pad, unsigned char *buf);
+void player_pad_update(PadState *pad, unsigned char *buf);
 
 int menu_poll_pads(void)
 {
@@ -220,15 +208,16 @@ int menu_poll_pads(void)
     menu = (struct MenuContext *)g_gtmain_menu_runner_ptr;
     pad_update();
     raw = pad_raw_buffer(0);
-    player_pad_update_gtmain(&menu->pad[0], raw);
+    player_pad_update(&menu->pad[0], raw);
     menu->pad_raw[0] = pad_raw_buffer(0);
     raw = pad_raw_buffer(4);
-    player_pad_update_gtmain(&menu->pad[1], raw);
+    player_pad_update(&menu->pad[1], raw);
     menu->pad_raw[1] = pad_raw_buffer(4);
     return 1;
 }
 
-void menu_draw_screen(struct MenuContext *, int, int, int);
+struct MenuCtx;
+void menu_draw_screen(struct MenuCtx *, int, int, int);
 
 void menu_system_draw(void)
 {
@@ -240,28 +229,28 @@ void menu_system_draw(void)
     }
     switch (menu->slide) {
     case MENU_SCREEN_SLIDE_NONE:
-        menu_draw_screen((struct MenuContext *)g_gtmain_menu_runner_ptr, 0, 0, 0);
+        menu_draw_screen((struct MenuCtx *)g_gtmain_menu_runner_ptr, 0, 0, 0);
         break;
     case MENU_SCREEN_SLIDE_DOWN: {
-        struct MenuContext **ctx_ptr = (struct MenuContext **)&g_gtmain_menu_runner_ptr;
+        struct MenuCtx **ctx_ptr = (struct MenuCtx **)&g_gtmain_menu_runner_ptr;
         menu_draw_screen(*ctx_ptr, 0, -menu->slide_y, 0);
         menu_draw_screen(*ctx_ptr, 0, menu->height - menu->slide_y, 1);
         break;
     }
     case MENU_SCREEN_SLIDE_UP: {
-        struct MenuContext **ctx_ptr = (struct MenuContext **)&g_gtmain_menu_runner_ptr;
+        struct MenuCtx **ctx_ptr = (struct MenuCtx **)&g_gtmain_menu_runner_ptr;
         menu_draw_screen(*ctx_ptr, 0, menu->slide_y - menu->height, 1);
         menu_draw_screen(*ctx_ptr, 0, menu->slide_y, 0);
         break;
     }
     case MENU_SCREEN_SLIDE_RIGHT: {
-        struct MenuContext **ctx_ptr = (struct MenuContext **)&g_gtmain_menu_runner_ptr;
+        struct MenuCtx **ctx_ptr = (struct MenuCtx **)&g_gtmain_menu_runner_ptr;
         menu_draw_screen(*ctx_ptr, -menu->slide_x, 0, 0);
         menu_draw_screen(*ctx_ptr, menu->width - menu->slide_x, 0, 1);
         break;
     }
     case MENU_SCREEN_SLIDE_LEFT: {
-        struct MenuContext **ctx_ptr = (struct MenuContext **)&g_gtmain_menu_runner_ptr;
+        struct MenuCtx **ctx_ptr = (struct MenuCtx **)&g_gtmain_menu_runner_ptr;
         menu_draw_screen(*ctx_ptr, menu->slide_x - menu->width, 0, 1);
         menu_draw_screen(*ctx_ptr, menu->slide_x, 0, 0);
         break;
@@ -271,14 +260,13 @@ void menu_system_draw(void)
 
 /* Menu runner: the frame loop's done test; 2 once the running menu is exiting, else 0. */
 
-
 int menu_system_done(void)
 {
     struct MenuContext *menu;
     int exiting;
 
     menu = (struct MenuContext *)g_gtmain_menu_runner_ptr;
-    if (menu->pad == 0) {
+    if ((unsigned int)menu->pad == 0) {
         exiting = 0;
     } else {
         exiting = (menu->exiting != 0) << 1;

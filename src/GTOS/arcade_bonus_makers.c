@@ -2,7 +2,6 @@
 #include "arcade_unlock.h"
 /* Arcade bonus makers: how many of arcade entries 8 to 11 are unlocked. */
 
-
 int arcade_bonus_maker_count(void)
 {
     int count;
@@ -20,7 +19,7 @@ int arcade_bonus_maker_count(void)
 /* Arcade Mode Ending Movie unlock: every arcade entry from 4 to 11 has all three of its
    results at 2 or more. */
 
-extern char g_gtmain_arcade_records_bss[];
+extern unsigned char g_gtmain_arcade_records_bss[];
 
 int arcade_ending_unlocked(void)
 {
@@ -48,7 +47,6 @@ int arcade_ending_unlocked(void)
 }
 
 /* GT Hi-Fi unlock: every arcade entry from 4 to 11 has all three of its results at 4 or more. */
-
 
 int arcade_hifi_unlocked(void)
 {

@@ -1,7 +1,9 @@
-/* Engine torque curve: built from the car's rpm and torque points, then sampled for the dyno chart. */
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
 #include "car_physics.h"
+#include "dyno_format.h"
+
+/* Engine torque curve: built from the car's rpm and torque points, then sampled for the dyno chart. */
 
 /* The car spec bytes this unit reads; rpm bytes are in hundreds of rpm except min_rpm, in tens. */
 typedef struct {
@@ -35,7 +37,7 @@ typedef struct {
     int engine_brake_slope;
 } EnginePhys;
 
-void engine_init_turbo_curve(CarSpec *, EnginePhys *, void *);
+void engine_init_turbo_curve(void *, void *, void *);
 int engine_calc_boost_clamped(EngineCurve *eng, short rpm0, short rpm1);
 
 void engine_build_torque_curve(CarSpec *car, EnginePhys *eng, void *ctx)
@@ -88,7 +90,7 @@ typedef struct {
     short torque[16];
 } SignedDynoCurve;
 
-int curve_eval_i32(EngineCurve *c, int x);
+int curve_eval_i32(LinearCurve *c, int x);
 
 void engine_sample_dyno(EnginePhys *eng, SignedDynoCurve *out)
 {
@@ -168,4 +170,16 @@ void engine_sample_dyno(EnginePhys *eng, SignedDynoCurve *out)
         out->peak_torque = peak_torque;
         out->peak_torque_rpm = peak_torque_rpm;
     }
+}
+
+/* Builds a car spec's engine, samples its dyno curve into curve and returns
+   the curve's peak power. */
+
+static unsigned short engine_calc_peak_power(void *spec, struct DynoCurve *curve)
+{
+    char engine[176];
+
+    engine_build_torque_curve(spec, engine, 0);
+    engine_sample_dyno(engine, curve);
+    return curve->peak_power;
 }

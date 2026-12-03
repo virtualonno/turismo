@@ -2,8 +2,7 @@
 #include "course_indices.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
-
-int strncmp(char *, char *, int);
+#include <strings.h>
 
 int arcade_course_ranking_index(int course_idx)
 {

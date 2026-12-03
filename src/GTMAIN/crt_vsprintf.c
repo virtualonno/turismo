@@ -1,6 +1,15 @@
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
+int fmt_buf_putc(int ch)
+{
+    int dst;
+
+    dst = g_gtmain_sprintf_cursor;
+    g_gtmain_sprintf_cursor = dst + 1;
+    *(char *)dst = ch;
+    return 0;
+}
 
 int crt_vsprintf(char *buf, const char *fmt, char *ap)
 {

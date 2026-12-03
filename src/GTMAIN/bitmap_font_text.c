@@ -114,11 +114,11 @@ struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[30] = {
 extern PitSprite g_gtos_tune_tab_icon_sprs[];
 unsigned char tune_page_order[12] = { 0, 1, 0x20, 2, 3, 0x20, 4, 5, 0x20 };
 struct TuneViewportCursor tune_viewport_cursor = { 3, 3, 0, 0, tune_page_order, g_gtos_tune_tab_icon_sprs, 0x20, 0 };
-asm("\t.globl g_gtmain_setup_category_cursor\ng_gtmain_setup_category_cursor = tune_viewport_cursor\n"
-    "\t.globl g_gtmain_setup_selected_category\ng_gtmain_setup_selected_category = tune_viewport_cursor + 13\n");
+asm("\t.globl g_gtmain_setup_selected_category\n"
+    "g_gtmain_setup_selected_category = tune_viewport_cursor + 13\n");
 #endif
 
-int add_tpage_prim();
+void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
 void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 void draw_bitmap_font_text(int ot, int text, int x, int y, unsigned short clut, int shade)
@@ -153,7 +153,7 @@ void draw_bitmap_font_text(int ot, int text, int x, int y, unsigned short clut, 
             x += adv;
         } while (ch != 0);
     }
-    add_tpage_prim(ot, 0x229, ch);
+    add_tpage_prim((unsigned int *)ot, 0x229);
 }
 
 int bitmap_font_text_width(unsigned char *text)

@@ -1,10 +1,10 @@
 #include "font_glyph.h"
 extern int g_gtmenu_press_button_blink_timer;
 
-int menu_font_measure_text(int, char *);
-void menu_font_select(int);
-void menu_font_set_color(int);
-void menu_font_draw_text(int, int, int, char *);
+int menu_font_measure_text(int unused_mode, char *text);
+void menu_font_select(int id);
+void menu_font_set_color(int color);
+void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 void draw_press_button(int ot)
 {

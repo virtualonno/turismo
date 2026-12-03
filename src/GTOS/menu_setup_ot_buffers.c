@@ -4,7 +4,7 @@
 extern char g_gtmain_shared_kanji_cache[];
 extern char g_gtmain_shared_kanji_cache_end[];
 asm("\t.extern\tg_gtmain_shared_kanji_cache_end, 1\n");
-void ot_init_and_clear();
+void ot_init_buffers();
 
 void menu_setup_ot_buffers(void)
 {
@@ -15,7 +15,7 @@ void menu_setup_ot_buffers(void)
 
     otag1 = g_gtos_ot_double_buf;
     otag2 = g_gtos_ot_double_buf + 20480;
-    ot_init_and_clear(otag1, otag2, 0x1400);
+    ot_init_buffers(otag1, otag2, 0x1400);
     pkt1 = g_gtos_gpu_pkt_pool0;
     pkt2 = g_gtos_gpu_pkt_pool1;
     prim_buf_init(pkt1, pkt2, 0x10000);

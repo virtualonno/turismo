@@ -2,7 +2,6 @@
 #include <libapi.h>
 #include "gtos_internal.h"
 
-
 void mc_events_close(void)
 {
     int i;

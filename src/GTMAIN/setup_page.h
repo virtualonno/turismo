@@ -1,12 +1,17 @@
 #ifndef GTMAIN_SETUP_PAGE_H
 #define GTMAIN_SETUP_PAGE_H
 
+#include "scroll_menu.h"
+
 /* Tuning setup category page descriptor (suspension, engine, aero). */
 struct SetupPage {
-    int count;
-    void *items;
+    signed char count;
+    signed char selected;
+    unsigned char after_selected_padding[2];
+    struct ScrollMenuItem *items;
     char *title, *front, *rear;
-    unsigned int layout;
+    signed char select_count;
+    unsigned char r, g, b;
 };
 
 #endif

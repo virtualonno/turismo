@@ -1,15 +1,15 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <inline_c.h>
+#include "camera_view.h"
 #include "gte_inline.h"
 #include "car_model_render.h"
 #include "gtos_internal.h"
 
-
-int select_lod(void *, int *, int);
-void set_mv_matrix_neg_y(int, int);
-unsigned int frustum_test_points(void *, void *, int);
-void matrix_mul_svec(SVECTOR *, short *, SVECTOR *);
+int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
+void set_mv_matrix_neg_y(RenderCtx *ctx, short *mat);
+unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
+void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 void model_draw_unclipped(void *, void *);
 void model_draw_clipped(void *, void *);
 
@@ -159,7 +159,7 @@ int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
         b[5].vx = x1; b[5].vy = y0; b[5].vz = z1;
         b[6].vx = x0; b[6].vy = y1; b[6].vz = z1;
         b[7].vx = x1; b[7].vy = y1; b[7].vz = z1;
-        clip = frustum_test_points(p1, b, 8);
+        clip = frustum_cull_points(p1, b, 8);
     }
 
     if ((clip & 0x1f) != 0) {
@@ -234,12 +234,12 @@ int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     ms->model = model;
     ms->verts = model->verts;
     ms->normals = model->normals;
-    ctx->pkt = g_gtos_gpu_pkt_ptr;
+    ctx->pkt = g_gpu_pkt_ptr;
     if (((clip >> 16) & 0x3f) == 0) {
         model_draw_unclipped(model, ctx);
     } else {
         model_draw_clipped(model, ctx);
     }
-    g_gtos_gpu_pkt_ptr = ctx->pkt;
+    g_gpu_pkt_ptr = ctx->pkt;
     return lod;
 }

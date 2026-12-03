@@ -5,7 +5,7 @@
 #include "menu_event.h"
 #include "region.h"
 
-void menu_default_event();
+void menu_default_event(MenuEvent *event);
 
 void used_sell_close(void)
 {
@@ -14,7 +14,7 @@ void used_sell_close(void)
 }
 
 int garage_car_count(void);
-void *garage_get_car(int);
+void *garage_get_car(int slot_index);
 
 int garage_find_car(void *target)
 {
@@ -30,13 +30,13 @@ int garage_find_car(void *target)
     return res;
 }
 
-int garage_get_car_price();
-int garage_get_current_car();
-int car_matches_maker();
-void menu_font_select();
-void menu_font_set_color();
-int menu_font_draw_text();
-int insert_commas();
+int garage_get_car_price(int car_index);
+int garage_get_current_car(void);
+int car_matches_maker(unsigned short *car, int manufacturer);
+void menu_font_select(int id);
+void menu_font_set_color(int color);
+void menu_font_draw_text(int ot, int x, int y, char *str_in);
+int insert_commas(char *dst, char *src);
 
 void used_sell_draw_price(int ot)
 {
@@ -74,9 +74,9 @@ void used_sell_draw_price(int ot)
     }
 }
 
-int menu_play_sfx_gtmenu();
-void confirm_open();
-int dispatch_menu_command();
+void menu_play_sfx_gtmenu(int id);
+void confirm_open(int kind, int subject_text, int return_page, int subject_kind);
+int dispatch_menu_command(void);
 
 int used_sell_select(void)
 {
@@ -109,16 +109,15 @@ typedef struct {
     ScreenPoint br;
 } ScreenBox;
 extern short g_gtmenu_used_sell_rot_step;
-/* the original passes 0 to these two; their definitions take no parameter */
-int car_preview_color_count_gtmenu(int);
-int car_preview_get_color_gtmenu(int);
-void car_preview_rotate_yaw(int);
-void car_preview_set_viewport(ScreenBox *);
-int car_preview_draw(int);
-void draw_logo(int, int, int);
+int car_preview_color_count_gtmenu(int car_slot);
+int car_preview_get_color_gtmenu(int car_slot);
+void car_preview_rotate_yaw(int yaw_delta);
+void car_preview_set_viewport(unsigned short *viewport);
+int car_preview_draw(int preview_slot);
+void draw_logo(int ot, int spriteX, int spriteY);
 char *get_back_page(void);
-void load_menu_page(char *);
-void car_preview_set_color_gtmenu(int, int);
+void load_menu_page(char *page_name);
+void car_preview_set_color_gtmenu(int car_slot, int color_idx);
 
 void used_sell_event(MenuEvent *event)
 {
@@ -137,7 +136,7 @@ void used_sell_event(MenuEvent *event)
         {
             ScreenBox b = { (ScreenPoint){ { 150, 65 } }, (ScreenPoint){ { 458, 252 } } };
             car_preview_rotate_yaw(g_gtmenu_used_sell_rot_step);
-            car_preview_set_viewport(&b);
+            car_preview_set_viewport((unsigned short *)&b);
             car_preview_draw(0);
 #ifdef VERSION_EU
             draw_logo(event->param, 192, 80);
@@ -204,15 +203,13 @@ void used_sell_open(int page)
 }
 
 long long __divdi3(long long, long long);
-int garage_remove_car();
-void garage_set_current_car();
+int garage_remove_car(int index);
+void garage_set_current_car(int garage_index);
 
 #ifdef VERSION_US
-int get_player_credits_us(void);
-void set_player_credits_us(int);
-#else
 int credits_get(void);
 void credits_set(int);
+#else
 #endif
 
 int used_sell_car(void)
@@ -226,7 +223,7 @@ int used_sell_car(void)
     car_db_get_table(13);
     bonus = 0;
 #ifdef VERSION_US
-    total = (long long)get_player_credits_us() * 100;
+    total = (long long)credits_get() * 100;
 #else
     total = (long long)credits_get() * 100;
 #endif
@@ -243,7 +240,7 @@ int used_sell_car(void)
     if (total > 200000000000LL)
         total = 200000000000LL;
 #ifdef VERSION_US
-    set_player_credits_us(__divdi3(total, 100LL));
+    credits_set(__divdi3(total, 100LL));
 #else
     credits_set(__divdi3(total, 100LL));
 #endif
@@ -254,8 +251,8 @@ int used_sell_car(void)
 }
 
 void bgm_change(int);
-void bgm_start();
-void bgm_stop();
+void bgm_start(void);
+void bgm_stop(void);
 
 const char g_map_htm[] = "MAP.HTM";
 
@@ -284,12 +281,8 @@ typedef struct {
 extern const char g_map_htm[];
 extern short carwash_spin;
 extern short carwash_frames;
-int credits_get(void);
-void credits_set(int);
 
 #ifdef VERSION_US
-int get_player_credits_us(void);
-void set_player_credits_us(int);
 #else
 #endif
 
@@ -297,7 +290,7 @@ int carwash_command(void)
 {
     char *s = g_gtmenu_hovered_link_cmd;
 #ifdef VERSION_US
-    long long money = (long long)get_player_credits_us() * 100;
+    long long money = (long long)credits_get() * 100;
 #else
     long long money = (long long)credits_get() * 100;
 #endif
@@ -316,7 +309,7 @@ int carwash_command(void)
                     m = (int)__divdi3(money, 100);
                     car->dirty = 0;
 #ifdef VERSION_US
-                    set_player_credits_us(m);
+                    credits_set(m);
 #else
                     credits_set(m);
 #endif

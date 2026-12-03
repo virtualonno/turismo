@@ -2,7 +2,6 @@
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
-
 char *crt_env_find(const char *name, int len)
 {
     char *entry = ((char **)g_system_dat_buf)[0x44 / 4];

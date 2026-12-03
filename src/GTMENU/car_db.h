@@ -11,7 +11,7 @@ struct CarNames {
     unsigned char *tab[1];
 };
 
-struct CarDbEntry {
+struct CarDbEntryWest {
     char code[16];
     unsigned char after_code_gap[74];
     unsigned short mass;
@@ -19,7 +19,6 @@ struct CarDbEntry {
     unsigned char drivetrain;
     unsigned char after_drivetrain_gap[249];
     int price;
-#if defined(VERSION_US) || defined(VERSION_EU)
     unsigned int model_name;
     unsigned int suffix_name;
     unsigned char before_length_gap[4];
@@ -36,7 +35,16 @@ struct CarDbEntry {
     unsigned char valvetrain;
     unsigned char engine_layout;
     unsigned char suspension[2];
-#else
+};
+
+struct CarDbEntryJp {
+    char code[16];
+    unsigned char after_code_gap[74];
+    unsigned short mass;
+    unsigned char after_mass_gap[46];
+    unsigned char drivetrain;
+    unsigned char after_drivetrain_gap[249];
+    int price;
     unsigned char before_model_name_gap[4];
     unsigned int model_name;
     unsigned char after_model_name_gap[4];
@@ -55,23 +63,30 @@ struct CarDbEntry {
     signed char dealer_code;
     unsigned char flag;
     unsigned char tail_padding[2];
-#endif
 };
+
+#if defined(VERSION_US) || defined(VERSION_EU)
+typedef struct CarDbEntryWest CarDbEntry;
+#else
+typedef struct CarDbEntryJp CarDbEntry;
+#endif
 
 struct CarDb {
     unsigned char header_padding[14];
     unsigned short count;
     struct CarNames *names;
     unsigned char before_entries_padding[4];
-    struct CarDbEntry entries[1];
+    CarDbEntry entries[1];
 };
 
-struct CarDb *car_db_get_table(int);
+struct CarDb *car_db_get_table(int idx);
 unsigned char *string_table_nth(unsigned char *, int);
 
+#ifdef __GNUC__
 static __inline__ const char *car_name_string(struct CarDb *db, unsigned int key)
 {
     return (const char *)string_table_nth(db->names->tab[key >> 16], key & 0xffff) + 1;
 }
+#endif
 
 #endif

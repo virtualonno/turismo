@@ -1,9 +1,16 @@
-struct S24;
-extern struct S24 g_gtmain_champ_event_table[];
+typedef struct {
+    int before_purse_padding;
+    int *purse;
+    int after_purse_padding[2];
+    int *prizes;
+    int tail_padding;
+} PrizeTable;
+
+extern PrizeTable g_gtmain_champ_event_table[];
 extern int g_gtmain_champ_overall_place;
 extern int next_exe;
 extern int g_gtmain_player_credits;
-extern int g_gtmain_active_series_or_license_class;
+extern unsigned char g_gtmain_active_series_or_license_class;
 int garage_add_car(char *name);
 void prize_result_menu(int prize_kind, int finish_place, int credit_amount, int total_credits, int prize_flags);
 
@@ -15,15 +22,6 @@ typedef struct {
         unsigned int word;
     } best;
 } RaceResults;
-
-typedef struct {
-    int before_purse_padding;
-    int *purse;
-    int after_purse_padding[2];
-    int *prizes;
-    int tail_padding;
-} PrizeTable;
-
 
 static inline int award_prize(int *prizes)
 {
@@ -49,7 +47,6 @@ static inline int award_prize(int *prizes)
 extern int g_gtmain_is_single_race_flag;
 extern char g_gtmain_player_finish_rank;
 #endif
-
 
 void award_race_prize(void)
 {
@@ -97,10 +94,10 @@ void award_race_prize(void)
     if (amount != 0)
         prize_result_menu(1, place, amount, total, flags);
 
-    best = state->best.places[*(unsigned char *)&g_gtmain_active_series_or_license_class];
+    best = state->best.places[*(unsigned char *)(int *)&g_gtmain_active_series_or_license_class];
     if (best == 0 || place + 1 < best)
         best = place + 1;
-    state->best.places[*(unsigned char *)&g_gtmain_active_series_or_license_class] = best;
-    if ((state->best.word & 0xffffff) == 0x10101 && place == 0 && *(unsigned char *)&g_gtmain_active_series_or_license_class == 3)
+    state->best.places[*(unsigned char *)(int *)&g_gtmain_active_series_or_license_class] = best;
+    if ((state->best.word & 0xffffff) == 0x10101 && place == 0 && *(unsigned char *)(int *)&g_gtmain_active_series_or_license_class == 3)
         next_exe = (int)"gtend.exe";
 }

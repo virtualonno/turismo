@@ -3,7 +3,6 @@
 #include <libapi.h>
 #include "gtmenu_internal.h"
 
-
 void gtmenu_hw_shutdown(void)
 {
     gtmenu_sound_quit();

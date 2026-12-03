@@ -30,7 +30,7 @@ typedef struct {
     unsigned int w1;
 } GlyphPair;
 
-/* Shared bitmap-font renderer state across GTEND, GTMAIN, and GTOS. */
+/* Shared bitmap-font renderer state. */
 typedef struct BitmapFontState {
     GlyphPair *glyphs;
     unsigned int **kerns;
@@ -58,7 +58,7 @@ typedef struct {
     int cursor_state_reserved[4];
 } BitmapFontAtlas;
 
-/* Menu font IDs passed to menu_font_select() in GTMENU. */
+/* Menu font IDs passed to menu_font_select(). */
 typedef enum MenuFontId {
     MENU_FONT_16 = 0,
     MENU_FONT_24 = 1,

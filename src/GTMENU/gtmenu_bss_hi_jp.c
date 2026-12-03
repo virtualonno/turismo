@@ -1,4 +1,4 @@
-/* GTMENU Japan high .bss globals. */
+/* Japan high .bss globals. */
 #include "bss_layout.h"
 
 union GtmenuJpSystemDatSlot {
@@ -145,14 +145,14 @@ struct GtmenuJpHiBss {
     unsigned char g_gtmenu_pointer_max_y[0xa];
     char g_gtmenu_cd_dir_sector_buf[0x800];
     char g_gtmenu_cd_dir_cached_path[0x80];
-    int g_gtmenu_pkt_pool_size;
-    int g_gtos_gpu_pkt_ptr;
+    int g_gpu_pkt_pool_size;
+    int g_gpu_pkt_ptr;
     int g_gtmenu_pkt_end;
     unsigned char bss_padding_13[0x4];
-    unsigned char g_gtmenu_pkt_pool_bases[0x8];
+    unsigned char g_gpu_pkt_bases[0x8];
     int g_gtmenu_pkt_pool_idx;
     unsigned char bss_padding_14[0x4];
-    char g_gtmenu_disp_state[0x57];
+    char g_disp_state[0x57];
     char g_gtmenu_disp_draw0_isbg[0xa9];
     int g_gtmenu_disp_mask_state;
     int g_gtmenu_disp_vsync_mode;
@@ -333,13 +333,12 @@ asm(
     "\t.globl\tg_gtmenu_pointer_max_y\ng_gtmenu_pointer_max_y = s_gtmenu_jp_hi_bss + 0xb9f2\n"
     "\t.globl\tg_gtmenu_cd_dir_sector_buf\ng_gtmenu_cd_dir_sector_buf = s_gtmenu_jp_hi_bss + 0xb9fc\n"
     "\t.globl\tg_gtmenu_cd_dir_cached_path\ng_gtmenu_cd_dir_cached_path = s_gtmenu_jp_hi_bss + 0xc1fc\n"
-    "\t.globl\tg_gtmenu_pkt_pool_size\ng_gtmenu_pkt_pool_size = s_gtmenu_jp_hi_bss + 0xc27c\n"
-    "\t.globl\tg_gtos_gpu_pkt_ptr\ng_gtos_gpu_pkt_ptr = s_gtmenu_jp_hi_bss + 0xc280\n"
-    "\t.globl\tg_gtmenu_pkt_ptr\ng_gtmenu_pkt_ptr = g_gtos_gpu_pkt_ptr\n"
+    "\t.globl\tg_gpu_pkt_pool_size\ng_gpu_pkt_pool_size = s_gtmenu_jp_hi_bss + 0xc27c\n"
+    "\t.globl\tg_gpu_pkt_ptr\ng_gpu_pkt_ptr = s_gtmenu_jp_hi_bss + 0xc280\n"
     "\t.globl\tg_gtmenu_pkt_end\ng_gtmenu_pkt_end = s_gtmenu_jp_hi_bss + 0xc284\n"
-    "\t.globl\tg_gtmenu_pkt_pool_bases\ng_gtmenu_pkt_pool_bases = s_gtmenu_jp_hi_bss + 0xc28c\n"
+    "\t.globl\tg_gpu_pkt_bases\ng_gpu_pkt_bases = s_gtmenu_jp_hi_bss + 0xc28c\n"
     "\t.globl\tg_gtmenu_pkt_pool_idx\ng_gtmenu_pkt_pool_idx = s_gtmenu_jp_hi_bss + 0xc294\n"
-    "\t.globl\tg_gtmenu_disp_state\ng_gtmenu_disp_state = s_gtmenu_jp_hi_bss + 0xc29c\n"
+    "\t.globl\tg_disp_state\ng_disp_state = s_gtmenu_jp_hi_bss + 0xc29c\n"
     "\t.globl\tg_gtmenu_disp_draw0_isbg\ng_gtmenu_disp_draw0_isbg = s_gtmenu_jp_hi_bss + 0xc2f3\n"
     "\t.globl\tg_gtmenu_disp_mask_state\ng_gtmenu_disp_mask_state = s_gtmenu_jp_hi_bss + 0xc39c\n"
     "\t.globl\tg_gtmenu_disp_vsync_mode\ng_gtmenu_disp_vsync_mode = s_gtmenu_jp_hi_bss + 0xc3a0\n"

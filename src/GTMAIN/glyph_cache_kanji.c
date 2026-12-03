@@ -23,9 +23,9 @@ unsigned short jis_to_sjis(unsigned short jis)
 #include <libapi.h>
 #include "kanji_glyph_cache.h"
 
-extern int glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *pu, int *pv);
+extern unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *pu, int *pv);
 extern void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
-extern unsigned int *g_gtmain_prim_alloc_ptr;
+extern unsigned int *g_gpu_pkt_ptr;
 
 int glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                   unsigned int xy, unsigned int size)
@@ -48,11 +48,11 @@ int glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *ot
     y = xy >> 16;
     h = size >> 16;
     uv = ((v & 255) << 8) | (u & 255);
-    texture = cache->texture;
+    texture = cache->tex.word;
     texture += (u & 0xf00) << 8;
     texture += (v & 0x100) << 12;
-    p = (POLY_FT4 *)g_gtmain_prim_alloc_ptr;
-    g_gtmain_prim_alloc_ptr = (unsigned int *)(p + 1);
+    p = (POLY_FT4 *)g_gpu_pkt_ptr;
+    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     tag = (unsigned int)p << 8;
     __asm__ volatile("lwl %0, 2(%1)" : "=r"(next) : "r"(ot));
     __asm__ volatile("swl %0, 2(%1)" : : "r"(tag), "r"(ot) : "memory");
@@ -78,4 +78,4 @@ int glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *ot
     p->x0 = x;
 }
 #endif
-asm("\t.globl\tjis_to_sjis_gtos\njis_to_sjis_gtos = jis_to_sjis\n");
+

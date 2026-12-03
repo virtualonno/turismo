@@ -8,6 +8,27 @@ enum TuneCategory {
     TUNE_AERO
 };
 
+enum {
+    TUNE_UNIT_NONE = 0,
+    TUNE_UNIT_KG_MM = 1,
+    TUNE_UNIT_MM = 2,
+    TUNE_UNIT_DEG = 3,
+    TUNE_UNIT_TILE_15 = 4,
+    TUNE_UNIT_LEVEL = 5
+};
+
+enum {
+    TUNE_ICON_ANIM_NONE = 0,
+    TUNE_ICON_ANIM_DOWN = 3,
+    TUNE_ICON_ANIM_UP = 4
+};
+
+enum {
+    TUNE_DIAGRAM_END = -1,
+    TUNE_DIAGRAM_PRIMARY = 0,
+    TUNE_DIAGRAM_SECONDARY = 1
+};
+
 /* A setting's load and save routines. */
 struct TuneSettingCallbacks {
     void (*read)(void);
@@ -60,6 +81,25 @@ typedef struct {
     int w8;
     int wc;
 } TuneMenuSpriteInfo;
+
+typedef struct {
+    signed char sel_spr;
+    signed char unsel_spr;
+    signed char width;
+} TuneIconMenuItem;
+
+typedef struct TuneIconScrollMenu {
+    signed char count;
+    signed char visible;
+    signed char header_align_padding[2];
+    TuneIconMenuItem *items;
+    TuneMenuSpriteInfo *sprites;
+    signed char step_y;
+    signed char cursor;
+    signed char prev_cursor;
+    signed char anim_dir;
+    signed char anim_timer;
+} TuneIconScrollMenu;
 
 struct TuneSpriteEntry {
     int f0;

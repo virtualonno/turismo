@@ -2,7 +2,6 @@
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
-
 void mc_set_file(int is_load, char *buf, char *filename, int mode, int blocks, char *title)
 {
     struct mc_file *mc = (struct mc_file *)g_gtmain_mc_screen_state;

@@ -1,4 +1,5 @@
-/* GTEND common block 1 (0x8004d4a0). */
+/* Common storage block 1: state hand-off and ordering table buffers. */
+#include "gtos_state.h"
 
-char g_gtend_gtos_state[46048];
+GtosSpuStateBuf g_gtend_gtos_state;
 char g_gtend_ot_buffer[0x100];

@@ -2,21 +2,10 @@
  * for the digital pad, the analog pad and the NeGcon, swapping out its old owner. */
 #include <sys/types.h>
 #include <stdio.h>
+#include "pad_config.h"
 #include "pad_digital_binding.h"
 #include "pad_bind_actions.h"
 #include "gtos_internal.h"
-
-enum {
-    PAD_ACTION_REAR_VIEW = 0,
-    PAD_ACTION_VIEW_CHANGE = 1,
-    PAD_ACTION_STEER = 2,
-    PAD_ACTION_ACCEL = 3,
-    PAD_ACTION_BRAKE = 4,
-    PAD_ACTION_REVERSE = 5,
-    PAD_ACTION_SHIFT_UP = 6,
-    PAD_ACTION_SHIFT_DOWN = 7,
-    PAD_ACTION_SIDE_BRAKE = 8
-};
 
 enum {
     PAD_ROW_STEER = 2,
@@ -31,17 +20,9 @@ enum {
 };
 
 enum {
-    PAD_CODE_DPAD_STEER = 7,
-    PAD_CODE_ANALOG_BASE = 16,
-    PAD_CODE_STICK_L_X = 16,
-    PAD_CODE_STICK_R_X = 18
-};
-
-enum {
     PAD_CYCLE_DIR_PREV = -1,
     PAD_CYCLE_DIR_NEXT = -2
 };
-
 
 static unsigned char k_gtos_analog_stick_axis_codes[12] = {
     0xfe, 0x11, 0x10, 0x13, 0x12, 0x11, 0x10, 0x13, 0x12, 0x00, 0x00, 0x00,
@@ -73,42 +54,41 @@ static StickRange k_gtos_analog_stick_brake_bounds[10] = {
 static void pad_replace_analog_binding(int old_btn, int new_btn, AnalogBindings *bind);
 static void pad_replace_negcon_binding(int old_btn, int new_btn, PadActionMap *map);
 
-int pad_bind_digital_action(int row, int btn, unsigned char *bindings)
+int pad_bind_digital_action(int row, int btn, PadActionMap *map)
 {
-    PadActionMap *map = (PadActionMap *)bindings;
     int changed = 1;
 
     switch (row) {
     case PAD_ROW_ACCEL:
-        pad_replace_digital_binding(btn, map->button[PAD_ACTION_ACCEL], map->button);
+        pad_replace_digital_binding(btn, map->button[PAD_ACTION_ACCEL], map);
         map->button[PAD_ACTION_ACCEL] = btn;
         break;
     case PAD_ROW_BRAKE:
-        pad_replace_digital_binding(btn, map->button[PAD_ACTION_BRAKE], map->button);
+        pad_replace_digital_binding(btn, map->button[PAD_ACTION_BRAKE], map);
         map->button[PAD_ACTION_BRAKE] = btn;
         break;
     case PAD_ROW_REVERSE:
-        pad_replace_digital_binding(btn, map->button[PAD_ACTION_REVERSE], map->button);
+        pad_replace_digital_binding(btn, map->button[PAD_ACTION_REVERSE], map);
         map->button[PAD_ACTION_REVERSE] = btn;
         break;
     case PAD_ROW_SIDE_BRAKE:
-        pad_replace_digital_binding(btn, map->button[PAD_ACTION_SIDE_BRAKE], map->button);
+        pad_replace_digital_binding(btn, map->button[PAD_ACTION_SIDE_BRAKE], map);
         map->button[PAD_ACTION_SIDE_BRAKE] = btn;
         break;
     case PAD_ROW_SHIFT_UP:
-        pad_replace_digital_binding(btn, map->button[PAD_ACTION_SHIFT_UP], map->button);
+        pad_replace_digital_binding(btn, map->button[PAD_ACTION_SHIFT_UP], map);
         map->button[PAD_ACTION_SHIFT_UP] = btn;
         break;
     case PAD_ROW_SHIFT_DOWN:
-        pad_replace_digital_binding(btn, map->button[PAD_ACTION_SHIFT_DOWN], map->button);
+        pad_replace_digital_binding(btn, map->button[PAD_ACTION_SHIFT_DOWN], map);
         map->button[PAD_ACTION_SHIFT_DOWN] = btn;
         break;
     case PAD_ROW_REAR_VIEW:
-        pad_replace_digital_binding(btn, map->button[PAD_ACTION_REAR_VIEW], map->button);
+        pad_replace_digital_binding(btn, map->button[PAD_ACTION_REAR_VIEW], map);
         map->button[PAD_ACTION_REAR_VIEW] = btn;
         break;
     case PAD_ROW_VIEW_CHANGE:
-        pad_replace_digital_binding(btn, map->button[PAD_ACTION_VIEW_CHANGE], map->button);
+        pad_replace_digital_binding(btn, map->button[PAD_ACTION_VIEW_CHANGE], map);
         map->button[PAD_ACTION_VIEW_CHANGE] = btn;
         break;
     default:
@@ -305,10 +285,9 @@ int pad_bind_analog_action(int row, int btn, AnalogBindings *bind)
     return changed;
 }
 
-int pad_toggle_negcon_steer(int row, int key, unsigned char *bindings)
+int pad_toggle_negcon_steer(int row, int key, PadActionMap *map)
 {
     int changed = 1;
-    PadActionMap *map = (PadActionMap *)bindings;
 
     if (row == PAD_ROW_STEER) {
         switch (map->button[PAD_ACTION_STEER]) {
@@ -349,9 +328,8 @@ static void pad_replace_negcon_binding(int old_btn, int new_btn, PadActionMap *m
     }
 }
 
-int pad_bind_negcon_action(int row, int btn, unsigned char *bindings)
+int pad_bind_negcon_action(int row, int btn, PadActionMap *map)
 {
-    PadActionMap *map = (PadActionMap *)bindings;
     int changed = 1;
 
     switch (row) {

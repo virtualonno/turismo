@@ -49,25 +49,25 @@ extern struct ReplayHeader *g_gtos_us_replay_header_ptr;
 asm("\t.globl\treplay_item_draw_jp\nreplay_item_draw_jp = replay_item_draw_us\n");
 
 char g_gtos_replay_list_menu_state[16] = { 0, 0, 0, 4, 0, 0, 0, 0, 0, 36, 4, 1, 0, 0, 0, 0 };
-asm("\t.globl\tg_gtos_replay_list_menu_us\ng_gtos_replay_list_menu_us = g_gtos_replay_list_menu_state\n"
-    "\t.globl\tg_gtos_replay_list_menu_cursor\ng_gtos_replay_list_menu_cursor = g_gtos_replay_list_menu_state + 1\n");
+asm("\t.globl\tg_gtos_replay_list_menu_cursor\n"
+    "g_gtos_replay_list_menu_cursor = g_gtos_replay_list_menu_state + 1\n");
 
-extern char g_rpl_mc_str_0[], g_rpl_mc_str_1[], g_rpl_mc_str_2[], g_rpl_mc_str_3[], g_rpl_mc_str_4[], g_rpl_mc_str_5[], g_rpl_mc_str_6[], g_rpl_mc_str_7[], g_rpl_mc_str_8[];
+extern char k_gtmain_eu_mc_overwrite_txt[], g_rpl_mc_str_1[], g_rpl_mc_str_2[], g_rpl_mc_str_3[], g_rpl_mc_str_4[], g_rpl_mc_str_5[], k_gtmain_eu_mc_new_file_txt[], k_gtmain_eu_mc_cancel_txt[], g_rpl_mc_str_8[];
 extern char g_tune_empty[];
 
 char *k_gtos_replay_mc_action_table[6][5] = {
-    { (char *)g_rpl_mc_str_0, (char *)g_rpl_mc_str_1, (char *)g_rpl_mc_str_2, (char *)g_rpl_mc_str_3, (char *)g_rpl_mc_str_3 },
+    { (char *)k_gtmain_eu_mc_overwrite_txt, (char *)g_rpl_mc_str_1, (char *)g_rpl_mc_str_2, (char *)g_rpl_mc_str_3, (char *)g_rpl_mc_str_3 },
     { (char *)g_rpl_mc_str_4, (char *)g_rpl_mc_str_1, (char *)g_rpl_mc_str_2, g_tune_empty, (char *)g_rpl_mc_str_5 },
-    { (char *)g_rpl_mc_str_6, g_tune_empty, g_tune_empty, g_tune_empty, g_tune_empty },
+    { (char *)k_gtmain_eu_mc_new_file_txt, g_tune_empty, g_tune_empty, g_tune_empty, g_tune_empty },
     { (char *)g_rpl_mc_str_4, g_tune_empty, g_tune_empty, g_tune_empty, g_tune_empty },
-    { (char *)g_rpl_mc_str_7, (char *)g_rpl_mc_str_7, (char *)g_rpl_mc_str_7, (char *)g_rpl_mc_str_7, (char *)g_rpl_mc_str_7 },
+    { (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt },
     { (char *)g_rpl_mc_str_8, (char *)g_rpl_mc_str_8, (char *)g_rpl_mc_str_8, g_tune_empty, g_tune_empty },
 };
 
-char g_gtos_name_edit_keyboard_us[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 31, 0, 0, 0, 0, 0 };
+char g_gtos_mc_osk_edit_state[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 31, 0, 0, 0, 0, 0 };
 char g_tune_empty[4] = "";
-asm("\t.globl\tg_gtos_mc_osk_edit_state\ng_gtos_mc_osk_edit_state = g_gtos_name_edit_keyboard_us\n"
-    "\t.globl\tk_gtmain_empty_text_label\nk_gtmain_empty_text_label = g_tune_empty\n");
+asm("\t.globl\tk_gtmain_empty_text_label\n"
+    "k_gtmain_empty_text_label = g_tune_empty\n");
 
 extern char g_us_cup_bss_0[], g_us_cup_bss_1[], g_us_cup_bss_2[], g_us_cup_bss_3[], g_us_cup_bss_4[], g_us_cup_bss_5[], g_us_cup_bss_6[], g_us_cup_bss_7[], g_us_cup_bss_8[], g_us_cup_bss_9[], g_us_cup_bss_10[], g_us_cup_bss_11[], g_us_cup_bss_12[], g_us_cup_bss_13[], g_us_cup_bss_14[], g_us_cup_bss_15[], g_us_cup_bss_16[], g_us_cup_bss_17[];
 extern char g_us_cup_empty[];
@@ -134,15 +134,15 @@ asm("\t.globl\treplay_item_draw_jp\nreplay_item_draw_jp = replay_item_draw_eu\n"
 
 char g_gtos_replay_list_menu_state[16] = { 0, 0, 0, 4, 0, 0, 0, 0, 0, 36, 4, 1, 0, 0, 0, 0 };
 
-extern char g_rpl_mc_str_0[], g_rpl_mc_str_1[], g_rpl_mc_str_2[], g_rpl_mc_str_3[], g_rpl_mc_str_4[], g_rpl_mc_str_5[], g_rpl_mc_str_6[], g_rpl_mc_str_7[], g_rpl_mc_str_8[];
+extern char k_gtmain_eu_mc_overwrite_txt[], g_rpl_mc_str_1[], g_rpl_mc_str_2[], g_rpl_mc_str_3[], g_rpl_mc_str_4[], g_rpl_mc_str_5[], k_gtmain_eu_mc_new_file_txt[], k_gtmain_eu_mc_cancel_txt[], g_rpl_mc_str_8[];
 extern char g_tune_empty[];
 
 char *k_gtos_replay_mc_action_table[6][5] = {
-    { (char *)g_rpl_mc_str_0, (char *)g_rpl_mc_str_1, (char *)g_rpl_mc_str_2, (char *)g_rpl_mc_str_3, (char *)g_rpl_mc_str_3 },
+    { (char *)k_gtmain_eu_mc_overwrite_txt, (char *)g_rpl_mc_str_1, (char *)g_rpl_mc_str_2, (char *)g_rpl_mc_str_3, (char *)g_rpl_mc_str_3 },
     { (char *)g_rpl_mc_str_4, (char *)g_rpl_mc_str_1, (char *)g_rpl_mc_str_2, g_tune_empty, (char *)g_rpl_mc_str_5 },
-    { (char *)g_rpl_mc_str_6, g_tune_empty, g_tune_empty, g_tune_empty, g_tune_empty },
+    { (char *)k_gtmain_eu_mc_new_file_txt, g_tune_empty, g_tune_empty, g_tune_empty, g_tune_empty },
     { (char *)g_rpl_mc_str_4, g_tune_empty, g_tune_empty, g_tune_empty, g_tune_empty },
-    { (char *)g_rpl_mc_str_7, (char *)g_rpl_mc_str_7, (char *)g_rpl_mc_str_7, (char *)g_rpl_mc_str_7, (char *)g_rpl_mc_str_7 },
+    { (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt },
     { (char *)g_rpl_mc_str_8, (char *)g_rpl_mc_str_8, (char *)g_rpl_mc_str_8, g_tune_empty, g_tune_empty },
 };
 
@@ -160,10 +160,10 @@ char *g_gtos_cup_event_names_eu[26] = {
     g_eu_cup_bss_16, g_eu_cup_bss_17, (char *)g_eu_cup_empty, (char *)g_eu_cup_empty,
     (char *)g_eu_cup_empty, (char *)g_eu_cup_empty,
 };
-asm(
-    "\t.globl\tg_gtos_replay_list_menu_eu\ng_gtos_replay_list_menu_eu = g_gtos_replay_list_menu_state\n"
-    "\t.globl\tg_gtos_replay_list_cursor_eu\ng_gtos_replay_list_cursor_eu = g_gtos_replay_list_menu_state + 1\n"
-    "\t.globl\tg_gtos_replay_list_menu_cursor\ng_gtos_replay_list_menu_cursor = g_gtos_replay_list_menu_state + 1\n"
-    "\t.globl\tk_gtmain_empty_text_label\nk_gtmain_empty_text_label = g_tune_empty\n"
-);
+asm("\t.globl\tg_gtos_replay_list_cursor_eu\n"
+    "g_gtos_replay_list_cursor_eu = g_gtos_replay_list_menu_state + 1\n"
+    "\t.globl\tg_gtos_replay_list_menu_cursor\n"
+    "g_gtos_replay_list_menu_cursor = g_gtos_replay_list_menu_state + 1\n"
+    "\t.globl\tk_gtmain_empty_text_label\n"
+    "k_gtmain_empty_text_label = g_tune_empty\n");
 #endif

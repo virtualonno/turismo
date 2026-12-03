@@ -11,4 +11,10 @@ typedef struct {
     unsigned short dLDIFF, dRDIFF, mLAPF1, mRAPF1, mLAPF2, mRAPF2, vLIN, vRIN;
 } SpuReverbPreset;
 
+/* Portable O32 varargs helper for SPU reverb mode/preset setters. */
+#ifndef va_arg
+typedef char *va_list;
+#define va_arg(ap, type) (*(type *)(((ap) += sizeof(type)) - sizeof(type)))
+#endif
+
 #endif

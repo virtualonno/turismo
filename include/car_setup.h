@@ -183,7 +183,7 @@ typedef struct MufflerPart {
    tables 15..35 (0 for none; parts[4] is table 19 @(#)COMPRES, emptied in
    retail).  Together car_id, adjustment, and parts[21] form the 23 contiguous
    u_short selection slots walked by build_car_spec_from_parts().
-   Taikenban GTMAIN (0x80044654) dump labels for offsets +0x00..+0x2c:
+   Tuning part selection slot labels for offsets +0x00..+0x2c:
      00 carspec, 02 adjustment, 04 balance, 06 brake, 08 "brake controll",
      0a clutch, 0c compression, 0e computer, 10 displacement, 12 flywheel,
      14 gear, 16 intercooler, [18 weight reduction], 1a muffler, 1c natune,

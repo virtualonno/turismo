@@ -1,5 +1,4 @@
-/* Pack save payload, increment stored car IDs, and write trailing checksum.
- * Taikenban GTMENU.EXE (0x800117e0) logs this as "SAVE-SECURE:MEMORY=0x%lX\n". */
+/* Pack save payload, increment stored car IDs, and write trailing checksum. */
 #include "garage_save.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"

@@ -1,6 +1,6 @@
 /* Turns a model table's level-of-detail distances into squared distances after loading. */
 
-/* dist is q14 as loaded, an integer square after lod_table_square_dists. */
+/* dist is q14 as loaded, an integer square after model_lod_square_dists. */
 #include "gtmain_internal.h"
 
 struct LodTable {
@@ -12,7 +12,7 @@ struct LodTable {
     } level[1];
 };
 
-void lod_table_square_dists(struct LodTable *table)
+void model_lod_square_dists(struct LodTable *table)
 {
     int i;
     int count = table->count;
@@ -22,4 +22,4 @@ void lod_table_square_dists(struct LodTable *table)
         table->level[i].dist = dist * dist;
     }
 }
-asm("\t.globl\tmodel_lod_square_dists\nmodel_lod_square_dists = lod_table_square_dists\n");
+

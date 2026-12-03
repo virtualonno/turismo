@@ -17,7 +17,6 @@ int option_clamp_value(int value, int lo, int end)
 #define WESTERN_OPTIONS
 #endif
 
-
 extern char g_gtos_options_ptr[];
 
 extern signed char g_gtos_opt_cfg1_cursor;
@@ -25,10 +24,7 @@ extern signed char g_gtos_opt_cfg1_cursor;
 unsigned short g_gtos_opt_cfg1_value_limits[6] = { 0x000a, 0x0003, 0x0003, 0x0100, 0x0100, 0x0002 };
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtos_loc_strings_buf[];
-struct {
-    int type;
-    char *label;
-} g_gtos_opt_cfg1_items[6] = {
+struct OptCfg1Item g_gtos_opt_cfg1_items[6] = {
     { 1, g_gtos_loc_strings_buf + 0x1e25 },
     { 1, g_gtos_loc_strings_buf + 0x1e15 },
     { 1, g_gtos_loc_strings_buf + 0x1e2d },
@@ -41,7 +37,7 @@ void apply_volume(void);
 #else
 extern unsigned char g_gtos_opt_cfg1_value_limits[];
 #endif
-void menu_play_sfx(int);
+void menu_play_sfx(int index);
 
 #ifdef VERSION_EU
 const char g_eu_bgm_s_25[] __attribute__((aligned(4))) = "26: Goodies";

@@ -1,7 +1,7 @@
 /* Matrix library: dst = lhs * rhs on the GTE, one rhs column per MVMVA; dst may be rhs. */
 #include "gt_render.h"
 
-void gtmain_matrix_mul(short *dst, int *lhs, int *rhs)
+void matrix_mul(short *dst, int *lhs, int *rhs)
 {
     unsigned int w0, w1, w2, w3, w4;
     int c0x, c0y, c0z;
@@ -66,4 +66,4 @@ void gtmain_matrix_mul(short *dst, int *lhs, int *rhs)
     dst[5] = c2y;
     dst[8] = c2z;
 }
-asm("\t.globl\tmatrix_mul\nmatrix_mul = gtmain_matrix_mul\n");
+

@@ -7,7 +7,7 @@
 
 extern int g_gtmain_catchup_boost_max_q12;
 void battle_apply_catchup(CarPhys *other, CarPhys *car, int lap_diff, int pos_diff);
-void car_progress_diff(void *car0, void *car1, int *lap_diff, int *progress_diff);
+void car_progress_diff(CarPhys *car0, CarPhys *car1, int *lap_diff, int *progress_diff);
 
 void battle_update_catchup(CarPhys *car0, CarPhys *car1)
 {

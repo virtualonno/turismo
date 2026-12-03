@@ -15,7 +15,7 @@
 extern char g_gtmenu_jp_cd_root_buf[];
 extern char g_system_dat_buf[];
 void gtmenu_sound_init();
-void spu_driver_init();
+void sound_init();
 void gtosInit(GtosSpuState *state);
 void pad_hw_init();
 int vsync_mgr_init();
@@ -25,7 +25,7 @@ void gtmenu_hw_init(void)
 {
     ResetCallback();
     CdInit();
-    spu_driver_init();
+    sound_init();
     InitCARD(0);
     StartCARD();
     _bu_init();

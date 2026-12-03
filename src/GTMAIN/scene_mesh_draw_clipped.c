@@ -6,34 +6,11 @@
 #include "gt_render.h"
 #include "gt_mesh_render.h"
 #include "gtmain_internal.h"
+#include "scene_mesh_types.h"
 
-void clip_poly_flat(void *);
-void clip_poly_g(void *);
-void clip_poly_gt(void *);
-
-typedef union {
-    SVECTOR s;
-    struct {
-        unsigned int xy;
-        unsigned int zp;
-    } w;
-} Vec3Word;
-
-typedef union {
-    struct {
-        short sx;
-        short sy;
-    } s;
-    unsigned int w;
-} SxyWord;
-
-typedef union {
-    struct {
-        unsigned char u;
-        unsigned char v;
-    } b;
-    unsigned short w;
-} UvHalf;
+int clip_poly_flat(void *);
+int clip_poly_g(void *);
+int clip_poly_gt(void *);
 
 typedef struct {
     unsigned int tag;
@@ -70,131 +47,6 @@ typedef struct {
     unsigned int xy3;
     unsigned int uv3;
 } GpuPolyFT4;
-
-
-
-typedef struct {
-    unsigned int hdr;
-    unsigned int flags;
-    CVECTOR rgb;
-} ScenePolyF3;
-
-typedef struct {
-    unsigned int hdr;
-    unsigned int w1;
-    CVECTOR rgb;
-} ScenePolyF4;
-
-
-
-typedef struct {
-    unsigned int hdr;
-    unsigned int flags;
-    CVECTOR rgb;
-    unsigned int uv0;
-    unsigned int uv1;
-    unsigned int uv2;
-} ScenePolyFT3;
-
-typedef struct {
-    unsigned int hdr;
-    unsigned int w1;
-    CVECTOR rgb;
-    unsigned int uv0;
-    unsigned int uv1;
-    unsigned int uv23;
-} ScenePolyFT4;
-
-
-
-typedef struct {
-    Vec3Word *verts;             /* 0 */
-    void *polys;                 /* 4 */
-    int after_polys_padding[10]; /* 8..47 */
-    unsigned short n_f3;         /* 48 */
-    unsigned short n_f4;         /* 50 */
-    unsigned short n_g3;         /* 52 */
-    unsigned short n_g4;         /* 54 */
-    unsigned short n_ft3;        /* 56 */
-    unsigned short n_ft4;        /* 58 */
-    unsigned short n_gt3;        /* 60 */
-    unsigned short n_gt4;        /* 62 */
-} CourseMesh;
-
-typedef struct {
-    Vec3Word pos;     /* 0..7 */
-    SxyWord sxy;      /* 8..11 */
-    short u, v;       /* 12..15 */
-    unsigned int rgb; /* 16..19 */
-    int pad[3];       /* 20..31 */
-} ClipVert;
-
-typedef struct {
-    short flags;      /* 0..1 */
-    UvHalf uv;        /* 2..3 */
-    Vec3Word pos;     /* 4..11 */
-    SxyWord sxy;      /* 12..15 */
-} SubdivVert;
-
-typedef struct {
-    CameraView *camera;           /* 0 */
-    short scr_w;                  /* 4 */
-    short scr_h;                  /* 6 */
-    unsigned short near_z;        /* 8 */
-    short pad0a[15];              /* 10..39 */
-    unsigned short pos_shift;     /* 40 */
-    short mat_shift;              /* 42 */
-    int cam_pos[3];               /* 44, 48, 52 */
-    SVECTOR obj_cam;              /* 56 */
-    short cam_mat[10];            /* 64 */
-    int cam_trans[3];             /* 84, 88, 92 */
-    union {
-        short s[10];
-        int w[5];
-    } mv_mat;                     /* 96..115 */
-    int after_mv_mat_padding[10]; /* 116..155 */
-    unsigned int clip_rgb;        /* 156 */
-    unsigned int subdiv_rgb;      /* 160 */
-    unsigned int clip_tex;        /* 164 */
-    void *clip_ot;                /* 168 */
-    void *clip_pkt;               /* 172 */
-    void *subdiv_last;            /* 176 */
-    void *clip_pkt_out;           /* 180 */
-    union {
-        short clip_nverts;
-        int subdiv_thresh;
-    } u184;                       /* 184 */
-    unsigned short subdiv_max_depth; /* 188 */
-    short padbe[3];               /* 190..195 */
-    signed char subdiv_idx[8];    /* 196..203 */
-    SubdivVert *subdiv_stk[25];   /* 204..303 */
-    union {
-        SubdivVert subdiv_v[38];  /* 304..911 */
-        struct {
-            int pad[5];           /* 304..323 (+20 bytes) */
-            ClipVert v[18];       /* 324..899 */
-        } clip;
-    } vbuf;
-    CourseMesh *mesh;             /* 912 */
-    union {
-        Vec3Word *v;
-        unsigned char *b;
-    } verts;                      /* 916 */
-    unsigned short *fog_lut;      /* 920 */
-    union {
-        unsigned int *w;
-        unsigned char *b;
-    } ot;                         /* 924 */
-    void *pkt;                    /* 928 */
-    void *poly_ptr;               /* 932 */
-    void *save_v0;                /* 936 */
-    void *save_v1;                /* 940 */
-    void *save_v2;                /* 944 */
-    int unused_before_save_hdr;   /* 948 */
-    unsigned int save_hdr;        /* 952 */
-    int pad3bc;                   /* 956 */
-    int save_count;               /* 960 */
-} CourseRenderCtx;
 
 #define SMC_CFC2_FLAG(dst) __asm__ volatile ("cfc2 %0, $31" : "=r"(dst))
 
@@ -245,7 +97,7 @@ static inline void smc_ld_rgb_fifo(unsigned int c1, unsigned int c2, unsigned in
     ".set reorder" \
     : : "m"(c1_mem), "m"(c2_mem), "r"(c0), "r"(ir0))
 
-static inline void smc_st_clip_v210(CourseRenderCtx *ctx)
+static inline void smc_st_clip_v210(SceneMeshClippedCtx *ctx)
 {
     __asm__ volatile (
         "swc2 $0, %0\n\tswc2 $1, %1\n\t"
@@ -256,7 +108,7 @@ static inline void smc_st_clip_v210(CourseRenderCtx *ctx)
           "=m"(ctx->vbuf.clip.v[0].pos.w.xy), "=m"(ctx->vbuf.clip.v[0].pos.w.zp));
 }
 
-static inline void smc_st_clip_v320(CourseRenderCtx *ctx)
+static inline void smc_st_clip_v320(SceneMeshClippedCtx *ctx)
 {
     __asm__ volatile (
         "swc2 $0, %0\n\tswc2 $1, %1\n\t"
@@ -267,7 +119,7 @@ static inline void smc_st_clip_v320(CourseRenderCtx *ctx)
           "=m"(ctx->vbuf.clip.v[0].pos.w.xy), "=m"(ctx->vbuf.clip.v[0].pos.w.zp));
 }
 
-static inline void smc_st_clip_v20(CourseRenderCtx *ctx)
+static inline void smc_st_clip_v20(SceneMeshClippedCtx *ctx)
 {
     __asm__ volatile (
         "swc2 $2, %0\n\tswc2 $3, %1\n\t"
@@ -276,7 +128,7 @@ static inline void smc_st_clip_v20(CourseRenderCtx *ctx)
           "=m"(ctx->vbuf.clip.v[0].pos.w.xy), "=m"(ctx->vbuf.clip.v[0].pos.w.zp));
 }
 
-static inline void smc_st_subdiv_v210(CourseRenderCtx *ctx)
+static inline void smc_st_subdiv_v210(SceneMeshClippedCtx *ctx)
 {
     __asm__ volatile (
         "swc2 $0, %0\n\tswc2 $1, %1\n\t"
@@ -287,7 +139,7 @@ static inline void smc_st_subdiv_v210(CourseRenderCtx *ctx)
           "=m"(ctx->vbuf.subdiv_v[0].pos.w.xy), "=m"(ctx->vbuf.subdiv_v[0].pos.w.zp));
 }
 
-static inline void smc_st_subdiv_v320(CourseRenderCtx *ctx)
+static inline void smc_st_subdiv_v320(SceneMeshClippedCtx *ctx)
 {
     __asm__ volatile (
         "swc2 $0, %0\n\tswc2 $1, %1\n\t"
@@ -298,7 +150,7 @@ static inline void smc_st_subdiv_v320(CourseRenderCtx *ctx)
           "=m"(ctx->vbuf.subdiv_v[0].pos.w.xy), "=m"(ctx->vbuf.subdiv_v[0].pos.w.zp));
 }
 
-static inline void smc_st_subdiv_v20(CourseRenderCtx *ctx)
+static inline void smc_st_subdiv_v20(SceneMeshClippedCtx *ctx)
 {
     __asm__ volatile (
         "swc2 $2, %0\n\tswc2 $3, %1\n\t"
@@ -318,7 +170,7 @@ static inline void smc_st_subdiv_v20(CourseRenderCtx *ctx)
     "lwc2 $14, %2" \
     : : "m"(xy0), "m"(xy1), "m"(xy2))
 
-static inline int clip_backface_test(CourseRenderCtx *ctx, const SVECTOR *va,
+static inline int clip_backface_test(SceneMeshClippedCtx *ctx, const SVECTOR *va,
                                      const SVECTOR *vb, const SVECTOR *vc)
 {
     int cx = ctx->obj_cam.vx;
@@ -545,12 +397,12 @@ static inline int clip_backface_test(CourseRenderCtx *ctx, const SVECTOR *va,
 /* Per-vertex subdivision flag set when GTE RTPS overflow/error flag (sflg) < 0. */
 #define SUBDIV_VERT_PROJ_OVERFLOW 0x20
 
-static inline void subdiv_ft4_clipped(CourseRenderCtx *ctx)
+static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
 {
     int max_z;
-    SubdivVert *vpool;
+    SceneSubdivVert *vpool;
     int depth;
-    SubdivVert **pstack;
+    SceneSubdivVert **pstack;
     int and_flags;
     int min_z;
     int near_z0;
@@ -635,7 +487,7 @@ static inline void subdiv_ft4_clipped(CourseRenderCtx *ctx)
             if (chk >= near_z0) {
             ft4_subdiv_top:
                 {
-                    SubdivVert *a, *d, *b, *c;
+                    SceneSubdivVert *a, *d, *b, *c;
                     int scr_w, scr_h, near_z2, n;
                     b = pstack[1]; c = pstack[2]; a = pstack[0]; d = pstack[3];
                     {
@@ -705,9 +557,9 @@ static inline void subdiv_ft4_clipped(CourseRenderCtx *ctx)
                     __asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));
                     sflg_i = 3;
                     do {
-                        SubdivVert *vb = pstack[1];
-                        SubdivVert *va = pstack[0];
-                        SubdivVert *vc = &vpool[1];
+                        SceneSubdivVert *vb = pstack[1];
+                        SceneSubdivVert *va = pstack[0];
+                        SceneSubdivVert *vc = &vpool[1];
                         if (sflg_i == 0) vb = pstack[-3];
                         sflg_i--;
                         if (((va->flags | vb->flags | vc->flags) & SUBDIV_VERT_PROJ_OVERFLOW) == 0) {
@@ -754,7 +606,7 @@ static inline void subdiv_ft4_clipped(CourseRenderCtx *ctx)
                     goto ft4_subdiv_next_child;
                 ft4_subdiv_child_loop:
                     {
-                        SubdivVert *q0, *q1, *q2, *q3;
+                        SceneSubdivVert *q0, *q1, *q2, *q3;
                         int f0, f1, f2, f3;
                         prev &= 3;
                         if ((and_flags & 1) == 0) {
@@ -875,7 +727,7 @@ static inline void subdiv_ft4_clipped(CourseRenderCtx *ctx)
     }
 }
 
-CourseMesh *draw_scene_mesh_clipped(CourseRenderCtx *ctx, CourseMesh *mesh)
+CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
 {
     volatile int nofog_spill;
     unsigned int pass_o0;
@@ -1560,7 +1412,7 @@ CourseMesh *draw_scene_mesh_clipped(CourseRenderCtx *ctx, CourseMesh *mesh)
                                 GTE_DPCS();
                                 {
                                     unsigned int ot_off = (unsigned int)ot_bias << 2;
-                                    ((void *)pass_cur_hdr_slot) = ot_shared + ot_off;
+                                    pass_cur_hdr_slot = (unsigned int)(ot_shared + ot_off);
                                 }
                                 if (pass_r24 < 0) pass_r24 = -pass_r24;
                                 SMC_BBOX3_CHECK_FT3(ctx,
@@ -1596,9 +1448,9 @@ CourseMesh *draw_scene_mesh_clipped(CourseRenderCtx *ctx, CourseMesh *mesh)
         int f0;
         int i;
         int md;
-        SubdivVert *vpool;
+        SceneSubdivVert *vpool;
         int depth;
-        SubdivVert **pstack;
+        SceneSubdivVert **pstack;
         int near_z0;
         int n;
 
@@ -1675,7 +1527,7 @@ CourseMesh *draw_scene_mesh_clipped(CourseRenderCtx *ctx, CourseMesh *mesh)
                 if (chk >= near_z0) {
                 ft3_subdiv_top:
                     {
-                        SubdivVert *a, *b, *c;
+                        SceneSubdivVert *a, *b, *c;
                         int scr_w, scr_h, near_z2, n;
                         a = pstack[0]; b = pstack[1]; c = pstack[2];
                         { int va = a->pos.s.vx, vb = b->pos.s.vx, vc = c->pos.s.vx; vpool[0].pos.s.vx = (va + vb) >> 1; vpool[1].pos.s.vx = (vb + vc) >> 1; vpool[2].pos.s.vx = (vc + va) >> 1; }
@@ -1727,9 +1579,9 @@ CourseMesh *draw_scene_mesh_clipped(CourseRenderCtx *ctx, CourseMesh *mesh)
                         i = 2;
                         prev = 1;
                         do {
-                            SubdivVert *va = pstack[i];
-                            SubdivVert *vb;
-                            SubdivVert *vc;
+                            SceneSubdivVert *va = pstack[i];
+                            SceneSubdivVert *vb;
+                            SceneSubdivVert *vc;
                             if (prev < 0) prev = 2;
                             vb = &vpool[prev];
                             vc = pstack[prev];
@@ -1773,7 +1625,7 @@ CourseMesh *draw_scene_mesh_clipped(CourseRenderCtx *ctx, CourseMesh *mesh)
                                 prev = pass_r6 - 1;
                                 if (pass_r6 < 0) break;
                         {
-                            SubdivVert *tv0, *tv3, *tv2;
+                            SceneSubdivVert *tv0, *tv3, *tv2;
                             int f1, f2;
                             if (pass_r6 == 3) {
                                 tv0 = &vpool[0];

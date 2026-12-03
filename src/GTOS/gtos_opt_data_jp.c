@@ -1,16 +1,17 @@
-/* GTOS (Japan) options menu tables, screen descriptors, and lap count strings. */
+/* Options menu tables, screen descriptors, and lap count strings. */
 
 #include "gt_screen_descriptor.h"
 #include "texture_sprite.h"
+#include "options.h"
 
 extern int menu_screen_noop();
-extern int root_screen_update();
-extern int exit_screen_update();
-extern int root_screen_draw();
-extern int root_screen_enter();
-extern int root_screen_return();
-extern int exit_screen_draw();
-extern int exit_screen_enter();
+extern int root_screen_update(void);
+extern int exit_screen_update(void);
+extern int root_screen_draw(void);
+extern int root_screen_enter(void);
+extern int root_screen_return(void);
+extern int exit_screen_draw(void);
+extern int exit_screen_enter(void);
 extern char k_gtos_jp_opt_tire_damage_label[];
 extern char k_gtos_jp_opt_laps_label[];
 extern char k_gtos_jp_opt_handicap_label[];
@@ -99,10 +100,7 @@ const char *g_gtos_opt_2p_laps_labels[10] = {
 
 unsigned char g_gtos_opt_cfg1_value_limits[8] = { 10, 3, 3, 2, 2, 2, 0, 0 };
 
-struct {
-    int type;
-    char *label;
-} g_gtos_opt_cfg1_items[6] = {
+struct OptCfg1Item g_gtos_opt_cfg1_items[6] = {
     { 1, k_gtos_jp_opt_laps_label },
     { 1, k_gtos_jp_opt_tire_damage_label },
     { 1, k_gtos_jp_opt_handicap_label },

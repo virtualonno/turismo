@@ -3,7 +3,6 @@
 #include "gtmain_internal.h"
 void PadStopCom(void);
 #if defined(VERSION_US) || defined(VERSION_EU)
-int PadGetState(int port);
 int pad_port_settled(int port);
 #endif
 void pad_stop_com(void)

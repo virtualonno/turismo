@@ -1,6 +1,8 @@
 #ifndef GTOS_PAD_CONFIG_H
 #define GTOS_PAD_CONFIG_H
 
+#include "pad_action_rear_view.h"
+
 /* Pad types a configuration holds bindings for. */
 enum {
     PAD_KIND_DIGITAL,
@@ -8,11 +10,28 @@ enum {
     PAD_KIND_ANALOG
 };
 
-/* Action indices inside PadBindings.button[]. */
+/* Detected controller device kinds tracked by options screen input setup. */
 enum {
-    PAD_ACTION_STEER = 2,
-    PAD_ACTION_ACCEL = 3,
-    PAD_ACTION_BRAKE = 4
+    PAD_DEV_DIGITAL = 0,
+    PAD_DEV_ANALOG = 1,
+    PAD_DEV_NEGCON = 2,
+    PAD_DEV_NONE = 3
+};
+
+/* Additional PlayStation controller type nibbles recognized by pad setup. */
+enum {
+    PAD_TYPE_ANALOG_JOY = 0x50,
+    PAD_TYPE_ANALOG_PAD = 0x70
+};
+
+/* Special steering and analog-axis button codes. */
+enum {
+    PAD_CODE_DPAD_STEER = 7,
+    PAD_CODE_ANALOG_BASE = 16,
+    PAD_CODE_STICK_L_X = 16,
+    PAD_CODE_STICK_L_Y = 17,
+    PAD_CODE_STICK_R_X = 18,
+    PAD_CODE_STICK_R_Y = 19
 };
 
 /* The button code bound to each of the nine driving actions. */

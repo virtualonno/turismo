@@ -2,8 +2,8 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern int g_gtmenu_lang_unit_mode;
 extern char g_gtmenu_eu_loc_str_buf[];
-void *cd_open_archive_header(char *path, int *lba, void *buf, unsigned int size);
-void *cd_load_archive_entry();
+void *archive_read_header(char *path, int *lba, void *buf, unsigned int size);
+void *archive_read_entry();
 
 void load_notices_dat(void)
 {
@@ -15,7 +15,7 @@ void load_notices_dat(void)
 
     path = "messages.dat";
     lang = *(unsigned char *)&g_gtmenu_lang_unit_mode;
-    header = cd_open_archive_header(path, &lba, buf, 0x800);
-    cd_load_archive_entry(path, header, lba, lang + 12, g_gtmenu_eu_loc_str_buf, 0);
+    header = archive_read_header(path, &lba, buf, 0x800);
+    archive_read_entry(path, header, lba, lang + 12, g_gtmenu_eu_loc_str_buf, 0);
 }
 #endif

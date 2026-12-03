@@ -1,6 +1,7 @@
 #include "gtmain_internal.h"
 #include "sky_model.h"
 #include "gt_crt.h"
+#include "archive.h"
 
 typedef union {
     struct {
@@ -61,7 +62,6 @@ TexturedFace *bind_sky_flat_textures(int *textures, TexturedFace *face, int coun
     return face;
 }
 
-
 typedef struct {
     unsigned int header[5];
     unsigned char u0, v0;
@@ -111,7 +111,6 @@ static ShadedFace *bind_sky_shaded_textures(int *textures, ShadedFace *face, int
     return face;
 }
 
-
 SkyModel *g_gtmain_active_sky_model = 0;
 
 void init_sky_model(SkyModel *data)
@@ -157,3 +156,83 @@ void init_sky_model(SkyModel *data)
         bind_sky_shaded_textures(textures, face, data->num_gt4, 4);
     }
 }
+
+int loaded_sky = -1;
+
+void reset_loaded_sky(void)
+{
+    loaded_sky = -1;
+}
+
+#if defined(VERSION_US) || defined(VERSION_EU)
+int find_sky_file_west(void);
+void init_sky_model(SkyModel *data);
+void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
+int archive_read_entry(char *path, ArchiveHeader *hdr, int lba, int idx, void *buf, unsigned int size);
+#endif
+
+#ifdef VERSION_US
+extern char g_gtmain_us_sky_resource_buf[];
+extern char g_gtmain_us_load_scratch_buf[];
+
+void load_sky(int index)
+{
+    int offset;
+    SkyLoad load;
+    SkyLoad *desc;
+    int file;
+    SkyTable *table;
+    int resource;
+
+    if (loaded_sky != index) {
+        loaded_sky = index;
+        desc = &load;
+        file = find_sky_file_west();
+        table = (SkyTable *)g_gtmain_us_load_scratch_buf;
+        table = (SkyTable *)archive_read_header((char *)file, &offset, table, 0x1000);
+        desc->header = table->header;
+        desc->second = *(SkySection *)((unsigned)table
+            + (((index << 2) + (index << 1)) << 2)
+            + sizeof(SkyHeader) + sizeof(SkySection));
+        desc->first = *(SkySection *)((((index << 1) + index) << 3)
+            + (unsigned)table + sizeof(SkyHeader));
+        resource = archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 1, g_gtmain_us_load_scratch_buf, 0);
+        tex_table_init((int)__builtin_alloca(tex_table_byte_size(resource)));
+        tex_table_load_tims((struct TexList *)resource);
+        init_sky_model((SkyModel *)archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 0, g_gtmain_us_sky_resource_buf, 0));
+    }
+}
+#endif
+
+#ifdef VERSION_EU
+extern char g_gtmain_eu_sky_resource_buf[];
+extern char g_gtmain_eu_load_scratch_buf[];
+
+void load_sky(int index)
+{
+    int offset;
+    SkyLoad load;
+    SkyLoad *desc;
+    int file;
+    SkyTable *table;
+    int resource;
+
+    if (loaded_sky != index) {
+        loaded_sky = index;
+        desc = &load;
+        file = find_sky_file_west();
+        table = (SkyTable *)g_gtmain_eu_load_scratch_buf;
+        table = (SkyTable *)archive_read_header((char *)file, &offset, table, 0x1000);
+        desc->header = table->header;
+        desc->second = *(SkySection *)((unsigned)table
+            + (((index << 2) + (index << 1)) << 2)
+            + sizeof(SkyHeader) + sizeof(SkySection));
+        desc->first = *(SkySection *)((((index << 1) + index) << 3)
+            + (unsigned)table + sizeof(SkyHeader));
+        resource = archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 1, g_gtmain_eu_load_scratch_buf, 0);
+        tex_table_init((int)__builtin_alloca(tex_table_byte_size(resource)));
+        tex_table_load_tims((struct TexList *)resource);
+        init_sky_model((SkyModel *)archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 0, g_gtmain_eu_sky_resource_buf, 0));
+    }
+}
+#endif

@@ -21,4 +21,6 @@ typedef struct {
 #define MOVIE_RING_END 4    /* the last frame has arrived */
 #define MOVIE_RING_SECTOR_PENDING 8 /* a sector waits for the MDEC slice to finish */
 
+void movie_ring_init(MovieRing *ring);
+
 #endif

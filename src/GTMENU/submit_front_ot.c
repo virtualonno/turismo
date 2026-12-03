@@ -5,7 +5,6 @@
 #include "gtmenu_internal.h"
 /* Front ordering-table submission and reset. */
 
-
 static void submit_front_ot(void)
 {
     enum { FRONT_BUFFER = 0 };
@@ -19,7 +18,7 @@ static void submit_front_ot(void)
 
 /* Menu drawing-area commands. */
 
-void add_draw_area();
+void add_draw_area(void *ot, RECT *rect);
 
 void set_menu_draw_area(void *ot)
 {

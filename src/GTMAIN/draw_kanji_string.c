@@ -3,7 +3,7 @@
 unsigned short jis_to_sjis(unsigned short jis);
 int glyph_cache_draw_kanji(void *cache, unsigned short code, void *ot, unsigned int xy, unsigned int size);
 
-void draw_kanji_string_gtmain(int ot, int x, int y, unsigned char *str)
+void draw_kanji_string(int ot, int x, int y, unsigned char *str)
 {
     unsigned int c;
 
@@ -24,5 +24,5 @@ void draw_kanji_string_gtmain(int ot, int x, int y, unsigned char *str)
     }
 }
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-asm("\t.globl\tdraw_kanji_string\ndraw_kanji_string = draw_kanji_string_gtmain\n");
+
 #endif

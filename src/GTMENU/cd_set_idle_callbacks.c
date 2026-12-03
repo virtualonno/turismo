@@ -9,7 +9,7 @@ struct CdDriverState g_gtmenu_cd_driver_state = {
 };
 asm("\t.globl\tg_gtmenu_cd_last_intr_status\ng_gtmenu_cd_last_intr_status = g_gtmenu_cd_driver_state + 6\n");
 asm("\t.globl\tg_gtmenu_cd_pending_cmd\ng_gtmenu_cd_pending_cmd = g_gtmenu_cd_driver_state + 7\n");
-asm("\t.globl\tg_gtmenu_cd_read_abort_flag\ng_gtmenu_cd_read_abort_flag = g_gtmenu_cd_driver_state + 8\n");
+asm("\t.globl\tg_cd_lz_abort\ng_cd_lz_abort = g_gtmenu_cd_driver_state + 8\n");
 asm("\t.globl\tg_gtmenu_cd_error_state\ng_gtmenu_cd_error_state = g_gtmenu_cd_driver_state + 9\n");
 #if defined(VERSION_US) || defined(VERSION_EU)
 asm("\t.globl\tg_gtmenu_cd_status_code_west\ng_gtmenu_cd_status_code_west = g_gtmenu_cd_driver_state + 9\n");

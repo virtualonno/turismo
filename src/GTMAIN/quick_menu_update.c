@@ -8,7 +8,7 @@ extern char g_gtmain_race_grid_screen_desc[];
 extern struct GTScreenDescriptor g_gtmain_course_ranking_screen;
 extern struct GTScreenDescriptor g_gtmain_time_records_screen;
 extern char g_gtmain_challenge_records_screen[];
-extern char g_gtmain_menu_exit_screen_desc[];
+extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 extern char g_gtmain_session_settings[];
 void quick_menu_car_preview(int, int, int);
 void quick_menu_car_preview_us(int, int, int);
@@ -58,7 +58,7 @@ void quick_menu_car_preview_us(int ot, int x, int y)
 int quick_menu_update(void)
 {
     signed char *pad = g_gtmain_menu_runner_ptr;
-    struct QuickMenuState *p = &g_gtmain_quick_menu_state;
+    struct QuickMenuState *p = (struct QuickMenuState *)g_gtmain_quick_menu_state;
     int ret = 0;
     int r;
 
@@ -70,11 +70,11 @@ int quick_menu_update(void)
         switch (r) {
         case -2:
             if (p->kind == 6) {
-                menu_play_sfx_gtmain(6);
+                menu_play_sfx(6);
             } else {
-                menu_play_sfx_gtmain(2);
+                menu_play_sfx(2);
                 p->result = -1;
-                menu_stack_push((int)g_gtmain_menu_exit_screen_desc);
+                menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                 ret = 3;
             }
             break;
@@ -83,31 +83,31 @@ int quick_menu_update(void)
         default:
             switch (p->actions[r]) {
             case 0:
-                menu_play_sfx_gtmain(4);
+                menu_play_sfx(4);
                 p->result = -1;
-                menu_stack_push((int)g_gtmain_menu_exit_screen_desc);
+                menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                 ret = 3;
                 break;
             case 3:
                 p->result = 1;
-                menu_play_sfx_gtmain(4);
-                menu_stack_push((int)g_gtmain_menu_exit_screen_desc);
+                menu_play_sfx(4);
+                menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                 ret = 3;
                 break;
 #if defined(VERSION_US) || defined(VERSION_EU)
             case 4:
-                menu_play_sfx_gtmain(5);
+                menu_play_sfx(5);
                 g_gtmain_ghost_visibility_flag ^= 1;
                 break;
 #endif
             case 2:
                 if (p->can_replay != 0) {
-                    menu_play_sfx_gtmain(4);
+                    menu_play_sfx(4);
                     p->result = 0;
-                    menu_stack_push((int)g_gtmain_menu_exit_screen_desc);
+                    menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                     ret = 3;
                 } else {
-                    menu_play_sfx_gtmain(6);
+                    menu_play_sfx(6);
                 }
                 break;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -116,9 +116,9 @@ int quick_menu_update(void)
             case 4:
 #endif
                 p->show_car = 0;
-                menu_play_sfx_gtmain(4);
+                menu_play_sfx(4);
                 mc_prepare_current_replay_save((int)menu_bgm_poll, (int)MENU_PREVIEW_CALLBACK);
-                menu_stack_push((int)g_gtos_memcard_screen_desc);
+                menu_stack_push((struct GTScreenDescriptor *)g_gtos_memcard_screen_desc);
                 ret = 3;
                 break;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -127,8 +127,8 @@ int quick_menu_update(void)
             case 5:
 #endif
                 p->show_car = 0;
-                menu_play_sfx_gtmain(4);
-                menu_stack_push((int)g_gtmain_race_grid_screen_desc);
+                menu_play_sfx(4);
+                menu_stack_push((struct GTScreenDescriptor *)g_gtmain_race_grid_screen_desc);
                 ret = 3;
                 break;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -137,20 +137,20 @@ int quick_menu_update(void)
             case 6:
 #endif
                 if (p->kind == 7 || p->kind == 9) {
-                    menu_stack_push((int)&g_gtmain_time_records_screen);
+                    menu_stack_push(&g_gtmain_time_records_screen);
                 } else {
-                    menu_stack_push((int)&g_gtmain_course_ranking_screen);
+                    menu_stack_push(&g_gtmain_course_ranking_screen);
                 }
                 ret = 3;
-                menu_play_sfx_gtmain(4);
+                menu_play_sfx(4);
                 break;
 #if defined(VERSION_US) || defined(VERSION_EU)
             case 9:
 #else
             case 8:
 #endif
-                menu_play_sfx_gtmain(4);
-                menu_stack_push((int)g_gtmain_challenge_records_screen);
+                menu_play_sfx(4);
+                menu_stack_push((struct GTScreenDescriptor *)g_gtmain_challenge_records_screen);
                 ret = 3;
                 break;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -159,10 +159,10 @@ int quick_menu_update(void)
             case 7:
 #endif
                 p->show_car = 0;
-                menu_play_sfx_gtmain(4);
+                menu_play_sfx(4);
                 mc_prepare_ghost_load((int)menu_bgm_poll, (int)MENU_PREVIEW_CALLBACK, *(unsigned char *)g_gtmain_session_settings, current_course, g_gtmain_active_event_kind);
                 ret = 3;
-                menu_stack_push((int)g_gtos_memcard_screen_desc);
+                menu_stack_push((struct GTScreenDescriptor *)g_gtos_memcard_screen_desc);
                 break;
             }
             break;

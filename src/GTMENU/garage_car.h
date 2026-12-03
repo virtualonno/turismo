@@ -4,12 +4,12 @@
 /* One 0x60-byte car of the player's garage. code holds the car database
  * index in its low 12 bits and the colour above them. Each part field holds
  * the installed part's id plus one, or 0 when none of that PartType is fitted.
- * Taikenban GTMAIN (0x80044654) "machine parts status" labels for +0x00..+0x2c:
- *   00 carspec, 02 adjustment, 04 balance, 06 brake, 08 "brake controll",
+ * Part status slots at +0x00..+0x2c:
+ *   00 carspec, 02 adjustment, 04 balance, 06 brake, 08 brake_controller,
  *   0a clutch, 0c compression, 0e computer, 10 displacement, 12 flywheel,
- *   14 gear, 16 intercooler, [18 weight_reduction], 1a muffler, 1c natune,
- *   1e port, 20 p shaft, 22 racingmodify, 24 front stabi, 26 rear stabi,
- *   28 front sus, [2a tires], 2c turbo. */
+ *   14 gear, 16 intercooler, 18 weight_reduction, 1a muffler, 1c natune,
+ *   1e port, 20 p_shaft, 22 racingmodify, 24 front_stabi, 26 rear_stabi,
+ *   28 front_sus, 2a tires, 2c turbo. */
 typedef struct {
     unsigned short code;
     short adjustment;

@@ -14,13 +14,13 @@ void car_logo_reset();
 void init_menu_config();
 void load_menu_icons();
 void init_menu_resource_archive();
-int cd_load_file_retry();
-int disp_set_mask();
+int cd_load_file_retry(char *path, int buf, unsigned int size, unsigned int unpacked_size);
+void disp_set_mask(int on);
 
 void gtmenu_load_files(void)
 {
     init_menu_config();
-    g_gtmenu_us_raw_arc_base = cd_load_file_retry((int)"menu_raw.arc", 0, 0, 0);
+    g_gtmenu_us_raw_arc_base = cd_load_file_retry("menu_raw.arc", 0, 0, 0);
     init_menu_resource_archive();
     menu_seq_init();
     menu_img_open(*(unsigned char *)&g_gtmenu_lang_unit_mode);

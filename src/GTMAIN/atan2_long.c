@@ -1,7 +1,6 @@
 #include <inline_c.h>
 #include "gtmain_internal.h"
 
-
 int atan2_long(int x, int y)
 {
     int s;
@@ -18,5 +17,5 @@ int atan2_long(int x, int y)
         y >>= s;
         x >>= s;
     }
-    return (short)atan2_short((short)x, (short)y);
+    return (short)fixed_atan2((short)x, (short)y);
 }

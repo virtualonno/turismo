@@ -1,4 +1,4 @@
-void disp_begin_frame(int buffer_select);
+void disp_begin_frame(int buf_sel);
 void menu_dispatch_frame(void);
 void menu_frame_step(int buffer_select)
 {

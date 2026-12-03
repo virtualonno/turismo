@@ -1,3 +1,7 @@
-/* GTEND common block 2 (0x80058980). */
+/* Common storage block 2: ending movie display delay counter. */
 
-char g_gtend_movie_show_delay[16];
+char g_gtend_movie_show_delay;
+
+/* Common storage block 3: ending movie frame ring buffer pointers. */
+
+void *g_gtend_movie_ring_bufs[4];

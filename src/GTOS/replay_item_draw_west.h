@@ -2,32 +2,31 @@
  * replay_item_draw_us.c and replay_item_draw_eu.c with regional symbol macros. */
 #include <stdio.h>
 #include <string.h>
+#include "gt_crt.h"
 #include "replay_file.h"
 #include "scroll_menu.h"
 #include "screen_rect.h"
 #include "menu_pulse.h"
 
-char *strip_arcade_prefix();
-int menu_palette_color();
-int pack_gray_rgb();
-int menu_pulse_channel();
+char *strip_arcade_prefix(char *);
+int menu_palette_color(int index, int level);
+int menu_gray_color(int gray);
+int menu_pulse_channel(int channel, int scale);
 void draw_time(int, int, int, unsigned char *);
-int draw_text_kerned(int, int, int, int, int);
-int font_text_width_spaced(int, int, int);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+int font_text_width_spaced(int font, char *str, int spacing);
 void string_truncate_ellipsis(char *, int);
-void *add_draw_mode(unsigned int *, unsigned short);
-void *add_rect_f4(unsigned int *, unsigned int *, unsigned int);
+void *add_tpage_prim(unsigned int *, unsigned short);
+void *draw_rect_poly(unsigned int *, unsigned int *, unsigned int);
 int machine_name(int);
-void bmp_font_select();
-void font_set_code();
-void bmp_font_set_color();
-int font_string_width_gtos();
-int bmp_font_draw_string();
+void font_set_face(int font);
+void font_set_mode(int code);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int str);
 char *format_lap_time(char *, unsigned int);
-void *add_rect_outline();
+void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 int RID_COURSE_DISPLAY_NAME(int);
-int crt_strcpy();
-int crt_sprintf_gtos_alias(char *, const char *, ...);
 
 void RID_FUNC(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors)
 {
@@ -69,20 +68,20 @@ void RID_FUNC(int ot, int x, int y, int alpha, int item, int selected, int mode,
     switch (kind) {
     case 5:
         title = RID_OK_ENTRY_LABEL;
-        draw_x = x - (font_string_width_gtos(2, title) >> 1);
+        draw_x = x - (font_string_width(2, title) >> 1);
         draw_y = y + 9;
         mode_str = course_str = title;
         break;
     case 2:
     case 3:
         title = RID_NEW_FILE_LABEL;
-        draw_x = x - (font_string_width_gtos(2, title) >> 1);
+        draw_x = x - (font_string_width(2, title) >> 1);
         draw_y = y + 9;
         mode_str = course_str = title;
         break;
     case 4:
         title = RID_EXIT_ENTRY_LABEL;
-        draw_x = x - (font_string_width_gtos(2, title) >> 1);
+        draw_x = x - (font_string_width(2, title) >> 1);
         draw_y = y + 9;
         mode_str = course_str = title;
         break;
@@ -184,35 +183,35 @@ void RID_FUNC(int ot, int x, int y, int alpha, int item, int selected, int mode,
             int gb = (((pulse * 127) >> 7) + 127) & 0xff;
             color = r | (gb << 8) | (gb << 16) | 0x02000000;
         }
-        add_rect_outline(ot, &rect, color);
+        draw_rect_outline((void *)ot, &rect, color);
     }
 
-    font_set_code(0);
-    bmp_font_set_color(pack_gray_rgb(alpha));
-    bmp_font_select(2);
-    bmp_font_draw_string(ot, draw_x, draw_y, title);
+    font_set_mode(0);
+    font_set_tint(menu_gray_color(alpha));
+    font_set_face(2);
+    font_print_string(ot, draw_x, draw_y, (int)title);
 
     if (is_entry) {
         int y2;
 
-        bmp_font_set_color(menu_palette_color(7, alpha));
-        bmp_font_select(1);
+        font_set_tint(menu_palette_color(7, alpha));
+        font_set_face(1);
         crt_strcpy(text_buf, mode_str);
         string_truncate_ellipsis(text_buf, 112);
-        draw_text_kerned(ot, draw_x + 16, draw_y + 18, (int)text_buf, 0);
+        draw_spaced_text(ot, draw_x + 16, draw_y + 18, (int)text_buf, 0);
         crt_strcpy(text_buf, strip_arcade_prefix(course_str));
         string_truncate_ellipsis(text_buf, 120);
-        draw_text_kerned(ot, draw_x + 144, draw_y + 18, (int)text_buf, 0);
+        draw_spaced_text(ot, draw_x + 144, draw_y + 18, (int)text_buf, 0);
         string_truncate_ellipsis(car_name, 140);
         y2 = draw_y + 28;
-        draw_text_kerned(ot, draw_x + 16, y2, (int)car_name, 0);
-        bmp_font_set_color(menu_palette_color(6, alpha));
+        draw_spaced_text(ot, draw_x + 16, y2, (int)car_name, 0);
+        font_set_tint(menu_palette_color(6, alpha));
         draw_time(ot, draw_x + 170, y2, (unsigned char *)time_buf);
 
         if (show_sectors != 0) {
             crt_sprintf_gtos_alias(sector_buf, "%d", sectors);
-            draw_text_kerned(ot, draw_x + 234 - font_text_width_spaced(1, (int)sector_buf, 0), y2, (int)sector_buf, 0);
-            draw_text_kerned(ot, draw_x + 236, y2, (int)RID_SECTOR_UNIT_STR, 0);
+            draw_spaced_text(ot, draw_x + 234 - font_text_width_spaced(1, sector_buf, 0), y2, (int)sector_buf, 0);
+            draw_spaced_text(ot, draw_x + 236, y2, (int)RID_SECTOR_UNIT_STR, 0);
         }
     }
 
@@ -231,17 +230,17 @@ void RID_FUNC(int ot, int x, int y, int alpha, int item, int selected, int mode,
     switch (mode) {
     case 3:
     case 4:
-        add_rect_f4(
+        draw_rect_poly(
             (unsigned int *)ot,
             (unsigned int *)&rect,
             ((((bg_alpha * 63) >> 7) & 0xff) << 8) | ((((bg_alpha * 79) >> 7) & 0xff) << 16) | 0x02000000);
         break;
     default:
-        add_rect_f4(
+        draw_rect_poly(
             (unsigned int *)ot,
             (unsigned int *)&rect,
             (((bg_alpha * 63) >> 7) & 0xff) | ((((bg_alpha * 31) >> 7) & 0xff) << 8) | 0x02000000);
         break;
     }
-    add_draw_mode((unsigned int *)ot, 0x220);
+    add_tpage_prim((unsigned int *)ot, 0x220);
 }

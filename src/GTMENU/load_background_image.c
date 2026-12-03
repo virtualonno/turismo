@@ -40,7 +40,6 @@ extern BgTileField k_gtmenu_bg_tile_heights[6];
 extern BackgroundTexture g_gtmenu_bg_tex_state;
 extern BgTexRect g_gtmenu_bg_tex_rect;
 
-
 int load_background_image(const char *name, unsigned int clut_xy, unsigned int img_xy)
 {
     void *archive;

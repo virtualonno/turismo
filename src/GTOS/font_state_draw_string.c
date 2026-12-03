@@ -12,7 +12,7 @@ void font_state_draw_string(BitmapFontState *fs, void *ot, int x, int y, char *s
     int c;
 
     cur_ot = add_tpage(fs, ot);
-    p = (GlyphPacket *)g_gtos_gpu_pkt_ptr;
+    p = (GlyphPacket *)g_gpu_pkt_ptr;
     glyphs = fs->glyphs;
     kerns = fs->kerns;
     color = fs->color;
@@ -68,5 +68,5 @@ void font_state_draw_string(BitmapFontState *fs, void *ot, int x, int y, char *s
         x = x1 + ((int)((w1 >> 16) & 0xff) - kern);
         c = next;
     }
-    g_gtos_gpu_pkt_ptr = (unsigned int *)p;
+    g_gpu_pkt_ptr = (unsigned int *)p;
 }

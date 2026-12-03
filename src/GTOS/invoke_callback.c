@@ -1,4 +1,4 @@
-void invoke_callback(void (*fn)(void))
+int invoke_callback(int (*fn)(void))
 {
-    fn();
+    return fn();
 }

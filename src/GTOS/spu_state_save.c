@@ -4,19 +4,18 @@
 #include "spu_voice.h"
 #include "gtos_internal.h"
 
-int calc_edc();
-int spu_set_transfer_addr();
-void spu_set_transfer_mode();
+unsigned int calc_edc(const unsigned char *buf, unsigned int len);
+int spu_set_transfer_addr(int addr);
+void spu_set_transfer_mode(int mode);
 
-/* Original Polyphony name: gtosExit (Test Drive GTMAIN 0x8004c390:
- * "gtosExit(%dbyte): EDC = %08X\n"). */
+/* Updates the elapsed session time, mutes SPU voices, and writes session state to SPU RAM. */
 void gtosExit(GtosSpuState *state)
 {
     int i;
 
-    ((int *)state->data)[GTOS_STATE_ELAPSED_SECONDS_OFFSET / 4] += g_gtos_session_vsync_ticks / GTOS_STATE_FRAME_RATE;
+    state->elapsed_seconds += g_gtos_session_vsync_ticks / GTOS_STATE_FRAME_RATE;
     state->magic = GTOS_STATE_MAGIC;
-    state->checksum = calc_edc(state, (unsigned long)&((GtosSpuState *)0)->checksum);
+    state->checksum = calc_edc((const unsigned char *)state, (unsigned long)&((GtosSpuState *)0)->checksum);
     for (i = 0; i < 24; i++) {
         ((volatile SpuVoiceReg *)0x1f801c00)[i].vol_r = 0;
         ((volatile SpuVoiceReg *)0x1f801c00)[i].vol_l = 0;

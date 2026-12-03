@@ -1,28 +1,30 @@
+#include <sys/types.h>
+#include <libapi.h>
+#include <libcd.h>
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 /* Disc files by path: looks one up in the ISO 9660 directory and loads it,
    allocating the buffer when none is given. */
 #include <stdio.h>
-#include <sys/types.h>
-#include <libcd.h>
 #include "iso9660.h"
 #include "psx_hw.h"
-#include "gt_crt.h"
 #include "heap.h"
-#include "gtmain_internal.h"
 
-int cd_file_query_gtend(char *name, CdlFILE *file);
-int cd_read_sectors_sync(void *buf, int lba, unsigned int size);
-int cd_poll_disc_ready();
+int cd_find_file(char *name, CdlFILE *file);
+int cd_read_sync(void *buf, int lba, unsigned int size);
+int cd_poll_disc_ready(void);
 void iso_dir_cache_reset(void);
 void cd_dir_load_start();
-int cd_read_is_idle();
+int cd_read_is_idle(void);
 
-int cd_read_file(char *path, int buf, unsigned int size, unsigned int lz_size)
+int cd_load_file(char *path, int buf, unsigned int size, unsigned int lz_size)
 {
     CdlFILE file;
     int allocated;
     int lba;
 
-    if (cd_file_query_gtend(path, &file) == -1)
+    if (cd_find_file(path, &file) == -1)
         return 0;
 
     if (size == 0)
@@ -42,10 +44,10 @@ int cd_read_file(char *path, int buf, unsigned int size, unsigned int lz_size)
         size = file.size;
     lba = CdPosToInt(&file.pos);
     if (lz_size == 0) {
-        if (cd_read_sectors_sync(buf, lba, size) != -1)
+        if (cd_read_sync(buf, lba, size) != -1)
             allocated = 0;
     } else {
-        if (cd_read_lz_sync(buf, lba << 11, size, lz_size) != -1)
+        if (cd_read_lz_stream(buf, lba << 11, size, lz_size) != -1)
             allocated = 0;
     }
     if (allocated) {
@@ -59,7 +61,7 @@ void cd_load_retry_hook(void)
 {
 }
 
-int cd_file_query_gtend(char *name, CdlFILE *file)
+int cd_find_file(char *name, CdlFILE *file)
 {
 #if defined(VERSION_US) || defined(VERSION_EU)
     unsigned int caller;
@@ -93,7 +95,7 @@ int cd_file_query_gtend(char *name, CdlFILE *file)
         cd_dir_load_start();
         return -1;
     }
-    dir_buf = g_gtmain_iso_sector_buf;
+    dir_buf = g_iso_sector_buf;
     if (dir[0] == 0) {
         dir_buf = (unsigned char *)g_gtmain_iso_root_dir_buf;
     }
@@ -115,3 +117,100 @@ int cd_file_query_gtend(char *name, CdlFILE *file)
     errno = 0;
     return 0;
 }
+
+/* Synchronous CD sector read: no per-sector callback, failure reported through errno. */
+
+int cd_read_sync(void *buf, int lba, unsigned int size)
+{
+    int ret;
+
+    cd_set_sector_cb(0);
+    cd_read_start(buf, lba, size);
+    if (cd_read_wait() != 0) {
+        errno = 5;
+        ret = -1;
+    } else {
+        errno = 0;
+        ret = 0;
+    }
+    return ret;
+}
+
+int cd_lz_sector_cb(void)
+{
+    int idx;
+    int cnt;
+    int rem;
+    int *ptrs;
+
+    CdGetSector((void *)g_cd_ring_cur_dst, 512);
+    idx = g_cd_ring_write_idx;
+    cnt = g_cd_ring_queued_cnt;
+    rem = g_cd_ring_rem_sectors;
+    ptrs = g_cd_ring_ptrs;
+    idx++;
+    if (idx >= 16) {
+        idx = 0;
+    }
+    g_cd_ring_write_idx = idx;
+    g_cd_ring_cur_dst = ptrs[idx];
+    cnt++;
+    rem--;
+    g_cd_ring_queued_cnt = cnt;
+    g_cd_ring_rem_sectors = rem;
+    if (cnt >= 16 || rem == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+#if defined(VERSION_US) || defined(VERSION_EU)
+extern unsigned char g_gtmain_cd_status_code_us;
+#endif
+
+#if defined(VERSION_US) || defined(VERSION_EU)
+int cd_lz_wait_sector(void)
+{
+    EnterCriticalSection();
+    if (g_cd_ring_queued_cnt != 0) {
+        g_cd_ring_queued_cnt--;
+    }
+    ExitCriticalSection();
+    for (;;) {
+        if (g_cd_ring_queued_cnt != 0) {
+            return 0;
+        }
+        if (cd_read_is_idle() != 0) {
+            if (g_gtmain_cd_status_code_us == 4) {
+                return -1;
+            }
+            cd_set_sector_cb(cd_lz_sector_cb);
+            cd_read_start_lba(g_gtmain_cd_read_lba);
+        }
+    }
+}
+#else
+int cd_lz_wait_sector(void)
+{
+    int buffered;
+    int v2;
+
+    buffered = g_cd_ring_queued_cnt;
+    v2 = 0;
+    if (buffered == 0) {
+        do {
+            v2 = cd_read_is_idle();
+        } while (v2 == 0 && g_cd_ring_queued_cnt == 0);
+        if (g_cd_ring_queued_cnt == 0) {
+            return -1;
+        }
+    }
+    EnterCriticalSection();
+    g_cd_ring_queued_cnt -= 0x1;
+    ExitCriticalSection();
+    if (v2 != 0 && g_cd_ring_rem_sectors != 0) {
+        cd_read_start_lba(g_gtmain_cd_read_lba);
+    }
+    return 0;
+}
+#endif

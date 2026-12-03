@@ -1,6 +1,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <inline_c.h>
+#include "camera_view.h"
 #include "car_model_render.h"
 #include "gtos_internal.h"
 
@@ -8,7 +9,7 @@ extern void *k_wheel_lod_mesh_table[];
 
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 
-void set_mv_matrix_neg_y(int, int);
+void set_mv_matrix_neg_y(RenderCtx *ctx, short *mat);
 
 void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
 {
@@ -109,7 +110,7 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
     matrix_mul(mv_mat, (int *)cam_mat, (int *)obj_mat);
     matrix_scale(mv_mat, (int *)mv_mat, (short)scale);
     matrix_shift_right(mv_mat, mv_mat, s);
-    set_mv_matrix_neg_y((int)p1, (int)mv_mat);
+    set_mv_matrix_neg_y((RenderCtx *)p1, mv_mat);
     gte_load_clip_planes((unsigned int *)p1);
 
     mesh = (short *)k_wheel_lod_mesh_table[model_idx];
@@ -121,7 +122,7 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
         unsigned int *ot = ctx->ot;
         unsigned short shift = ctx->pos_shift;
         int flip = ctx->flip;
-        unsigned int *pkt = g_gtos_gpu_pkt_ptr;
+        unsigned int *pkt = g_gpu_pkt_ptr;
         unsigned int w0 = *verts;
         unsigned int w1 = verts[1];
         unsigned int w2 = verts[2];
@@ -210,6 +211,6 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
             }
             verts += 8;
         } while (count != 0);
-        g_gtos_gpu_pkt_ptr = pkt;
+        g_gpu_pkt_ptr = pkt;
     }
 }

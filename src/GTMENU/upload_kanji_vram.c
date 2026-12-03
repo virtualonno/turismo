@@ -12,7 +12,7 @@ typedef struct {
 
 extern KanjiVramCacheConfig g_gtmenu_glyph_cache_vram_cfg;
 
-void init_kanji_vram_cache(RECT *, unsigned int);
+void init_kanji_vram_cache(RECT *rect, unsigned int clut_xy);
 
 void upload_kanji_vram(void)
 {

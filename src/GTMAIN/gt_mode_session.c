@@ -87,8 +87,7 @@ const char *k_gtmain_arcade_course_name_table[10] = {
     course_mountain, course_autumn, course_test_in2, course_highway,
     course_circuit, course_outbahn,
 };
-asm("\t.globl g_gtos_cd_ring_ptrs\ng_gtos_cd_ring_ptrs = k_gtmain_course_name_table\n"
-    "\t.globl k_gtmain_eu_hifi_course_names\nk_gtmain_eu_hifi_course_names = k_gtmain_hifi_course_name_table\n");
+
 #else
 extern char *g_gtmain_special_demo_car_codes[3];
 extern const char TRACK_COURSE_LICENSE[12];
@@ -110,21 +109,21 @@ char *k_gtmain_arcade_course_name_table[] = {
 };
 #endif
 
-void init_race_car_specs(char *, int, int, int);
+void init_race_car_specs(char *buf, int start_kind, int game_mode, int opponent_table);
 int garage_add_car(char *);
 void clear_opponent_lineup(void);
 void validate_ghost_replay(void);
-void init_ghost_car_spec(int);
+void init_ghost_car_spec(int start_kind);
 int load_race_car_models(void);
-void build_car_tinted_palettes(int);
+void build_car_tinted_palettes(int course_index);
 void load_trophy_models(void);
-void load_free_run_records(int);
-void store_free_run_record(int);
-void set_speed_test_title(int);
-void load_speed_test_best(int);
-void store_speed_test_record(int);
+void load_free_run_records(int hifi);
+void store_free_run_record(int mode);
+void set_speed_test_title(int test_idx);
+void load_speed_test_best(int kind);
+void store_speed_test_record(int kind);
 void reset_loaded_course(void);
-void load_course(int);
+void load_course(int index);
 void clear_battle_times(void);
 int battle_result(void);
 int race_and_replay(void);
@@ -135,21 +134,21 @@ void init_license_test(void);
 int license_store_result(void);
 int run_race_loop(void);
 #if defined(VERSION_US) || defined(VERSION_EU)
-void set_pause_menu_items(char **table);
+void set_pause_menu_items(void *table);
 #else
-void set_pause_menu_items(char **);
+void set_pause_menu_items(void *);
 #endif
-void set_race_result_headings(int);
-void load_race_sfx_bank(int);
-int quick_menu_gt_hifi(int);
-int quick_menu_time_trial(int);
+void set_race_result_headings(int session);
+void load_race_sfx_bank(int bank_index);
+int quick_menu_gt_hifi(int can_replay);
+int quick_menu_time_trial(int can_replay);
 int quick_menu_time_trial_start(void);
-int quick_menu_2p_battle(int);
+int quick_menu_2p_battle(int can_replay);
 int quick_menu_400m(int);
 int quick_menu_1000m(int);
-int max_speed_menu(int);
-int license_result_menu(int, int, int);
-int find_course_by_name(char *);
+int max_speed_menu(int can_replay);
+int license_result_menu(int medal, int slot, int flags);
+int find_course_by_name(char *name);
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 char g_gtmain_default_steer_axis_cal[4] = { 0x80, 0x25, 0x78, 0 };
@@ -163,9 +162,10 @@ signed char g_gtmain_license_desc_scroll_subpx = 0;
 signed char g_gtmain_license_desc_scroll_vel = 0;
 signed char license_result = 0;
 signed char license_result_medal = 0;
-asm("\t.globl\tg_gtmain_license_ui_choice_count\ng_gtmain_license_ui_choice_count = license_scroll_repeat\n"
-    "\t.globl\tg_gtmain_license_test_outcome\ng_gtmain_license_test_outcome = license_result\n"
-    "\t.globl\tg_gtmain_license_test_trophy\ng_gtmain_license_test_trophy = license_result_medal\n");
+asm("\t.globl\tg_gtmain_license_test_outcome\n"
+    "g_gtmain_license_test_outcome = license_result\n"
+    "\t.globl\tg_gtmain_license_test_trophy\n"
+    "g_gtmain_license_test_trophy = license_result_medal\n");
 #endif
 
 #define SESSION ((SessionSettings *)g_gtmain_session_settings)

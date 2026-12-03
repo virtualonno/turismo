@@ -1,6 +1,6 @@
 #include "gtmain_internal.h"
 
-void shuffle_fill_order(unsigned char *order, int count)
+void fill_random_order(unsigned char *order, int count)
 {
     int state;
     int n = 0;
@@ -10,7 +10,7 @@ void shuffle_fill_order(unsigned char *order, int count)
     state = *(volatile unsigned short *)0x1f801120;
     while (n < count) {
         do {
-            pick = (unsigned int)random_next(&state) % count;
+            pick = (unsigned int)lcg_next(&state) % count;
             for (i = 0; i < n; i++) {
                 if (order[i] == pick) {
                     break;
@@ -21,5 +21,5 @@ void shuffle_fill_order(unsigned char *order, int count)
     }
 }
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-asm("\t.globl\tfill_random_order\nfill_random_order = shuffle_fill_order\n");
+
 #endif

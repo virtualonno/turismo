@@ -8,7 +8,7 @@ void crt_strlcpy(int dst, int src, int size)
 
     from = src;
     len = crt_strlen(from) + 1;
-    if ((unsigned char)((unsigned int)size < len) != 0) {
+    if ((unsigned int)size < (unsigned int)len) {
         len = size;
     }
     crt_memcpy(dst, from, len);

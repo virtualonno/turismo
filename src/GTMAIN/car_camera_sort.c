@@ -4,7 +4,6 @@
 #include "race_camera.h"
 #include "gtmain_internal.h"
 
-
 asm("\t.extern\tg_gtmain_car_render_sort_head, 4\n");
 
 void sort_car_by_camera_distance(CarSlot *car)
@@ -22,9 +21,9 @@ void sort_car_by_camera_distance(CarSlot *car)
     CarSlot *prev;
 
     cam = (RaceCamera *)g_gtmain_active_camera_ptr;
-    dx = car->camera_delta[0] = car->world_pos[0] - cam->pos.x;
-    dy = car->camera_delta[1] = car->world_pos[1] - cam->pos.y;
-    rz = car->camera_delta[2] = car->world_pos[2] - cam->pos.z;
+    dx = car->camera_delta[0] = car->pose[0].pos.x - cam->pos.x;
+    dy = car->camera_delta[1] = car->pose[0].pos.y - cam->pos.y;
+    rz = car->camera_delta[2] = car->pose[0].pos.z - cam->pos.z;
     if (dx < 0) dx = -dx;
     if (dy < 0) dy = -dy;
     dz = rz;

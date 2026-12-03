@@ -6,7 +6,7 @@
 
 int active_pad_find(void)
 {
-    unsigned int mask = g_boot_pad_mgr_state;
+    unsigned int mask = g_boot_pad_mgr_state[0];
     unsigned int port;
 
     for (port = 0; port < 8; port++) {

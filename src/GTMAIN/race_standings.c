@@ -3,7 +3,6 @@
 #include "car_physics.h"
 #include "gtmain_internal.h"
 
-
 static int car_compare_standing(CarSlot *cars, int idx1, int idx2)
 {
     CarPhys *car1;

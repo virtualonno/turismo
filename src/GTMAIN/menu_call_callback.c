@@ -1,4 +1,4 @@
-void menu_call_callback(void (*fn)(void))
+int menu_call_callback(int (*fn)(void))
 {
-    fn();
+    return fn();
 }

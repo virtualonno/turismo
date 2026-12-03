@@ -17,7 +17,7 @@ static void font_draw_string_spaced(BitmapFontState *font, void *ot, int x, int 
     y -= 4;
 #endif
     head = add_tpage((unsigned short *)font, ot);
-    packet = (GlyphPacket *)g_gtos_gpu_pkt_ptr;
+    packet = (GlyphPacket *)g_gpu_pkt_ptr;
     glyphs = font->glyphs;
     kern = font->kerns;
     color = font->color;
@@ -64,16 +64,16 @@ static void font_draw_string_spaced(BitmapFontState *font, void *ot, int x, int 
         x += ((metrics >> 16) & 0xff) - adj + spacing;
         code = next;
     }
-    g_gtos_gpu_pkt_ptr = (unsigned int *)packet;
+    g_gpu_pkt_ptr = (unsigned int *)packet;
 }
 
-int draw_text_kerned(int ot, int x, int y, int text, int spacing)
+int draw_spaced_text(int ot, int x, int y, int text, int spacing)
 {
-    font_draw_string_spaced((BitmapFontState *)g_gtos_font_state, (void *)ot, x, y, (char *)text, spacing);
+    font_draw_string_spaced(&g_gtos_font_state, (void *)ot, x, y, (char *)text, spacing);
 }
 
 /* Bitmap font: width of a string drawn with extra spacing between characters. */
-int font_string_width_gtos(int font, char *s);
+int font_string_width(int font, char *s);
 
 int font_text_width_spaced(int font, char *str, int spacing)
 {
@@ -88,5 +88,5 @@ int font_text_width_spaced(int font, char *str, int spacing)
             ++len;
         } while (*p != 0);
     }
-    return font_string_width_gtos(font, str) + len * (spacing - 1);
+    return font_string_width(font, str) + len * (spacing - 1);
 }

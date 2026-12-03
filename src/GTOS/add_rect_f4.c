@@ -1,8 +1,7 @@
 #include "gt_render.h"
 #include "gtos_internal.h"
 
-
-void *add_rect_f4(unsigned int *ot, unsigned int *rect, unsigned int color)
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color)
 {
     unsigned int r0 = rect[0];
     unsigned int r1 = rect[1];
@@ -18,7 +17,7 @@ void *add_rect_f4(unsigned int *ot, unsigned int *rect, unsigned int color)
 
     y0 += cy;
     y1 += cy ^ 1;
-    p = g_gtos_gpu_pkt_ptr;
+    p = g_gpu_pkt_ptr;
     p->tag = 0x05000000;
     color ^= 0x29000000;
     cx = x1 < x0;
@@ -37,6 +36,6 @@ void *add_rect_f4(unsigned int *ot, unsigned int *rect, unsigned int color)
     LWL_OFF(ot_next, ot, 2);
     SWL_OFF(link, ot, 2);
     SWL_OFF(ot_next, p, 2);
-    g_gtos_gpu_pkt_ptr = p + 1;
+    g_gpu_pkt_ptr = p + 1;
     return p;
 }

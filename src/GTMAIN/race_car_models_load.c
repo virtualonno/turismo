@@ -2,11 +2,12 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "gtmain_internal.h"
+#include "image_entry.h"
+#include "car_model_load.h"
+#include "race_entry.h"
 
-extern unsigned char g_gtmain_session_settings[];
-extern char g_gtmain_race_entries[];
-int load_car_models(char *, int, char **, char *);
-
+extern char g_gtmain_session_settings[];
+int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *tex_stage_buf);
 
 asm(".extern g_gtmain_race_display_timing_0, 6");
 
@@ -60,7 +61,7 @@ int load_race_car_models(void)
     load_car_archive_header((int)p, 0x4000);
     q = p + 0x4000;
 #endif
-    load_car_models(g_gtmain_race_entries, g_gtmain_active_car_count, bufs, q);
+    load_car_models((CarModelLoadEntry *)g_gtmain_race_entries, g_gtmain_active_car_count, (void **)bufs, q);
     __asm__("" : : "r"(q));
 #if defined(VERSION_US) || defined(VERSION_EU)
     sync_replay_car_count_west();
@@ -115,12 +116,6 @@ void tint_car_palette(unsigned short *dst, unsigned short *src, unsigned char *c
 
 struct ImageRect {
     short x, y, w, h;
-};
-
-struct ImageEntry {
-    unsigned short location;
-    unsigned char reserved[6];
-    unsigned char data[68];
 };
 
 extern short g_gtmain_race_display_img_ready;

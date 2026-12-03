@@ -1,4 +1,4 @@
-extern int g_gtmain_race_lap_limit;
+extern short g_gtmain_race_lap_limit;
 extern int g_gtmain_car0_finish_time;
 
 static void record_car_finish_time(int index, int value, int lap_time, int finish_time)

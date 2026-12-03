@@ -10,7 +10,7 @@ extern char k_gtmain_pause_game_end_label[];
 extern char k_gtmain_pause_continue_label[];
 #endif
 
-extern struct MenuBox g_gtmain_pause_menu_box;
+extern RECT g_gtmain_pause_menu_box;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 unsigned char g_gtmain_default_pause_items[] = { 1, 3, 0 };
@@ -46,10 +46,8 @@ char *g_gtmain_us_pause_label_table[8] = {
     (void *)&g_gtmain_str_pause_start_qualify, (void *)&g_gtmain_str_pause_start_finals, (void *)&g_gtmain_str_pause_skip_qualify, (void *)&g_gtmain_str_pause_ghost,
 };
 
-
 #ifdef VERSION_EU
-asm("\t.globl g_gtmain_eu_pause_active_list\ng_gtmain_eu_pause_active_list = g_gtmain_pause_active_list_ptr\n"
-    "\t.globl g_gtmain_eu_pause_label_table\ng_gtmain_eu_pause_label_table = g_gtmain_us_pause_label_table\n");
+
 #endif
 
 #ifdef VERSION_US
@@ -129,11 +127,11 @@ int pause_check_pads_eu(void)
 }
 #endif
 
-void set_pause_menu_items(unsigned char *table)
+void set_pause_menu_items(void *table)
 #else
 char **g_gtmain_pause_active_list_ptr = g_gtmain_default_pause_items;
 
-void set_pause_menu_items(char **table)
+void set_pause_menu_items(void *table)
 #endif
 {
     if (table == 0) {

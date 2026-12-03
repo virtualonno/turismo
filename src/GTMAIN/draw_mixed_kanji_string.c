@@ -2,7 +2,7 @@
    single-byte characters, drawn as spaced text; only while kanji are enabled. */
 #include "gtmain_internal.h"
 
-int glyph_cache_draw_kanji();
+int glyph_cache_draw_kanji(void *cache, unsigned short code, void *ot, unsigned int xy, unsigned int size);
 
 static void draw_mixed_kanji_string(int ot, int x, int y, unsigned char *str)
 {

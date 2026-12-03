@@ -1,8 +1,6 @@
 #include "track_node.h"
 #include "gtmain_internal.h"
 
-
-
 unsigned int *find_surface_polygon(void *map, int *pos);
 int interpolate_surface_height(void *map, int *poly, int *pos);
 

@@ -1,4 +1,4 @@
-int kanji_string_width_gtmain(int str)
+int kanji_string_width(int str)
 {
     int width;
 
@@ -12,5 +12,5 @@ int kanji_string_width_gtmain(int str)
     return width;
 }
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-asm("\t.globl\tkanji_string_width\nkanji_string_width = kanji_string_width_gtmain\n");
+
 #endif

@@ -1,15 +1,16 @@
 #include "gt_crt.h"
 #include "menu_event.h"
+#include "nav_rect.h"
 
 extern char g_gtmenu_cursor_clip_rects[];
-extern void (*g_gtmenu_active_event_handler)(void);
+extern void (*g_gtmenu_active_event_handler)(MenuEvent *);
 extern void menu_default_event(MenuEvent *event);
 extern unsigned int g_gtmenu_unlock_flags;
 extern unsigned short g_gtmenu_return_entry_mode;
 extern unsigned char g_gtmenu_gtos_player_state[];
 extern int g_gtmenu_nav_rects_built;
 extern int g_gtmenu_nav_rect_count;
-extern int g_gtmenu_nav_rects;
+extern NavRect *g_gtmenu_nav_rects;
 extern short g_gtmenu_title_idle_frames;
 
 #ifdef VERSION_US
@@ -23,7 +24,7 @@ void init_input(void);
 void page_widgets_reset(void);
 void shop_lists_init(void);
 void cursor_history_clear(void);
-void open_menu_entry_page(int);
+void open_menu_entry_page(int entry_mode);
 
 void gtmenu_init(void)
 {

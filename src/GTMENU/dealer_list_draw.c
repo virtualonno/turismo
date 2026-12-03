@@ -2,7 +2,6 @@
 #include "page_widget.h"
 #include "gtmenu_internal.h"
 
-
 void dealer_list_draw(int ot, PageWidget *widget)
 {
     ScrollList *list;

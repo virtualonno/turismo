@@ -31,7 +31,7 @@ void car_emit_clut_swap(unsigned int *ot, unsigned int car_idx, unsigned int scr
     xy0 |= y;
     xy1 = (x + 16) | y;
     wh = 0x00010010;
-    p = g_gtmain_prim_alloc_ptr;
+    p = g_gpu_pkt_ptr;
     p->move_src = xy1;
     p->restore_dst = xy1;
     p->save_cmd = 0x80000000;
@@ -49,5 +49,5 @@ void car_emit_clut_swap(unsigned int *ot, unsigned int car_idx, unsigned int scr
     LWL_OFF(ot_next, ot, 2);
     SWL_OFF(link, ot, 2);
     SWL_OFF(ot_next, p, 2);
-    g_gtmain_prim_alloc_ptr = p + 1;
+    g_gpu_pkt_ptr = p + 1;
 }

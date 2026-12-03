@@ -22,4 +22,15 @@ typedef struct PageWidgetList {
     int tail_reserved; /* cleared by page_widgets_reset */
 } PageWidgetList;
 
+/* A widget's box as passed to page_widget_alloc: two words, (x,y) then (w,h). */
+typedef struct PageWidgetBox {
+    int xy;
+    int wh;
+} PageWidgetBox;
+
+/* Return value of widget creation routines (4-byte struct returned via sret). */
+typedef struct {
+    ScrollList *list;
+} CreatedList;
+
 #endif

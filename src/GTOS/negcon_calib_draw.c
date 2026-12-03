@@ -4,22 +4,9 @@
 #include <string.h>
 #include "gtos_internal.h"
 #include "menu_context.h"
+#include "pad_config.h"
 #include "replay_file.h"
 /* Draws the neGcon calibration page in the options screen. */
-
-enum {
-    PAD_DEV_NEGCON = 2
-};
-
-enum {
-    PAD_ACTION_STEER = 2,
-    PAD_ACTION_ACCEL = 3,
-    PAD_ACTION_BRAKE = 4
-};
-
-enum {
-    PAD_CODE_ANALOG_BASE = 16
-};
 
 enum {
     NEGCON_CALIB_DRAW_STEER_MIN = 0,
@@ -110,21 +97,21 @@ extern char k_gtos_jp_ctrl_push_r_hint[];
 #endif
 
 int menu_palette_color(int index, int level);
-int pack_gray_rgb(int gray);
+int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
 int kanji_string_width(unsigned char *text);
 #endif
-int draw_text_kerned(int ot, int x, int y, int text, int spacing);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 int clamp_int(int val, int lo, int hi);
 void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, int y, int shade, int reference);
 void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, int limit, int ot, int x, int y, int shade, int selection, int lower, int upper);
 void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit, int ot, int x, int y, int shade, int selection, char *label);
-void bmp_font_select(int font);
-void font_set_code(int code);
-void bmp_font_set_color(unsigned int rgb);
+void font_set_face(int font);
+void font_set_mode(int code);
+void font_set_tint(unsigned int rgb);
 
 void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, PadProfile *profile, int slot, int mode)
 {
@@ -150,11 +137,11 @@ void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, Pad
         steer = buf->axis[0];
         negcon_draw_steer_capture_gauge(steer, 0, 255, screen, x - 128, y + 35, brightness, -1);
 #if defined(VERSION_US) || defined(VERSION_EU)
-        bmp_font_set_color(pack_gray_rgb(brightness >> 1));
-        bmp_font_select(2);
-        font_set_code(2);
+        font_set_tint(menu_gray_color(brightness >> 1));
+        font_set_face(2);
+        font_set_mode(2);
         msg = k_gtos_jp_ctrl_steer_max_prompt;
-        draw_text_kerned(screen, x - (font_text_width_spaced(2, msg, 0) >> 1), y + 140, msg, 0);
+        draw_spaced_text(screen, x - (font_text_width_spaced(2, msg, 0) >> 1), y + 140, msg, 0);
 #else
         msg = k_gtos_jp_ctrl_steer_max_prompt;
         draw_kanji_string(screen, x - (kanji_string_width(msg) >> 1), y + 140, msg);
@@ -166,11 +153,11 @@ void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, Pad
         steer = buf->axis[0];
         negcon_draw_steer_capture_gauge(steer, 0, 255, screen, x - 128, y + 35, brightness, g_gtos_negcon_calib_lo);
 #if defined(VERSION_US) || defined(VERSION_EU)
-        bmp_font_set_color(pack_gray_rgb(brightness >> 1));
-        bmp_font_select(2);
-        font_set_code(2);
+        font_set_tint(menu_gray_color(brightness >> 1));
+        font_set_face(2);
+        font_set_mode(2);
         msg = k_gtos_jp_ctrl_steer_opp_max_prompt;
-        draw_text_kerned(screen, x - (font_text_width_spaced(2, msg, 0) >> 1), y + 140, msg, 0);
+        draw_spaced_text(screen, x - (font_text_width_spaced(2, msg, 0) >> 1), y + 140, msg, 0);
 #else
         msg = k_gtos_jp_ctrl_steer_opp_max_prompt;
         draw_kanji_string(screen, x - (kanji_string_width(msg) >> 1), y + 140, msg);
@@ -219,25 +206,25 @@ void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, Pad
     if (g_gtos_pad_cfg_edit_focus != 0) {
         int col;
         char *exit_str;
-        bmp_font_select(1);
-        font_set_code(0);
+        font_set_face(1);
+        font_set_mode(0);
         if (choice == 7) {
             col = menu_palette_color(6, menu_pulse_channel(NEGCON_CALIB_PULSE_PRIMARY, brightness >> 1));
         } else {
             col = menu_palette_color(6, brightness >> 1);
         }
-        bmp_font_set_color(col);
+        font_set_tint(col);
         exit_str = STR_EXIT;
-        draw_text_kerned(screen, x - (font_text_width_spaced(1, exit_str, 0) >> 1) + 64, y + 24, exit_str, 0);
+        draw_spaced_text(screen, x - (font_text_width_spaced(1, exit_str, 0) >> 1) + 64, y + 24, exit_str, 0);
     }
 
     if (sel >= 0) {
         char *help;
 #if defined(VERSION_US) || defined(VERSION_EU)
-        bmp_font_select(1);
-        bmp_font_set_color(pack_gray_rgb(brightness >> 1));
+        font_set_face(1);
+        font_set_tint(menu_gray_color(brightness >> 1));
         help = k_gtos_analog_calib_help_table[sel];
-        draw_text_kerned(screen, x - (font_text_width_spaced(1, help, 0) >> 1), y + 146, help, 0);
+        draw_spaced_text(screen, x - (font_text_width_spaced(1, help, 0) >> 1), y + 146, help, 0);
 #else
         help = k_gtos_analog_calib_help_table[sel];
         draw_kanji_string(screen, x - (kanji_string_width(help) >> 1), y + 146, help);
@@ -247,11 +234,11 @@ void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, Pad
     if (g_gtos_pad_cfg_edit_focus != 0) {
         if (sel != 7) {
             char *hint;
-            bmp_font_set_color(menu_palette_color(7, brightness >> 1));
-            bmp_font_select(1);
-            font_set_code(0);
+            font_set_tint(menu_palette_color(7, brightness >> 1));
+            font_set_face(1);
+            font_set_mode(0);
             hint = STR_HINT;
-            draw_text_kerned(screen, x - (font_text_width_spaced(1, hint, 0) >> 1), y + 8, hint, 0);
+            draw_spaced_text(screen, x - (font_text_width_spaced(1, hint, 0) >> 1), y + 8, hint, 0);
         }
         if (steer >= 0) {
             int angle = steer - cfg->steer_center;
@@ -273,27 +260,18 @@ void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, Pad
    blocks into the save area, checks its EDC and starts it. */
 
 #ifndef offsetof
-#define offsetof(type, member) ((size_t)&((type *)0)->member)
+#include "gtos_state.h"
 #endif
 
 extern ReplayDir g_gtos_demo_replay_dir;
 
 void load_as_replay(char *data, int unused_size);
-int replay_fat_nth_sector(char *, int, int);
-int menu_push_screen(int);
-void menu_play_sfx(int);
-void kanji_cache_enable(void);
+int mc_replay_get_block(char *buf, int entry_idx, int step);
+void menu_play_sfx(int index);
+void kanji_enable(void);
 void shell_xa_poll(void);
-#ifdef VERSION_US
-int replay_load_list_input_us(void *input, void *unused_dir);
-#define replay_load_list_input replay_load_list_input_us
-#elif defined(VERSION_EU)
-int replay_load_list_input_eu(void *input, void *unused_dir);
-#define replay_load_list_input replay_load_list_input_eu
-#else
 int replay_load_list_input(void *input, void *unused_dir);
-#endif
-int calc_edc(char *, int);
+unsigned int calc_edc(const unsigned char *buf, unsigned int len);
 
 static int demo_replay_update(void)
 {
@@ -311,7 +289,7 @@ static int demo_replay_update(void)
     shell_xa_poll();
     result = MENU_ACTION_STAY;
     if (menu[0] != 0) {
-        kanji_cache_enable();
+        kanji_enable();
         dir = &g_gtos_demo_replay_dir;
         slot = replay_load_list_input(menu + 2, (char *)dir - offsetof(ReplayFileHeader, dir));
         switch (slot) {
@@ -331,7 +309,7 @@ static int demo_replay_update(void)
             i = 0;
             dest = g_gtos_mc_save_area;
             for (;;) {
-                int block = replay_fat_nth_sector(g_gtos_arcade_archive_buf, slot, i);
+                int block = mc_replay_get_block(g_gtos_arcade_archive_buf, slot, i);
                 printf("%d ", block);
                 result = block;
                 if (result < 0)
@@ -343,12 +321,12 @@ static int demo_replay_update(void)
             size = dir->entries[slot].blocks * REPLAY_SECTOR_SIZE;
             edc = dir->entries[slot].edc;
             data = g_gtos_mc_save_area;
-            if (edc != calc_edc(data, size)) {
+            if ((unsigned int)edc != calc_edc((const unsigned char *)data, size)) {
                 printf("    edc error.\n");
                 return MENU_ACTION_STAY;
             }
             load_as_replay(data, size);
-            menu_push_screen((int)k_gtos_replay_launch_screen_desc);
+            menu_stack_push((struct GTScreenDescriptor *)k_gtos_replay_launch_screen_desc);
             return MENU_ACTION_PUSH;
         }
     }

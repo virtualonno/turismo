@@ -46,10 +46,9 @@ extern struct GTScreenDescriptor g_gtmain_menu_root_screen_desc;
 asm("\t.extern\tresult_screen, 28\n");
 asm("\t.extern\tname_entry_screen, 28\n");
 
-int race_menu_run_loop_eu();
-int race_menu_run_loop();
-void xa_init_stream_sector_west();
-void xa_init_stream_sector();
+int race_menu_run_loop_eu(void);
+int race_menu_run_loop(void);
+void xa_init_stream_sector(void);
 void xa_stop(int wait);
 
 int arc_result_menu(int new_record, int rank, int lap_records, int total_records, int laps, int lap_count, int total, int mode, int theme_color, int give_machine)
@@ -87,7 +86,7 @@ int arc_result_menu(int new_record, int rank, int lap_records, int total_records
     name_entry_screen.banner_palette = theme_color;
     result_screen.banner_palette = theme_color;
 #if defined(VERSION_US) || defined(VERSION_EU)
-    xa_init_stream_sector_west();
+    xa_init_stream_sector();
 #else
     xa_init_stream_sector();
 #endif
@@ -141,7 +140,7 @@ extern char k_gtmain_str_result[];
 #endif
 
 int result_update(void);
-int result_screen_draw(int, int, int, int, int);
+int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int fade);
 int result_screen_init(void);
 int menu_screen_noop(void);
 
@@ -160,7 +159,7 @@ struct GTScreenDescriptor result_screen = {
 };
 
 int vs_result_update(void);
-int vs_result_draw(int, int, int, int, int);
+int vs_result_draw(int ot, int x, int y, int state, int brightness);
 int vs_result_init(void);
 struct GTScreenDescriptor vs_result_screen = {
     0x200,
@@ -195,7 +194,7 @@ void show_championship_race_result(int new_record, int rank, int unused, int fin
 }
 
 int speed_test_result_update(void);
-int speed_test_result_draw(int, int, int, int, int);
+int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade);
 int speed_test_result_init(void);
 struct GTScreenDescriptor speed_test_results_screen = {
     0x200,

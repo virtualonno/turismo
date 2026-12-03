@@ -1,4 +1,4 @@
-; GTOS (US and EU) font palette table, display flags, font graphics blob, and ISO directory cache header (23,136 B).
+; Font anti-alias lookup table, display flags, credits font graphics, and ISO directory cache header.
 	opt	c+
 	xref	g_gtos_cd_cached_dir_path
 	xdef	k_kanji_nibble_aa_lut

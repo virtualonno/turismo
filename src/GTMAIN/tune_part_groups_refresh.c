@@ -1,4 +1,4 @@
-void tune_group_refresh_labels();
+void tune_group_refresh_labels(int group);
 void tune_part_groups_refresh(void)
 {
     int group_idx;

@@ -53,7 +53,7 @@ void render_menu_model(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     cfg.pose.view.margin_y = 64;
     camera_build_frustum(cfgp);
     camera_build_frustum(cfgp);
-    transform_init((RenderPose *)cfg.pose.pos);
+    transform_init((PlacementTransform *)cfg.pose.pos);
     rotation_from_yxz((short *)cfg.pose.rot_mat.word, (short)cam_pitch, (short)cam_yaw, (short)cam_roll);
     cfg.pose.pos[0] = 0;
     cfg.pose.pos[1] = 0xcccc;
@@ -80,7 +80,7 @@ void render_menu_model(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     sp->env_fade = 0;
     sp->gte_off_x = gte_x;
     sp->gte_off_y = gte_y;
-    transform_init((RenderPose *)&sp->obj_xf);
+    transform_init((PlacementTransform *)&sp->obj_xf);
     rotation_from_yxz(sp->obj_xf.mat, (short)ry, (short)rx, (short)rz);
     obj->pos[0] = x;
     sp->obj_xf.pos[1] = y;
@@ -93,4 +93,51 @@ void render_menu_model(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     sp->flip_cull = 0;
     sp->ot = (unsigned int *)ot;
     car_body_render(sp, (char *)car + 60, 1);
+}
+
+/* Sets a spinning model's start pose: its rotation, its position and the
+ * halfword after the position. */
+
+typedef struct SpinObject {
+    short rot[3];
+    short rot_align_padding;
+    int pos[3];
+    short f14;
+} SpinObject;
+
+void pad_info_act_gtos_alias(SpinObject *obj)
+{
+    obj->rot[0] = 0x4c0;
+    obj->rot[1] = 0x6a0;
+    obj->pos[1] = 12000;
+    obj->rot[2] = 0;
+    obj->pos[0] = 0;
+    obj->pos[2] = -864000;
+    obj->f14 = 120;
+}
+
+struct SpinObjUpdate {
+    short rx, ry, rz, pad;
+    int x, y, z;
+    short cnt;
+};
+
+void spin_object_update(struct SpinObjUpdate *obj, int idle_spin)
+{
+    if (obj->cnt > 0) {
+        obj->rx = (obj->rx + 24) & 0xfff;
+        obj->ry = (obj->ry + 20) & 0xfff;
+        obj->rz = obj->rz & 0xfff;
+        obj->cnt--;
+        obj->x = obj->x;
+        obj->y -= 100;
+        obj->z += 7200;
+    } else if (idle_spin != 0) {
+        obj->ry = (obj->ry + 12) & 0xfff;
+    }
+}
+
+void spin_object_draw(struct Obj *obj, int ot, int x, int y, int a4, int a5, int a6, unsigned short a7, int a8, unsigned short a9, int a10, int a11, int a12)
+{
+    render_menu_model(ot, x, y, 0, 0, 0, obj->rx, obj->ry, obj->rz, obj->x, obj->y, obj->z, a4, a5, a6, a7, a8, a9, a10, a11, a12);
 }

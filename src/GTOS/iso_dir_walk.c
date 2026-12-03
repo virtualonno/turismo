@@ -2,12 +2,13 @@
 #include <sys/types.h>
 #include <libcd.h>
 #include "gtos_internal.h"
+#include "iso_walk.h"
+#include <strings.h>
 
 extern int g_gtos_iso_cached_file_lba;
 void *g_gtmain_cd_sector_dest_ptr = 0;
-signed char g_gtos_iso_walk_state = 0;
+signed char g_gtos_iso_walk_state = ISO_WALK_IDLE;
 extern char g_gtos_cd_cached_dir_path[];
-int strncmp(const char *, const char *, int);
 
 int iso_dir_walk_sector_cb(void)
 {
@@ -23,13 +24,13 @@ int iso_dir_walk_sector_cb(void)
     ret = 0;
     state = g_gtos_iso_walk_state;
     switch (state) {
-    case 1:
+    case ISO_WALK_PVD:
         {
-            unsigned char *p = g_gtos_iso_sector_buf;
+            unsigned char *p = g_iso_sector_buf;
             int type = p[0];
             if (type == 255 || strncmp((const char *)(p + 1), "CD001", 5) != 0) {
                 iso_dir_reset_gtos();
-                state = 0;
+                state = ISO_WALK_IDLE;
                 ret = 1;
             } else {
                 if (type == 1) {
@@ -38,7 +39,7 @@ int iso_dir_walk_sector_cb(void)
                     g_gtos_cd_read_cur_lba = lba;
                     __asm__ volatile("" : : : "memory");
                     g_gtos_iso_path_cursor_ptr = g_gtos_cd_cached_dir_path;
-                    state = 2;
+                    state = ISO_WALK_DIR;
                     if (ent != 0) {
                         g_gtmain_cd_sector_dest_ptr = ent;
                     }
@@ -46,7 +47,7 @@ int iso_dir_walk_sector_cb(void)
             }
         }
         break;
-    case 2:
+    case ISO_WALK_DIR:
         {
             char *src = g_gtos_iso_path_cursor_ptr;
             if (*src != 0) {
@@ -65,13 +66,13 @@ int iso_dir_walk_sector_cb(void)
                 if (ent != 0) {
                     g_gtos_cd_read_cur_lba = (*(struct { int w; } __attribute__((packed)) *)(ent + 2)).w;
                     __asm__ volatile("" : : : "memory");
-                    g_gtmain_cd_sector_dest_ptr = g_gtos_iso_sector_buf;
+                    g_gtmain_cd_sector_dest_ptr = g_iso_sector_buf;
                     break;
                 }
             }
         }
     default:
-        state = 0;
+        state = ISO_WALK_IDLE;
         ret = 1;
         break;
     }
@@ -81,19 +82,18 @@ int iso_dir_walk_sector_cb(void)
 
 void iso_dir_reset_gtos(void)
 {
-    g_gtos_iso_walk_state = 0;
+    g_gtos_iso_walk_state = ISO_WALK_IDLE;
     g_gtos_iso_cached_file_lba = -1;
     g_gtos_cd_cached_dir_path[0] = 0;
 }
 
 void cd_dir_load_start(void)
 {
-    g_gtos_iso_walk_state = 1;
-    g_gtmain_cd_sector_dest_ptr = g_gtos_iso_sector_buf;
-    cd_set_sector_cb_gtos((int)iso_dir_walk_sector_cb);
-    cd_read_begin_lba(0x10);
+    g_gtos_iso_walk_state = ISO_WALK_PVD;
+    g_gtmain_cd_sector_dest_ptr = g_iso_sector_buf;
+    cd_set_sector_cb((int)iso_dir_walk_sector_cb);
+    cd_read_start_lba(0x10);
 }
-
 
 int iso_dir_lookup_cache(char *dir_path)
 {
@@ -104,5 +104,4 @@ int iso_dir_lookup_cache(char *dir_path)
     crt_strcpy(g_gtos_cd_cached_dir_path, dir_path);
     return -1;
 }
-
 

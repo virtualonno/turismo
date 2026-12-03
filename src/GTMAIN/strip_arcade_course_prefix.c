@@ -14,7 +14,6 @@ const char result_course_hifi_outbahn[16] = "hifi_outbahn";
 const char result_course_hifi_highway[16] = "hifi_highway";
 const char result_course_hifi_shortway[16] = "hifi_shortway";
 
-
 char *strip_arcade_course_prefix(char *name)
 {
     if (strncmp(name, "ARCADE ", 7) == 0) {
@@ -23,5 +22,5 @@ char *strip_arcade_course_prefix(char *name)
     return name;
 }
 #if defined(VERSION_US) || defined(VERSION_EU)
-asm("\t.globl\tdisp_set_clear_color\ndisp_set_clear_color = strip_arcade_course_prefix\n");
+
 #endif

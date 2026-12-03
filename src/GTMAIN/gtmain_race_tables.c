@@ -1,4 +1,4 @@
-/* GTMAIN championship race car/course/prize tables (0x80090870..0x800912B7 + .rdata strings). */
+/* Championship and arcade race car, course, and prize tables. */
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 char *g_gtmain_arcade_class_a_cars[49] = {

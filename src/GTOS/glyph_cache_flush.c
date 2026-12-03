@@ -17,7 +17,7 @@ struct GlyphCache {
     int palette;                    /* two 4bpp pixel values, in bits 0-3 and 16-19 */
 };
 
-int glyph_cache_flush_gtos(struct GlyphCache *cache)
+int glyph_cache_flush(struct GlyphCache *cache)
 {
     int pool;
 
@@ -32,8 +32,7 @@ int glyph_cache_flush_gtos(struct GlyphCache *cache)
 
 /* Glyph cache: clears a cache's header and sets its default colour and palette. */
 
-
-void glyph_cache_init_gtos(struct GlyphCache *cache)
+void glyph_cache_reset(struct GlyphCache *cache)
 {
     crt_memset(cache, 0, 0x30);
     cache->color = 0x808080;

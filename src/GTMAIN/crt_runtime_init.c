@@ -2,7 +2,6 @@
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
-
 void crt_runtime_init(void)
 {
     heap_init();

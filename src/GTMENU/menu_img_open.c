@@ -1,9 +1,10 @@
 #include "archive.h"
 #include "resource_name_index.h"
 #include "gtmenu_internal.h"
+#include "heap.h"
 
 extern ResourceNameIndex g_gtmenu_img_name_index;
-int cd_open_archive_header();
+void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
 
 extern int g_gtmenu_img_arc_header;
 const char g_menu_img_arc[] = "menu_img.arc";
@@ -23,10 +24,10 @@ void menu_img_open(
     int lba;
     int loaded;
 
-    arc = (ArchiveHeader *)cd_open_archive_header((int)g_menu_img_arc, (int)&lba, 0, 0);
+    arc = (ArchiveHeader *)archive_read_header((char *)g_menu_img_arc, &lba, 0, 0);
     g_gtmenu_img_arc_header = (int)arc;
     g_gtmenu_img_arc_base_lba = (arc->entries[index].offset >> 11) + lba;
-    loaded = cd_open_archive_header(0, (int)&g_gtmenu_img_arc_base_lba, 0, 0);
+    loaded = (int)archive_read_header(0, &g_gtmenu_img_arc_base_lba, 0, 0);
     base = (char *)g_gtmenu_raw_arc_base;
     arc_val = ((ArchiveHeader *)base)->entries[1].offset;
     g_gtmenu_img_arc_toc_ptr = loaded;
@@ -34,6 +35,53 @@ void menu_img_open(
 #else
     arc_val = g_gtmenu_raw_arc_base;
     build_resource_name_index(&g_gtmenu_img_name_index, (char *)(arc_val + ((ArchiveHeader *)arc_val)->entries[1].offset));
-    g_gtmenu_img_arc_toc_ptr = cd_open_archive_header((int)g_menu_img_arc, (int)&g_gtmenu_img_arc_base_lba, 0, 0);
+    g_gtmenu_img_arc_toc_ptr = (int)archive_read_header((char *)g_menu_img_arc, &g_gtmenu_img_arc_base_lba, 0, 0);
 #endif
+}
+
+extern const char g_menu_img_arc[];
+void * archive_read_entry();
+
+int menu_img_load(char *name)
+{
+    int index;
+
+    index = find_resource_name(&g_gtmenu_img_name_index, name);
+    return archive_read_entry((int)g_menu_img_arc, g_gtmenu_img_arc_toc_ptr, g_gtmenu_img_arc_base_lba, index, 0, 0);
+}
+
+void menu_img_load_tim(int name, int clut_xy, int clut_wh, int pixel_xy, int pixel_wh, int pixels_first)
+{
+    int px_wh;
+    int px_first;
+    int tim;
+
+    px_wh = pixel_wh;
+    px_first = pixels_first;
+    tim = menu_img_load(name);
+    upload_tim_image(tim, clut_xy, clut_wh, pixel_xy, px_wh, px_first);
+    heap_free(tim);
+}
+
+extern ResourceNameIndex g_gtmenu_seq_name_index;
+
+int menu_seq_find(char *name)
+{
+    int index;
+    int arc;
+
+    index = find_resource_name(&g_gtmenu_seq_name_index, name);
+    arc = g_gtmenu_seq_arc_base_ptr;
+    return arc + ((ArchiveHeader *)(arc + (((index << 1) + index) << 2)))->entries[0].offset;
+}
+
+void menu_seq_init(void)
+{
+    int arc_base;
+    int seq_raw;
+
+    arc_base = g_gtmenu_raw_arc_base;
+    build_resource_name_index(&g_gtmenu_seq_name_index, (char *)(arc_base + ((ArchiveHeader *)arc_base)->entries[2].offset));
+    seq_raw = g_gtmenu_raw_arc_base;
+    g_gtmenu_seq_arc_base_ptr = seq_raw + ((ArchiveHeader *)seq_raw)->entries[3].offset;
 }

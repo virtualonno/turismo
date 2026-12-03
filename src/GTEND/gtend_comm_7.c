@@ -1,3 +1,3 @@
-/* GTEND common block 7 (0x80058a00). */
+/* Common storage block 7: reserved alignment slot. */
 
 int _gtend_pad_47530;

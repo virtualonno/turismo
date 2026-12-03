@@ -1,10 +1,12 @@
 #include "vector_math.h"
 #include "gtmain_internal.h"
 
-struct ImageEntry {
-    unsigned short location;
-    unsigned char reserved[6];
-    unsigned char data[68];
+#include "image_entry.h"
+
+enum {
+    CAR_TEX_BANK_HIGH = 0,
+    CAR_TEX_BANK_BASE = 1,
+    CAR_TEX_BANK_MID = 2
 };
 
 struct RenderCtx;
@@ -72,10 +74,9 @@ struct CarModelRenderCtx {
 };
 
 extern struct ImageEntry g_gtmain_car_image_entries[];
-int car_body_render(struct CarModelRenderCtx *, void *, int);
-void wheel_mesh_render(struct RenderCtx *, int, int);
-void render_shadow_mesh(struct RenderCtx *, struct ShadowMesh *);
-
+int car_body_render(void *, void *, int);
+void wheel_mesh_render(void *, int, int);
+void car_shadow_render(void *, void *);
 
 int draw_car_model(struct CarModelRenderCtx *out, struct CarRenderInput *in, int mode)
 {
@@ -90,12 +91,12 @@ int draw_car_model(struct CarModelRenderCtx *out, struct CarRenderInput *in, int
     out->placement = in->nearPlacement;
     location = g_gtmain_car_image_entries[in->image].location;
     switch (in->visual.image.mode) {
-    case 1:
+    case CAR_TEX_BANK_BASE:
         break;
-    case 2:
+    case CAR_TEX_BANK_MID:
         location += 256;
         break;
-    case 0:
+    case CAR_TEX_BANK_HIGH:
         location += 512;
         break;
     }
@@ -159,7 +160,7 @@ int draw_car_model(struct CarModelRenderCtx *out, struct CarRenderInput *in, int
     }
     if ((unsigned int)result < 2) {
         out->placement = in->farPlacement;
-        render_shadow_mesh((struct RenderCtx *)out, assets->shadow);
+        car_shadow_render((struct RenderCtx *)out, assets->shadow);
     }
     return result;
 }

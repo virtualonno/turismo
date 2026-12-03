@@ -1,16 +1,14 @@
-#include "arcade_unlock.h"
-
 /* Enter handler for the Course Selection screen. */
-
-#if defined(VERSION_US) || defined(VERSION_EU)
+#include "arcade_unlock.h"
 #include "menu_list.h"
+#include "region.h"
 
 extern unsigned char g_gtos_course_movie_ids_normal_west[];
 extern char g_gtos_course_unlock_flags_west[];
 extern struct MenuList g_gtos_course_list_normal_west;
 extern unsigned char g_gtos_course_movie_ids_hifi_west[];
 extern struct MenuList g_gtos_course_list_hifi_west;
-extern int g_gtos_main_menu_dest_id;
+extern signed char g_gtos_main_menu_dest_id;
 void course_movie_init(void);
 void course_movie_select(int clip_id);
 void course_load_preview_tim(int entry);
@@ -36,14 +34,13 @@ int course_select_enter(void)
     course_movie_init();
     if (*(char *)&g_gtos_main_menu_dest_id == 6) {
         menu_list_reset(&g_gtos_course_list_hifi_west);
-        course_load_preview_tim(0x2c);
+        course_load_preview_tim(COURSE_PREVIEW_TIM_HIFI);
         movie = g_gtos_course_movie_ids_hifi_west[0];
     } else {
         menu_list_reset(&g_gtos_course_list_normal_west);
-        course_load_preview_tim(0x24);
+        course_load_preview_tim(COURSE_PREVIEW_TIM_NORMAL);
         movie = g_gtos_course_movie_ids_normal_west[0];
     }
     course_movie_select(movie);
     return 0;
 }
-#endif

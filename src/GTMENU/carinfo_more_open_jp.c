@@ -6,35 +6,36 @@ typedef struct {
     unsigned char tail_padding[432];
 } CarInfoEntry;
 
-extern int g_gtmenu_carinfo_more_return_page;
+extern short g_gtmenu_carinfo_more_ret_page;
 extern short g_gtmenu_carinfo_more_option;
 extern const unsigned short *g_gtmenu_carinfo_more_car;
 extern int g_gtmenu_jp_carinfo_prev_handler;
 extern char g_gtmenu_jp_carinfo_page1_htm[];
 extern char g_gtmenu_jp_carinfo_page2_htm[];
 extern char g_gtmenu_jp_carinfo_page3_htm[];
-extern int g_gtmenu_active_event_handler;
+extern void (*g_gtmenu_active_event_handler)(MenuEvent *);
 extern unsigned short g_gtmenu_prev_page_id;
 extern volatile unsigned short g_gtmenu_cur_page_id;
 
-int car_db_get_table(int);
-void load_menu_page(char *);
-void car_preview_set_pitch_gtmenu(int);
+struct CarDb;
+struct CarDb *car_db_get_table(int idx);
+void load_menu_page(char *page_name);
+void car_preview_set_pitch_gtmenu(int pitch);
 void carinfo_more_event(MenuEvent *event);
 
 void carinfo_more_open_jp(const unsigned short *car, int page, char option)
 {
-    int base = car_db_get_table(13) + 24;
+    int base = (int)car_db_get_table(13) + 24;
     unsigned short index = (*car & 0xfff) - 1;
     unsigned int offset = index * sizeof(CarInfoEntry);
     const char *name = (const char *)(offset + base);
 
     if (name[4] != 'r' && name[1] != '-') {
-        volatile int *handler = &g_gtmenu_active_event_handler;
+        volatile int *handler = (volatile int *)&g_gtmenu_active_event_handler;
         int previous = *handler;
         unsigned short previousPage;
 
-        *(short *)&g_gtmenu_carinfo_more_return_page = page;
+        *(short *)&g_gtmenu_carinfo_more_ret_page = page;
         *(char *)&g_gtmenu_carinfo_more_option = option;
         g_gtmenu_carinfo_more_car = car;
         g_gtmenu_jp_carinfo_prev_handler = previous;

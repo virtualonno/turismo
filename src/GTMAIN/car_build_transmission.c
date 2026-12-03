@@ -1,7 +1,29 @@
 #include "gt_render.h"
 #include "engine_curve.h"
 
-int curve_eval_i32(EngineCurve *, int);
+enum {
+    CAR_LAYOUT_FR = 0,
+    CAR_LAYOUT_FF = 1,
+    CAR_LAYOUT_4WD = 2,
+    CAR_LAYOUT_MR = 3
+};
+
+enum {
+    AWD_FRONT_BIAS = 0,
+    AWD_REAR_BIAS_A = 1,
+    AWD_REAR_BIAS_B = 2,
+    AWD_ACTIVE_SPLIT = 3
+};
+
+enum {
+    DRIVE_TYPE_RWD = 0,
+    DRIVE_TYPE_FWD = 1,
+    DRIVE_TYPE_AWD_FRONT = 2,
+    DRIVE_TYPE_AWD_REAR = 3,
+    DRIVE_TYPE_AWD_ACTIVE = 4
+};
+
+int curve_eval_i32(void *, int);
 void car_build_transmission(TransmissionCarSpec *car, Transmission *trans, EngineCurve *eng, int unused)
 {
     int i;
@@ -13,30 +35,30 @@ void car_build_transmission(TransmissionCarSpec *car, Transmission *trans, Engin
     int max_trq;
 
     switch (car->drivetrain) {
-    case 0:
-    case 3:
-        trans->drive_type = 0;
+    case CAR_LAYOUT_FR:
+    case CAR_LAYOUT_MR:
+        trans->drive_type = DRIVE_TYPE_RWD;
         trans->rear_drive = 1;
         trans->torque_split = 0;
         break;
-    case 1:
-        trans->drive_type = 1;
+    case CAR_LAYOUT_FF:
+        trans->drive_type = DRIVE_TYPE_FWD;
         trans->rear_drive = 0;
         trans->torque_split = 0;
         break;
-    case 2:
+    case CAR_LAYOUT_4WD:
         switch (car->awd_type) {
-        case 0:
-            trans->drive_type = 2;
+        case AWD_FRONT_BIAS:
+            trans->drive_type = DRIVE_TYPE_AWD_FRONT;
             trans->rear_drive = 0;
             break;
-        case 1:
-        case 2:
-            trans->drive_type = 3;
+        case AWD_REAR_BIAS_A:
+        case AWD_REAR_BIAS_B:
+            trans->drive_type = DRIVE_TYPE_AWD_REAR;
             trans->rear_drive = 1;
             break;
-        case 3:
-            trans->drive_type = 4;
+        case AWD_ACTIVE_SPLIT:
+            trans->drive_type = DRIVE_TYPE_AWD_ACTIVE;
             trans->rear_drive = 1;
             break;
         }
@@ -82,13 +104,13 @@ void car_build_transmission(TransmissionCarSpec *car, Transmission *trans, Engin
 
     wheel_inert = 0;
     switch (trans->drive_type) {
-    case 1:
-    case 2:
+    case DRIVE_TYPE_FWD:
+    case DRIVE_TYPE_AWD_FRONT:
         wheel_inert = trans->wheel_inertia[0];
         break;
-    case 0:
-    case 3:
-    case 4:
+    case DRIVE_TYPE_RWD:
+    case DRIVE_TYPE_AWD_REAR:
+    case DRIVE_TYPE_AWD_ACTIVE:
         wheel_inert = trans->wheel_inertia[1];
         break;
     }
@@ -138,14 +160,14 @@ void car_build_transmission(TransmissionCarSpec *car, Transmission *trans, Engin
 
     for (i = 0; i <= trans->num_gears; i++) {
         switch (trans->drive_type) {
-        case 0:
-        case 3:
-        case 4:
+        case DRIVE_TYPE_RWD:
+        case DRIVE_TYPE_AWD_REAR:
+        case DRIVE_TYPE_AWD_ACTIVE:
             trans->speed_factor[i] =
                 ((long long)trans->total_ratio[i] << 12) / ((trans->tire_radius[1] * 25736) / 4096);
             break;
-        case 1:
-        case 2:
+        case DRIVE_TYPE_FWD:
+        case DRIVE_TYPE_AWD_FRONT:
             trans->speed_factor[i] =
                 ((long long)trans->total_ratio[i] << 12) / ((trans->tire_radius[0] * 25736) / 4096);
             break;

@@ -1,4 +1,4 @@
-; GTOS (US and EU) bitmap fonts 0..3 and glyph kerning pointer tables (81,664 B).
+; Latin-script bitmap fonts 0..3 and glyph kerning pointer tables.
 	opt	c+
 	xdef	font0_glyphs
 	xdef	font0_kerns

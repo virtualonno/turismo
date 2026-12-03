@@ -1,7 +1,7 @@
 #include "gtmain_internal.h"
 #include "race_font.h"
 
-void *gtmain_add_draw_area(unsigned int *, unsigned int, unsigned int, unsigned int);
+void *add_draw_area(unsigned int *ot, unsigned int offset, unsigned int top_left, unsigned int bottom_right);
 #if defined(VERSION_US) || defined(VERSION_EU)
 void font_set_face(int font);
 void font_set_tint(unsigned int);
@@ -22,11 +22,11 @@ void draw_description_panel(int ot, int text)
     y -= g_gtmain_license_desc_scroll_subpx;
     offset = -(g_gtmain_back_buffer_idx != 0) & 0xf0;
     packed = offset << 11;
-    gtmain_add_draw_area((unsigned int *)ot, packed, offset << 10, ((offset + 239) << 10) | 319);
+    add_draw_area((unsigned int *)ot, packed, offset << 10, ((offset + 239) << 10) | 319);
     font_set_face(RACE_FONT_8);
     font_set_tint(0x808080);
     draw_description_text(text, 1, y, ot);
-    gtmain_add_draw_area((unsigned int *)ot, packed, ((offset + 64) << 10) | 8, ((offset + 195) << 10) | 311);
+    add_draw_area((unsigned int *)ot, packed, ((offset + 64) << 10) | 8, ((offset + 195) << 10) | 311);
 #else
     int x;
     int count;
@@ -35,7 +35,7 @@ void draw_description_panel(int ot, int text)
 
     y = 64;
     offset = -(g_gtmain_back_buffer_idx != 0) & 0xf0;
-    gtmain_add_draw_area((unsigned int *)ot, offset << 11, offset << 10, ((offset + 239) << 10) | 319);
+    add_draw_area((unsigned int *)ot, offset << 11, offset << 10, ((offset + 239) << 10) | 319);
     count = g_gtmain_license_desc_scroll_row;
     x = 22;
     if (count != 0) {
@@ -56,6 +56,6 @@ void draw_description_panel(int ot, int text)
         --count;
         y += 18;
     }
-    gtmain_add_draw_area((unsigned int *)ot, offset << 11, ((offset + 64) << 10) | 8, ((offset + 189) << 10) | 311);
+    add_draw_area((unsigned int *)ot, offset << 11, ((offset + 64) << 10) | 8, ((offset + 189) << 10) | 311);
 #endif
 }

@@ -1,6 +1,8 @@
 #ifndef GTMENU_PAGE_BREAK_H
 #define GTMENU_PAGE_BREAK_H
 
-void append_page_spaced_break(void *list, int flags);
+#include "page_node.h"
+
+void append_page_spaced_break(PageNode **list, int flags);
 
 #endif

@@ -6,10 +6,10 @@
 #include "options.h"
 #include "bgm_menu_item.h"
 
-int pack_gray_rgb(int);
-int draw_text_kerned(int, int, int, int, int);
-void bmp_font_select(int);
-void bmp_font_set_color(unsigned int);
+int menu_gray_color(int gray);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
 
 typedef struct {
     unsigned char raw[41];
@@ -20,7 +20,7 @@ struct OptionItem {
     void *ptr;
 };
 
-extern char g_gtos_opt_cfg1_items[];
+extern struct OptCfg1Item g_gtos_opt_cfg1_items[];
 extern unsigned char g_boot_ot_buf;
 extern short g_gtos_opt_view_vol_fov_values[];
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -49,7 +49,7 @@ extern unsigned char g_gtos_opt_flags_or_replay_entries;
 #define OPT_FLAGS g_gtos_opt_flags_or_replay_entries
 #endif
 extern struct ScrollMenu *g_gtos_opt_page_menus[];
-extern struct MenuList g_gtos_opt_page_carousel_jp;
+extern struct MenuList s_opt_page_carousel_hdr;
 extern signed char g_gtos_opt_page_carousel_anim;
 extern signed char g_gtos_option_subpage_active;
 extern struct MenuContext *g_gtos_active_menu_ctx;
@@ -74,16 +74,12 @@ int option_screen_enter(void);
 int options_enter_us(void);
 #define OPT_INIT_FN options_enter_us
 #endif
-void menu_screen_noop(void);
+int menu_screen_noop(void);
 
 struct ScrollMenu g_gtos_opt_cfg1_menu = { 6, 0, 6, 16, (struct ScrollMenuItem *)g_gtos_opt_cfg1_items, 1, 12, 4, 1, 0, 0, 0 };
 char *g_gtos_opt_view_pos_labels_west[3] = { g_gtos_loc_strings_buf + 0x1f56, g_gtos_loc_strings_buf + 0x1f0f, g_gtos_loc_strings_buf + 0x1f1d };
 char *g_gtos_opt_chase_view_labels_west[3] = { g_gtos_loc_strings_buf + 0x1ef4, g_gtos_loc_strings_buf + 0x1f06, g_gtos_loc_strings_buf + 0x1efc };
-struct {
-    char *labels[3];
-    unsigned short fov_values[4];
-    unsigned short limits[4];
-} g_gtos_opt_view_vol_cfg_west = {
+struct OptViewVolCfgWest g_gtos_opt_view_vol_cfg_west = {
     { g_gtos_loc_strings_buf + 0x1ee4, g_gtos_loc_strings_buf + 0x1eec, g_gtos_loc_strings_buf + 0x1edd },
     { 0x00f4, 0x00d6, 0x009a, 0x0000 },
     { 0x0003, 0x0003, 0x0002, 0x0003 },
@@ -159,13 +155,8 @@ char *g_gtos_opt_page_titles[6] = {
     g_gtos_loc_strings_buf + 0x206f, g_gtos_loc_strings_buf + 0x2086, g_gtos_loc_strings_buf + 0x1e4d,
 };
 static int s_opt_page_carousel_items_west[18] = { 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0 };
-static struct {
-    unsigned int count_and_width;
-    unsigned int height_and_spacing;
-    void *items;
-    unsigned int flags_and_anim;
-} s_opt_page_carousel_hdr = { 0x00f00006, 0x00000030, s_opt_page_carousel_items_west, 0 };
-void cd_pause();
+struct MenuList s_opt_page_carousel_hdr = { 6, 0, 0xf0, 0x30, 0, (char *)s_opt_page_carousel_items_west, 0, 0, 0, 0 };
+void cd_pause(int wait);
 int music_track_from_id(int track_id);
 int xa_set_track(int track, int loop);
 #else
@@ -175,51 +166,45 @@ char *g_gtos_opt_page_titles[5] = {
     g_gtos_loc_strings_buf + 0x206f, g_gtos_loc_strings_buf + 0x2086,
 };
 static int s_opt_page_carousel_items_west[15] = { 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0 };
-static struct {
-    unsigned int count_and_width;
-    unsigned int height_and_spacing;
-    void *items;
-    unsigned int flags_and_anim;
-} s_opt_page_carousel_hdr = { 0x00f00005, 0x00000030, s_opt_page_carousel_items_west, 0 };
+struct MenuList s_opt_page_carousel_hdr = { 5, 0, 0xf0, 0x30, 0, (char *)s_opt_page_carousel_items_west, 0, 0, 0, 0 };
 #endif
 void *g_gtos_options_screen[7] = {
     (void *)0x200, g_gtos_loc_strings_buf + 0x1bbc, (void *)option_screen_update, (void *)option_screen_draw_west,
     (void *)OPT_INIT_FN, (void *)menu_screen_noop, (void *)0x10,
 };
-asm(
-    "\t.globl\tg_gtos_opt_view_vol_fov_values\ng_gtos_opt_view_vol_fov_values = g_gtos_opt_view_vol_cfg_west + 12\n"
-    "\t.globl\tg_gtos_opt_view_status_limits\ng_gtos_opt_view_status_limits = g_gtos_opt_view_vol_cfg_west + 20\n"
-    "\t.globl\tg_gtos_opt_view_status_items\ng_gtos_opt_view_status_items = s_opt_view_status_items\n"
-    "\t.globl\tg_gtos_opt_ctrl_cfg_items\ng_gtos_opt_ctrl_cfg_items = s_opt_pad_cfg_items\n"
-    "\t.globl\tg_gtos_opt_analog_1p_menu\ng_gtos_opt_analog_1p_menu = s_opt_analog_1p_menu\n"
-    "\t.globl\tg_gtos_opt_analog_1p_cursor_us\ng_gtos_opt_analog_1p_cursor_us = s_opt_analog_1p_menu + 1\n"
-    "\t.globl\tg_gtos_opt_analog_2p_menu_us\ng_gtos_opt_analog_2p_menu_us = s_opt_analog_2p_menu_west\n"
-    "\t.globl\tg_gtos_opt_analog_2p_cursor_us\ng_gtos_opt_analog_2p_cursor_us = s_opt_analog_2p_menu_west + 1\n"
-    "\t.globl\tg_gtos_opt_page_menus_us\ng_gtos_opt_page_menus_us = g_gtos_opt_page_menus\n"
-    "\t.globl\tg_gtos_opt_page_carousel_jp\ng_gtos_opt_page_carousel_jp = s_opt_page_carousel_hdr\n"
-    "\t.globl\tg_gtos_opt_page_carousel_west\ng_gtos_opt_page_carousel_west = s_opt_page_carousel_hdr\n"
-    "\t.globl\tg_gtos_opt_page_carousel_flags_us\ng_gtos_opt_page_carousel_flags_us = s_opt_page_carousel_hdr + 12\n"
-    "\t.globl\tg_gtos_opt_page_carousel_anim\ng_gtos_opt_page_carousel_anim = s_opt_page_carousel_hdr + 14\n"
-#ifdef VERSION_EU
-    "\t.globl\tg_gtos_opt_ctrl_2p_cursor_eu\ng_gtos_opt_ctrl_2p_cursor_eu = g_gtos_opt_ctrl_cfg_2p_menu + 1\n"
-    "\t.globl\tg_gtos_opt_analog_1p_cursor_eu\ng_gtos_opt_analog_1p_cursor_eu = s_opt_analog_1p_menu + 1\n"
-    "\t.globl\tg_gtos_opt_analog_2p_menu_eu\ng_gtos_opt_analog_2p_menu_eu = s_opt_analog_2p_menu_west\n"
-    "\t.globl\tg_gtos_opt_analog_2p_cursor_eu\ng_gtos_opt_analog_2p_cursor_eu = s_opt_analog_2p_menu_west + 1\n"
-    "\t.globl\tg_gtos_opt_page_menus_eu\ng_gtos_opt_page_menus_eu = g_gtos_opt_page_menus\n"
-    "\t.globl\tg_gtos_opt_page_carousel_flags_eu\ng_gtos_opt_page_carousel_flags_eu = s_opt_page_carousel_hdr + 12\n"
-#endif
-);
+asm("\t.globl\tg_gtos_opt_view_vol_fov_values\n"
+    "g_gtos_opt_view_vol_fov_values = g_gtos_opt_view_vol_cfg_west + 12\n"
+    "\t.globl\tg_gtos_opt_view_status_limits\n"
+    "g_gtos_opt_view_status_limits = g_gtos_opt_view_vol_cfg_west + 20\n"
+    "\t.globl\tg_gtos_opt_analog_1p_menu\n"
+    "g_gtos_opt_analog_1p_menu = s_opt_analog_1p_menu\n"
+    "\t.globl\tg_gtos_opt_analog_1p_cursor_us\n"
+    "g_gtos_opt_analog_1p_cursor_us = s_opt_analog_1p_menu + 1\n"
+    "\t.globl\tg_gtos_opt_analog_2p_menu_us\n"
+    "g_gtos_opt_analog_2p_menu_us = s_opt_analog_2p_menu_west\n"
+    "\t.globl\tg_gtos_opt_analog_2p_cursor_us\n"
+    "g_gtos_opt_analog_2p_cursor_us = s_opt_analog_2p_menu_west + 1\n"
+    "\t.globl\tg_gtos_opt_page_carousel_flags_us\n"
+    "g_gtos_opt_page_carousel_flags_us = s_opt_page_carousel_hdr + 12\n"
+    "\t.globl\tg_gtos_opt_page_carousel_anim\n"
+    "g_gtos_opt_page_carousel_anim = s_opt_page_carousel_hdr + 14\n"
+    "\t.globl\tg_gtos_opt_ctrl_2p_cursor_eu\n"
+    "g_gtos_opt_ctrl_2p_cursor_eu = g_gtos_opt_ctrl_cfg_2p_menu + 1\n"
+    "\t.globl\tg_gtos_opt_analog_1p_cursor_eu\n"
+    "g_gtos_opt_analog_1p_cursor_eu = s_opt_analog_1p_menu + 1\n"
+    "\t.globl\tg_gtos_opt_analog_2p_menu_eu\n"
+    "g_gtos_opt_analog_2p_menu_eu = s_opt_analog_2p_menu_west\n"
+    "\t.globl\tg_gtos_opt_analog_2p_cursor_eu\n"
+    "g_gtos_opt_analog_2p_cursor_eu = s_opt_analog_2p_menu_west + 1\n"
+    "\t.globl\tg_gtos_opt_page_carousel_flags_eu\n"
+    "g_gtos_opt_page_carousel_flags_eu = s_opt_page_carousel_hdr + 12\n");
 #else
 extern char g_gtos_strings_jp[];
 
 struct ScrollMenu g_gtos_opt_cfg1_menu = { 6, 0, 6, 16, (struct ScrollMenuItem *)g_gtos_opt_cfg1_items, 1, 12, 4, 1, 0, 0, 0 };
 char *g_gtos_opt_view_pos_labels_jp[2] = { g_gtos_strings_jp + 0x1740, g_gtos_strings_jp + 0x170c };
 char *g_gtos_opt_chase_view_labels_jp[3] = { g_gtos_strings_jp + 0x16f4, g_gtos_strings_jp + 0x1704, g_gtos_strings_jp + 0x16fc };
-struct {
-    char *labels[3];
-    unsigned short fov_values[4];
-    unsigned char limits[4];
-} g_gtos_opt_view_vol_cfg_jp = {
+struct OptViewVolCfgJp g_gtos_opt_view_vol_cfg_jp = {
     { g_gtos_strings_jp + 0x16ec, g_gtos_strings_jp + 0x16f4, g_gtos_strings_jp + 0x16e4 },
     { 0x00f4, 0x00d6, 0x009a, 0x0000 },
     { 2, 3, 2, 3 },
@@ -264,46 +249,48 @@ char *g_gtos_opt_page_titles[5] = {
     g_gtos_strings_jp + 0x1814, g_gtos_strings_jp + 0x1828,
 };
 static int s_opt_page_carousel_items_jp[15] = { 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0 };
-static struct {
-    unsigned int count_and_width;
-    unsigned int height_and_spacing;
-    void *items;
-    unsigned int flags_and_anim;
-} s_opt_page_carousel_hdr = { 0x00d00005, 0x00000030, s_opt_page_carousel_items_jp, 0 };
-asm(
-    "\t.globl\tg_gtos_opt_cfg1_cursor\ng_gtos_opt_cfg1_cursor = g_gtos_opt_cfg1_menu + 1\n"
-    "\t.globl\tg_boot_ot_buf\ng_boot_ot_buf = g_gtos_opt_cfg1_menu + 8\n"
-    "\t.globl\tg_gtos_opt_view_vol_fov_values\ng_gtos_opt_view_vol_fov_values = g_gtos_opt_view_vol_cfg_jp + 12\n"
-    "\t.globl\tg_gtos_opt_view_status_limits\ng_gtos_opt_view_status_limits = g_gtos_opt_view_vol_cfg_jp + 20\n"
-    "\t.globl\tg_gtos_opt_view_status_items\ng_gtos_opt_view_status_items = s_opt_view_status_items\n"
-    "\t.globl\tg_gtos_opt_view_status_cursor\ng_gtos_opt_view_status_cursor = g_gtos_opt_view_status_menu + 1\n"
-    "\t.globl\tg_gtos_opt_view_status_flags\ng_gtos_opt_view_status_flags = g_gtos_opt_view_status_menu + 8\n"
-    "\t.globl\tg_gtos_opt_ctrl_cfg_items\ng_gtos_opt_ctrl_cfg_items = s_opt_pad_cfg_items\n"
-    "\t.globl\tg_gtos_opt_ctrl_cfg_2p_cursor_jp\ng_gtos_opt_ctrl_cfg_2p_cursor_jp = g_gtos_opt_ctrl_cfg_2p_menu + 1\n"
-    "\t.globl\tg_gtos_opt_analog_1p_menu\ng_gtos_opt_analog_1p_menu = s_opt_analog_1p_menu\n"
-    "\t.globl\tg_gtos_opt_analog_1p_cursor_jp\ng_gtos_opt_analog_1p_cursor_jp = s_opt_analog_1p_menu + 1\n"
-    "\t.globl\tg_gtos_opt_analog_2p_menu_jp\ng_gtos_opt_analog_2p_menu_jp = s_opt_analog_2p_menu_jp\n"
-    "\t.globl\tg_gtos_opt_analog_2p_cursor_jp\ng_gtos_opt_analog_2p_cursor_jp = s_opt_analog_2p_menu_jp + 1\n"
-    "\t.globl\tg_gtos_opt_page_carousel_jp\ng_gtos_opt_page_carousel_jp = s_opt_page_carousel_hdr\n"
-    "\t.globl\tg_gtos_opt_flags_or_replay_entries\ng_gtos_opt_flags_or_replay_entries = s_opt_page_carousel_hdr + 12\n"
-    "\t.globl\tg_gtos_opt_page_carousel_anim\ng_gtos_opt_page_carousel_anim = s_opt_page_carousel_hdr + 14\n"
-);
+struct MenuList s_opt_page_carousel_hdr = { 5, 0, 0xd0, 0x30, 0, (char *)s_opt_page_carousel_items_jp, 0, 0, 0, 0 };
+asm("\t.globl\tg_gtos_opt_cfg1_cursor\n"
+    "g_gtos_opt_cfg1_cursor = g_gtos_opt_cfg1_menu + 1\n"
+    "\t.globl\tg_boot_ot_buf\n"
+    "g_boot_ot_buf = g_gtos_opt_cfg1_menu + 8\n"
+    "\t.globl\tg_gtos_opt_view_vol_fov_values\n"
+    "g_gtos_opt_view_vol_fov_values = g_gtos_opt_view_vol_cfg_jp + 12\n"
+    "\t.globl\tg_gtos_opt_view_status_limits\n"
+    "g_gtos_opt_view_status_limits = g_gtos_opt_view_vol_cfg_jp + 20\n"
+    "\t.globl\tg_gtos_opt_view_status_cursor\n"
+    "g_gtos_opt_view_status_cursor = g_gtos_opt_view_status_menu + 1\n"
+    "\t.globl\tg_gtos_opt_view_status_flags\n"
+    "g_gtos_opt_view_status_flags = g_gtos_opt_view_status_menu + 8\n"
+    "\t.globl\tg_gtos_opt_ctrl_cfg_2p_cursor_jp\n"
+    "g_gtos_opt_ctrl_cfg_2p_cursor_jp = g_gtos_opt_ctrl_cfg_2p_menu + 1\n"
+    "\t.globl\tg_gtos_opt_analog_1p_menu\n"
+    "g_gtos_opt_analog_1p_menu = s_opt_analog_1p_menu\n"
+    "\t.globl\tg_gtos_opt_analog_1p_cursor_jp\n"
+    "g_gtos_opt_analog_1p_cursor_jp = s_opt_analog_1p_menu + 1\n"
+    "\t.globl\tg_gtos_opt_analog_2p_menu_jp\n"
+    "g_gtos_opt_analog_2p_menu_jp = s_opt_analog_2p_menu_jp\n"
+    "\t.globl\tg_gtos_opt_analog_2p_cursor_jp\n"
+    "g_gtos_opt_analog_2p_cursor_jp = s_opt_analog_2p_menu_jp + 1\n"
+    "\t.globl\tg_gtos_opt_flags_or_replay_entries\n"
+    "g_gtos_opt_flags_or_replay_entries = s_opt_page_carousel_hdr + 12\n"
+    "\t.globl\tg_gtos_opt_page_carousel_anim\n"
+    "g_gtos_opt_page_carousel_anim = s_opt_page_carousel_hdr + 14\n");
 #endif
 
-void menu_play_sfx(int);
-void kanji_cache_enable(void);
+void menu_play_sfx(int index);
+void kanji_enable(void);
 void shell_xa_poll(void);
-int option_clamp_value(int, int, int);
-struct OptionInput;
-void option_edit_general(struct OptionInput *input);
-int option_view_volume_index(int);
-void scroll_menu_reset_gtos(struct ScrollMenu *);
-int scroll_menu_sync_previous_gtos(struct ScrollMenu *);
-int scroll_menu_poll(struct ScrollMenu *menu, unsigned short *pad);
+int option_clamp_value(int value, int lo, int end);
 struct MenuInput;
+void option_edit_general(struct MenuInput *input);
+int option_view_volume_index(int volume);
+void scroll_menu_reset_gtos(struct ScrollMenu *menu);
+int scroll_menu_sync_previous_gtos(struct ScrollMenu *menu);
+int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 int menu_list_update(struct MenuList *list, struct MenuInput *input);
 void pad_config_apply_input(int action, PadState *pad, int port, char *bindings);
-void pad_detect_kind(unsigned char *, int);
+void pad_detect_kind(unsigned char *raw_buf, int port);
 int negcon_calib_enter(int port, unsigned char *pad);
 int negcon_calib_move_cursor(int sel, PadState *pad, int slot, unsigned char *profile);
 struct PadConfig;
@@ -365,7 +352,7 @@ int option_screen_update(void)
     pad_detect_kind(menu->pad_raw[1], 1);
     ret = 0;
     if (menu->active[0] != 0) {
-        kanji_cache_enable();
+        kanji_enable();
         if (g_gtos_option_subpage_active == 0) {
             int res;
 
@@ -378,28 +365,28 @@ int option_screen_update(void)
 #endif
             g_boot_ot_buf |= 0x20;
             g_gtos_opt_view_status_flags |= 0x20;
-            res = menu_list_update(&g_gtos_opt_page_carousel_jp, &menu->pad[0]);
-            if ((g_gtos_opt_page_carousel_anim == 0) & (res == -1)) {
+            res = menu_list_update(&s_opt_page_carousel_hdr, &menu->pad[0]);
+            if ((g_gtos_opt_page_carousel_anim == 0) & (res == MENU_LIST_RESULT_NONE)) {
                 btn = menu->pad[1].trig;
                 if ((btn & 0x6000) != 0) {
-                    int idx = g_gtos_opt_page_carousel_jp.selected;
+                    int idx = s_opt_page_carousel_hdr.selected;
                     if (idx < 5) {
                         if (idx >= 2) {
-                            res = 0;
+                            res = MENU_LIST_RESULT_CONFIRM;
                         }
                     }
                 }
             }
             switch (res) {
-            case -2:
+            case MENU_LIST_RESULT_CANCEL:
                 menu_play_sfx(2);
                 ret = 1;
                 break;
-            case -3:
-            case -1:
+            case MENU_LIST_RESULT_MOVED:
+            case MENU_LIST_RESULT_NONE:
                 break;
             default:
-                switch (g_gtos_opt_page_carousel_jp.selected) {
+                switch (s_opt_page_carousel_hdr.selected) {
                 case 3:
                     if (negcon_calib_enter(0, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[0]) != 0) {
                         OPT_FLAGS |= 0x20;
@@ -445,19 +432,19 @@ int option_screen_update(void)
 
             g_boot_ot_buf &= 0x1f;
             g_gtos_opt_view_status_flags &= 0x1f;
-            idx = g_gtos_opt_page_carousel_jp.selected;
+            idx = s_opt_page_carousel_hdr.selected;
             switch (idx) {
 #ifdef VERSION_EU
             case 5:
-                r = scroll_menu_poll(&g_gtos_opt_bgm_menu_eu, &menu->pad[0]);
-                if (r == -2) {
+                r = scroll_menu_input(&g_gtos_opt_bgm_menu_eu, &menu->pad[0]);
+                if (r == SCROLL_MENU_CANCEL) {
                     g_gtos_opt_bgm_menu_eu.selected = -1;
                     menu_play_sfx(3);
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                     cd_pause(0);
                     xa_set_track(music_track_from_id(7), 1);
-                } else if (r != -1) {
+                } else if (r != SCROLL_MENU_NONE) {
                     cd_pause(0);
                     xa_set_track(music_track_from_id(r), 1);
                 }
@@ -468,7 +455,7 @@ int option_screen_update(void)
                     PadState *p = &menu->pad[0];
                     btn = p->held;
                     if ((btn & 8) == 0) {
-                        scroll_menu_poll(&g_gtos_opt_ctrl_cfg_1p_menu, p);
+                        scroll_menu_input(&g_gtos_opt_ctrl_cfg_1p_menu, p);
                     }
                 }
                 if (g_gtos_opt_ctrl_cfg_1p_menu.selected == 0) {
@@ -490,7 +477,7 @@ int option_screen_update(void)
                     PadState *p = &menu->pad[1];
                     btn = p->held;
                     if ((btn & 8) == 0) {
-                        scroll_menu_poll(&g_gtos_opt_ctrl_cfg_2p_menu, p);
+                        scroll_menu_input(&g_gtos_opt_ctrl_cfg_2p_menu, p);
                     }
                 }
                 if (g_gtos_opt_ctrl_cfg_2p_menu.selected == 0) {
@@ -513,14 +500,14 @@ int option_screen_update(void)
                 break;
             case 0:
             case 1:
-                r = scroll_menu_poll(g_gtos_opt_page_menus[idx], &menu->pad[0]);
+                r = scroll_menu_input(g_gtos_opt_page_menus[idx], &menu->pad[0]);
                 switch (r) {
-                case -2:
+                case SCROLL_MENU_CANCEL:
                     menu_play_sfx(3);
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                     break;
-                case -1:
+                case SCROLL_MENU_NONE:
                     if (idx == 0) {
                         option_edit_general(&menu->pad[0]);
                     } else {
@@ -564,10 +551,10 @@ int option_draw_choice_row(int screen, int x, int y, int *labels, int option, in
     int i;
 #endif
 
-    bmp_font_select(2);
+    font_set_face(2);
 #if defined(VERSION_US) || defined(VERSION_EU)
-    bmp_font_set_color(pack_gray_rgb(brightness >> 1));
-    return draw_text_kerned(screen, x + 40, y, labels[option], 0);
+    font_set_tint(menu_gray_color(brightness >> 1));
+    return draw_spaced_text(screen, x + 40, y, labels[option], 0);
 #else
     for (i = 0; i < count; i++) {
         int level;
@@ -575,8 +562,8 @@ int option_draw_choice_row(int screen, int x, int y, int *labels, int option, in
             level = brightness;
         else
             level = brightness >> 1;
-        bmp_font_set_color(pack_gray_rgb(level >> 1));
-        draw_text_kerned(screen, x, y, labels[i], 0);
+        font_set_tint(menu_gray_color(level >> 1));
+        draw_spaced_text(screen, x, y, labels[i], 0);
         x += 52;
     }
 #endif

@@ -4,12 +4,12 @@
 #define CURRENT_CAR g_gtmain_us_current_car_ptr
 #define OWNED_PARTS g_gtmain_us_owned_parts_ptr
 #define PART_DATA g_gtos_us_shared_scratch_buf
-#define PART_COUNT part_count_stub_us
+#define PART_COUNT car_db_section_count
 #elif defined(VERSION_EU)
 #define CURRENT_CAR g_gtmain_eu_current_car_ptr
 #define OWNED_PARTS g_gtmain_eu_owned_parts_ptr
 #define PART_DATA g_gtos_eu_shared_scratch_buf
-#define PART_COUNT part_count_stub_eu
+#define PART_COUNT car_db_section_count
 #else
 #define CURRENT_CAR g_gtos_current_car_setting_ptr
 #define OWNED_PARTS g_gtmain_jp_owned_parts_ptr
@@ -38,10 +38,10 @@ int part_mask(unsigned char *categories, int count)
             int category = *cursor;
             int limit;
 
-            part_owned_bitmap(OWNED_PARTS, category);
+            part_owned_bits(OWNED_PARTS, category);
             limit = PART_COUNT(category);
             for (; part <= limit; part++) {
-                if (part_fits_car(car, category, part, (int)PART_DATA)) {
+                if (gtmain_part_fits_car(car, category, part, (struct DbHdr *)PART_DATA)) {
                     mask |= bit;
                     break;
                 }

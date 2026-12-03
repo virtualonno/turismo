@@ -2,7 +2,7 @@
 #include "game_mode.h"
 
 #ifdef VERSION_EU
-#define race_clock_tick race_clock_tick_eu
+#define race_clock_tick race_clock_tick
 #endif
 
 extern short start_countdown_seconds;
@@ -11,9 +11,9 @@ extern short g_gtmain_active_car_count;
 extern signed char g_gtmain_cars_by_rank[];
 extern unsigned char g_gtmain_active_event_kind;
 
-void update_car_render_pose();
+void update_car_render_pose(void *car);
 void update_car_body_poses(void *cars, int count);
-void update_race_progress();
+void update_race_progress(int car_slots, int count);
 void race_clock_tick(void);
 void build_wheel_surface_queries(void *cars, int count);
 void battle_update_catchup(CarPhys *car0, CarPhys *car1);
@@ -43,7 +43,7 @@ void step_race_physics(void)
     update_wheel_contacts((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
     update_car_body_poses(g_gtmain_car_slots, g_gtmain_active_car_count);
     race_standings_update((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
-    update_race_progress(g_gtmain_car_slots, g_gtmain_active_car_count);
+    update_race_progress((int)g_gtmain_car_slots, g_gtmain_active_car_count);
     race_clock_tick();
     for (i = 0; i < g_gtmain_active_car_count; i++) {
         update_car_render_pose(&((CarSlot *)g_gtmain_car_slots)[i]);

@@ -1,3 +1,8 @@
-/* GTEND common block 11 (0x80058a24). */
+/* Common storage block 11: credits subitem text colour. */
 
 int g_gtend_credits_color_subitem;
+
+/* Common storage block 12: credits phase. */
+
+int credits_phase;
+int g_gtend_credits_phase_gap;

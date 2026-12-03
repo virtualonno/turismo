@@ -14,4 +14,14 @@ struct CarPreviewViewportRect {
     unsigned short h;
 } __attribute__((aligned(4)));
 
+typedef struct CarPreviewSlot {
+    short car_index;
+    unsigned char color_index;
+    unsigned char before_clut_padding;
+    unsigned short clut;
+    unsigned short tpage;
+    void *car;
+    unsigned char padC[64];
+} CarPreviewSlot;
+
 #endif

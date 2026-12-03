@@ -5,22 +5,28 @@
 #include "tune_setting.h"
 #include "gtmain_internal.h"
 
+enum {
+    SUSP_STAGE_SPORTS = 0,
+    SUSP_STAGE_SEMI_RACING = 1,
+    SUSP_STAGE_RACING = 2
+};
+
 extern char g_gtmain_car_param_db_buf[];
-int car_db_section_ptr();
-int setup_value_to_level();
-int part_stage();
+int car_db_section_ptr(int table);
+int setup_value_to_level(int min_val, int max_val, int value, int levels);
+int part_stage(int part_category, int id, void *db);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
 unsigned char tune_page_order[12] = { 0, 1, 0x20, 2, 3, 0x20, 4, 5, 0x20 };
 struct TuneViewportCursor tune_viewport_cursor = { 3, 3, 0, 0, tune_page_order, &g_gtmain_tuning_digit_and_cursor_sprites[11], 0x20, 0 };
-asm("\t.globl g_gtmain_setup_category_cursor\ng_gtmain_setup_category_cursor = tune_viewport_cursor\n"
-    "\t.globl g_gtmain_setup_selected_category\ng_gtmain_setup_selected_category = tune_viewport_cursor + 13\n");
+asm("\t.globl g_gtmain_setup_selected_category\n"
+    "g_gtmain_setup_selected_category = tune_viewport_cursor + 13\n");
 #ifdef VERSION_US
-asm("\t.globl g_gtmain_us_tune_category_cursor\ng_gtmain_us_tune_category_cursor = tune_viewport_cursor\n"
-    "\t.globl g_gtmain_us_tune_category_index\ng_gtmain_us_tune_category_index = tune_viewport_cursor + 13\n");
+asm("\t.globl g_gtmain_us_tune_category_index\n"
+    "g_gtmain_us_tune_category_index = tune_viewport_cursor + 13\n");
 #else
-asm("\t.globl g_gtmain_eu_tune_category_cursor\ng_gtmain_eu_tune_category_cursor = tune_viewport_cursor\n");
+
 #endif
 #endif
 
@@ -72,7 +78,7 @@ struct SetupItem setup_select_items[6] = {
     { 0, &g_gtmain_setup_suspension_rows[0] }, { 0, &g_gtmain_setup_suspension_rows[1] }, { 0, &g_gtmain_setup_suspension_rows[2] },
     { 0, &g_gtmain_setup_suspension_rows[3] }, { 0, &g_gtmain_setup_suspension_rows[4] }, { 0x20, &g_gtmain_setup_suspension_rows[5] },
 };
-asm("\t.globl g_gtmain_setup_suspension_items\ng_gtmain_setup_suspension_items = setup_select_items\n");
+
 #if defined(VERSION_US) || defined(VERSION_EU)
 asm("\t.globl g_gtmain_west_setup_stab_flags\ng_gtmain_west_setup_stab_flags = setup_select_items + 32\n"
     "\t.globl g_gtmain_setup_brake_item\ng_gtmain_setup_brake_item = setup_select_items + 40\n");
@@ -111,11 +117,11 @@ int setup_load_suspension(void)
             (*spec_ptr)->damper_r_f1_bump,
             part[-1].damper_r_levels) + 1;
         switch (part_stage(PART_TABLE_SUSPENSION, part_id, g_gtmain_car_param_db_buf)) {
-        case 2:
+        case SUSP_STAGE_RACING:
             items[0].flags &= 0x1f;
-        case 1:
+        case SUSP_STAGE_SEMI_RACING:
             setup_select_items[1].flags &= 0x1f;
-        case 0:
+        case SUSP_STAGE_SPORTS:
             setup_select_items[2].flags &= 0x1f;
             setup_select_items[3].flags &= 0x1f;
             break;
@@ -174,7 +180,7 @@ extern char k_gtmain_str_gear_final[];
 extern char k_gt_tune_group_suspension[], k_gt_tune_group_engine[];
 
 struct SetupPage setup_suspension_page = {
-    6, setup_select_items, k_gt_tune_group_suspension, k_gtmain_tune_str_front, k_gtmain_tune_str_rear, 0xfce48406,
+    6, 0, { 0, 0 }, setup_select_items, k_gt_tune_group_suspension, k_gtmain_tune_str_front, k_gtmain_tune_str_rear, 6, 0x84, 0xe4, 0xfc,
 };
 char *setup_suspension_help[6] = {
     k_gtmain_jp_help_spring_rate, k_gtmain_jp_help_ride_height, k_gtmain_jp_help_damper, k_gtmain_jp_help_camber, k_gtmain_jp_help_stabilizer, k_gtmain_jp_help_brake_balance,
@@ -205,7 +211,7 @@ struct SetupRatios setup_ratios = {
 };
 struct ScrollMenuItem setup_engine_items[2] = { { 1, 0, &setup_boost }, { 2, 0, &setup_ratios } };
 struct SetupPage setup_engine_page = {
-    2, setup_engine_items, k_gt_tune_group_engine, k_gtmain_empty_label_str, k_gtmain_empty_label_str, 0x006cfc02,
+    2, 0, { 0, 0 }, setup_engine_items, k_gt_tune_group_engine, k_gtmain_empty_label_str, k_gtmain_empty_label_str, 2, 0xfc, 0x6c, 0x00,
 };
 char *setup_engine_help[2] = { k_gtmain_jp_help_turbo_boost, k_gtmain_jp_help_gear_ratio };
 char *setup_aero_label = k_gtmain_tune_str_down_force;
@@ -213,11 +219,7 @@ asm("\t.globl g_gtmain_setup_boost_value\ng_gtmain_setup_boost_value = setup_boo
 #endif
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-asm("\t.globl g_gtmain_setup_suspension_page\ng_gtmain_setup_suspension_page = setup_suspension_page\n");
-asm("\t.globl g_gtmain_setup_gear_ratio_labels\ng_gtmain_setup_gear_ratio_labels = setup_ratio_labels\n");
-asm("\t.globl g_gtmain_setup_gear_ratios_state\ng_gtmain_setup_gear_ratios_state = setup_ratios\n");
-asm("\t.globl g_gtmain_setup_engine_items\ng_gtmain_setup_engine_items = setup_engine_items\n");
-asm("\t.globl g_gtmain_setup_engine_page\ng_gtmain_setup_engine_page = setup_engine_page\n");
+
 #endif
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -228,7 +230,7 @@ extern char g_gtmain_str_ordinal_1st_base[], g_gear_label_1[], g_gear_label_2[],
 extern char g_gear_label_4[], g_gear_label_5[], g_gear_label_6[];
 
 struct SetupPage setup_suspension_page = {
-    6, setup_select_items, k_gt_tune_group_suspension, g_gtmain_str_setup_front, g_gtmain_str_setup_rear, 0xfce48406,
+    6, 0, { 0, 0 }, setup_select_items, k_gt_tune_group_suspension, g_gtmain_str_setup_front, g_gtmain_str_setup_rear, 6, 0x84, 0xe4, 0xfc,
 };
 char *setup_suspension_help[6] = {
     k_gt_tune_cur_tires - 0xee, k_gt_tune_cur_tires - 0xd5,
@@ -260,12 +262,10 @@ struct SetupRatios setup_ratios = {
 };
 struct ScrollMenuItem setup_engine_items[2] = { { 1, 0, &setup_boost }, { 2, 0, &setup_ratios } };
 struct SetupPage setup_engine_page = {
-    2, setup_engine_items, k_gt_tune_group_engine, g_tune_empty, g_tune_empty, 0x006cfc02,
+    2, 0, { 0, 0 }, setup_engine_items, k_gt_tune_group_engine, g_tune_empty, g_tune_empty, 2, 0xfc, 0x6c, 0x00,
 };
 char *setup_engine_help[2] = { k_gt_tune_cur_tires - 0x5f, k_gt_tune_cur_tires - 0x41 };
 char *setup_aero_label = k_gt_tune_group_suspension + 0xd1;
-asm("\t.globl g_gtmain_setup_boost_value\ng_gtmain_setup_boost_value = setup_boost + 4\n"
-    "\t.globl g_gtmain_setup_gear_ratio_labels\ng_gtmain_setup_gear_ratio_labels = setup_ratio_labels\n"
-    "\t.globl g_gtmain_setup_gear_ratios_state\ng_gtmain_setup_gear_ratios_state = setup_ratios\n"
-    "\t.globl g_gtmain_setup_engine_items\ng_gtmain_setup_engine_items = setup_engine_items\n");
+asm("\t.globl g_gtmain_setup_boost_value\n"
+    "g_gtmain_setup_boost_value = setup_boost + 4\n");
 #endif

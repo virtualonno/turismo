@@ -3,25 +3,25 @@
 #include "gtos_internal.h"
 /* Sprite drawing: one TextureSprite as an unscaled SPRT with its texture page. */
 
-void *add_draw_mode(unsigned int *ot, unsigned short mode);
+void *add_tpage_prim(unsigned int *ot, unsigned short mode);
 
-void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, unsigned char shade)
+void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade)
 {
     unsigned char s = shade;
-    add_sprt(ot, x & 0xffff | y << 16, sprite->uvclut, sprite->wh, s | s << 8 | s << 16 | 0x1000000);
-    add_draw_mode(ot, (unsigned short)sprite->tpage | 0x220);
+    add_sprite_prim(ot, (x & 0xffff) | (y << 16), sprite->uvclut, sprite->wh, s | (s << 8) | (s << 16) | 0x1000000);
+    add_tpage_prim(ot, (unsigned short)sprite->tpage | 0x220);
 }
 
 /* Sprite drawing: one TextureSprite scaled by scale/128 as a POLY_FT4. */
 
-void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, unsigned char shade_in, int scale)
+void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale)
 {
     int w = (scale * sprite->w) >> 7;
     unsigned int uv = sprite->uvclut;
     int h = (scale * sprite->h) >> 7;
-    struct PolyFT4 **pp = &g_gtos_gpu_pkt_ptr;
+    struct PolyFT4 **pp = &g_gpu_pkt_ptr;
     struct PolyFT4 *p = *pp;
-    unsigned int shade = shade_in;
+    unsigned int shade = (unsigned char)shade_in;
     unsigned int u0, tv0;
     unsigned int ot_next;
     unsigned int p8;

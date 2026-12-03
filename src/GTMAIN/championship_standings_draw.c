@@ -4,8 +4,8 @@
 #include "gtmain_internal.h"
 #include "race_font.h"
 
-int font_set_face();
-int font_set_tint();
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
 
 void draw_championship_standings(int ot, int y, int rows, int totals_only)
 {

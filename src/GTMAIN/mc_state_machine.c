@@ -37,29 +37,29 @@ extern char g_gtmain_us_mc_str_load_again[];
 extern char g_gtmain_us_mc_str_complete[];
 extern char g_gtmain_us_mc_str_try_again[];
 extern char g_gtmain_us_mc_str_overwrite[];
-Choice g_gtmain_us_memcard_opt_slot = { (char *)k_gtmain_us_mc_dialog_empty_hdr, { g_gtmain_us_mc_opt_slot_1, g_gtmain_us_mc_opt_slot_2 }, 0, 0 };
+Choice g_gtmain_mc_dialog_choices_0 = { (char *)k_gtmain_us_mc_dialog_empty_hdr, { g_gtmain_us_mc_opt_slot_1, g_gtmain_us_mc_opt_slot_2 }, 0, 0 };
 char *g_gtmain_us_memcard_prompt_slot[2] = { g_gtmain_us_mc_prompt_slot_1, g_gtmain_us_mc_prompt_slot_2 };
-Choice g_gtmain_us_memcard_opt_retry = { (char *)k_gtmain_us_mc_dialog_empty_hdr, { g_gtmain_us_mc_opt_change_slot, g_gtmain_us_mc_opt_exit }, 0, 0 };
+Choice g_gtmain_mc_dialog_choices_1 = { (char *)k_gtmain_us_mc_dialog_empty_hdr, { g_gtmain_us_mc_opt_change_slot, g_gtmain_us_mc_opt_exit }, 0, 0 };
 char *g_gtmain_us_memcard_prompt_error[2] = { g_gtmain_us_mc_str_choose_other_slot, g_gtmain_us_mc_str_cancel };
-Choice g_gtmain_us_memcard_opt_confirm = { (char *)k_gtmain_us_mc_dialog_empty_hdr, { g_gtmain_us_mc_opt_yes, g_gtmain_us_mc_opt_change_slot }, 0, 0 };
+Choice g_gtmain_mc_dialog_choices_2 = { (char *)k_gtmain_us_mc_dialog_empty_hdr, { g_gtmain_us_mc_opt_yes, g_gtmain_us_mc_opt_change_slot }, 0, 0 };
 char *g_gtmain_us_memcard_prompt_delete[2] = { g_gtmain_us_mc_str_overwrite, g_gtmain_us_mc_str_choose_other_slot };
 char *g_gtmain_us_memcard_prompt_done[2] = { g_gtmain_us_mc_str_choose_other_slot, g_gtmain_us_mc_str_complete };
 char *g_gtmain_us_memcard_prompt_io_fail[2] = { g_gtmain_us_mc_str_save_again, g_gtmain_us_mc_str_choose_other_slot };
 char *g_gtmain_us_memcard_prompt_overwrite[2] = { g_gtmain_us_mc_str_load, g_gtmain_us_mc_str_choose_other_slot };
-Choice g_gtmain_us_memcard_opt_format = { (char *)k_gtmain_us_mc_dialog_empty_hdr, { g_gtmain_us_mc_opt_yes, g_gtmain_us_mc_opt_no }, 0, 0 };
+Choice g_gtmain_mc_choice_yes_no = { (char *)k_gtmain_us_mc_dialog_empty_hdr, { g_gtmain_us_mc_opt_yes, g_gtmain_us_mc_opt_no }, 0, 0 };
 char *g_gtmain_us_memcard_prompt_format[2] = { g_gtmain_us_mc_str_format, g_gtmain_us_mc_str_choose_other_slot };
 char *g_gtmain_us_memcard_prompt_no_space[2] = { g_gtmain_us_mc_str_load_again, g_gtmain_us_mc_str_choose_other_slot };
 char *g_gtmain_us_memcard_prompt_mismatch[2] = { g_gtmain_us_mc_str_try_again, g_gtmain_us_mc_str_choose_other_slot };
-#define MC_OPT_0 (&g_gtmain_us_memcard_opt_slot)
+#define MC_OPT_0 (&g_gtmain_mc_dialog_choices_0)
 #define MC_MSG_0 g_gtmain_us_memcard_prompt_slot
-#define MC_OPT_1 (&g_gtmain_us_memcard_opt_retry)
+#define MC_OPT_1 (&g_gtmain_mc_dialog_choices_1)
 #define MC_MSG_1 g_gtmain_us_memcard_prompt_error
-#define MC_OPT_2 (&g_gtmain_us_memcard_opt_confirm)
+#define MC_OPT_2 (&g_gtmain_mc_dialog_choices_2)
 #define MC_MSG_2 g_gtmain_us_memcard_prompt_delete
 #define MC_MSG_3 g_gtmain_us_memcard_prompt_done
 #define MC_MSG_4 g_gtmain_us_memcard_prompt_io_fail
 #define MC_MSG_5 g_gtmain_us_memcard_prompt_overwrite
-#define MC_OPT_3 (&g_gtmain_us_memcard_opt_format)
+#define MC_OPT_3 (&g_gtmain_mc_choice_yes_no)
 #define MC_MSG_6 g_gtmain_us_memcard_prompt_format
 #define MC_MSG_7 g_gtmain_us_memcard_prompt_no_space
 #define MC_MSG_8 g_gtmain_us_memcard_prompt_mismatch
@@ -82,29 +82,29 @@ extern char g_gtmain_eu_mc_str_load_again[];
 extern char g_gtmain_eu_mc_str_complete[];
 extern char g_gtmain_eu_mc_str_try_again[];
 extern char g_gtmain_eu_mc_str_overwrite[];
-Choice g_gtmain_eu_memcard_opt_slot = { (char *)k_gtmain_eu_mc_dialog_empty_hdr, { g_gtmain_eu_mc_opt0_choice_a, g_gtmain_eu_mc_opt0_choice_b }, 0, 0 };
+Choice g_gtmain_mc_dialog_choices_0 = { (char *)k_gtmain_eu_mc_dialog_empty_hdr, { g_gtmain_eu_mc_opt0_choice_a, g_gtmain_eu_mc_opt0_choice_b }, 0, 0 };
 char *g_gtmain_eu_memcard_prompt_slot[2] = { g_gtmain_eu_mc_prompt0_line_a, g_gtmain_eu_mc_prompt0_line_b };
-Choice g_gtmain_eu_memcard_opt_retry = { (char *)k_gtmain_eu_mc_dialog_empty_hdr, { g_gtmain_eu_mc_opt1_choice_a, g_gtmain_eu_mc_opt1_choice_b }, 0, 0 };
+Choice g_gtmain_mc_dialog_choices_1 = { (char *)k_gtmain_eu_mc_dialog_empty_hdr, { g_gtmain_eu_mc_opt1_choice_a, g_gtmain_eu_mc_opt1_choice_b }, 0, 0 };
 char *g_gtmain_eu_memcard_prompt_error[2] = { g_gtmain_eu_mc_str_choose_other_slot, g_gtmain_eu_mc_str_cancel };
-Choice g_gtmain_eu_memcard_opt_confirm = { (char *)k_gtmain_eu_mc_dialog_empty_hdr, { g_gtmain_eu_mc_opt2_choice_a, g_gtmain_eu_mc_opt1_choice_a }, 0, 0 };
+Choice g_gtmain_mc_dialog_choices_2 = { (char *)k_gtmain_eu_mc_dialog_empty_hdr, { g_gtmain_eu_mc_opt2_choice_a, g_gtmain_eu_mc_opt1_choice_a }, 0, 0 };
 char *g_gtmain_eu_memcard_prompt_delete[2] = { g_gtmain_eu_mc_str_overwrite, g_gtmain_eu_mc_str_choose_other_slot };
 char *g_gtmain_eu_memcard_prompt_done[2] = { g_gtmain_eu_mc_str_choose_other_slot, g_gtmain_eu_mc_str_complete };
 char *g_gtmain_eu_mc_save_retry_choices[2] = { g_gtmain_eu_mc_str_save_again, g_gtmain_eu_mc_str_choose_other_slot };
 char *g_gtmain_eu_memcard_prompt_overwrite[2] = { g_gtmain_eu_mc_str_load, g_gtmain_eu_mc_str_choose_other_slot };
-Choice g_gtmain_eu_memcard_opt_format = { (char *)k_gtmain_eu_mc_dialog_empty_hdr, { g_gtmain_eu_mc_opt2_choice_a, g_gtmain_eu_mc_opt3_choice_b }, 0, 0 };
+Choice g_gtmain_mc_choice_yes_no = { (char *)k_gtmain_eu_mc_dialog_empty_hdr, { g_gtmain_eu_mc_opt2_choice_a, g_gtmain_eu_mc_opt3_choice_b }, 0, 0 };
 char *g_gtmain_eu_memcard_prompt_format[2] = { g_gtmain_eu_mc_str_format, g_gtmain_eu_mc_str_choose_other_slot };
 char *g_gtmain_eu_memcard_prompt_no_space[2] = { g_gtmain_eu_mc_str_load_again, g_gtmain_eu_mc_str_choose_other_slot };
 char *g_gtmain_eu_memcard_prompt_mismatch[2] = { g_gtmain_eu_mc_str_try_again, g_gtmain_eu_mc_str_choose_other_slot };
-#define MC_OPT_0 (&g_gtmain_eu_memcard_opt_slot)
+#define MC_OPT_0 (&g_gtmain_mc_dialog_choices_0)
 #define MC_MSG_0 g_gtmain_eu_memcard_prompt_slot
-#define MC_OPT_1 (&g_gtmain_eu_memcard_opt_retry)
+#define MC_OPT_1 (&g_gtmain_mc_dialog_choices_1)
 #define MC_MSG_1 g_gtmain_eu_memcard_prompt_error
-#define MC_OPT_2 (&g_gtmain_eu_memcard_opt_confirm)
+#define MC_OPT_2 (&g_gtmain_mc_dialog_choices_2)
 #define MC_MSG_2 g_gtmain_eu_memcard_prompt_delete
 #define MC_MSG_3 g_gtmain_eu_memcard_prompt_done
 #define MC_MSG_4 g_gtmain_eu_mc_save_retry_choices
 #define MC_MSG_5 g_gtmain_eu_memcard_prompt_overwrite
-#define MC_OPT_3 (&g_gtmain_eu_memcard_opt_format)
+#define MC_OPT_3 (&g_gtmain_mc_choice_yes_no)
 #define MC_MSG_6 g_gtmain_eu_memcard_prompt_format
 #define MC_MSG_7 g_gtmain_eu_memcard_prompt_no_space
 #define MC_MSG_8 g_gtmain_eu_memcard_prompt_mismatch
@@ -127,11 +127,11 @@ extern char k_gtos_mc_jp_str_retry_load[];
 extern char k_gtos_mc_jp_str_finish[];
 extern char k_gtos_mc_jp_str_retry[];
 extern char k_gtos_mc_jp_str_overwrite[];
-Choice g_gtmain_mc_choice_slot_select = { (char *)k_gtmain_mc_dialog_empty_hdr, { k_gtos_mc_jp_str_slot1, k_gtos_mc_jp_str_slot2 }, 0, 0 };
+Choice g_gtmain_mc_dialog_choices_0 = { (char *)k_gtmain_mc_dialog_empty_hdr, { k_gtos_mc_jp_str_slot1, k_gtos_mc_jp_str_slot2 }, 0, 0 };
 char *k_gtmain_mc_help_slot_select[2] = { k_gtos_mc_jp_str_mc_slot1, k_gtos_mc_jp_str_mc_slot2 };
-Choice g_gtmain_mc_choice_slot_change_exit = { (char *)k_gtmain_mc_dialog_empty_hdr, { k_gtos_mc_jp_str_slot_change, k_gtos_mc_jp_str_exit }, 0, 0 };
+Choice g_gtmain_mc_dialog_choices_1 = { (char *)k_gtmain_mc_dialog_empty_hdr, { k_gtos_mc_jp_str_slot_change, k_gtos_mc_jp_str_exit }, 0, 0 };
 char *k_gtmain_mc_help_slot_change_abort[2] = { k_gtos_mc_jp_str_select_other_slot, k_gtos_mc_jp_str_cancel };
-Choice g_gtmain_mc_choice_yes_slot_change = { (char *)k_gtmain_mc_dialog_empty_hdr, { k_gtos_mc_jp_str_yes, k_gtos_mc_jp_str_slot_change }, 0, 0 };
+Choice g_gtmain_mc_dialog_choices_2 = { (char *)k_gtmain_mc_dialog_empty_hdr, { k_gtos_mc_jp_str_yes, k_gtos_mc_jp_str_slot_change }, 0, 0 };
 char *k_gtmain_mc_help_overwrite_or_slot[2] = { k_gtos_mc_jp_str_overwrite, k_gtos_mc_jp_str_select_other_slot };
 char *k_gtmain_mc_help_slot_or_finish[2] = { k_gtos_mc_jp_str_select_other_slot, k_gtos_mc_jp_str_finish };
 char *k_gtmain_mc_help_retry_save_or_slot[2] = { k_gtos_mc_jp_str_retry_save, k_gtos_mc_jp_str_select_other_slot };
@@ -140,19 +140,19 @@ Choice g_gtmain_mc_choice_yes_no = { (char *)k_gtmain_mc_dialog_empty_hdr, { k_g
 char *k_gtmain_mc_help_format_or_slot[2] = { k_gtos_mc_jp_str_format_action, k_gtos_mc_jp_str_select_other_slot };
 char *k_gtmain_mc_help_retry_load_or_slot[2] = { k_gtos_mc_jp_str_retry_load, k_gtos_mc_jp_str_select_other_slot };
 char *k_gtmain_mc_help_retry_or_slot[2] = { k_gtos_mc_jp_str_retry, k_gtos_mc_jp_str_select_other_slot };
-asm("\t.globl\tg_gtmain_mc_dialog_choices_0\ng_gtmain_mc_dialog_choices_0 = g_gtmain_mc_choice_slot_select\n"
-    "\t.globl\tg_gtmain_mc_dialog_sel_0\ng_gtmain_mc_dialog_sel_0 = g_gtmain_mc_choice_slot_select + 12\n"
-    "\t.globl\tg_gtmain_mc_dialog_choices_1\ng_gtmain_mc_dialog_choices_1 = g_gtmain_mc_choice_slot_change_exit\n"
-    "\t.globl\tg_gtmain_mc_dialog_sel_1\ng_gtmain_mc_dialog_sel_1 = g_gtmain_mc_choice_slot_change_exit + 12\n"
-    "\t.globl\tg_gtmain_mc_dialog_choices_2\ng_gtmain_mc_dialog_choices_2 = g_gtmain_mc_choice_yes_slot_change\n"
-    "\t.globl\tg_gtmain_mc_dialog_sel_2\ng_gtmain_mc_dialog_sel_2 = g_gtmain_mc_choice_yes_slot_change + 12\n"
-    "\t.globl\tg_gtmain_mc_dialog_choices_3\ng_gtmain_mc_dialog_choices_3 = g_gtmain_mc_choice_yes_no\n"
-    "\t.globl\tg_gtmain_mc_dialog_sel_3\ng_gtmain_mc_dialog_sel_3 = g_gtmain_mc_choice_yes_no + 12\n");
-#define MC_OPT_0 (&g_gtmain_mc_choice_slot_select)
+asm("\t.globl\tg_gtmain_mc_dialog_sel_0\n"
+    "g_gtmain_mc_dialog_sel_0 = g_gtmain_mc_dialog_choices_0 + 12\n"
+    "\t.globl\tg_gtmain_mc_dialog_sel_1\n"
+    "g_gtmain_mc_dialog_sel_1 = g_gtmain_mc_dialog_choices_1 + 12\n"
+    "\t.globl\tg_gtmain_mc_dialog_sel_2\n"
+    "g_gtmain_mc_dialog_sel_2 = g_gtmain_mc_dialog_choices_2 + 12\n"
+    "\t.globl\tg_gtmain_mc_dialog_sel_3\n"
+    "g_gtmain_mc_dialog_sel_3 = g_gtmain_mc_choice_yes_no + 12\n");
+#define MC_OPT_0 (&g_gtmain_mc_dialog_choices_0)
 #define MC_MSG_0 k_gtmain_mc_help_slot_select
-#define MC_OPT_1 (&g_gtmain_mc_choice_slot_change_exit)
+#define MC_OPT_1 (&g_gtmain_mc_dialog_choices_1)
 #define MC_MSG_1 k_gtmain_mc_help_slot_change_abort
-#define MC_OPT_2 (&g_gtmain_mc_choice_yes_slot_change)
+#define MC_OPT_2 (&g_gtmain_mc_dialog_choices_2)
 #define MC_MSG_2 k_gtmain_mc_help_overwrite_or_slot
 #define MC_MSG_3 k_gtmain_mc_help_slot_or_finish
 #define MC_MSG_4 k_gtmain_mc_help_retry_save_or_slot
@@ -165,10 +165,10 @@ asm("\t.globl\tg_gtmain_mc_dialog_choices_0\ng_gtmain_mc_dialog_choices_0 = g_gt
 
 extern unsigned short g_gtmain_mc_last_status;
 
-void menu_play_sfx_gtmain(int);
-void mc_setting_name_init(char *, int);
-int mc_build_replay_list();
-void mc_init_replay_blocks(char *, int);
+void menu_play_sfx(int sfx_id);
+void mc_setting_name_init(char *buf, int slot);
+int mc_build_replay_list(char *buf, int size, int mode, int exec_mode, int course, int run_mode);
+void mc_init_replay_blocks(char *buf, int max_blocks);
 void mc_replay_name_init(void);
 int mc_step(void);
 
@@ -236,11 +236,11 @@ void mc_enter_state(int state)
         mc->status = MC_POLL_BUSY;
         break;
     case MC_FSM_CARD_READ_ERROR:
-        menu_play_sfx_gtmain(6);
+        menu_play_sfx(6);
         choice_open_first(MC_OPT_1);
         mc->help_msgs = MC_MSG_1;
     case MC_FSM_CARD_IO_ERROR:
-        menu_play_sfx_gtmain(6);
+        menu_play_sfx(6);
         choice_open_first(MC_OPT_1);
         mc->help_msgs = MC_MSG_1;
         break;
@@ -257,7 +257,7 @@ void mc_enter_state(int state)
         mc->help_msgs = MC_MSG_1;
         break;
     case MC_FSM_NO_FREE_BLOCKS:
-        menu_play_sfx_gtmain(6);
+        menu_play_sfx(6);
         choice_open_first(MC_OPT_1);
         mc->help_msgs = MC_MSG_1;
         break;
@@ -269,7 +269,7 @@ void mc_enter_state(int state)
         mc->help_msgs = MC_MSG_3;
         break;
     case MC_FSM_SAVE_FAILED:
-        menu_play_sfx_gtmain(6);
+        menu_play_sfx(6);
         choice_open_first(MC_OPT_2);
         mc->help_msgs = MC_MSG_4;
         break;
@@ -284,12 +284,12 @@ void mc_enter_state(int state)
         break;
     case MC_FSM_LOAD_FAILED:
     case MC_FSM_DATA_CORRUPT:
-        menu_play_sfx_gtmain(6);
+        menu_play_sfx(6);
         choice_open_first(MC_OPT_2);
         mc->help_msgs = MC_MSG_7;
         break;
     case MC_FSM_FORMAT_FAILED:
-        menu_play_sfx_gtmain(6);
+        menu_play_sfx(6);
         choice_open_first(MC_OPT_1);
         mc->help_msgs = MC_MSG_1;
         break;
@@ -301,23 +301,23 @@ void mc_enter_state(int state)
         mc->help_msgs = MC_MSG_3;
         break;
     case MC_FSM_SETTING_SAVE_LIST:
-        mc_setting_save_list_build(mc->buf);
+        setting_save_list_build(mc->buf);
         break;
     case MC_FSM_SETTING_NAME_ENTRY:
         mc_setting_name_init(mc->buf, mc->replay_size_or_slot);
         break;
     case MC_FSM_WRONG_DATA_TYPE:
-        menu_play_sfx_gtmain(6);
+        menu_play_sfx(6);
         choice_open_first(MC_OPT_2);
         mc->help_msgs = MC_MSG_8;
         break;
     case MC_FSM_SETTING_SAVE_FAILED:
-        menu_play_sfx_gtmain(6);
+        menu_play_sfx(6);
         choice_open_first(MC_OPT_2);
         mc->help_msgs = MC_MSG_4;
         break;
     case MC_FSM_REPLAY_SAVE_FAILED:
-        menu_play_sfx_gtmain(6);
+        menu_play_sfx(6);
         choice_open_first(MC_OPT_2);
         mc->help_msgs = MC_MSG_4;
         break;
@@ -347,7 +347,7 @@ void mc_enter_state(int state)
         break;
     case MC_FSM_CONFIRM_DELETE:
     case MC_FSM_CONFIRM_REPLAY_OVERWRITE:
-        menu_play_sfx_gtmain(6);
+        menu_play_sfx(6);
     case MC_FSM_CONFIRM_OVERWRITE:
         choice_open_second(MC_OPT_2);
         mc->help_msgs = MC_MSG_2;
@@ -357,7 +357,7 @@ void mc_enter_state(int state)
     }
 }
 
-static void mc_poll_status(void)
+void mc_update_status(void)
 {
     int status;
     struct MemoryCardState *state = (struct MemoryCardState *)g_gtmain_mc_screen_state;
@@ -373,19 +373,12 @@ static void mc_poll_status(void)
     case MC_POLL_NEW_CARD: state->status = status; break;
     }
 }
-asm("\t.globl\tmc_set_state\nmc_set_state = mc_enter_state\n");
-asm("\t.globl\tmc_update_status\nmc_update_status = mc_poll_status\n");
+
 
 #ifdef VERSION_US
-asm("\t.globl g_gtmain_mc_dialog_choices_0\ng_gtmain_mc_dialog_choices_0 = g_gtmain_us_memcard_opt_slot\n"
-    "\t.globl g_gtmain_mc_dialog_choices_1\ng_gtmain_mc_dialog_choices_1 = g_gtmain_us_memcard_opt_retry\n"
-    "\t.globl g_gtmain_mc_dialog_choices_2\ng_gtmain_mc_dialog_choices_2 = g_gtmain_us_memcard_opt_confirm\n"
-    "\t.globl g_gtmain_mc_dialog_choices_3\ng_gtmain_mc_dialog_choices_3 = g_gtmain_us_memcard_opt_format\n");
+
 #endif
 
 #ifdef VERSION_EU
-asm("\t.globl g_gtmain_mc_dialog_choices_0\ng_gtmain_mc_dialog_choices_0 = g_gtmain_eu_memcard_opt_slot\n"
-    "\t.globl g_gtmain_mc_dialog_choices_1\ng_gtmain_mc_dialog_choices_1 = g_gtmain_eu_memcard_opt_retry\n"
-    "\t.globl g_gtmain_mc_dialog_choices_2\ng_gtmain_mc_dialog_choices_2 = g_gtmain_eu_memcard_opt_confirm\n"
-    "\t.globl g_gtmain_mc_dialog_choices_3\ng_gtmain_mc_dialog_choices_3 = g_gtmain_eu_memcard_opt_format\n");
+
 #endif

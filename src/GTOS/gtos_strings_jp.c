@@ -1,5 +1,4 @@
-/* GTOS (Japan) baked-in UI strings (custom menu-font glyphs, ASCII, and EUC-JP),
- * GT cup name pointer table, and memory-card titles (.data, 6,732 B). */
+/* Menu UI strings, championship cup name table, and memory-card titles. */
 
 extern char g_gtos_cup_s_0[];
 extern char g_gtos_cup_s_1[];
@@ -146,7 +145,7 @@ unsigned char k_gt_tune_desc_muffler_racing[16] = { 0x51, 0x0a, 0x2b, 0x8e, 0x2b
 unsigned char k_gt_tune_desc_intercooler_high_cap[12] = { 0x80, 0x8d, 0x91, 0x1b, 0x54, 0x2f, 0x0a, 0x24, 0x0a, 0x4e, 0x0a, 0x00 };
 
 /* Race modes, menus, tuning labels, memory-card prompts, and calibration text. */
-char k_gtmain_ui_end_label[4] = "END";
+char k_osk_end_key_str[4] = "END";
 char k_gtos_str_single_race_jp[12] = "Single Race";
 char k_gtos_str_time_attack_jp[12] = "Time Attack";
 char k_gtos_str_2p_battle_jp[368] =
@@ -689,9 +688,7 @@ unsigned char mc_replay_title[20] = {
     0xa5, 0xbf, 0x00, 0x00,
 };
 
-asm(
-    "\t.globl\tk_gtmain_empty_text_label\nk_gtmain_empty_text_label = g_tune_empty\n"
-    "\t.globl\tg_rpl_mc_str_0\ng_rpl_mc_str_0 = k_gtmain_eu_mc_overwrite_txt\n"
-    "\t.globl\tg_rpl_mc_str_7\ng_rpl_mc_str_7 = k_gtmain_eu_mc_cancel_txt\n"
-    "\t.globl\tg_rpl_mc_str_6\ng_rpl_mc_str_6 = k_gtmain_eu_mc_new_file_txt\n"
-    "\t.globl\tg_rpl_mc_str_1\ng_rpl_mc_str_1 = k_gtmain_mc_delete_txt\n");
+asm("\t.globl\tk_gtmain_empty_text_label\n"
+    "k_gtmain_empty_text_label = g_tune_empty\n"
+    "\t.globl\tg_rpl_mc_str_1\n"
+    "g_rpl_mc_str_1 = k_gtmain_mc_delete_txt\n");

@@ -86,7 +86,7 @@ int g_gtmenu_us_logo_alt_flag = 0;
 extern char g_gtmenu_us_loaded_logo_name[];
 extern int g_gtmenu_lang_unit_mode;
 
-int load_car_logo_us(char *name)
+int car_logo_load(const char *name)
 {
     char logo[64];
     char prefix[8];
@@ -124,12 +124,16 @@ int load_car_logo_us(char *name)
     }
     return 1;
 }
-asm("\t.globl\tcar_logo_load\ncar_logo_load = load_car_logo_us\n"
-    "\t.globl\tg_gtmenu_car_logo_active_idx\ng_gtmenu_car_logo_active_idx = g_gtmenu_us_logo_index\n"
-    "\t.globl\tk_gtmenu_us_logo_icon_col\nk_gtmenu_us_logo_icon_col = k_gtmenu_us_logo_entries + 4\n"
-    "\t.globl\tk_gtmenu_us_logo_xoff_col\nk_gtmenu_us_logo_xoff_col = k_gtmenu_us_logo_entries + 6\n"
-    "\t.globl\tk_gtmenu_us_alt_logo_icon_col\nk_gtmenu_us_alt_logo_icon_col = k_gtmenu_us_alt_logo_entries + 4\n"
-    "\t.globl\tk_gtmenu_us_alt_logo_xoff_col\nk_gtmenu_us_alt_logo_xoff_col = k_gtmenu_us_alt_logo_entries + 6\n");
+asm("\t.globl\tg_gtmenu_car_logo_active_idx\n"
+    "g_gtmenu_car_logo_active_idx = g_gtmenu_us_logo_index\n"
+    "\t.globl\tk_gtmenu_us_logo_icon_col\n"
+    "k_gtmenu_us_logo_icon_col = k_gtmenu_us_logo_entries + 4\n"
+    "\t.globl\tk_gtmenu_us_logo_xoff_col\n"
+    "k_gtmenu_us_logo_xoff_col = k_gtmenu_us_logo_entries + 6\n"
+    "\t.globl\tk_gtmenu_us_alt_logo_icon_col\n"
+    "k_gtmenu_us_alt_logo_icon_col = k_gtmenu_us_alt_logo_entries + 4\n"
+    "\t.globl\tk_gtmenu_us_alt_logo_xoff_col\n"
+    "k_gtmenu_us_alt_logo_xoff_col = k_gtmenu_us_alt_logo_entries + 6\n");
 #endif
 
 #ifdef VERSION_EU
@@ -217,7 +221,7 @@ int g_gtmenu_eu_logo_alt_flag = 0;
 extern char loadedLogoName[];
 extern int g_gtmenu_lang_unit_mode;
 
-int load_car_logo_eu(char *name)
+int car_logo_load(const char *name)
 {
     char logo[64];
     char prefix[8];
@@ -255,23 +259,26 @@ int load_car_logo_eu(char *name)
     }
     return 1;
 }
-asm("\t.globl\tcar_logo_load\ncar_logo_load = load_car_logo_eu\n"
-    "\t.globl\tk_gtmenu_eu_logo_icon_col\nk_gtmenu_eu_logo_icon_col = k_gtmenu_eu_logo_entries + 4\n"
-    "\t.globl\tk_gtmenu_eu_logo_xoff_col\nk_gtmenu_eu_logo_xoff_col = k_gtmenu_eu_logo_entries + 6\n"
-    "\t.globl\tk_gtmenu_eu_alt_logo_icon_col\nk_gtmenu_eu_alt_logo_icon_col = alternateLogoEntries + 4\n"
-    "\t.globl\tk_gtmenu_eu_alt_logo_xoff_col\nk_gtmenu_eu_alt_logo_xoff_col = alternateLogoEntries + 6\n");
+asm("\t.globl\tk_gtmenu_eu_logo_icon_col\n"
+    "k_gtmenu_eu_logo_icon_col = k_gtmenu_eu_logo_entries + 4\n"
+    "\t.globl\tk_gtmenu_eu_logo_xoff_col\n"
+    "k_gtmenu_eu_logo_xoff_col = k_gtmenu_eu_logo_entries + 6\n"
+    "\t.globl\tk_gtmenu_eu_alt_logo_icon_col\n"
+    "k_gtmenu_eu_alt_logo_icon_col = alternateLogoEntries + 4\n"
+    "\t.globl\tk_gtmenu_eu_alt_logo_xoff_col\n"
+    "k_gtmenu_eu_alt_logo_xoff_col = alternateLogoEntries + 6\n");
 #endif
 
 #ifdef VERSION_WEST
 #ifdef VERSION_EU
-#define LOAD_CAR_LOGO load_car_logo_eu
+#define LOAD_CAR_LOGO car_logo_load
 #else
-#define LOAD_CAR_LOGO load_car_logo_us
+#define LOAD_CAR_LOGO car_logo_load
 #endif
-int garage_get_car();
-int garage_get_current_car();
-int car_db_get_table();
-int LOAD_CAR_LOGO();
+struct CarDb;
+void *garage_get_car(int slot_index);
+int garage_get_current_car(void);
+struct CarDb *car_db_get_table(int idx);
 
 int car_logo_load_current_west(void)
 {
@@ -280,14 +287,112 @@ int car_logo_load_current_west(void)
     int v3;
     int v4;
 
-    logo_table = car_db_get_table(0xd) + 0x18;
+    logo_table = (int)car_db_get_table(0xd) + 0x18;
     if (garage_get_current_car() >= 0) {
         v3 = garage_get_current_car();
         v4 = *(unsigned short *)garage_get_car(v3) & 0xfff;
-        v2 = LOAD_CAR_LOGO(logo_table + ((((v4 << 1) + v4 << 2) + v4 << 2) + v4 << 3));
+        v2 = LOAD_CAR_LOGO((char *)(logo_table + ((((v4 << 1) + v4 << 2) + v4 << 2) + v4 << 3)));
     } else {
         v2 = 0;
     }
     return v2;
+}
+#endif
+
+void draw_menu_icon(int ot, int x, int y, int icon);
+void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
+void *emit_sprt_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+
+#ifdef VERSION_US
+extern int k_gtmenu_us_logo_icon_col;
+extern int k_gtmenu_us_logo_xoff_col;
+extern int k_gtmenu_us_alt_logo_icon_col;
+extern int k_gtmenu_us_alt_logo_xoff_col;
+extern int g_gtmenu_us_logo_index;
+extern int g_gtmenu_us_logo_shade_scale;
+extern int g_gtmenu_us_logo_alt_flag;
+
+void draw_logo(int ot, int spriteX, int spriteY)
+{
+    unsigned int packedXY;
+    int offset;
+    int entryValue;
+    int xOffset;
+    int otherOffset;
+    int scale;
+    int packedUV;
+    int packedSize;
+    int mode;
+    int shade;
+    short textX;
+    short textY;
+
+    packedXY = (unsigned short)spriteX | (unsigned int)(unsigned short)spriteY << 16;
+    packedSize = 0x300100;
+    packedUV = 0x79a8d000;
+    mode = g_gtmenu_us_logo_alt_flag;
+    scale = 0x500;
+    textX = spriteX;
+    textY = spriteY;
+    if (mode != 0) {
+        offset = g_gtmenu_us_logo_index << 3;
+        entryValue = *(short *)((int)&k_gtmenu_us_alt_logo_icon_col + offset);
+        xOffset = *(short *)((int)&k_gtmenu_us_alt_logo_xoff_col + offset);
+    } else {
+        otherOffset = g_gtmenu_us_logo_index << 3;
+        entryValue = *(short *)((int)&k_gtmenu_us_logo_icon_col + otherOffset);
+        xOffset = *(short *)((int)&k_gtmenu_us_logo_xoff_col + otherOffset);
+    }
+    shade = scale * g_gtmenu_us_logo_shade_scale / 0x64 & 0xff;
+    emit_sprt_prim(ot, packedXY, packedUV, packedSize, shade | shade << 8 | shade << 0x10 | 0x1000000);
+    emit_tpage_prim(ot, 0x25f);
+    if (g_gtmenu_us_logo_index >= 0) {
+        draw_menu_icon(ot, (short)(textX + xOffset), (short)textY, entryValue);
+    }
+}
+#endif
+
+#ifdef VERSION_EU
+extern int k_gtmenu_eu_logo_icon_col;
+extern int k_gtmenu_eu_logo_xoff_col;
+extern int k_gtmenu_eu_alt_logo_icon_col;
+extern int k_gtmenu_eu_alt_logo_xoff_col;
+extern int g_gtmenu_eu_logo_shade_scale;
+
+extern int g_gtmenu_car_logo_active_idx;
+extern int g_gtmenu_eu_logo_alt_flag;
+
+void draw_logo(int ot, int x, int y)
+{
+    int xy;
+    int offset;
+    int icon;
+    int iconX;
+    int wh, uv, shade;
+    int alternate;
+    short textX, textY;
+
+    xy = x & 0xffff | y << 0x10;
+    wh = 0x300100;
+    uv = 0x79a8d000;
+    alternate = g_gtmenu_eu_logo_alt_flag;
+    shade = 0x500;
+    textX = x;
+    textY = y;
+    if (alternate != 0) {
+        offset = g_gtmenu_car_logo_active_idx << 3;
+        icon = *(short *)((int)&k_gtmenu_eu_alt_logo_icon_col + offset);
+        iconX = *(short *)((int)&k_gtmenu_eu_alt_logo_xoff_col + offset);
+    } else {
+        offset = g_gtmenu_car_logo_active_idx << 3;
+        icon = *(short *)((int)&k_gtmenu_eu_logo_icon_col + offset);
+        iconX = *(short *)((int)&k_gtmenu_eu_logo_xoff_col + offset);
+    }
+    shade = shade * g_gtmenu_eu_logo_shade_scale / 0x64 & 0xff;
+    emit_sprt_prim(ot, xy, uv, wh, shade | shade << 8 | shade << 0x10 | 0x1000000);
+    emit_tpage_prim(ot, 0x25f);
+    if (g_gtmenu_car_logo_active_idx >= 0) {
+        draw_menu_icon(ot, (short)(textX + iconX), (short)textY, icon);
+    }
 }
 #endif

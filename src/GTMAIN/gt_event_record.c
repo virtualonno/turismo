@@ -38,7 +38,6 @@ typedef struct {
     unsigned char index;
 } RaceResults;
 
-
 int current_gt_event_record(void)
 {
     RaceResults *results = (RaceResults *)&g_gtmain_player_credits;

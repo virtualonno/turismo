@@ -6,7 +6,7 @@
 short cd_audio_volume = 0x7fff;
 unsigned char cd_last_intr = 0;
 unsigned char g_gtos_cd_subrequest_state = 0;
-unsigned char g_gtos_cd_read_error_flag = 0;
+unsigned char g_cd_lz_abort = 0;
 unsigned char g_gtos_cd_drive_ready_state = 4;
 unsigned char cd_pending_cmd = 0;
 unsigned char disc_check_state = 1;

@@ -2,20 +2,38 @@
 #include <libapi.h>
 #include <libetc.h>
 #include "gt_crt.h"
+#include "mc_request.h"
+
+enum {
+    MC_POLL_NOWAIT = 0
+};
+
+enum {
+    MC_FSM_IDLE = 0,
+    MC_FSM_INFO = 1,
+    MC_FSM_CLEAR = 2,
+    MC_FSM_LOAD = 3,
+    MC_FSM_ERASE = 4,
+    MC_FSM_FORMAT = 5,
+    MC_FSM_READ_FILE = 6,
+    MC_FSM_RENAME = 7,
+    MC_FSM_WRITE_FILE = 8,
+    MC_FSM_READ_RAW = 9,
+    MC_FSM_WRITE_RAW = 10
+};
 
 unsigned short g_gtmenu_mc_active_channel = 0;
 unsigned short g_gtmenu_mc_fsm_state = 0;
-unsigned short g_gtmenu_mc_last_result = 3;
-asm("\t.globl\tg_mc_port_state\ng_mc_port_state = g_gtmenu_mc_last_result\n");
+unsigned short g_mc_port_state = 3;
+
 static unsigned short g_gtmenu_mc_loaded_flag = 0;
 static short g_gtmenu_mc_last_ev_bits = 0;
-int mc_slot_to_channel();
-void mc_select_slot(int slot)
+int mc_port_to_channel(int port);
+void mc_select_port(int slot)
 {
-    *(short *)&g_gtmenu_mc_active_channel = (short)mc_slot_to_channel(slot);
+    *(short *)&g_gtmenu_mc_active_channel = (short)mc_port_to_channel(slot);
     *(short *)&g_gtmenu_mc_loaded_flag = 0;
 }
-
 
 char *mc_format_path_gtmenu(char *dst, char *name)
 {
@@ -45,7 +63,7 @@ int mc_close_file(void)
 
 int mc_close_file();
 int mc_poll_events_gtmenu(int mode);
-int mc_decode_event_status();
+int mc_decode_event_status(int ev_bits);
 
 static int mc_step_state(void)
 {
@@ -54,70 +72,70 @@ static int mc_step_state(void)
     int state;
     int status;
 
-    ev = mc_poll_events_gtmenu(0);
+    ev = mc_poll_events_gtmenu(MC_POLL_NOWAIT);
     state = (unsigned short)g_gtmenu_mc_fsm_state;
     ev16 = ev & 0xffff;
     g_gtmenu_mc_last_ev_bits = ev;
     switch (state) {
-    case 1:
-    case 3:
-    case 6:
-    case 8:
+    case MC_FSM_INFO:
+    case MC_FSM_LOAD:
+    case MC_FSM_READ_FILE:
+    case MC_FSM_WRITE_FILE:
         status = mc_decode_event_status(ev16 & 0xf0);
         break;
-    case 2:
-    case 4:
-    case 5:
-    case 7:
-    case 9:
-    case 10:
+    case MC_FSM_CLEAR:
+    case MC_FSM_ERASE:
+    case MC_FSM_FORMAT:
+    case MC_FSM_RENAME:
+    case MC_FSM_READ_RAW:
+    case MC_FSM_WRITE_RAW:
         status = mc_decode_event_status(ev16 & 0xf);
         break;
-    case 0:
+    case MC_FSM_IDLE:
         _card_info(g_gtmenu_mc_active_channel);
-        state = 1;
+        state = MC_FSM_INFO;
     default:
-        status = 0;
+        status = MC_STATUS_BUSY;
         break;
     }
-    if (status != 0 && (state == 6 || state == 8)) {
+    if (status != MC_STATUS_BUSY && (state == MC_FSM_READ_FILE || state == MC_FSM_WRITE_FILE)) {
         state = mc_close_file();
     }
     switch (status) {
-    case 0:
+    case MC_STATUS_BUSY:
         break;
-    case 1:
-        if (state != 3) {
+    case MC_STATUS_OK:
+        if (state != MC_FSM_LOAD) {
             if (g_gtmenu_mc_loaded_flag == 0) {
                 _card_load(g_gtmenu_mc_active_channel);
-                state = 3;
+                state = MC_FSM_LOAD;
             } else {
-                state = 0;
+                state = MC_FSM_IDLE;
             }
         } else {
             g_gtmenu_mc_loaded_flag = 1;
-            state = 0;
+            state = MC_FSM_IDLE;
         }
         break;
-    case 4:
-        if (state == 1) {
+    case MC_STATUS_NEW_CARD:
+        if (state == MC_FSM_INFO) {
             g_gtmenu_mc_loaded_flag = 0;
             _card_clear(g_gtmenu_mc_active_channel);
-            state = 2;
+            state = MC_FSM_CLEAR;
         } else {
-            state = 0;
-            status = 5;
+            state = MC_FSM_IDLE;
+            status = MC_STATUS_UNFORMATTED;
         }
         break;
-    case 3:
-        state = 0;
+    case MC_STATUS_NO_CARD:
+        state = MC_FSM_IDLE;
         break;
     default:
-        state = 0;
+        state = MC_FSM_IDLE;
         break;
     }
     g_gtmenu_mc_fsm_state = state;
-    *(short *)&g_gtmenu_mc_last_result = status;
+    *(short *)&g_mc_port_state = status;
     return state;
 }
 
@@ -128,7 +146,7 @@ int mc_poll_state_gtmenu(void)
     unsigned int v2;
 
     state = mc_step_state();
-    v2 = *(unsigned short *)&g_gtmenu_mc_last_result;
+    v2 = *(unsigned short *)&g_mc_port_state;
     if (state == 3 && v2 == 1) {
         state = mc_step_state();
     }
@@ -137,7 +155,7 @@ int mc_poll_state_gtmenu(void)
 
 extern int g_gtmenu_mc_wait_idle_cb;
 extern unsigned short g_mc_port_state;
-int mc_poll_state_gtmenu();
+int mc_poll_state_gtmenu(void);
 
 int mc_wait_idle_gtmenu(void)
 {
@@ -162,11 +180,11 @@ int mc_format_card(void)
     int path;
     int path_buf[8];
 
-    mc_poll_events_gtmenu(0);
+    mc_poll_events_gtmenu(MC_POLL_NOWAIT);
     path = (int)mc_format_path_gtmenu((char *)&path_buf, "");
     format(path);
-    *(short *)&g_gtmenu_mc_fsm_state = 5;
-    return 5;
+    *(short *)&g_gtmenu_mc_fsm_state = MC_FSM_FORMAT;
+    return MC_FSM_FORMAT;
 }
 
 static int mc_erase_file(int filename)
@@ -174,11 +192,11 @@ static int mc_erase_file(int filename)
     int path;
     int path_buf[8];
 
-    mc_poll_events_gtmenu(0);
+    mc_poll_events_gtmenu(MC_POLL_NOWAIT);
     path = (int)mc_format_path_gtmenu((char *)&path_buf, (char *)filename);
     erase(path);
-    *(short *)&g_gtmenu_mc_fsm_state = 4;
-    return 4;
+    *(short *)&g_gtmenu_mc_fsm_state = MC_FSM_ERASE;
+    return MC_FSM_ERASE;
 }
 
 static int mc_rename_file(int old_name, int new_name)
@@ -188,26 +206,25 @@ static int mc_rename_file(int old_name, int new_name)
     int old_path_buf[8];
     int new_path_buf[8];
 
-    mc_poll_events_gtmenu(0);
+    mc_poll_events_gtmenu(MC_POLL_NOWAIT);
     old_path = (int)mc_format_path_gtmenu((char *)&old_path_buf, (char *)old_name);
     v2 = (int)mc_format_path_gtmenu((char *)&new_path_buf, (char *)new_name);
     rename(old_path, v2);
-    *(short *)&g_gtmenu_mc_fsm_state = 7;
-    return 7;
+    *(short *)&g_gtmenu_mc_fsm_state = MC_FSM_RENAME;
+    return MC_FSM_RENAME;
 }
-
 
 int mc_read_blocks(int filename, int buf, int start_block, int block_count)
 {
-    int r = 0;
+    int r = MC_FSM_IDLE;
     int fd = mc_open_file_gtmenu(filename, 0x8001);
     if (fd != -1) {
         if (start_block != 0) {
             lseek(fd, start_block << 7, 0);
         }
-        mc_poll_events_gtmenu(0);
+        mc_poll_events_gtmenu(MC_POLL_NOWAIT);
         read(fd, buf, block_count << 7);
-        r = 6;
+        r = MC_FSM_READ_FILE;
     }
     return (g_gtmenu_mc_fsm_state = r);
 }
@@ -216,23 +233,22 @@ static long mc_read_raw_sector_gtmenu(long block, unsigned char *buf)
 {
     unsigned short chan;
 
-    g_gtmenu_mc_fsm_state = 9;
+    g_gtmenu_mc_fsm_state = MC_FSM_READ_RAW;
     chan = g_gtmenu_mc_active_channel;
     return _card_read(chan, block, buf);
 }
 
-
 int mc_write_blocks(int filename, int buf, int start_block, int block_count)
 {
-    int r = 0;
+    int r = MC_FSM_IDLE;
     int fd = mc_open_file_gtmenu(filename, 0x8002);
     if (fd != -1) {
         if (start_block != 0) {
             lseek(fd, start_block << 7, 0);
         }
-        mc_poll_events_gtmenu(0);
+        mc_poll_events_gtmenu(MC_POLL_NOWAIT);
         write(fd, buf, block_count << 7);
-        r = 8;
+        r = MC_FSM_WRITE_FILE;
     }
     return (g_gtmenu_mc_fsm_state = r);
 }
@@ -241,7 +257,7 @@ static long mc_write_raw_sector_gtmenu(long block, unsigned char *buf)
 {
     unsigned short chan;
 
-    g_gtmenu_mc_fsm_state = 10;
+    g_gtmenu_mc_fsm_state = MC_FSM_WRITE_RAW;
     chan = g_gtmenu_mc_active_channel;
     return _card_write(chan, block, buf);
 }

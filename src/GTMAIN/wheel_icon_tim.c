@@ -20,12 +20,12 @@ asm("\t.globl g_gtmain_dbg_disable_sky_flag\ng_gtmain_dbg_disable_sky_flag = men
     "\t.globl g_gtmain_dbg_course_stats_flag\ng_gtmain_dbg_course_stats_flag = menu_panel_flags + 4\n"
     "\t.globl g_gtmain_start_countdown_enable\ng_gtmain_start_countdown_enable = menu_panel_flags + 8\n");
 
-int lz_decompress_block();
+int gtzip_unpack();
 
 void load_wheel_icon_tim(void)
 {
     int tim_buf[2048];
 
-    lz_decompress_block((int)&tim_buf, (int)k_gtmain_hud_gtzip_tim_blob);
+    gtzip_unpack((int)&tim_buf, (int)k_gtmain_hud_gtzip_tim_blob);
     tim_upload_image((int)&tim_buf, 0x7c01a0, -1, 0x6201a0, -1, 0);
 }

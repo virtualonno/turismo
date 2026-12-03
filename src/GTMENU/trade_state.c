@@ -30,7 +30,7 @@ static void trade_accept_retry(void)
     }
 }
 
-int trade_buy_car();
+int trade_buy_car(void);
 
 static void trade_accept_buy(void)
 {
@@ -68,7 +68,8 @@ struct MenuSelection {
     short state;
 };
 
-extern char g_gtmenu_trade_input_delay[];
+struct TradeState;
+extern struct TradeState g_gtmenu_trade_input_delay;
 
 void trade_list_event(MenuEvent *event);
 void trade_read_card(void);
@@ -103,7 +104,7 @@ enum {
 
 void trade_update_state(MenuEvent *event)
 {
-    struct MenuSelection *selection = (struct MenuSelection *)g_gtmenu_trade_input_delay;
+    struct MenuSelection *selection = (struct MenuSelection *)&g_gtmenu_trade_input_delay;
 
     if (selection->delay == 0) {
         switch (selection->state) {
@@ -131,8 +132,8 @@ void trade_update_state(MenuEvent *event)
             break;
         case TRADE_ST_UNFORMATTED: {
 #ifdef VERSION_WEST
-            extern void trade_adjust_stub(void);
-            void (*adjust)(int) = (void (*)(int))trade_adjust_stub;
+            extern void trade_choice_noop(void);
+            void (*adjust)(int) = (void (*)(int))trade_choice_noop;
 #else
             void (*adjust)(int) = (void (*)(int))trade_choice_noop;
 #endif

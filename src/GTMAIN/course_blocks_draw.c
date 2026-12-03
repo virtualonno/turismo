@@ -57,12 +57,12 @@ typedef struct {
 extern char g_gtmain_dbg_course_stats_flag;
 
 void draw_course_block(void *ctx, CourseBlock *obj, int lod);
-void draw_course_block_clipped(void *ctx_arg, CourseBlock *obj, int lod);
+void draw_course_block_clipped(void *ctx, CourseBlock *obj, int lod);
 void draw_course_block_lod(void *ctx, void *block);
 void font_printf(int ot, int x, int y, char *fmt, ...);
 void font_set_face(int font);
-void gte_load_matrix_neg_y(unsigned int *mat);
-void gte_load_frustum_matrices(unsigned int *ctx);
+void gte_set_rot_neg_y(unsigned int *mat);
+void gte_load_clip_planes(unsigned int *ctx);
 unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 
 static inline int iabs(int v)
@@ -130,9 +130,9 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
     CourseCtx *w = work;
 
     gte_set_translation(w, 0);
-    gte_load_matrix_neg_y(&w->m);
-    gte_load_frustum_matrices(w);
-    w->pkt = g_gtmain_prim_alloc_ptr;
+    gte_set_rot_neg_y(&w->m);
+    gte_load_clip_planes(w);
+    w->pkt = g_gpu_pkt_ptr;
     w->ot = ot + 16;
     w->tex = ((CourseData *)g_gtmain_track_nodes_ptr)->tex;
     w->fog_lut = (unsigned short *)g_gtmain_course_fog_lut;
@@ -273,7 +273,7 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
             }
         }
     }
-    g_gtmain_prim_alloc_ptr = w->pkt;
+    g_gpu_pkt_ptr = w->pkt;
     if (g_gtmain_dbg_course_stats_flag) {
         font_set_face(RACE_FONT_6);
         font_printf(g_gtmain_ot_cur_prio2_hud, 16, mode == 0 ? 8 : 16, "V:%2d C:%2d L:%2d B:%2d M:%08X",
@@ -297,7 +297,6 @@ typedef struct {
     char pad3c[0xa4 - 0x3c];
     int *verts;
 } CourseMap;
-
 
 int interpolate_surface_height(CourseMap *map, int *poly, int *pos)
 {

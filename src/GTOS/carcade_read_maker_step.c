@@ -3,7 +3,7 @@
 extern signed char g_gtos_carcade_load_slot;
 extern signed char g_gtos_carcade_load_part;
 extern signed char k_gtos_carcade_maker_base_entries[];
-extern signed char g_gtos_carcade_stream_busy;
+extern int g_gtos_carcade_stream_busy;
 extern struct CarcadeSlot g_gtos_carcade_slots[][4];
 
 int carcade_read_maker_step(int maker, int player)
@@ -49,7 +49,7 @@ int carcade_read_maker_step(int maker, int player)
         }
         if (g_gtos_carcade_load_slot >= 4) {
             r = 1;
-            g_gtos_carcade_stream_busy = 0;
+            *(signed char *)&g_gtos_carcade_stream_busy = 0;
         }
         break;
     }
@@ -57,10 +57,10 @@ int carcade_read_maker_step(int maker, int player)
     return r;
 }
 
-void cd_read_stop();
+void cd_read_stop(void);
 
 void carcade_abort_read(void)
 {
     cd_read_stop();
-    g_gtos_carcade_stream_busy = 0;
+    *(signed char *)&g_gtos_carcade_stream_busy = 0;
 }

@@ -4,9 +4,9 @@
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 
-void spu_set_transfer_mode();
+void spu_set_transfer_mode(int mode);
 
-/* Original Polyphony name: gtosInit (Test Drive GTMAIN 0x8004c2e0). */
+/* Read and validate persistent game state from SPU RAM, reinitializing on mismatch. */
 void gtosInit(GtosSpuState *state)
 {
     int edc;

@@ -24,19 +24,19 @@ extern unsigned char cd_last_intr;
 extern unsigned char g_gtos_cd_subrequest_state;
 extern unsigned char g_gtos_cd_drive_ready_state;
 extern unsigned char cd_pending_cmd;
-extern char cd_mode[];
+extern unsigned char cd_mode[];
 int cd_read_copy_sector(void);
 int (*g_gtos_cd_sector_callback)(void) = cd_read_copy_sector;
 extern int g_gtos_cd_last_result_word;
 extern unsigned int g_gtos_cd_read_rem_bytes;
 extern int g_gtos_cd_read_cur_lba;
 extern char *g_gtos_cd_read_dst_ptr;
-int disc_check_step();
+int disc_check_step(void);
 int cd_read_finish();
 int cd_read_on_error(int intr, int status);
-int cd_read_seek_gtos();
-int cd_read_pause_stop();
-int cd_read_pause_reseek();
+int cd_read_seek_gtos(void);
+int cd_read_pause_stop(void);
+int cd_read_pause_reseek(void);
 void cd_read_ready_cb_boot(unsigned char intr, int *result);
 
 static void cd_read_sync_cb_gtos(int intr_status, int result_buf)
@@ -167,7 +167,7 @@ int cd_is_read_state(int cmd_state)
     return is_read;
 }
 
-void cd_read_begin_lba(int start_lba)
+void cd_read_start_lba(int start_lba)
 {
     if (disc_check_step() != 0) {
         g_gtos_cd_drive_ready_state = 4;

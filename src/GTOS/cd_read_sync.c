@@ -10,13 +10,13 @@ int cd_read_sync(int buf, int lba, int size)
 {
     int ret;
 
-    cd_set_sector_cb_gtos(0);
+    cd_set_sector_cb(0);
     cd_read_start(buf, lba, size);
     if (cd_read_wait() != 0) {
-        g_crt_cwd_buf = GTOS_CD_SYNC_ERR_IO;
+        errno = GTOS_CD_SYNC_ERR_IO;
         ret = -1;
     } else {
-        g_crt_cwd_buf = GTOS_CD_SYNC_ERR_OK;
+        errno = GTOS_CD_SYNC_ERR_OK;
         ret = 0;
     }
     return ret;

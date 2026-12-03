@@ -5,11 +5,12 @@
 #include "gtmain_memcard_data_jp.h"
 #endif
 #include "game_mode.h"
+#include "gt_crt.h"
 #include "mcfile.h"
+#include <strings.h>
 extern char g_gtmain_menu_work_area[];
 extern char g_gtmain_mc_screen_state[] __attribute__((aligned(4)));
 asm("\t.extern\tg_gtmain_mc_screen_draw_cb, 4\n\t.extern\ts_g_gtmain_mc_replay_size_field_work, 2\n\t.extern\tgt_g_gtmain_mc_replay_total_time, 4\n");
-char *strcpy(char *, const char *);
 
 void mc_prepare_setting_file(int vsync_func, int is_load)
 {
@@ -36,7 +37,6 @@ void mc_prepare_setting_file(int vsync_func, int is_load)
 
 #include <sys/types.h>
 #include <stdio.h>
-#include "gt_crt.h"
 #if defined(VERSION_US) || defined(VERSION_EU)
 #include <string.h>
 #endif

@@ -59,7 +59,7 @@ int check_part(unsigned char *setting, int category)
     if (((unsigned char *)g_gtos_current_car_setting_ptr)[0x5f] == 0 || category == 0x22) {
         part = *(unsigned short *)(setting + ((unsigned char *)&k_gtmain_car_part_field_offsets)[category]);
         if (part != 0) {
-            owned = (unsigned char *)part_owned_bitmap(g_gtmain_jp_owned_parts_ptr, category);
+            owned = (unsigned char *)part_owned_bits(g_gtmain_jp_owned_parts_ptr, category);
             bit = part - 1;
             have = owned[bit >> 3] & (1 << (bit & 7));
             printf("\t    check a parts : type %d --- <%d> :", category, part);
@@ -67,11 +67,11 @@ int check_part(unsigned char *setting, int category)
                 printf(" no item\n");
                 result = -2;
 #if defined(VERSION_US)
-            } else if (!part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, (int)g_gtos_us_shared_scratch_buf)) {
+            } else if (!gtmain_part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, (struct DbHdr *)g_gtos_us_shared_scratch_buf)) {
 #elif defined(VERSION_EU)
-            } else if (!part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, (int)g_gtos_eu_shared_scratch_buf)) {
+            } else if (!gtmain_part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, (struct DbHdr *)g_gtos_eu_shared_scratch_buf)) {
 #else
-            } else if (!part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, (int)g_gtos_jp_shared_scratch_buf)) {
+            } else if (!gtmain_part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, (struct DbHdr *)g_gtos_jp_shared_scratch_buf)) {
 #endif
                 printf(" can't equipment!!! \n");
                 result = -3;

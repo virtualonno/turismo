@@ -1,6 +1,5 @@
 #include "gtmain_internal.h"
 
-
 int race_menu_root_update(void)
 {
     int phase;
@@ -10,7 +9,7 @@ int race_menu_root_update(void)
     phase = *(char *)&g_gtmain_menu_transition_phase;
     v2 = 0;
     if (phase == 0) {
-        menu_stack_push(g_gtmain_next_menu_screen_ptr);
+        menu_stack_push((struct GTScreenDescriptor *)g_gtmain_next_menu_screen_ptr);
         v2 = 3;
     } else {
         v3 = *(unsigned char *)g_gtmain_menu_transition_timer - 0x1;

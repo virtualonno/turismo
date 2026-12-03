@@ -46,7 +46,7 @@ int negcon_calib_enter(int port, unsigned char *pad)
 /* NeGcon calibration page: moves the row cursor, skipping the rows of steering,
    accelerator or brake while that control is not bound to an analog axis (16 and up). */
 
-void menu_play_sfx(int);
+void menu_play_sfx(int index);
 
 int negcon_calib_move_cursor(int sel, PadState *pad, int slot, unsigned char *profile)
 {

@@ -1,12 +1,8 @@
 #include "gt_crt.h"
 #include "race_font.h"
 
-struct MeterBounds {
-    short x0, y0, x1, y1;
-};
-
-int menu_palette_color_gtmain();
-int draw_rect_poly();
+int menu_palette_color(int index, int level);
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
 
 union MeterCorners {
@@ -31,7 +27,7 @@ static void draw_record_row_box(unsigned int *ot, int value, int maximum, int x,
         value = maximum;
         inset = 24;
     }
-    color = menu_palette_color_gtmain(6, intensity);
+    color = menu_palette_color(6, intensity);
     top = y + 30;
     left = x + inset;
     x0 = left;
@@ -80,20 +76,20 @@ static void draw_record_row_box(unsigned int *ot, int value, int maximum, int x,
 }
 
 int menu_gray_color(int level);
-int draw_spaced_text();
-int font_text_width_spaced_gtos_us();
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+int font_text_width_spaced(int face, char *text, int spacing);
 void draw_time(int ot, int x, int y, unsigned char *str);
 static void draw_record_row_box(unsigned int *ot, int value, int maximum, int x, int y, int intensity, int fullHeight);
-int car_name_by_index(int);
-void font_set_face();
-void font_set_mode();
-void font_set_tint();
-int font_print_string();
+int car_name_by_index(int car_index);
+void font_set_face(int font);
+void font_set_mode(int mode);
+void font_set_tint(unsigned int rgb);
+int font_print_string(int ot, int x, int y, int text);
 char *format_race_time(char *buf, unsigned int time_ms);
 extern char g_gtmain_str_no_entry[];
 extern char g_gtmain_fmt_speed_kmh[];
 
-int draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity,
+void draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity,
                    char *name, int speed, int car, int flags, int fullHeight)
 {
     char digit[2] = {0, 0};
@@ -126,7 +122,7 @@ int draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity
     if (speed == 0) {
         font_set_tint(menu_gray_color(intensity >> 1));
         label = g_gtmain_str_no_entry;
-        value = font_text_width_spaced_gtos_us(2, label, 1);
+        value = font_text_width_spaced(2, label, 1);
         draw_spaced_text(ot, x + 24 + ((220 - value) >> 1), y + 11, label, 1);
         return;
     }
@@ -147,12 +143,12 @@ int draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity
         if ((unsigned int)speed > 10000)
             speed = 9999;
         crt_sprintf_gtos_alias(text, g_gtmain_fmt_speed_kmh, speed);
-        width = font_text_width_spaced_gtos_us(2, text, 0) - 240;
+        width = font_text_width_spaced(2, text, 0) - 240;
         draw_spaced_text(ot, x - width, y + 12, text, 0);
     }
     if (car >= 0) {
         font_set_face(RACE_FONT_8);
-        font_set_tint(menu_palette_color_gtmain(6, intensity));
+        font_set_tint(menu_palette_color(6, intensity));
         label = (char *)car_name_by_index(car);
         draw_spaced_text(ot, x + 46, y + 2, label, 0);
     }

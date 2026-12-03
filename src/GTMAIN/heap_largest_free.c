@@ -1,7 +1,6 @@
 /* The size of the C runtime heap's largest free block, 0 when no block is free. */
 #include "heap.h"
 
-
 unsigned int heap_max_free_block(void)
 {
     HeapBlock *blk = g_crt_heap_end;

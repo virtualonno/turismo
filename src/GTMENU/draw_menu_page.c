@@ -4,7 +4,6 @@
 #include "gtmenu_internal.h"
 #include "page_node.h"
 
-
 void draw_page_nodes(void *ot, PageNode **head);
 
 void draw_menu_page(int ot)

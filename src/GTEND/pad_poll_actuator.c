@@ -1,4 +1,5 @@
 #include "pad_mgr.h"
+#include "gtend_internal.h"
 
 enum {
     GTEND_ACT_PAD_DISCON = 0,
@@ -7,10 +8,10 @@ enum {
 };
 
 extern unsigned char k_gtend_pad_act_align[];
-int PadGetState(int);
-int PadInfoAct(int, int, int);
-void PadSetAct(int, unsigned char *, int);
-int PadSetActAlign(int, unsigned char *);
+int PadGetState(int port);
+int PadInfoAct(int port, int actuator, int request);
+void PadSetAct(int port, unsigned char *values, int count);
+int PadSetActAlign(int port, unsigned char *alignment);
 
 int pad_poll_actuator(PadMgr *mgr, int port, int idx)
 {
@@ -60,4 +61,48 @@ int pad_poll_actuator(PadMgr *mgr, int port, int idx)
         }
     }
     return bit;
+}
+
+/* Finds the pads on both ports, a multitap's four or a single pad, and polls
+   each one's actuator. Returns the slot bits plus bit 8 + port for a port
+   with a pad and bit 10 + port for a multitap. */
+
+int pad_poll_actuator(PadMgr *mgr, int port, int idx);
+
+int pad_scan_ports(PadMgr *mgr)
+{
+    int mask;
+    unsigned int i;
+    unsigned char *base;
+    int c1;
+    int c80;
+    int j;
+    int port;
+    int slot;
+
+    i = 0;
+    mask = 0;
+    base = &g_gtend_pad_packets[0][0];
+    c1 = 1;
+    c80 = 0x80;
+    do {
+        unsigned char *p;
+        mgr->slots[i].state = 0;
+        p = (unsigned char *)((i << 6) + (int)base);
+        if (p[0] == 0) {
+            mask |= c1 << (i + 8);
+            slot = i << 2;
+            port = i << 4;
+            if ((p[1] & 0xf0) != c80) {
+                mask |= pad_poll_actuator(mgr, port, slot);
+            } else {
+                mask |= c1 << (i + 10);
+                for (j = 0; j < 4; j++, slot++, port++) {
+                    mask |= pad_poll_actuator(mgr, port, slot);
+                }
+            }
+        }
+        i++;
+    } while (i < 2);
+    return mask;
 }

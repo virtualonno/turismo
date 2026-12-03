@@ -1,10 +1,10 @@
-/* GTMENU identity rotation matrix, fixed-point sin/cos lookup tables, and grayscale CLUT (10,260 B). */
+/* Identity rotation matrix, fixed-point sin/cos lookup tables, and grayscale CLUT (10,260 B). */
 
 short k_gtmenu_identity_rot_mat[10] = {
     4096, 0, 0, 0, 4096, 0, 0, 0, 4096, 0,
 };
 
-short rsin_tbl[1024] = {
+short gt_sin_tbl[1024] = {
     0, 6, 13, 19, 25, 31, 38, 44, 50, 57, 63, 69, 75, 82, 88, 94,
     101, 107, 113, 119, 126, 132, 138, 144, 151, 157, 163, 170, 176, 182, 188, 195,
     201, 207, 214, 220, 226, 232, 239, 245, 251, 257, 264, 270, 276, 283, 289, 295,

@@ -1,38 +1,6 @@
 /* View-frustum polygon clipping and Gouraud / Gouraud-textured GPU packet emission. */
 #include "gt_render.h"
 
-#define GTE_CTC2(reg, val) __asm__ volatile ("ctc2 %0, $" #reg : : "r"(val))
-#define GTE_CTC2_MEM(reg, val) __asm__ volatile ("ctc2 %0, $" #reg : : "r"(val) : "memory")
-#define GTE_MTC2(reg, val) \
-    __asm__ volatile (".set noreorder; mtc2 %0, $" #reg "; .set reorder" : : "r"(val))
-#define GTE_MFC2_NR(reg, dst) \
-    __asm__ volatile (".set noreorder; mfc2 %0, $" #reg "; .set reorder" : "=r"(dst))
-#define GTE_SWC2_NR(reg, mem) \
-    __asm__ volatile (".set noreorder; swc2 $" #reg ", %0; .set reorder" : "=m"(mem))
-
-#define GTE_LOAD_MAT5(arr, c0, c1, c2, c3, c4) { \
-    int _mat0 = *(volatile int *)&(arr)[0]; \
-    int _mat1 = *(volatile int *)&(arr)[1]; \
-    GTE_CTC2(c0, _mat0); \
-    _mat0 = *(volatile int *)&(arr)[2]; \
-    GTE_CTC2(c1, _mat1); \
-    _mat1 = *(volatile int *)&(arr)[3]; \
-    GTE_CTC2(c2, _mat0); \
-    _mat0 = *(volatile int *)&(arr)[4]; \
-    GTE_CTC2(c3, _mat1); \
-    GTE_CTC2(c4, _mat0); \
-}
-
-#define GTE_LOAD_VEC3(arr, c0, c1, c2) { \
-    int _vec0 = *(volatile int *)&(arr)[0]; \
-    int _vec1 = *(volatile int *)&(arr)[1]; \
-    GTE_CTC2(c0, _vec0); \
-    _vec0 = *(volatile int *)&(arr)[2]; \
-    GTE_CTC2(c1, _vec1); \
-    GTE_CTC2(c2, _vec0); \
-}
-
-
 typedef struct {
     union {
         struct {
@@ -62,7 +30,7 @@ typedef struct {
     } rgb;
     short dist[5];
     unsigned short outcode;
-} ClipVert;
+} GouraudClipVert;
 
 typedef struct {
     unsigned int tag;
@@ -151,15 +119,15 @@ typedef struct {
     unsigned short clip_or;
     short cross_budget;
     short pad_be;
-    ClipVert **list_in;
-    ClipVert **list_out;
-    ClipVert *vert_pool;
-    ClipVert *buf_a[15];
-    ClipVert *buf_b[15];
-    ClipVert verts[1];
-} ClipPolyCtx;
+    GouraudClipVert **list_in;
+    GouraudClipVert **list_out;
+    GouraudClipVert *vert_pool;
+    GouraudClipVert *buf_a[15];
+    GouraudClipVert *buf_b[15];
+    GouraudClipVert verts[1];
+} GouraudClipPolyCtx;
 
-int clip_poly_g(ClipPolyCtx *ctx)
+int clip_poly_g(GouraudClipPolyCtx *ctx)
 {
     int sh_n_code;
     void *sh_v1_head;
@@ -170,8 +138,8 @@ int clip_poly_g(ClipPolyCtx *ctx)
     int clip_and;
     unsigned int clip_or;
     unsigned int near_z;
-    ClipVert *vp;
-    ClipVert **list_ptr;
+    GouraudClipVert *vp;
+    GouraudClipVert **list_ptr;
     unsigned char *pkt;
     unsigned int rem_or;
     int plane;
@@ -258,9 +226,9 @@ int clip_poly_g(ClipPolyCtx *ctx)
     mask = 1;
     do {
         unsigned int hit;
-        ClipVert **in_p;
-        ClipVert **out_p;
-        ClipVert **out_base;
+        GouraudClipVert **in_p;
+        GouraudClipVert **out_p;
+        GouraudClipVert **out_base;
 
         mask <<= plane;
         if (rem_or == 0)
@@ -280,12 +248,12 @@ int clip_poly_g(ClipPolyCtx *ctx)
             ctx->cross_budget = 2;
 
             while (sh_n_code != 0) {
-                ClipVert *v0 = in_p[0];
+                GouraudClipVert *v0 = in_p[0];
                 unsigned int o0;
                 unsigned int o1;
                 sh_v1_head = in_p[1];
                 o0 = v0->outcode;
-                o1 = ((ClipVert *)sh_v1_head)->outcode;
+                o1 = ((GouraudClipVert *)sh_v1_head)->outcode;
                 o0 &= mask;
                 o1 &= mask;
 
@@ -293,11 +261,11 @@ int clip_poly_g(ClipPolyCtx *ctx)
                     *out_p++ = v0;
                 sh_n_code--;
                 if (o0 != o1) {
-                    ClipVert *new_v;
+                    GouraudClipVert *new_v;
                     int d0;
                     if (o0 != 0) {
                         new_v = v0;
-                        v0 = (ClipVert *)sh_v1_head;
+                        v0 = (GouraudClipVert *)sh_v1_head;
                         sh_v1_head = new_v;
                     }
                     d0 = ctx->cross_budget;
@@ -305,7 +273,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                         int diff;
                         ctx->cross_budget = d0;
                         d0 = v0->dist[plane];
-                        vp = (ClipVert *)(int)((ClipVert *)sh_v1_head)->dist[plane];
+                        vp = (GouraudClipVert *)(int)((GouraudClipVert *)sh_v1_head)->dist[plane];
                         diff = d0 - (int)vp;
                         if (d0 != 0) {
                             int w0;
@@ -318,7 +286,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                             GTE_MTC2(0, 0);
                             GTE_MTC2(1, 4096);
                             w0 = v0->pos.w[0];
-                            sh_code_cm0 = ((ClipVert *)sh_v1_head)->pos.w[0];
+                            sh_code_cm0 = ((GouraudClipVert *)sh_v1_head)->pos.w[0];
                             GTE_RTPS();
 
                             GTE_CTC2(8, w0);
@@ -328,7 +296,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                             w0 |= sh_code_cm0;
                             GTE_CTC2(9, w0);
                             w0 = v0->pos.w[1];
-                            sh_code_cm0 = ((ClipVert *)sh_v1_head)->pos.w[1];
+                            sh_code_cm0 = ((GouraudClipVert *)sh_v1_head)->pos.w[1];
                             GTE_CTC2_MEM(11, w0);
                             GTE_CTC2(12, sh_code_cm0);
 
@@ -361,7 +329,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                             GTE_CTC2(4, 4096);
                             GTE_LOAD_V0(new_v);
                             sh_code_cm0 = ctx->color_mat[0];
-                            vp = (ClipVert *)ctx->color_mat[1];
+                            vp = (GouraudClipVert *)ctx->color_mat[1];
                             GTE_RTPS();
 
                             GTE_LOAD_MAT5(ctx->light_mat, 8, 9, 10, 11, 12);
@@ -370,7 +338,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                             GTE_SWC2_NR(14, new_v->sxy);
                             GTE_CTC2(17, vp);
                             sh_code_cm0 = ctx->color_mat[2];
-                            vp = (ClipVert *)ctx->color_mat[3];
+                            vp = (GouraudClipVert *)ctx->color_mat[3];
                             GTE_LLV0();
 
                             GTE_CTC2_MEM(18, sh_code_cm0);
@@ -383,7 +351,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                             out_p[-1] = new_v;
                             GTE_LCV0();
 
-                            GTE_LWC2(6, ((ClipVert *)sh_v1_head)->rgb.w);
+                            GTE_LWC2(6, ((GouraudClipVert *)sh_v1_head)->rgb.w);
                             {
                                 int r = v0->rgb.c.r;
                                 int g = v0->rgb.c.g;
@@ -431,8 +399,8 @@ int clip_poly_g(ClipPolyCtx *ctx)
 
     {
         int n;
-        ClipVert *va;
-        ClipVert *vb;
+        GouraudClipVert *va;
+        GouraudClipVert *vb;
         unsigned char *last_pkt;
         unsigned int p0_sh;
         unsigned char *ot;
@@ -446,12 +414,12 @@ int clip_poly_g(ClipPolyCtx *ctx)
         __asm__ volatile ("");
         sh_v1_head = ctx->list_in;
         last_pkt = 0;
-        sh_dr_tail = (int)((ClipVert **)sh_v1_head + n - 1);
-        va = *(ClipVert **)sh_v1_head;
-        sh_v1_head = (ClipVert **)sh_v1_head + 1;
-        vb = *(ClipVert **)sh_dr_tail;
-        sh_dr_tail = (int)((ClipVert **)sh_dr_tail - 1);
-        if ((ClipVert **)sh_v1_head < (ClipVert **)sh_dr_tail) {
+        sh_dr_tail = (int)((GouraudClipVert **)sh_v1_head + n - 1);
+        va = *(GouraudClipVert **)sh_v1_head;
+        sh_v1_head = (GouraudClipVert **)sh_v1_head + 1;
+        vb = *(GouraudClipVert **)sh_dr_tail;
+        sh_dr_tail = (int)((GouraudClipVert **)sh_dr_tail - 1);
+        if ((GouraudClipVert **)sh_v1_head < (GouraudClipVert **)sh_dr_tail) {
             int more;
             do {
                 ClipPolyG4 *q = (ClipPolyG4 *)pkt;
@@ -470,10 +438,10 @@ int clip_poly_g(ClipPolyCtx *ctx)
                     q->rgb2 = c;
                     q->sxy2 = s;
                 }
-                va = *(ClipVert **)sh_v1_head;
-                sh_v1_head = (ClipVert **)sh_v1_head + 1;
-                vb = *(ClipVert **)sh_dr_tail;
-                sh_dr_tail = (int)((ClipVert **)sh_dr_tail - 1);
+                va = *(GouraudClipVert **)sh_v1_head;
+                sh_v1_head = (GouraudClipVert **)sh_v1_head + 1;
+                vb = *(GouraudClipVert **)sh_dr_tail;
+                sh_dr_tail = (int)((GouraudClipVert **)sh_dr_tail - 1);
                 /* kept: prevent backward sched2 from sinking head++/tail-- below va loads */
                 __asm__ volatile ("");
                 {
@@ -486,7 +454,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                     unsigned int c = vb->rgb.w;
                     unsigned int s = vb->sxy;
                     *(volatile unsigned int *)&q->rgb3 = c;
-                    more = ((ClipVert **)sh_v1_head < (ClipVert **)sh_dr_tail);
+                    more = ((GouraudClipVert **)sh_v1_head < (GouraudClipVert **)sh_dr_tail);
                     *(volatile unsigned char *)&pkt[7] = sh_n_code;
                     q->sxy3 = s;
                 }
@@ -495,7 +463,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
             } while (more);
         }
         ctx->pkt_end = pkt;
-        if ((ClipVert **)sh_v1_head == (ClipVert **)sh_dr_tail) {
+        if ((GouraudClipVert **)sh_v1_head == (GouraudClipVert **)sh_dr_tail) {
             ClipPolyG3 *tri = (ClipPolyG3 *)pkt;
             sh_n_code &= 0xfff7;
             /* kept: keep andi ahead of triangle vertex loads in backward sched2 */
@@ -512,7 +480,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                 tri->rgb2 = c;
                 tri->sxy2 = s;
             }
-            va = *(ClipVert **)sh_v1_head;
+            va = *(GouraudClipVert **)sh_v1_head;
             tri->tag = 0x06000000;
             pkt[7] = sh_n_code;
             {
@@ -551,7 +519,7 @@ restore:
     return ret;
 }
 
-int clip_poly_gt(ClipPolyCtx *ctx)
+int clip_poly_gt(GouraudClipPolyCtx *ctx)
 {
     int sh_code_cm0;
     int ret;
@@ -559,8 +527,8 @@ int clip_poly_gt(ClipPolyCtx *ctx)
     int clip_and;
     unsigned int clip_or;
     unsigned int near_z;
-    ClipVert *vp;
-    ClipVert **list_ptr;
+    GouraudClipVert *vp;
+    GouraudClipVert **list_ptr;
     unsigned char *pkt;
     unsigned int rem_or;
     int plane;
@@ -647,9 +615,9 @@ int clip_poly_gt(ClipPolyCtx *ctx)
     mask = 1;
     do {
         unsigned int hit;
-        ClipVert **in_p;
-        ClipVert **out_p;
-        ClipVert **out_base;
+        GouraudClipVert **in_p;
+        GouraudClipVert **out_p;
+        GouraudClipVert **out_base;
         int n;
 
         mask <<= plane;
@@ -670,8 +638,8 @@ int clip_poly_gt(ClipPolyCtx *ctx)
             ctx->cross_budget = 2;
 
             while (n != 0) {
-                ClipVert *v0 = in_p[0];
-                ClipVert *v1 = in_p[1];
+                GouraudClipVert *v0 = in_p[0];
+                GouraudClipVert *v1 = in_p[1];
                 unsigned int o0 = v0->outcode;
                 unsigned int o1 = v1->outcode;
                 o0 &= mask;
@@ -681,7 +649,7 @@ int clip_poly_gt(ClipPolyCtx *ctx)
                     *out_p++ = v0;
                 n--;
                 if (o0 != o1) {
-                    ClipVert *new_v;
+                    GouraudClipVert *new_v;
                     int d0;
                     if (o0 != 0) {
                         new_v = v0;
@@ -693,7 +661,7 @@ int clip_poly_gt(ClipPolyCtx *ctx)
                         int diff;
                         ctx->cross_budget = d0;
                         d0 = v0->dist[plane];
-                        vp = (ClipVert *)(int)v1->dist[plane];
+                        vp = (GouraudClipVert *)(int)v1->dist[plane];
                         diff = d0 - (int)vp;
                         if (d0 != 0) {
                             int w0;
@@ -767,7 +735,7 @@ int clip_poly_gt(ClipPolyCtx *ctx)
                                 new_v->uv.s.v = nv;
                             }
                             sh_code_cm0 = ctx->color_mat[0];
-                            vp = (ClipVert *)ctx->color_mat[1];
+                            vp = (GouraudClipVert *)ctx->color_mat[1];
                             GTE_RTPS();
 
                             GTE_LOAD_MAT5(ctx->light_mat, 8, 9, 10, 11, 12);
@@ -776,7 +744,7 @@ int clip_poly_gt(ClipPolyCtx *ctx)
                             GTE_SWC2_NR(14, new_v->sxy);
                             GTE_CTC2(17, vp);
                             sh_code_cm0 = ctx->color_mat[2];
-                            vp = (ClipVert *)ctx->color_mat[3];
+                            vp = (GouraudClipVert *)ctx->color_mat[3];
                             GTE_LLV0();
 
                             GTE_CTC2_MEM(18, sh_code_cm0);
@@ -841,10 +809,10 @@ int clip_poly_gt(ClipPolyCtx *ctx)
         unsigned short tpage;
         unsigned short clut;
         int n;
-        ClipVert **head;
-        ClipVert **tail;
-        ClipVert *va;
-        ClipVert *vb;
+        GouraudClipVert **head;
+        GouraudClipVert **tail;
+        GouraudClipVert *va;
+        GouraudClipVert *vb;
         unsigned char *last_pkt;
         unsigned int p0_sh;
         unsigned char *ot;

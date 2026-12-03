@@ -10,160 +10,24 @@
 #define SHADOW_GP0_FLAT_F3  (0x20 << 24)
 #define SHADOW_GP0_FLAT_F4  (0x28 << 24)
 
+void matrix_transpose(short *dst, short *src);
+void matrix_mul(short *, void *, void *);
+void gte_set_rot_neg_y(void *);
+void matrix_scale(short *, void *, int);
+void matrix_shift_right(short *dst, short *src, int shift);
+void gte_load_clip_planes(unsigned int *ctx);
+unsigned int frustum_cull_points(void *, void *, int);
+void matrix_mul_svec(SVECTOR *, const void *, const SVECTOR *);
+int clip_poly_flat(void *);
 
-void gtmain_matrix_transpose(short *, short *);
-void gtmain_matrix_mul(short *, short *, short *);
-void gte_load_matrix_neg_y(short *);
-void gtmain_matrix_scale(short *, short *, int);
-void gtmain_matrix_shift_right(short *, short *, int);
-void gtmain_set_mv_matrix_neg_y(int, int);
-void gte_load_frustum_matrices(void *);
-int frustum_cull_points(void *, SVECTOR *, int);
-void rotate_vector_short(SVECTOR *, short *, SVECTOR *);
-void clip_poly_flat(void *);
+#include "shadow_render_ctx.h"
 
-typedef struct {
-    unsigned short num_tris;
-    unsigned short num_quads;
-    unsigned short shift;
-    unsigned short after_shift_padding;
-    SVECTOR bbox_min;
-    SVECTOR bbox_max;
-    unsigned int *verts;
-} ShadowMesh;
-
-typedef struct {
-    SVECTOR pos;
-    short sx, sy;
-    int pad[5];
-} ClipVert;
-
-
-typedef struct {
-    short camera_ptr_lo;
-    short camera_ptr_hi;
-    short scr_w;        /* 4 */
-    short scr_h;        /* 6 */
-    unsigned short near_z; /* 8 */
-    short after_near_z_padding[15];
-    unsigned short pos_shift; /* 40 */
-    short mat_shift;    /* 42 */
-    int cam_pos[3];     /* 44, 48, 52 */
-    SVECTOR obj_cam;    /* 56 */
-    short cam_mat[10];  /* 64 */
-    int cam_trans[3];   /* 84, 88, 92 */
-    short mv_mat[10];   /* 96 */
-    int after_mv_mat_padding[10];
-    unsigned int clip_rgb; /* 156 */
-    int after_clip_rgb_padding[2];
-    void *clip_ot;      /* 168 */
-    void *clip_pkt;     /* 172 */
-    int after_clip_pkt_padding;
-    void *clip_pkt_out; /* 180 */
-    union {
-        SVECTOR bbox[8];
-        short clip_nverts;
-    } u184;             /* 184..247 */
-    short inv_mat[10];  /* 248 */
-    int rel_pos[3];     /* 268, 272, 276 */
-    SVECTOR rel_svec;   /* 280 */
-    int after_rel_svec_padding[9];
-    ClipVert clip_v[4]; /* 324, 356, 388, 420 */
-    int after_clip_verts_padding[103];
-    ObjXform obj_xf;    /* 864..903 */
-    int after_obj_xf_padding[6];
-    unsigned int *ot;   /* 928 */
-    unsigned int *pkt;  /* 932 */
-} RenderCtx;
-
-static inline int clip_backface_test(RenderCtx *ctx)
-{
-    int x = ctx->obj_cam.vx;
-    int y = ctx->obj_cam.vy;
-    int z = ctx->obj_cam.vz;
-    int mat_word_a, mat_word_b, mat_word_c;
-    int n1, n2, n3;
-
-    {
-        int e1x, e1y, e1z, b0, t, b2;
-        int c0, c2;
-        e1x = ctx->clip_v[1].pos.vx;
-        e1y = ctx->clip_v[1].pos.vy;
-        e1x -= x;
-        __asm__ volatile ("ctc2 %0, $0" : : "r"(e1x));
-        e1y -= y;
-        e1z = ctx->clip_v[1].pos.vz;
-        __asm__ volatile ("ctc2 %0, $2" : : "r"(e1y));
-        b0 = ctx->clip_v[2].pos.vx;
-        e1z -= z;
-        __asm__ volatile ("ctc2 %0, $4" : : "r"(e1z));
-        b0 -= x;
-        t = ctx->clip_v[2].pos.vy;
-        __asm__ volatile ("mtc2 %0, $9" : : "r"(b0));
-        b2 = ctx->clip_v[2].pos.vz;
-        t -= y;
-        __asm__ volatile ("mtc2 %0, $10" : : "r"(t));
-        b2 -= z;
-        __asm__ volatile ("mtc2 %0, $11" : : "r"(b2));
-
-        c0 = ctx->clip_v[0].pos.vx;
-        t = ctx->clip_v[0].pos.vy;
-        GTE_OP0();
-        c2 = ctx->clip_v[0].pos.vz;
-        c0 -= x;
-        t -= y;
-        c2 -= z;
-        GTE_MFC2(25, x);
-        GTE_MFC2(26, y);
-        GTE_MFC2(27, z);
-        __asm__ volatile (
-            ".set noreorder\n\t"
-            "mtc2 %0, $9\n\t"
-            "mtc2 %1, $10\n\t"
-            "mtc2 %2, $11\n\t"
-            ".set reorder"
-            : : "r"(c0), "r"(t), "r"(c2));
-    }
-
-    __asm__ volatile ("ctc2 %0, $16" : : "r"((x & 0xfff) | ((y & 0xfff) << 16)));
-    x >>= 12;
-    y >>= 12;
-    __asm__ volatile ("ctc2 %0, $17" : : "r"((z & 0xfff) | ((x & 0xfff) << 16)));
-    z >>= 12;
-    x >>= 12;
-    __asm__ volatile ("ctc2 %0, $18" : : "r"((y & 0xfff) | ((z & 0xfff) << 16)));
-    y >>= 12;
-    z >>= 12;
-    __asm__ volatile ("ctc2 %0, $19" : : "r"((x & 0xffff) | (y << 16)));
-    __asm__ volatile ("ctc2 %0, $20" : : "r"(z));
-
-    mat_word_a = *(volatile int *)&ctx->mv_mat[0];
-    mat_word_b = *(volatile int *)&ctx->mv_mat[4];
-    GTE_LCIR_SF0();
-    mat_word_c = *(int *)&ctx->mv_mat[8];
-    __asm__ volatile ("ctc2 %0, $0" : : "r"(mat_word_a));
-    __asm__ volatile ("ctc2 %0, $2" : : "r"(mat_word_b));
-    __asm__ volatile (
-        ".set noreorder\n\t"
-        "ctc2 %1, $4\n\t"
-        "mfc2 %0, $25\n\t"
-        ".set reorder"
-        : "=r"(n1)
-        : "r"(mat_word_c));
-    GTE_MFC2(26, n2);
-    GTE_MFC2(27, n3);
-    n1 >>= 12;
-    n2 += n1;
-    n2 >>= 12;
-    return n3 + n2;
-}
-
-void render_shadow_mesh(RenderCtx *ctx, ShadowMesh *mesh_arg)
+void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
 {
     int scale = 0x10000;
     int exp = 16;
-    RenderCtx *p1 = ctx;
-    RenderCtx *p2 = ctx;
+    ShadowRenderCtx *p1 = ctx;
+    ShadowRenderCtx *p2 = ctx;
     ObjXform *xf = &ctx->obj_xf;
     ShadowMesh *mesh = mesh_arg;
     int dx, dy, dz;
@@ -224,7 +88,7 @@ void render_shadow_mesh(RenderCtx *ctx, ShadowMesh *mesh_arg)
     }
 
     cam_mat = p1->cam_mat;
-    gte_load_matrix_neg_y(cam_mat);
+    gte_set_rot_neg_y(cam_mat);
     GTE_LWC2(0, *(unsigned int *)&p2->rel_svec.vx);
     GTE_LWC2(1, *(unsigned int *)&p2->rel_svec.vz);
     GTE_RTV0();
@@ -244,11 +108,11 @@ void render_shadow_mesh(RenderCtx *ctx, ShadowMesh *mesh_arg)
 
     mv_mat = p1->mv_mat;
     obj_mat = xf->mat;
-    gtmain_matrix_mul(mv_mat, cam_mat, obj_mat);
-    gtmain_matrix_scale(mv_mat, mv_mat, (short)scale);
-    gtmain_matrix_shift_right(mv_mat, mv_mat, s);
-    gtmain_set_mv_matrix_neg_y((int)p1, (int)mv_mat);
-    gte_load_frustum_matrices(p1);
+    matrix_mul(mv_mat, cam_mat, obj_mat);
+    matrix_scale(mv_mat, mv_mat, (short)scale);
+    matrix_shift_right(mv_mat, mv_mat, s);
+    set_mv_matrix_neg_y((RenderCtx *)p1, (int)mv_mat);
+    gte_load_clip_planes(p1);
 
     {
         SVECTOR *b = p2->u184.bbox;
@@ -274,9 +138,9 @@ void render_shadow_mesh(RenderCtx *ctx, ShadowMesh *mesh_arg)
     if ((clip & 0x1f) == 0) {
         short *inv = p2->inv_mat;
         unsigned int *verts;
-        gtmain_matrix_transpose(inv, obj_mat);
-        gtmain_matrix_scale(inv, inv, (short)-scale);
-        rotate_vector_short(&p1->obj_cam, inv, &p2->rel_svec);
+        matrix_transpose(inv, obj_mat);
+        matrix_scale(inv, inv, (short)-scale);
+        matrix_mul_svec(&p1->obj_cam, inv, &p2->rel_svec);
         {
             unsigned int mw0, mw1;
             volatile unsigned int *mat = (volatile unsigned int *)p1->mv_mat;
@@ -293,7 +157,7 @@ void render_shadow_mesh(RenderCtx *ctx, ShadowMesh *mesh_arg)
         }
 
         verts = mesh->verts;
-        ctx->pkt = g_gtmain_prim_alloc_ptr;
+        ctx->pkt = g_gpu_pkt_ptr;
         if (((clip >> 16) & 0x3f) == 0) {
             int count = mesh->num_tris;
             unsigned int *pkt = ctx->pkt;
@@ -679,7 +543,7 @@ void render_shadow_mesh(RenderCtx *ctx, ShadowMesh *mesh_arg)
                 ctx->pkt = pkt;
             }
         }
-        g_gtmain_prim_alloc_ptr = ctx->pkt;
+        g_gpu_pkt_ptr = ctx->pkt;
     }
 }
-asm("\t.globl\tcar_shadow_render\ncar_shadow_render = render_shadow_mesh\n");
+

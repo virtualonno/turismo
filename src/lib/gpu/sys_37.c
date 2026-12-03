@@ -1,6 +1,6 @@
 /*
- * Japan GTEND links Sony's 3.7 Unix LIBGPU:SYS (sys.c 1.129) built with a
- * 64-entry command queue (GPU_QUE_SIZE = 64).
+ * Sony 3.7 Unix LIBGPU:SYS (sys.c 1.129) with a 64-entry command queue
+ * (GPU_QUE_SIZE = 64).
  */
 #undef SDK_RELEASE
 #define SDK_RELEASE 370
@@ -53,33 +53,7 @@ static int _version(int mode);
 static void _restore_que(void);
 #endif
 
-/* a queued call: the routine, its parameter or a copy of it in buf, and a value */
-typedef struct {
-	void	(*func)();
-	volatile u_long	*param;
-	u_long	value;
-	u_long	buf[21];
-} GpuQueueEntry;
-
-/* the GPU's jump table */
-typedef struct {
-	char	*ver;
-	int	(*addque)();
-	int	(*addque2)();
-	int	(*clr)();
-	int	(*ctl)();
-	int	(*cwb)();
-	void	(*cwc)();
-	int	(*drs)();
-	int	(*dws)();
-	int	(*exeque)();
-	int	(*getctl)();
-	int	(*otc)();
-	int	(*param)();
-	int	(*reset)();
-	u_long	(*status)();
-	int	(*sync)();
-} GpuJumpTable;
+#include "gpu.h"
 
 /* "Ps", a byte that differs by library, then five more; nothing reads them */
 #if SDK_RELEASE >= 430
@@ -833,7 +807,7 @@ static int _dws(RECT *rect, u_long *p)
 	/* always 0; the original still tests it */
 	int mode = 0;
 	u_long cmd;
-	volatile u_long *dp;
+	u_long *dp;
 
 	set_alarm();
 	limitRange(rect->w, 0, env.w);

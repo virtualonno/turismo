@@ -9,7 +9,7 @@ An assembly file proves only that this reconstruction assembles those instructio
 
 Two concrete examples explain why neither file extension nor unit count should be read mechanically:
 - **Why `.s` does not mean handwritten code:** `src/BOOT/splash_data.s` contains zero instructions (`.data` asset includes only), whereas `src/crt/exit.s` is a mixed carrier combining mini-CRT `crt_exit` and runtime data with prebuilt GNU `libgcc.a` routines (`__do_global_dtors`, `__do_global_ctors`, `__main`) that GNU originally wrote in C.
-- **Why a file boundary matters:** `src/GTMAIN/gtmain_matrix_shift_left.s` is a single 4-byte instruction (`sub $6, $0, $6`) with no return, placed in `GTMAIN.LNK` immediately before `src/GTMAIN/gtmain_matrix_shift.c` so execution falls straight through into `gtmain_matrix_shift_right` — a cross-unit boundary ANSI C cannot express.
+- **Why a file boundary matters:** `src/GTMAIN/gtmain_matrix_shift_left.s` is a single 4-byte instruction (`sub $6, $0, $6`) with no return, placed in `GTMAIN.LNK` immediately before `src/GTMAIN/matrix_vector.c` so execution falls straight through into `gtmain_matrix_shift_right` — a cross-unit boundary ANSI C cannot express.
 
 ## Summary of `.s` Files in the Tree
 
@@ -18,12 +18,12 @@ Counting each source unit once (regional releases appear in the `Program(s)` col
 | Category | Units | Assembler | Contains `.text`? | Role |
 | --- | ---: | --- | --- | --- |
 | `GTMAIN` GTE lens-flare renderers | 2 | GNU `as` 2.8.1 | Yes | Whole-routine GTE projection + additive flare packet builders |
-| CPU-side MIPS SPU voice-driver units | 24 *(26 exported entries)* | GNU `as` 2.8.1 | Yes | Main-CPU MIPS routines managing the 24-slot voice pool (`GTEND` 3 units / 4 entries, `GTMAIN` 9 units / 10 entries, `GTMENU` 6 units, `GTOS` 6 units) |
+| CPU-side MIPS SPU voice-driver units | 8 | GNU `as` 2.8.1 | Yes | Shared main-CPU MIPS routines in `src/sound/` managing the 24-slot voice pool (`GTEND` links 2, `GTOS` 6, `GTMENU` 6, `GTMAIN` 8; `voice_stop_all` is compiled C in `src/sound/voice_stop_all.c`) |
 | Mini-CRT word-aligned string routines | 4 | GNU `as` 2.8.1 | Yes | Word-loading `strcmp`, `strcpy`, `strlen`, `strrchr` shared by all five programs |
 | `matrix_shift_left` fallthrough entries | 3 | GNU `as` 2.8.1 | Yes | Single-instruction `sub $6, $0, $6` falling into `matrix_shift_right` |
 | Program entry and BIOS exit contracts | 2 | GNU `as` 2.8.1 | Yes | `src/start.s` (`_start`, `_crt_return`) and `src/crt/_exit.s` (BIOS `A0:06`) |
 | Mixed prebuilt `libgcc.a` + mini-CRT exit units | 5 | GNU `as` 2.8.1 | Yes | `crt_exit`, mini-CRT state, and prebuilt GNU `libgcc.a` `__do_global_dtors` / `__do_global_ctors` / `__main` |
-| **Total non-library `.s` code units** | **40** | | | |
+| **Total non-library `.s` code units** | **24** | | | |
 | Sony PsyQ Runtime Library `.s` units (`src/lib/`) | 60 | `ASMPSX` / Unix `as` | Yes (59) / Data (1) | SDK assembly units (`api` 35, `card` 11, `c2` 10, `gte` 2, `press` 1, `spu` 1); not game assembly |
 | Extracted binary asset and font `.s` wrappers | 11 | `ASMPSX` 2.42 | No (`.data` only) | Pure data wrappers including extracted `content/*.inc` blobs and kerning pointer tables |
 
@@ -44,53 +44,20 @@ These two whole MIPS rendering routines save and restore GTE control state, driv
 
 ## CPU-Side MIPS SPU Voice-Driver Units
 
-These **24 assembly units (26 exported routine entries)** execute on the **main MIPS R3000A CPU** to allocate, start, update, release, key off, and silence slots in the driver's 24-slot × 40-byte voice pool in main RAM. They do **not** run on the PlayStation SPU, are not one routine per hardware voice, and are distinct from the **59** SGI IDO C 7.1 sound-driver C file paths (`9` `GTEND`, `16` `GTMAIN`, `18` `GTMENU`, `16` `GTOS`) that drive sequencing, sample relocation, and the VSync hardware register flush ([systems/sound-driver.md](systems/sound-driver.md)).
+These **8 shared assembly units** under `src/sound/` execute on the **main MIPS R3000A CPU** to allocate, start, update, release, and key off slots in the driver's 24-slot × 40-byte voice pool in main RAM. They do **not** run on the PlayStation SPU, are not one routine per hardware voice, and are distinct from the **23** shared C units in `src/sound/` (`20` strict ANSI C89 code modules compiled with SGI IDO C 7.1 — including `src/sound/voice_stop_all.c` — plus `3` lookup-table C units) that drive sequencing, sample relocation, and the VSync hardware register flush ([systems/sound-driver.md](systems/sound-driver.md)).
 
-Twenty-two of these twenty-four `.s` units are frameless leaf routines whose register idiom (indexing `slot * 40` via `$1`, using `$24`/`$25` directly, and coordinating with the VSync tick routine through the lock byte at `+4`) is evidence of hand-written assembly rather than recovered original source files or author spellings. The remaining two units (`src/GTEND/sound_stop_all.s` and `src/GTMAIN/sound_stop_all.s`) each export **two** adjacent routines and allocate 24- and 32-byte frames around `jal` calls to silence all 24 slots and flush the driver.
+All eight `.s` units are frameless leaf routines whose register idiom (indexing `slot * 40` via `$1`, using `$24`/`$25` directly, and coordinating with the VSync tick routine through the lock byte at `+4`) is evidence of hand-written assembly rather than recovered original source files or author spellings. Each executable links only the subset of voice-driver routines it calls (`GTEND`: 2; `GTOS`: 6; `GTMENU`: 6; `GTMAIN`: 8).
 
-### `GTEND` (3 units, 4 exported entries)
-
-| Path and symbol(s) | Program(s) | Representation / Basis | Historical attribution | Evidence |
+| Path and symbol | Program(s) | Representation / Basis | Historical attribution | Evidence |
 | --- | --- | --- | --- | --- |
-| `src/GTEND/voice_alloc.s` (`voice_alloc`) | `GTEND` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless two-pass round-robin allocator over `g_gtend_spu_voice_mgr` using `$1` for `slot * 40`, `nor $r, $0, $0` for `-1`, direct `$13`–`$15`/`$24`–`$25` temporaries, and the lock-byte protocol (`+4 = 1`); carries the shared `.L_voice_alloc_steal_cmp` / `.L_voice_alloc_steal_replace` tie-breaker fallthrough. |
-| `src/GTEND/voice_start.s` (`voice_start`) | `GTEND` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless staging routine raising write lock (`+4 = 2`), copying pitch/volume/SSA/ADSR/handle/timer/reverb fields into the 40-byte slot, setting `dirty = 7` and `trig = 1`, and releasing `+4 = 0` in the `jr $31` delay slot. |
-| `src/GTEND/sound_stop_all.s` (`sound_stop_all_if_init_gtend`, `sound_stop_all_voices_gtend`) | `GTEND` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routines (2 entries) | Two adjacent routines: `sound_stop_all_if_init_gtend` allocates a 24-byte frame, checks `g_gtend_spu_driver_ready`, and calls `sound_stop_all_voices_gtend` via `jal`; the worker allocates a 32-byte frame, pauses `g_gtend_spu_driver_ready`, loops 24 times advancing by 40 bytes over `g_gtend_spu_voices` (setting `dirty` `+5 = 2` and `stop` `+7 = 1`, clearing `+8`, `+6`, `+4`, and `+0`, and detaching non-null owner handles with `*handle = -1`), flushes via `jal sound_driver_update_gtend`, and restores `g_gtend_spu_driver_ready` in the `jr $31` delay slot. |
-
-### `GTMAIN` (9 units, 10 exported entries)
-
-| Path and symbol(s) | Program(s) | Representation / Basis | Historical attribution | Evidence |
-| --- | --- | --- | --- | --- |
-| `src/GTMAIN/gtmain_voice_alloc.s` (`gtmain_voice_alloc`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless two-pass round-robin allocator and `.L_voice_alloc_steal_cmp` / `.L_voice_alloc_steal_replace` tie-breaker sequence as `src/GTEND/voice_alloc.s`, targeting `g_gtmain_spu_driver_state`. |
-| `src/GTMAIN/gtmain_voice_start.s` (`gtmain_voice_start`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless 40-byte slot stager under lock `+4 = 2` on `g_gtmain_spu_voice_pool`, identical instruction pattern to `src/GTEND/voice_start.s`. |
-| `src/GTMAIN/sound_stop_all.s` (`sound_stop_all_if_initialized`, `sound_stop_all`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routines (2 entries) | Two adjacent routines: `sound_stop_all_if_initialized` allocates a 24-byte frame, checks `sound_initialized`, and calls `sound_stop_all` via `jal`; the worker allocates a 32-byte frame, pauses `sound_initialized`, loops 24 times advancing by 40 bytes over `g_gtmain_spu_voice_pool` (setting `dirty` `+5 = 2` and `stop` `+7 = 1`, clearing `+8`, `+6`, `+4`, and `+0`, and detaching non-null owner handles with `*handle = -1`), flushes via `jal sound_flush_voices`, and restores `sound_initialized` in the `jr $31` delay slot. |
-| `src/GTMAIN/voice_key_off.s` (`voice_key_off`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked key-off: returns on `*handle < 0`, locks `+4 = 1`, verifies `slot+20 == handle`, sets `stop = 1` (`+7`) under `+4 = 2`, and restores saved `+4` in the `jr $31` delay slot. |
-| `src/GTMAIN/voice_release.s` (`voice_release`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked detach: verifies `slot+20 == handle`, zeroes `slot+20`, sets `active = 1`, writes `-1` to `*handle`, and restores `+4` in the return delay slot. |
-| `src/GTMAIN/voice_set_pitch.s` (`voice_set_pitch`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked pitch setter: computes `slot * 40` via `$1`, verifies `slot+20 == handle` under `+4 = 1`, raises `+4 = 2`, stores halfword pitch (`+12`), sets `dirty |= 1` (`+5`), and restores saved `+4` in the `jr $31` delay slot. |
-| `src/GTMAIN/voice_set_priority.s` (`voice_set_priority`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked priority setter (`+3`) following the identical lock/verify/restore pattern on `g_gtmain_spu_voice_pool`. |
-| `src/GTMAIN/voice_set_reverb.s` (`voice_set_reverb`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked reverb-enable setter (`+36`) setting the driver's reverb-dirty flag under lock `+4 = 2` on `g_gtmain_spu_voice_pool`. |
-| `src/GTMAIN/voice_set_volume.s` (`voice_set_volume`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked stereo volume setter loading `vol_l`/`vol_r`, storing `+8`/`+10` under `+4 = 2`, setting `dirty |= 2`, and restoring `+4` in the return delay slot. |
-
-### `GTMENU` (6 units, 6 exported entries)
-
-| Path and symbol(s) | Program(s) | Representation / Basis | Historical attribution | Evidence |
-| --- | --- | --- | --- | --- |
-| `src/GTMENU/gtmenu_voice_alloc.s` (`gtmenu_voice_alloc`) | `GTMENU` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless two-pass allocator and steal fallthrough sequence targeting `g_gtmenu_spu_voice_state`. |
-| `src/GTMENU/gtmenu_voice_start.s` (`gtmenu_voice_start`) | `GTMENU` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless `+4 = 2` voice-slot staging sequence targeting `g_gtmenu_spu_voices`. |
-| `src/GTMENU/gtmenu_voice_key_off.s` (`gtmenu_voice_key_off`) | `GTMENU` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless owner-checked key-off sequence targeting `g_gtmenu_spu_voices`. |
-| `src/GTMENU/gtmenu_voice_release.s` (`gtmenu_voice_release`) | `GTMENU` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless owner-checked handle detach sequence targeting `g_gtmenu_spu_voices`. |
-| `src/GTMENU/gtmenu_voice_set_pitch.s` (`gtmenu_voice_set_pitch`) | `GTMENU` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless owner-checked pitch setter targeting `g_gtmenu_spu_voices`. |
-| `src/GTMENU/gtmenu_voice_set_volume.s` (`gtmenu_voice_set_volume`) | `GTMENU` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless owner-checked stereo volume setter targeting `g_gtmenu_spu_voices`. |
-
-### `GTOS` (6 units, 6 exported entries)
-
-| Path and symbol(s) | Program(s) | Representation / Basis | Historical attribution | Evidence |
-| --- | --- | --- | --- | --- |
-| `src/GTOS/gtos_voice_alloc.s` (`gtos_voice_alloc`) | `GTOS` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless two-pass allocator and steal fallthrough sequence targeting `gtos_voice_pool`. |
-| `src/GTOS/gtos_voice_start.s` (`gtos_voice_start`) | `GTOS` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless `+4 = 2` voice-slot staging sequence targeting `g_gtos_spu_voices`. |
-| `src/GTOS/gtos_voice_key_off.s` (`gtos_voice_key_off`) | `GTOS` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless owner-checked key-off sequence targeting `g_gtos_spu_voices`. |
-| `src/GTOS/gtos_voice_release.s` (`gtos_voice_release`) | `GTOS` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless owner-checked handle detach sequence targeting `g_gtos_spu_voices`. |
-| `src/GTOS/gtos_voice_set_pitch.s` (`gtos_voice_set_pitch`) | `GTOS` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless owner-checked pitch setter targeting `g_gtos_spu_voices`. |
-| `src/GTOS/gtos_voice_set_volume.s` (`gtos_voice_set_volume`) | `GTOS` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Same frameless owner-checked stereo volume setter targeting `g_gtos_spu_voices`. |
+| `src/sound/voice_alloc.s` (`voice_alloc`) | `GTEND`, `GTOS`, `GTMENU`, `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless two-pass round-robin allocator over the 24-slot voice pool using `$1` for `slot * 40`, `nor $r, $0, $0` for `-1`, direct `$13`–`$15`/`$24`–`$25` temporaries, and the lock-byte protocol (`+4 = 1`); carries the shared `.L_voice_alloc_steal_cmp` / `.L_voice_alloc_steal_replace` tie-breaker fallthrough. |
+| `src/sound/voice_start.s` (`voice_start`) | `GTEND`, `GTOS`, `GTMENU`, `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless staging routine raising write lock (`+4 = 2`), copying pitch/volume/SSA/ADSR/handle/timer/reverb fields into the 40-byte slot, setting `dirty = 7` and `trig = 1`, and releasing `+4 = 0` in the `jr $31` delay slot. |
+| `src/sound/voice_key_off.s` (`voice_key_off`) | `GTOS`, `GTMENU`, `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked key-off: returns on `*handle < 0`, locks `+4 = 1`, verifies `slot+20 == handle`, sets `stop = 1` (`+7`) under `+4 = 2`, and restores saved `+4` in the `jr $31` delay slot. |
+| `src/sound/voice_release.s` (`voice_release`) | `GTOS`, `GTMENU`, `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked detach: verifies `slot+20 == handle`, zeroes `slot+20`, sets `active = 1`, writes `-1` to `*handle`, and restores `+4` in the return delay slot. |
+| `src/sound/voice_set_pitch.s` (`voice_set_pitch`) | `GTOS`, `GTMENU`, `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked pitch setter: computes `slot * 40` via `$1`, verifies `slot+20 == handle` under `+4 = 1`, raises `+4 = 2`, stores halfword pitch (`+12`), sets `dirty |= 1` (`+5`), and restores saved `+4` in the `jr $31` delay slot. |
+| `src/sound/voice_set_volume.s` (`voice_set_volume`) | `GTOS`, `GTMENU`, `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked stereo volume setter loading `vol_l`/`vol_r`, storing `+8`/`+10` under `+4 = 2`, setting `dirty |= 2`, and restoring `+4` in the return delay slot. |
+| `src/sound/voice_set_priority.s` (`voice_set_priority`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked priority setter (`+3`) following the identical lock/verify/restore pattern on the voice pool. |
+| `src/sound/voice_set_reverb.s` (`voice_set_reverb`) | `GTMAIN` (JP, US, EU) | Whole MIPS assembly unit (GNU `as` 2.8.1) | Handwritten CPU-side MIPS driver routine | Frameless owner-checked reverb-enable setter (`+36`) setting the driver's reverb-dirty flag under lock `+4 = 2`. |
 
 ---
 
@@ -118,9 +85,9 @@ matrix_shift_left:
 
 | Path and symbol(s) | Program(s) | Representation / Basis | Historical attribution | Evidence |
 | --- | --- | --- | --- | --- |
-| `src/GTMAIN/gtmain_matrix_shift_left.s` (`gtmain_matrix_shift_left`) | `GTMAIN` (JP, US, EU) | 1-instruction MIPS assembly unit (GNU `as` 2.8.1) | Handwritten assembly entry falling through into C `gtmain_matrix_shift_right` | Single `sub $6, $0, $6` with no call or return, placed immediately before `src/GTMAIN/gtmain_matrix_shift.c` in `GTMAIN.LNK` and `GTMAIN_US.LNK`; C cannot emit a frameless 4-byte fallthrough entry across translation units. |
-| `src/GTMENU/matrix_shift_left.s` (`matrix_shift_left`) | `GTMENU` (JP, US, EU) | 1-instruction MIPS assembly unit (GNU `as` 2.8.1) | Handwritten assembly entry falling through into C `matrix_shift_right` | Single `sub $6, $0, $6` with no call or return, placed immediately before `src/GTMENU/matrix_shift_right.c` in `GTMENU.LNK` and `GTMENU_US.LNK`. |
-| `src/GTOS/matrix_shift_left.s` (`matrix_shift_left`) | `GTOS` (JP, US, EU) | 1-instruction MIPS assembly unit (GNU `as` 2.8.1) | Handwritten assembly entry falling through into C `matrix_shift_right` | Single `sub $6, $0, $6` with no call or return, placed immediately before `src/GTOS/matrix_shift_right.c` in `GTOS.LNK` and `GTOS_US.LNK`. |
+| `src/GTMAIN/gtmain_matrix_shift_left.s` (`gtmain_matrix_shift_left`) | `GTMAIN` (JP, US, EU) | 1-instruction MIPS assembly unit (GNU `as` 2.8.1) | Handwritten assembly entry falling through into C `gtmain_matrix_shift_right` | Single `sub $6, $0, $6` with no call or return, placed immediately before `src/GTMAIN/matrix_vector.c` in `GTMAIN.LNK` and `GTMAIN_US.LNK`; C cannot emit a frameless 4-byte fallthrough entry across translation units. |
+| `src/GTMENU/matrix_shift_left.s` (`matrix_shift_left`) | `GTMENU` (JP, US, EU) | 1-instruction MIPS assembly unit (GNU `as` 2.8.1) | Handwritten assembly entry falling through into C `matrix_shift_right` | Single `sub $6, $0, $6` with no call or return, placed immediately before `src/common/matrix_shift_right.c` in `GTMENU.LNK` and `GTMENU_US.LNK`. |
+| `src/GTOS/matrix_shift_left.s` (`matrix_shift_left`) | `GTOS` (JP, US, EU) | 1-instruction MIPS assembly unit (GNU `as` 2.8.1) | Handwritten assembly entry falling through into C `matrix_shift_right` | Single `sub $6, $0, $6` with no call or return, placed immediately before `src/common/matrix_shift_right.c` in `GTOS.LNK` and `GTOS_US.LNK`. |
 
 ---
 
@@ -156,7 +123,7 @@ These five units are **mixed carriers** assembled with GNU `as` 2.8.1. Each carr
 
 ## Sony PsyQ Runtime Library Assembly Units
 
-Separately from the 40 non-library code units above, `src/lib/` contains **60 Sony PsyQ Runtime Library `.s` units** alongside 46 SDK `.c` units. These are **SDK assembly units** matching Sony's shipped Runtime Library archives — not game assembly. Complete per-build archive SHA-256 digests and release mappings live in [build-identities.md](build-identities.md#runtime-library-archives-linked-module-baselines) and `config/gt/libraries.tsv`.
+Separately from the 24 non-library code units above, `src/lib/` contains **60 Sony PsyQ Runtime Library `.s` units** alongside 46 SDK `.c` units. These are **SDK assembly units** matching Sony's shipped Runtime Library archives — not game assembly. Complete per-build archive SHA-256 digests and release mappings live in [build-identities.md](build-identities.md#runtime-library-archives-linked-module-baselines) and `config/gt/libraries.tsv`.
 
 | Directory | `.s` units | Member list | Releases | Contents & Evidence |
 | --- | ---: | --- | --- | --- |
@@ -204,4 +171,4 @@ Compiled C units access PlayStation coprocessor and MIPS R3000A instructions tha
     - `PSX_GET_RETURN_ADDRESS(dst)` — reads live `$31` (`$ra`) for diagnostic `printf`s (such as custom `__divdi3` divide-by-zero reporting and missing-file logs).
     - `PSX_SET_BIOS_CALL(id)` / `PSX_SET_BIOS_CALL_A0_43()` — loads the BIOS table function selector into `$9` (`$t1`) ahead of a function-pointer jump to `0xA0` (used by the stack-copied `Exec` trampolines).
     - `MIPS_DIV_START(a, b)`, `MIPS_MULT(a, b)`, `MIPS_MFLO(q)`, `MIPS_MFHI(h)` — asynchronous signed 32-bit HI/LO division/multiplication overlapped with CPU or GTE work (`div $0, a, b` suppresses GNU `as`'s divide-by-zero trap expansion).
-    - `PSX_LOAD_UNALIGNED32*`, `PSX_STORE_UNALIGNED32`, `PSX_LWR`, `PSX_LWL`, `PSX_SWR`, `PSX_SWL` — little-endian unaligned 32-bit word load/store primitives used by `src/common/gtzip_decompress.c` (`include/common_gtzip_decompress.inl`), `src/GTMAIN/crt_memset.c`, and packet builders.
+    - `PSX_LOAD_UNALIGNED32*`, `PSX_STORE_UNALIGNED32`, `PSX_LWR`, `PSX_LWL`, `PSX_SWR`, `PSX_SWL` — little-endian unaligned 32-bit word load/store primitives used by `src/common/gtzip_decompress.c`, `src/GTMAIN/crt_memset.c`, and packet builders.

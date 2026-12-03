@@ -14,14 +14,14 @@ unsigned int *menu_font_emit_tpage(unsigned int *ot)
     cmd |= stat & 0x200;
     cmd |= 0xe1000000U;
     cmd &= ~0x400U;
-    p = g_gtmenu_pkt_ptr;
+    p = g_gpu_pkt_ptr;
     p[0] = 0x01000000;
     link = (unsigned int)p << 8;
     p[1] = cmd;
     LWL_OFF(ot_next, ot, 2);
     SWL_OFF(link, ot, 2);
     SWL_OFF(ot_next, p, 2);
-    g_gtmenu_pkt_ptr = p + 2;
+    g_gpu_pkt_ptr = p + 2;
     return p;
 }
 

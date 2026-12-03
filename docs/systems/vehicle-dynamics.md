@@ -11,12 +11,12 @@ Gran Turismo's physics engine uses no floating-point arithmetic. Every vehicle i
 Following a single corner of one car through one tick of `step_race_physics` (`src/GTMAIN/step_race_physics.c`):
 
 1. **Prior wheel contacts feed loads and slip:** The previous tick's `WheelPhys` ground height, surface ID, and wear drive `update_car_wheel_loads` (`car_wheel_loads.c`) and `update_car_slip_angles` (`car_calc_slip_angles.c`), while `car_update_time_step` scales this car's `dt` by `scale / 4096` and scales `inv_dt` inversely.
-2. **Drivetrain and first axle half-step (`step_car_dynamics`, `src/GTMAIN/car_update_tire_wear.c`):** `car_calc_drivetrain` writes front/rear drive and brake torques into `CarDynamicsScratchpad` at `0x1F800000`, `car_calc_longitudinal_forces` computes initial tire force, and `car_integrate_axle_speed` advances axle angular velocity by **`dt >> 1`** (clamped against `saved_speed`).
+2. **Drivetrain and first axle half-step (`step_car_dynamics`, `src/GTMAIN/tire_slip_physics.c`):** `car_calc_drivetrain` writes front/rear drive and brake torques into `CarDynamicsScratchpad` at `0x1F800000`, `car_calc_longitudinal_forces` computes initial tire force, and `car_integrate_axle_speed` advances axle angular velocity by **`dt >> 1`** (clamped against `saved_speed`).
 3. **Mid-step force update and full longitudinal step:** `car_calc_longitudinal_forces` recomputes traction at the mid-step axle speed; then `car_store_wheel_slip`, `car_update_wheel_grip`, `car_calc_cornering_forces`, `car_calc_lateral_forces`, and `car_integrate_longitudinal` advance the chassis over the full `dt`.
 4. **Remaining axle half-step (`dt - (dt >> 1)`):** `car_integrate_axle_speed` finishes the axle update (for an odd `dt` such as PAL 25 Hz `2621`, the split is `1310 + 1311`, giving the extra unit to the second half), followed by gearbox, yaw/lateral, world velocity, and tire-wear updates.
-5. **Collision and swept wall probes (`update_car_collisions`, `src/GTMAIN/car_collisions.c`):** Sweeps all four body corners via `WallProbe` records at `0x1F800004` and resolves car-to-car impulses and penetration push-out.
+5. **Collision and swept wall probes (`update_car_collisions`, `src/GTMAIN/car_collision.c`):** Sweeps all four body corners via `WallProbe` records at `0x1F800004` and resolves car-to-car impulses and penetration push-out.
 6. **Surface contact update (`build_wheel_surface_queries` -> `probe_wheel_surfaces` -> `update_wheel_contacts`):** Queries track height, surface ID, and flags at the new corner positions (an invalid `height == 0x7fffffff` sample clears `ripple_height`, not all wheel state; `update_wheel_contacts.c:33-54`).
-7. **Suspension and chassis pose (`update_car_suspensions`, `src/GTMAIN/update_car_suspensions.c`):** Evaluates spring/bump-stop/6-regime damper forces, anti-roll bars, weight transfer, and chassis pitch/roll/heave — producing the updated suspension compression and loads that feed step 1 on the next tick.
+7. **Suspension and chassis pose (`update_car_suspensions`, `src/GTMAIN/car_suspension.c`):** Evaluates spring/bump-stop/6-regime damper forces, anti-roll bars, weight transfer, and chassis pitch/roll/heave — producing the updated suspension compression and loads that feed step 1 on the next tick.
 
 ## Fixed-Point Units and Math (`include/gt_phys_math.h`)
 
@@ -39,29 +39,29 @@ The simulation shares one SI fixed-point unit system:
 
 Each race tick, `step_race_physics` (`src/GTMAIN/step_race_physics.c`) iterates over the array of `CarSlot` records across five ordered passes:
 
-1. **`update_car_physics` (`src/GTMAIN/update_car_physics.c`):**
+1. **`update_car_physics` (`src/GTMAIN/car_aero_pose.c`):**
    - Updates per-car timers and timestep (`car_update_time_step`, `car_update_time_step.c`): `car->dt` scales with `scale / 4096` and **`inv_dt` scales inversely** (used for rubber-banding and Western start-kind 1 scaling).
    - Evaluates aerodynamic drag, downforce, and slipstream reduction.
    - Evaluates peak engine torque (`curve_eval_i32`) and RPM-proportional engine braking torque.
    - Computes dynamic wheel loads (`update_car_wheel_loads`) and tire slip angles (`update_car_slip_angles`).
    - Dispatches player pad / replay input (`decode_car_controls`, `car_update_player_controls`) or AI (`car_update_ai`).
-   - Runs `step_car_dynamics` (`src/GTMAIN/car_update_tire_wear.c`) and caches position/yaw step deltas (`car_cache_step_deltas`, `car_update_player_controls.c`).
-2. **Collision pass (`step_collision` → `update_car_collisions`, `src/GTMAIN/car_collisions.c`):** Skipped during the start countdown (`start_countdown_seconds != 0`); runs swept wall checks, car-to-car impulse resolution, penetration push-out, and pairwise proximity/slipstream detection.
-3. **Surface & wheel-contact pass:** `build_wheel_surface_queries` → `probe_wheel_surfaces` → `update_wheel_contacts`, staging 24 `ContactSample` records in Scratchpad RAM at `0x1F800004` (`WHEEL_QUERY_SCRATCHPAD`).
-4. **Suspension & chassis pose pass:** `update_car_body_poses` invokes `update_car_suspensions`, `car_update_local_velocities`, and `car_update_feedback` (`car_update_telemetry.c`).
+   - Runs `step_car_dynamics` (`src/GTMAIN/tire_slip_physics.c`) and caches position/yaw step deltas (`car_cache_step_deltas`, `src/GTMAIN/car_apply_player_input.c`).
+2. **Collision pass (`step_collision` → `update_car_collisions`, `src/GTMAIN/car_collision.c`):** Skipped during the start countdown (`start_countdown_seconds != 0`); runs swept wall checks, car-to-car impulse resolution, penetration push-out, and pairwise proximity/slipstream detection.
+3. **Surface & wheel-contact pass:** `build_wheel_surface_queries` → `probe_wheel_surfaces` → `update_wheel_contacts` (`src/GTMAIN/wheel_contacts.c`), staging 24 `ContactSample` records in Scratchpad RAM at `0x1F800004` (`WHEEL_QUERY_SCRATCHPAD`).
+4. **Suspension & chassis pose pass:** `update_car_body_poses` invokes `update_car_suspensions` (`src/GTMAIN/car_suspension.c`), `car_update_local_velocities`, and `car_update_feedback` (`src/GTMAIN/car_collision.c`).
 5. **Standings, lap progression, race clock, render pose, and catch-up pass:** `race_standings_update` → `update_race_progress` → race clock tick → `update_car_render_pose` → `ai_update_catchup` / 2P battle catch-up.
 
 ### 1 KiB Scratchpad RAM (`0x1F800000`) Pass Multiplexing
 
 | Pass | Scratchpad Layout | Footprint / Addresses | Source |
 | --- | --- | --- | --- |
-| Drivetrain & half-step dynamics | `CarDynamicsScratchpad` (`int dt` + `6` × `84` B `CarDynamicsScratchCar`) | `508` B at `0x1F800000` | `car_update_tire_wear.c`, `car_drivetrain.c` |
-| Swept wall probing & step deltas | `4` × `WallProbe` corner rays at **`0x1F800004`**; `SCRATCH_STEP_DELTA` at **`0x1F8000B4`** | `0x1F800004` / `0x1F8000B4` | `car_update_corners.c`, `car_collisions.c` |
-| Wheel-to-track surface queries | `WHEEL_QUERY_SCRATCHPAD` (`24` `ContactSample` records) | `0x1F800004` | `build_wheel_surface_queries.c` |
-| Suspension & chassis pose | `SpadSusp` (`int dt` + `6` × `56` B `SpadCar`) | **`340` B** at `0x1F800000` | `update_car_suspensions.c` |
-| 3D viewport & quad subdivision | `RenderCtx` + `subdiv_stk[25]` / `subdiv_v[38]` | `~1,024` B at `0x1F800000` | `rear_view_mirror_draw.c`, `course_block_draw_clipped.c` |
+| Drivetrain & half-step dynamics | `CarDynamicsScratchpad` (`int dt` + `6` × `84` B `CarDynamicsScratchCar`) | `508` B at `0x1F800000` | `src/GTMAIN/tire_slip_physics.c` |
+| Swept wall probing & step deltas | `4` × `WallProbe` corner rays at **`0x1F800004`**; `SCRATCH_STEP_DELTA` at **`0x1F8000B4`** | `0x1F800004` / `0x1F8000B4` | `src/GTMAIN/car_suspension.c`, `src/GTMAIN/car_collision.c` |
+| Wheel-to-track surface queries | `WHEEL_QUERY_SCRATCHPAD` (`24` `ContactSample` records) | `0x1F800004` | `src/GTMAIN/wheel_contacts.c` |
+| Suspension & chassis pose | `SpadSusp` (`int dt` + `6` × `56` B `SpadCar`) | **`340` B** at `0x1F800000` | `src/GTMAIN/car_suspension.c` |
+| 3D viewport & quad subdivision | `RenderCtx` + `subdiv_stk[25]` / `subdiv_v[38]` | `~1,024` B at `0x1F800000` | `src/GTMAIN/race_frame_loop.c`, `src/GTMAIN/course_block_draw_clipped.c` |
 
-### Two Axle Half-Steps with a Mid-Step Force Update (`step_car_dynamics`, `src/GTMAIN/car_update_tire_wear.c`)
+### Two Axle Half-Steps with a Mid-Step Force Update (`step_car_dynamics`, `src/GTMAIN/tire_slip_physics.c`)
 
 Inside `step_car_dynamics`, `CarDynamicsScratchpad` (`4 + 6 × 84 = 508` B at `0x1F800000`) stages per-car drivetrain outputs, heading trig, inverse inertia, saved speed, and rolling resistance. Axle angular velocity is advanced in two half-steps around a mid-step longitudinal force refresh (a stability split for wheel spin, not a claim that the full six-body solver is symplectic):
 
@@ -71,11 +71,11 @@ Inside `step_car_dynamics`, `CarDynamicsScratchpad` (`4 + 6 × 84 = 508` B at `0
 4. **Mid-step force update:** `car_calc_longitudinal_forces` re-evaluated at the updated axle speed.
 5. **Full-step body update:** `car_store_wheel_slip` → `car_update_wheel_grip` → `car_calc_cornering_forces` → `car_calc_lateral_forces` → `car_integrate_longitudinal`.
 6. **Second axle half-step (`dt - (dt >> 1)`):** `car_integrate_axle_speed` with overshoot clamping (odd `dt` gives the extra unit here, e.g. `2621 = 1310 + 1311`).
-7. `car_update_gearbox` → `car_integrate_yaw_and_lateral` (yaw rate clamped to `±4096`) → `car_integrate_world_velocity` (snapping nearly-stopped cars within `±1137` ≈ `±1 km/h` to rest) → `car_update_tire_wear` (when enabled and `(state_flags & 0x10) == 0`, i.e. outside the pit-lane no-wear flag; `car_update_tire_wear.c:356-364`).
+7. `car_update_gearbox` → `car_integrate_yaw_and_lateral` (yaw rate clamped to `±4096`) → `car_integrate_world_velocity` (snapping nearly-stopped cars within `±1137` ≈ `±1 km/h` to rest) → `car_update_tire_wear` (when enabled and `(state_flags & 0x10) == 0`, i.e. outside the pit-lane no-wear flag; `src/GTMAIN/tire_slip_physics.c`).
 
-## Aerodynamics, Induced Drag, and Slipstream (`src/GTMAIN/car_physics_init.c`, `update_car_physics.c`, `car_proximity.c`)
+## Aerodynamics, Induced Drag, and Slipstream (`src/GTMAIN/car_physics_reset.c`, `update_car_physics.c`, `car_proximity.c`)
 
-In `car_build_physics_params` (`src/GTMAIN/car_physics_init.c`), frontal area (`width * height`) and air-density factor (`g_gtmain_air_density_q12 = 3276` ≈ `0.80`) derive three per-car coefficients, with **10% induced drag from wing downforce**:
+In `car_build_physics_params` (`src/GTMAIN/car_physics_reset.c`), frontal area (`width * height`) and air-density factor (`g_gtmain_air_density_q12 = 3276` ≈ `0.80`) derive three per-car coefficients, with **10% induced drag from wing downforce**:
 
 ```c
 area          = FMUL(width, height);
@@ -94,7 +94,7 @@ Every tick (`update_car_physics`; standalone helpers in `drag.c` and `downforce.
 
 `car_build_physics_params` (`car_physics_init.c`) computes sprung mass (`mass - 2 * (unsprung_f + unsprung_r)`) and solves static ride sag analytically — using the quadratic formula `(-k1 + sqrt(k1^2 - 4*k2*c)) / (2*k2)` whenever progressive bump-stop stiffness `k_bump` is nonzero.
 
-Each tick, `update_car_suspensions` (`src/GTMAIN/update_car_suspensions.c`) stages per-car working data in **`SpadSusp` (`4 + 6 × 56 = 340` B at `0x1F800000`)** across five passes:
+Each tick, `update_car_suspensions` (`src/GTMAIN/car_suspension.c`) stages per-car working data in **`SpadSusp` (`4 + 6 × 56 = 340` B at `0x1F800000`)** across five passes:
 
 1. **Suspension travel & ground mask:** Computes each wheel's compression `susp_len[k]` from `car->pos[2] + w->offset_z - w->ground_height - w->ripple_height` scaled by `inv_scale = (car->f80 << 12) / car->axis_z[2]` plus `ride_offset - ride_h[axle]`, flagging bottomed-out corners (`susp_len < min_comp`) in `car->ground_mask`.
 2. **Per-wheel spring and 6-regime damper (`solve_wheel_suspension`, `src/GTMAIN/solve_wheel_suspension.c`):**
@@ -112,12 +112,12 @@ Each tick, `update_car_suspensions` (`src/GTMAIN/update_car_suspensions.c`) stag
 
 ## Tires, Camber, Surface Tables, and Tire Wear
 
-- **Dynamic camber & load sensitivity (`update_car_wheel_loads`, `src/GTMAIN/car_wheel_loads.c`):** Effective camber at each wheel equals `|static_camber ∓ (car_roll - road_roll)|`, looked up through front/rear camber curves (`curve_table_lookup`). Each wheel's vertical load is scaled by its tire-wear grip factor (when wear is active), passed through a nonlinear **load-sensitivity curve** (`curve_eval_i32`), multiplied by its camber factor, and finally scaled by `g_gtmain_surface_grip_scale_q12[surface]`.
-- **Slip-angle deadband and lateral damping (`calc_slip_angle.c`, `car_calc_cornering_forces` / `calc_low_speed_lateral_damping` / `car_calc_lateral_forces` in `src/GTMAIN/car_calc_slip_angles.c`):**
+- **Dynamic camber & load sensitivity (`update_car_wheel_loads`, `src/GTMAIN/tire_slip_physics.c`):** Effective camber at each wheel equals `|static_camber ∓ (car_roll - road_roll)|`, looked up through front/rear camber curves (`curve_table_lookup`). Each wheel's vertical load is scaled by its tire-wear grip factor (when wear is active), passed through a nonlinear **load-sensitivity curve** (`curve_eval_i32`), multiplied by its camber factor, and finally scaled by `g_gtmain_surface_grip_scale_q12[surface]`.
+- **Slip-angle deadband and lateral damping (`calc_slip_angle.c`, `car_calc_cornering_forces` / `calc_low_speed_lateral_damping` / `car_calc_lateral_forces` in `src/GTMAIN/tire_slip_physics.c`):**
   - Slip-angle weighting fades linearly from `0` at `<= 1138` (`1.0 km/h`) to `4096` (`1.0`) at `>= 11380` (`10.0 km/h`).
   - Below `5690` (`5.0 km/h`) with axle slip within `±1137`, `calc_low_speed_lateral_damping` adds viscous lateral damping.
   - `tire_curve_eval_angle` folds slip angles symmetrically around `±90°` (`±1024`).
-- **8-Surface Physics Tables (`physics_init_tables`, `src/GTMAIN/physics_tables.c`; `update_wheel_contacts`, `update_wheel_contacts.c`):**
+- **8-Surface Physics Tables (`physics_init_tables`, `src/GTMAIN/tire_slip_physics.c`; `update_wheel_contacts`, `update_wheel_contacts.c`):**
   Ground height per wheel is exponentially filtered (`0.25 * old + 0.75 * (new >> 4)`), and an invalid `height == 0x7fffffff` query clears `ripple_height` without resetting other wheel state (`update_wheel_contacts.c:33-54`). Surfaces `0..7` carry table-driven parameters initialized from `drag_setup` (surface names below reflect observed physics effects rather than embedded material strings):
 
   | Surface ID | Grip (`g_gtmain_surface_grip_scale_q12`) | Rolling Drag Mult (`g_gtmain_surface_drag_scale_q12`) | Vertical Ripple (`surface_ripple_scale`) | Observed Effects |
@@ -129,11 +129,11 @@ Each tick, `update_car_suspensions` (`src/GTMAIN/update_car_suspensions.c`) stag
   | `7` (Full-grip high-drag apron) | `100%` | `1.0×` | `0%` | Full grip, `10×` surface-0 rolling drag |
 
   Rolling resistance also multiplies total surface-weighted load by an 8-point speed curve `g_gtmain_aero_drag_curve` (`0, 4, 20, 58, 116, 200, 308, 400 km/h` → coefficients `0.000, 0.000, 0.010, 0.015, 0.032, 0.072, 0.144, 0.255`).
-- **Cold-to-Overheated Tire Wear Model (`car_update_tire_wear`, `src/GTMAIN/car_update_tire_wear.c`; `tire_temperature_level.c`):**
+- **Cold-to-Overheated Tire Wear Model (`car_update_tire_wear`, `src/GTMAIN/tire_slip_physics.c`; `tire_temperature_level.c`):**
   - Tires accumulate wear/heat only on surface `0`, proportional to `((load + static_load) / 3) * (lon_slip * k_lon + lat_slip * k_lat) * dt`. In `car_physics_init.c`, the longitudinal weighting coefficient `k_lon` (`35%`) is `4.375×` the lateral coefficient `k_lat` (`8%`) (a ratio of weighting coefficients, not a measured heating-rate ratio on arbitrary laps), and stickier compounds (`grip >= 175`) wear at twice the slope of street tires.
   - Each tire starts **cold** at negative temperature (`-50,000` in level 1; `-30,000` in level 2) with a `-10%` cold-grip penalty, warms to `100%` peak grip at `0`, wears gently to `85%` grip at the knee (`300,000` / `150,000`), and drops steeply to `75%` grip at saturation (`350,000` / `180,000`). Once any hot tire drops below `87%` grip (`g_gtmain_tire_pit_grip_thresh_q12`), `flags_3a |= 4` (plus `|= 8` for AI) signals a pit stop.
 
-## Wall Collisions and Car-to-Car Collision (`src/GTMAIN/car_collisions.c`, `car_collision_resolve.c`, `car_collision_separate.c`, `car_wall_hit_response.c`)
+## Wall Collisions and Car-to-Car Collision (`src/GTMAIN/car_collision.c`, `car_collision_resolve.c`, `car_collision_separate.c`, `car_wall_hit_response.c`)
 
 1. **Swept wall probing and tangent slide (`car_advance_check_wall`, `car_slide_along_wall`, `car_collisions.c`):** Advances `(x, y, z, yaw)`, flips the double-buffered 4-corner array (`car_update_corners`), and casts 4 corner rays via `car_probe_wall_hits` (`WallProbe` at `0x1F800004`, `SCRATCH_STEP_DELTA` at `0x1F8000B4`). On impact at fraction `t`, rolls back `(4096 - t)` of the step, nudges outward by `(-hit_nx >> 4, +hit_nz >> 4)`, computes steering kickback (`car_wall_hit_response`, clamped to `±64`), projects velocity onto the wall tangent, and performs one secondary wall check on the remaining fraction. *Regional difference:* Japan skips wall checks when `car_at_line_endpoint` is nonzero; North America and Europe check `start_countdown_seconds` instead.
 2. **Car-to-car impulse & separation (`car_collision_resolve`, `car_collision_separate`):**

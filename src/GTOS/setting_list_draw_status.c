@@ -72,14 +72,14 @@ typedef union {
 extern char k_gtmain_mc_slot_number_fmt[];
 int get_car_name_stub();
 int menu_pulse_channel(int, int);
-int pack_gray_rgb(int);
-void *add_draw_mode(unsigned int *, unsigned short);
-void *add_rect_f4(unsigned int *, unsigned int *, unsigned int);
-void bmp_font_select(int);
-void bmp_font_set_color(unsigned int);
-int font_string_width_gtos(int, char *);
-int bmp_font_draw_string(int, int, int, int);
-void *add_rect_outline(void *, int *, unsigned int);
+int menu_gray_color(int);
+void *add_tpage_prim(unsigned int *, unsigned short);
+void *draw_rect_poly(unsigned int *, unsigned int *, unsigned int);
+void font_set_face(int);
+void font_set_tint(unsigned int);
+int font_string_width(int, char *);
+int font_print_string(int, int, int, int);
+void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 void setting_list_draw_row(int ot, int x, int y, int brightness, int slot,
                    int dim, int highlight, int alternate)
@@ -104,12 +104,12 @@ void setting_list_draw_row(int ot, int x, int y, int brightness, int slot,
     switch (slot) {
     case -2:
         name = k_gtmain_eu_mc_exit_label;
-        { car = k_gtmain_empty_text_label; left = x - (font_string_width_gtos(2, name) >> 1); nameY = y + 4; break; }
+        { car = k_gtmain_empty_text_label; left = x - (font_string_width(2, name) >> 1); nameY = y + 4; break; }
     case -1:
         name = k_gtmain_eu_mc_new_file_label;
     
         car = k_gtmain_empty_text_label;
-        left = x - (font_string_width_gtos(2, name) >> 1);
+        left = x - (font_string_width(2, name) >> 1);
         nameY = y + 4;
         break;
     default:
@@ -136,25 +136,25 @@ void setting_list_draw_row(int ot, int x, int y, int brightness, int slot,
         }
         red = (((fade * 63) >> 7) + 127) & 255;
         green = (((fade * 127) >> 7) + 127) & 255;
-        add_rect_outline((void *)ot, (int *)rect.words, red | (green << 8) |
+        draw_rect_outline((void *)ot, (int *)rect.words, red | (green << 8) |
                         (green << 16) | 0x02000000);
     }
-    bmp_font_set_color(pack_gray_rgb(brightness));
-    bmp_font_select(2);
-    bmp_font_draw_string(ot, left, nameY, (int)name);
-    bmp_font_select(1);
-    bmp_font_draw_string(ot, left + 4, y + 18, (int)number);
+    font_set_tint(menu_gray_color(brightness));
+    font_set_face(2);
+    font_print_string(ot, left, nameY, (int)name);
+    font_set_face(1);
+    font_print_string(ot, left + 4, y + 18, (int)number);
     if (!alternate) {
-        bmp_font_set_color((unsigned char)(brightness >> 2) |
+        font_set_tint((unsigned char)(brightness >> 2) |
                       ((unsigned char)(brightness >> 1) << 8) |
                       ((unsigned char)brightness << 16));
     } else {
-        bmp_font_set_color((unsigned char)brightness |
+        font_set_tint((unsigned char)brightness |
                       ((unsigned char)(brightness >> 1) << 8) |
                       ((unsigned char)(brightness >> 2) << 16));
     }
-    font_string_width_gtos(1, car);
-    bmp_font_draw_string(ot, left + 52, y + 18, (int)car);
+    font_string_width(1, car);
+    font_print_string(ot, left + 52, y + 18, (int)car);
     {
         short x0 = x - 144;
         short y0 = y;
@@ -167,11 +167,11 @@ void setting_list_draw_row(int ot, int x, int y, int brightness, int slot,
         rect = bounds;
     }
     if (!alternate) {
-        add_rect_f4((unsigned int *)ot, rect.words, ((unsigned char)((background * 79) >> 7) << 8) |
+        draw_rect_poly((unsigned int *)ot, rect.words, ((unsigned char)((background * 79) >> 7) << 8) |
                        ((unsigned char)((background * 95) >> 7) << 16) | 0x02000000);
     } else {
-        add_rect_f4((unsigned int *)ot, rect.words, (unsigned char)((background * 79) >> 7) |
+        draw_rect_poly((unsigned int *)ot, rect.words, (unsigned char)((background * 79) >> 7) |
                        ((unsigned char)((background * 47) >> 7) << 8) | 0x02000000);
     }
-    add_draw_mode((unsigned int *)ot, 544);
+    add_tpage_prim((unsigned int *)ot, 544);
 }

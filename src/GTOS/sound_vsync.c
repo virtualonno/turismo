@@ -3,6 +3,6 @@
 
 void sound_vsync(void)
 {
-    gtos_voice_tick();
-    seq_tick();
+    sound_update();
+    seq_update();
 }

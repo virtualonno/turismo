@@ -2,11 +2,7 @@
 #include "gtend_internal.h"
 
 extern unsigned int k_gtend_mdec_vlc_table_base[];
-void *lzss_decompress(void *, void *, int);
-
-#define CONSUME(k) \
-    (bits -= (k), buf <<= (k), \
-     bits <= 0 ? (bits += 16, buf |= (unsigned int)(*src++) << (16 - bits)) : 0)
+void *gtzip_decompress(void *, void *, int);
 
 void mdec_decode_bitstream(unsigned short *in_hdr, unsigned short *out)
 {
@@ -31,7 +27,7 @@ void mdec_decode_bitstream(unsigned short *in_hdr, unsigned short *out)
     src = in_hdr + 5;
     dc_src = src;
     src = (unsigned short *)((unsigned char *)src + in_hdr[4]);
-    dc_buf = (unsigned char *)lzss_decompress(__builtin_alloca(blocks * 2), dc_src, blocks * 2);
+    dc_buf = (unsigned char *)gtzip_decompress(__builtin_alloca(blocks * 2), dc_src, blocks * 2);
     buf = src[0];
     w1 = src[1];
     src += 2;
@@ -44,14 +40,19 @@ void mdec_decode_bitstream(unsigned short *in_hdr, unsigned short *out)
 
     while (blocks-- != 0) {
         *dst++ = (*dc_hi++ << 8) | *dc_lo++;
-        for (;; CONSUME(n)) {
+        for (;; (bits -= n, buf <<= n, bits <= 0 ? (bits += 16, buf |= (unsigned int)(*src++) << (16 - bits)) : 0)) {
             __asm__ volatile ("mtc2 %0, $30" : : "r"(buf));
             if ((int)buf < 0) {
                 int top = buf >> 29;
                 int v;
                 if (top < 6) {
                     *dst++ = 0xfe00;
-                    CONSUME(2);
+                    bits -= 2;
+                    buf <<= 2;
+                    if (bits <= 0) {
+                        bits += 16;
+                        buf |= (unsigned int)(*src++) << (16 - bits);
+                    }
                     break;
                 }
                 n = 3;
@@ -65,10 +66,20 @@ void mdec_decode_bitstream(unsigned short *in_hdr, unsigned short *out)
                 __asm__ ("mfc2 %0, $31" : "=r"(lz));
                 tbl_off = lz << 8;
                 if ((buf >> 23) == 0) {
-                    CONSUME(9);
+                    bits -= 9;
+                    buf <<= 9;
+                    if (bits <= 0) {
+                        bits += 16;
+                        buf |= (unsigned int)(*src++) << (16 - bits);
+                    }
                     lz -= 9;
                 } else if (lz == 5) {
-                    CONSUME(6);
+                    bits -= 6;
+                    buf <<= 6;
+                    if (bits <= 0) {
+                        bits += 16;
+                        buf |= (unsigned int)(*src++) << (16 - bits);
+                    }
                     *dst++ = buf >> 16;
                     n = 16;
                     continue;

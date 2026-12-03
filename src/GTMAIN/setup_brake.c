@@ -38,7 +38,7 @@ int setup_load_brake(void)
 }
 
 extern short g_gtmain_setup_boost_value;
-extern unsigned char g_gtmain_setup_engine_items[];
+extern unsigned char setup_engine_items[];
 
 int setup_load_turbo(void)
 {
@@ -53,17 +53,17 @@ int setup_load_turbo(void)
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
     index = *(unsigned short *)((unsigned char *)car + partOff) - 1;
     if (index >= 0) {
-        g_gtmain_setup_engine_items[0] &= 0x1f;
+        setup_engine_items[0] &= 0x1f;
         value = car->wastegate - parts[index].wastegate_range.min + 1;
     } else {
-        g_gtmain_setup_engine_items[0] |= 0x20;
+        setup_engine_items[0] |= 0x20;
     }
     g_gtmain_setup_boost_value = value;
     return 2;
 }
 
-extern char g_gtmain_setup_gear_ratio_labels[];
-extern char g_gtmain_setup_gear_ratios_state[];
+extern char setup_ratio_labels[];
+extern char setup_ratios[];
 
 struct MenuItems {
     int lead_padding;
@@ -93,21 +93,20 @@ int setup_load_gear_ratios(void)
     unsigned short *value;
     char **src;
 
-
     if (*(unsigned short *)(*(unsigned char **)&g_gtmain_tune_car_record_ptr + (k_gtmain_car_part_slot_offsets - 15)[*(short *)&g_gtmain_tune_active_part_id])) {
-        unsigned char *flags = &((struct MenuItems *)g_gtmain_setup_gear_ratios_state)->flags;
+        unsigned char *flags = &((struct MenuItems *)setup_ratios)->flags;
         *flags &= 0x1f;
     } else {
-        unsigned char *flags = &((struct MenuItems *)g_gtmain_setup_gear_ratios_state)->flags;
+        unsigned char *flags = &((struct MenuItems *)setup_ratios)->flags;
         *flags |= 0x20;
     }
     count = ((struct RaceItems **)g_gtmain_tune_car_spec_ptr)[0]->count;
-    ((struct MenuItems *)g_gtmain_setup_gear_ratios_state)->count = count + 1;
+    ((struct MenuItems *)setup_ratios)->count = count + 1;
     i = 0;
     if (count) {
-        value = ((struct MenuItems *)g_gtmain_setup_gear_ratios_state)->values;
-        label = ((struct MenuItems *)g_gtmain_setup_gear_ratios_state)->labels;
-        src = (char **)g_gtmain_setup_gear_ratio_labels;
+        value = ((struct MenuItems *)setup_ratios)->values;
+        label = ((struct MenuItems *)setup_ratios)->labels;
+        src = (char **)setup_ratio_labels;
         do {
             const char *text = src[i];
             int offset = i * sizeof(short);
@@ -117,18 +116,16 @@ int setup_load_gear_ratios(void)
         } while (i < count);
     }
 #if defined(VERSION_US) || defined(VERSION_EU)
-    ((struct MenuItems *)g_gtmain_setup_gear_ratios_state)->labels[i] = g_gtmain_str_results_title + 0x8d9;
+    ((struct MenuItems *)setup_ratios)->labels[i] = g_gtmain_str_results_title + 0x8d9;
 #else
-    ((struct MenuItems *)g_gtmain_setup_gear_ratios_state)->labels[i] = k_gtmain_str_gear_final;
+    ((struct MenuItems *)setup_ratios)->labels[i] = k_gtmain_str_gear_final;
 #endif
-    ((struct MenuItems *)g_gtmain_setup_gear_ratios_state)->values[i] = ((struct RaceItems **)g_gtmain_tune_car_spec_ptr)[0]->finalValue;
+    ((struct MenuItems *)setup_ratios)->values[i] = ((struct RaceItems **)g_gtmain_tune_car_spec_ptr)[0]->finalValue;
     return 3;
 }
 
 asm("\t.extern\tk_gtmain_car_part_slot_offsets, 24\n");
-extern short g_gtmain_setup_downforce_front;
-extern short g_gtmain_setup_downforce_rear;
-extern unsigned char g_gtmain_setup_aero_items;
+extern struct ScrollMenuItem setup_aero_items[1];
 struct CarParts;
 
 static short g_gtmain_setup_downforce_front = 0;
@@ -139,10 +136,10 @@ int setup_load_aero(void)
     unsigned char *p; /* local pointer keeps bitmask read-modify-write on one base register */
 
     if (*(unsigned short *)((char *)g_gtmain_tune_car_record_ptr + (k_gtmain_car_part_slot_offsets - 15)[*(short *)&g_gtmain_tune_active_part_id]) != 0) {
-        p = &g_gtmain_setup_aero_items;
+        p = (unsigned char *)setup_aero_items;
         *p &= 0x1f;
     } else {
-        p = &g_gtmain_setup_aero_items;
+        p = (unsigned char *)setup_aero_items;
         *p |= 0x20;
     }
     g_gtmain_setup_downforce_front = (*(unsigned char **)g_gtmain_tune_car_spec_ptr)[0x88];
@@ -156,21 +153,17 @@ extern char *setup_aero_label;
 extern char *setup_suspension_help[6], *setup_engine_help[2];
 
 int setup_aero_count = 2;
-struct {
-    unsigned char flags;
-    void *data;
-} setup_aero_items[1] = { { 0, &setup_aero_label } };
+struct ScrollMenuItem setup_aero_items[1] = { { 0, 0, &setup_aero_label } };
 struct SetupPage setup_aero_page = {
-    1, setup_aero_items, k_gtmain_tune_str_aerodynamics, k_gtmain_tune_str_front, k_gtmain_tune_str_rear, 0xfc6c2401,
+    1, 0, { 0, 0 }, setup_aero_items, k_gtmain_tune_str_aerodynamics, k_gtmain_tune_str_front, k_gtmain_tune_str_rear, 1, 0x24, 0x6c, 0xfc,
 };
 char *setup_aero_help[1] = { k_gtmain_jp_help_downforce };
 void *setup_help_pages[3] = { setup_suspension_help, setup_engine_help, setup_aero_help };
-asm("\t.globl g_gtmain_setup_aero_items\ng_gtmain_setup_aero_items = setup_aero_items\n");
+
 #endif
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-asm("\t.globl g_gtmain_setup_aero_page\ng_gtmain_setup_aero_page = setup_aero_page\n");
-asm("\t.globl k_gtmain_setup_page_help_tables\nk_gtmain_setup_page_help_tables = setup_help_pages\n");
+
 #endif
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -178,29 +171,17 @@ extern char k_gt_tune_group_suspension[], k_gt_tune_cur_tires[], g_gtmain_str_se
 extern char *setup_aero_label;
 extern char *setup_suspension_help[6], *setup_engine_help[2];
 int setup_aero_count = 2;
-struct {
-    unsigned char flags;
-    void *data;
-} setup_aero_items[1] = { { 0, &setup_aero_label } };
+struct ScrollMenuItem setup_aero_items[1] = { { 0, 0, &setup_aero_label } };
 struct SetupPage setup_aero_page = {
-    1, setup_aero_items, k_gt_tune_group_suspension + 0x13, g_gtmain_str_setup_front, g_gtmain_str_setup_rear, 0xfc6c2401,
+    1, 0, { 0, 0 }, setup_aero_items, k_gt_tune_group_suspension + 0x13, g_gtmain_str_setup_front, g_gtmain_str_setup_rear, 1, 0x24, 0x6c, 0xfc,
 };
 char *setup_aero_help[1] = { k_gt_tune_cur_tires - 0x24 };
 void *setup_help_pages[3] = { setup_suspension_help, setup_engine_help, setup_aero_help };
-asm("\t.globl g_gtmain_setup_aero_items\ng_gtmain_setup_aero_items = setup_aero_items\n"
-#ifdef VERSION_US
-    "\t.globl g_gtmain_us_setup_help_pages\ng_gtmain_us_setup_help_pages = setup_help_pages\n"
-#else
-    "\t.globl g_gtmain_eu_setup_help_pages\ng_gtmain_eu_setup_help_pages = setup_help_pages\n"
-#endif
-);
+
 #endif
 
 /* Fitting a part to the tuned car: copy the part row's default settings into
    the car record, set the matching slider levels and print the result. */
-
-
-
 
 int setup_apply_suspension(void)
 {
@@ -258,7 +239,6 @@ int setup_apply_suspension(void)
     return result;
 }
 
-
 int setup_apply_front_stabilizer(void)
 {
     short *category;
@@ -291,7 +271,6 @@ int setup_apply_front_stabilizer(void)
     return result;
 }
 
-
 int setup_apply_rear_stabilizer(void)
 {
     short *category;
@@ -323,7 +302,6 @@ int setup_apply_rear_stabilizer(void)
     }
     return result;
 }
-
 
 int setup_apply_brake(void)
 {
@@ -362,7 +340,6 @@ int setup_apply_brake(void)
     return result;
 }
 
-
 int setup_apply_turbo(void)
 {
     short *category;
@@ -388,7 +365,6 @@ int setup_apply_turbo(void)
     }
     return result;
 }
-
 
 int setup_apply_gear_ratios(void)
 {
@@ -437,7 +413,6 @@ int setup_apply_gear_ratios(void)
     }
     return result;
 }
-
 
 int setup_apply_aero(void)
 {

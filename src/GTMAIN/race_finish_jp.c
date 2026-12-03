@@ -1,7 +1,6 @@
 #include "gtmain_internal.h"
 #include "game_mode.h"
 
-
 void race_finish(void)
 {
     unsigned char event_kind;

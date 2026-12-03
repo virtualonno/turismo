@@ -1,11 +1,11 @@
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "kanji_glyph_cache.h"
 #include "gtmain_internal.h"
-
-struct Tex;
-struct Rect;
-
 #include "texture_cache.h"
 
-extern struct Rect g_gtmain_glyph_cache_vram_rect;
+extern RECT g_gtmain_glyph_cache_vram_rect;
 
 void init_glyph_cache(void)
 {
@@ -18,6 +18,6 @@ void init_glyph_cache(void)
     cache->pixels = cache->pool + sizeof(cache->pool);
     g_gtmain_text_glyph_cache.clut = 0x114;
     g_gtmain_text_glyph_cache.tpage = 0x220;
-    glyph_cache_set_rect((struct Tex *)cache, &g_gtmain_glyph_cache_vram_rect);
+    glyph_cache_set_rect(cache, (GlyphVramRect *)&g_gtmain_glyph_cache_vram_rect);
     g_gtmain_text_glyph_cache.color = 0x02c0c0c0;
 }

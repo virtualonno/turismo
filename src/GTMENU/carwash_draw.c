@@ -1,42 +1,39 @@
 #include "garage_car.h"
-#include "gtmenu_internal.h"
-#include "page_draw.h"
 #include "menu_event.h"
+#include "page_draw.h"
+#include "screen_rect.h"
+#include "gtmenu_internal.h"
 
-int garage_get_car();
-int garage_get_current_car();
-int darken_box();
-void pulse_box();
-void car_preview_set_viewport();
-int car_preview_draw();
-
-typedef struct {
-    MenuPoint start, end;
-} MenuBounds;
+void *garage_get_car(int slot_index);
+int garage_get_current_car(void);
+int darken_box(int ot, int box, int level);
+void pulse_box(int ot, int box, struct PulseState *state);
+void car_preview_set_viewport(unsigned short *viewport);
+int car_preview_draw(int preview_slot);
 
 void carwash_draw(int ot)
 {
-    MenuBounds first = { (MenuPoint) {{50, 70}}, (MenuPoint) {{421, 366}} };
-    MenuBounds second, secondValues;
+    PackedScreenBox first = { (PackedScreenPoint) {{50, 70}}, (PackedScreenPoint) {{421, 366}} };
+    PackedScreenBox second, secondValues;
     int cur_ot, cur_car;
     int flag;
 
-    secondValues.start.coords.x = 486;
+    secondValues.p0.s.x = 486;
 #ifdef VERSION_EU
-    secondValues.start.coords.y = 242;
+    secondValues.p0.s.y = 242;
 #else
-    secondValues.start.coords.y = 226;
+    secondValues.p0.s.y = 226;
 #endif
-    secondValues.end.coords.x = 616;
+    secondValues.p1.s.x = 616;
 #ifdef VERSION_EU
-    secondValues.end.coords.y = 372;
+    secondValues.p1.s.y = 372;
 #else
-    secondValues.end.coords.y = 356;
+    secondValues.p1.s.y = 356;
 #endif
     flag = *(char *)&g_gtmenu_carwash_active_flag;
     second = secondValues;
     if (flag != 0) {
-        car_preview_set_viewport(&first);
+        car_preview_set_viewport((unsigned short *)&first);
         car_preview_draw(0);
     }
     cur_ot = ot;
@@ -44,12 +41,12 @@ void carwash_draw(int ot)
         cur_car = garage_get_current_car();
         cur_ot = ot;
         if (((GarageCar *)garage_get_car(cur_car))->dirt == 0) {
-            darken_box(cur_ot, &second, 0x60);
+            darken_box(cur_ot, (int)&second, 0x60);
             return;
         }
-        pulse_box(cur_ot, &second, 0);
+        pulse_box(cur_ot, (int)&second, 0);
     } else {
-        darken_box(cur_ot, &second, 0x60);
+        darken_box(cur_ot, (int)&second, 0x60);
         return;
     }
 }
@@ -58,10 +55,10 @@ short carwash_spin = 5;
 short carwash_frames = 0;
 extern short g_gtmenu_carwash_dirt_level;
 extern short g_gtmenu_carwash_dirt_step;
-int menu_play_sfx_gtmenu();
-void car_preview_set_dirt();
+void menu_play_sfx_gtmenu(int id);
+void car_preview_set_dirt(int dirt_level);
 void carwash_close(void);
-int carwash_command();
+int carwash_command(void);
 
 void carwash_event(MenuEvent *event)
 {
@@ -95,4 +92,12 @@ void carwash_event(MenuEvent *event)
         }
         break;
     }
+}
+
+int carwash_has_car(void)
+{
+    int active;
+
+    active = *(char *)&g_gtmenu_carwash_active_flag;
+    return active;
 }

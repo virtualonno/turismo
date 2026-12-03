@@ -1,4 +1,4 @@
-/* GTOS high .bss globals. */
+/* High .bss globals. */
 #include "bss_layout.h"
 
 union GtosPrimaryGpuPktPool {
@@ -331,8 +331,8 @@ struct GtosHiBssWest {
     unsigned char g_gtos_default_part_mask_1;
     unsigned char g_gtos_default_part_mask_2;
     unsigned char g_gtos_default_part_mask_3;
-    void *g_gtmain_arcade_class_b_cars;
-    unsigned char g_gtos_cd_last_cmd_opcode;
+    void *g_cd_last_cmd_param;
+    unsigned char g_cd_last_cmd_code;
     unsigned char bss_padding_6[0x3];
     int g_gtos_eu_cd_last_status;
     unsigned char bss_padding_7[0x4];
@@ -349,35 +349,35 @@ struct GtosHiBssWest {
     unsigned char g_gtos_font_color_code[0x2];
     char g_gtos_font_color_rgb_hi[0x1];
     unsigned char g_gtos_font_prim_code[0x1];
-    unsigned char g_gtos_font_origin_x[0x2];
-    short g_gtos_font_origin_y;
+    unsigned char g_font_origin_x[0x2];
+    short g_font_origin_y;
     int g_gtos_font_ot_tail;
     unsigned char g_gtos_font_active_clut[0x4];
-    short g_gtos_font_cursor_x;
+    short g_font_cursor_x;
     unsigned char g_gtos_us_font_glyph_spacing[0x2];
     unsigned int g_gtos_cd_read_rem_bytes;
     int g_gtos_cd_read_cur_lba;
     void *g_gtos_cd_read_dst_ptr;
     unsigned char bss_padding_10[0x4];
-    int g_gtos_gpu_pkt_pool_size;
-    void *g_gtos_gpu_pkt_ptr;
-    void *g_gtos_gpu_pkt_end;
+    int g_gpu_pkt_pool_size;
+    void *g_gpu_pkt_ptr;
+    void *g_gpu_pkt_end;
     unsigned char bss_padding_11[0x4];
-    char g_gtos_gpu_pkt_bases[0x8];
-    int g_gtos_gpu_pkt_buf_idx;
+    char g_gpu_pkt_bases[0x8];
+    int g_gpu_pkt_buf_idx;
     unsigned char bss_padding_12[0x4];
-    unsigned char g_gtos_disp_state[0xfc];
+    unsigned char g_disp_state[0xfc];
     int g_gtmain_active_draw_buf_idx;
     unsigned char g_gtos_draw_buf_pad_0[0x4];
     unsigned char g_gtos_draw_buf_pad_1[0xc];
-    unsigned char g_gtos_ot_pool_state[0x14];
+    unsigned char g_ot_pool_state[0x14];
     int k_gtmain_footer_choice_right_rect;
     int g_gtos_xa_interleave_mask;
     int k_gtmain_footer_backdrop_rect;
     int g_gtos_xa_track_end_lba;
     int k_gtmain_transmission_left_rect;
     unsigned char bss_padding_13[0x8];
-    char g_gtos_iso_sector_buf[0x800];
+    char g_iso_sector_buf[0x800];
     char g_gtos_cd_cached_dir_path[0x80];
     unsigned char g_gtos_mc_event_handles[0x24];
     int g_gtos_session_vsync_ticks;
@@ -385,7 +385,7 @@ struct GtosHiBssWest {
     int g_gtos_mc_busy_vsync_cb;
     char g_gtos_pad_mgr_state[0x60];
     char g_gtos_pad_dma_bufs[0x80];
-    char g_gtos_pad_latched_bufs[0x80];
+    char g_pad_snapshot_buf[0x80];
     unsigned char sdk_startTime[0x4];
     unsigned char sdk_waitTime[0xc];
     char g_gtos_us_session_state_base[0x3d];
@@ -519,7 +519,7 @@ struct GtosHiBssJp {
     unsigned char g_gtos_arcade_mode_banner_sprs[0x30];
     char g_gtos_arcade_course_sprs[0x80];
     unsigned char g_gtos_menu_cmd[0x1];
-    signed char g_gtos_menu_cmd_mode;
+    signed char g_gtos_main_menu_dest_id;
     signed char g_gtos_menu_cmd_selection;
     signed char g_gtos_menu_cmd_maker_p1;
     unsigned char g_gtos_menu_cmd_pad_p1_a[0x1];
@@ -576,8 +576,8 @@ struct GtosHiBssJp {
     unsigned char g_gtos_default_part_mask_1;
     unsigned char g_gtos_default_part_mask_2;
     unsigned char g_gtos_default_part_mask_3;
-    void *g_gtmain_arcade_class_b_cars;
-    unsigned char g_gtos_cd_last_cmd_opcode;
+    void *g_cd_last_cmd_param;
+    unsigned char g_cd_last_cmd_code;
     unsigned char bss_padding_7[0x3];
     int g_gtos_eu_cd_last_status;
     unsigned char bss_padding_8[0x4];
@@ -598,25 +598,25 @@ struct GtosHiBssJp {
     unsigned char g_gtos_font_color_code[0x2];
     char g_gtos_font_color_rgb_hi[0x1];
     unsigned char g_gtos_font_prim_code[0x1];
-    unsigned char g_gtos_font_origin_x[0x2];
-    short g_gtos_font_origin_y;
+    unsigned char g_font_origin_x[0x2];
+    short g_font_origin_y;
     int g_gtos_font_ot_tail;
     unsigned char g_gtos_font_active_clut[0x4];
-    short g_gtos_font_cursor_x;
+    short g_font_cursor_x;
     unsigned char g_gtos_xa_track_loop_enable[0x2];
-    int g_gtos_gpu_pkt_pool_size;
-    void *g_gtos_gpu_pkt_ptr;
-    void *g_gtos_gpu_pkt_end;
+    int g_gpu_pkt_pool_size;
+    void *g_gpu_pkt_ptr;
+    void *g_gpu_pkt_end;
     unsigned char bss_padding_12[0x4];
-    char g_gtos_gpu_pkt_bases[0x8];
-    int g_gtos_gpu_pkt_buf_idx;
+    char g_gpu_pkt_bases[0x8];
+    int g_gpu_pkt_buf_idx;
     unsigned char bss_padding_13[0x4];
-    unsigned char g_gtos_disp_state[0xfc];
+    unsigned char g_disp_state[0xfc];
     int g_gtmain_active_draw_buf_idx;
     unsigned char g_gtos_draw_buf_pad_0[0x4];
     unsigned char g_gtos_draw_buf_pad_1[0xc];
-    unsigned char g_gtos_ot_pool_state[0x20];
-    char g_gtos_iso_sector_buf[0x800];
+    unsigned char g_ot_pool_state[0x20];
+    char g_iso_sector_buf[0x800];
     char g_gtos_cd_cached_dir_path[0x7c];
     int k_gtmain_footer_choice_right_rect;
     int g_gtos_xa_interleave_mask;
@@ -629,7 +629,7 @@ struct GtosHiBssJp {
     int g_gtos_mc_busy_vsync_cb;
     char g_gtos_pad_mgr_state[0x60];
     char g_gtos_pad_dma_bufs[0x80];
-    char g_gtos_pad_latched_bufs[0x80];
+    char g_pad_snapshot_buf[0x80];
     unsigned char sdk_padFuncIntGun[0x4];
     unsigned char sdk_padFuncSetGunPort[0x4];
     unsigned char sdk_padFuncGetGunPos[0x8];
@@ -767,7 +767,7 @@ asm(
     "\t.globl\tg_gtos_us_mc_load_again_choice_str\ng_gtos_us_mc_load_again_choice_str = s_gtos_hi_bss + 0x469\n"
     "\t.globl\tg_gtos_us_mc_try_again_choice_str\ng_gtos_us_mc_try_again_choice_str = s_gtos_hi_bss + 0x562\n"
     "\t.globl\tg_gtos_us_mc_overwrite_choice_str\ng_gtos_us_mc_overwrite_choice_str = s_gtos_hi_bss + 0x5d9\n"
-    "\t.globl\tg_gtos_us_osk_end_key_str\ng_gtos_us_osk_end_key_str = s_gtos_hi_bss + 0x662\n"
+    "\t.globl\tk_osk_end_key_str\nk_osk_end_key_str = s_gtos_hi_bss + 0x662\n"
     "\t.globl\tk_gtos_str_2p_battle_jp\nk_gtos_str_2p_battle_jp = s_gtos_hi_bss + 0x689\n"
     "\t.globl\tk_gtos_str_exit_jp\nk_gtos_str_exit_jp = s_gtos_hi_bss + 0x835\n"
     "\t.globl\tg_gtos_us_ctrl_exit_label\ng_gtos_us_ctrl_exit_label = k_gtos_str_exit_jp\n"
@@ -899,7 +899,6 @@ asm(
     "\t.globl\tg_gtos_arcade_course_sprs\ng_gtos_arcade_course_sprs = s_gtos_hi_bss + 0x1880\n"
     "\t.globl\tg_gtos_menu_cmd\ng_gtos_menu_cmd = s_gtos_hi_bss + 0x1900\n"
     "\t.globl\tg_gtos_main_menu_dest_id\ng_gtos_main_menu_dest_id = s_gtos_hi_bss + 0x1901\n"
-    "\t.globl\tg_gtos_menu_cmd_mode\ng_gtos_menu_cmd_mode = g_gtos_main_menu_dest_id\n"
     "\t.globl\tg_gtos_menu_cmd_selection\ng_gtos_menu_cmd_selection = s_gtos_hi_bss + 0x1902\n"
     "\t.globl\tg_gtos_menu_cmd_maker_p1\ng_gtos_menu_cmd_maker_p1 = s_gtos_hi_bss + 0x1903\n"
     "\t.globl\tg_gtos_menu_cmd_pad_p1_a\ng_gtos_menu_cmd_pad_p1_a = s_gtos_hi_bss + 0x1904\n"
@@ -1053,8 +1052,8 @@ asm(
     "\t.globl\tg_gtos_default_part_mask_1\ng_gtos_default_part_mask_1 = s_gtos_hi_bss + 0x301d\n"
     "\t.globl\tg_gtos_default_part_mask_2\ng_gtos_default_part_mask_2 = s_gtos_hi_bss + 0x301e\n"
     "\t.globl\tg_gtos_default_part_mask_3\ng_gtos_default_part_mask_3 = s_gtos_hi_bss + 0x301f\n"
-    "\t.globl\tg_gtmain_arcade_class_b_cars\ng_gtmain_arcade_class_b_cars = s_gtos_hi_bss + 0x3020\n"
-    "\t.globl\tg_gtos_cd_last_cmd_opcode\ng_gtos_cd_last_cmd_opcode = s_gtos_hi_bss + 0x3024\n"
+    "\t.globl\tg_cd_last_cmd_param\ng_cd_last_cmd_param = s_gtos_hi_bss + 0x3020\n"
+    "\t.globl\tg_cd_last_cmd_code\ng_cd_last_cmd_code = s_gtos_hi_bss + 0x3024\n"
     "\t.globl\tg_gtos_eu_cd_last_status\ng_gtos_eu_cd_last_status = s_gtos_hi_bss + 0x3028\n"
     "\t.globl\tg_gtos_cd_last_result_word\ng_gtos_cd_last_result_word = g_gtos_eu_cd_last_status\n"
     "\t.globl\tg_gtos_frame_vsync_cb\ng_gtos_frame_vsync_cb = s_gtos_hi_bss + 0x3030\n"
@@ -1068,32 +1067,32 @@ asm(
     "\t.globl\tg_gtos_font_color_code\ng_gtos_font_color_code = s_gtos_hi_bss + 0x312c\n"
     "\t.globl\tg_gtos_font_color_rgb_hi\ng_gtos_font_color_rgb_hi = s_gtos_hi_bss + 0x312e\n"
     "\t.globl\tg_gtos_font_prim_code\ng_gtos_font_prim_code = s_gtos_hi_bss + 0x312f\n"
-    "\t.globl\tg_gtos_font_origin_x\ng_gtos_font_origin_x = s_gtos_hi_bss + 0x3130\n"
-    "\t.globl\tg_gtos_font_origin_y\ng_gtos_font_origin_y = s_gtos_hi_bss + 0x3132\n"
+    "\t.globl\tg_font_origin_x\ng_font_origin_x = s_gtos_hi_bss + 0x3130\n"
+    "\t.globl\tg_font_origin_y\ng_font_origin_y = s_gtos_hi_bss + 0x3132\n"
     "\t.globl\tg_gtos_font_ot_tail\ng_gtos_font_ot_tail = s_gtos_hi_bss + 0x3134\n"
     "\t.globl\tg_gtos_font_active_clut\ng_gtos_font_active_clut = s_gtos_hi_bss + 0x3138\n"
-    "\t.globl\tg_gtos_font_cursor_x\ng_gtos_font_cursor_x = s_gtos_hi_bss + 0x313c\n"
+    "\t.globl\tg_font_cursor_x\ng_font_cursor_x = s_gtos_hi_bss + 0x313c\n"
     "\t.globl\tg_gtos_us_font_glyph_spacing\ng_gtos_us_font_glyph_spacing = s_gtos_hi_bss + 0x313e\n"
     "\t.globl\tg_gtos_font_pitch\ng_gtos_font_pitch = g_gtos_us_font_glyph_spacing\n"
     "\t.globl\tg_gtos_cd_read_rem_bytes\ng_gtos_cd_read_rem_bytes = s_gtos_hi_bss + 0x3140\n"
     "\t.globl\tg_gtos_cd_read_cur_lba\ng_gtos_cd_read_cur_lba = s_gtos_hi_bss + 0x3144\n"
     "\t.globl\tg_gtos_cd_read_dst_ptr\ng_gtos_cd_read_dst_ptr = s_gtos_hi_bss + 0x3148\n"
-    "\t.globl\tg_gtos_gpu_pkt_pool_size\ng_gtos_gpu_pkt_pool_size = s_gtos_hi_bss + 0x3150\n"
-    "\t.globl\tg_gtos_gpu_pkt_ptr\ng_gtos_gpu_pkt_ptr = s_gtos_hi_bss + 0x3154\n"
-    "\t.globl\tg_gtos_gpu_pkt_end\ng_gtos_gpu_pkt_end = s_gtos_hi_bss + 0x3158\n"
-    "\t.globl\tg_gtos_gpu_pkt_bases\ng_gtos_gpu_pkt_bases = s_gtos_hi_bss + 0x3160\n"
-    "\t.globl\tg_gtos_gpu_pkt_buf_idx\ng_gtos_gpu_pkt_buf_idx = s_gtos_hi_bss + 0x3168\n"
-    "\t.globl\tg_gtos_disp_state\ng_gtos_disp_state = s_gtos_hi_bss + 0x3170\n"
+    "\t.globl\tg_gpu_pkt_pool_size\ng_gpu_pkt_pool_size = s_gtos_hi_bss + 0x3150\n"
+    "\t.globl\tg_gpu_pkt_ptr\ng_gpu_pkt_ptr = s_gtos_hi_bss + 0x3154\n"
+    "\t.globl\tg_gpu_pkt_end\ng_gpu_pkt_end = s_gtos_hi_bss + 0x3158\n"
+    "\t.globl\tg_gpu_pkt_bases\ng_gpu_pkt_bases = s_gtos_hi_bss + 0x3160\n"
+    "\t.globl\tg_gpu_pkt_buf_idx\ng_gpu_pkt_buf_idx = s_gtos_hi_bss + 0x3168\n"
+    "\t.globl\tg_disp_state\ng_disp_state = s_gtos_hi_bss + 0x3170\n"
     "\t.globl\tg_gtmain_active_draw_buf_idx\ng_gtmain_active_draw_buf_idx = s_gtos_hi_bss + 0x326c\n"
     "\t.globl\tg_gtos_draw_buf_pad_0\ng_gtos_draw_buf_pad_0 = s_gtos_hi_bss + 0x3270\n"
     "\t.globl\tg_gtos_draw_buf_pad_1\ng_gtos_draw_buf_pad_1 = s_gtos_hi_bss + 0x3274\n"
-    "\t.globl\tg_gtos_ot_pool_state\ng_gtos_ot_pool_state = s_gtos_hi_bss + 0x3280\n"
+    "\t.globl\tg_ot_pool_state\ng_ot_pool_state = s_gtos_hi_bss + 0x3280\n"
     "\t.globl\tk_gtmain_footer_choice_right_rect\nk_gtmain_footer_choice_right_rect = s_gtos_hi_bss + 0x3294\n"
     "\t.globl\tg_gtos_xa_interleave_mask\ng_gtos_xa_interleave_mask = s_gtos_hi_bss + 0x3298\n"
     "\t.globl\tk_gtmain_footer_backdrop_rect\nk_gtmain_footer_backdrop_rect = s_gtos_hi_bss + 0x329c\n"
     "\t.globl\tg_gtos_xa_track_end_lba\ng_gtos_xa_track_end_lba = s_gtos_hi_bss + 0x32a0\n"
     "\t.globl\tk_gtmain_transmission_left_rect\nk_gtmain_transmission_left_rect = s_gtos_hi_bss + 0x32a4\n"
-    "\t.globl\tg_gtos_iso_sector_buf\ng_gtos_iso_sector_buf = s_gtos_hi_bss + 0x32b0\n"
+    "\t.globl\tg_iso_sector_buf\ng_iso_sector_buf = s_gtos_hi_bss + 0x32b0\n"
     "\t.globl\tg_gtos_cd_cached_dir_path\ng_gtos_cd_cached_dir_path = s_gtos_hi_bss + 0x3ab0\n"
     "\t.globl\tg_gtos_mc_event_handles\ng_gtos_mc_event_handles = s_gtos_hi_bss + 0x3b30\n"
     "\t.globl\tg_gtos_session_vsync_ticks\ng_gtos_session_vsync_ticks = s_gtos_hi_bss + 0x3b54\n"
@@ -1101,7 +1100,7 @@ asm(
     "\t.globl\tg_gtos_mc_busy_vsync_cb\ng_gtos_mc_busy_vsync_cb = s_gtos_hi_bss + 0x3b5c\n"
     "\t.globl\tg_gtos_pad_mgr_state\ng_gtos_pad_mgr_state = s_gtos_hi_bss + 0x3b60\n"
     "\t.globl\tg_gtos_pad_dma_bufs\ng_gtos_pad_dma_bufs = s_gtos_hi_bss + 0x3bc0\n"
-    "\t.globl\tg_gtos_pad_latched_bufs\ng_gtos_pad_latched_bufs = s_gtos_hi_bss + 0x3c40\n"
+    "\t.globl\tg_pad_snapshot_buf\ng_pad_snapshot_buf = s_gtos_hi_bss + 0x3c40\n"
     "\t.globl\t_startTime\n_startTime = s_gtos_hi_bss + 0x3cc0\n"
     "\t.globl\t_waitTime\n_waitTime = s_gtos_hi_bss + 0x3cc4\n"
     "\t.globl\tg_gtos_us_session_state_base\ng_gtos_us_session_state_base = s_gtos_hi_bss + 0x3cd0\n"
@@ -1201,8 +1200,8 @@ asm(
     "\t.globl\tk_gtmain_mc_edit_replay_title\nk_gtmain_mc_edit_replay_title = s_gtos_hi_bss + 0x30\n"
     "\t.globl\tk_gtos_mc_title_load_replay_jp\nk_gtos_mc_title_load_replay_jp = s_gtos_hi_bss + 0x49\n"
     "\t.globl\tk_gtos_mc_title_load_ghost_jp\nk_gtos_mc_title_load_ghost_jp = s_gtos_hi_bss + 0x59\n"
-    "\t.globl\tg_gtos_eu_mc_card1_label_str\ng_gtos_eu_mc_card1_label_str = s_gtos_hi_bss + 0xac\n"
-    "\t.globl\tg_gtos_eu_osk_end_key_str\ng_gtos_eu_osk_end_key_str = s_gtos_hi_bss + 0x662\n"
+    "\t.globl\tg_gtos_loc_str_autoload_base_us\ng_gtos_loc_str_autoload_base_us = s_gtos_hi_bss + 0xac\n"
+    "\t.globl\tk_osk_end_key_str\nk_osk_end_key_str = s_gtos_hi_bss + 0x662\n"
     "\t.globl\tk_gtos_str_2p_battle_jp\nk_gtos_str_2p_battle_jp = s_gtos_hi_bss + 0x689\n"
     "\t.globl\tk_gtos_str_exit_jp\nk_gtos_str_exit_jp = s_gtos_hi_bss + 0x835\n"
     "\t.globl\tg_gtos_eu_ctrl_exit_label\ng_gtos_eu_ctrl_exit_label = k_gtos_str_exit_jp\n"
@@ -1339,7 +1338,6 @@ asm(
     "\t.globl\tg_gtos_arcade_course_sprs\ng_gtos_arcade_course_sprs = s_gtos_hi_bss + 0x1880\n"
     "\t.globl\tg_gtos_menu_cmd\ng_gtos_menu_cmd = s_gtos_hi_bss + 0x1900\n"
     "\t.globl\tg_gtos_main_menu_dest_id\ng_gtos_main_menu_dest_id = s_gtos_hi_bss + 0x1901\n"
-    "\t.globl\tg_gtos_menu_cmd_mode\ng_gtos_menu_cmd_mode = g_gtos_main_menu_dest_id\n"
     "\t.globl\tg_gtos_menu_cmd_selection\ng_gtos_menu_cmd_selection = s_gtos_hi_bss + 0x1902\n"
     "\t.globl\tg_gtos_menu_cmd_maker_p1\ng_gtos_menu_cmd_maker_p1 = s_gtos_hi_bss + 0x1903\n"
     "\t.globl\tg_gtos_menu_cmd_pad_p1_a\ng_gtos_menu_cmd_pad_p1_a = s_gtos_hi_bss + 0x1904\n"
@@ -1407,8 +1405,8 @@ asm(
     "\t.globl\tg_gtos_car_sel_p1_stats\ng_gtos_car_sel_p1_stats = s_gtos_hi_bss + 0x23d0\n"
     "\t.globl\tg_gtos_eu_versus_p1_ready_flag\ng_gtos_eu_versus_p1_ready_flag = s_gtos_hi_bss + 0x23e0\n"
     "\t.globl\tg_gtos_car_sel_step_p1\ng_gtos_car_sel_step_p1 = g_gtos_eu_versus_p1_ready_flag\n"
-    "\t.globl\tg_gtos_eu_versus_p2_ready_flag\ng_gtos_eu_versus_p2_ready_flag = s_gtos_hi_bss + 0x23e1\n"
-    "\t.globl\tg_gtos_car_sel_step_p2\ng_gtos_car_sel_step_p2 = g_gtos_eu_versus_p2_ready_flag\n"
+    "\t.globl\tg_gtos_us_versus_p2_ready_flag\ng_gtos_us_versus_p2_ready_flag = s_gtos_hi_bss + 0x23e1\n"
+    "\t.globl\tg_gtos_car_sel_step_p2\ng_gtos_car_sel_step_p2 = g_gtos_us_versus_p2_ready_flag\n"
     "\t.globl\tg_gtos_active_options_ptr\ng_gtos_active_options_ptr = s_gtos_hi_bss + 0x23e4\n"
     "\t.globl\tg_gtos_options_ptr\ng_gtos_options_ptr = g_gtos_active_options_ptr\n"
     "\t.globl\tg_gtos_eu_replay_launch_flag\ng_gtos_eu_replay_launch_flag = s_gtos_hi_bss + 0x23e8\n"
@@ -1486,8 +1484,8 @@ asm(
     "\t.globl\tg_gtos_default_part_mask_1\ng_gtos_default_part_mask_1 = s_gtos_hi_bss + 0x301d\n"
     "\t.globl\tg_gtos_default_part_mask_2\ng_gtos_default_part_mask_2 = s_gtos_hi_bss + 0x301e\n"
     "\t.globl\tg_gtos_default_part_mask_3\ng_gtos_default_part_mask_3 = s_gtos_hi_bss + 0x301f\n"
-    "\t.globl\tg_gtmain_arcade_class_b_cars\ng_gtmain_arcade_class_b_cars = s_gtos_hi_bss + 0x3020\n"
-    "\t.globl\tg_gtos_cd_last_cmd_opcode\ng_gtos_cd_last_cmd_opcode = s_gtos_hi_bss + 0x3024\n"
+    "\t.globl\tg_cd_last_cmd_param\ng_cd_last_cmd_param = s_gtos_hi_bss + 0x3020\n"
+    "\t.globl\tg_cd_last_cmd_code\ng_cd_last_cmd_code = s_gtos_hi_bss + 0x3024\n"
     "\t.globl\tg_gtos_eu_cd_last_status\ng_gtos_eu_cd_last_status = s_gtos_hi_bss + 0x3028\n"
     "\t.globl\tg_gtos_cd_last_result_word\ng_gtos_cd_last_result_word = g_gtos_eu_cd_last_status\n"
     "\t.globl\tg_gtos_frame_vsync_cb\ng_gtos_frame_vsync_cb = s_gtos_hi_bss + 0x3030\n"
@@ -1501,32 +1499,32 @@ asm(
     "\t.globl\tg_gtos_font_color_code\ng_gtos_font_color_code = s_gtos_hi_bss + 0x312c\n"
     "\t.globl\tg_gtos_font_color_rgb_hi\ng_gtos_font_color_rgb_hi = s_gtos_hi_bss + 0x312e\n"
     "\t.globl\tg_gtos_font_prim_code\ng_gtos_font_prim_code = s_gtos_hi_bss + 0x312f\n"
-    "\t.globl\tg_gtos_font_origin_x\ng_gtos_font_origin_x = s_gtos_hi_bss + 0x3130\n"
-    "\t.globl\tg_gtos_font_origin_y\ng_gtos_font_origin_y = s_gtos_hi_bss + 0x3132\n"
+    "\t.globl\tg_font_origin_x\ng_font_origin_x = s_gtos_hi_bss + 0x3130\n"
+    "\t.globl\tg_font_origin_y\ng_font_origin_y = s_gtos_hi_bss + 0x3132\n"
     "\t.globl\tg_gtos_font_ot_tail\ng_gtos_font_ot_tail = s_gtos_hi_bss + 0x3134\n"
     "\t.globl\tg_gtos_font_active_clut\ng_gtos_font_active_clut = s_gtos_hi_bss + 0x3138\n"
-    "\t.globl\tg_gtos_font_cursor_x\ng_gtos_font_cursor_x = s_gtos_hi_bss + 0x313c\n"
+    "\t.globl\tg_font_cursor_x\ng_font_cursor_x = s_gtos_hi_bss + 0x313c\n"
     "\t.globl\tg_gtos_eu_font_glyph_spacing\ng_gtos_eu_font_glyph_spacing = s_gtos_hi_bss + 0x313e\n"
     "\t.globl\tg_gtos_font_pitch\ng_gtos_font_pitch = g_gtos_eu_font_glyph_spacing\n"
     "\t.globl\tg_gtos_cd_read_rem_bytes\ng_gtos_cd_read_rem_bytes = s_gtos_hi_bss + 0x3140\n"
     "\t.globl\tg_gtos_cd_read_cur_lba\ng_gtos_cd_read_cur_lba = s_gtos_hi_bss + 0x3144\n"
     "\t.globl\tg_gtos_cd_read_dst_ptr\ng_gtos_cd_read_dst_ptr = s_gtos_hi_bss + 0x3148\n"
-    "\t.globl\tg_gtos_gpu_pkt_pool_size\ng_gtos_gpu_pkt_pool_size = s_gtos_hi_bss + 0x3150\n"
-    "\t.globl\tg_gtos_gpu_pkt_ptr\ng_gtos_gpu_pkt_ptr = s_gtos_hi_bss + 0x3154\n"
-    "\t.globl\tg_gtos_gpu_pkt_end\ng_gtos_gpu_pkt_end = s_gtos_hi_bss + 0x3158\n"
-    "\t.globl\tg_gtos_gpu_pkt_bases\ng_gtos_gpu_pkt_bases = s_gtos_hi_bss + 0x3160\n"
-    "\t.globl\tg_gtos_gpu_pkt_buf_idx\ng_gtos_gpu_pkt_buf_idx = s_gtos_hi_bss + 0x3168\n"
-    "\t.globl\tg_gtos_disp_state\ng_gtos_disp_state = s_gtos_hi_bss + 0x3170\n"
+    "\t.globl\tg_gpu_pkt_pool_size\ng_gpu_pkt_pool_size = s_gtos_hi_bss + 0x3150\n"
+    "\t.globl\tg_gpu_pkt_ptr\ng_gpu_pkt_ptr = s_gtos_hi_bss + 0x3154\n"
+    "\t.globl\tg_gpu_pkt_end\ng_gpu_pkt_end = s_gtos_hi_bss + 0x3158\n"
+    "\t.globl\tg_gpu_pkt_bases\ng_gpu_pkt_bases = s_gtos_hi_bss + 0x3160\n"
+    "\t.globl\tg_gpu_pkt_buf_idx\ng_gpu_pkt_buf_idx = s_gtos_hi_bss + 0x3168\n"
+    "\t.globl\tg_disp_state\ng_disp_state = s_gtos_hi_bss + 0x3170\n"
     "\t.globl\tg_gtmain_active_draw_buf_idx\ng_gtmain_active_draw_buf_idx = s_gtos_hi_bss + 0x326c\n"
     "\t.globl\tg_gtos_draw_buf_pad_0\ng_gtos_draw_buf_pad_0 = s_gtos_hi_bss + 0x3270\n"
     "\t.globl\tg_gtos_draw_buf_pad_1\ng_gtos_draw_buf_pad_1 = s_gtos_hi_bss + 0x3274\n"
-    "\t.globl\tg_gtos_ot_pool_state\ng_gtos_ot_pool_state = s_gtos_hi_bss + 0x3280\n"
+    "\t.globl\tg_ot_pool_state\ng_ot_pool_state = s_gtos_hi_bss + 0x3280\n"
     "\t.globl\tk_gtmain_footer_choice_right_rect\nk_gtmain_footer_choice_right_rect = s_gtos_hi_bss + 0x3294\n"
     "\t.globl\tg_gtos_xa_interleave_mask\ng_gtos_xa_interleave_mask = s_gtos_hi_bss + 0x3298\n"
     "\t.globl\tk_gtmain_footer_backdrop_rect\nk_gtmain_footer_backdrop_rect = s_gtos_hi_bss + 0x329c\n"
     "\t.globl\tg_gtos_xa_track_end_lba\ng_gtos_xa_track_end_lba = s_gtos_hi_bss + 0x32a0\n"
     "\t.globl\tk_gtmain_transmission_left_rect\nk_gtmain_transmission_left_rect = s_gtos_hi_bss + 0x32a4\n"
-    "\t.globl\tg_gtos_iso_sector_buf\ng_gtos_iso_sector_buf = s_gtos_hi_bss + 0x32b0\n"
+    "\t.globl\tg_iso_sector_buf\ng_iso_sector_buf = s_gtos_hi_bss + 0x32b0\n"
     "\t.globl\tg_gtos_cd_cached_dir_path\ng_gtos_cd_cached_dir_path = s_gtos_hi_bss + 0x3ab0\n"
     "\t.globl\tg_gtos_mc_event_handles\ng_gtos_mc_event_handles = s_gtos_hi_bss + 0x3b30\n"
     "\t.globl\tg_gtos_session_vsync_ticks\ng_gtos_session_vsync_ticks = s_gtos_hi_bss + 0x3b54\n"
@@ -1535,7 +1533,7 @@ asm(
     "\t.globl\tg_gtos_mc_busy_vsync_cb\ng_gtos_mc_busy_vsync_cb = g_gtos_eu_vsync_callback_ptr\n"
     "\t.globl\tg_gtos_pad_mgr_state\ng_gtos_pad_mgr_state = s_gtos_hi_bss + 0x3b60\n"
     "\t.globl\tg_gtos_pad_dma_bufs\ng_gtos_pad_dma_bufs = s_gtos_hi_bss + 0x3bc0\n"
-    "\t.globl\tg_gtos_pad_latched_bufs\ng_gtos_pad_latched_bufs = s_gtos_hi_bss + 0x3c40\n"
+    "\t.globl\tg_pad_snapshot_buf\ng_pad_snapshot_buf = s_gtos_hi_bss + 0x3c40\n"
     "\t.globl\t_startTime\n_startTime = s_gtos_hi_bss + 0x3cc0\n"
     "\t.globl\t_waitTime\n_waitTime = s_gtos_hi_bss + 0x3cc4\n"
     "\t.globl\tg_gtos_eu_session_state_base\ng_gtos_eu_session_state_base = s_gtos_hi_bss + 0x3cd0\n"
@@ -1663,7 +1661,7 @@ asm(
     "\t.globl\tg_gtos_arcade_mode_banner_sprs\ng_gtos_arcade_mode_banner_sprs = s_gtos_hi_bss + 0x310\n"
     "\t.globl\tg_gtos_arcade_course_sprs\ng_gtos_arcade_course_sprs = s_gtos_hi_bss + 0x340\n"
     "\t.globl\tg_gtos_menu_cmd\ng_gtos_menu_cmd = s_gtos_hi_bss + 0x3c0\n"
-    "\t.globl\tg_gtos_menu_cmd_mode\ng_gtos_menu_cmd_mode = s_gtos_hi_bss + 0x3c1\n"
+    "\t.globl\tg_gtos_main_menu_dest_id\ng_gtos_main_menu_dest_id = s_gtos_hi_bss + 0x3c1\n"
     "\t.globl\tg_gtos_menu_cmd_selection\ng_gtos_menu_cmd_selection = s_gtos_hi_bss + 0x3c2\n"
     "\t.globl\tg_gtos_menu_cmd_maker_p1\ng_gtos_menu_cmd_maker_p1 = s_gtos_hi_bss + 0x3c3\n"
     "\t.globl\tg_gtos_menu_cmd_pad_p1_a\ng_gtos_menu_cmd_pad_p1_a = s_gtos_hi_bss + 0x3c4\n"
@@ -1720,8 +1718,8 @@ asm(
     "\t.globl\tg_gtos_default_part_mask_1\ng_gtos_default_part_mask_1 = s_gtos_hi_bss + 0x60d\n"
     "\t.globl\tg_gtos_default_part_mask_2\ng_gtos_default_part_mask_2 = s_gtos_hi_bss + 0x60e\n"
     "\t.globl\tg_gtos_default_part_mask_3\ng_gtos_default_part_mask_3 = s_gtos_hi_bss + 0x60f\n"
-    "\t.globl\tg_gtmain_arcade_class_b_cars\ng_gtmain_arcade_class_b_cars = s_gtos_hi_bss + 0x610\n"
-    "\t.globl\tg_gtos_cd_last_cmd_opcode\ng_gtos_cd_last_cmd_opcode = s_gtos_hi_bss + 0x614\n"
+    "\t.globl\tg_cd_last_cmd_param\ng_cd_last_cmd_param = s_gtos_hi_bss + 0x610\n"
+    "\t.globl\tg_cd_last_cmd_code\ng_cd_last_cmd_code = s_gtos_hi_bss + 0x614\n"
     "\t.globl\tg_gtos_eu_cd_last_status\ng_gtos_eu_cd_last_status = s_gtos_hi_bss + 0x618\n"
     "\t.globl\tg_gtos_cd_last_result_word\ng_gtos_cd_last_result_word = g_gtos_eu_cd_last_status\n"
     "\t.globl\tg_gtos_frame_vsync_cb\ng_gtos_frame_vsync_cb = s_gtos_hi_bss + 0x620\n"
@@ -1738,24 +1736,24 @@ asm(
     "\t.globl\tg_gtos_font_color_code\ng_gtos_font_color_code = s_gtos_hi_bss + 0x72c\n"
     "\t.globl\tg_gtos_font_color_rgb_hi\ng_gtos_font_color_rgb_hi = s_gtos_hi_bss + 0x72e\n"
     "\t.globl\tg_gtos_font_prim_code\ng_gtos_font_prim_code = s_gtos_hi_bss + 0x72f\n"
-    "\t.globl\tg_gtos_font_origin_x\ng_gtos_font_origin_x = s_gtos_hi_bss + 0x730\n"
-    "\t.globl\tg_gtos_font_origin_y\ng_gtos_font_origin_y = s_gtos_hi_bss + 0x732\n"
+    "\t.globl\tg_font_origin_x\ng_font_origin_x = s_gtos_hi_bss + 0x730\n"
+    "\t.globl\tg_font_origin_y\ng_font_origin_y = s_gtos_hi_bss + 0x732\n"
     "\t.globl\tg_gtos_font_ot_tail\ng_gtos_font_ot_tail = s_gtos_hi_bss + 0x734\n"
     "\t.globl\tg_gtos_font_active_clut\ng_gtos_font_active_clut = s_gtos_hi_bss + 0x738\n"
-    "\t.globl\tg_gtos_font_cursor_x\ng_gtos_font_cursor_x = s_gtos_hi_bss + 0x73c\n"
+    "\t.globl\tg_font_cursor_x\ng_font_cursor_x = s_gtos_hi_bss + 0x73c\n"
     "\t.globl\tg_gtos_xa_track_loop_enable\ng_gtos_xa_track_loop_enable = s_gtos_hi_bss + 0x73e\n"
     "\t.globl\tg_gtos_font_pitch\ng_gtos_font_pitch = g_gtos_xa_track_loop_enable\n"
-    "\t.globl\tg_gtos_gpu_pkt_pool_size\ng_gtos_gpu_pkt_pool_size = s_gtos_hi_bss + 0x740\n"
-    "\t.globl\tg_gtos_gpu_pkt_ptr\ng_gtos_gpu_pkt_ptr = s_gtos_hi_bss + 0x744\n"
-    "\t.globl\tg_gtos_gpu_pkt_end\ng_gtos_gpu_pkt_end = s_gtos_hi_bss + 0x748\n"
-    "\t.globl\tg_gtos_gpu_pkt_bases\ng_gtos_gpu_pkt_bases = s_gtos_hi_bss + 0x750\n"
-    "\t.globl\tg_gtos_gpu_pkt_buf_idx\ng_gtos_gpu_pkt_buf_idx = s_gtos_hi_bss + 0x758\n"
-    "\t.globl\tg_gtos_disp_state\ng_gtos_disp_state = s_gtos_hi_bss + 0x760\n"
+    "\t.globl\tg_gpu_pkt_pool_size\ng_gpu_pkt_pool_size = s_gtos_hi_bss + 0x740\n"
+    "\t.globl\tg_gpu_pkt_ptr\ng_gpu_pkt_ptr = s_gtos_hi_bss + 0x744\n"
+    "\t.globl\tg_gpu_pkt_end\ng_gpu_pkt_end = s_gtos_hi_bss + 0x748\n"
+    "\t.globl\tg_gpu_pkt_bases\ng_gpu_pkt_bases = s_gtos_hi_bss + 0x750\n"
+    "\t.globl\tg_gpu_pkt_buf_idx\ng_gpu_pkt_buf_idx = s_gtos_hi_bss + 0x758\n"
+    "\t.globl\tg_disp_state\ng_disp_state = s_gtos_hi_bss + 0x760\n"
     "\t.globl\tg_gtmain_active_draw_buf_idx\ng_gtmain_active_draw_buf_idx = s_gtos_hi_bss + 0x85c\n"
     "\t.globl\tg_gtos_draw_buf_pad_0\ng_gtos_draw_buf_pad_0 = s_gtos_hi_bss + 0x860\n"
     "\t.globl\tg_gtos_draw_buf_pad_1\ng_gtos_draw_buf_pad_1 = s_gtos_hi_bss + 0x864\n"
-    "\t.globl\tg_gtos_ot_pool_state\ng_gtos_ot_pool_state = s_gtos_hi_bss + 0x870\n"
-    "\t.globl\tg_gtos_iso_sector_buf\ng_gtos_iso_sector_buf = s_gtos_hi_bss + 0x890\n"
+    "\t.globl\tg_ot_pool_state\ng_ot_pool_state = s_gtos_hi_bss + 0x870\n"
+    "\t.globl\tg_iso_sector_buf\ng_iso_sector_buf = s_gtos_hi_bss + 0x890\n"
     "\t.globl\tg_gtos_cd_cached_dir_path\ng_gtos_cd_cached_dir_path = s_gtos_hi_bss + 0x1090\n"
     "\t.globl\tk_gtmain_footer_choice_right_rect\nk_gtmain_footer_choice_right_rect = s_gtos_hi_bss + 0x110c\n"
     "\t.globl\tg_gtos_xa_interleave_mask\ng_gtos_xa_interleave_mask = s_gtos_hi_bss + 0x1110\n"
@@ -1768,7 +1766,7 @@ asm(
     "\t.globl\tg_gtos_mc_busy_vsync_cb\ng_gtos_mc_busy_vsync_cb = s_gtos_hi_bss + 0x114c\n"
     "\t.globl\tg_gtos_pad_mgr_state\ng_gtos_pad_mgr_state = s_gtos_hi_bss + 0x1150\n"
     "\t.globl\tg_gtos_pad_dma_bufs\ng_gtos_pad_dma_bufs = s_gtos_hi_bss + 0x11b0\n"
-    "\t.globl\tg_gtos_pad_latched_bufs\ng_gtos_pad_latched_bufs = s_gtos_hi_bss + 0x1230\n"
+    "\t.globl\tg_pad_snapshot_buf\ng_pad_snapshot_buf = s_gtos_hi_bss + 0x1230\n"
     "\t.globl\t_padFuncIntGun\n_padFuncIntGun = s_gtos_hi_bss + 0x12b0\n"
     "\t.globl\t_padFuncSetGunPort\n_padFuncSetGunPort = s_gtos_hi_bss + 0x12b4\n"
     "\t.globl\t_padFuncGetGunPos\n_padFuncGetGunPos = s_gtos_hi_bss + 0x12b8\n"

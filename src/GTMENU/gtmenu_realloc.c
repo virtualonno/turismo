@@ -2,7 +2,6 @@
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 
-
 void *gtmenu_realloc(void *ptr, unsigned int size)
 {
     HeapBlock *blk;

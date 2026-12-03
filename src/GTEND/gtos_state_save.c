@@ -1,19 +1,16 @@
 #include <sys/types.h>
 #include <libspu.h>
 #include "gtend_internal.h"
-void spu_set_transfer_mode();
-
 #include "gtos_state.h"
+void spu_set_transfer_mode(int mode);
 
 typedef struct {
     short volumeLeft;
     short volumeRight;
     short other[6];
 } SpuVoiceRegisters;
-void spu_set_transfer_mode(int);
 
-/* Original Polyphony name: gtosExit (Test Drive GTMAIN 0x8004c390:
- * "gtosExit(%dbyte): EDC = %08X\n"). */
+/* Updates elapsed session time and checksum, mutes SPU voices, and saves state to SPU RAM. */
 void gtosExit(GtosSpuState *state)
 {
     int elapsed;
@@ -25,7 +22,7 @@ void gtosExit(GtosSpuState *state)
     elapsed = g_gtend_session_vsync_ticks / 60;
 #endif
     state->magic = GTOS_STATE_MAGIC;
-    *(int *)&state->data[0x3c] += elapsed;
+    state->elapsed_seconds += elapsed;
     state->checksum = gtos_state_checksum(state, (unsigned long)&((GtosSpuState *)0)->checksum);
     for (i = 0; i < 24; ++i) {
         volatile SpuVoiceRegisters *voices = (volatile SpuVoiceRegisters *)0x1f801c00;

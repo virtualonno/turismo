@@ -1,17 +1,19 @@
 #include "gt_screen_descriptor.h"
 #include "player_pad.h"
 #include "tune_setting.h"
+#include "scroll_menu.h"
 
 #ifndef VERSION_US
-extern char *g_gtmain_menu_runner_ptr;
+struct PadInput;
+extern struct PadInput *g_gtmain_menu_runner_ptr;
 extern int g_gtmain_tune_submenu_state;
-extern int g_gtmain_active_slider_menu;
+extern int tune_setting_selection;
 extern unsigned char k_gtmain_setup_suspension_slider_counts[8], k_gtmain_setup_engine_slider_counts[4], k_gtmain_setup_aero_slider_counts[4];
-extern int k_gtmain_setup_suspension_slider_ptrs[6], k_gtmain_setup_engine_slider_ptrs[2], k_gtmain_setup_aero_slider_ptrs[1];
+extern int tune_suspension_settings[6], tune_engine_settings[2], tune_aero_settings[1];
 extern char *k_gtmain_setup_suspension_titles[6], *k_gtmain_setup_engine_titles[2], *k_gtmain_setup_aero_titles[1];
-extern int k_gtmain_setup_suspension_descs[6], k_gtmain_setup_engine_descs[2], k_gtmain_setup_aero_descs[1];
+extern int tune_suspension_details[6], tune_engine_details[2], tune_aero_details[1];
 extern unsigned char k_gtmain_setup_suspension_diagram_styles[8], k_gtmain_setup_engine_diagram_styles[4], k_gtmain_setup_aero_diagram_styles[4];
-extern char g_gtmain_setup_category_cursor[];
+extern char tune_viewport_cursor[];
 extern int g_gtmain_setup_selected_category;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_str_tune_setup_title[];
@@ -37,15 +39,14 @@ struct MenuScreen g_gtmain_setup_slider_screen_desc = {
 };
 extern struct GTScreenDescriptor g_gtmain_change_parts_screen_desc;
 extern void setup_load_all_pages(void), menu_bgm_poll(void);
-extern void menu_set_fade_speed(int), menu_play_sfx_gtmain(int);
-extern void menu_stack_replace(int);
-extern int menu_stack_push(int);
+extern void menu_set_fade_speed(int), menu_play_sfx(int);
+struct SetupPage;
+extern void menu_stack_replace(struct GTScreenDescriptor *);
+extern int menu_stack_push(struct GTScreenDescriptor *);
 extern int tune_setting_read(int, int);
-extern void setup_page_reset(int);
-
+extern void setup_page_reset(struct SetupPage *);
 
 extern int tune_icon_menu_input(MenuCursor *, PadState *);
-struct SetupPage;
 extern int setup_page_select(struct SetupPage *, PadState *);
 extern int tune_setup_page(int);
 
@@ -64,21 +65,21 @@ int tune_setup_input(void)
 
     setup_load_all_pages();
     menu_bgm_poll();
-    menu = (struct TuneSetupMenuSelection *)&g_gtmain_active_slider_menu;
+    menu = (struct TuneSetupMenuSelection *)&tune_setting_selection;
     if (input->active) {
         state = (struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state;
         if (!state->active) {
             menu_set_fade_speed(0);
-            switch (tune_icon_menu_input((MenuCursor *)g_gtmain_setup_category_cursor, (PadState *)input->selection)) {
-            case -2:
-                menu_play_sfx_gtmain(2);
+            switch (tune_icon_menu_input((MenuCursor *)tune_viewport_cursor, (PadState *)input->selection)) {
+            case SCROLL_MENU_CANCEL:
+                menu_play_sfx(2);
                 result = 1;
                 break;
-            case -1:
+            case SCROLL_MENU_NONE:
                 if (input->pressed & 0x800) {
-                    menu_play_sfx_gtmain(1);
+                    menu_play_sfx(1);
                     result = 6;
-                    menu_stack_replace((int)&g_gtmain_change_parts_screen_desc);
+                    menu_stack_replace((struct GTScreenDescriptor *)&g_gtmain_change_parts_screen_desc);
                     state->active = 0;
                     break;
                 }
@@ -86,8 +87,8 @@ int tune_setup_input(void)
                     break;
                 /* fall through */
             default:
-                menu_play_sfx_gtmain(5);
-                setup_page_reset(tune_setup_page(*(char *)&g_gtmain_setup_selected_category));
+                menu_play_sfx(5);
+                setup_page_reset((struct SetupPage *)tune_setup_page(*(char *)&g_gtmain_setup_selected_category));
                 ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->active = 1;
                 break;
             }
@@ -96,41 +97,41 @@ int tune_setup_input(void)
             kind = (char *)&g_gtmain_setup_selected_category;
             index = setup_page_select((struct SetupPage *)tune_setup_page(*kind), (PadState *)input->selection);
             switch (index) {
-            case -2:
+            case SCROLL_MENU_CANCEL:
                 goto back;
-            case -1:
+            case SCROLL_MENU_NONE:
                 if (input->pressed & 0x800) {
-                    menu_play_sfx_gtmain(1);
+                    menu_play_sfx(1);
                     result = 6;
-                    menu_stack_replace((int)&g_gtmain_change_parts_screen_desc);
+                    menu_stack_replace((struct GTScreenDescriptor *)&g_gtmain_change_parts_screen_desc);
                     state->active = 0;
                 } else if (input->pressed & 0x80) {
                 back:
-                    menu_play_sfx_gtmain(3);
+                    menu_play_sfx(3);
                     ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->active = 0;
                 }
                 break;
             default:
                 switch (*kind) {
-                case 0:
+                case TUNE_SUSPENSION:
                     g_gtmain_setup_slider_screen_desc.title = k_gtmain_setup_suspension_titles[index];
-                    item = k_gtmain_setup_suspension_slider_ptrs[index];
-                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = k_gtmain_setup_suspension_descs[index];
+                    item = tune_suspension_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = tune_suspension_details[index];
                     style = k_gtmain_setup_suspension_diagram_styles[index];
                     value = k_gtmain_setup_suspension_slider_counts[index];
                     break;
-                case 1:
+                case TUNE_ENGINE:
                     g_gtmain_setup_slider_screen_desc.title = k_gtmain_setup_engine_titles[index];
-                    item = k_gtmain_setup_engine_slider_ptrs[index];
-                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = k_gtmain_setup_engine_descs[index];
+                    item = tune_engine_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = tune_engine_details[index];
                     style = k_gtmain_setup_engine_diagram_styles[index];
                     value = k_gtmain_setup_engine_slider_counts[index];
                     break;
-                case 2:
+                case TUNE_AERO:
                 default:
                     g_gtmain_setup_slider_screen_desc.title = k_gtmain_setup_aero_titles[index];
-                    item = k_gtmain_setup_aero_slider_ptrs[index];
-                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = k_gtmain_setup_aero_descs[index];
+                    item = tune_aero_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = tune_aero_details[index];
                     style = k_gtmain_setup_aero_diagram_styles[index];
                     value = k_gtmain_setup_aero_slider_counts[index];
                     break;
@@ -144,8 +145,8 @@ int tune_setup_input(void)
                 ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->selection = index;
                 result = 3;
                 tune_setting_read(*(char *)&g_gtmain_setup_selected_category, index);
-                menu_play_sfx_gtmain(4);
-                menu_stack_push((int)&g_gtmain_setup_slider_screen_desc);
+                menu_play_sfx(4);
+                menu_stack_push((struct GTScreenDescriptor *)&g_gtmain_setup_slider_screen_desc);
                 break;
             }
         }

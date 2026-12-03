@@ -1,9 +1,12 @@
-/* The selected row's highlight: a shaded bar whose level pulses between 0 and 128. */
 #include "screen_rect.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
+/* The selected row's highlight: a shaded bar whose level pulses between 0 and 128. */
 
 static int bar_pulse_step = 1;
 static int bar_pulse_level = 0x7f;
-void *draw_filled_rect();
+void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 void draw_selection_bar(int ot, int x, int y, int w, int slow)
 {
@@ -40,4 +43,30 @@ void draw_selection_bar(int ot, int x, int y, int w, int slow)
         bar_pulse_step = 1;
         bar_pulse_level = 0;
     }
+}
+
+/* The back page: the page a "BP" href names, for the pad handler to load. */
+
+static char back_page_set;
+extern char g_gtmenu_back_page_name[];
+
+void set_back_page(char *href)
+{
+    crt_strcpy(g_gtmenu_back_page_name, href + 3);
+    back_page_set = 1;
+}
+
+char *get_back_page(void)
+{
+    if (back_page_set != 0) {
+        return g_gtmenu_back_page_name;
+    }
+    return 0;
+}
+
+static char back_page_set = 0;
+
+void clear_back_page(void)
+{
+    back_page_set = 0;
 }

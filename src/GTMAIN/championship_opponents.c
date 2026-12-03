@@ -49,7 +49,7 @@ struct ChampionshipEvent {
 extern struct S24 g_gtmain_champ_event_table[];
 
 void reset_loaded_cars(void);
-int find_course_by_name(char *);
+int find_course_by_name(char *name);
 
 int setup_championship_stage(int stage)
 {

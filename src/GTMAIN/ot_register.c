@@ -1,8 +1,9 @@
-/* Ordering-table pool: links a node in by priority if its slice still fits, then rebuilds the pool. */
 #include "ordering_table.h"
 #include "gtmain_internal.h"
 
-extern struct OtPool g_gtmain_ot_pool_state;
+/* Ordering-table pool: links a node in by priority if its slice still fits, then rebuilds the pool. */
+
+extern struct OtPool g_ot_pool_state;
 
 int ot_register(struct OtNode *node)
 {
@@ -14,7 +15,7 @@ int ot_register(struct OtNode *node)
     int prio;
 
     /* pointer walk keeps used and limit addressed off one base register */
-    unsigned char *counter = (unsigned char *)&g_gtmain_ot_pool_state.used;
+    unsigned char *counter = (unsigned char *)&g_ot_pool_state.used;
     unsigned int total = *(unsigned int *)counter + node->len;
 
     counter += 4;
@@ -24,7 +25,7 @@ int ot_register(struct OtNode *node)
         unsigned char *field;
 
         prev = 0;
-        field = (unsigned char *)&g_gtmain_ot_pool_state.used;
+        field = (unsigned char *)&g_ot_pool_state.used;
         used = *(unsigned int *)field;
         len = node->len;
         *(unsigned int *)field = used + len;
@@ -43,7 +44,7 @@ int ot_register(struct OtNode *node)
             } while (next != 0);
         }
         if (prev == 0) {
-            g_gtmain_ot_pool_state.head = node;
+            g_ot_pool_state.head = node;
         } else {
             prev->next = node;
         }
@@ -56,4 +57,10 @@ int ot_register(struct OtNode *node)
         inserted = 1;
     }
     return inserted;
+}
+
+void ot_begin_frame(int buf_sel)
+{
+    clear_ots(buf_sel);
+    prim_buf_select_video(buf_sel);
 }

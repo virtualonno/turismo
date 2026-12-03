@@ -5,11 +5,11 @@
 #include <libapi.h>
 #include "kanji_glyph_cache.h"
 
-extern unsigned int *g_gtmain_prim_alloc_ptr;
-extern unsigned char *glyph_cache_lookup_gtos(MenuGlyphCache *, unsigned short, int *, int *);
+extern unsigned int *g_gpu_pkt_ptr;
+extern unsigned char *glyph_cache_lookup(MenuGlyphCache *, unsigned short, int *, int *);
 extern void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
 
-void glyph_cache_draw_kanji_us(MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size)
+void glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size)
 {
     int u, v;
     unsigned char *bitmap;
@@ -19,7 +19,7 @@ void glyph_cache_draw_kanji_us(MenuGlyphCache *cache, unsigned short code, P_TAG
     unsigned int next, tag;
     int inset;
 
-    bitmap = glyph_cache_lookup_gtos(cache, code, &u, &v);
+    bitmap = glyph_cache_lookup(cache, code, &u, &v);
     if (bitmap)
         glyph_rasterize_4bpp(bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->stride);
 
@@ -29,11 +29,11 @@ void glyph_cache_draw_kanji_us(MenuGlyphCache *cache, unsigned short code, P_TAG
     y = xy >> 16;
     h = size >> 16;
     uv = ((v & 255) << 8) | (u & 255);
-    texture = cache->texture;
+    texture = cache->tex.word;
     texture += (u & 0xf00) << 8;
     texture += (v & 0x100) << 12;
-    p = (POLY_FT4 *)g_gtmain_prim_alloc_ptr;
-    g_gtmain_prim_alloc_ptr = (unsigned int *)(p + 1);
+    p = (POLY_FT4 *)g_gpu_pkt_ptr;
+    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     tag = (unsigned int)p << 8;
     __asm__ volatile("lwl %0, 2(%1)" : "=r"(next) : "r"(ot));
     __asm__ volatile("swl %0, 2(%1)" : : "r"(tag), "r"(ot) : "memory");
@@ -59,7 +59,7 @@ void glyph_cache_draw_kanji_us(MenuGlyphCache *cache, unsigned short code, P_TAG
     p->x0 = x;
 }
 #ifdef VERSION_US
-asm("\t.globl\tglyph_cache_draw_kanji\nglyph_cache_draw_kanji = glyph_cache_draw_kanji_us\n");
+
 #endif
 #endif
 
@@ -70,9 +70,9 @@ asm("\t.globl\tglyph_cache_draw_kanji\nglyph_cache_draw_kanji = glyph_cache_draw
 #include <libapi.h>
 #include "kanji_glyph_cache.h"
 
-extern unsigned char *glyph_cache_lookup_gtos(MenuGlyphCache *, unsigned short, int *, int *);
-extern void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
 extern unsigned int *g_gtmain_eu_gpu_prim_cursor;
+extern unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *u, int *v);
+extern void glyph_rasterize_4bpp(unsigned char *dst, const unsigned short *src, int stride);
 
 void glyph_cache_draw_kanji_eu(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                    unsigned int xy, unsigned int size)
@@ -85,7 +85,7 @@ void glyph_cache_draw_kanji_eu(MenuGlyphCache *cache, unsigned short code, P_TAG
     unsigned int next, tag;
     int inset;
 
-    bitmap = glyph_cache_lookup_gtos(cache, code, &u, &v);
+    bitmap = glyph_cache_lookup(cache, code, &u, &v);
     if (bitmap)
         glyph_rasterize_4bpp(bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->stride);
 
@@ -95,7 +95,7 @@ void glyph_cache_draw_kanji_eu(MenuGlyphCache *cache, unsigned short code, P_TAG
     y = xy >> 16;
     h = size >> 16;
     uv = ((v & 255) << 8) | (u & 255);
-    texture = cache->texture;
+    texture = cache->tex.word;
     texture += (u & 0xf00) << 8;
     texture += (v & 0x100) << 12;
     p = (POLY_FT4 *)g_gtmain_eu_gpu_prim_cursor;

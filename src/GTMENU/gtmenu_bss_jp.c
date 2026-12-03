@@ -1,4 +1,4 @@
-/* GTMENU Japan low .bss globals. */
+/* Japan low .bss globals. */
 #include "bss_layout.h"
 #include "spu_voice.h"
 #include "sequencer.h"
@@ -133,11 +133,11 @@ struct GtmenuJpLowBss {
     int g_gtmenu_end_screen_ot_cur;
     unsigned char bss_padding_15[0x4];
     char g_gtmenu_carinf_file_path_buf[0x10];
-    void *g_gtmenu_cd_ring_sector_ptrs;
-    int g_gtmenu_cd_ring_cur_dst;
-    int g_gtmenu_cd_ring_slot_idx;
-    int g_gtmenu_cd_ring_buffered_count;
-    int g_gtmenu_cd_ring_sectors_left;
+    void *g_cd_ring_ptrs;
+    int g_cd_ring_cur_dst;
+    int g_cd_ring_write_idx;
+    int g_cd_ring_queued_cnt;
+    int g_cd_ring_rem_sectors;
     int g_gtmenu_mc_open_fd;
 };
 BSS_ASSERT(sizeof(struct GtmenuJpLowBss) == 0x1e0f0);
@@ -264,19 +264,19 @@ asm(
     "\t.globl\tg_gtmenu_race_info_prev_handler\ng_gtmenu_race_info_prev_handler = s_gtmenu_jp_bss + 0x1d9d8\n"
     "\t.globl\tg_gtmenu_pad_input_event\ng_gtmenu_pad_input_event = s_gtmenu_jp_bss + 0x1d9dc\n"
     "\t.globl\tg_gtmenu_page_saved_font_size\ng_gtmenu_page_saved_font_size = s_gtmenu_jp_bss + 0x1d9f4\n"
-    "\t.globl\tg_gtmenu_spu_voice_state\ng_gtmenu_spu_voice_state = s_gtmenu_jp_bss + 0x1d9f8\n"
-    "\t.globl\tg_gtmenu_spu_voice_pad_byte\ng_gtmenu_spu_voice_pad_byte = s_gtmenu_jp_bss + 0x1d9f9\n"
-    "\t.globl\tg_gtmenu_spu_reverb_dirty\ng_gtmenu_spu_reverb_dirty = s_gtmenu_jp_bss + 0x1d9fa\n"
-    "\t.globl\tg_gtmenu_spu_voices\ng_gtmenu_spu_voices = s_gtmenu_jp_bss + 0x1da00\n"
-    "\t.globl\tg_gtmenu_seq_engine_state\ng_gtmenu_seq_engine_state = s_gtmenu_jp_bss + 0x1ddc8\n"
-    "\t.globl\tg_gtmenu_seq_tick_rate\ng_gtmenu_seq_tick_rate = s_gtmenu_jp_bss + 0x1ddcc\n"
+    "\t.globl\tg_sound_voice_state\ng_sound_voice_state = s_gtmenu_jp_bss + 0x1d9f8\n"
+    "\t.globl\tg_sound_reverb_active\ng_sound_reverb_active = s_gtmenu_jp_bss + 0x1d9f9\n"
+    "\t.globl\tg_sound_reverb_dirty\ng_sound_reverb_dirty = s_gtmenu_jp_bss + 0x1d9fa\n"
+    "\t.globl\tg_sound_voices\ng_sound_voices = s_gtmenu_jp_bss + 0x1da00\n"
+    "\t.globl\tg_seq_state\ng_seq_state = s_gtmenu_jp_bss + 0x1ddc8\n"
+    "\t.globl\tg_seq_tick_rate\ng_seq_tick_rate = s_gtmenu_jp_bss + 0x1ddcc\n"
     "\t.globl\tg_gtmenu_end_screen_ot_slice\ng_gtmenu_end_screen_ot_slice = s_gtmenu_jp_bss + 0x1e0b0\n"
     "\t.globl\tg_gtmenu_end_screen_ot_cur\ng_gtmenu_end_screen_ot_cur = s_gtmenu_jp_bss + 0x1e0c0\n"
     "\t.globl\tg_gtmenu_carinf_file_path_buf\ng_gtmenu_carinf_file_path_buf = s_gtmenu_jp_bss + 0x1e0c8\n"
-    "\t.globl\tg_gtmenu_cd_ring_sector_ptrs\ng_gtmenu_cd_ring_sector_ptrs = s_gtmenu_jp_bss + 0x1e0d8\n"
-    "\t.globl\tg_gtmenu_cd_ring_cur_dst\ng_gtmenu_cd_ring_cur_dst = s_gtmenu_jp_bss + 0x1e0dc\n"
-    "\t.globl\tg_gtmenu_cd_ring_slot_idx\ng_gtmenu_cd_ring_slot_idx = s_gtmenu_jp_bss + 0x1e0e0\n"
-    "\t.globl\tg_gtmenu_cd_ring_buffered_count\ng_gtmenu_cd_ring_buffered_count = s_gtmenu_jp_bss + 0x1e0e4\n"
-    "\t.globl\tg_gtmenu_cd_ring_sectors_left\ng_gtmenu_cd_ring_sectors_left = s_gtmenu_jp_bss + 0x1e0e8\n"
+    "\t.globl\tg_cd_ring_ptrs\ng_cd_ring_ptrs = s_gtmenu_jp_bss + 0x1e0d8\n"
+    "\t.globl\tg_cd_ring_cur_dst\ng_cd_ring_cur_dst = s_gtmenu_jp_bss + 0x1e0dc\n"
+    "\t.globl\tg_cd_ring_write_idx\ng_cd_ring_write_idx = s_gtmenu_jp_bss + 0x1e0e0\n"
+    "\t.globl\tg_cd_ring_queued_cnt\ng_cd_ring_queued_cnt = s_gtmenu_jp_bss + 0x1e0e4\n"
+    "\t.globl\tg_cd_ring_rem_sectors\ng_cd_ring_rem_sectors = s_gtmenu_jp_bss + 0x1e0e8\n"
     "\t.globl\tg_gtmenu_mc_open_fd\ng_gtmenu_mc_open_fd = s_gtmenu_jp_bss + 0x1e0ec\n"
 );

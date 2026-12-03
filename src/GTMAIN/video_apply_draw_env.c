@@ -7,7 +7,7 @@ void video_apply_draw_env(int buffer_select)
     int idx;
 
     if (buffer_select == 0) {
-        idx = g_gtmain_disp_state.front;
+        idx = v->front;
     } else {
         idx = v->back;
     }

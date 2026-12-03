@@ -3,7 +3,7 @@
 #include "part_table.h"
 #include "gt_crt.h"
 
-void *copy_car_base_spec(CarSpec *, const void *);
+void *copy_car_base_spec(CarSpec *dst, const void *src);
 
 extern unsigned int k_gtmain_part_cmd_adjustment[7];
 extern unsigned int k_gtmain_part_cmd_brakes[4];

@@ -1,4 +1,7 @@
-/* GTEND common block 17 (0x80058a70). */
+/* Common storage block 17: CD table of contents and bitmap font state. */
 
-unsigned char g_gtend_cd_toc_entries[104][2];
-char *g_gtend_font[2];
+#include "cd_toc.h"
+#include "font_glyph.h"
+
+struct Toc g_gtend_cd_toc_entries[104];
+BitmapFontState g_gtend_font;

@@ -2,18 +2,21 @@
 #include <libgte.h>
 #include <inline_c.h>
 #include "gte_inline.h"
+#include "camera_view.h"
+#include "model_lod.h"
 #include "car_model_render.h"
 #include "gtmenu_internal.h"
 
+int select_model_lod(ModelLodTable *tbl, int *pos, int fov_scale);
+void gte_load_clip_planes(RenderCtx *ctx);
+unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
+void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
+struct Model;
+struct ModelClippedRenderCtx;
+void model_draw_unclipped(struct Model *model, void *ctx_arg);
+void model_draw_clipped(struct Model *model, struct ModelClippedRenderCtx *ctx);
 
-int select_model_lod(void *, int *, int);
-void gte_load_light_matrices(void *);
-unsigned int frustum_test_bbox_3d(void *, void *, int);
-void gte_rotate_svector(SVECTOR *, short *, SVECTOR *);
-void model_draw_unclipped(void *, void *);
-void model_draw_clipped(void *, void *);
-
-void gtmenu_set_mv_matrix_neg_y(CarBodyRenderCtx *, short *);
+void set_mv_matrix_neg_y(RenderCtx *ctx, short *m);
 
 int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
 {
@@ -61,7 +64,7 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     approx_dist = axis_dist;
 
     fov_scale = p1->cam_cfg[7] << 4;
-    lod = select_model_lod(lod_tbl, p2->rel_pos, fov_scale);
+    lod = select_model_lod((ModelLodTable *)lod_tbl, p2->rel_pos, fov_scale);
     if (lod == -1) {
         return -1;
     }
@@ -116,7 +119,7 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     }
 
     cam_mat = p1->cam_mat;
-    gte_set_rot_mat_neg_y(cam_mat);
+    gte_set_rot_neg_y(cam_mat);
     __asm__ volatile ("lwc2 $0, 280(%0)" : : "r"(p2));
     __asm__ volatile ("lwc2 $1, 284(%0)" : : "r"(p2));
     GTE_RTV0();
@@ -136,12 +139,12 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     }
 
     env_mat = ms->env_mat;
-    gtmenu_matrix_mul(env_mat, cam_mat, xf->mat);
+    matrix_mul(env_mat, cam_mat, xf->mat);
     mv_mat = p1->mv_mat;
-    gtmenu_matrix_scale(mv_mat, env_mat, (short)scale);
+    matrix_scale(mv_mat, env_mat, (short)scale);
     matrix_shift_right(mv_mat, mv_mat, s);
-    gtmenu_set_mv_matrix_neg_y(p1, mv_mat);
-    gte_load_light_matrices(p1);
+    set_mv_matrix_neg_y((RenderCtx *)p1, mv_mat);
+    gte_load_clip_planes((RenderCtx *)p1);
 
     {
         SVECTOR *b = p2->bbox;
@@ -161,7 +164,7 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
         b[5].vx = x1; b[5].vy = y0; b[5].vz = z1;
         b[6].vx = x0; b[6].vy = y1; b[6].vz = z1;
         b[7].vx = x1; b[7].vy = y1; b[7].vz = z1;
-        clip = frustum_test_bbox_3d(p1, b, 8);
+        clip = frustum_cull_points((FrustumView *)p1, (FrustumPoint *)b, 8);
     }
 
     if ((clip & 0x1f) != 0) {
@@ -170,9 +173,9 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
 
     {
         short *inv = p2->inv_mat;
-        gtmenu_matrix_transpose(inv, xf->mat);
-        gtmenu_matrix_scale(inv, inv, (short)-scale);
-        gte_rotate_svector(&p1->obj_cam, inv, &p2->rel_svec);
+        matrix_transpose(inv, xf->mat);
+        matrix_scale(inv, inv, (short)-scale);
+        matrix_mul_svec(&p1->obj_cam, (const MATRIX *)inv, &p2->rel_svec);
     }
 
     if (ctx->env_mask != 0) {
@@ -236,17 +239,17 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     ms->model = model;
     ms->verts = model->verts;
     ms->normals = model->normals;
-    ctx->pkt = g_gtmenu_pkt_ptr;
+    ctx->pkt = g_gpu_pkt_ptr;
     if (((clip >> 16) & 0x3f) == 0) {
-        model_draw_unclipped(model, ctx);
+        model_draw_unclipped((struct Model *)model, ctx);
     } else {
-        model_draw_clipped(model, ctx);
+        model_draw_clipped((struct Model *)model, (struct ModelClippedRenderCtx *)ctx);
     }
-    g_gtmenu_pkt_ptr = ctx->pkt;
+    g_gpu_pkt_ptr = ctx->pkt;
     return lod;
 }
 
-void draw_car_wheel(void *, int, int);
+void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx);
 
 void draw_car_wheels_3d(CarBodyRenderCtx *ctx, WheelSpec *spec, int bank_in, int steer, int spin)
 {
@@ -295,6 +298,6 @@ void draw_car_wheels_3d(CarBodyRenderCtx *ctx, WheelSpec *spec, int bank_in, int
             px += w >> 1;
         }
         wheel_transform_pos((WheelTransformCtx *)ctx, px, py, pz);
-        draw_car_wheel(ctx, r << 4, 0);
+        draw_car_wheel((WheelMeshRenderCtx *)ctx, r << 4, 0);
     }
 }

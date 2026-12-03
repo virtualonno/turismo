@@ -9,9 +9,8 @@ enum {
     ENDING_MOVIE_BUSY = 1,
     ENDING_MOVIE_DONE = 2
 };
-
 extern short k_gtend_movie_vram_coords[][2];
-extern signed char g_gtend_movie_play[];  /* [0] nonzero while playing, [1] frames until it starts */
+extern char g_gtend_movie_play[];  /* [0] nonzero while playing, [1] frames until it starts */
 
 void ending_movie_update(void)
 {
@@ -39,4 +38,19 @@ void ending_movie_update(void)
             g_gtend_movie_vsync = VSync(-1);
         }
     }
+}
+
+void movie_stop(void);
+
+void movie_request_stop(void)
+{
+    g_gtend_movie_play[0] = 0;
+    movie_stop();
+}
+
+void movie_close(void)
+{
+    movie_detach_callbacks();
+    do {
+    } while (cd_check_xa_status(0) != 0);
 }

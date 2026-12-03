@@ -180,10 +180,10 @@ typedef struct {
 
 extern signed char g_gtmain_dbg_disable_sky_flag;
 
-void clip_poly_flat(void *);
-void clip_poly_g(void *);
-void clip_poly_gt(void *);
-void clip_poly_ft(void *);
+int clip_poly_flat(void *);
+int clip_poly_g(void *);
+int clip_poly_gt(void *);
+int clip_poly_ft(void *);
 
 #define UNPACK_SKY_V0(dst, verts, w0) ((dst) = &(verts)[(w0) & 0xfff])
 #define UNPACK_SKY_V1(dst, verts, w0) ((dst) = (SVECTOR *)((char *)(verts) + (((unsigned int)(w0) >> 9) & 0x7ff8)))
@@ -551,12 +551,6 @@ typedef struct {
 } SkyClipBox;
 
 typedef struct {
-    short nx;
-    short ny;
-    short d;
-} SkyHorizonPlane;
-
-typedef struct {
     SkyClipBox *box;
     unsigned char after_box_padding[0x3e];
     short nx;
@@ -567,7 +561,7 @@ typedef struct {
     unsigned char after_plane_d_padding[0x2b4];
     unsigned int *ot;
     unsigned char after_ot_padding[8];
-    SkyHorizonPlane plane;
+    Plane2D plane;
 } SkyBackdropScratch;
 
 typedef struct {
@@ -589,13 +583,13 @@ typedef struct {
     unsigned int xy3;
 } SkyBackdropPolyF4;
 
-int clip_box_plane_2d(SkyClipBox *, SkyHorizonPlane *);
+int clip_box_plane_2d(void *, void *);
 
 static inline void emit_sky_backdrop_tri(unsigned int *ot, unsigned int col, SkyClipVerts *sub, int a, int b, int c)
 {
-    SkyBackdropPolyF3 *p = (SkyBackdropPolyF3 *)g_gtmain_prim_alloc_ptr;
+    SkyBackdropPolyF3 *p = (SkyBackdropPolyF3 *)g_gpu_pkt_ptr;
     unsigned int prev_link, sh;
-    g_gtmain_prim_alloc_ptr = (unsigned int *)p + 5;
+    g_gpu_pkt_ptr = (unsigned int *)p + 5;
     sh = (unsigned int)p << 8;
     __asm__ volatile ("lwl %0, 2(%1)" : "=r"(prev_link) : "r"(ot));
     __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot) : "memory");
@@ -609,9 +603,9 @@ static inline void emit_sky_backdrop_tri(unsigned int *ot, unsigned int col, Sky
 
 static inline void emit_sky_backdrop_quad(unsigned int *ot, unsigned int col, SkyClipVerts *sub, int a, int b, int c, int d)
 {
-    SkyBackdropPolyF4 *p = (SkyBackdropPolyF4 *)g_gtmain_prim_alloc_ptr;
+    SkyBackdropPolyF4 *p = (SkyBackdropPolyF4 *)g_gpu_pkt_ptr;
     unsigned int prev_link, sh;
-    g_gtmain_prim_alloc_ptr = (unsigned int *)p + 6;
+    g_gpu_pkt_ptr = (unsigned int *)p + 6;
     sh = (unsigned int)p << 8;
     __asm__ volatile ("lwl %0, 2(%1)" : "=r"(prev_link) : "r"(ot));
     __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot) : "memory");
@@ -626,6 +620,25 @@ static inline void emit_sky_backdrop_quad(unsigned int *ot, unsigned int col, Sk
 
 /* GP0 command-word bit distinguishing POLY_F4 (0x28) from POLY_F3 (0x20). */
 #define GP0_POLY_QUAD_BIT 0x08000000
+
+enum {
+    SKY_MASK_NONE = 0,
+    SKY_MASK_TL = 1,
+    SKY_MASK_TR = 2,
+    SKY_MASK_TOP = 3,
+    SKY_MASK_BL = 4,
+    SKY_MASK_LEFT = 5,
+    SKY_MASK_DIAG_TR_BL = 6,
+    SKY_MASK_NOT_BR = 7,
+    SKY_MASK_BR = 8,
+    SKY_MASK_DIAG_TL_BR = 9,
+    SKY_MASK_RIGHT = 10,
+    SKY_MASK_NOT_BL = 11,
+    SKY_MASK_BOTTOM = 12,
+    SKY_MASK_NOT_TR = 13,
+    SKY_MASK_NOT_TL = 14,
+    SKY_MASK_ALL = 15
+};
 
 void draw_sky_backdrop(RenderScratch *ctx_in)
 {
@@ -662,46 +675,46 @@ void draw_sky_backdrop(RenderScratch *ctx_in)
     }
 
     switch (mask) {
-    case 0:
-    case 15:
+    case SKY_MASK_NONE:
+    case SKY_MASK_ALL:
         emit_sky_backdrop_quad(ot, c1_f4, sub, 0, 1, 2, 3);
         break;
-    case 1:
-    case 14:
+    case SKY_MASK_TL:
+    case SKY_MASK_NOT_TL:
         emit_sky_backdrop_tri(ot, c0_f3, sub, 0, 4, 5);
         emit_sky_backdrop_tri(ot, c1_f3, sub, 5, 1, 3);
         emit_sky_backdrop_quad(ot, c1_f4, sub, 5, 4, 3, 2);
         break;
-    case 2:
-    case 13:
+    case SKY_MASK_TR:
+    case SKY_MASK_NOT_TR:
         emit_sky_backdrop_tri(ot, c0_f3, sub, 5, 1, 6);
         emit_sky_backdrop_tri(ot, c1_f3, sub, 5, 0, 2);
         emit_sky_backdrop_quad(ot, c1_f4, sub, 5, 6, 2, 3);
         break;
-    case 3:
-    case 12:
+    case SKY_MASK_TOP:
+    case SKY_MASK_BOTTOM:
         emit_sky_backdrop_quad(ot, c0_f4, sub, 4, 0, 6, 1);
         emit_sky_backdrop_quad(ot, c1_f4, sub, 4, 2, 6, 3);
         break;
-    case 4:
-    case 11:
+    case SKY_MASK_BL:
+    case SKY_MASK_NOT_BL:
         emit_sky_backdrop_tri(ot, c0_f3, sub, 7, 2, 4);
         emit_sky_backdrop_tri(ot, c1_f3, sub, 7, 0, 4);
         emit_sky_backdrop_quad(ot, c1_f4, sub, 7, 0, 3, 1);
         break;
-    case 5:
-    case 10:
+    case SKY_MASK_LEFT:
+    case SKY_MASK_RIGHT:
         emit_sky_backdrop_quad(ot, c0_f4, sub, 5, 0, 7, 2);
         emit_sky_backdrop_quad(ot, c1_f4, sub, 5, 1, 7, 3);
         break;
-    case 7:
-    case 8:
+    case SKY_MASK_NOT_BR:
+    case SKY_MASK_BR:
         emit_sky_backdrop_tri(ot, c1_f3, sub, 7, 6, 3);
         emit_sky_backdrop_tri(ot, c0_f3, sub, 7, 6, 1);
         emit_sky_backdrop_quad(ot, c0_f4, sub, 7, 1, 2, 0);
         break;
-    case 6:
-    case 9:
+    case SKY_MASK_DIAG_TR_BL:
+    case SKY_MASK_DIAG_TL_BR:
     default:
         break;
     }
@@ -717,9 +730,9 @@ void draw_sky_mesh(RenderScratch *ctx, int list_idx)
         int flg;
 
         gte_set_translation((int *)ctx, 0);
-        gtmain_set_mv_matrix_neg_y((int)ctx, (int)ctx->cam_mat);
+        set_mv_matrix_neg_y((RenderCtx *)ctx, (int)ctx->cam_mat);
         {
-            unsigned int *pkt = g_gtmain_prim_alloc_ptr;
+            unsigned int *pkt = g_gpu_pkt_ptr;
             SVECTOR *mv = model->verts;
             ctx->verts = mv;
             ctx->pkt = pkt;
@@ -756,6 +769,6 @@ void draw_sky_mesh(RenderScratch *ctx, int list_idx)
         SKY_QUAD_LOOP(SkyGT4, SkyPktGT4, model->num_gt4,
             COPY_GT4_ATTRS(c, pkt);, clip_poly_gt);
 
-        g_gtmain_prim_alloc_ptr = ctx->pkt;
+        g_gpu_pkt_ptr = ctx->pkt;
     }
 }

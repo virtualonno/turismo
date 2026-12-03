@@ -1,21 +1,13 @@
 #include "heap.h"
+#include "link_area.h"
 
-struct LinkGroupNode {
-    struct LinkGroupNode *next;
-};
-struct LinkGroupList {
-    struct LinkGroupNode *head;
-    struct LinkGroupNode *tail;
-};
-extern struct LinkGroupList g_gtmenu_link_group_list;
-struct LinkAreaGroup;
 void free_link_areas(struct LinkAreaGroup *group);
 
 void free_link_area_groups(void)
 {
-    struct LinkGroupNode *p = g_gtmenu_link_group_list.head;
-    struct LinkGroupNode *next;
-    struct LinkGroupList *l;
+    struct LinkAreaGroup *p = g_gtmenu_link_group_list.head;
+    struct LinkAreaGroup *next;
+    struct LinkAreaGroupList *l;
 
     while (p != 0) {
         next = p->next;

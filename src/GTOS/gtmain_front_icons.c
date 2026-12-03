@@ -1,8 +1,8 @@
-/* GTMAIN frontend menu state and its 38 shared icons. */
+/* Frontend menu scroll state and shared menu icon sprites. */
 #include "scroll_menu.h"
 
 static struct ScrollMenu frontend_scroll_state = { 1, 0, 4, 16, 0, 1, 16, 18, 1, 0, 0, 0 };
-static struct FrontendGridState {
+struct FrontendGridState {
     unsigned char count;
     unsigned char selected;
     short height;
@@ -16,13 +16,18 @@ static struct FrontendGridState {
 #define GTMAIN_FRONT_ICONS
 #include "gtos_icon_table.c"
 
-asm("\t.globl g_gtos_frontend_scroll_state\ng_gtos_frontend_scroll_state = frontend_scroll_state\n"
-    "\t.globl g_gtmain_records_course_grid_state\ng_gtmain_records_course_grid_state = frontend_grid_state\n"
-    "\t.globl g_gtmain_frontend_icon_sprites\ng_gtmain_frontend_icon_sprites = k_gtos_frontend_icon_table\n"
-    "\t.globl k_gtos_front_icon7_tpage\nk_gtos_front_icon7_tpage = k_gtos_frontend_icon_table + 0x71\n"
-    "\t.globl k_gtos_front_icon7_wh\nk_gtos_front_icon7_wh = k_gtos_frontend_icon_table + 0x78\n"
-    "\t.globl k_gtos_front_icon7_uv\nk_gtos_front_icon7_uv = k_gtos_frontend_icon_table + 0x7c\n"
-    "\t.globl g_gtmain_tuning_digit_and_cursor_sprites\ng_gtmain_tuning_digit_and_cursor_sprites = k_gtos_frontend_icon_table + 0x110\n");
+asm("\t.globl g_gtos_frontend_scroll_state\n"
+    "g_gtos_frontend_scroll_state = frontend_scroll_state\n"
+    "\t.globl g_gtmain_frontend_icon_sprites\n"
+    "g_gtmain_frontend_icon_sprites = k_gtos_frontend_icon_table\n"
+    "\t.globl k_gtos_front_icon7_tpage\n"
+    "k_gtos_front_icon7_tpage = k_gtos_frontend_icon_table + 0x71\n"
+    "\t.globl k_gtos_front_icon7_wh\n"
+    "k_gtos_front_icon7_wh = k_gtos_frontend_icon_table + 0x78\n"
+    "\t.globl k_gtos_front_icon7_uv\n"
+    "k_gtos_front_icon7_uv = k_gtos_frontend_icon_table + 0x7c\n"
+    "\t.globl g_gtmain_tuning_digit_and_cursor_sprites\n"
+    "g_gtmain_tuning_digit_and_cursor_sprites = k_gtos_frontend_icon_table + 0x110\n");
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 asm("\t.globl k_gtos_front_icon0_tpage\nk_gtos_front_icon0_tpage = k_gtos_frontend_icon_table + 1\n"

@@ -4,7 +4,7 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
 void xa_play(void);
 #else
-void xa_resume(void);
+int xa_resume(void);
 #endif
 void xa_start_track(void)
 {

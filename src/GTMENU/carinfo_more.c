@@ -5,7 +5,7 @@ extern int g_gtmenu_eu_active_event_handler;
 #else
 extern unsigned short g_gtmenu_eu_cur_page_id;
 #endif
-int car_has_more_info(const char *name);
+int car_has_more_info(const char *code);
 
 int carinfo_more_unavailable(const char *name)
 {

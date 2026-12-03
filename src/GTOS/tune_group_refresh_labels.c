@@ -17,10 +17,6 @@
 #define PART_DATA g_gtos_jp_shared_scratch_buf
 #endif
 
-
-
-
-
 extern char g_tune_empty[];
 
 extern char k_gt_tune_lbl_tires[];
@@ -145,7 +141,6 @@ extern char k_gt_tune_group_suspension[];
 extern char k_gt_tune_group_engine[];
 extern char k_gt_tune_group_drivetrain[];
 extern char k_gt_tune_group_aspiration[];
-
 
 extern IconInfo k_gtos_frontend_icon_table[];
 
@@ -412,7 +407,7 @@ void tune_group_refresh_labels(int group)
                 if ((*defaults >> i) & 1)
                     slot->label = options[0].label;
             } else {
-                int index = part_get_type(type, part, data);
+                int index = part_stage(type, part, data);
                 index++;
                 slot->label = options[index].label;
             }

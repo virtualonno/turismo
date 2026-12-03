@@ -1,4 +1,4 @@
-; GTOS (Japan) 16-frame MDEC title sequence (12x 160x160 background + 4x 224x40 button .BS frames, 172,520 B).
+; 16-frame MDEC title sequence (12 background tiles and 4 menu button frames).
 	opt	c+
 	xdef	k_gtos_title_bg_tile_00_jp
 	xdef	k_gtos_title_bg_tile_01_jp

@@ -5,7 +5,7 @@
 
 void draw_flat_triangle(char *ot, unsigned int *verts, unsigned int color)
 {
-    unsigned int **pp = &g_gtmain_prim_alloc_ptr;
+    unsigned int **pp = &g_gpu_pkt_ptr;
     unsigned int *p = *pp;
     unsigned int prev_tag;
     unsigned int link = (unsigned int)p << 8;
@@ -22,7 +22,7 @@ void draw_flat_triangle(char *ot, unsigned int *verts, unsigned int color)
 
 /* Draws a 12-wide arrow pointing up, its tip at (x, y). */
 
-void draw_arrow_up_gtmain(int ot, int x, int y, int color)
+void draw_arrow_up(int ot, int x, int y, int color)
 {
     short xy[8];
     int bottom;
@@ -36,11 +36,10 @@ void draw_arrow_up_gtmain(int ot, int x, int y, int color)
     xy[5] = bottom;
     draw_flat_triangle(ot, xy, color);
 }
-asm("\t.globl\tdraw_arrow_up\ndraw_arrow_up = draw_arrow_up_gtmain\n");
 
 /* Draws a 12-wide arrow pointing down, its tip at (x, y). */
 
-void draw_arrow_down_gtmain(int ot, int x, int y, int color)
+void draw_arrow_down(int ot, int x, int y, int color)
 {
     int top;
     short xy[8];
@@ -54,11 +53,10 @@ void draw_arrow_down_gtmain(int ot, int x, int y, int color)
     xy[5] = y;
     draw_flat_triangle(ot, xy, color);
 }
-asm("\t.globl\tdraw_arrow_down\ndraw_arrow_down = draw_arrow_down_gtmain\n");
 
 /* Draws a 12-high arrow pointing right, its tip at (x, y). */
 
-void draw_arrow_right_gtmain(int ot, int x, int y, int color)
+void draw_arrow_right(int ot, int x, int y, int color)
 {
     int left;
     short xy[8];
@@ -72,11 +70,10 @@ void draw_arrow_right_gtmain(int ot, int x, int y, int color)
     xy[5] = y + 6;
     draw_flat_triangle(ot, xy, color);
 }
-asm("\t.globl\tdraw_arrow_right\ndraw_arrow_right = draw_arrow_right_gtmain\n");
 
 /* Draws a 12-high arrow pointing left, its tip at (x, y). */
 
-void draw_arrow_left_gtmain(int ot, int x, int y, int color)
+void draw_arrow_left(int ot, int x, int y, int color)
 {
     short xy[8];
     int right;
@@ -90,11 +87,10 @@ void draw_arrow_left_gtmain(int ot, int x, int y, int color)
     xy[5] = y + 6;
     draw_flat_triangle(ot, xy, color);
 }
-asm("\t.globl\tdraw_arrow_left\ndraw_arrow_left = draw_arrow_left_gtmain\n");
 
 static void emit_gouraud_quad(char *ot, unsigned int *xy, struct GpuRgba *rgb)
 {
-    unsigned int **pp = &g_gtmain_prim_alloc_ptr;
+    unsigned int **pp = &g_gpu_pkt_ptr;
     unsigned int *p = *pp;
     unsigned int prev_link;
     unsigned int p8;
@@ -117,12 +113,9 @@ static void emit_gouraud_quad(char *ot, unsigned int *xy, struct GpuRgba *rgb)
 /* Adds a POLY_G4 rectangle shaded from (r0,g0,b0) along its top edge to
    (r1,g1,b1) along its bottom edge, each channel scaled by bright/256. */
 
-
 #define POLY_G4_CODE 0x38
 
-static void emit_gouraud_quad();
-
-void draw_vertical_gradient(int ot, int x, int y, int w, int h, int bright, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char r1, unsigned char g1, unsigned char b1)
+void draw_gradient_rect(int ot, int x, int y, int w, int h, int bright, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char r1, unsigned char g1, unsigned char b1)
 {
     DVECTOR corners[4];
     short right;
@@ -154,4 +147,4 @@ void draw_vertical_gradient(int ot, int x, int y, int w, int h, int bright, unsi
     colors[3] = colors[2];
     emit_gouraud_quad(ot, corners, colors);
 }
-asm("\t.globl\tdraw_gradient_rect\ndraw_gradient_rect = draw_vertical_gradient\n");
+

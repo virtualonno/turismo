@@ -1,4 +1,4 @@
-static void gtmain_matrix_neg_y(unsigned int *dst, unsigned int *src)
+void matrix_neg_y(unsigned int *dst, unsigned int *src)
 {
     unsigned int mask = 0xffff0000;
     unsigned int one = 0x10000;
@@ -20,4 +20,3 @@ static void gtmain_matrix_neg_y(unsigned int *dst, unsigned int *src)
     dst[2] = w2;
     dst[1] = (w1 ^ mask) + one;
 }
-asm("\t.globl\tmatrix_neg_y\nmatrix_neg_y = gtmain_matrix_neg_y\n");

@@ -1,11 +1,15 @@
 #include "scroll_menu.h"
 /* Puts a scroll menu back on its first row with no scroll under way. */
 
+enum {
+    SCROLL_RESET_DIR_IDLE = 0
+};
+
 void scroll_menu_reset_gtos(struct ScrollMenu *menu)
 {
     menu->selected = 0;
     menu->previous = 0;
-    menu->scroll_direction = 0;
+    menu->scroll_direction = SCROLL_RESET_DIR_IDLE;
 }
 
 static void scroll_menu_clamp_selected(struct ScrollMenu *menu)
@@ -33,10 +37,8 @@ static void scroll_menu_clamp_selected(struct ScrollMenu *menu)
 
 /* Scroll menu: selects an item, clamped to the menu, remembering the previous selection. */
 
-void scroll_menu_set_selected(int menu_addr, int selected)
+void scroll_menu_set_selected(struct ScrollMenu *menu, int selected)
 {
-    struct ScrollMenu *menu = (struct ScrollMenu *)menu_addr;
-
     menu->previous = menu->selected;
     if (selected < 0) {
         selected = 0;
@@ -72,10 +74,10 @@ int scroll_menu_total_height(const struct ScrollMenu *menu)
     return rows * height + (rows - 1) * gap;
 }
 
-void menu_play_sfx(int);
+void menu_play_sfx(int index);
 int menu_step_value(unsigned short buttons, int value, int count, int dec_mask, int inc_mask, int sound, int wrap);
 
-int scroll_menu_poll(struct ScrollMenu *menu, unsigned short *pad)
+int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
 {
     unsigned short *p = pad;
     struct ScrollMenu *m = menu;

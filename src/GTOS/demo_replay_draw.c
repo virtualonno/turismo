@@ -1,7 +1,7 @@
 #include "gtos_internal.h"
 
 void replay_list_draw(int, int, int, int, int, int, int);
-void draw_menu_background(int, int, int, int, int, int);
+void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 
 int demo_replay_draw(int ot, int x, int y, int state, int shade)
 {
@@ -11,7 +11,6 @@ int demo_replay_draw(int ot, int x, int y, int state, int shade)
     draw_menu_background(ot + 8000, x, y, h, h, h);
     return 0;
 }
-
 
 enum {
     DEMO_REPLAY_LIST_MODE = 3

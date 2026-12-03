@@ -1,7 +1,6 @@
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
-
 char *crt_getenv_csv_field(const char *name, int idx, char *out)
 {
     char *p;

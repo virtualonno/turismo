@@ -1,4 +1,4 @@
-; GTOS (Japan) font graphics blob and display flags after font 3 (14,088 B).
+; Credits font graphics data and CD/XA playback state flags.
 	opt	c+
 	xdef	k_gtos_credits_font_gfx_blob
 	xdef	g_gtos_cd_sector_callback_2

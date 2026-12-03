@@ -12,7 +12,7 @@ typedef struct CarListItem {
     unsigned char list_type; /* a car's list: 2 garage, 3 used cars, else dealer; a part's type */
     unsigned short index;    /* database index or garage slot; carinfo_open_car: index | colour << 12 */
     union {
-        struct CarDbEntry *car;
+        CarDbEntry *car;
         unsigned char *part; /* the part's row in its parts-database table */
     } entry;
     int price;
@@ -22,6 +22,13 @@ typedef struct CarListItem {
 } CarListItem;
 
 extern CarListItem *g_gtmenu_tune_selected_part_ptr;
+
+enum {
+    CAR_LIST_DEALER = 1,
+    CAR_LIST_GARAGE = 2,
+    CAR_LIST_USED = 3
+};
+
 int part_get_price(const CarListItem *item);
 int part_install_purchased(CarListItem *part);
 

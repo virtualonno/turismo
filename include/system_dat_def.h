@@ -1,6 +1,8 @@
 #ifndef SYSTEM_DAT_DEF_H
 #define SYSTEM_DAT_DEF_H
 
+#define ALIGN4(p) ((void *)(((unsigned int)(p) + 3) & -4))
+
 /* One STREAM.DAT movie clip entry: (sector_offset, sector_count). */
 typedef struct {
     int sector_offset;

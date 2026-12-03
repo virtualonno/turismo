@@ -51,7 +51,7 @@ struct CdDriverState {
 extern struct CdDriverState g_gtmenu_cd_driver_state;
 extern unsigned char g_gtmenu_cd_last_intr_status;
 extern unsigned char g_gtmenu_cd_pending_cmd;
-extern unsigned char g_gtmenu_cd_read_abort_flag;
+extern unsigned char g_cd_lz_abort;
 extern unsigned char g_gtmenu_cd_error_state;
 extern unsigned char g_gtmenu_cd_active_op;
 extern unsigned char g_gtmenu_cd_probe_fsm_state;
@@ -61,7 +61,7 @@ extern int g_gtmenu_cd_last_status_word;
 extern int g_gtmenu_cd_cur_sector_lba;
 
 int cd_read_default_sector_cb(void);
-void cd_read_start_sector(int sector);
-int (*cd_read_set_sector_cb(int (*cb)(void)))(void);
+void cd_read_start_lba(int sector);
+int (*cd_set_sector_cb(int (*cb)(void)))(void);
 
 #endif

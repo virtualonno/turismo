@@ -3,15 +3,20 @@
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 
-int menu_play_sfx_gtmenu();
+#include "menu_overlays.h"
+#include "page_draw.h"
+
+#include "menu_event.h"
+
+void menu_play_sfx_gtmenu(int id);
 void carinfo_close(void);
-void carinfo_leave();
-void carinfo_select_garage_car();
-int car_preview_get_color_gtmenu();
-int car_preview_color_count_gtmenu();
-void car_preview_next_color_gtmenu();
-void confirm_open();
-int dispatch_menu_command();
+void carinfo_leave(void);
+void carinfo_select_garage_car(void);
+int car_preview_get_color_gtmenu(int car_slot);
+int car_preview_color_count_gtmenu(int car_slot);
+void car_preview_next_color_gtmenu(int car_slot);
+void confirm_open(int kind, int subject_text, int return_page, int subject_kind);
+int dispatch_menu_command(void);
 
 int carinfo_command(void)
 {
@@ -70,4 +75,32 @@ int carinfo_command(void)
         handled = dispatch_menu_command() != 0;
     }
     return handled;
+}
+
+/* kept: the definition takes unsigned short; that prototype compiles differently here */
+void car_preview_rotate_yaw(int yaw_delta);
+extern int carinfo_car_spin;
+void carinfo_draw(int ot);
+void draw_game_day(int ot);
+
+void carinfo_event(MenuEvent *event)
+{
+    switch (event->type) {
+    case MENU_EVENT_DRAW:
+        car_preview_rotate_yaw(*(short *)&carinfo_car_spin);
+        carinfo_draw(event->param);
+        draw_current_car_name(event->param);
+        draw_credit_balance(event->param);
+        draw_game_day(event->param);
+        draw_menu_page(event->param);
+        break;
+    case MENU_EVENT_PAD_PRESS:
+        if ((event->buttons & 0x9000) != 0) {
+            menu_play_sfx_gtmenu(3);
+            carinfo_close();
+        } else if ((event->buttons & 0x6000) != 0) {
+            carinfo_command();
+        }
+        break;
+    }
 }

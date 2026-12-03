@@ -20,7 +20,7 @@ extern unsigned char k_gtos_mc_icon_game_save_lzss[];
 extern unsigned char k_gtos_mc_icon_replay_save_lzss[];
 extern unsigned char k_gtos_mc_icon_setting_save_lzss[];
 
-void *lz77_decompress(unsigned char *, unsigned char *, int);
+void *gtzip_decompress(unsigned char *dst_base, unsigned char *src, int rem);
 
 #define SAVE_HEADER ((McSaveHeader *)g_gtos_gpu_pkt_pool0[2])
 
@@ -54,7 +54,7 @@ void mc_init_save_header(void)
             do {
                 ch = (ch << 8) | title[1];
                 title += 2;
-                ch = jis_to_sjis_gtos(ch & 0x7f7f);
+                ch = jis_to_sjis(ch & 0x7f7f);
                 save->title[i].hi = ch >> 8;
                 save->title[i].lo = ch;
                 ch = *title;
@@ -63,14 +63,14 @@ void mc_init_save_header(void)
         }
         switch (mc->mode) {
         case MC_HDR_MODE_SETTING:
-            lz77_decompress(save->icon_data, k_gtos_mc_icon_setting_save_lzss, 416);
+            gtzip_decompress(save->icon_data, k_gtos_mc_icon_setting_save_lzss, 416);
             break;
         case MC_HDR_MODE_REPLAY:
-            lz77_decompress(save->icon_data, k_gtos_mc_icon_replay_save_lzss, 416);
+            gtzip_decompress(save->icon_data, k_gtos_mc_icon_replay_save_lzss, 416);
             break;
         case MC_HDR_MODE_GAME:
         default:
-            lz77_decompress(save->icon_data, k_gtos_mc_icon_game_save_lzss, 416);
+            gtzip_decompress(save->icon_data, k_gtos_mc_icon_game_save_lzss, 416);
             game_data_pack(mc->buf + 512);
             break;
         }

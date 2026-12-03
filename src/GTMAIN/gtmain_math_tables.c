@@ -1,10 +1,10 @@
-/* GTMAIN CD state tail, carinf.file path, and asin/atan lookup tables. */
+/* CD sector-ready handler pointer, carinf.file path, and asin/atan lookup tables. */
 
 extern int cd_copy_sector_cb(void);
 int (*g_gtmain_cd_ready_handler)(void) = cd_copy_sector_cb;
 char k_gtmain_carinf_filename[12] = "carinf.file";
 
-short k_gtmain_asin_q12_table[4098] = {
+short k_asin_q12_table[4098] = {
     0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
     3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5,
     5, 5, 5, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7,
@@ -264,7 +264,7 @@ short k_gtmain_asin_q12_table[4098] = {
     1024, 0,
 };
 
-short k_gtmain_atan_q12_table[4098] = {
+short k_atan_q12_table[4098] = {
     0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
     2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5,
     5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,

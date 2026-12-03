@@ -265,12 +265,12 @@ struct RCntReg {
 
 /* Asynchronous signed 32-bit MIPS hardware division/multiplication overlapped
  * with CPU/GTE work; collect results with MIPS_MFLO / MIPS_MFHI.
- * - MIPS_DIV_START uses the 3-operand `div $0, a, b` form to suppress GNU as's
+ * - MIPS_DIV_START uses the 3-operand `div $0, a, b` form to suppress the
  *   divide-by-zero trap expansion (unchecked signed division).
  * - MIPS_MULT issues signed `mult a, b` (same asynchronous HI/LO protocol).
- * - HI/LO LIFETIME CONTRACT: GCC sees no dataflow link between producer and
- *   consumer. No intervening multiply, divide, 64-bit arithmetic, or function
- *   call may execute before MIPS_MFLO / MIPS_MFHI collects HI/LO. */
+ * - HI/LO LIFETIME CONTRACT: there is no implicit dataflow link between
+ *   producer and consumer. No intervening multiply, divide, 64-bit arithmetic,
+ *   or function call may execute before MIPS_MFLO / MIPS_MFHI collects HI/LO. */
 #define MIPS_DIV_START(a, b) \
     __asm__ volatile ("div $0, %0, %1" : : "r"(a), "r"(b) : "hi", "lo")
 #define MIPS_MULT(a, b) \
@@ -281,13 +281,13 @@ struct RCntReg {
     __asm__ volatile ("mfhi %0" : "=r"(h))
 
 /* Unaligned little-endian 32-bit word load/store primitives (MIPS lwl/lwr/swl/swr).
- * - PsxUnalignedU32 gives the memory operand 1-byte alignment so GCC emits no
+ * - PsxUnalignedU32 gives the memory operand 1-byte alignment without a
  *   word-alignment assumption while keeping SImode scheduling intact (no whole-
  *   memory barrier). Callers must pass side-effect-free ptr/base expressions.
  * - PSX_LOAD_UNALIGNED32 / PSX_LOAD_UNALIGNED32_OFF / PSX_LOAD_UNALIGNED32_LR
  *   mark dst early-clobber (`=&r`) so dst cannot overlap the base register.
- * - PSX_LWR is an OUTPUT-ONLY first-half load (`=r`): it does not inform GCC
- *   of prior bytes in dst and is valid ONLY to start a fresh register value
+ * - PSX_LWR is an OUTPUT-ONLY first-half load (`=r`): it carries no dependency
+ *   on prior bytes in dst and is valid ONLY to start a fresh register value
  *   whose fetched low byte(s) are used alone or completed by PSX_LWL.
  * - PSX_LWL ties `"0"(dst)` to merge upper bytes into a register already
  *   seeded by PSX_LWR. */

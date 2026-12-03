@@ -1,9 +1,8 @@
 #include <sys/types.h>
 #include "psx_hw.h"
 #include "pad_int.h"
+#include <libapi.h>
 
-extern void EnterCriticalSection(void);
-extern void ExitCriticalSection(void);
 extern void SysEnqIntRP(int priority, void *entry);
 extern void SysDeqIntRP(int priority, void *entry);
 extern void ChangeClearRCnt(long counter, long flag);

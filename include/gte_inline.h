@@ -1,11 +1,9 @@
 #ifndef GTE_INLINE_H
 #define GTE_INLINE_H
 
-/* PlayStation GTE (COP2) inline instructions and GPU tag splice used across
- * Gran Turismo.
- * - Each GTE_*() macro prefixes two leading `nop`s inside a single asm template.
- * - Each GTE_*_B() macro emits the bare opcode when the caller owns the COP2
- *   hazard spacing. */
+/* PlayStation GTE (COP2) inline instructions and GPU tag splice:
+ * GTE_*() prefixes two leading `nop`s; GTE_*_B() emits the bare opcode
+ * when the caller owns COP2 hazard spacing. */
 
 #define GTE_OP_RTPS         "c2 0x180001"
 #define GTE_OP_RTPT         "c2 0x280030"
@@ -122,5 +120,52 @@
         ".set pop" \
         : : : "memory"); \
 }
+
+/* COP2 register transfer and matrix/vector upload helpers. */
+#ifndef GTE_CTC2
+#define GTE_CTC2(reg, val) __asm__ volatile ("ctc2 %0, $" #reg : : "r"(val))
+#endif
+#ifndef GTE_CTC2_MEM
+#define GTE_CTC2_MEM(reg, val) __asm__ volatile ("ctc2 %0, $" #reg : : "r"(val) : "memory")
+#endif
+#ifndef GTE_CFC2
+#define GTE_CFC2(reg, dst) __asm__ volatile ("cfc2 %0, $" #reg : "=r"(dst))
+#endif
+#ifndef GTE_MTC2
+#define GTE_MTC2(reg, val) \
+    __asm__ volatile (".set noreorder; mtc2 %0, $" #reg "; .set reorder" : : "r"(val))
+#endif
+#ifndef GTE_MFC2_NR
+#define GTE_MFC2_NR(reg, dst) \
+    __asm__ volatile (".set noreorder; mfc2 %0, $" #reg "; .set reorder" : "=r"(dst))
+#endif
+#ifndef GTE_SWC2_NR
+#define GTE_SWC2_NR(reg, mem) \
+    __asm__ volatile (".set noreorder; swc2 $" #reg ", %0; .set reorder" : "=m"(mem))
+#endif
+#ifndef GTE_LOAD_MAT5
+#define GTE_LOAD_MAT5(arr, c0, c1, c2, c3, c4) { \
+    int _mat0 = *(volatile int *)&(arr)[0]; \
+    int _mat1 = *(volatile int *)&(arr)[1]; \
+    GTE_CTC2(c0, _mat0); \
+    _mat0 = *(volatile int *)&(arr)[2]; \
+    GTE_CTC2(c1, _mat1); \
+    _mat1 = *(volatile int *)&(arr)[3]; \
+    GTE_CTC2(c2, _mat0); \
+    _mat0 = *(volatile int *)&(arr)[4]; \
+    GTE_CTC2(c3, _mat1); \
+    GTE_CTC2(c4, _mat0); \
+}
+#endif
+#ifndef GTE_LOAD_VEC3
+#define GTE_LOAD_VEC3(arr, c0, c1, c2) { \
+    int _vec0 = *(volatile int *)&(arr)[0]; \
+    int _vec1 = *(volatile int *)&(arr)[1]; \
+    GTE_CTC2(c0, _vec0); \
+    _vec0 = *(volatile int *)&(arr)[2]; \
+    GTE_CTC2(c1, _vec1); \
+    GTE_CTC2(c2, _vec0); \
+}
+#endif
 
 #endif /* GTE_INLINE_H */

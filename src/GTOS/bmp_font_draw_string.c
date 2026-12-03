@@ -1,9 +1,10 @@
 /* String drawing in the shell's bitmap font. */
+#include "font_glyph.h"
 #include "gtos_internal.h"
 
-int font_state_draw_string();
+void font_state_draw_string(BitmapFontState *fs, void *ot, int x, int y, char *s);
 
-int bmp_font_draw_string(int ot, int x, int y, int str)
+int font_print_string(int ot, int x, int y, int str)
 {
-    return font_state_draw_string(g_gtos_font_state, ot, x, y, str);
+    font_state_draw_string(&g_gtos_font_state, (void *)ot, x, y, (char *)str);
 }

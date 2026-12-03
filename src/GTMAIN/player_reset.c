@@ -3,10 +3,10 @@
 
 extern short gt_sin_tbl[];
 extern char g_gtmain_player_car_records[];
-extern char g_gtmain_car_specs[];
+extern unsigned char g_gtmain_car_specs[];
 extern unsigned char g_gtmain_p1_entry_grid_slot;
-void car_model_half_extents(char *, char *);
-void place_car_on_grid();
+void car_model_half_extents(char *model, char *out);
+void place_car_on_grid(void *car, int grid_slot, int course);
 int grid_course_sector(void);
 void init_race_cars(void);
 extern char g_gtmain_car_slots[];
@@ -31,7 +31,7 @@ void reset_player_car(void)
     init_race_cars();
 }
 
-int set_player_transmission(int trans_mode);
+void set_player_transmission(int trans_mode);
 
 void apply_player_transmission(int transmission_mode)
 {

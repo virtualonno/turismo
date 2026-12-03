@@ -3,9 +3,9 @@
 #include "frame_loop.h"
 #include "gtos_internal.h"
 
-int ot_pool_insert(struct OtNode *);
-void player_pad_init(PadState *);
-int invoke_callback(int (*)());
+int ot_pool_insert(struct OtNode *node);
+void player_pad_init(PadState *pad);
+int invoke_callback(int (*fn)(void));
 
 static void menu_activate(struct MenuContext *menu)
 {
@@ -19,12 +19,9 @@ static void menu_activate(struct MenuContext *menu)
     g_gtos_active_menu_ctx = menu;
 }
 
-void menu_first_screen(int menu_addr, int screen_addr)
+void menu_first_screen(struct MenuContext *menu, struct GTScreenDescriptor *screen)
 {
-    struct MenuContext *menu = (struct MenuContext *)menu_addr;
-    struct GTScreenDescriptor *screen = (struct GTScreenDescriptor *)screen_addr;
-
-    invoke_callback(screen->init);
+    invoke_callback((int (*)(void))screen->init);
     menu->use_bmp_header = 1;
     menu->width = 320;
     menu->height = 240;
@@ -44,7 +41,7 @@ extern char g_gtos_menu_xa_bgm_active;
 
 static void menu_first_screen_compact(struct MenuContext *menu, struct GTScreenDescriptor *screen)
 {
-    invoke_callback(screen->init);
+    invoke_callback((int (*)(void))screen->init);
     g_gtos_menu_stack_depth[0] = 0;
     menu->screens[0] = screen;
     g_gtos_menu_viewport_w[0] = 320;
@@ -54,7 +51,7 @@ static void menu_first_screen_compact(struct MenuContext *menu, struct GTScreenD
     g_gtos_menu_grid_rows[0] = 13;
 }
 
-void menu_init(FrameLoop *);
+void menu_init(FrameLoop *loop);
 
 int menu_run(void)
 {

@@ -1,9 +1,9 @@
 #include "race_font.h"
 
-int menu_gray_color();
-void font_set_face();
-void font_set_mode();
-void font_set_tint();
+int menu_gray_color(int level);
+void font_set_face(int font);
+void font_set_mode(int mode);
+void font_set_tint(unsigned int rgb);
 
 void mc_set_text_style_west(int brightness)
 {

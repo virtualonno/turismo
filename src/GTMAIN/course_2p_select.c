@@ -2,7 +2,6 @@
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
-
 void select_2p_course(void)
 {
     char name[32];

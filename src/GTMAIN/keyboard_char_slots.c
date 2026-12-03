@@ -5,11 +5,11 @@
 #include "menu_pulse.h"
 
 int menu_pulse_channel_gtmain(int, int); int font_string_width(int, char *);
-int menu_gray_color(int);
+int menu_gray_color(int level);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
-void font_set_face(int); void font_print_string(int, int, int, char *);
+void font_set_face(int); int font_print_string(int, int, int, int);
 
-static void keyboard_draw_char_slots(int ot, KbState *kb, int center_x, int top, int shade)
+void keyboard_draw_field_fixed(int ot, KbState *kb, int center_x, int top, int shade)
 {
     int x;
     int i;
@@ -46,4 +46,3 @@ static void keyboard_draw_char_slots(int ot, KbState *kb, int center_x, int top,
         x += 32;
     }
 }
-asm("\t.globl\tkeyboard_draw_field_fixed\nkeyboard_draw_field_fixed = keyboard_draw_char_slots\n");

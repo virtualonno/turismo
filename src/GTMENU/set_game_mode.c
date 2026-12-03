@@ -21,7 +21,6 @@ struct MenuGameMode {
     struct MenuEntry players[2];
 };
 
-
 void set_game_mode(int mode, int selection, const void *player1, const void *player2, int option)
 {
     struct MenuGameMode *game;

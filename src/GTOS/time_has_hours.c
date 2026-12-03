@@ -13,7 +13,7 @@ static char time_offset_steps[12] = { 9, 8, 5, 9, 8, 5, 9, 9, 9, 0, 0, 0 };
 static char time_offset_dy[12] = { 0, 0, 255, 0, 0, 255, 0, 0, 0, 0, 0, 0 };
 static char time_offset_steps_hours[12] = { 9, 6, 9, 9, 3, 9, 8, 6, 9, 9, 9, 0 };
 static char time_offset_dy_hours[12] = { 0, 255, 0, 0, 255, 0, 0, 255, 0, 0, 0, 0 };
-int bmp_font_draw_string();
+int font_print_string(int ot, int x, int y, int str);
 
 void draw_time(int ot, int x, int y, unsigned char *str)
 {
@@ -30,9 +30,9 @@ void draw_time(int ot, int x, int y, unsigned char *str)
             break;
         }
         if (c == '1') {
-            bmp_font_draw_string(ot, x + 2, y, buf);
+            font_print_string(ot, x + 2, y, buf);
         } else {
-            bmp_font_draw_string(ot, x, y, buf);
+            font_print_string(ot, x, y, buf);
         }
         x += offsets[i];
     }
@@ -54,7 +54,7 @@ static void draw_time_offset(int ot, int x, int y, unsigned char *str)
         if ((*buf = *str++) == 0) {
             break;
         }
-        bmp_font_draw_string(ot, x, y + y_offsets[i], buf);
+        font_print_string(ot, x, y + y_offsets[i], buf);
         x += x_offsets[i];
     }
 }

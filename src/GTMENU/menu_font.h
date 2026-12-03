@@ -18,12 +18,12 @@ typedef struct {
 } MenuFontGlyphWords;
 
 /*
- * Font state.  kerning[c] holds 32 words of 4-bit steps, one per following
+ * Font state.  kerns[c] holds 32 words of 4-bit steps, one per following
  * character c2 at word c2 >> 3, bits (c2 & 7) * 4.
  */
 typedef struct MenuFont {
     MenuFontGlyph *glyphs;
-    unsigned int **kerning;
+    unsigned int **kerns;
     unsigned short base_clut;
     unsigned short tpage;
     unsigned int color;         /* sprite r, g, b and GPU code */
@@ -32,8 +32,21 @@ typedef struct MenuFont {
     unsigned short clut;
     short id;                   /* selected font 0..3 */
     short cursor;
-    short height;
+    short pitch;
 } MenuFont;
+
+/* The head of a MenuFont with its tpage spelt as GPU bit-fields. */
+typedef struct {
+    void *glyphs;
+    unsigned int **kerns;
+    unsigned short base_clut;
+    unsigned int tp_id : 5;
+    unsigned int abr : 2;
+    unsigned int tp : 2;
+    unsigned int pad_tp : 7;
+    unsigned char r, g, b, code;
+    int pen_and_render_state[4];
+} MenuFontPage;
 
 void font_add_tpage(MenuFont *font, unsigned int *ot);
 

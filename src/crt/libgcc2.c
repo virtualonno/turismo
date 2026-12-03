@@ -6,7 +6,6 @@
 typedef int SItype;
 typedef unsigned int USItype;
 typedef long long DItype;
-typedef unsigned long long UDItype;
 typedef unsigned char UQItype;
 
 struct DIstruct {

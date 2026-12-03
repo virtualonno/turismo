@@ -32,7 +32,7 @@ char *format_lap_time_us(char *text, unsigned int time)
 extern int crt_sprintf_gtos_alias(char *buf, const char *fmt, ...);
 extern char *crt_strcpy(char *dest, const char *src);
 
-char *format_lap_time_eu(char *dest, unsigned int time)
+char *format_lap_time_us(char *dest, unsigned int time)
 {
     int ms, sec, min, hr;
 
@@ -56,5 +56,5 @@ char *format_lap_time_eu(char *dest, unsigned int time)
     }
     return dest;
 }
-asm("\t.globl\tformat_lap_time_us\nformat_lap_time_us = format_lap_time_eu\n");
+
 #endif

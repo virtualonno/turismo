@@ -15,7 +15,7 @@ int car_has_more_info(const char *code)
 
 short g_gtmenu_carinfo_more_ret_page = 0;
 #if defined(VERSION_US) || defined(VERSION_EU)
-asm("\t.globl\tg_gtmenu_carinfo_more_return_page\ng_gtmenu_carinfo_more_return_page = g_gtmenu_carinfo_more_ret_page\n");
+
 #endif
 static char g_gtmenu_carinfo_more_opt = 0;
 static const unsigned short *g_gtmenu_carinfo_more_car_ptr = 0;
@@ -34,13 +34,13 @@ extern struct {
 } g_gtmenu_us_nav_state;
 extern char g_gtmenu_us_carinfo_page2_name[];
 
-void load_menu_page(char *);
-void car_preview_set_pitch_gtmenu(int);
+void load_menu_page(char *page_name);
+void car_preview_set_pitch_gtmenu(int pitch);
 void carinfo_more_event(MenuEvent *event);
 
 void carinfo_more_open(const unsigned short *car, int page, char option)
 {
-    struct CarDbEntry *entries = car_db_get_table(13)->entries;
+    CarDbEntry *entries = car_db_get_table(13)->entries;
     unsigned short index = (*car & 0xfff) - 1;
     const char *code = entries[index].code;
 

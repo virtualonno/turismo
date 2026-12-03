@@ -12,7 +12,7 @@ typedef struct Vec3i {
 void angles_lerp(SVECTOR *out, const SVECTOR *from, const SVECTOR *to, int frac);
 void rotation_from_yxz(short *out, int yaw, int pitch, int roll);
 void rotation_from_direction(MATRIX *out, long *dir);
-void rotate_vector_long(int *out, const short *rotation, const int *in);
+void rotate_vector_long(int *out, const void *rotation, const int *in);
 int *vector_subtract(int *out, int *a, int *b);
 int vector_scale_to_short(SVECTOR *out, const int *in);
 int short_vector_normalize(SVECTOR *out, SVECTOR *in);

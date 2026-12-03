@@ -10,10 +10,12 @@
 #define TRADE_OFF_PARTS_VALUE    94
 #define TRADE_OFF_PRICE          102
 
+#include "garage_car.h"
+
 extern short g_gtmenu_trade_selected_opt;
 extern char *g_gtmenu_trade_save_buf_ptr;
 char *format_car_name(unsigned short *car, char *dst);
-int car_fitted_parts_value(void *car);
+int car_fitted_parts_value(GarageCar *car);
 int trade_garage_get_price(int idx);
 
 void trade_select_car(void)

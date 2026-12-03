@@ -4,7 +4,6 @@
 #include "race_font.h"
 /* Award screen for a new machine or bonus item. */
 
-
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_str_congratulations[];
 #else
@@ -38,7 +37,7 @@ void machine_get_setup(MachineGetState *state, int stop_music, struct GTScreenDe
     machine_get_screen.banner_palette = screen_mode_id;
 }
 
-void menu_bgm_stop();
+void menu_bgm_stop(void);
 void menu_bgm_poll();
 
 int machine_get_update(void)
@@ -56,7 +55,7 @@ int machine_get_update(void)
         (*state)->flash &= 1;
         if ((*state)->frames == 60) {
             if ((pad->pressed & 0xff0f) != 0) {
-                menu_play_sfx_gtmain(4);
+                menu_play_sfx(4);
                 menu_stack_push((*state)->next_screen);
                 result = 3;
                 if ((*state)->stop_music != 0) {
@@ -80,13 +79,13 @@ extern char k_gtmain_str_get_new_machine[];
 extern char k_gtmain_str_check_your_garage[];
 #endif
 extern char k_gtmain_machine_get_flash_colors[];
-int menu_palette_color_gtmain();
-int menu_gray_color();
-void font_set_face();
-void font_set_mode();
-void font_set_tint();
-int font_string_width();
-int font_print_string();
+int menu_palette_color(int index, int level);
+int menu_gray_color(int level);
+void font_set_face(int font);
+void font_set_mode(int mode);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int text);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_loc_string_block[];
@@ -124,7 +123,7 @@ int machine_get_draw(int x, int y, int z, int unused, int time)
     font_set_face(RACE_FONT_24);
     font_set_mode(0);
     t = time >> 1;
-    font_set_tint(menu_palette_color_gtmain(k_gtmain_machine_get_flash_colors[(*gp)->flash], t));
+    font_set_tint(menu_palette_color(k_gtmain_machine_get_flash_colors[(*gp)->flash], t));
     w1 = (font_string_width(3, headline) >> 1) - 160;
     font_print_string(x, y - w1, z + 96, headline);
     font_set_face(RACE_FONT_12);
@@ -144,7 +143,6 @@ int machine_get_draw(int x, int y, int z, int unused, int time)
     }
     return 0;
 }
-
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 const char g_empty_machine_text[4] = "";

@@ -1,10 +1,11 @@
 #include "gtos_internal.h"
 
+void opening_movie_flip_disp(void);
+
 #ifndef VERSION_EU
 extern volatile short g_gtos_movie_ready_frame_count;
 extern short g_gtos_intro_flip_pending;
 extern short g_gtos_intro_vsync_ticks;
-void opening_movie_flip_disp(void);
 
 void opening_movie_vsync(void)
 {
@@ -18,7 +19,6 @@ void opening_movie_vsync(void)
 volatile short g_gtos_movie_ready_frame_count = 0;
 
 #ifdef VERSION_EU
-void opening_movie_flip_disp(void);
 #endif
 
 void opening_movie_frame_ready(void)

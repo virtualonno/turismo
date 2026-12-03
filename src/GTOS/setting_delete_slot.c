@@ -2,7 +2,7 @@
 #include "gt_crt.h"
 #include "gtos_internal.h"
 
-void setting_delete_slot(struct SettingData *settings, int slot)
+void mc_setting_delete(struct SettingData *settings, int slot)
 {
     int i;
     struct SettingEntry *entries = settings->entries;
@@ -21,7 +21,6 @@ void setting_delete_slot(struct SettingData *settings, int slot)
 struct CarSetting {
     char bytes[96];
 };
-
 
 void setting_store_slot(struct SettingData *settings, int slot)
 {

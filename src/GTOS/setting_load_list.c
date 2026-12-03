@@ -6,14 +6,14 @@
 #include "menu_input.h"
 #include "gtos_internal.h"
 
-struct ScrollMenu g_gtos_setting_list_menu_state = { 0, 0, 0, 4, 0, 0, 26, 4, 1, 0, 0, 0 };
-void menu_play_sfx(int);
+struct ScrollMenu g_gtmain_mc_setting_list_menu = { 0, 0, 0, 4, 0, 0, 26, 4, 1, 0, 0, 0 };
+void menu_play_sfx(int index);
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
-void scroll_menu_set_selected();
-int scroll_menu_poll();
+void scroll_menu_set_selected(struct ScrollMenu *menu, int selected);
+int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 int check_car_parts(unsigned short *target);
 
-void setting_load_list_init(int buf)
+void setting_load_list_init(char *buf)
 {
     struct SettingEntry *settings;
     struct ScrollMenuItem *items;
@@ -64,20 +64,20 @@ void setting_load_list_init(int buf)
     g_gtos_setting_entry_flags[count] = SETTING_ROW_EXIT;
     count++;
 
-    g_gtos_setting_list_menu_state.count = count;
+    g_gtmain_mc_setting_list_menu.count = count;
     if (count >= 5) {
-        g_gtos_setting_list_menu_state.rows = 4;
+        g_gtmain_mc_setting_list_menu.rows = 4;
     } else {
-        g_gtos_setting_list_menu_state.rows = count;
+        g_gtmain_mc_setting_list_menu.rows = count;
     }
-    g_gtos_setting_list_menu_state.items = items;
-    scroll_menu_reset_gtos(&g_gtos_setting_list_menu_state);
+    g_gtmain_mc_setting_list_menu.items = items;
+    scroll_menu_reset_gtos(&g_gtmain_mc_setting_list_menu);
 }
 
 int setting_load_list_input(struct MenuInput *input)
 {
     int row = SCROLL_MENU_NONE;
-    signed char *selected = &g_gtos_setting_list_menu_state.selected;
+    signed char *selected = &g_gtmain_mc_setting_list_menu.selected;
     unsigned int buttons = input->pressed | input->repeated;
     int current = *selected;
     int result = SCROLL_MENU_NONE;
@@ -85,12 +85,12 @@ int setting_load_list_input(struct MenuInput *input)
 
     if (buttons & 0x100) {
         menu_play_sfx(0);
-        scroll_menu_set_selected(selected - 1, current - 10);
+        scroll_menu_set_selected((struct ScrollMenu *)(selected - 1), current - 10);
     } else if (buttons & 0x200) {
         menu_play_sfx(0);
-        scroll_menu_set_selected(selected - 1, current + 10);
+        scroll_menu_set_selected((struct ScrollMenu *)(selected - 1), current + 10);
     } else {
-        row = scroll_menu_poll(selected - 1, input);
+        row = scroll_menu_input((struct ScrollMenu *)(selected - 1), (unsigned short *)input);
     }
     if (row == SCROLL_MENU_CANCEL) {
         result = SCROLL_MENU_CANCEL;
@@ -111,10 +111,9 @@ int setting_load_list_input(struct MenuInput *input)
 }
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-void scroll_menu_draw();
 void setting_list_draw_status(int ot, int x, int y, int status);
 void setting_list_draw_row(int ot, int x, int y, int brightness, int slot, int dim, int highlight, int alternate);
-void font_set_code();
+void font_set_mode(int code);
 
 void setting_load_list_draw(int ot, int x, int y, int state, int bright)
 {
@@ -122,15 +121,15 @@ void setting_load_list_draw(int ot, int x, int y, int state, int bright)
     int row;
     signed char *idx;
 
-    scroll_menu_draw(ot, &g_gtos_setting_list_menu_state, x + 160, y + 59, state, bright, 1, &layout);
-    font_set_code(2);
+    scroll_menu_draw(ot, &g_gtmain_mc_setting_list_menu, x + 160, y + 59, state, bright, 1, &layout);
+    font_set_mode(2);
     row = 0;
     idx = layout.idx;
     for (;;) {
         int selected;
         if (*idx < 0)
             break;
-        if (*idx == g_gtos_setting_list_menu_state.selected) {
+        if (*idx == g_gtmain_mc_setting_list_menu.selected) {
             selected = 1;
             setting_list_draw_status(ot, x + 160, y + 192, g_gtos_setting_entry_flags[*idx]);
         } else {
@@ -192,19 +191,19 @@ void setting_save_list_build(char *buffer)
     items[count].flags = 8;
     g_gtos_setting_menu_entries[count].data = (void *)-2;
     g_gtos_setting_entry_flags[count++] = SETTING_ROW_EXIT;
-    g_gtos_setting_list_menu_state.count = count;
+    g_gtmain_mc_setting_list_menu.count = count;
     if (count >= 5) {
-        g_gtos_setting_list_menu_state.rows = 4;
+        g_gtmain_mc_setting_list_menu.rows = 4;
     } else {
-        g_gtos_setting_list_menu_state.rows = count;
+        g_gtmain_mc_setting_list_menu.rows = count;
     }
-    g_gtos_setting_list_menu_state.items = items;
-    scroll_menu_reset_gtos(&g_gtos_setting_list_menu_state);
-    g_gtos_setting_list_menu_state.selected = cursor;
-    scroll_menu_sync_previous_gtos(&g_gtos_setting_list_menu_state);
+    g_gtmain_mc_setting_list_menu.items = items;
+    scroll_menu_reset_gtos(&g_gtmain_mc_setting_list_menu);
+    g_gtmain_mc_setting_list_menu.selected = cursor;
+    scroll_menu_sync_previous_gtos(&g_gtmain_mc_setting_list_menu);
 }
 
-void setting_delete_slot(struct SettingData *, int);
+void mc_setting_delete(struct SettingData *, int);
 
 int setting_save_list_input(char *buffer, unsigned short *pad)
 {
@@ -216,8 +215,8 @@ int setting_save_list_input(char *buffer, unsigned short *pad)
         --g_gtos_setting_ui_flags[2];
         result = -3;
         if (g_gtos_setting_ui_flags[2] == 0) {
-            printf("delete<%d>\n", g_gtos_setting_list_menu_state.selected);
-            setting_delete_slot((struct SettingData *)buffer, g_gtos_setting_list_menu_state.selected);
+            printf("delete<%d>\n", g_gtmain_mc_setting_list_menu.selected);
+            mc_setting_delete((struct SettingData *)buffer, g_gtmain_mc_setting_list_menu.selected);
             setting_save_list_build(buffer);
             g_gtos_setting_ui_flags[1] = 1;
         }
@@ -229,15 +228,15 @@ int setting_save_list_input(char *buffer, unsigned short *pad)
             *mode = 1;
         }
         buttons = pad[2] | pad[4];
-        cursor = g_gtos_setting_list_menu_state.selected;
+        cursor = g_gtmain_mc_setting_list_menu.selected;
         if (buttons & 0x100) {
             menu_play_sfx(0);
-            scroll_menu_set_selected(&g_gtos_setting_list_menu_state, cursor - 10);
+            scroll_menu_set_selected(&g_gtmain_mc_setting_list_menu, cursor - 10);
         } else if (buttons & 0x200) {
             menu_play_sfx(0);
-            scroll_menu_set_selected(&g_gtos_setting_list_menu_state, cursor + 10);
+            scroll_menu_set_selected(&g_gtmain_mc_setting_list_menu, cursor + 10);
         } else {
-            row = scroll_menu_poll(&g_gtos_setting_list_menu_state, pad);
+            row = scroll_menu_input(&g_gtmain_mc_setting_list_menu, pad);
         }
         if (g_gtos_setting_ui_flags[1]) {
             if (row == SCROLL_MENU_CANCEL) {

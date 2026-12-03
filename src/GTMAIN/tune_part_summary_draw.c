@@ -8,13 +8,13 @@ extern char g_gtmain_us_tune_sub_active[];
 extern short g_gtmain_us_player_car_id;
 extern char g_gtmain_us_str_change_parts_help[];
 
-int menu_palette_color_gtmain(int, int);
+int menu_palette_color(int, int);
 int menu_gray_color(int);
 int draw_spaced_text(int, int, int, int, int);
 void tune_help_text_draw(int, int, int, int, int);
 int tune_group_menu(int);
-void tune_icon_menu_draw();
-void setup_page_draw();
+void tune_icon_menu_draw(int ot, void *menu, int center_x, int top_y, int screen_state, int intensity, int focused);
+void setup_page_draw(int layer, void *menu, int x, int y, int fb_y, int alpha, int flags);
 int car_name_by_index(int);
 void font_set_face(int);
 void font_set_mode(int);
@@ -31,7 +31,7 @@ int tune_part_summary_draw(int ot, int x, int y, int state, int shade)
     font_set_face(RACE_FONT_8);
     font_set_mode(0);
     half = shade >> 1;
-    font_set_tint(menu_palette_color_gtmain(7, half));
+    font_set_tint(menu_palette_color(7, half));
     list_y = y + 0x38;
     draw_spaced_text(ot, x + 0x18, y + 0x28, car_name_by_index(g_gtmain_us_player_car_id), 0);
     entry = (char *)&g_gtmain_change_parts_group_cursor + 13;
@@ -59,17 +59,17 @@ extern char **k_gtmain_tune_group_help_tables[];
 extern char g_gtmain_eu_tune_sub_active[];
 extern short g_gtmain_eu_player_car_id;
 extern char g_gtmain_eu_str_change_parts_help[];
-int menu_palette_color_gtmain();
-int menu_gray_color();
-int draw_spaced_text();
-void tune_help_text_draw();
+int menu_palette_color(int index, int level);
+int menu_gray_color(int level);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void tune_help_text_draw(int ot, int text, int x, int y, int shade);
 int tune_group_menu(int group);
-void tune_icon_menu_draw();
-void setup_page_draw();
-int car_name_by_index();
-int font_set_face();
-void font_set_mode();
-int font_set_tint();
+void tune_icon_menu_draw(int ot, void *menu, int center_x, int top_y, int screen_state, int intensity, int focused);
+void setup_page_draw(int layer, void *menu, int x, int y, int fb_y, int alpha, int flags);
+int car_name_by_index(int car_index);
+void font_set_face(int font);
+void font_set_mode(int mode);
+void font_set_tint(unsigned int rgb);
 
 int tune_part_summary_draw(int ot, int x, int y, int phase, int shade)
 {
@@ -90,7 +90,7 @@ int tune_part_summary_draw(int ot, int x, int y, int phase, int shade)
     font_set_face(RACE_FONT_8);
     font_set_mode(0);
     half = shade >> 1;
-    title_color = menu_palette_color_gtmain(7, half);
+    title_color = menu_palette_color(7, half);
     font_set_tint(title_color);
     label_id = g_gtmain_eu_player_car_id;
     list_y = y + 0x38;

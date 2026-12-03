@@ -1,8 +1,8 @@
-/* GTMENU Western low .bss globals. */
+/* Western low .bss globals. */
 #include "bss_layout.h"
 #include "spu_voice.h"
 #include "sequencer.h"
-#include "vsync_list.h"
+#include "vsync_node.h"
 
 struct GtmenuLowBss {
     char cd_root_buf[0x800];

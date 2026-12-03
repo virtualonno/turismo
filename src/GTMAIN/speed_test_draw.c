@@ -58,15 +58,15 @@ extern int g_gtmain_active_stage_phase;
 
 void draw_meter(int ctx, int x, int y, char *car);
 void draw_total_record(int ot, int x, int y);
-void draw_lap_time_banner();
+void draw_lap_time_banner(void);
 void draw_race_status_banner(int ot, int y, void *context);
 void draw_race_title_countdown(int ot, int y, int caption);
 void font_printf(int ot, int x, int y, char *fmt, ...);
 void font_draw_mono_string(int ot, int x, int y, char *s);
-void font_set_face();
-void font_set_tint();
-int font_string_width();
-int font_print_string();
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int text);
 char *format_race_time(char *buf, unsigned int time_ms);
 
 enum {

@@ -1,10 +1,9 @@
 #include "gt_render.h"
 #include "gtos_internal.h"
 
-
-void *add_draw_mode(unsigned int *ot, unsigned short mode)
+void *add_tpage_prim(unsigned int *ot, unsigned short mode)
 {
-    unsigned int *p = g_gtos_gpu_pkt_ptr;
+    unsigned int *p = g_gpu_pkt_ptr;
     unsigned int link;
     unsigned int ot_next;
 
@@ -14,6 +13,6 @@ void *add_draw_mode(unsigned int *ot, unsigned short mode)
     LWL_OFF(ot_next, ot, 2);
     SWL_OFF(link, ot, 2);
     SWL_OFF(ot_next, p, 2);
-    g_gtos_gpu_pkt_ptr = p + 2;
+    g_gpu_pkt_ptr = p + 2;
     return p;
 }

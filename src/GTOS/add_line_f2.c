@@ -1,12 +1,11 @@
 #include "gt_render.h"
 #include "gtos_internal.h"
 
-
 void *add_line_f2(unsigned int *ot, unsigned int *coords, unsigned int color)
 {
     unsigned int w0 = coords[0];
     unsigned int w1 = coords[1];
-    unsigned int *p = g_gtos_gpu_pkt_ptr;
+    unsigned int *p = g_gpu_pkt_ptr;
     unsigned int link;
     unsigned int ot_next;
 
@@ -18,6 +17,6 @@ void *add_line_f2(unsigned int *ot, unsigned int *coords, unsigned int color)
     LWL_OFF(ot_next, ot, 2);
     SWL_OFF(link, ot, 2);
     SWL_OFF(ot_next, p, 2);
-    g_gtos_gpu_pkt_ptr = p + 4;
+    g_gpu_pkt_ptr = p + 4;
     return p;
 }

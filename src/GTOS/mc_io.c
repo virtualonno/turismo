@@ -9,14 +9,13 @@ unsigned short g_gtos_mc_poll_state = 0;
 unsigned short g_mc_port_state = 3;
 static unsigned short g_gtos_mc_dir_loaded = 0;
 static unsigned short g_gtos_mc_last_events = 0;
-int mc_slot_to_chan();
+int mc_port_to_channel(int port);
 
-void mc_select_slot(int slot)
+void mc_select_port(int slot)
 {
-    *(short *)&g_gtos_mc_active_port = (short)mc_slot_to_chan(slot);
+    *(short *)&g_gtos_mc_active_port = (short)mc_port_to_channel(slot);
     *(short *)&g_gtos_mc_dir_loaded = 0;
 }
-
 
 char *mc_format_path_gtos(char *dst, char *name)
 {
@@ -71,7 +70,7 @@ enum {
     MC_IO_STAT_UNFORMATTED = 5
 };
 
-int mc_event_decode();
+int mc_decode_event_status(int ev_bits);
 
 static int mc_io_step_inner(void)
 {
@@ -89,7 +88,7 @@ static int mc_io_step_inner(void)
     case MC_IO_CARD_LOAD:
     case MC_IO_READ:
     case MC_IO_WRITE:
-        status = mc_event_decode(events & 0xf0);
+        status = mc_decode_event_status(events & 0xf0);
         break;
     case MC_IO_CARD_CLEAR:
     case MC_IO_ERASE:
@@ -97,7 +96,7 @@ static int mc_io_step_inner(void)
     case MC_IO_RENAME:
     case MC_IO_RAW_READ:
     case MC_IO_RAW_WRITE:
-        status = mc_event_decode(events & 0xf);
+        status = mc_decode_event_status(events & 0xf);
         break;
     case MC_IO_IDLE:
         _card_info(g_gtos_mc_active_port);
@@ -149,7 +148,7 @@ static int mc_io_step_inner(void)
 
 static int mc_io_step_inner();
 
-int mc_io_poll(void)
+int mc_step(void)
 {
     int state;
     unsigned int v2;
@@ -162,13 +161,12 @@ int mc_io_poll(void)
     return state;
 }
 
-
-int mc_io_wait(void)
+int mc_wait(void)
 {
     int busy_cb;
 
     for (;;) {
-        if (mc_io_poll() != 0) {
+        if (mc_step() != 0) {
             busy_cb = g_gtos_mc_busy_vsync_cb;
             if (busy_cb != 0) {
                 ((int (*)())busy_cb)();
@@ -183,7 +181,7 @@ int mc_io_wait(void)
 
 static const char k_gtos_mc_format_empty_name[] = "";
 
-int mc_io_format_start(void)
+int mc_start_format(void)
 {
     int path;
     int dev_path[8];
@@ -267,7 +265,5 @@ int mc_io_raw_write_start(long block, unsigned char *buf)
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-asm(
-    "\t.globl\tg_gtos_mc_async_status_west\ng_gtos_mc_async_status_west = g_mc_port_state\n"
-);
+
 #endif

@@ -7,8 +7,6 @@ typedef struct {
     unsigned int rgb;
 } BillboardPoly;
 
-
-
 typedef struct {
     char before_ot_shift_padding[40];
     unsigned short ot_shift;
@@ -78,7 +76,7 @@ void *draw_course_billboards(BillboardRenderCtx *ctx, void *poly_ptr, int count)
         buf[0].z = h;
         __asm__ volatile (".set push\n\t.set noreorder\n\tlwc2 $0, 0(%0)\n\t.set pop" : : "r"(buf));
         __asm__ volatile (".set push\n\t.set noreorder\n\tlwc2 $1, 4(%0)\n\t.set pop" : : "r"(buf));
-        /* Retail emits trapping add/sub (not GCC's addu/subu) inside the GTE load delay window. */
+        /* Signed trapping add/sub inside the GTE vertex load delay window. */
         __asm__ volatile ("add %0, %1, %2" : "=r"(dx) : "r"(x), "0"(dx));
         __asm__ volatile ("sub %0, %1, %2" : "=r"(dy) : "r"(y), "0"(dy));
         __asm__ volatile ("nop; nop; c2 0x180001");

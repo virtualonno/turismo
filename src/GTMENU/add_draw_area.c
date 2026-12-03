@@ -18,17 +18,16 @@ typedef struct {
     } code;
 } DrAreaPrim;
 
-
 void add_draw_area(void *ot, RECT *rect)
 {
     DrAreaPrim *p1;
     DrAreaPrim *p2;
 
-    p1 = g_gtmenu_pkt_ptr;
+    p1 = g_gpu_pkt_ptr;
     {
         unsigned int link = (unsigned int)p1 << 8;
         unsigned int ot_next;
-        g_gtmenu_pkt_ptr = p1 + 1;
+        g_gpu_pkt_ptr = p1 + 1;
         LWL_OFF(ot_next, ot, 2);
         SWL_OFF(link, ot, 2);
         SWL_OFF(ot_next, p1, 2);
@@ -38,11 +37,11 @@ void add_draw_area(void *ot, RECT *rect)
     p1->code.bf.x = rect->x;
     p1->code.bf.y = rect->y;
 
-    p2 = g_gtmenu_pkt_ptr;
+    p2 = g_gpu_pkt_ptr;
     {
         unsigned int link = (unsigned int)p2 << 8;
         unsigned int ot_next;
-        g_gtmenu_pkt_ptr = p2 + 1;
+        g_gpu_pkt_ptr = p2 + 1;
         LWL_OFF(ot_next, ot, 2);
         SWL_OFF(link, ot, 2);
         SWL_OFF(ot_next, p2, 2);

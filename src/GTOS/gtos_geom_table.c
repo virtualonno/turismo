@@ -1,4 +1,4 @@
-/* GTOS shared 3D/sprite geometry meshes and 5-entry pointer table (2,632 B, shared JP/US/EU). */
+/* Shared 3D and sprite geometry meshes with a 5-entry pointer table. */
 
 static unsigned int s_gtos_mesh_0[9] = {
     0x00000001u, 0xf0001000u, 0x2406f800u, 0x10001000u, 0x4c06f800u, 0x1000f000u, 0x4c2ef800u, 0xf000f000u,

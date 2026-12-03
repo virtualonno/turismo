@@ -25,7 +25,6 @@ int replay_total_size(void)
 
 /* Clears a held replay and copies a loaded one into it. */
 
-
 void replay_copy_in(Replay *replay, char *src, int size)
 {
     crt_memset(replay, 0, sizeof(Replay));
@@ -33,7 +32,6 @@ void replay_copy_in(Replay *replay, char *src, int size)
 }
 
 /* Loads a replay file's first replay into the ghost (player 2) slot. */
-
 
 void load_as_ghost(char *data, int unused_size)
 {

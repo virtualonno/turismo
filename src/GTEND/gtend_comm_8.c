@@ -1,4 +1,4 @@
-/* GTEND common block 8 (0x80058a04). */
+/* Common storage block 8: frame loop state and credits title colour. */
 
 #include "frame_loop.h"
 

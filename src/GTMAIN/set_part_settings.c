@@ -1,7 +1,6 @@
 #include "car_setup.h"
 #include "gt_crt.h"
 
-
 /* Maps value within [min_val, max_val] to a zero-based level index in
  * [0, level_count - 1], returning 0 when min_val == max_val. */
 static int setting_value_to_level(int min_val, int max_val, int value, int level_count)
@@ -24,8 +23,7 @@ static int setting_value_to_level(int min_val, int max_val, int value, int level
 /* Copies a fitted part's default setting values from its table row into a
  * car's settings, along with each slider's zero-based level index between the
  * row's lower and upper bounds.
- * Note: row pointers stay non-const because GCC 2.7.2 marks const loads
- * RTX_UNCHANGING_P and hoists them across the writes to settings. */
+ * Row pointers remain non-const so loads stay ordered relative to writes to settings. */
 void set_part_settings(TuneCar *settings, int table, void *data)
 {
     switch (table) {

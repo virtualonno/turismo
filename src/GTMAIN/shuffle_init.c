@@ -5,5 +5,5 @@ void shuffle_init(char *bag, int count)
 {
     bag[0] = 0;
     bag[1] = count;
-    shuffle_fill_order((unsigned char *)bag + 2, count);
+    fill_random_order((unsigned char *)bag + 2, count);
 }

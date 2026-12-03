@@ -1,3 +1,4 @@
+#include "car_spec.h"
 #include "menu_list.h"
 #include "texture_sprite.h"
 #include "gtos_internal.h"
@@ -5,17 +6,16 @@
 typedef struct Choice Choice;
 
 extern TextureSprite g_gtos_arcade_maker_logo_sprites[];
-extern char g_gtos_arcade_car_spec_table[];
 
-int menu_palette_color(int, int);
-int pack_gray_rgb(int);
+int menu_palette_color(int index, int level);
+int menu_gray_color(int gray);
 /* Keep int shade here: unsigned char parameter adds andi 0xff at both call sites. */
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
-int draw_text_kerned(int, int, int, int, int);
-void choice_draw(unsigned int *, Choice *, int, int, int, int, int, int);
-void bmp_font_select(int);
-void font_set_code(int);
-void bmp_font_set_color(unsigned int);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade, int highlight, int from_left, int below);
+void font_set_face(int font);
+void font_set_mode(int code);
+void font_set_tint(unsigned int rgb);
 
 #ifdef VERSION_US
 extern char g_gtos_us_change_color_label[];
@@ -41,7 +41,7 @@ int machine_select_draw(int ot, int x, int y, int unused, int alpha)
     short *timer;
     int opacity;
 
-    int mode = g_gtos_car_sel_step_p1;
+    int mode = g_gtos_car_sel_step_p1[0];
 
     switch (mode) {
     case CAR_SEL_STEP_MODEL:
@@ -61,26 +61,26 @@ int machine_select_draw(int ot, int x, int y, int unused, int alpha)
                   y + 208, 0, -144, y + 208, 27, y + 198);
     if (draw.previous >= 0) {
         opacity = draw.prev_alpha >> 1;
-        spr = &g_gtos_arcade_maker_logo_sprites[g_gtos_arcade_car_spec_table[g_gtos_menu_cmd_maker_p1 * 40 + draw.previous * 10]];
+        spr = &g_gtos_arcade_maker_logo_sprites[((signed char *)g_gtos_arcade_car_spec_table)[g_gtos_menu_cmd_maker_p1[0] * 40 + draw.previous * 10]];
         draw_sprite(spr, (unsigned int *)ot, draw.prev_x - (spr->w >> 1), y + 46, opacity);
     }
     opacity = draw.alpha >> 1;
-    spr = &g_gtos_arcade_maker_logo_sprites[g_gtos_arcade_car_spec_table[g_gtos_menu_cmd_maker_p1 * 40 + draw.current * 10]];
+    spr = &g_gtos_arcade_maker_logo_sprites[((signed char *)g_gtos_arcade_car_spec_table)[g_gtos_menu_cmd_maker_p1[0] * 40 + draw.current * 10]];
     draw_sprite(spr, (unsigned int *)ot, draw.x - (spr->w >> 1), y + 46, opacity);
-    if (g_gtos_car_sel_step_p1 == CAR_SEL_STEP_MODEL) {
+    if (g_gtos_car_sel_step_p1[0] == CAR_SEL_STEP_MODEL) {
         color = menu_palette_color(0, alpha);
-        if (g_gtos_car_sel_color_count >= 2) {
+        if (g_gtos_car_sel_color_count[0] >= 2) {
             if (blink_on != 0) {
                 draw_arrow_up(ot, draw.x - 136, y + 180, color);
                 draw_arrow_down(ot, draw.x - 136, y + 204, color);
             }
-            bmp_font_set_color(pack_gray_rgb(alpha >> 2));
-            bmp_font_select(1);
-            font_set_code(0);
-            draw_text_kerned(ot, draw.x - 144, y + 188, (int)CHANGE_COLOR_TEXT, 0);
+            font_set_tint(menu_gray_color(alpha >> 2));
+            font_set_face(1);
+            font_set_mode(0);
+            draw_spaced_text(ot, draw.x - 144, y + 188, (int)CHANGE_COLOR_TEXT, 0);
         }
     }
-    timer = &g_gtos_car_sel_rot_angle;
+    timer = &g_gtos_car_sel_rot_angle[0];
     draw_player_car(ot, draw.x, y + 148, 0, g_gtos_car_sel_color_idx[0], *timer, 570, 3);
     *timer += 10;
     if (*timer >= 4096) {

@@ -4,7 +4,6 @@
 #include "gtmain_internal.h"
 /* Sample a camera path in the format selected by its header. */
 
-
 void camera_sample_path(Vec3i *out, CameraPath *path)
 {
     unsigned short type;
@@ -22,7 +21,6 @@ void camera_sample_path(Vec3i *out, CameraPath *path)
 
 /* Course camera: move along the event's path, aim at the car and blend the projection distance. */
 
-
 typedef struct PathCameraEvent {
     CameraEvent event;
     unsigned short dist_start;
@@ -31,9 +29,9 @@ typedef struct PathCameraEvent {
     CameraPath path;
 } PathCameraEvent;
 
-int update_course_sector(int, int *);
+int update_course_sector(int sector, int *pos);
 
-int camera_place_path(RaceCamera *cam)
+void camera_place_path(RaceCamera *cam)
 {
     int *pos;
     PathCameraEvent *event;
@@ -47,9 +45,9 @@ int camera_place_path(RaceCamera *cam)
     car = cam->car;
     camera_sample_path((Vec3i *)pos, &event->path);
     cam->track_pos = update_course_sector(event->event.sector, pos);
-    dir.vx = car->world_pos[0] - cam->pos.x;
-    dir.vy = car->world_pos[1] - cam->pos.y;
-    dir.vz = car->world_pos[2] - cam->pos.z;
+    dir.vx = car->pose[0].pos.x - cam->pos.x;
+    dir.vy = car->pose[0].pos.y - cam->pos.y;
+    dir.vz = car->pose[0].pos.z - cam->pos.z;
     dir.vy += 0xcccc;
     rotation_from_direction(&cam->mat, &dir.vx);
     dist_start = event->dist_start;
@@ -57,5 +55,5 @@ int camera_place_path(RaceCamera *cam)
     dist *= g_gtmain_camera_event_frac_q12;
     dist >>= 12;
     dist += dist_start;
-    return camera_set_projection((int)cam, dist);
+    camera_set_projection((CameraView *)cam, dist);
 }

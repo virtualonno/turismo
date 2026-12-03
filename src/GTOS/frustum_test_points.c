@@ -2,13 +2,7 @@
 #include "gt_render.h"
 #include "camera_view.h"
 
-#define GTE_MTC2(reg, val) \
-    __asm__ volatile (".set noreorder; mtc2 %0, $" #reg "; .set reorder" : : "r"(val))
-#define GTE_CFC2(reg, dst) __asm__ volatile ("cfc2 %0, $" #reg : "=r"(dst))
-
-
-
-unsigned int frustum_test_points(FrustumView *view, FrustumPoint *pts, int count)
+unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count)
 {
     unsigned int and_mask;
     unsigned int or_mask;

@@ -1,4 +1,6 @@
+#include "menu_pulse.h"
 #include "pad_bind_actions.h"
+#include "pad_config.h"
 #include "player_pad.h"
 #include "gtos_internal.h"
 #include "texture_sprite.h"
@@ -74,7 +76,7 @@ static int pad_config_read_key(PadState *pad)
     return r;
 }
 
-void menu_play_sfx(int);
+void menu_play_sfx(int index);
 
 void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
 {
@@ -93,16 +95,16 @@ void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
         return;
     }
     switch (kind) {
-    case 0:
+    case PAD_DEV_DIGITAL:
         if (key > 0) {
-            if (pad_bind_digital_action(action, key, bindings + 1) != 0) {
+            if (pad_bind_digital_action(action, key, (PadActionMap *)(bindings + 1)) != 0) {
                 menu_play_sfx(5);
             } else {
                 menu_play_sfx(6);
             }
         }
         break;
-    case 1:
+    case PAD_DEV_ANALOG:
         if (key != 0) {
             if (key < 0) {
                 if (pad_cycle_analog_axis(action, key, (AnalogBindings *)(bindings + 26)) != 0) {
@@ -117,14 +119,14 @@ void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
             }
         }
         break;
-    case 2:
+    case PAD_DEV_NEGCON:
         if (key != 0) {
             if (key < 0) {
-                if (pad_toggle_negcon_steer(action, key, bindings + 10) != 0) {
+                if (pad_toggle_negcon_steer(action, key, (PadActionMap *)(bindings + 10)) != 0) {
                     menu_play_sfx(5);
                 }
             } else {
-                if (pad_bind_negcon_action(action, key, bindings + 10) != 0) {
+                if (pad_bind_negcon_action(action, key, (PadActionMap *)(bindings + 10)) != 0) {
                     menu_play_sfx(5);
                 } else {
                     menu_play_sfx(6);
@@ -139,40 +141,40 @@ void pad_detect_kind(unsigned char *raw_buf, int port)
 {
     g_gtos_pad_cfg_raw_bufs[port] = raw_buf;
     if (raw_buf[0] != 0) {
-        g_gtos_pad_cfg_dev_kind[port] = 3;
+        g_gtos_pad_cfg_dev_kind[port] = PAD_DEV_NONE;
         return;
     }
     switch (raw_buf[1] & 0xf0) {
-    case 0x20:
-        g_gtos_pad_cfg_dev_kind[port] = 2;
+    case PAD_TYPE_NEGCON:
+        g_gtos_pad_cfg_dev_kind[port] = PAD_DEV_NEGCON;
         break;
-    case 0x40:
-        g_gtos_pad_cfg_dev_kind[port] = 0;
+    case PAD_TYPE_DIGITAL:
+        g_gtos_pad_cfg_dev_kind[port] = PAD_DEV_DIGITAL;
         break;
-    case 0x50:
-        g_gtos_pad_cfg_dev_kind[port] = 1;
+    case PAD_TYPE_ANALOG_JOY:
+        g_gtos_pad_cfg_dev_kind[port] = PAD_DEV_ANALOG;
         break;
-    case 0x70:
-        g_gtos_pad_cfg_dev_kind[port] = 1;
+    case PAD_TYPE_ANALOG_PAD:
+        g_gtos_pad_cfg_dev_kind[port] = PAD_DEV_ANALOG;
         break;
     default:
-        g_gtos_pad_cfg_dev_kind[port] = 3;
+        g_gtos_pad_cfg_dev_kind[port] = PAD_DEV_NONE;
         break;
     }
 }
 
-typedef struct { short x0, y0, x1, y1; } __attribute__((aligned(4))) Rect;
+#include "screen_rect.h"
 
 extern char k_gtos_jp_ctrl_digital_label[];
 extern TextureSprite k_gtos_ctrl_button_sprites[];
-void bmp_font_select(int);
-int pack_gray_rgb(int);
-void bmp_font_set_color(int);
-int font_text_width_spaced(int, char *, int);
-void bmp_font_draw_string(int, int, int, char *);
-void draw_sprite(TextureSprite *, int, int, int, int);
-int menu_palette_color(int, int);
-int menu_pulse_channel(int, int);
+void font_set_face(int font);
+int menu_gray_color(int gray);
+void font_set_tint(unsigned int rgb);
+int font_text_width_spaced(int font, char *str, int spacing);
+int font_print_string(int ot, int x, int y, int str);
+void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
+int menu_palette_color(int index, int level);
+int menu_pulse_channel(int channel, int scale);
 
 static inline int offset_left(int x, int dx)
 {
@@ -181,32 +183,32 @@ static inline int offset_left(int x, int dx)
 
 void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int alpha, int mode, int shade, int right)
 {
-    Rect line;
+    ScreenRect line;
 
     switch (mode) {
-    case 0:
+    case PAD_DEV_DIGITAL:
     draw_digital:
-        if (binding == 7) {
+        if (binding == PAD_CODE_DPAD_STEER) {
             int w;
             int half_alpha;
 
-            bmp_font_select(2);
+            font_set_face(2);
             half_alpha = alpha >> 1;
-            bmp_font_set_color(pack_gray_rgb(half_alpha));
+            font_set_tint(menu_gray_color(half_alpha));
             w = font_text_width_spaced(2, k_gtos_jp_ctrl_digital_label, 0);
-            bmp_font_draw_string(list, offset_left(x, (w >> 1) - 12), top, k_gtos_jp_ctrl_digital_label);
+            font_print_string(list, offset_left(x, (w >> 1) - 12), top, k_gtos_jp_ctrl_digital_label);
             draw_sprite(&k_gtos_ctrl_button_sprites[23], list, offset_left(x, (w >> 1) + 4), top, half_alpha);
         }
         break;
-    case 1:
+    case PAD_DEV_ANALOG:
         {
             short x0;
             short x1;
 
             switch (binding) {
-            case 7:
+            case PAD_CODE_DPAD_STEER:
                 goto draw_digital_arrows;
-            case 18:
+            case PAD_CODE_STICK_R_X:
                 if ((blink_on != 0) & (g_gtos_pad_cfg_edit_focus != 0)) {
                     draw_arrow_left(list, x - 16, top + 7, menu_palette_color(0, 255));
                     draw_arrow_right(list, x + 32, top + 7, menu_palette_color(0, 255));
@@ -214,31 +216,31 @@ void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int al
                 draw_sprite(&k_gtos_ctrl_button_sprites[11], list, x - 8, top, alpha >> 1);
                 if (right != 0) {
                     short y0, end_x, end_y;
-                    draw_sprite(&k_gtos_ctrl_button_sprites[32], list, x + 27, y + 182, menu_pulse_channel(0, alpha >> 2));
+                    draw_sprite(&k_gtos_ctrl_button_sprites[32], list, x + 27, y + 182, menu_pulse_channel(PULSE_CH_R, alpha >> 2));
                     x0 = x + 32;
                     y0 = top + 7;
                     x1 = x + 56;
-                    { Rect pts = { x0, y0, x1, y0 }; line = pts; }
+                    { ScreenRect pts = { x0, y0, x1, y0 }; line = pts; }
                     add_line_f2(list, &line, menu_palette_color(6, shade));
                     end_x = x + 31;
                     end_y = y + 186;
-                    { Rect pts = { x1, y0, end_x, end_y }; line = pts; }
+                    { ScreenRect pts = { x1, y0, end_x, end_y }; line = pts; }
                     add_line_f2(list, &line, menu_palette_color(6, shade));
                 } else {
                     short y0, end_x, end_y;
-                    draw_sprite(&k_gtos_ctrl_button_sprites[32], list, x - 33, y + 182, menu_pulse_channel(0, alpha >> 2));
+                    draw_sprite(&k_gtos_ctrl_button_sprites[32], list, x - 33, y + 182, menu_pulse_channel(PULSE_CH_R, alpha >> 2));
                     x0 = x - 16;
                     y0 = top + 7;
                     x1 = x - 40;
-                    { Rect pts = { x0, y0, x1, y0 }; line = pts; }
+                    { ScreenRect pts = { x0, y0, x1, y0 }; line = pts; }
                     add_line_f2(list, &line, menu_palette_color(6, shade));
                     end_x = x - 29;
                     end_y = y + 186;
-                    { Rect pts = { x1, y0, end_x, end_y }; line = pts; }
+                    { ScreenRect pts = { x1, y0, end_x, end_y }; line = pts; }
                     add_line_f2(list, &line, menu_palette_color(6, shade));
                 }
                 break;
-            case 16:
+            case PAD_CODE_STICK_L_X:
                 if ((blink_on != 0) & (g_gtos_pad_cfg_edit_focus != 0)) {
                     draw_arrow_left(list, x - 16, top + 7, menu_palette_color(0, 255));
                     draw_arrow_right(list, x + 32, top + 7, menu_palette_color(0, 255));
@@ -246,36 +248,36 @@ void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int al
                 draw_sprite(&k_gtos_ctrl_button_sprites[17], list, x - 8, top, alpha >> 1);
                 if (right != 0) {
                     short y0, end_x, end_y;
-                    draw_sprite(&k_gtos_ctrl_button_sprites[32], list, x + 44, y + 182, menu_pulse_channel(0, alpha >> 2));
+                    draw_sprite(&k_gtos_ctrl_button_sprites[32], list, x + 44, y + 182, menu_pulse_channel(PULSE_CH_R, alpha >> 2));
                     x0 = x + 32;
                     y0 = top + 7;
                     x1 = x + 56;
-                    { Rect pts = { x0, y0, x1, y0 }; line = pts; }
+                    { ScreenRect pts = { x0, y0, x1, y0 }; line = pts; }
                     add_line_f2(list, &line, menu_palette_color(6, shade));
                     end_x = x + 48;
                     end_y = y + 186;
-                    { Rect pts = { x1, y0, end_x, end_y }; line = pts; }
+                    { ScreenRect pts = { x1, y0, end_x, end_y }; line = pts; }
                     add_line_f2(list, &line, menu_palette_color(6, shade));
                 } else {
                     short y0, end_x, end_y;
-                    draw_sprite(&k_gtos_ctrl_button_sprites[32], list, x - 16, y + 182, menu_pulse_channel(0, alpha >> 2));
+                    draw_sprite(&k_gtos_ctrl_button_sprites[32], list, x - 16, y + 182, menu_pulse_channel(PULSE_CH_R, alpha >> 2));
                     x0 = x - 16;
                     y0 = top + 7;
                     x1 = x - 40;
-                    { Rect pts = { x0, y0, x1, y0 }; line = pts; }
+                    { ScreenRect pts = { x0, y0, x1, y0 }; line = pts; }
                     add_line_f2(list, &line, menu_palette_color(6, shade));
                     end_x = x - 12;
                     end_y = y + 186;
-                    { Rect pts = { x1, y0, end_x, end_y }; line = pts; }
+                    { ScreenRect pts = { x1, y0, end_x, end_y }; line = pts; }
                     add_line_f2(list, &line, menu_palette_color(6, shade));
                 }
                 break;
             }
         }
         break;
-    case 2:
+    case PAD_DEV_NEGCON:
         switch (binding) {
-        case 7:
+        case PAD_CODE_DPAD_STEER:
         draw_digital_arrows:
             if ((blink_on != 0) & (g_gtos_pad_cfg_edit_focus != 0)) {
                 int w = font_text_width_spaced(2, k_gtos_jp_ctrl_digital_label, 0);
@@ -289,7 +291,7 @@ void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int al
                 draw_arrow_right(list, x + dx + 16, top + 7, menu_palette_color(0, 255));
             }
             goto draw_digital;
-        case 16:
+        case PAD_CODE_STICK_L_X:
             if ((blink_on != 0) & (g_gtos_pad_cfg_edit_focus != 0)) {
                 draw_arrow_left(list, x - 16, top + 7, menu_palette_color(0, 255));
                 draw_arrow_right(list, x + 32, top + 7, menu_palette_color(0, 255));
@@ -303,15 +305,15 @@ void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int al
 
 void pad_draw_analog_callout(int kind, int list, int x, int y, int top, int shade, int enabled, int right)
 {
-    Rect line;
+    ScreenRect line;
     short coord0, coord1;
     int end;
     y += 186;
     if (enabled != 1)
         return;
     switch (kind) {
-    case 16:
-    case 17:
+    case PAD_CODE_STICK_L_X:
+    case PAD_CODE_STICK_L_Y:
         if (right) {
             coord1 = x + 40;
             end = x + 48;
@@ -322,14 +324,14 @@ void pad_draw_analog_callout(int kind, int list, int x, int y, int top, int shad
             coord0 = top + 16;
         }
         {
-            Rect points = { coord1, coord0, end, y };
+            ScreenRect points = { coord1, coord0, end, y };
             line = points;
         }
-        draw_sprite(&k_gtos_ctrl_button_sprites[32], list, end - 4, y - 4, menu_pulse_channel(0, shade >> 1));
+        draw_sprite(&k_gtos_ctrl_button_sprites[32], list, end - 4, y - 4, menu_pulse_channel(PULSE_CH_R, shade >> 1));
         add_line_f2(list, &line, menu_palette_color(6, shade));
         break;
-    case 18:
-    case 19:
+    case PAD_CODE_STICK_R_X:
+    case PAD_CODE_STICK_R_Y:
         if (right) {
             coord1 = x + 40;
             end = x + 31;
@@ -340,10 +342,10 @@ void pad_draw_analog_callout(int kind, int list, int x, int y, int top, int shad
             coord0 = top + 16;
         }
         {
-            Rect points = { coord1, coord0, end, y };
+            ScreenRect points = { coord1, coord0, end, y };
             line = points;
         }
-        draw_sprite(&k_gtos_ctrl_button_sprites[32], list, end - 4, y - 4, menu_pulse_channel(0, shade >> 1));
+        draw_sprite(&k_gtos_ctrl_button_sprites[32], list, end - 4, y - 4, menu_pulse_channel(PULSE_CH_R, shade >> 1));
         add_line_f2(list, &line, menu_palette_color(6, shade));
         break;
     default:
@@ -361,7 +363,7 @@ void pad_draw_analog_callout(int kind, int list, int x, int y, int top, int shad
             coord1 = x - 24;
         }
         {
-            Rect points = { coord0, height, coord1, height };
+            ScreenRect points = { coord0, height, coord1, height };
             line = points;
         }
     }
@@ -370,25 +372,6 @@ void pad_draw_analog_callout(int kind, int list, int x, int y, int top, int shad
 
 /* Draws one player's controller button-binding column in the options screen. */
 
-enum {
-    PAD_DEV_DIGITAL = 0,
-    PAD_DEV_ANALOG = 1,
-    PAD_DEV_NEGCON = 2
-};
-
-enum {
-    PAD_ACTION_REAR_VIEW = 0,
-    PAD_ACTION_VIEW_CHANGE = 1,
-    PAD_ACTION_STEER = 2,
-    PAD_ACTION_ACCEL = 3,
-    PAD_ACTION_BRAKE = 4,
-    PAD_ACTION_REVERSE = 5,
-    PAD_ACTION_SHIFT_UP = 6,
-    PAD_ACTION_SHIFT_DOWN = 7,
-    PAD_ACTION_SIDE_BRAKE = 8
-};
-
-
 typedef struct {
     unsigned char initialized;
     PadActionMap digital;
@@ -396,7 +379,6 @@ typedef struct {
     unsigned char negcon_calib[7];
     AnalogBindings analog;
 } PadProfile;
-
 
 static void pad_draw_button_icon(int code, int ot, int x, int y, int alpha, int kind, int stick_preset, int is_brake)
 {
@@ -492,9 +474,9 @@ static void pad_draw_button_icon(int code, int ot, int x, int y, int alpha, int 
         default:
             return;
         }
-        bmp_font_select(2);
-        bmp_font_set_color(menu_palette_color(col, alpha >> 1));
-        bmp_font_draw_string(ot, x, y, label);
+        font_set_face(2);
+        font_set_tint(menu_palette_color(col, alpha >> 1));
+        font_print_string(ot, x, y, label);
     }
 }
 
@@ -514,7 +496,7 @@ void pad_config_draw_column(int ot, int col_x, int screen_y, int brightness, sho
     for (i = 0; i < 11; i++) {
         alphas[i] = brightness;
         if ((i == selected_row) & (g_gtos_pad_cfg_edit_focus != 0)) {
-            alphas[i] = menu_pulse_channel(0, brightness);
+            alphas[i] = menu_pulse_channel(PULSE_CH_R, brightness);
         }
     }
     if (kind == PAD_DEV_DIGITAL) {
@@ -541,13 +523,13 @@ void pad_config_draw_column(int ot, int col_x, int screen_y, int brightness, sho
     }
     if (g_gtos_pad_cfg_edit_focus != 0) {
         int w0, w1;
-        bmp_font_select(1);
-        bmp_font_set_color(pack_gray_rgb(alphas[0] >> 1));
+        font_set_face(1);
+        font_set_tint(menu_gray_color(alphas[0] >> 1));
         w0 = font_text_width_spaced(1, k_gtos_str_exit_jp, 0);
-        bmp_font_draw_string(ot, col_x - (w0 = (w0 >> 1) - 4), row_y[51] - 20, k_gtos_str_exit_jp);
-        bmp_font_set_color(pack_gray_rgb(alphas[1] >> 1));
+        font_print_string(ot, col_x - (w0 = (w0 >> 1) - 4), row_y[51] - 20, k_gtos_str_exit_jp);
+        font_set_tint(menu_gray_color(alphas[1] >> 1));
         w1 = font_text_width_spaced(1, k_gtos_jp_opt_default_label, 0);
-        bmp_font_draw_string(ot, col_x - (w1 = (w1 >> 1) - 4), row_y[51] - 12, k_gtos_jp_opt_default_label);
+        font_print_string(ot, col_x - (w1 = (w1 >> 1) - 4), row_y[51] - 12, k_gtos_jp_opt_default_label);
     }
     pad_draw_steer_binding(cfg->button[PAD_ACTION_STEER], ot, col_x, screen_y, row_y[51], alphas[2], kind, brightness >> 1, slot);
     pad_draw_button_icon(cfg->button[PAD_ACTION_ACCEL], ot, col_x, row_y[52], alphas[3], kind, stick_preset, 0);

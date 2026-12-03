@@ -3,12 +3,12 @@
 #include "archive.h"
 #include "gtmenu_internal.h"
 
-int pslz_decompress();
+void *gtzip_decompress(void *, void *, int);
 
 int decompress_archive_entry(int archive, int index, int dst, int max_size)
 {
     ArchiveHeader *entry;
 
-    entry = (ArchiveHeader *)(archive + ((index << 1) + index << 2));
-    return pslz_decompress(dst, archive + entry->entries[0].offset, entry->entries[0].size, max_size);
+    entry = (ArchiveHeader *)(archive + (((index << 1) + index) << 2));
+    return (int)gtzip_decompress((void *)dst, (void *)(archive + entry->entries[0].offset), entry->entries[0].size);
 }

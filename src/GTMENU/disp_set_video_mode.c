@@ -2,30 +2,15 @@
 #include <libetc.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "disp_state.h"
 #include "gtmenu_internal.h"
 
-
 extern MenuVideoMode k_gtmenu_video_modes[];
-
-
-typedef struct MenuVideoState {
-    int mode_index;
-    int mode;
-    RECT rect[2];
-    DISPENV disp[2];
-    DRAWENV draw[2];
-    int buffer_index;
-    int next_buffer_index;
-    int disp_mask;
-    int vsync_mode;
-} MenuVideoState;
-
-
-#define MENU_VIDEO_STATE (*(MenuVideoState *)g_gtmenu_disp_state)
+extern DispState g_disp_state;
 
 void disp_set_video_mode(int flags)
 {
-    MenuVideoState *video;
+    DispState *video;
     int mode;
     MenuVideoMode *entry;
     int i;
@@ -33,18 +18,18 @@ void disp_set_video_mode(int flags)
 
     mode = flags & 7;
     entry = &((MenuVideoMode *)k_gtmenu_video_modes)[mode];
-    video = &MENU_VIDEO_STATE;
-    video->mode_index = mode;
+    video = &g_disp_state;
+    video->mode = mode;
     mode_value = entry->mode;
-    MENU_VIDEO_STATE.rect[0].x = 0;
-    MENU_VIDEO_STATE.rect[0].y = 0;
-    MENU_VIDEO_STATE.mode = mode_value;
-    MENU_VIDEO_STATE.rect[0].w = entry->width;
-    MENU_VIDEO_STATE.rect[0].h = entry->height;
-    MENU_VIDEO_STATE.rect[1].x = entry->second_x;
-    MENU_VIDEO_STATE.rect[1].y = entry->second_y;
-    MENU_VIDEO_STATE.rect[1].w = entry->width;
-    MENU_VIDEO_STATE.rect[1].h = entry->height;
+    video->rect[0].x = 0;
+    video->rect[0].y = 0;
+    video->flag = mode_value;
+    video->rect[0].w = entry->width;
+    video->rect[0].h = entry->height;
+    video->rect[1].x = entry->second_x;
+    video->rect[1].y = entry->second_y;
+    video->rect[1].w = entry->width;
+    video->rect[1].h = entry->height;
 
     if (flags & 0x20)
         SetVideoMode(1);
@@ -72,8 +57,14 @@ void disp_set_video_mode(int flags)
     } while (++i < 2);
 
     if (!(flags & 0x40)) {
-        video->buffer_index = 0;
-        video->next_buffer_index = 1;
+        video->front = 0;
+        video->back = 1;
     }
-    video->vsync_mode = 1;
+    video->vsync = 1;
+}
+
+void disp_reset_and_apply(void)
+{
+    ResetGraph(1);
+    disp_apply_envs();
 }

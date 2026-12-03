@@ -12,8 +12,8 @@ void spu_set_transfer_mode(int mode)
         trans_mode = mode;
     }
     /* Repeating the range guard keeps the sltu predicate live across basic
-     * blocks until jump2 folds it, letting GCC 2.7.2 global-alloc assign
-     * trans_mode to $2 and the comparison to $3 without a register pin. */
+     * blocks so trans_mode stays in $2 and the comparison in $3 without a
+     * register pin. */
     if ((unsigned int)mode >= 2) {
         trans_mode = 0;
     }

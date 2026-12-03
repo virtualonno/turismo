@@ -34,12 +34,16 @@ void format_signed_byte(int value, int out)
     buf[1] = 0;
 }
 
-int menu_palette_color(int, int);
-int pack_gray_rgb(int);
-int menu_pulse_channel(int, int);
-int draw_text_kerned(int, int, int, int, int);
-int font_text_width_spaced(int, int, int);
-void bmp_font_set_color(unsigned int);
+int menu_palette_color(int index, int level);
+int menu_gray_color(int gray);
+int menu_pulse_channel(int channel, int scale);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+int font_text_width_spaced(int font, char *str, int spacing);
+void font_set_tint(unsigned int rgb);
+
+enum {
+    GAUGE_NUMERIC_FONT = 1
+};
 
 void gauge_draw_labeled_value(int screen, int label, int x, int y, int number, int brightness, int highlight)
 {
@@ -52,20 +56,20 @@ void gauge_draw_labeled_value(int screen, int label, int x, int y, int number, i
     } else {
         color = menu_palette_color(6, brightness >> 1);
     }
-    bmp_font_set_color(color);
+    font_set_tint(color);
 #if defined(VERSION_US) || defined(VERSION_EU)
-    draw_text_kerned(screen, x - (font_text_width_spaced(1, label, 0) >> 1) - 12, y, label, 0);
+    draw_spaced_text(screen, x - (font_text_width_spaced(1, (char *)label, 0) >> 1) - 12, y, label, 0);
 #else
-    draw_text_kerned(screen, x - (font_text_width_spaced(1, label, 0) >> 1), y, label, 0);
+    draw_spaced_text(screen, x - (font_text_width_spaced(1, (char *)label, 0) >> 1), y, label, 0);
 #endif
-    bmp_font_set_color(pack_gray_rgb(brightness >> 1));
+    font_set_tint(menu_gray_color(brightness >> 1));
     format_signed_byte(number, (int)digits);
-    width = numeric_text_width(1, digits) - 54;
-    draw_numeric_text(screen, x - width, y, (unsigned char *)digits, 1);
+    width = numeric_text_width(GAUGE_NUMERIC_FONT, digits) - 54;
+    draw_numeric_text(screen, x - width, y, (unsigned char *)digits, GAUGE_NUMERIC_FONT);
 }
 
-void add_rect_f4(int, PackedScreenRect *, int);
-void add_draw_mode(int, int);
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *add_tpage_prim(unsigned int *ot, unsigned short mode);
 
 void gauge_draw_band(int ot, int start_val, int end_val, int min_val, int max_val, int base_x, int scale, int y, int color_idx, int shade)
 {
@@ -78,7 +82,7 @@ void gauge_draw_band(int ot, int start_val, int end_val, int min_val, int max_va
     w = x1 - x0;
     if (w + 1 > 0) {
         PackedScreenRect r = packed_screen_rect_make(x0, y + 1, x0 + w, y + 6);
-        add_rect_f4(ot, &r, menu_palette_color(color_idx, shade));
-        add_draw_mode(ot, 512);
+        draw_rect_poly((unsigned int *)ot, (unsigned int *)&r, menu_palette_color(color_idx, shade));
+        add_tpage_prim((unsigned int *)ot, 512);
     }
 }

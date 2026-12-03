@@ -8,7 +8,7 @@
 
 /* Links primitive p into ordering-table entry ot through the low 24 bits of
  * both aligned PS1 tag words, preserving each tag's length byte. Three
- * separate statements let GCC interleave adjacent packet setup with the load.
+ * separate statements let adjacent packet setup interleave with the load.
  * Both ot and p must be stable, word-aligned pointers (p is evaluated twice). */
 #define ADD_PRIM(ot, p) do { \
     unsigned int _tmp; \

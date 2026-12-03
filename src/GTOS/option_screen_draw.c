@@ -3,10 +3,10 @@
 #include "gtos_internal.h"
 /* Option screen: draw handler; lays out the option menu, draws the shown pages and the window. */
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern struct MenuList g_gtos_opt_page_carousel_jp;
+extern struct MenuList s_opt_page_carousel_hdr;
 void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 void option_draw_page(int mode, int screen, int x, int y, int state, int brightness);
-void font_set_code(int code);
+void font_set_mode(int code);
 
 int option_screen_draw(int screen, int x, int y, int state, int brightness)
 {
@@ -16,8 +16,8 @@ int option_screen_draw(int screen, int x, int y, int state, int brightness)
     char next;
     int next_x;
 
-    font_set_code(0);
-    menu_list_draw(&shown, screen + 8, &g_gtos_opt_page_carousel_jp, x + 0xa0, y + 0x3d, brightness, 1);
+    font_set_mode(0);
+    menu_list_draw(&shown, screen + 8, &s_opt_page_carousel_hdr, x + 0xa0, y + 0x3d, brightness, 1);
     page = shown.current;
     page_x = shown.x;
     option_draw_page(page, screen, page_x, y, state, shown.alpha);
@@ -32,8 +32,8 @@ int option_screen_draw(int screen, int x, int y, int state, int brightness)
 #else
 /* Keep int g/b here: unsigned char parameters add an andi 0xff at the call site. */
 void draw_menu_background(int ot, int x, int y, int r, int g, int b);
-void font_set_code(int code);
-extern char g_gtos_opt_page_carousel_west[];
+void font_set_mode(int code);
+extern struct MenuList s_opt_page_carousel_hdr;
 void option_draw_page(int mode, int screen, int x, int y, int state, int brightness);
 
 int option_screen_draw_west(int screen, int x, int y, int state, int brightness)
@@ -45,8 +45,8 @@ int option_screen_draw_west(int screen, int x, int y, int state, int brightness)
     int next_x;
     int color;
 
-    font_set_code(0);
-    menu_list_draw(&shown, screen + 8, (struct MenuList *)g_gtos_opt_page_carousel_west, x + 0xa0, y + 0x3d, brightness, 1);
+    font_set_mode(0);
+    menu_list_draw(&shown, screen + 8, &s_opt_page_carousel_hdr, x + 0xa0, y + 0x3d, brightness, 1);
     page = shown.current;
     page_x = shown.x;
     option_draw_page(page, screen, page_x, y, state, shown.alpha);
@@ -66,7 +66,6 @@ int option_screen_draw_west(int screen, int x, int y, int state, int brightness)
 #include <sys/types.h>
 #include <stdio.h>
 #include "options.h"
-extern struct MenuList g_gtos_opt_page_carousel_jp;
 extern signed char g_gtos_option_subpage_active;
 extern char g_gtos_options_ptr[];
 extern char g_gtos_save_game_ram[];
@@ -97,7 +96,7 @@ int option_screen_enter(void)
     }
     *(char *)&g_gtos_option_subpage_active = 0;
     *(struct Options **)g_gtos_options_ptr = (struct Options *)(g_gtos_save_game_ram + 27416);
-    menu_list_reset(&g_gtos_opt_page_carousel_jp);
+    menu_list_reset(&s_opt_page_carousel_hdr);
     shell_xa_play(7);
     return 0;
 #else
@@ -112,7 +111,7 @@ int option_screen_enter(void)
     printf("view volume %d\n", view_volume);
     *(char *)&g_gtos_option_subpage_active = 0;
     *(struct Options **)g_gtos_options_ptr = options;
-    menu_list_reset(&g_gtos_opt_page_carousel_jp);
+    menu_list_reset(&s_opt_page_carousel_hdr);
     shell_xa_play(7);
     return 0;
 #endif

@@ -2,6 +2,7 @@
 #include <sys/types.h>
 #include <libcd.h>
 #include "gtend_internal.h"
+#include <strings.h>
 
 enum { DIR_LOOKUP_IDLE, DIR_LOOKUP_VOLUME, DIR_LOOKUP_PATH };
 
@@ -16,7 +17,6 @@ static void *dir_read_buf = 0;
 static signed char dir_lookup_state = 0;
 void dir_lookup_reset();
 unsigned char *dir_find_record(char *name, int is_dir, unsigned char *buf);
-int strncmp();
 
 static int dir_lookup_sector_cb(void)
 {
@@ -99,6 +99,6 @@ void dir_lookup_start(void)
 {
     dir_lookup_state = DIR_LOOKUP_VOLUME;
     dir_read_buf = g_gtend_iso_dir_sector_buf;
-    cd_read_set_sector_cb(dir_lookup_sector_cb);
-    cd_read_start(0x10);
+    cd_set_sector_cb(dir_lookup_sector_cb);
+    cd_read_start_lba(0x10);
 }

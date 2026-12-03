@@ -58,11 +58,12 @@ char hours_time_char_dy[20] = {
     0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00,
     0x02, 0x03, 0x00, 0x00,
 };
-asm("\t.globl g_gtmain_keyboard_char_measure_buf\ng_gtmain_keyboard_char_measure_buf = hours_time_char_dy + 12\n"
-    "\t.globl g_gtmain_kb_measure_char_buf\ng_gtmain_kb_measure_char_buf = g_gtmain_keyboard_char_measure_buf\n"
-    "\t.globl k_gtmain_machine_get_flash_colors\nk_gtmain_machine_get_flash_colors = hours_time_char_dy + 16\n");
+asm("\t.globl g_gtmain_kb_measure_char_buf\n"
+    "g_gtmain_kb_measure_char_buf = hours_time_char_dy + 12\n"
+    "\t.globl k_gtmain_machine_get_flash_colors\n"
+    "k_gtmain_machine_get_flash_colors = hours_time_char_dy + 16\n");
 #endif
-int font_print_string();
+int font_print_string(int ot, int x, int y, int text);
 void draw_time(int ot, int x, int y, unsigned char *str)
 {
     char *x_offsets = time_char_dx;
@@ -89,22 +90,23 @@ void draw_time(int ot, int x, int y, unsigned char *str)
 void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
 void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
-void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, unsigned char shade)
+void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade_arg)
 {
-    add_sprite_prim(ot, x & 0xffff | y << 16, sprite->uvclut, sprite->wh, shade | shade << 8 | shade << 16 | 0x1000000);
+    unsigned char shade = *(unsigned char *)&shade_arg;
+    add_sprite_prim(ot, (x & 0xffff) | (y << 16), sprite->uvclut, sprite->wh, shade | (shade << 8) | (shade << 16) | 0x1000000);
     add_tpage_prim(ot, (unsigned short)sprite->tpage | 0x220);
 }
 
 /* Sprite drawing: one TextureSprite scaled by scale/128 as a POLY_FT4. */
 
-void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, unsigned char shade_in, int scale)
+void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale)
 {
     int w = (scale * sprite->w) >> 7;
     unsigned int uv = sprite->uvclut;
     int h = (scale * sprite->h) >> 7;
-    struct PolyFT4 **pp = &g_gtmain_prim_alloc_ptr;
+    struct PolyFT4 **pp = &g_gpu_pkt_ptr;
     struct PolyFT4 *p = *pp;
-    unsigned int shade = shade_in;
+    unsigned int shade = *(unsigned char *)&shade_in;
     unsigned int u0, tv0;
     unsigned int ot_next;
     unsigned int p8;

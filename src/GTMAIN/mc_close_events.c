@@ -4,7 +4,6 @@
 #include <libapi.h>
 #include "gtmain_internal.h"
 
-
 void mc_close_events(void)
 {
     int i;

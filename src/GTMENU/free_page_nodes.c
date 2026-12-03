@@ -1,3 +1,4 @@
+#include "page_draw.h"
 #include "gtmenu_internal.h"
 
 struct PageDocNode {
@@ -11,7 +12,7 @@ struct PageDocNodeList {
 
 void free_page_nodes(void)
 {
-    struct PageDocNodeList *l = g_gtmenu_page_doc_list;
+    struct PageDocNodeList *l = *(struct PageDocNodeList **)&g_gtmenu_page_doc_list;
     struct PageDocNode *p = l->head;
     struct PageDocNode *next;
 

@@ -1,11 +1,12 @@
 #ifdef VERSION_EU
+#include "choice.h"
 extern char g_gtos_eu_mc_op_allow_cancel;
-int choice_input_gtos(void *, void *);
+int choice_input_gtos(signed char *state, unsigned short *pad);
 
-int mc_prompt_input_eu(void *pad, void *dialog)
+int mc_prompt_input_eu(unsigned short *pad, Choice *dialog)
 {
     int ret = -1;
-    int result = choice_input_gtos(dialog, pad);
+    int result = choice_input_gtos((signed char *)dialog, pad);
 
     if (result == -2) {
         if (g_gtos_eu_mc_op_allow_cancel != 0) {
@@ -23,12 +24,11 @@ int mc_prompt_input_eu(void *pad, void *dialog)
 #include "choice.h"
 
 extern char g_gtos_us_mc_op_allow_cancel;
-int choice_input_gtos(signed char *state, unsigned short *pad);
 
 int mc_prompt_input_us(unsigned short *pad, Choice *choice)
 {
     int result = -1;
-    int status = choice_input_gtos(choice, pad);
+    int status = choice_input_gtos((signed char *)choice, pad);
     if (status == -2) {
         if (g_gtos_us_mc_op_allow_cancel)
             result = -2;

@@ -3,7 +3,7 @@ extern short g_gtmain_lap_banner_style_idx;
 extern short lap_time_display_frames;
 extern char g_gtmain_lap_time_text_buf[];
 extern int frame_rate;
-int format_race_time();
+char *format_race_time(char *buf, unsigned int time_ms);
 
 static void show_lap_time_banner(int car, int lap, int race_time, int lap_time)
 {

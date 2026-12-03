@@ -5,154 +5,12 @@
 #include "gt_render.h"
 #include "model.h"
 #include "gtos_internal.h"
+#include "model_vert.h"
 
 int clip_poly_flat(void *);
 int clip_poly_ft(void *);
 int clip_poly_g(void *);
 int clip_poly_gt(void *);
-
-/* Packed vertex/normal vector word overlay for 32-bit GTE transfers. */
-typedef union {
-    SVECTOR sv;
-    struct {
-        unsigned int xy;
-        unsigned int zp;
-    } w;
-} ModelVert;
-
-/* Model polygon stream record layouts. */
-
-
-
-
-
-
-
-
-/* PlayStation GPU primitive packets overlaid with libgpu POLY_* types. */
-typedef union {
-    POLY_F3 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int sxy1;
-        unsigned int sxy2;
-    } w;
-} PolyF3Pkt;
-
-typedef union {
-    POLY_F4 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int sxy1;
-        unsigned int sxy2;
-        unsigned int sxy3;
-    } w;
-} PolyF4Pkt;
-
-typedef union {
-    POLY_G3 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int rgb1;
-        unsigned int sxy1;
-        unsigned int rgb2;
-        unsigned int sxy2;
-    } w;
-} PolyG3Pkt;
-
-typedef union {
-    POLY_G4 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int rgb1;
-        unsigned int sxy1;
-        unsigned int rgb2;
-        unsigned int sxy2;
-        unsigned int rgb3;
-        unsigned int sxy3;
-    } w;
-} PolyG4Pkt;
-
-typedef union {
-    POLY_FT3 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int uv0_clut;
-        unsigned int sxy1;
-        unsigned int uv1_tpage;
-        unsigned int sxy2;
-        unsigned int uv2;
-    } w;
-    struct {
-        unsigned char addr[3];
-        unsigned char len;
-    } hdr;
-} PolyFT3Pkt;
-
-typedef union {
-    POLY_FT4 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int uv0_clut;
-        unsigned int sxy1;
-        unsigned int uv1_tpage;
-        unsigned int sxy2;
-        unsigned int uv2;
-        unsigned int sxy3;
-        unsigned int uv3;
-    } w;
-    struct {
-        unsigned char addr[3];
-        unsigned char len;
-    } hdr;
-} PolyFT4Pkt;
-
-typedef union {
-    POLY_GT3 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int uv0_clut;
-        unsigned int rgb1;
-        unsigned int sxy1;
-        unsigned int uv1_tpage;
-        unsigned int rgb2;
-        unsigned int sxy2;
-        unsigned int uv2;
-    } w;
-} PolyGT3Pkt;
-
-typedef union {
-    POLY_GT4 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int sxy0;
-        unsigned int uv0_clut;
-        unsigned int rgb1;
-        unsigned int sxy1;
-        unsigned int uv1_tpage;
-        unsigned int rgb2;
-        unsigned int sxy2;
-        unsigned int uv2;
-        unsigned int rgb3;
-        unsigned int sxy3;
-        unsigned int uv3;
-    } w;
-} PolyGT4Pkt;
 
 typedef struct {
     unsigned short clip_flags; /* 0 */
@@ -168,7 +26,7 @@ typedef struct {
         unsigned int sxy;
         struct { short sx, sy; } s;
     } sc;                      /* 12 */
-} SubVert; /* 16 bytes */
+} ClippedSubVert; /* 16 bytes */
 
 typedef struct {
     ModelVert pos;             /* 0 */
@@ -180,9 +38,9 @@ typedef struct {
     short v;                   /* 14 */
     unsigned int rgb;          /* 16 */
     int pad[3];                /* 20..31 */
-} ClipVert; /* 32 bytes */
+} ModelClipVert; /* 32 bytes */
 
-typedef struct {
+typedef struct ModelClippedRenderCtx {
     short camera_ptr_lo;
     short camera_ptr_hi;
     short scr_w;               /* 4 */
@@ -217,12 +75,12 @@ typedef struct {
     unsigned short sub_max_d;  /* 188 */
     unsigned short after_sub_max_d_padding[3]; /* 190..195 */
     signed char sub_idx[8];    /* 196..203 */
-    SubVert *sub_stack[25];    /* 204..303 */
+    ClippedSubVert *sub_stack[25];    /* 204..303 */
     union {
-        SubVert sub_verts[29]; /* 304..767 */
+        ClippedSubVert sub_verts[29]; /* 304..767 */
         struct {
             int pad[5];        /* 304..323 */
-            ClipVert v[4];     /* 324..451 */
+            ModelClipVert v[4];     /* 324..451 */
         } clip;
     } u304;                    /* 304..767 */
     int before_env_v_padding;  /* 768..771 */
@@ -252,12 +110,9 @@ typedef struct {
     int save_count;            /* 996 */
     unsigned int save_w0;      /* 1000 */
     unsigned int saved_quad_sxy;    /* 1004 */
-} RenderCtx;
+} ModelClippedRenderCtx;
 
-#define GTE_CFC2(reg, dst) __asm__ volatile ("cfc2 %0, $" #reg : "=r"(dst))
-#define GTE_CTC2(reg, val) __asm__ volatile ("ctc2 %0, $" #reg : : "r"(val))
-
-static inline int clip_backface_test(RenderCtx *ctx)
+static inline int clip_backface_test(ModelClippedRenderCtx *ctx)
 {
     int cx = ctx->obj_cam.vx;
     int cy = ctx->obj_cam.vy;
@@ -339,7 +194,7 @@ static inline int clip_backface_test(RenderCtx *ctx)
     return r1;
 }
 
-static inline void restore_gte_env(RenderCtx *ctx)
+static inline void restore_gte_env(ModelClippedRenderCtx *ctx)
 {
     int ox = ctx->gte_off_x;
     int oy = ctx->gte_off_y;
@@ -537,7 +392,7 @@ static inline void restore_gte_env(RenderCtx *ctx)
     ((PolyFT3Pkt *)_p)->p.u2 = _u2; ((PolyFT3Pkt *)_p)->p.v2 = _v2; \
     if ((flag) < 0) { \
         int _ret; \
-        RenderCtx *_arg; \
+        ModelClippedRenderCtx *_arg; \
         _arg = (ctx); \
         __asm__ volatile ("" : "=r"(_arg) : "0"(_arg) : "$23"); \
         { int _env_clip_val; _env_clip_val = (_u2 << 7) | 0x40; (ctx)->u304.clip.v[2].u = _env_clip_val; _env_clip_val = (_v2 << 7) | 0x40; (ctx)->u304.clip.v[2].v = _env_clip_val; } \
@@ -641,7 +496,7 @@ static inline void restore_gte_env(RenderCtx *ctx)
     ((PolyFT4Pkt *)_p)->p.u2 = _u3; ((PolyFT4Pkt *)_p)->p.v2 = _v3; \
     if ((flag) < 0) { \
         int _ret; \
-        RenderCtx *_arg; \
+        ModelClippedRenderCtx *_arg; \
         _arg = (ctx); \
         __asm__ volatile ("" : "=r"(_arg) : "0"(_arg) : "$23"); \
         { int _env_clip_val; _env_clip_val = (_u3 << 7) | 0x40; (ctx)->u304.clip.v[3].u = _env_clip_val; _env_clip_val = (_v3 << 7) | 0x40; (ctx)->u304.clip.v[3].v = _env_clip_val; } \
@@ -686,7 +541,7 @@ static inline void restore_gte_env(RenderCtx *ctx)
     } \
 }
 
-void model_draw_clipped(struct Model *model, RenderCtx *ctx)
+void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
 {
     unsigned char *quad_pkt;
     unsigned char *tri_pkt;
@@ -869,7 +724,6 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
             int zval;
             int c1;
             int c2;
-
 
             GTE_LOAD_V0(v1);
             GTE_LOAD_V1(v2);
@@ -1163,7 +1017,6 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
                 int c1;
                 int c2;
 
-
                 GTE_LOAD_V0(v1);
                 GTE_LOAD_V1(v2);
                 GTE_SWC2_V(0, ctx->u304.clip.v[1].pos.w.xy);
@@ -1414,10 +1267,10 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
                     if (flag < 0) {
                         int depth;
                         int i;
-                        SubVert *vp;
-                        SubVert *c0;
-                        SubVert *c1p;
-                        SubVert *c2p;
+                        ClippedSubVert *vp;
+                        ClippedSubVert *c0;
+                        ClippedSubVert *c1p;
+                        ClippedSubVert *c2p;
                         ctx->sub_max_d = 5;
                         ctx->save_count = count;
                         ctx->save_w0 = w0;
@@ -1520,16 +1373,16 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
 
                                 ft3_sub_top:
                                     {
-                                        SubVert *p0;
-                                        SubVert *p1;
-                                        SubVert *p2;
+                                        ClippedSubVert *p0;
+                                        ClippedSubVert *p1;
+                                        ClippedSubVert *p2;
                                         int sw;
                                         int sh;
                                         int n_near;
 
-                                        p0 = ((SubVert **)sh_12_poly)[0];
-                                        p1 = ((SubVert **)sh_12_poly)[1];
-                                        p2 = ((SubVert **)sh_12_poly)[2];
+                                        p0 = ((ClippedSubVert **)sh_12_poly)[0];
+                                        p1 = ((ClippedSubVert **)sh_12_poly)[1];
+                                        p2 = ((ClippedSubVert **)sh_12_poly)[2];
                                         { int a = p0->pos.sv.vx, b = p1->pos.sv.vx, c = p2->pos.sv.vx; vp[0].pos.sv.vx = (a + b) >> 1; vp[1].pos.sv.vx = (b + c) >> 1; vp[2].pos.sv.vx = (c + a) >> 1; }
                                         { int a = p0->pos.sv.vy, b = p1->pos.sv.vy, c = p2->pos.sv.vy; vp[0].pos.sv.vy = (a + b) >> 1; vp[1].pos.sv.vy = (b + c) >> 1; vp[2].pos.sv.vy = (c + a) >> 1; }
                                         { int a = p0->pos.sv.vz, b = p1->pos.sv.vz, c = p2->pos.sv.vz; vp[0].pos.sv.vz = (a + b) >> 1; vp[1].pos.sv.vz = (b + c) >> 1; vp[2].pos.sv.vz = (c + a) >> 1; }
@@ -1588,23 +1441,23 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
                                         sh_10_ti_shift = 2;
                                         prev = 1;
                                         do {
-                                            SubVert *vm, *vb;
-                                            tri_pkt = (unsigned char *)(((SubVert **)sh_12_poly)[sh_10_ti_shift]);
+                                            ClippedSubVert *vm, *vb;
+                                            tri_pkt = (unsigned char *)(((ClippedSubVert **)sh_12_poly)[sh_10_ti_shift]);
                                             if (prev < 0) prev = 2;
                                             vm = &vp[prev];
-                                            vb = ((SubVert **)sh_12_poly)[prev];
+                                            vb = ((ClippedSubVert **)sh_12_poly)[prev];
                                             sh_10_ti_shift--;
-                                            if (((((SubVert *)tri_pkt)->clip_flags | vm->clip_flags | vb->clip_flags) & 0x20) == 0) {
+                                            if (((((ClippedSubVert *)tri_pkt)->clip_flags | vm->clip_flags | vb->clip_flags) & 0x20) == 0) {
                                                 int area;
                                                 unsigned int uv_c, nsh;
                                                 unsigned char *np;
-                                                GTE_LWC2(12, ((SubVert *)tri_pkt)->sc.sxy);
+                                                GTE_LWC2(12, ((ClippedSubVert *)tri_pkt)->sc.sxy);
                                                 GTE_LWC2(13, vm->sc.sxy);
                                                 GTE_LWC2(14, vb->sc.sxy);
                                                 ((PolyFT3Pkt *)cp)->hdr.len = ft3_words;
                                                 LWR_NEW(uv_c, vb, 2);
                                                 GTE_NCLIP();
-                                                LWR_OFF(clut, ((SubVert *)tri_pkt), 2);
+                                                LWR_OFF(clut, ((ClippedSubVert *)tri_pkt), 2);
                                                 ((PolyFT3Pkt *)cp)->w.uv2 = uv_c;
                                                 LWR_OFF(tpage, vm, 2);
                                                 ((PolyFT3Pkt *)cp)->w.uv0_clut = clut;
@@ -1639,7 +1492,7 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
                                             if (i == 3) {
                                                 c0 = &vp[0]; c1p = &vp[1]; c2p = &vp[2];
                                             } else {
-                                                c0 = ((SubVert **)sh_12_poly)[i];
+                                                c0 = ((ClippedSubVert **)sh_12_poly)[i];
                                                 c1p = &vp[i];
                                                 if (prev < 0) prev = 2;
                                                 c2p = &vp[prev];
@@ -1654,15 +1507,15 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
                                                 has_clip = (f2 | (f0 | f1)) & 0x20;
                                                 can_sub = depth < can_sub;
                                                 if (has_clip) {
-                                                    ((SubVert **)sh_12_poly)[3] = c0;
+                                                    ((ClippedSubVert **)sh_12_poly)[3] = c0;
                                                     if (can_sub) {
                                                     ft3_sub_push:
-                                                        sh_12_poly = (ModelPolyGT4 *)((SubVert **)sh_12_poly + 3);
+                                                        sh_12_poly = (ModelPolyGT4 *)((ClippedSubVert **)sh_12_poly + 3);
                                                         vp += 3;
                                                         ctx->sub_idx[depth] = i;
                                                         depth++;
-                                                        ((SubVert **)sh_12_poly)[1] = c1p;
-                                                        ((SubVert **)sh_12_poly)[2] = c2p;
+                                                        ((ClippedSubVert **)sh_12_poly)[1] = c1p;
+                                                        ((ClippedSubVert **)sh_12_poly)[2] = c2p;
                                                         goto ft3_sub_top;
                                                     }
                                                 } else {
@@ -1693,7 +1546,7 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
                                                     if (area < 0) area = -area;
                                                     thresh = thresh < area;
                                                     thresh &= can_sub;
-                                                    ((SubVert **)sh_12_poly)[3] = c0;
+                                                    ((ClippedSubVert **)sh_12_poly)[3] = c0;
                                                     if (thresh != 0) goto ft3_sub_push;
                                                     GTE_SWC2_V(13, ((PolyFT3Pkt *)cp)->w.sxy1);
                                                     GTE_SWC2_V(14, ((PolyFT3Pkt *)cp)->w.sxy2);
@@ -1718,7 +1571,7 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
                                     }
                                     depth--;
                                     i = ctx->sub_idx[depth];
-                                    sh_12_poly = (ModelPolyGT4 *)((SubVert **)sh_12_poly - 3);
+                                    sh_12_poly = (ModelPolyGT4 *)((ClippedSubVert **)sh_12_poly - 3);
                                     vp -= 3;
                                     } while (depth >= 0);
                                     {
@@ -1912,12 +1765,12 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
                     if (flag < 0) {
                         int depth;
                         int i;
-                        SubVert **stk;
-                        SubVert *vp;
-                        SubVert *c0;
-                        SubVert *c1p;
-                        SubVert *c2p;
-                        SubVert *c3p;
+                        ClippedSubVert **stk;
+                        ClippedSubVert *vp;
+                        ClippedSubVert *c0;
+                        ClippedSubVert *c1p;
+                        ClippedSubVert *c2p;
+                        ClippedSubVert *c3p;
                         int sv1_0 = ctx->u304.clip.v[1].pos.w.xy;
                         int sv1_1 = ctx->u304.clip.v[1].pos.w.zp;
                         ctx->sub_max_d = 5;
@@ -2031,10 +1884,10 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
 
                             ft4_sub_top:
                                 {
-                                    SubVert *p1;
-                                    SubVert *p2;
-                                    SubVert *p0;
-                                    SubVert *p3;
+                                    ClippedSubVert *p1;
+                                    ClippedSubVert *p2;
+                                    ClippedSubVert *p0;
+                                    ClippedSubVert *p3;
                                     int sw;
                                     int sh;
                                     int n_near;
@@ -2092,21 +1945,21 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
                                     __asm__ volatile ("" : "=r"(tpage) : "0"(tpage));
                                     pass_ei_near_z = 3;
                                     do {
-                                        SubVert *vb;
-                                        SubVert *va;
+                                        ClippedSubVert *vb;
+                                        ClippedSubVert *va;
                                         vb = stk[1];
                                         va = stk[0];
                                         tri_pkt = (unsigned char *)(&vp[1]);
                                         if (pass_ei_near_z == 0) vb = stk[-3];
                                         pass_ei_near_z--;
-                                        if (((va->clip_flags | vb->clip_flags | ((SubVert *)tri_pkt)->clip_flags) & 0x20) == 0) {
+                                        if (((va->clip_flags | vb->clip_flags | ((ClippedSubVert *)tri_pkt)->clip_flags) & 0x20) == 0) {
                                             int ft3_words;
                                             unsigned char *np;
                                             unsigned int uv_m, rgb1;
                                             int area;
                                             GTE_LWC2(12, va->sc.sxy);
                                             GTE_LWC2(13, vb->sc.sxy);
-                                            GTE_LWC2(14, ((SubVert *)tri_pkt)->sc.sxy);
+                                            GTE_LWC2(14, ((ClippedSubVert *)tri_pkt)->sc.sxy);
                                             ft3_words = 7;
                                             np = cp + 32;
                                             GTE_NCLIP();
@@ -2115,7 +1968,7 @@ void model_draw_clipped(struct Model *model, RenderCtx *ctx)
                                             ((PolyFT3Pkt *)cp)->w.rgb0 = rgb1;
                                             LWR_OFF(tpage, vb, 2);
                                             ((PolyFT3Pkt *)cp)->w.uv0_clut = clut;
-                                            LWR_NEW(uv_m, ((SubVert *)tri_pkt), 2);
+                                            LWR_NEW(uv_m, ((ClippedSubVert *)tri_pkt), 2);
                                             ((PolyFT3Pkt *)cp)->w.uv1_tpage = tpage;
                                             ((PolyFT3Pkt *)cp)->w.uv2 = uv_m;
                                             GTE_MFC2(24, area);

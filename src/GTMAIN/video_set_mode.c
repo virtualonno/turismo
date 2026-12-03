@@ -6,7 +6,7 @@
 #include "video_mode_info.h"
 #include "gtmain_internal.h"
 
-extern VideoModeInfo k_gtmain_video_mode_table[8];
+extern VideoModeInfo k_gtmain_video_mode_table[];
 
 void video_set_mode(int video_flags)
 {
@@ -18,15 +18,15 @@ void video_set_mode(int video_flags)
 
     ds->mode = mode;
     mode_flag = m->flag;
-    g_gtmain_disp_state.rect[0].x = 0;
-    g_gtmain_disp_state.rect[0].y = 0;
-    g_gtmain_disp_state.flag = mode_flag;
-    g_gtmain_disp_state.rect[0].w = m->w;
-    g_gtmain_disp_state.rect[0].h = m->h;
-    g_gtmain_disp_state.rect[1].x = m->x2;
-    g_gtmain_disp_state.rect[1].y = m->y2;
-    g_gtmain_disp_state.rect[1].w = m->w;
-    g_gtmain_disp_state.rect[1].h = m->h;
+    ds->rect[0].x = 0;
+    ds->rect[0].y = 0;
+    ds->flag = mode_flag;
+    ds->rect[0].w = m->w;
+    ds->rect[0].h = m->h;
+    ds->rect[1].x = m->x2;
+    ds->rect[1].y = m->y2;
+    ds->rect[1].w = m->w;
+    ds->rect[1].h = m->h;
     if (video_flags & 0x20) {
         SetVideoMode(1);
     }
@@ -57,4 +57,12 @@ void video_set_mode(int video_flags)
         ds->back = 1;
     }
     ds->vsync = 1;
+}
+
+extern int g_gtmain_disp_mask_state;
+
+void video_set_disp_mask(int mask)
+{
+    g_gtmain_disp_mask_state = mask;
+    SetDispMask((unsigned char)(mask != 0));
 }

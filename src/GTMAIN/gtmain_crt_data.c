@@ -1,4 +1,4 @@
-/* Polyphony mini-CRT runtime state linked with GTMAIN libc (before libpad). */
+/* Mini-CRT runtime stack and allocator state. */
 
 asm("\t.data\n"
     "\t.globl\tg_crt_stack_top\n"
@@ -11,9 +11,7 @@ asm("\t.data\n"
     "g_crt_heap_end:\n"
     "\t.word\t0\n"
     "\t.globl\terrno\n"
-    "\t.globl\tg_crt_cwd_buf\n"
     "errno:\n"
-    "g_crt_cwd_buf:\n"
     "\t.word\t0\n"
     "\t.globl\tk_gtmain_crt_pow10_u64_table\n"
     "k_gtmain_crt_pow10_u64_table:\n"

@@ -1,14 +1,16 @@
 #include <sys/types.h>
 #include <libgte.h>
+#include "camera_view.h"
+#include "car_model_render.h"
 #include "gt_render.h"
 #include "gtos_internal.h"
 
 void camera_build_frustum(void *);
-void camera_build_view_rotation(char *, char *);
-void set_camera(int, int);
-void set_depth_cue(int, int, int, int);
-VECTOR *vec_sub(VECTOR *, VECTOR *, VECTOR *);
-int car_body_render(void *, void *, int);
+void camera_build_view_rotation(CameraPose *cam, char *basis);
+void set_camera(RenderCtx *ctx, CameraPose *cam);
+void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb);
+VECTOR *vec_sub(VECTOR *dst, VECTOR *a, VECTOR *b);
+int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod);
 
 typedef struct {
     int lead_padding[6];
@@ -47,15 +49,15 @@ void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     cfg.margin_y = 64;
     camera_build_frustum(cfgp);
     camera_build_frustum(cfgp);
-    transform_init((int)cfg.pos);
+    transform_init((struct PlacementTransform *)cfg.pos);
     rotation_from_yxz(cfg.rot, (short)cam_pitch, (short)cam_yaw, (short)cam_roll);
     cfg.pos[0] = 0;
     cfg.pos[1] = 0xcccc;
     cfg.pos[2] = -0xc0000;
     rotate_vector_long(cfg.pos, (int *)cfg.rot, cfg.pos);
-    camera_build_view_rotation((char *)cfgp, identity_matrix);
-    set_camera((int)sp, (int)cfgp);
-    set_depth_cue((int)sp, 0, 256, 0);
+    camera_build_view_rotation((CameraPose *)cfgp, identity_matrix);
+    set_camera((RenderCtx *)sp, (CameraPose *)cfgp);
+    set_depth_cue((RenderCtx *)sp, 0, 256, 0);
 
     {
         unsigned int h = sp->h;
@@ -74,7 +76,7 @@ void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     sp->env_fade = 0;
     sp->gte_off_x = gte_x;
     sp->gte_off_y = gte_y;
-    transform_init((int)&sp->obj_xf);
+    transform_init((struct PlacementTransform *)&sp->obj_xf);
     rotation_from_yxz(sp->obj_xf.mat, (short)ry, (short)rx, (short)rz);
     obj->pos[0] = x;
     sp->obj_xf.pos[1] = y;
@@ -86,7 +88,7 @@ void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     vec_sub((VECTOR *)sp->obj_xf.pos, (VECTOR *)sp->obj_xf.pos, &offset);
     sp->flip_cull = 0;
     sp->ot = (unsigned int *)ot;
-    car_body_render(sp, (char *)car + 60, 1);
+    car_body_render((CarBodyRenderCtx *)sp, (CarLodTable *)((char *)car + 60), 1);
 }
 
 struct CarPreviewPose {
@@ -119,4 +121,9 @@ static void car_preview_pose_step(struct CarPreviewPose *obj, int spin)
     } else if (spin != 0) {
         obj->ry = (obj->ry + 12) & 0xfff;
     }
+}
+
+static void car_preview_draw_pose(struct Obj *obj, int ot, int cx, int cy, int y_offset, int car, int uv_tpage, unsigned short uv_clut, int env_tpage, unsigned short env_clut, int depth, int gte_x, int gte_y)
+{
+    car_preview_draw(ot, cx, cy, 0, 0, 0, obj->rx, obj->ry, obj->rz, obj->x, obj->y, obj->z, y_offset, car, uv_tpage, uv_clut, env_tpage, env_clut, depth, gte_x, gte_y);
 }

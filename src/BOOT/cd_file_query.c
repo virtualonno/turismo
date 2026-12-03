@@ -1,25 +1,27 @@
-/* Looks up a disc file by path in the ISO 9660 directory and fills in its CdlFILE. */
 #include <sys/types.h>
 #include <libcd.h>
 #include "psx_hw.h"
 #include "gt_crt.h"
 #include "iso9660.h"
+#include "boot_internal.h"
+
+/* Looks up a disc file by path in the ISO 9660 directory and fills in its CdlFILE. */
 
 extern unsigned char g_boot_cd_disc_type;
 extern void *g_boot_cd_root_dir_buf;
 extern unsigned char g_boot_cd_sector_buf[];
 int cd_is_idle();
-int cd_toc_step_boot();
-void iso_dir_reset();
-void iso_dir_start();
-int iso_dir_cache_lookup();
+int cd_toc_step_boot(void);
+void iso_dir_reset(void);
+void iso_dir_start(void);
+int iso_dir_cache_lookup(char *dir_path);
 void *iso_dir_find_entry(char *name, int is_dir, unsigned char *dir);
 char *path_resolve(char *dst, const char *src);
 #if defined(VERSION_US) || defined(VERSION_EU)
 int printf();
 #endif
 
-int cd_file_query_gtend(char *name, CdlFILE *file)
+int cd_find_file(char *name, CdlFILE *file)
 {
 #if defined(VERSION_US) || defined(VERSION_EU)
     unsigned int caller;
@@ -72,4 +74,32 @@ int cd_file_query_gtend(char *name, CdlFILE *file)
     crt_strlcpy(file->name, rec->name, 16);
     errno = 0;
     return 0;
+}
+
+int cd_set_sector_handler(int handler)
+{
+    int prev_cb;
+    int v2;
+
+    prev_cb = g_boot_cd_sector_cb;
+    if (handler == 0) {
+        v2 = (int)cd_read_sector_default_boot;
+    } else {
+        v2 = handler;
+    }
+    g_boot_cd_sector_cb = v2;
+    return prev_cb;
+}
+
+/* Starts reading size bytes from sector lba into dst. */
+
+void cd_read_start(int dst, int lba, int size)
+{
+    cd_set_read_buf(dst, size);
+    cd_read_lba(lba);
+}
+
+int cd_is_idle(void)
+{
+    return (unsigned char)(*(unsigned char *)&g_boot_cd_io_state == 0);
 }

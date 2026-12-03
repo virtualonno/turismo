@@ -64,7 +64,6 @@ void tick_start_countdown(void)
 
 /* Per-frame finish sequence for races and license tests. */
 
-
 extern char g_gtmain_mirror_render_enable;
 extern short g_gtmain_finish_phase;
 extern short g_gtmain_finish_phase_timer;
@@ -73,11 +72,11 @@ extern char g_gtmain_car_slots[];
 extern unsigned char g_gtmain_active_event_kind;
 
 void camera_set_mode(void *car, RaceCamera *cam, unsigned int mode);
-void championship_finish_update();
-void special_event_finish_update();
-void arcade_finish_update();
-void time_attack_finish_update();
-void battle_finish_update();
+void championship_finish_update(void);
+void special_event_finish_update(void);
+void arcade_finish_update(void);
+void time_attack_finish_update(void);
+void battle_finish_update(void);
 
 enum {
     RACE_UPD_PHASE_RUNNING = 0,
@@ -127,11 +126,11 @@ void race_finish_update(void)
 /* Race sound for the frame: pausing stops the XA track and the cars' sounds, resuming restarts
    them; while running, the XA track restarts when xa_poll returns 0 and the cars' audio updates. */
 void restart_xa_track(void);
-void init_car_engines();
-void stop_car_sounds();
-void update_all_car_audio();
-void xa_stop(int);
-int xa_poll();
+void init_car_engines(void);
+void stop_car_sounds(void);
+void update_all_car_audio(void);
+void xa_stop(int wait);
+int xa_poll(void);
 
 void update_race_audio(int was_paused, int paused)
 {
@@ -154,13 +153,13 @@ void update_race_audio(int was_paused, int paused)
 
 extern char g_gtmain_p2_camera_state[];
 void camera_update(RaceCamera *cam);
-void update_race_cars();
-void update_player_pads();
-void update_license_screen();
-int stop_all_pad_vibration();
-void update_pause_menu();
-void update_race_timers();
-void update_smoke_particles();
+void update_race_cars(void);
+void update_player_pads(void);
+void update_license_screen(void);
+void stop_all_pad_vibration(void);
+void update_pause_menu(void);
+void update_race_timers(void);
+void update_smoke_particles(void);
 void race_hud_overlay_update(void);
 
 void race_update(void)
@@ -210,7 +209,7 @@ int race_is_done(void)
 {
     int done;
 
-    if (replay_mode != 1 || (g_gtmain_active_event_kind != GAME_MODE_2P_BATTLE || input_stream_ended(((CarSlot *)g_gtmain_car_slots)[1].input) == 0) && input_stream_ended(((CarSlot *)g_gtmain_car_slots)[0].input) == 0) {
+    if (replay_mode != 1 || ((g_gtmain_active_event_kind != GAME_MODE_2P_BATTLE || input_stream_ended(((CarSlot *)g_gtmain_car_slots)[1].input) == 0) && input_stream_ended(((CarSlot *)g_gtmain_car_slots)[0].input) == 0)) {
         done = *(char *)&g_gtmain_session_exit_code;
     } else {
         done = 3;

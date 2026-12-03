@@ -3,7 +3,7 @@
    led by its length in bytes; the CLUT is skipped. */
 #include "gtmain_internal.h"
 
-int tim_upload_block();
+int tim_upload_block(void *block, int xy, int wh);
 
 unsigned char *load_tim_image_skip(unsigned char *tim, int xy)
 {
@@ -17,14 +17,14 @@ unsigned char *load_tim_image_skip(unsigned char *tim, int xy)
 
 extern unsigned char k_gtmain_smoke_textures_lz[612];
 
-int lz_decompress_block();
+int gtzip_unpack();
 
 void load_smoke_textures(void)
 {
     unsigned char *tim;
     int buf[2048];
 
-    lz_decompress_block((int)buf, (int)k_gtmain_smoke_textures_lz);
+    gtzip_unpack((int)buf, (int)k_gtmain_smoke_textures_lz);
     tim = load_tim_image_skip((unsigned char *)buf, 0x1a0);
     tim = load_tim_image_skip(tim, 0x1a4);
     tim = load_tim_image_skip(tim, 0x1a8);

@@ -3,7 +3,6 @@
 #ifdef VERSION_WEST
 #include "gtmain_race_result_labels_west.inc"
 
-
 void center_race_labels(void)
 {
     center_text_entries(2, g_gtmain_track_banner_labels);

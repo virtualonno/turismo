@@ -39,4 +39,6 @@ typedef struct ReplayFileHeader {
     char tail_padding[0x1780 - 0x170c];
 } ReplayFileHeader;
 
+#include "replay_row.h"
+
 #endif

@@ -62,7 +62,6 @@ void setup_course_block_matrix(Camera *c, Target *t)
     int origin_x, origin_y, origin_z;
     int u0, u1, u2;
 
-
     tx = t->x;
     n = 0;
     cx = c->x;

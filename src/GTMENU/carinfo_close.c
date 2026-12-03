@@ -4,8 +4,8 @@
 /* Car-info screen: leave for the page it was opened from. */
 
 void menu_default_event(MenuEvent *event);
-char *page_id_to_name(int);
-void load_menu_page(char *);
+char *page_id_to_name(int id);
+void load_menu_page(char *page_name);
 
 void carinfo_close(void)
 {
@@ -22,7 +22,6 @@ void carinfo_close(void)
 }
 
 /* Car-info screen: hand events back to the page handler without opening a page. */
-
 
 void carinfo_leave(void)
 {

@@ -1,6 +1,6 @@
 #include "gtmenu_internal.h"
 
-int load_menu_page();
+void load_menu_page(char *page_name);
 
 #ifdef VERSION_WEST
 #define bgm_switch bgm_change_west

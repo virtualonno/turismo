@@ -7,7 +7,7 @@
 signed char g_gtmain_champ_place_points[20] = { 9, 6, 4, 3, 2, 1 };
 int g_gtmain_race_order_list_head = 0;
 int g_gtmain_champ_standings_head = 0;
-int car_name_by_index();
+int car_name_by_index(int car_index);
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_eu_hud_locale_text_bank[];
 #endif
@@ -17,11 +17,11 @@ void font_set_spacing_west(int);
 void font_set_spacing(int);
 #endif
 void font_draw_mono_string(int ot, int x, int y, char *s);
-int font_set_face();
-int font_set_tint();
-int font_string_width();
-int font_print_string();
-int format_race_time();
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+int font_print_string(int ot, int x, int y, int text);
+char *format_race_time(char *buf, unsigned int time_ms);
 
 void draw_race_standings(int ot, int y, int rows)
 {

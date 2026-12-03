@@ -6,7 +6,6 @@
 #include "result_menu.h"
 #include "gtmain_internal.h"
 
-
 extern struct GTScreenDescriptor name_entry_screen;
 asm("\t.extern\tname_entry_screen, 28\n");
 
@@ -30,11 +29,11 @@ int result_update(void)
             state->timer = 127;
         } else {
             state->timer = 114;
-            scroll_menu_set_selected_gtmain(&state->scroll, state->laps_shown - 1);
+            scroll_menu_set_selected(&state->scroll, state->laps_shown - 1);
         }
         break;
     case 114:
-        menu_play_sfx_gtmain(1);
+        menu_play_sfx(1);
         state->lap_slide = 6;
         state->laps_shown++;
         step = 1;
@@ -48,12 +47,12 @@ int result_update(void)
         state->timer += step;
         break;
     case 90:
-        menu_play_sfx_gtmain(1);
+        menu_play_sfx(1);
         state->total_slide = 6;
         state->timer++;
         break;
     case 66:
-        menu_play_sfx_gtmain(1);
+        menu_play_sfx(1);
         state->rank_slide = 6;
         state->timer++;
         break;
@@ -63,18 +62,18 @@ int result_update(void)
             position = state->scroll.selected;
             keys = &input->edge_mask;
             if (buttons & 0x400) {
-                menu_play_sfx_gtmain(0);
-                scroll_menu_set_selected_gtmain(&state->scroll, position - 10);
+                menu_play_sfx(0);
+                scroll_menu_set_selected(&state->scroll, position - 10);
             } else if (buttons & 0x800) {
-                menu_play_sfx_gtmain(0);
-                scroll_menu_set_selected_gtmain(&state->scroll, position + 10);
+                menu_play_sfx(0);
+                scroll_menu_set_selected(&state->scroll, position + 10);
             } else {
                 scroll_menu_input(&state->scroll, keys);
             }
         }
         scroll_menu_clamp_window(&state->scroll);
         if (input->pressed & 0xff0f) {
-            menu_play_sfx_gtmain(4);
+            menu_play_sfx(4);
             {
                 enum {
                     RES_UPD_MODE_TIME_TRIAL = 1,
@@ -85,18 +84,18 @@ int result_update(void)
                 case RES_UPD_MODE_TIME_TRIAL:
                 case RES_UPD_MODE_HIFI:
                     if ((state->rank >= 0) | (state->new_record != 0))
-                        menu_stack_push((int)&name_entry_screen);
+                        menu_stack_push(&name_entry_screen);
                     else
-                        menu_stack_push((int)&g_gtmain_menu_exit_screen_desc);
+                        menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                     break;
                 default:
                     if (state->new_record)
-                        menu_stack_push((int)&name_entry_screen);
+                        menu_stack_push(&name_entry_screen);
                     else
-                        menu_stack_push((int)&g_gtmain_menu_exit_screen_desc);
+                        menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                     break;
                 case RES_UPD_MODE_NO_ENTRY:
-                    menu_stack_push((int)&g_gtmain_menu_exit_screen_desc);
+                    menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                     break;
                 }
             }
@@ -110,7 +109,7 @@ int result_update(void)
         }
     case 78:
     case 102:
-        menu_play_sfx_gtmain(1);
+        menu_play_sfx(1);
     default:
         scroll_menu_sync_previous_gtmain(&state->scroll);
         state->timer++;

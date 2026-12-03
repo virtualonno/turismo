@@ -8,9 +8,29 @@ extern unsigned char disc_check_track;
 extern unsigned char disc_check_mode;
 extern unsigned char disc_check_loc;
 extern struct Toc g_gtos_cd_toc_info[];
-void disc_check_reset();
+void disc_check_reset(void);
 unsigned int int_to_bcd(unsigned int number);
-void cd_send_cmd();
+
+enum {
+    DISC_CHECK_STATE_IDLE = 0,
+    DISC_CHECK_STATE_WAIT_SPIN = 1,
+    DISC_CHECK_STATE_GET_TN = 2,
+    DISC_CHECK_STATE_GET_TD = 3,
+    DISC_CHECK_STATE_SETLOC = 4,
+    DISC_CHECK_STATE_SETMODE = 5,
+    DISC_CHECK_STATE_READ = 6,
+    DISC_CHECK_STATE_PAUSE = 7
+};
+
+enum {
+    DISC_CHECK_CMD_NOP = 27,
+    DISC_CHECK_CMD_GET_TN = 28,
+    DISC_CHECK_CMD_GET_TD = 29,
+    DISC_CHECK_CMD_SETLOC = 30,
+    DISC_CHECK_CMD_SETMODE = 31,
+    DISC_CHECK_CMD_READ = 32,
+    DISC_CHECK_CMD_PAUSE = 33
+};
 
 static void disc_check_sync_cb(unsigned char status, unsigned char *res)
 {
@@ -27,32 +47,32 @@ static void disc_check_sync_cb(unsigned char status, unsigned char *res)
         disc_check_reset();
         return;
     }
-    if (cmd == 27) {
+    if (cmd == DISC_CHECK_CMD_NOP) {
         if (r0 & 2) {
-            disc_check_state = 2;
+            disc_check_state = DISC_CHECK_STATE_GET_TN;
         }
         return;
     }
-    if (status == 2 || (status == 5 && cmd == 32)) {
+    if (status == 2 || (status == 5 && cmd == DISC_CHECK_CMD_READ)) {
         switch (cmd) {
-        case 27:
-            state = 2;
+        case DISC_CHECK_CMD_NOP:
+            state = DISC_CHECK_STATE_GET_TN;
             break;
-        case 28:
+        case DISC_CHECK_CMD_GET_TN:
             {
                 unsigned char b = res[1];
                 g_gtos_cd_toc_info[0].first = b;
                 g_gtos_cd_toc_info[0].last = res[2];
                 disc_check_track = b;
-                state = 3;
+                state = DISC_CHECK_STATE_GET_TD;
             }
             break;
-        case 29:
+        case DISC_CHECK_CMD_GET_TD:
             {
                 int t = disc_check_track;
                 if (t == 0) {
                     t = bcd_to_int(g_gtos_cd_toc_info[0].last) + 1;
-                    state = 4;
+                    state = DISC_CHECK_STATE_SETLOC;
                 } else {
                     int next;
                     t = bcd_to_int(t);
@@ -66,25 +86,25 @@ static void disc_check_sync_cb(unsigned char status, unsigned char *res)
                 g_gtos_cd_toc_info[t].last = res[2];
             }
             break;
-        case 30:
-            state = 5;
+        case DISC_CHECK_CMD_SETLOC:
+            state = DISC_CHECK_STATE_SETMODE;
             break;
-        case 31:
-            state = 6;
+        case DISC_CHECK_CMD_SETMODE:
+            state = DISC_CHECK_STATE_READ;
             break;
-        case 32:
+        case DISC_CHECK_CMD_READ:
             {
                 int v = 1;
                 if ((r0 & 0x4001) != 0x4001) {
                     v = 2;
                 }
                 disc_check_result = v;
-                state = 7;
+                state = DISC_CHECK_STATE_PAUSE;
             }
             break;
-        case 33:
+        case DISC_CHECK_CMD_PAUSE:
             g_gtos_cd_drive_ready_state = 0;
-            state = 0;
+            state = DISC_CHECK_STATE_IDLE;
             break;
         }
         disc_check_state = state;
@@ -103,13 +123,13 @@ int disc_check_step(void)
     if (c == 0) {
         int n;
         switch (state) {
-        case 1: c = 1; n = 27; break;
-        case 2: c = 19; n = 28; break;
-        case 3: c = 20; arg = &disc_check_track; n = 29; break;
-        case 4: c = 2; arg = &disc_check_loc; n = 30; break;
-        case 5: c = 14; arg = &disc_check_mode; n = 31; break;
-        case 6: c = 6; n = 32; break;
-        case 7: c = 9; n = 33; break;
+        case DISC_CHECK_STATE_WAIT_SPIN: c = 1; n = DISC_CHECK_CMD_NOP; break;
+        case DISC_CHECK_STATE_GET_TN: c = 19; n = DISC_CHECK_CMD_GET_TN; break;
+        case DISC_CHECK_STATE_GET_TD: c = 20; arg = &disc_check_track; n = DISC_CHECK_CMD_GET_TD; break;
+        case DISC_CHECK_STATE_SETLOC: c = 2; arg = &disc_check_loc; n = DISC_CHECK_CMD_SETLOC; break;
+        case DISC_CHECK_STATE_SETMODE: c = 14; arg = &disc_check_mode; n = DISC_CHECK_CMD_SETMODE; break;
+        case DISC_CHECK_STATE_READ: c = 6; n = DISC_CHECK_CMD_READ; break;
+        case DISC_CHECK_STATE_PAUSE: c = 9; n = DISC_CHECK_CMD_PAUSE; break;
         default: ExitCriticalSection();
         return state;
         }

@@ -4,9 +4,6 @@
 #include "race_entry.h"
 /* Loads the course's best lap and best total time from the Time Trial or GT HiFi course records. */
 
-/* Per course: the best lap, then the best total; the 21 courses of Time Trial records lie
-   just before the GT HiFi ones. */
-
 void load_free_run_records(int hifi)
 {
     RecordEntry (*records)[2] = (RecordEntry (*)[2])g_gtmain_course_time_records_secondary;

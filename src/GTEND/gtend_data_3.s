@@ -1,4 +1,4 @@
-; GTEND ending credits extracted graphics, bitmap fonts, and data block 3.
+; Ending credits extracted graphics, bitmap fonts, and data block 3.
 	opt	c+
 	xref	g_gtend_iso_cached_path
 	xdef	g_gtend_stream_dat_lba
@@ -7,7 +7,7 @@
 	xdef	g_gtend_cd_audio_volume
 	xdef	cd_intr
 	xdef	g_gtend_cd_pending_req
-	xdef	g_gtend_cd_transfer_done
+	xdef	g_cd_lz_abort
 	xdef	g_gtend_cd_error_code
 	xdef	g_gtend_cd_cmd_state
 	xdef	g_gtend_cd_probe_phase
@@ -48,7 +48,7 @@ cd_intr:
 	db	$00
 g_gtend_cd_pending_req:
 	db	$00
-g_gtend_cd_transfer_done:
+g_cd_lz_abort:
 	db	$00
 g_gtend_cd_error_code:
 	db	$04

@@ -89,4 +89,6 @@ struct GtosSequencer {
 /* Loop count 255 marks a non-decrementing (infinite) loop. */
 #define SEQ_LOOP_INFINITE       255
 
+#define READ_DELTA(tr) do { int b = *(tr)->ptr++; (tr)->delta = b; if (b & 0x80) { (tr)->delta &= 0x7f; do { b = *(tr)->ptr; (tr)->delta = (b & 0x7f) + ((tr)->delta << 7); (tr)->ptr++; } while (b & 0x80); } } while (0)
+
 #endif

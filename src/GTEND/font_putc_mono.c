@@ -6,7 +6,7 @@
 extern BitmapFontState g_gtend_font;
 extern unsigned int *g_gtend_prim_buf_cur;
 
-int font_putc_mono(unsigned char ch)
+int font_putc_mono(int ch)
 {
     BitmapFontState *fs = &g_gtend_font;
     int origin = fs->origin_xy;
@@ -22,6 +22,8 @@ int font_putc_mono(unsigned char ch)
     unsigned int uv_size;
     unsigned int offset;
     int height;
+
+    ch &= 0xff;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
     glyph += ch;

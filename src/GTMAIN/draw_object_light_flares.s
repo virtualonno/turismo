@@ -251,9 +251,9 @@ draw_object_light_flares:
 	sra	$13, $13, 0x1
 	mult	$12, $13
 	sll	$2, $3, 0x1
-	lui	$7, %hi(k_gtmain_cos_from_sin_q12_table)
+	lui	$7, %hi(k_cos_from_sin_q12_table)
 	addu	$7, $7, $2
-	lh	$7, %lo(k_gtmain_cos_from_sin_q12_table)($7)
+	lh	$7, %lo(k_cos_from_sin_q12_table)($7)
 	mflo	$12
 	lw	$8, 208($10)
 	sra	$12, $12, 0xc

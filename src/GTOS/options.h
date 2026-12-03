@@ -30,4 +30,21 @@ struct Options {
     unsigned char tire_damage_copy;
 };
 
+struct OptCfg1Item {
+    int type;
+    char *label;
+};
+
+struct OptViewVolCfgWest {
+    char *labels[3];
+    unsigned short fov_values[4];
+    unsigned short limits[4];
+};
+
+struct OptViewVolCfgJp {
+    char *labels[3];
+    unsigned short fov_values[4];
+    unsigned char limits[4];
+};
+
 #endif

@@ -1,12 +1,12 @@
 #include "replay_file.h"
 #include "gtos_internal.h"
 
-unsigned int calc_edc(const unsigned char *, unsigned int);
+unsigned int calc_edc(const unsigned char *buf, unsigned int len);
 #ifndef GTOS_REPLAY_JOINED
 int printf();
 #endif
-void load_as_ghost(char *, int);
-void load_as_replay(char *, int);
+void load_as_ghost(char *data, int unused_size);
+void load_as_replay(char *data, int unused_size);
 
 int load_replay(int file, int index, int as_ghost)
 {

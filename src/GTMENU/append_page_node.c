@@ -2,18 +2,17 @@
 #include "page_node.h"
 #include "gtmenu_internal.h"
 
-int append_page_node(int list, int node)
+int append_page_node(PageNode **list, PageNode *node)
 {
-    PageNode **ends = (PageNode **)list;
     PageNode *tail;
 
-    tail = ends[1];
+    tail = list[1];
     if (tail != 0) {
-        tail->next = (PageNode *)node;
-        ends[1] = (PageNode *)node;
+        tail->next = node;
+        list[1] = node;
     } else {
-        ends[1] = (PageNode *)node;
-        ends[0] = (PageNode *)node;
+        list[1] = node;
+        list[0] = node;
     }
     return (int)tail;
 }

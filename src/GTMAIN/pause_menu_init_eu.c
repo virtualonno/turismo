@@ -2,15 +2,15 @@
 #ifdef VERSION_EU
 extern signed char g_gtmain_eu_pad1_unplug_frames, g_gtmain_eu_pad2_unplug_frames;
 extern char g_gtmain_pause_selected_idx, g_gtmain_pause_item_count, g_gtmain_eu_pause_active;
-extern unsigned char *g_gtmain_eu_pause_active_list;
-extern char *g_gtmain_eu_pause_label_table[];
+extern unsigned char *g_gtmain_pause_active_list_ptr;
+extern char *g_gtmain_us_pause_label_table[];
 extern int crt_strlen(char *text);
 
-extern struct MenuBox g_gtmain_eu_pause_menu_box;
+extern RECT g_gtmain_eu_pause_menu_box;
 
 void init_pause_menu(void)
 {
-    unsigned char *table = g_gtmain_eu_pause_active_list;
+    unsigned char *table = g_gtmain_pause_active_list_ptr;
     int item;
     int max = 0;
     int count;
@@ -23,12 +23,12 @@ void init_pause_menu(void)
     count = 0;
     item = table[0];
     while (item != 0) {
-        len = crt_strlen(g_gtmain_eu_pause_label_table[item]);
+        len = crt_strlen(g_gtmain_us_pause_label_table[item]);
         if (max < len) {
             max = len - 1;
         }
         count++;
-        item = g_gtmain_eu_pause_active_list[count];
+        item = g_gtmain_pause_active_list_ptr[count];
     }
     g_gtmain_eu_pause_menu_box.w = max * 9 + 4;
     g_gtmain_eu_pause_menu_box.h = count * 10 + 4;

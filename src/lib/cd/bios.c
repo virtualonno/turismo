@@ -119,7 +119,7 @@ static inline void cpy(u_char *dst, volatile u_char *src, int n)
 			*dst++ = *src++;
 }
 
-/* kept: the plain form compiles differently; cause not established */
+/* Stores an interrupt code into the ring slot. */
 static inline void set_intr(int i, u_char intr)
 {
 	Intr[i] = intr;
@@ -496,5 +496,4 @@ void CD_set_test_parmnum(int n)
 	Com.nparam[CD_CMD_TEST] = n;
 }
 #else
-typedef int _sdk37_archive_only;
 #endif

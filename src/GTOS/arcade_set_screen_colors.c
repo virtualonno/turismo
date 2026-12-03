@@ -34,7 +34,6 @@ int battle_2p_update(void);
 int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade);
 int battle_2p_return(void);
 
-
 static struct ArcadeSimpleMenuItem s_quick_arcade_menu_items[6] = {
     { 0, g_gtos_loc_strings_buf + 0x0667 },
     { 0, g_gtos_loc_strings_buf + 0x0678 },
@@ -104,11 +103,11 @@ static struct ArcadeSimpleMenuItem s_two_player_maker_items[10] = {
 static struct MenuHdr s_two_player_maker_menu_p1 = { 0x7f03000a, s_two_player_maker_items, 0x00011200, 0 };
 static struct MenuHdr s_two_player_maker_menu_p2 = { 0x7f03000a, s_two_player_maker_items, 0x00011200, 0 };
 int g_gtos_carcade_stream_busy = 0;
-unsigned char k_gtos_arcade_car_slot_map[40] = {
-    2, 3, 0, 1, 2, 3, 1, 0, 0, 1, 2, 3, 2, 0, 1, 3, 0, 1, 0, 0,
-    1, 2, 3, 0, 3, 0, 1, 2, 0, 3, 1, 2, 0, 1, 2, 0, 0, 1, 2, 0,
+signed char k_gtos_arcade_car_slot_map[10][4] = {
+    { 2, 3, 0, 1 }, { 2, 3, 1, 0 }, { 0, 1, 2, 3 }, { 2, 0, 1, 3 }, { 0, 1, 0, 0 },
+    { 1, 2, 3, 0 }, { 3, 0, 1, 2 }, { 0, 3, 1, 2 }, { 0, 1, 2, 0 }, { 0, 1, 2, 0 },
 };
-unsigned char k_gtos_carcade_maker_base_entries[12] = {
+signed char k_gtos_carcade_maker_base_entries[12] = {
     0x30, 0x18, 0x00, 0x28, 0x20, 0x08, 0x40, 0x38, 0x10, 0x48, 0x00, 0x00,
 };
 static TextureSprite s_arcade_preview_tpage_sprites[2] = {
@@ -142,39 +141,60 @@ static void *s_two_player_machine_screen_desc[7] = {
     (void *)0x300, g_gtos_loc_strings_buf + 0x1b60, (void *)battle_2p_update, (void *)battle_2p_select_draw,
     (void *)battle_2p_enter, (void *)battle_2p_return, (void *)0,
 };
-asm(
-    "\t.globl\tg_gtos_quick_arcade_menu\ng_gtos_quick_arcade_menu = s_quick_arcade_menu_hdr\n"
-    "\t.globl\tg_gtos_quick_arcade_menu_draw\ng_gtos_quick_arcade_menu_draw = s_quick_arcade_menu_hdr\n"
-    "\t.globl\tg_gtos_maker_menu_item_01_us\ng_gtos_maker_menu_item_01_us = s_maker_scroll_menu_items + 8\n"
-    "\t.globl\tg_gtos_maker_scroll_menu_us\ng_gtos_maker_scroll_menu_us = s_maker_scroll_menu_hdr\n"
-    "\t.globl\tg_gtos_maker_scroll_menu_jp\ng_gtos_maker_scroll_menu_jp = s_maker_scroll_menu_hdr\n"
-    "\t.globl\tg_gtos_arcade_difficulty_menu\ng_gtos_arcade_difficulty_menu = s_arcade_difficulty_menu_hdr\n"
-    "\t.globl\tg_gtos_course_movie_ids_normal_jp\ng_gtos_course_movie_ids_normal_jp = g_gtos_course_movie_ids_normal_west\n"
-    "\t.globl\tg_gtos_course_unlock_flags_west\ng_gtos_course_unlock_flags_west = s_course_list_normal_items + 48\n"
-    "\t.globl\tg_gtos_course_list_normal_west\ng_gtos_course_list_normal_west = s_course_list_normal_hdr\n"
-    "\t.globl\tg_gtos_course_list_normal_jp\ng_gtos_course_list_normal_jp = s_course_list_normal_hdr\n"
-    "\t.globl\tg_gtos_course_movie_ids_hifi_jp\ng_gtos_course_movie_ids_hifi_jp = g_gtos_course_movie_ids_hifi_west\n"
-    "\t.globl\tg_gtos_course_list_hifi_west\ng_gtos_course_list_hifi_west = s_course_list_hifi_hdr\n"
-    "\t.globl\tg_gtos_course_list_hifi_jp\ng_gtos_course_list_hifi_jp = s_course_list_hifi_hdr\n"
-    "\t.globl\tg_gtos_2p_maker_menu_p1_us\ng_gtos_2p_maker_menu_p1_us = s_two_player_maker_menu_p1\n"
-    "\t.globl\tg_gtos_2p_maker_menu_p1\ng_gtos_2p_maker_menu_p1 = s_two_player_maker_menu_p1\n"
-    "\t.globl\tg_gtos_2p_maker_menu_p2_us\ng_gtos_2p_maker_menu_p2_us = s_two_player_maker_menu_p2\n"
-    "\t.globl\tg_gtos_2p_maker_menu_p2\ng_gtos_2p_maker_menu_p2 = s_two_player_maker_menu_p2\n"
-    "\t.globl\tg_gtos_carcade_stream_busy_eu\ng_gtos_carcade_stream_busy_eu = g_gtos_carcade_stream_busy\n"
-    "\t.globl\tg_gtos_quick_arcade_screen\ng_gtos_quick_arcade_screen = s_quick_arcade_screen_desc\n"
-    "\t.globl\tg_gtos_arcade_difficulty_screen\ng_gtos_arcade_difficulty_screen = s_arcade_difficulty_screen_desc\n"
-    "\t.globl\tg_gtos_maker_select_screen\ng_gtos_maker_select_screen = s_maker_select_screen_desc\n"
-    "\t.globl\tg_gtos_machine_select_screen\ng_gtos_machine_select_screen = s_machine_select_screen_desc\n"
-    "\t.globl\tg_gtos_course_select_screen\ng_gtos_course_select_screen = s_course_select_screen_desc\n"
-    "\t.globl\tg_gtos_course_select_theme_color\ng_gtos_course_select_theme_color = s_course_select_screen_desc + 24\n"
-    "\t.globl\tg_gtos_2p_machine_select_screen\ng_gtos_2p_machine_select_screen = s_two_player_machine_screen_desc\n"
-#ifdef VERSION_EU
-    "\t.globl\tg_gtos_maker_scroll_menu_eu\ng_gtos_maker_scroll_menu_eu = s_maker_scroll_menu_hdr\n"
-    "\t.globl\tg_gtos_2p_maker_menu_p1_eu\ng_gtos_2p_maker_menu_p1_eu = s_two_player_maker_menu_p1\n"
-    "\t.globl\tg_gtos_2p_maker_menu_p2_eu\ng_gtos_2p_maker_menu_p2_eu = s_two_player_maker_menu_p2\n"
-    "\t.globl\tg_gtos_course_movie_vram_xy_jp\ng_gtos_course_movie_vram_xy_jp = g_gtos_course_movie_vram_xy_west\n"
-#endif
-);
+asm("\t.globl\tg_gtos_quick_arcade_menu\n"
+    "g_gtos_quick_arcade_menu = s_quick_arcade_menu_hdr\n"
+    "\t.globl\tg_gtos_maker_menu_item_01_us\n"
+    "g_gtos_maker_menu_item_01_us = s_maker_scroll_menu_items + 8\n"
+    "\t.globl\tg_gtos_maker_scroll_menu_us\n"
+    "g_gtos_maker_scroll_menu_us = s_maker_scroll_menu_hdr\n"
+    "\t.globl\tg_gtos_maker_scroll_menu_jp\n"
+    "g_gtos_maker_scroll_menu_jp = s_maker_scroll_menu_hdr\n"
+    "\t.globl\tg_gtos_arcade_difficulty_menu\n"
+    "g_gtos_arcade_difficulty_menu = s_arcade_difficulty_menu_hdr\n"
+    "\t.globl\tg_gtos_course_movie_ids_normal_west\n"
+    "g_gtos_course_movie_ids_normal_west = g_gtos_course_movie_ids_normal_west\n"
+    "\t.globl\tg_gtos_course_unlock_flags_west\n"
+    "g_gtos_course_unlock_flags_west = s_course_list_normal_items + 48\n"
+    "\t.globl\tg_gtos_course_list_normal_west\n"
+    "g_gtos_course_list_normal_west = s_course_list_normal_hdr\n"
+    "\t.globl\tg_gtos_course_list_normal_west\n"
+    "g_gtos_course_list_normal_west = s_course_list_normal_hdr\n"
+    "\t.globl\tg_gtos_course_movie_ids_hifi_west\n"
+    "g_gtos_course_movie_ids_hifi_west = g_gtos_course_movie_ids_hifi_west\n"
+    "\t.globl\tg_gtos_course_list_hifi_west\n"
+    "g_gtos_course_list_hifi_west = s_course_list_hifi_hdr\n"
+    "\t.globl\tg_gtos_course_list_hifi_west\n"
+    "g_gtos_course_list_hifi_west = s_course_list_hifi_hdr\n"
+    "\t.globl\tg_gtos_2p_maker_menu_p1_us\n"
+    "g_gtos_2p_maker_menu_p1_us = s_two_player_maker_menu_p1\n"
+    "\t.globl\tg_gtos_2p_maker_menu_p1\n"
+    "g_gtos_2p_maker_menu_p1 = s_two_player_maker_menu_p1\n"
+    "\t.globl\tg_gtos_2p_maker_menu_p2_us\n"
+    "g_gtos_2p_maker_menu_p2_us = s_two_player_maker_menu_p2\n"
+    "\t.globl\tg_gtos_2p_maker_menu_p2\n"
+    "g_gtos_2p_maker_menu_p2 = s_two_player_maker_menu_p2\n"
+    "\t.globl\tg_gtos_quick_arcade_screen\n"
+    "g_gtos_quick_arcade_screen = s_quick_arcade_screen_desc\n"
+    "\t.globl\tg_gtos_arcade_difficulty_screen\n"
+    "g_gtos_arcade_difficulty_screen = s_arcade_difficulty_screen_desc\n"
+    "\t.globl\tg_gtos_maker_select_screen\n"
+    "g_gtos_maker_select_screen = s_maker_select_screen_desc\n"
+    "\t.globl\tg_gtos_machine_select_screen\n"
+    "g_gtos_machine_select_screen = s_machine_select_screen_desc\n"
+    "\t.globl\tg_gtos_course_select_screen\n"
+    "g_gtos_course_select_screen = s_course_select_screen_desc\n"
+    "\t.globl\tg_gtos_course_select_theme_color\n"
+    "g_gtos_course_select_theme_color = s_course_select_screen_desc + 24\n"
+    "\t.globl\tg_gtos_2p_machine_select_screen\n"
+    "g_gtos_2p_machine_select_screen = s_two_player_machine_screen_desc\n"
+    "\t.globl\tg_gtos_maker_scroll_menu_eu\n"
+    "g_gtos_maker_scroll_menu_eu = s_maker_scroll_menu_hdr\n"
+    "\t.globl\tg_gtos_2p_maker_menu_p1_us\n"
+    "g_gtos_2p_maker_menu_p1_us = s_two_player_maker_menu_p1\n"
+    "\t.globl\tg_gtos_2p_maker_menu_p2_us\n"
+    "g_gtos_2p_maker_menu_p2_us = s_two_player_maker_menu_p2\n"
+    "\t.globl\tg_gtos_course_movie_vram_xy_jp\n"
+    "g_gtos_course_movie_vram_xy_jp = g_gtos_course_movie_vram_xy_west\n");
 #else
 extern char g_gtos_strings_jp[];
 int arcade_top_update(void);

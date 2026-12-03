@@ -1,21 +1,8 @@
 #include "gear_chart.h"
 
-typedef struct {
-    unsigned char pad_00[2];
-    unsigned char num_gears;
-    unsigned char pad_03[7];
-    unsigned short max_shift_rpm;
-    unsigned short gear_shift_up[6];
-    unsigned short gear_shift_down[6];
-    int total_ratio[8];
-    int speed_factor[8];
-} Transmission;
+#include "gt_render.h"
 
-typedef struct {
-    unsigned char pad_00[0x8c];
-    unsigned short max_rpm;
-} EngineCurve;
-
+#include "engine_curve.h"
 
 static __inline__ int mul_q12(int a, int b)
 {

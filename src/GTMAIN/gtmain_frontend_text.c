@@ -30,8 +30,9 @@ const char *frontend_label_slots[26] = {
     g_empty_machine_text, g_empty_machine_text,
 };
 
-char g_gtmain_keyboard_char_measure_buf[4] = " ";
+char g_gtmain_kb_measure_char_buf[4] = " ";
 char k_gtmain_machine_get_flash_colors[4] = { 2, 3, 0, 0 };
-asm("\t.globl g_gtmain_kb_measure_char_buf\ng_gtmain_kb_measure_char_buf = g_gtmain_keyboard_char_measure_buf\n"
-    "\t.globl k_gtmain_empty_text_label\nk_gtmain_empty_text_label = g_tune_empty\n"
-    "\t.globl k_gtmain_empty_label_str\nk_gtmain_empty_label_str = g_tune_empty\n");
+asm("\t.globl k_gtmain_empty_text_label\n"
+    "k_gtmain_empty_text_label = g_tune_empty\n"
+    "\t.globl k_gtmain_empty_label_str\n"
+    "k_gtmain_empty_label_str = g_tune_empty\n");

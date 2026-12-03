@@ -3,7 +3,7 @@
 
 /* A block of the C runtime heap: this header, on a list in address order,
    followed by size bytes of storage. Bit 0 of flag marks the block in use.
-   Original type/field names confirmed by Taikenban GTMENU.EXE (0x8004f90c):
+   Field layout matches the allocator diagnostic print format:
    "HeapBlock %08X: prev = %08X, next = %08X, size = %08X, flag = %08X\n". */
 typedef struct HeapBlock {
     struct HeapBlock *prev;

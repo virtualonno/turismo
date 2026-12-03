@@ -1,6 +1,6 @@
-/* GTMENU sqrt(1-x^2), atan2 octant, binary-to-BCD, asin, and atan lookup tables (24,712 B). */
+/* Fixed-point sqrt(1-x^2), atan2 octant, binary-to-BCD, asin, and atan lookup tables (24,712 B). */
 
-short k_gtmenu_cos_from_sin_table[4098] = {
+short k_cos_from_sin_q12_table[4098] = {
     4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096,
     4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096,
     4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096,
@@ -260,11 +260,11 @@ short k_gtmenu_cos_from_sin_table[4098] = {
     0, 0,
 };
 
-signed char k_gtmenu_atan2_octant_masks[8] = {
+signed char k_atan2_octant_xor[8] = {
     0, -1, -1, 0, -1, 0, 0, -1,
 };
 
-short k_gtmenu_atan2_octant_offsets[8] = {
+short k_atan2_octant_offset[8] = {
     0, 1025, 2049, 1024, 1, -1024, -2048, -1023,
 };
 
@@ -281,7 +281,7 @@ unsigned char k_boot_bin_to_bcd_table[100] = {
     0x90, 0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0x98, 0x99,
 };
 
-short k_gtmenu_asin_table[4098] = {
+short k_asin_q12_table[4098] = {
     0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
     3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5,
     5, 5, 5, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7,
@@ -541,7 +541,7 @@ short k_gtmenu_asin_table[4098] = {
     1024, 0,
 };
 
-short k_gtmenu_atan_table[4098] = {
+short k_atan_q12_table[4098] = {
     0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2,
     2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5,
     5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,

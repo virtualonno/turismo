@@ -38,7 +38,6 @@ static void mc_setup_current_replay_save(void (*vsync_func)(void), void (*draw_f
 
 /* Sets the card operation's draw callback. No routine calls it. */
 
-
 static void mc_set_draw_callback_gtos(int draw_func)
 {
     /* The card operation state follows the save data area. */

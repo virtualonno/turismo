@@ -16,7 +16,6 @@
 
 #define GTE_LD_IR0(fog) __asm__ volatile ("mtc2 %0, $8" : : "r"(fog))
 #define SMD_MTC2_NR(reg, val) __asm__ volatile (".set noreorder\n\tmtc2 %0, $" #reg "\n\t.set reorder" : : "r"(val))
-#define GTE_MFC2_NR(reg, dst) __asm__ volatile (".set noreorder\n\tmfc2 %0, $" #reg "\n\t.set reorder" : "=r"(dst))
 #define GTE_NCLIP_SYNC() __asm__ volatile ("nop; nop; c2 0x1400006" : : )
 #define GTE_ST_SXY0(mem)   __asm__ ("swc2 $12, %0" : "=m"(mem))
 #define GTE_ST_SXY1(mem)   __asm__ ("swc2 $13, %0" : "=m"(mem))
@@ -87,29 +86,7 @@
     : : "m"((v1).w.xy), "m"((v1).w.zp), \
         "m"((v2).w.xy), "m"((v2).w.zp))
 
-typedef union {
-    SVECTOR s;
-    struct {
-        unsigned int xy;
-        unsigned int zp;
-    } w;
-} Vec3Word;
-
-typedef union {
-    struct {
-        unsigned char u;
-        unsigned char v;
-    } b;
-    unsigned short w;
-} UvHalf;
-
-typedef union {
-    struct {
-        unsigned short uv;
-        unsigned short attr;
-    } h;
-    unsigned int w;
-} TexWord;
+#include "scene_mesh_types.h"
 
 typedef struct {
     unsigned int tag;
@@ -135,107 +112,13 @@ typedef struct {
     TexWord uv3;
 } GpuPolyFT4;
 
-
-
-typedef struct {
-    unsigned int hdr;
-    unsigned int flags;
-    CVECTOR rgb;
-} ScenePolyF3;
-
-typedef struct {
-    unsigned int hdr;
-    unsigned int w1;
-    CVECTOR rgb;
-} ScenePolyF4;
-
-
-
-typedef struct {
-    unsigned int hdr;
-    unsigned int flags;
-    CVECTOR rgb;
-    unsigned int uv0;
-    unsigned int uv1;
-    unsigned int uv2;
-} ScenePolyFT3;
-
-typedef struct {
-    unsigned int hdr;
-    unsigned int w1;
-    CVECTOR rgb;
-    unsigned int uv0;
-    unsigned int uv1;
-    unsigned int uv23;
-} ScenePolyFT4;
-
-
-
-typedef struct {
-    Vec3Word *verts;         /* 0 */
-    void *polys;             /* 4 */
-    int after_polys_padding[10]; /* 8..47 */
-    unsigned short n_f3;     /* 48 */
-    unsigned short n_f4;     /* 50 */
-    unsigned short n_g3;     /* 52 */
-    unsigned short n_g4;     /* 54 */
-    unsigned short n_ft3;    /* 56 */
-    unsigned short n_ft4;    /* 58 */
-    unsigned short n_gt3;    /* 60 */
-    unsigned short n_gt4;    /* 62 */
-} CourseMesh;
-
-typedef struct {
-    short flags;             /* 0 */
-    UvHalf uv;               /* 2..3 */
-    Vec3Word pos;            /* 4..11 */
-    unsigned int sxy;        /* 12..15 */
-} SubVert;
-
-typedef struct {
-    CameraView *camera;       /* 0 */
-    short scr_w;              /* 4 */
-    short scr_h;              /* 6 */
-    unsigned short near_z;    /* 8 */
-    short pad0a[15];          /* 10..39 */
-    unsigned short pos_shift; /* 40 */
-    short mat_shift;          /* 42 */
-    int pad2c[28];            /* 44..155 */
-    unsigned int clip_rgb;    /* 156 */
-    unsigned int subdiv_rgb;  /* 160 */
-    TexWord clip_tex;         /* 164 (clut at 164..165, tpage at 166..167) */
-    void *clip_ot;            /* 168 */
-    void *clip_pkt;           /* 172 */
-    void *subdiv_last;        /* 176 */
-    void *clip_pkt_out;       /* 180 */
-    int subdiv_thresh;        /* 184 */
-    unsigned short subdiv_max_depth; /* 188 */
-    short padbe[3];           /* 190..195 */
-    signed char subdiv_idx[8];/* 196..203 */
-    SubVert *subdiv_stk[25];  /* 204..303 */
-    SubVert subdiv_v[38];     /* 304..911 */
-    CourseMesh *mesh;         /* 912 */
-    Vec3Word *verts;          /* 916 */
-    unsigned short *fog_lut;  /* 920 */
-    unsigned int *ot;         /* 924 */
-    void *pkt;                /* 928 */
-    void *poly_ptr;           /* 932 */
-    Vec3Word *save_v0;        /* 936 */
-    Vec3Word *save_v1;        /* 940 */
-    Vec3Word *save_v2;        /* 944 */
-    int unused_before_save_hdr; /* 948 */
-    unsigned int save_hdr;    /* 952 */
-    int pad3bc;               /* 956 */
-    int save_count;           /* 960 */
-} CourseRenderCtx;
-
-static inline void *subdiv_ft3(CourseRenderCtx *sc)
+static inline void *subdiv_ft3(SceneMeshRenderCtx *sc)
 {
-    SubVert *va;
+    SceneSubVert *va;
     int depth;
-    SubVert **stk;
-    SubVert *vp;
-    SubVert *c2, *c1, *c0;
+    SceneSubVert **stk;
+    SceneSubVert *vp;
+    SceneSubVert *c2, *c1, *c0;
     int i;
     int ft3_words;
     depth = 0;
@@ -254,8 +137,8 @@ static inline void *subdiv_ft3(CourseRenderCtx *sc)
     }
 tri_top:
     {
-        SubVert *p0 = stk[0];
-        register SubVert *p1 __asm__("$8") = stk[1];
+        SceneSubVert *p0 = stk[0];
+        register SceneSubVert *p1 __asm__("$8") = stk[1];
         va = stk[2];
         { int a = p0->pos.s.vx, b = p1->pos.s.vx, c = va->pos.s.vx; vp[0].pos.s.vx = (a + b) >> 1; vp[1].pos.s.vx = (b + c) >> 1; vp[2].pos.s.vx = (c + a) >> 1; }
         { int a = p0->pos.s.vy, b = p1->pos.s.vy, c = va->pos.s.vy; vp[0].pos.s.vy = (a + b) >> 1; vp[1].pos.s.vy = (b + c) >> 1; vp[2].pos.s.vy = (c + a) >> 1; }
@@ -282,15 +165,15 @@ tri_top:
         i = 2;
         prev = 1;
         do {
-            SubVert *vm;
-            SubVert *vb;
+            SceneSubVert *vm;
+            SceneSubVert *vb;
             unsigned int uv_c, next_sh;
             int area;
             int vm_off;
             va = stk[i];
             if (prev < 0) prev = 2;
             vm_off = prev << 4;
-            vm = (SubVert *)((char *)vp + vm_off);
+            vm = (SceneSubVert *)((char *)vp + vm_off);
             vb = stk[prev];
             GTE_LWC2(12, va->sxy);
             GTE_LWC2(13, vm->sxy);
@@ -411,7 +294,7 @@ tri_top:
     return sc->clip_pkt_out;
 }
 
-static inline void *subdiv_ft4(CourseRenderCtx *sc, int area)
+static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
 {
     int earea;
     earea = area < 3136;
@@ -542,42 +425,43 @@ static inline void *subdiv_ft4(CourseRenderCtx *sc, int area)
         }
         GTE_LD_SUBDIV_V012(sc->subdiv_v[5].pos, sc->subdiv_v[6].pos, sc->subdiv_v[7].pos);
         {
-            unsigned int u0, u1, u2, u3;
             register unsigned int s01 __asm__("$3");
-            u0 = sc->subdiv_v[0].uv.b.u;
-            u1 = sc->subdiv_v[1].uv.b.u;
-            GTE_RTPT();
-            u2 = sc->subdiv_v[2].uv.b.u;
-            u3 = sc->subdiv_v[3].uv.b.u;
-            s01 = u0 + u1;
-            sc->subdiv_v[4].uv.b.u = (s01 + u2 + u3) >> 2;
-            sc->subdiv_v[5].uv.b.u = s01 >> 1;
-            sc->subdiv_v[6].uv.b.u = (u1 + u2) >> 1;
-            sc->subdiv_v[7].uv.b.u = (u2 + u3) >> 1;
-            sc->subdiv_v[8].uv.b.u = (u3 + u0) >> 1;
-        }
-        GTE_ST_SXY0_V(q[0].xy1);
-        GTE_ST_SXY0_V(q[1].xy1);
-        GTE_ST_SXY1_V(q[2].xy1);
-        GTE_ST_SXY1_V(q[3].xy3);
-        GTE_ST_SXY1_V(q[4].xy3);
-        GTE_ST_SXY2_V(q[3].xy1);
-        GTE_ST_SXY2_V(q[4].xy1);
-        GTE_LD_SUBDIV_V01(sc->subdiv_v[8].pos, sc->subdiv_v[4].pos);
-        {
-            unsigned int v0u, v1u, v2u, v3u;
-            register unsigned int s01 __asm__("$3");
-            v0u = sc->subdiv_v[0].uv.b.v;
-            v1u = sc->subdiv_v[1].uv.b.v;
-            GTE_RTPT();
-            v2u = sc->subdiv_v[2].uv.b.v;
-            v3u = sc->subdiv_v[3].uv.b.v;
-            s01 = v0u + v1u;
-            sc->subdiv_v[4].uv.b.v = (s01 + v2u + v3u) >> 2;
-            sc->subdiv_v[5].uv.b.v = s01 >> 1;
-            sc->subdiv_v[6].uv.b.v = (v1u + v2u) >> 1;
-            sc->subdiv_v[7].uv.b.v = (v2u + v3u) >> 1;
-            sc->subdiv_v[8].uv.b.v = (v3u + v0u) >> 1;
+            {
+                unsigned int u0, u1, u2, u3;
+                u0 = sc->subdiv_v[0].uv.b.u;
+                u1 = sc->subdiv_v[1].uv.b.u;
+                GTE_RTPT();
+                u2 = sc->subdiv_v[2].uv.b.u;
+                u3 = sc->subdiv_v[3].uv.b.u;
+                s01 = u0 + u1;
+                sc->subdiv_v[4].uv.b.u = (s01 + u2 + u3) >> 2;
+                sc->subdiv_v[5].uv.b.u = s01 >> 1;
+                sc->subdiv_v[6].uv.b.u = (u1 + u2) >> 1;
+                sc->subdiv_v[7].uv.b.u = (u2 + u3) >> 1;
+                sc->subdiv_v[8].uv.b.u = (u3 + u0) >> 1;
+            }
+            GTE_ST_SXY0_V(q[0].xy1);
+            GTE_ST_SXY0_V(q[1].xy1);
+            GTE_ST_SXY1_V(q[2].xy1);
+            GTE_ST_SXY1_V(q[3].xy3);
+            GTE_ST_SXY1_V(q[4].xy3);
+            GTE_ST_SXY2_V(q[3].xy1);
+            GTE_ST_SXY2_V(q[4].xy1);
+            GTE_LD_SUBDIV_V01(sc->subdiv_v[8].pos, sc->subdiv_v[4].pos);
+            {
+                unsigned int v0u, v1u, v2u, v3u;
+                v0u = sc->subdiv_v[0].uv.b.v;
+                v1u = sc->subdiv_v[1].uv.b.v;
+                GTE_RTPT();
+                v2u = sc->subdiv_v[2].uv.b.v;
+                v3u = sc->subdiv_v[3].uv.b.v;
+                s01 = v0u + v1u;
+                sc->subdiv_v[4].uv.b.v = (s01 + v2u + v3u) >> 2;
+                sc->subdiv_v[5].uv.b.v = s01 >> 1;
+                sc->subdiv_v[6].uv.b.v = (v1u + v2u) >> 1;
+                sc->subdiv_v[7].uv.b.v = (v2u + v3u) >> 1;
+                sc->subdiv_v[8].uv.b.v = (v3u + v0u) >> 1;
+            }
         }
         GTE_ST_SXY0_V(q[5].xy1);
         GTE_ST_SXY0_V(q[0].xy3);
@@ -620,9 +504,9 @@ static inline void *subdiv_ft4(CourseRenderCtx *sc, int area)
         }
     } else {
         int depth;
-        SubVert *vp;
-        SubVert *c1, *c3, *c2, *c0;
-        SubVert **stk;
+        SceneSubVert *vp;
+        SceneSubVert *c1, *c3, *c2, *c0;
+        SceneSubVert **stk;
         int i;
         unsigned int sub4_r3;
         GpuPolyFT4 *cp_l2;
@@ -657,10 +541,10 @@ static inline void *subdiv_ft4(CourseRenderCtx *sc, int area)
         }
     quad_top:
         {
-            SubVert *p0 = stk[0];
-            SubVert *p1 = stk[1];
-            SubVert *p2 = stk[2];
-            SubVert *p3 = stk[3];
+            SceneSubVert *p0 = stk[0];
+            SceneSubVert *p1 = stk[1];
+            SceneSubVert *p2 = stk[2];
+            SceneSubVert *p3 = stk[3];
             {
                 int x1 = p1->pos.s.vx, x2 = p2->pos.s.vx, x0 = p0->pos.s.vx, x3 = p3->pos.s.vx;
                 vp[2].pos.s.vx = (x1 + x2) >> 1;
@@ -727,13 +611,13 @@ static inline void *subdiv_ft4(CourseRenderCtx *sc, int area)
             __asm__ volatile ("" : "=r"(tpage) : "0"(tpage));
             area = 3;
             do {
-                SubVert *va = stk[0];
-                SubVert *vm = &vp[1];
+                SceneSubVert *va = stk[0];
+                SceneSubVert *vm = &vp[1];
                 unsigned int uv_m;
                 sub4_r3 = (unsigned int)stk[1];
                 if (area == 0) sub4_r3 = (unsigned int)stk[-3];
                 GTE_LWC2(12, va->sxy);
-                GTE_LWC2(13, ((SubVert *)sub4_r3)->sxy);
+                GTE_LWC2(13, ((SceneSubVert *)sub4_r3)->sxy);
                 GTE_LWC2(14, vm->sxy);
                 area--;
                 stk++;
@@ -743,7 +627,7 @@ static inline void *subdiv_ft4(CourseRenderCtx *sc, int area)
                     LWR_OFF(clut, va, 2);
                     cp->rgb0 = rgb1;
                 }
-                LWR_OFF(tpage, (SubVert *)sub4_r3, 2);
+                LWR_OFF(tpage, (SceneSubVert *)sub4_r3, 2);
                 cp->uv0.w = clut;
                 LWR_NEW(uv_m, vm, 2);
                 cp->uv1.w = tpage;
@@ -859,7 +743,7 @@ static inline void *subdiv_ft4(CourseRenderCtx *sc, int area)
     return sc->clip_pkt_out;
 }
 
-CourseMesh *draw_scene_mesh(CourseRenderCtx *ctx, CourseMesh *mesh)
+CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
 {
     int pass_cnt_f3_bias;
     int pass_cnt_g3_gt3;
@@ -1313,7 +1197,7 @@ CourseMesh *draw_scene_mesh(CourseRenderCtx *ctx, CourseMesh *mesh)
                     if (opz < 0) opz = -opz;
                     if (opz >= 800) {
                         int th;
-                        CourseRenderCtx *sc;
+                        SceneMeshRenderCtx *sc;
                         th = 5;
                         ctx->subdiv_max_depth = th;
                         th = 1152;
@@ -1443,7 +1327,7 @@ CourseMesh *draw_scene_mesh(CourseRenderCtx *ctx, CourseMesh *mesh)
                     uv1 = p->uv1;
                     uv23 = p->uv23;
                     if (area >= 1568) {
-                        CourseRenderCtx *sc;
+                        SceneMeshRenderCtx *sc;
                         ctx->subdiv_max_depth = 5;
                         sc = ctx;
                         ctx->save_hdr = hdr;

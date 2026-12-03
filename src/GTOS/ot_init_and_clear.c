@@ -7,7 +7,7 @@
 
 void ot_pool_init(u_long *ot0, u_long *ot1, unsigned int limit);
 
-void ot_init_and_clear(u_long *ot0, u_long *ot1, unsigned int limit)
+void ot_init_buffers(u_long *ot0, u_long *ot1, unsigned int limit)
 {
     ot_pool_init(ot0, ot1, limit);
     disp_clear_ot(DISP_BOTH);

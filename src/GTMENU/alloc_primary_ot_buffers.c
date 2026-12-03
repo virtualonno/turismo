@@ -1,11 +1,5 @@
 #include "heap.h"
-
-struct OtPoolAllocCfg {
-    int count;
-    void *a;
-    void *b;
-};
-extern struct OtPoolAllocCfg g_gtmenu_ot_pool_cfg;
+#include "ot_pool.h"
 
 void alloc_primary_ot_buffers(void)
 {

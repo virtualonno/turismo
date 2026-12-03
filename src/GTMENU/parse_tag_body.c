@@ -8,7 +8,7 @@ extern int g_gtmenu_page_vlink_color;
 extern int g_gtmenu_page_body_text_color;
 extern int g_gtmenu_page_bg_color;
 
-char *parse_tag_body(int list, char *stream)
+char *parse_tag_body(PageNode **list, char *stream)
 {
     char buf[64];
     int len;

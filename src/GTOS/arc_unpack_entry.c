@@ -2,11 +2,11 @@
 #include "carcade.h"
 #include "gtos_internal.h"
 
-void *lz77_decompress();
+void *gtzip_decompress();
 
 void arc_unpack_entry(int arc, int index, int dst, int unpack_flags)
 {
     CarcadeIndex *hdr = (CarcadeIndex *)arc;
 
-    lz77_decompress(dst, arc + hdr->entries[index].offset, hdr->entries[index].f8, unpack_flags);
+    gtzip_decompress(dst, arc + hdr->entries[index].offset, hdr->entries[index].f8, unpack_flags);
 }

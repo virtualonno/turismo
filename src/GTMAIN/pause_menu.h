@@ -1,12 +1,9 @@
 #ifndef PAUSE_MENU_H
 #define PAUSE_MENU_H
 
-struct MenuBox {
-    short x;
-    short y;
-    short w;
-    short h;
-};
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 
 enum { PAUSE_ITEM_GHOST = 7 };
 

@@ -5,7 +5,7 @@
 #include "race_menu_root.h"
 /* Menu runner: makes a menu context current, registering its ordering table with the OT pool and resetting both pads. */
 
-void player_pad_init_gtmain(PadState *pad);
+void player_pad_init(PadState *pad);
 
 void menu_context_init_gtmain(int menu)
 {
@@ -14,8 +14,8 @@ void menu_context_init_gtmain(int menu)
     ctx->ot_node.prio = 0;
     ctx->ot_node.len = 0x1001;
     ot_register(&ctx->ot_node);
-    player_pad_init_gtmain(&ctx->pad[0]);
-    player_pad_init_gtmain(&ctx->pad[1]);
+    player_pad_init(&ctx->pad[0]);
+    player_pad_init(&ctx->pad[1]);
     ctx->exiting = 0;
     ctx->slide = MENU_SCREEN_SLIDE_NONE;
     g_gtmain_menu_runner_ptr = menu;
@@ -23,8 +23,7 @@ void menu_context_init_gtmain(int menu)
 
 /* Root screen setup for the full-height race menus. */
 
-
-int menu_call_callback();
+int menu_call_callback(int (*fn)(void));
 
 void race_menu_set_root(struct MenuContext *menu, struct GTScreenDescriptor *screen)
 {

@@ -52,9 +52,9 @@ int car_logo_load_current_west(void);
 #else
 int car_logo_load_current(void);
 #endif
-void load_menu_page(char *);
+void load_menu_page(char *page_name);
 
-void confirm_open(int kind, int subject_text, short return_page, char subject_kind)
+void confirm_open(int kind, int subject_text, int return_page, int subject_kind)
 {
     void (**handler)(MenuEvent *);
     void (*previous)(MenuEvent *);

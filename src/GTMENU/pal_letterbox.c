@@ -1,6 +1,6 @@
 #include "screen_rect.h"
 
-void *draw_filled_rect(unsigned int *, unsigned int *, unsigned int);
+void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 void draw_pal_letterbox(int ot)
 {

@@ -4,11 +4,11 @@
 #include "gtend_internal.h"
 
 
-int xa_poll_state(int advance_state)
+int cd_check_xa_status(int advance_state)
 {
     int ret;
 
-    if (cd_probe_poll() != 0) {
+    if (cd_poll_disc_ready() != 0) {
         return 3;
     }
     ret = 2;

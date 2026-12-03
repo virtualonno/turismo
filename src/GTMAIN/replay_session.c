@@ -1,6 +1,7 @@
 #include "total_time.h"
 #include "lap_times.h"
 #include "course_indices.h"
+#include "game_mode.h"
 #include "gt_crt.h"
 
 typedef struct {
@@ -32,13 +33,13 @@ typedef struct {
 
 extern int replay_mode;
 extern int frame_rate_mode;
-extern int g_gtmain_race_lap_limit;
+extern short g_gtmain_race_lap_limit;
 extern unsigned char g_gtmain_configured_car_count;
 extern unsigned char current_course;
 extern unsigned char g_gtmain_course_ranking_idx;
 extern short g_gtmain_player_car_ids[];
 extern signed char g_gtmain_player_car_slot_meta[];
-extern char g_gtmain_ai_car_packed_ids[];
+extern short g_gtmain_ai_car_packed_ids[];
 extern char g_gtmain_player_car_records[];
 extern char g_gtmain_p2_car_record[];
 extern char g_gtmain_session_settings[];
@@ -47,12 +48,12 @@ extern int g_gtmain_active_stage_phase;
 extern char g_gtmain_replay_primary_buf[];
 extern char g_gtmain_car_param_db_buf[];
 
-void init_race_car_specs(char *, int, int, int);
-void set_speed_test_title(int);
+void init_race_car_specs(char *buf, int start_kind, int game_mode, int opponent_table);
+void set_speed_test_title(int test_idx);
 void license_set_title(void);
 int run_race_loop(void);
-void set_race_result_headings(int);
-void load_race_sfx_bank(int);
+void set_race_result_headings(int session);
+void load_race_sfx_bank(int bank_index);
 
 int run_replay_session(void)
 {
@@ -85,16 +86,16 @@ int run_replay_session(void)
     g_gtmain_player_car_slot_meta[3] = 1;
     g_gtmain_configured_car_count = r->f336;
     *(short *)&g_gtmain_race_lap_limit = r->f337;
-    load_race_sfx_bank(g_gtmain_active_event_kind == 4);
+    load_race_sfx_bank(g_gtmain_active_event_kind == GAME_MODE_LICENSE);
     set_race_result_headings(0);
     if (*(unsigned char *)g_gtmain_session_settings == 1) {
         g_gtmain_course_ranking_idx = arcade_course_ranking_index(current_course);
     }
     switch (g_gtmain_active_event_kind) {
-    case 4:
+    case GAME_MODE_LICENSE:
         license_set_title();
         break;
-    case 5:
+    case GAME_MODE_SPECIAL_EVENT:
         set_speed_test_title(*(unsigned char *)&g_gtmain_active_stage_phase);
         break;
     }

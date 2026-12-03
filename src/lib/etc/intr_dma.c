@@ -72,5 +72,4 @@ static void memclr(long *dst, long nwords)
     }
 }
 #else
-typedef int _sdk37_archive_only;
 #endif

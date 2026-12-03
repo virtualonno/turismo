@@ -42,7 +42,7 @@ The stub copies itself (`0x18C` bytes) to the unpacked end (`word 4`), then read
 
 ## Compressed Asset Header (`@(#)GT-ZIP`)
 
-Embedded boot splash images (`src/BOOT/splash_data.s`) and in-memory compressed assets use Polyphony's forward LZ77 container, read by `src/common/gtzip_unpack.c` (`include/common_gtzip_unpack.inl`) and decompressed by `src/common/gtzip_decompress.c` (`include/common_gtzip_decompress.inl`, using unaligned word accessors from `include/psx_hw.h`).
+Embedded boot splash images (`src/BOOT/splash_data.s`) and in-memory compressed assets use Polyphony's forward LZ77 container, read by `src/common/gtzip_unpack.c` and decompressed by `src/common/gtzip_decompress.c` (using unaligned word accessors from `include/psx_hw.h`).
 
 ### Header (16 Bytes)
 
@@ -52,33 +52,33 @@ Verified from extracted asset `boot_splash_main` (linked at symbol `k_boot_splas
 | ---: | ---: | --- | --- |
 | `+0x00` | 12 B | Magic string (NUL-padded) | `"@(#)GT-ZIP\0\0"` |
 | `+0x0C` | 4 B | Uncompressed byte length (little-endian `u32`) | `0x00025840` (`153,664` B) |
-| `+0x10` | var | Forward LZ77 bitstream | Payload passed to `src/common/gtzip_decompress.c` (`include/common_gtzip_decompress.inl`) |
+| `+0x10` | var | Forward LZ77 bitstream | Payload passed to `src/common/gtzip_decompress.c` |
 
-### Forward LZ77 Stream (`src/common/gtzip_decompress.c`, `include/common_gtzip_decompress.inl`)
+### Forward LZ77 Stream (`src/common/gtzip_decompress.c`)
 
 Uses the forward mirror of `PSLZ`'s token encoding:
 - **Flag byte:** 8 tokens, LSB first (`0` = literal, `1` = match).
 - **Match:** `len = byte0 + 3`; `dist = (byte1 & 0x7F) + 1` if bit 7 of `byte1` is clear, else `(((byte1 & 0x7F) << 8) | byte2) + 1`. Copies forward from `dst - dist`, using an unaligned 4-byte `lwr`/`lwl` + `swr`/`swl` fast loop when `dist >= 4` and `len >= 4`, falling back to a byte loop for short distances/tails.
-- **Reader contract (`src/common/gtzip_decompress.c` / `include/common_gtzip_decompress.inl`):** Bounds output to the caller's length and expects well-formed compressed input and in-range backward distances against already-written output; it is not a defensive parser for untrusted streams.
+- **Reader contract (`src/common/gtzip_decompress.c` / `src/common/gtzip_decompress.c`):** Bounds output to the caller's length and expects well-formed compressed input and in-range backward distances against already-written output; it is not a defensive parser for untrusted streams.
 
-### Streaming Ring-Buffer LZSS (`src/GTEND/cd_lzss_decompress.c`, `src/GTMENU/cd_read_lz_stream.c`)
+### Streaming Ring-Buffer LZSS (`src/common/cd_read_lz_stream.c`)
 
 Compressed `@(#)GT-ARC` entries use the same forward LZ77 token format without a `@(#)GT-ZIP` header (sizes come from the archive directory). The streaming decoder buffers **16 × 2,048 bytes (`32 KiB`) of compressed input** in a stack ring (`unsigned char ring[16][2048]`), starting at sector `offset >> 11` and intra-sector byte `offset & 0x7FF`, while previously written bytes in destination RAM supply the LZ77 match history.
 
 ## Persistent Cross-Executable State (`GtosSpuState`)
 
-Declared in `include/gtos_state.h` and transferred across every executable transition via PlayStation SPU RAM across byte addresses **`[0x2000, 0xD3BF]` inclusive** (`0xB3C0` = `46,016` bytes on all three builds; `src/BOOT/store_state.c`, `src/GTEND/gtos_state_load.c`, `src/GTEND/gtos_state_save.c`). All offsets below are measured from the base of the `GtosSpuState` record:
+Declared in `include/gtos_state.h` and transferred across every executable transition via PlayStation SPU RAM across byte addresses **`[0x2000, 0xD3BF]` inclusive** (`0xB3C0` = `46,016` bytes on all three builds; `src/BOOT/cd_load_store.c`, `src/GTEND/credits_init.c`, `src/GTEND/gtos_state_save.c`). All offsets below are measured from the base of the `GtosSpuState` record:
 
 | Offset (JP) | Offset (US / EU) | Size | Field |
 | --- | --- | ---: | --- |
 | `+0x0000` | `+0x0000` | `4` B | `magic` (little-endian `u32` integer mnemonic): `0x47544F53` (`"GTOS"`, LE bytes `53 4F 54 47`) in Japan; `0x47546F73` (`"GTos"`, LE bytes `73 6F 54 47`) in North America and Europe — stored as an integer constant, unlike literal on-disc ASCII `"PSLZ"`. |
 | `+0x0004` | `+0x0004` | `0xB390` B (JP) / `0xB394` B (US/EU) | `data`: game progress, garage, records, options, and handoff state (elapsed seconds word at record `+0x0040` = payload `+0x3C`, ending trigger byte at record `+0x6BF4`, player controller blocks `bindings[0]`/`bindings[1]` initialized in `src/BOOT/main.c`). |
-| `+0xB394` | `+0xB398` | `4` B | `checksum`: 32-bit EDC computed over half-open byte range **`[0, offsetof(checksum))`** (`0xB394` B JP / `0xB398` B US & EU; `src/BOOT/state_checksum.c`). |
+| `+0xB394` | `+0xB398` | `4` B | `checksum`: 32-bit EDC computed over half-open byte range **`[0, offsetof(checksum))`** (`0xB394` B JP / `0xB398` B US & EU; `src/BOOT/pad_vsync.c`). |
 | `+0xB398` | `+0xB39C` | `0x28` B (JP) / `0x24` B (US/EU) | `pad`: trailing bytes transferred to and from SPU RAM to round the DMA to `0xB3C0` bytes; not covered by the EDC and not required by the loader to be zero. |
 
-On load (`src/GTEND/gtos_state_load.c`), if either `state->magic != GTOS_STATE_MAGIC` or `state->checksum != expected`, the loader zeroes all `0xB3C0` bytes **and immediately reinstates `state->magic = GTOS_STATE_MAGIC`**.
+On load (`src/GTEND/credits_init.c`), if either `state->magic != GTOS_STATE_MAGIC` or `state->checksum != expected`, the loader zeroes all `0xB3C0` bytes **and immediately reinstates `state->magic = GTOS_STATE_MAGIC`**.
 
-### Shared 32-Bit EDC Recurrence (`src/BOOT/state_checksum.c`)
+### Shared 32-Bit EDC Recurrence (`src/BOOT/pad_vsync.c`)
 
 `GtosSpuState`, Memory Card game saves, car settings (`SettingData`), and replay headers share one deterministic 32-bit corruption check (`state_checksum` / `calc_edc` / `compute_edc_checksum`), seeded with `sum = 0xAAAA` and `crc = 0x3770`:
 
@@ -107,7 +107,7 @@ Note the exact bit recurrence: each step shifts `crc` left, conditionally XORs p
   - `in_hdr[0..1]`: copied verbatim to `out[0..1]` (`out[0] << 2` gives the output byte budget padded with `0xFE00` end-of-block words).
   - `in_hdr[2..3]`: frame width and height in pixels; macroblock count is `((w + 15) >> 4) * ((h + 15) >> 4) * 6` (six 8×8 blocks per 16×16 macroblock).
   - `in_hdr[4]`: compressed byte length of the split DC coefficient buffer immediately following at `in_hdr + 5`.
-- **DC stream:** Decompressed via forward LZ77 (`src/GTEND/lzss_decompress.c`) into a stack buffer (`blocks * 2` bytes) stored planar as `blocks` high bytes followed by `blocks` low bytes.
+- **DC stream:** Decompressed via forward LZ77 (`src/common/gtzip_decompress.c`) into a stack buffer (`blocks * 2` bytes) stored planar as `blocks` high bytes followed by `blocks` low bytes.
 - **AC stream:** Variable-length Huffman/escape codes following the DC payload, decoded using GTE `LZCS` into a 64-word-per-leading-zero lookup table, emitting `0xFE00` EOB markers and 16-bit escaped coefficients when `lz == 5`.
 
 ## The files
@@ -145,7 +145,7 @@ All three retail discs are single-track MODE2/2352 CD-ROMs with root volume ID `
 
 ## Universal Archive Container (`@(#)GT-ARC`)
 
-Used by `CAR.DAT`, `CARCADE.DAT`, `COURSE.DAT`, `MENU_IMG.ARC`, `MENU_RAW.ARC`, `ARCADE.DAT`, and `ARCADE2.DAT`, verified from `src/GTMENU/cd_open_archive_header.c`, `src/GTMENU/cd_load_archive_entry.c`, `src/GTMENU/menu_img_open.c`, and `src/GTOS/carcade.h`:
+Used by `CAR.DAT`, `CARCADE.DAT`, `COURSE.DAT`, `MENU_IMG.ARC`, `MENU_RAW.ARC`, `ARCADE.DAT`, and `ARCADE2.DAT`, verified from `src/common/archive_read_header.c`, `src/common/archive_read_entry.c`, `src/GTMENU/menu_img_open.c`, and `src/GTOS/carcade.h`:
 
 ### Header (16 Bytes) and Entry Table
 
@@ -158,7 +158,7 @@ Used by `CAR.DAT`, `CARCADE.DAT`, `COURSE.DAT`, `MENU_IMG.ARC`, `MENU_RAW.ARC`, 
 
 ### Two Separate Lookups: `MENU_RAW.ARC` and `MENU_IMG.ARC`
 
-`GTMENU` maintains **two separate name-to-index catalogs**, both rooted in `MENU_RAW.ARC` (`src/GTMENU/init_menu_resource_archive.c`, `src/GTMENU/load_menu_resource_by_name.c`, `src/GTMENU/menu_img_open.c`, `src/GTMENU/menu_img_load.c`):
+`GTMENU` maintains **two separate name-to-index catalogs**, both rooted in `MENU_RAW.ARC` (`src/GTMENU/menu_resource_archive.c`, `src/GTMENU/menu_img_open.c`):
 
 ```
 MENU_RAW.ARC (loaded into RAM at g_gtmenu_raw_arc_base)
@@ -175,7 +175,7 @@ MENU_RAW.ARC (loaded into RAM at g_gtmenu_raw_arc_base)
 
 ## System Environment File (`SYSTEM.DAT` / `@(#)GTENV`)
 
-Loaded into a 16 KiB buffer (`g_system_dat_buf`) by `load_system_dat` / `system_dat_load` (`src/GTMENU/load_system_dat.c`, `src/GTMAIN/load_system_dat.c`, `src/GTEND/system_dat_load.c`). File sizes are `14,568` B (JP), `14,768` B (US), and `14,832` B (EU).
+Loaded into a 16 KiB buffer (`g_system_dat_buf`) by `load_system_dat` / `system_dat_load` (`src/common/load_system_dat.c`, `src/GTEND/credits_init.c`). File sizes are `14,568` B (JP), `14,768` B (US), and `14,832` B (EU).
 
 | Offset (from file start) | Size | Field (`SystemDat`) | Description |
 | ---: | ---: | --- | --- |
@@ -210,11 +210,11 @@ Key structural facts from the expanded tables:
 
 ## Pre-Tokenized Binary HTML Pages (`*.HTM` in `MENU_RAW.ARC` Entry 5)
 
-Verified from `load_menu_page` (`src/GTMENU/load_menu_page.c`) and `parse_tag_*` (`src/GTMENU/parse_tag_anchor.c`..`src/GTMENU/parse_tag_list_types.c`):
+Verified from `load_menu_page` (`src/GTMENU/flush_menu_frames.c`) and `parse_tag_*` (`src/GTMENU/page_tag_parse.c`..`src/GTMENU/page_tag_table_parse.c`):
 
 - **Header:** `0x10`-byte binary header skipped before token parsing (`p += 0x10`).
 - **Token Stream:** Terminated by `0x00`. Each opcode byte encodes `closing = (byte & 0x80) != 0` and `tag_id = byte & 0x7F`. `load_menu_page` dispatches **23 explicit non-text opcode cases** (`0x01` `<A>`, `0x05` `<AREA>`, `0x09` `<BASEFONT>`, `0x0D` `<BODY>`, `0x0E` `<BR>`, `0x0F` `<CAPTION>`, `0x17` `<DIV>`, `0x18` `<DL>`, `0x1B` `<FONT>`, `0x1C` `<H*>`, `0x1E` `<FRAMESET>`, `0x27` `<HR>`, `0x29` `<IMG>`, `0x2F` `<MAP>`, `0x33` `<OL>`, `0x34` skip-byte, `0x35` `<P>`, `0x3A` `<LI>`, `0x40` `<TABLE>`, `0x41` `<TD>`, `0x44` `<TH>`, `0x46` `<TR>`, `0x49` `<UL>`), **plus** inline text opcode `0x42` (`read_page_string`), **plus** a default 1-byte node path for any other opcode.
-- **Tag Payloads (tag-specific, not uniform):** Many opening tags carry an 8-bit or 16-bit attribute presence bitmask followed by only present attributes (little-endian `s16`, 24-bit RGB `read_u24_le`, or length-prefixed strings), **but `<AREA>` (`0x05`, `src/GTMENU/parse_tag_area.c`) does not use an attribute mask**. Its exact binary read order is:
+- **Tag Payloads (tag-specific, not uniform):** Many opening tags carry an 8-bit or 16-bit attribute presence bitmask followed by only present attributes (little-endian `s16`, 24-bit RGB `read_u24_le`, or length-prefixed strings), **but `<AREA>` (`0x05`, `src/GTMENU/page_tag_parse.c`) does not use an attribute mask**. Its exact binary read order is:
   1. `u8` opcode (`0x05`),
   2. `u8 shape` (`1` = `AREA_RECT`, `2` = `AREA_CIRCLE`),
   3. dummy `s16` (read and discarded),
@@ -223,15 +223,15 @@ Verified from `load_menu_page` (`src/GTMENU/load_menu_page.c`) and `parse_tag_*`
 
 ## Car Assets (`CAR.DAT`), Course Header (`COURSE.DAT`), and Movie Sectors (`STREAM.DAT`)
 
-- **`CAR.DAT` Entry Pairs (`src/GTMENU/load_car_slots.c`, `car_file_set_base.c`):** Inside its `@(#)GT-ARC` container, each car occupies two consecutive entries: `2 * (id + car_file_base)` holds `CarTexFile` (32-byte header, two 32-byte metadata blocks `blk0`/`blk1`, raw pixel data at `+0x60`, and consecutive `0x200`-byte CLUT palettes starting at `+0x8060`, one per paint color), and `2 * (id + car_file_base) + 1` holds the 3D car body/wheel/shadow geometry. `car_file_base` is `0` for stock cars and `car_count` for Racing Modification bodies.
+- **`CAR.DAT` Entry Pairs (`src/GTMENU/car_file_slots.c`, `car_file_set_base.c`):** Inside its `@(#)GT-ARC` container, each car occupies two consecutive entries: `2 * (id + car_file_base)` holds `CarTexFile` (32-byte header, two 32-byte metadata blocks `blk0`/`blk1`, raw pixel data at `+0x60`, and consecutive `0x200`-byte CLUT palettes starting at `+0x8060`, one per paint color), and `2 * (id + car_file_base) + 1` holds the 3D car body/wheel/shadow geometry. `car_file_base` is `0` for stock cars and `car_count` for Racing Modification bodies.
 - **`COURSE.DAT` Header (`CourseData`, `src/GTMAIN/course_data.h`, `course_data.c`):** Fixed up in place by `course_set_pointers`: `+0x10` `nodes` (`TrackNodes`), `+0x14` `models` (`ModelTable`), `+0x18` `camera_events` (`CameraEventList`), `+0x1C` `gap_point_count`, `+0x20` `gap_points[8]`, `+0x40` `grid_origin[3]`, `+0x4C` `grid_angle` (`4096` = 360°), `+0x50` `grid_pos[16][3]`, and `+0x110` `objects[33]` (first 32 visibility-masked, index 32 always drawn).
-- **`STREAM.DAT` Video Sectors (`MovieSectorHeader`, `src/GTOS/movie_ring_push_sector.c`, `src/GTEND/movie_ring_read_sector.c`):** Video chunks sit in **Mode 2 Form 1** sectors (submode `0x48`, Form 2 bit `0x20` clear), interleaved with Form 2 XA audio sectors. Each Form 1 video sector carries an `8`-byte XA subheader followed by `2,048` bytes of user data: a `32`-byte `MovieSectorHeader` (`u16 magic = 0x0160`, `u16 type = 0x5349` `"IS"`, `u16 sector`, `u16 sectors`, `u32 frame`, `u32 unk_0c`, `u32 last_frame` masked with `0x3FFFFFFF`, `u32 unk_14[3]`) and `504` words (`2,016` B) of custom MDEC frame data (`32 + 2,016 = 2,048` B; the CD reader pulls 10 words covering subheader + header, then 504 words of video).
+- **`STREAM.DAT` Video Sectors (`MovieSectorHeader`, `src/GTOS/movie_ring.c`, `src/GTEND/movie_ring.c`):** Video chunks sit in **Mode 2 Form 1** sectors (submode `0x48`, Form 2 bit `0x20` clear), interleaved with Form 2 XA audio sectors. Each Form 1 video sector carries an `8`-byte XA subheader followed by `2,048` bytes of user data: a `32`-byte `MovieSectorHeader` (`u16 magic = 0x0160`, `u16 type = 0x5349` `"IS"`, `u16 sector`, `u16 sectors`, `u32 frame`, `u32 unk_0c`, `u32 last_frame` masked with `0x3FFFFFFF`, `u32 unk_14[3]`) and `504` words (`2,016` B) of custom MDEC frame data (`32 + 2,016 = 2,048` B; the CD reader pulls 10 words covering subheader + header, then 504 words of video).
 
 ## Memory Card Save, Setting, and Replay Formats
 
 The Memory Card file is not a raw dump of SPU RAM:
 - **Directory Frame (`McDirFrame`, `include/mc_dir_frame.h`):** Card sectors `1..15` describe blocks `1..15` (`state = 0x51` for a file's initial block, `int size`, `short next` chain ending at `-1`, `char name[22]`).
-- **Garage Save (`*GT`, 5 blocks — `BISCPS-10045GT` / `BASCUS-94194GT` / `BESCES-00984GT`):** When writing a garage save (`src/GTMENU/garage_save.h`, `save_pack_buf.c`, `save_checksum_ok.c`), `GTMENU` copies the live payload, increments each owned car code in the copy, and then computes the 32-bit EDC. On load (`src/GTOS/game_data_unpack.c`), `GTOS` accepts the record only if the word at `+0x6BA4` matches the EDC of the preceding `0x6BA4` bytes, and only then copies `0x6BA8` bytes into game RAM.
+- **Garage Save (`*GT`, 5 blocks — `BISCPS-10045GT` / `BASCUS-94194GT` / `BESCES-00984GT`):** When writing a garage save (`src/GTMENU/garage_save.h`, `save_pack_buf.c`, `save_checksum_ok.c`), `GTMENU` copies the live payload, increments each owned car code in the copy, and then computes the 32-bit EDC. On load (`src/GTOS/game_data_pack.c`), `GTOS` accepts the record only if the word at `+0x6BA4` matches the EDC of the preceding `0x6BA4` bytes, and only then copies `0x6BA8` bytes into game RAM.
 - **Car Settings (`*CS`, 2 blocks — `struct SettingData`, `include/setting.h`):** Total `0x3864` (`14,436`) bytes: `0x200`-byte PlayStation `SC` header/icon, followed at `+0x0200` by `120` × `116`-byte `SettingEntry` slots (`char name[18]`, `char data[96]`, `short used`), and at `+0x3860` the 4-byte `edc` over the preceding `0x3860` bytes (`setting_update_edc` and `setting_verify_edc` in `src/GTOS/setting_update_edc.c`).
 - **Replay / Ghost (`*RT`, variable blocks — `src/GTMAIN/replay_edc.c`, `input_stream.h`):** The `0x1780`-byte replay header clears its EDC field at `+0x1708` while computing the EDC over `0x1780` bytes (testing header integrity, not necessarily every trailing input-stream payload frame). Following the header, `struct InputStream` stores delta-masked RLE controller frames (header bits `3..6` flag `{ pad_flags, buttons, steer, pedals }` with 4-bit throttle/brake nibbles; bits `0..2` + optional bit-7 1-to-4-byte prefix code encode repeat count; see [systems/race-flow-and-replay.md](systems/race-flow-and-replay.md)).
 

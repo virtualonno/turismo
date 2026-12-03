@@ -1,21 +1,21 @@
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 
-extern const char k_gtmenu_special_race_car_tsplr[];
-extern const char k_gtmenu_special_race_car_thvr[];
-extern const char k_gtmenu_special_race_car_tplr[];
-extern const char k_gtmenu_special_race_car_nl33r[];
-extern const char k_gtmenu_special_race_car_n15r[];
-extern const char k_gtmenu_special_race_car_mgtlr[];
-extern const char k_gtmenu_special_race_car_mtor[];
-extern const char k_gtmenu_special_race_car_hnslr[];
-extern const char k_gtmenu_special_race_car_herr[];
-extern const char k_gtmenu_special_race_car_afn7r[];
-extern const char k_gtmenu_special_race_car_aa7r[];
-extern const char k_gtmenu_special_race_car_sipxr[];
-extern const char k_gtmenu_special_race_car_dpgr[];
-extern const char k_gtmenu_special_race_car_dphr[];
-extern const char k_gtmenu_special_race_car_vrbr[];
+static const char k_gtmenu_special_race_car_tsplr[];
+static const char k_gtmenu_special_race_car_thvr[];
+static const char k_gtmenu_special_race_car_tplr[];
+static const char k_gtmenu_special_race_car_nl33r[];
+static const char k_gtmenu_special_race_car_n15r[];
+static const char k_gtmenu_special_race_car_mgtlr[];
+static const char k_gtmenu_special_race_car_mtor[];
+static const char k_gtmenu_special_race_car_hnslr[];
+static const char k_gtmenu_special_race_car_herr[];
+static const char k_gtmenu_special_race_car_afn7r[];
+static const char k_gtmenu_special_race_car_aa7r[];
+static const char k_gtmenu_special_race_car_sipxr[];
+static const char k_gtmenu_special_race_car_dpgr[];
+static const char k_gtmenu_special_race_car_dphr[];
+static const char k_gtmenu_special_race_car_vrbr[];
 static char *g_gtmenu_special_race_car_codes[16] = {
     (void *)&k_gtmenu_special_race_car_tsplr, (void *)&k_gtmenu_special_race_car_thvr, (void *)&k_gtmenu_special_race_car_tplr, (void *)&k_gtmenu_special_race_car_nl33r,
     (void *)&k_gtmenu_special_race_car_n15r, (void *)&k_gtmenu_special_race_car_mgtlr, (void *)&k_gtmenu_special_race_car_mtor, (void *)&k_gtmenu_special_race_car_hnslr,

@@ -15,7 +15,7 @@ int gtos_pad_update(void)
     int one;
     unsigned char type;
 
-    crt_memcpy(g_gtos_pad_latched_bufs, g_gtos_pad_dma_bufs, 0x80);
+    crt_memcpy(g_pad_snapshot_buf, g_gtos_pad_dma_bufs, 0x80);
     mgr = (PadMgr *)g_gtos_pad_mgr_state;
     crt_memset(mgr->type_count, 0, sizeof(mgr->type_count));
     present = pad_act_poll_all(mgr);

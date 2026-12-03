@@ -2,8 +2,8 @@
 #ifdef VERSION_EU
 extern int g_gtos_eu_sysdat_car_names;
 int car_table_count();
-int car_display_name(int car_index);
-int pstr_skip();
+int car_display_name(int index);
+char *pstr_skip(char *p, int count);
 int strcmp();
 
 int course_index(char *name)
@@ -28,6 +28,6 @@ int course_index(char *name)
 
 int machine_name(int car)
 {
-    return pstr_skip(g_gtos_eu_sysdat_car_names, car) + 1;
+    return (int)(pstr_skip((char *)g_gtos_eu_sysdat_car_names, car) + 1);
 }
 #endif

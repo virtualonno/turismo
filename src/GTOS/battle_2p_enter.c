@@ -1,18 +1,17 @@
+/* Entry handler for the 2P BATTLE screen. */
 #include "arcade_bonus.h"
 
-/* Entry handler for the 2P BATTLE screen. */
-
-#ifdef VERSION_US
+#ifdef VERSION_WEST
 #include "scroll_menu.h"
 
 extern struct ScrollMenu g_gtos_2p_maker_menu_p1_us;
 extern struct ScrollMenu g_gtos_2p_maker_menu_p2_us;
-extern signed char g_gtos_us_versus_p1_ready_flag;
+extern signed char g_gtos_car_sel_step_p1;
 extern signed char g_gtos_us_versus_p2_ready_flag;
 extern unsigned char g_gtos_us_selected_language;
-void arcade_midi_start(int);
-void carcade_select_car_slot(int, int);
-void carcade_cancel_player_load(int);
+void arcade_midi_start(int track_index);
+void carcade_select_car_slot(int car, int slot);
+void carcade_cancel_player_load(int player);
 void carcade_cancel_all_loads(void);
 void arcade_xa_stop(void);
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
@@ -38,7 +37,7 @@ int battle_2p_enter(void)
     carcade_cancel_player_load(1);
     carcade_select_car_slot(0, 0);
     carcade_select_car_slot(0, 1);
-    g_gtos_us_versus_p1_ready_flag = 0;
+    g_gtos_car_sel_step_p1 = 0;
     g_gtos_us_versus_p2_ready_flag = 0;
     scroll_menu_reset_gtos(list0);
     scroll_menu_reset_gtos(list1);

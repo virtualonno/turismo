@@ -3,7 +3,6 @@
 #include "choice.h"
 #include "gtmain_internal.h"
 
-
 int mc_choice_input_gtmain(unsigned short *pad, Choice *choice)
 {
     int ret = -1;

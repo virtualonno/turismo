@@ -29,7 +29,7 @@ int g_gtend_credits_item_count = 270;
 #endif
 int g_gtend_credits_total_height = 0;
 extern CreditItem credit_items[];
-int font_measure_string_gtend(int, char *);
+int font_string_width(int font, char *s);
 
 void credits_layout_build(void)
 {
@@ -102,7 +102,7 @@ void credits_layout_build(void)
             break;
         }
         credit_items[g_gtend_credits_item_count].y = g_gtend_credits_total_height;
-        credit_items[g_gtend_credits_item_count].w = font_measure_string_gtend(credit_items[g_gtend_credits_item_count].font, credit_items[g_gtend_credits_item_count].str);
+        credit_items[g_gtend_credits_item_count].w = font_string_width(credit_items[g_gtend_credits_item_count].font, credit_items[g_gtend_credits_item_count].str);
         credit_items[g_gtend_credits_item_count].x = 608 - credit_items[g_gtend_credits_item_count].w;
         switch (k_gtend_credits_source_table[i].type) {
 #if defined(VERSION_EU)

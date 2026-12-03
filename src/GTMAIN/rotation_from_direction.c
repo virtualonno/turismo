@@ -21,7 +21,7 @@ static inline void gte_load_dir_xz(int ir1, int ir2)
         : : "r"(ir1), "r"(ir2));
 }
 
-int fixed_sqrt(int, int);
+int fixed_sqrt(unsigned int value, int fraction);
 
 void rotation_from_direction(MATRIX *out, long *dir)
 {

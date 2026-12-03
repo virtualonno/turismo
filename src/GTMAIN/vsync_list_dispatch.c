@@ -1,7 +1,6 @@
 #include "vsync_list.h"
 #include "gtmain_internal.h"
 
-
 void vsync_list_dispatch_gtend(void)
 {
     struct VSyncNode *p = g_gtmain_vsync_cb_list_head;

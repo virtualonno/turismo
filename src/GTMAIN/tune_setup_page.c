@@ -14,11 +14,8 @@ int tune_part_summary_draw(int, int, int, int, int);
 struct GTScreenDescriptor tune_part_summary_screen = {
     0, g_gtmain_str_tune_change_parts_title, tune_part_summary_input, tune_part_summary_draw, change_parts_init, menu_screen_noop, 10,
 };
-asm("\t.globl g_gtmain_change_parts_screen_desc\ng_gtmain_change_parts_screen_desc = tune_part_summary_screen\n"
-#ifdef VERSION_US
-    "\t.globl g_gtmain_btn_label_l1\ng_gtmain_btn_label_l1 = tune_part_summary_screen\n"
-#endif
-);
+asm("\t.globl g_gtmain_change_parts_screen_desc\n"
+    "g_gtmain_change_parts_screen_desc = tune_part_summary_screen\n");
 struct TuneGroupMenu;
 extern struct TuneGroupMenu g_tune_group_0, g_tune_group_1, g_tune_group_2, g_tune_group_3;
 void *tune_group_menus[4] = {
@@ -37,6 +34,6 @@ int tune_setup_page(int kind)
     return ((int *)tune_setup_pages)[kind];
 }
 
-extern char g_gtmain_setup_suspension_page[], g_gtmain_setup_engine_page[], g_gtmain_setup_aero_page[];
-void *tune_setup_pages[3] = { g_gtmain_setup_suspension_page, g_gtmain_setup_engine_page, g_gtmain_setup_aero_page };
+extern char setup_suspension_page[], setup_engine_page[], setup_aero_page[];
+void *tune_setup_pages[3] = { setup_suspension_page, setup_engine_page, setup_aero_page };
 #endif

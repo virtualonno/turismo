@@ -1,256 +1,11 @@
-#include <sys/types.h>
-#include <libgte.h>
-#include <libgpu.h>
-#include "camera_view.h"
-#include "gt_render.h"
-#include "gt_mesh_render.h"
+#include "course_block_types.h"
 
-typedef struct {
-    SVECTOR *verts;                  /* 0 */
-    void *polys;                     /* 4 */
-    int before_counts_padding[10];   /* 8..47 */
-    unsigned short n_f3;             /* 48 */
-    unsigned short n_f4;             /* 50 */
-    unsigned short n_g3;             /* 52 */
-    unsigned short n_g4;             /* 54 */
-    unsigned short n_ft3;            /* 56 */
-    unsigned short n_ft4;            /* 58 */
-    unsigned short n_gt3;            /* 60 */
-    unsigned short n_gt4;            /* 62 */
-    unsigned short n_billboards;     /* 64 */
-    unsigned short n_flares;         /* 66 */
-} CourseMesh;
-
-typedef struct {
-    char before_lod_padding[148];    /* 0..147 */
-    CourseMesh *lod_mesh;            /* 148 */
-    char after_lod_padding[12];      /* 152..163 */
-    CourseMesh main_mesh;            /* 164.. */
-} CourseBlock;
-
-typedef struct {
-    unsigned short area_thresh;      /* 0 */
-    unsigned short after_thresh_padding;
-    unsigned int hi[3];              /* 4, 8, 12 */
-    unsigned int lo[3];              /* 16, 20, 24 */
-    unsigned int pad1c;              /* 28 */
-} CourseTexEntry;
-
-typedef struct {
-    unsigned int hdr;                /* 0: v0[0..8], v1[9..17], v2[18..26], ot_bias[27..28], flags */
-    unsigned int w1;                 /* 4: tex index / nofog(bit 27) */
-    unsigned int rgb;                /* 8 */
-} CoursePolyF3;
-
-typedef struct {
-    unsigned int hdr;                /* 0: v0, v1, v2, ot_bias, flags */
-    unsigned int w1;                 /* 4: v3[0..8], tex index, nofog(bit 27) */
-    unsigned int rgb;                /* 8 */
-} CoursePolyF4;
-
-typedef struct {
-    unsigned int hdr;                /* 0 */
-    unsigned int w1;                 /* 4 */
-    unsigned int rgb0;               /* 8 */
-    unsigned int rgb1;               /* 12 */
-    unsigned int rgb2;               /* 16 */
-} CoursePolyG3;
-
-typedef struct {
-    unsigned int hdr;                /* 0 */
-    unsigned int w1;                 /* 4 */
-    unsigned int rgb0;               /* 8 */
-    unsigned int rgb1;               /* 12 */
-    unsigned int rgb2;               /* 16 */
-    unsigned int rgb3;               /* 20 */
-} CoursePolyG4;
-
-typedef union {
-    POLY_G4 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int xy0;
-        unsigned int rgb1;
-        unsigned int xy1;
-        unsigned int rgb2;
-        unsigned int xy2;
-        unsigned int rgb3;
-        unsigned int xy3;
-    } w;
-} PktG4;
-
-typedef union {
-    POLY_FT3 p;
-    struct {
-        unsigned char next[3];
-        unsigned char len;
-        unsigned int rgb0;
-        unsigned int xy0;
-        unsigned int uv0_clut;
-        unsigned int xy1;
-        unsigned int uv1_tpage;
-        unsigned int xy2;
-        unsigned int uv2_pad;
-    } w;
-} PktFT3;
-
-typedef union {
-    POLY_FT4 p;
-    struct {
-        unsigned char next[3];
-        unsigned char len;
-        unsigned int rgb0;
-        unsigned int xy0;
-        unsigned int uv0_clut;
-        unsigned int xy1;
-        unsigned int uv1_tpage;
-        unsigned int xy2;
-        unsigned int uv2_pad;
-        unsigned int xy3;
-        unsigned int uv3_pad;
-    } w;
-} PktFT4;
-
-typedef union {
-    POLY_GT3 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int xy0;
-        unsigned int uv0_clut;
-        unsigned int rgb1;
-        unsigned int xy1;
-        unsigned int uv1_tpage;
-        unsigned int rgb2;
-        unsigned int xy2;
-        unsigned int uv2_pad;
-    } w;
-} PktGT3;
-
-typedef union {
-    POLY_GT4 p;
-    struct {
-        unsigned int tag;
-        unsigned int rgb0;
-        unsigned int xy0;
-        unsigned int uv0_clut;
-        unsigned int rgb1;
-        unsigned int xy1;
-        unsigned int uv1_tpage;
-        unsigned int rgb2;
-        unsigned int xy2;
-        unsigned int uv2_pad;
-        unsigned int rgb3;
-        unsigned int xy3;
-        unsigned int uv3_pad;
-    } w;
-} PktGT4;
-
-typedef struct {
-    GtVec3Word pos;                  /* 0..7 */
-    union {
-        struct {
-            short sx;
-            short sy;
-        } c;
-        unsigned int sxy;
-    } scr;                           /* 8..11 */
-    short u;                         /* 12..13 */
-    short v;                         /* 14..15 */
-    unsigned int rgb;                /* 16..19 */
-    int pad[3];                      /* 20..31 */
-} ClipVert;
-
-typedef struct {
-    short flags;                     /* 0..1 */
-    union {
-        struct {
-            unsigned char u;
-            unsigned char v;
-        } b;
-        unsigned short pair;
-    } uv;                            /* 2..3 */
-    GtVec3Word pos;                  /* 4..11 */
-    union {
-        struct {
-            short sx;
-            short sy;
-        } c;
-        unsigned int sxy;
-    } scr;                           /* 12..15 */
-} SubdivVert;
-
-typedef struct {
-    CameraView *camera;              /* 0 */
-    short scr_w;                     /* 4 */
-    short scr_h;                     /* 6 */
-    unsigned short near_z;           /* 8 */
-    short pad0a[15];                 /* 10..39 */
-    unsigned short pos_shift;        /* 40 */
-    short mat_shift;                 /* 42 */
-    int cam_pos[3];                  /* 44..55 */
-    SVECTOR obj_cam;                 /* 56..63 */
-    short cam_mat[10];               /* 64..83 */
-    int cam_trans[3];                /* 84..95 */
-    union {
-        short s[10];
-        int w[5];
-    } mv_mat;                        /* 96..115 */
-    int after_mv_mat_padding[10];    /* 116..155 */
-    unsigned int clip_rgb;           /* 156 */
-    unsigned int subdiv_rgb;         /* 160 */
-    union {
-        unsigned int word;
-        struct {
-            unsigned short clut;
-            unsigned short tpage;
-        } h;
-    } clip_tex;                      /* 164 */
-    unsigned int *clip_ot;           /* 168 */
-    void *clip_pkt;                  /* 172 */
-    void *subdiv_last;               /* 176 */
-    void *clip_pkt_out;              /* 180 */
-    union {
-        short clip_nverts;
-        int subdiv_thresh;
-    } u184;                          /* 184 */
-    unsigned short subdiv_max_depth; /* 188 */
-    short padbe[3];                  /* 190..195 */
-    signed char subdiv_idx[8];       /* 196..203 */
-    SubdivVert *subdiv_stk[25];      /* 204..303 */
-    union {
-        SubdivVert subdiv_v[38];     /* 304..911 */
-        struct {
-            char pad[20];            /* 304..323 */
-            ClipVert v[4];           /* 324..451 */
-        } clip;
-    } scratch;                       /* 304..911 */
-    int after_subdiv_padding[3];     /* 912..923 */
-    int flip_cull;                   /* 924 */
-    CourseBlock *obj;                /* 928 */
-    CourseMesh *mesh;                /* 932 */
-    SVECTOR *verts;                  /* 936 */
-    unsigned short *fog_lut;         /* 940 */
-    CourseTexEntry *tex_table;       /* 944 */
-    unsigned int *ot;                /* 948 */
-    void *pkt;                       /* 952 */
-    void *poly_ptr;                  /* 956 */
-    SVECTOR *save_v0;                /* 960 */
-    SVECTOR *save_v1;                /* 964 */
-    SVECTOR *save_v2;                /* 968 */
-    int pad3cc;                      /* 972 */
-    unsigned int save_hdr;           /* 976 */
-    int unused_before_save_count;    /* 980 */
-    int save_count;                  /* 984 */
-} CourseRenderCtx;
-
-void setup_course_block_matrix(CourseRenderCtx *ctx, CourseBlock *obj);
+void setup_course_block_matrix(void *c, void *t);
 int clip_poly_flat(void *ctx);
 int clip_poly_g(void *ctx);
 int clip_poly_gt(void *ctx);
-void *draw_course_billboards(CourseRenderCtx *ctx, void *poly_ptr, int count);
-int draw_course_light_flares(CourseRenderCtx *ctx, void *poly_ptr, int count);
+void *draw_course_billboards(void *ctx, void *poly_ptr, int count);
+int draw_course_light_flares(CourseBlockRenderCtx *ctx, void *poly_ptr, int count);
 
 /* Local COP2 hardware helpers (static inline avoids duplicated macro bodies
  * across translation units while preserving exact noreorder hazard pairings). */
@@ -273,7 +28,7 @@ static __inline__ void course_clip_set_rgb012(unsigned int c1, unsigned int c2, 
     __asm__ volatile (".set noreorder\n\tmtc2 %0, $22\n\t.set reorder" : : "r"(c3));
 }
 
-static __inline__ void course_clip_ld_rgb_dp(const CoursePolyF3 *p_rec, int dp)
+static __inline__ void course_clip_ld_rgb_dp(const CoursePolyFlat *p_rec, int dp)
 {
     __asm__ volatile (
         ".set noreorder\n\t"
@@ -282,16 +37,6 @@ static __inline__ void course_clip_ld_rgb_dp(const CoursePolyF3 *p_rec, int dp)
         ".set reorder"
         : : "r"(p_rec), "r"(dp));
 }
-
-#define COURSE_CLIP_LD_G3_RGB_DP(p_rec, c0, dp) __asm__ volatile ( \
-    ".set noreorder\n\t" \
-    "lwc2 $21, %0\n\t" \
-    "lwc2 $22, %1\n\t" \
-    "mtc2 %2, $6\n\t" \
-    "mtc2 %2, $20\n\t" \
-    "mtc2 %3, $8\n\t" \
-    ".set reorder" \
-    : : "m"((p_rec)->rgb1), "m"((p_rec)->rgb2), "r"(c0), "r"(dp))
 
 #define COURSE_CLIP_MT_V0_READ_OPZ(v3_xy, v3_z, opz) { \
     __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(v3_xy)); \
@@ -494,7 +239,7 @@ static __inline__ void course_clip_store_v012_pos(GtVec3Word *sv0, GtVec3Word *s
 #define BBOX4_CHECK(sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject) \
     BBOX4_CHECK_CORE(sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject, (flg) |= (cap - span))
 
-void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
+void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
 {
     int pass_shift_s;
     unsigned int pass_subdiv_or_hdr;
@@ -539,15 +284,15 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
         pass_w1_17 = (unsigned int)(obj->lod_mesh);
     }
     ctx->obj = obj;
-    ctx->verts = ((CourseMesh *)pass_w1_17)->verts;
+    ctx->verts = ((CourseBlockMesh *)pass_w1_17)->verts;
     setup_course_block_matrix(ctx, obj);
-    { void *p0 = ((CourseMesh *)pass_w1_17)->polys; ctx->poly_ptr = p0; }
+    { void *p0 = ((CourseBlockMesh *)pass_w1_17)->polys; ctx->poly_ptr = p0; }
 
     /* 1. POLY_F3 */
     {
-        CoursePolyF3 *poly = (CoursePolyF3 *)ctx->poly_ptr;
-        pass_count_flg = ((CourseMesh *)pass_w1_17)->n_f3;
-        ctx->mesh = (CourseMesh *)pass_w1_17;
+        CoursePolyFlat *poly = (CoursePolyFlat *)ctx->poly_ptr;
+        pass_count_flg = ((CourseBlockMesh *)pass_w1_17)->n_f3;
+        ctx->mesh = (CourseBlockMesh *)pass_w1_17;
         if ((unsigned short)pass_count_flg != 0) {
             POLY_F3 *pkt = (POLY_F3 *)ctx->pkt;
             unsigned int hdr = poly->hdr;
@@ -635,7 +380,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                 course_clip_store_v012_pos(&ctx->scratch.clip.v[1].pos, &ctx->scratch.clip.v[0].pos, &ctx->scratch.clip.v[2].pos);
                                 clip_poly_flat(ctx);
                                 pkt = (POLY_F3 *)ctx->clip_pkt_out;
-                                poly = (CoursePolyF3 *)ctx->poly_ptr;
+                                poly = (CoursePolyFlat *)ctx->poly_ptr;
                                 pass_count_flg = ctx->save_count;
                                 hdr = ctx->save_hdr;
                                 pass_24_u = (unsigned int)ctx->save_v0;
@@ -660,15 +405,15 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
     }
 
     /* 2. POLY_F4 */
-    pass_v_25 = (SVECTOR *)(int)((CourseMesh *)pass_w1_17)->n_f4;
+    pass_v_25 = (SVECTOR *)(int)((CourseBlockMesh *)pass_w1_17)->n_f4;
     pass_24_u = (unsigned int)ctx->poly_ptr;
-    ctx->mesh = (CourseMesh *)pass_w1_17;
+    ctx->mesh = (CourseBlockMesh *)pass_w1_17;
     if ((unsigned short)(int)pass_v_25 != 0) {
         POLY_F4 *pkt = (POLY_F4 *)ctx->pkt;
         unsigned int idx;
         SVECTOR *v0;
         SVECTOR *v1;
-        pass_hdr = ((CoursePolyF4 *)pass_24_u)->hdr;
+        pass_hdr = ((CoursePolyFlat *)pass_24_u)->hdr;
         verts_shared_p = ctx->verts;
         idx = (pass_hdr & 0x1ff) << 3; v0 = COURSE_CLIP_VERT_AT_OFF(verts_shared_p, idx);
         idx = (pass_hdr >> 6) & 0xff8; v1 = COURSE_CLIP_VERT_AT_OFF(verts_shared_p, idx);
@@ -689,8 +434,8 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                 __asm__ volatile ("" : "=r"(verts_shared_p) : "0"(verts_shared_p));
                 cur_hdr = pass_hdr;
                 GTE_RTPT();
-                pass_w1_17 = ((CoursePolyF4 *)pass_24_u)->w1;
-                pass_hdr = ((CoursePolyF4 *)pass_24_u)[1].hdr;
+                pass_w1_17 = ((CoursePolyFlat *)pass_24_u)->w1;
+                pass_hdr = ((CoursePolyFlat *)pass_24_u)[1].hdr;
                 {
                     unsigned int *v3 = (unsigned int *)&verts_shared_p[pass_w1_17 & 0x1ff];
                     v3_w0 = v3[0];
@@ -719,7 +464,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                 ot_bias &= 0x30;
                 if (cmp) sz1 = sz3;
                 idx = (pass_hdr >> 15) & 0xff8; pass_v1_v2 = COURSE_CLIP_VERT_AT_OFF(verts_shared_p, idx);
-                COURSE_CLIP_LD_RGB_READ_FLG_SZ3(((CoursePolyF4 *)pass_24_u), rtps_flag, sz4);
+                COURSE_CLIP_LD_RGB_READ_FLG_SZ3(((CoursePolyFlat *)pass_24_u), rtps_flag, sz4);
                 pass_flg |= rtps_flag;
                 cmp = sz1 < sz4;
                 GTE_NCLIP();
@@ -789,7 +534,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                     }
                 }
                 }
-                  } while (pass_24_u = (unsigned int)((CoursePolyF4 *)pass_24_u + 1), (int)pass_v_25 != 0);       }
+                  } while (pass_24_u = (unsigned int)((CoursePolyFlat *)pass_24_u + 1), (int)pass_v_25 != 0);       }
         pass_w1_17 = (unsigned int)(ctx->mesh);
         ctx->poly_ptr = (void *)pass_24_u;
         ctx->pkt = pkt;
@@ -798,9 +543,9 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
     /* 3. POLY_G3 */
     {
         CoursePolyG3 *poly;
-        pass_count_flg = ((CourseMesh *)pass_w1_17)->n_g3;
+        pass_count_flg = ((CourseBlockMesh *)pass_w1_17)->n_g3;
         poly = (CoursePolyG3 *)ctx->poly_ptr;
-        ctx->mesh = (CourseMesh *)pass_w1_17;
+        ctx->mesh = (CourseBlockMesh *)pass_w1_17;
         if ((unsigned short)pass_count_flg != 0) {
             POLY_G3 *pkt = (POLY_G3 *)ctx->pkt;
             unsigned int idx;
@@ -869,7 +614,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                             GTE_SWC2_V(13, ctx->scratch.clip.v[0].scr.sxy);
                             GTE_SWC2_V(14, ctx->scratch.clip.v[2].scr.sxy);
                             c0 = *(volatile unsigned int *)&poly->rgb0;
-                            COURSE_CLIP_LD_G3_RGB_DP(poly, c0, fog);
+                            COURSE_LD_G3_RGB_DP(poly, c0, fog);
                             ot_e = (unsigned int *)pass_ot + pass_shift_s;
                             GTE_DPCT();
                             BBOX3_CHECK(ctx->scratch.clip.v[0].scr.c.sx, ctx->scratch.clip.v[1].scr.c.sx, ctx->scratch.clip.v[2].scr.c.sx,
@@ -921,9 +666,9 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
     /* 4. POLY_G4 */
     {
         CoursePolyG4 *poly;
-        pass_count_g4_ft4 = ((CourseMesh *)pass_w1_17)->n_g4;
+        pass_count_g4_ft4 = ((CourseBlockMesh *)pass_w1_17)->n_g4;
         poly = (CoursePolyG4 *)ctx->poly_ptr;
-        ctx->mesh = (CourseMesh *)pass_w1_17;
+        ctx->mesh = (CourseBlockMesh *)pass_w1_17;
         if ((unsigned short)pass_count_g4_ft4 != 0) {
             PktG4 *pkt = (PktG4 *)ctx->pkt;
             unsigned int idx;
@@ -1071,10 +816,10 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
 
     /* 5. POLY_FT3 */
     {
-        CoursePolyF3 *poly;
-        pass_24_u = ((CourseMesh *)pass_w1_17)->n_ft3;
-        poly = (CoursePolyF3 *)ctx->poly_ptr;
-        ctx->mesh = (CourseMesh *)pass_w1_17;
+        CoursePolyFlat *poly;
+        pass_24_u = ((CourseBlockMesh *)pass_w1_17)->n_ft3;
+        poly = (CoursePolyFlat *)ctx->poly_ptr;
+        ctx->mesh = (CourseBlockMesh *)pass_w1_17;
         if ((unsigned short)pass_24_u != 0) {
             PktFT3 *pkt = (PktFT3 *)ctx->pkt;
             unsigned int hdr = poly->hdr;
@@ -1178,7 +923,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                                 uv2 = uvp[2];
                                                 if (flg < 0) {
                                                     {
-                                                        CourseRenderCtx *sc;
+                                                        CourseBlockRenderCtx *sc;
                                                         int th;
                                                         {
                                                             int md5 = 5;
@@ -1203,10 +948,10 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                                     SWL_OFF(uv0, ctx, 165);
                                                     course_clip_store_v012_pos(&ctx->scratch.subdiv_v[1].pos, &ctx->scratch.subdiv_v[0].pos, &ctx->scratch.subdiv_v[2].pos);
                                                     {
-                        SubdivVert *vpool;
+                        CourseBlockSubdivVert *vpool;
                         unsigned int subdiv_c3;
                         int depth;
-                        SubdivVert **pstack;
+                        CourseBlockSubdivVert **pstack;
                         int max_z;
                         int min_z;
 
@@ -1224,7 +969,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                             {
                                 void *p = ctx->clip_pkt;
                                 unsigned int crgb;
-                                { SubdivVert *sv1 = vpool + 1; ctx->subdiv_stk[1] = sv1; { SubdivVert *sv2 = vpool + 2; ctx->subdiv_stk[2] = sv2; } }
+                                { CourseBlockSubdivVert *sv1 = vpool + 1; ctx->subdiv_stk[1] = sv1; { CourseBlockSubdivVert *sv2 = vpool + 2; ctx->subdiv_stk[2] = sv2; } }
                                 crgb = ctx->clip_rgb;
                                 n = 3;
                                 ctx->subdiv_stk[0] = vpool;
@@ -1284,7 +1029,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                     pstack = sc->subdiv_stk;
                                 ft3_subdiv_loop:
                                     {
-                                        SubdivVert *p0, *p1, *p2;
+                                        CourseBlockSubdivVert *p0, *p1, *p2;
                                         int scr_w, scr_h, near_z, n;
 
                                         p0 = pstack[0];
@@ -1341,9 +1086,9 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                         i = 2;
                                         prev = 1;
                                         do {
-                                            SubdivVert *va;
-                                            SubdivVert *vb;
-                                            SubdivVert *vc;
+                                            CourseBlockSubdivVert *va;
+                                            CourseBlockSubdivVert *vb;
+                                            CourseBlockSubdivVert *vc;
                                             va = pstack[i];
                                             if (prev < 0) prev = 2;
                                             vb = &vpool[prev];
@@ -1388,9 +1133,9 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                                 prev = child - 1;
                                                 if (child < 0) break;
                                                 {
-                                            SubdivVert *tv0;
-                                            SubdivVert *tv3;
-                                            SubdivVert *tv2;
+                                            CourseBlockSubdivVert *tv0;
+                                            CourseBlockSubdivVert *tv3;
+                                            CourseBlockSubdivVert *tv2;
                                             int f0;
                                             int f1;
                                             int f2;
@@ -1489,7 +1234,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
 
                         pkt = (PktFT3 *)sc->clip_pkt_out;
                     }
-                                                    poly = (CoursePolyF3 *)ctx->poly_ptr;
+                                                    poly = (CoursePolyFlat *)ctx->poly_ptr;
                                                     pass_24_u = ctx->save_count;
                                                     hdr = ctx->save_hdr;
                                                     pass_v_25 = ctx->save_v0;
@@ -1518,14 +1263,14 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
     }
 
     /* 6. POLY_FT4 */
-    pass_count_g4_ft4 = ((CourseMesh *)pass_w1_17)->n_ft4;
+    pass_count_g4_ft4 = ((CourseBlockMesh *)pass_w1_17)->n_ft4;
     pass_24_u = (unsigned int)ctx->poly_ptr;
-    ctx->mesh = (CourseMesh *)pass_w1_17;
+    ctx->mesh = (CourseBlockMesh *)pass_w1_17;
     if ((unsigned short)pass_count_g4_ft4 != 0) {
         PktFT4 *pkt = (PktFT4 *)ctx->pkt;            SVECTOR *verts = ctx->verts;
         unsigned int idx;
 
-        pass_ft4_hdr_ot_bias = ((CoursePolyF4 *)pass_24_u)->hdr;
+        pass_ft4_hdr_ot_bias = ((CoursePolyFlat *)pass_24_u)->hdr;
         idx = (pass_ft4_hdr_ot_bias & 0x1ff) << 3; pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
         idx = (pass_ft4_hdr_ot_bias >> 6) & 0xff8; pass_ot = COURSE_CLIP_VERT_AT_OFF(verts, idx);
         idx = (pass_ft4_hdr_ot_bias >> 15) & 0xff8; pass_v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
@@ -1543,8 +1288,8 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                 __asm__ volatile ("" : "=r"(verts) : "0"(verts));
                 cur_hdr = pass_ft4_hdr_ot_bias;
                 GTE_RTPT();
-                pass_w1_17 = ((CoursePolyF4 *)pass_24_u)->w1;
-                pass_ft4_hdr_ot_bias = ((CoursePolyF4 *)pass_24_u)[1].hdr;
+                pass_w1_17 = ((CoursePolyFlat *)pass_24_u)->w1;
+                pass_ft4_hdr_ot_bias = ((CoursePolyFlat *)pass_24_u)[1].hdr;
                 {
                     unsigned int *v3 = (unsigned int *)&verts[pass_w1_17 & 0x1ff];
                     v3_w0 = v3[0];
@@ -1573,7 +1318,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                 ot_bias &= 0x30;
                 if (cmp) sz1 = sz3;
                 idx = (pass_ft4_hdr_ot_bias >> 15) & 0xff8; pass_v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-                COURSE_CLIP_LD_RGB_READ_FLG_SZ3(((CoursePolyF4 *)pass_24_u), rtps_flag, sz4);
+                COURSE_CLIP_LD_RGB_READ_FLG_SZ3(((CoursePolyFlat *)pass_24_u), rtps_flag, sz4);
                 flg |= rtps_flag;
                 cmp = sz1 < sz4;
                 GTE_NCLIP();
@@ -1642,7 +1387,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                             uv2 = uvp[2];
                                             if (flg < 0) {
                                                 {
-                                                    CourseRenderCtx *sc;
+                                                    CourseBlockRenderCtx *sc;
                                                     int th;
                                                     {
                                                         int md5 = 5;
@@ -1668,9 +1413,9 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                                 SWL_OFF(uv2, ctx, 355);
                                                 course_clip_store_v012_pos(&ctx->scratch.subdiv_v[3].pos, &ctx->scratch.subdiv_v[2].pos, &ctx->scratch.subdiv_v[0].pos);
                                                 {
-                    SubdivVert *vpool;
+                    CourseBlockSubdivVert *vpool;
                     int depth;
-                    SubdivVert **pstack;
+                    CourseBlockSubdivVert **pstack;
                     int max_z;
                     int min_z;
                     void *subdiv_cp;
@@ -1695,13 +1440,13 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                             srgb = ctx->clip_rgb;
                             __asm__ volatile ("" : "=r"(p), "=r"(srgb) : "0"(p), "1"(srgb));
                             {
-                                SubdivVert *sv = vpool + 1;
+                                CourseBlockSubdivVert *sv = vpool + 1;
                                 ctx->subdiv_stk[1] = sv;
                                 sv = vpool + 2;
                                 ctx->subdiv_stk[2] = sv;
                             }
                             {
-                                SubdivVert *sv3 = vpool + 3;
+                                CourseBlockSubdivVert *sv3 = vpool + 3;
                                 ctx->subdiv_stk[0] = vpool;
                                 ctx->subdiv_stk[3] = sv3;
                             }
@@ -1762,7 +1507,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                 pstack = sc->subdiv_stk;
                             ft4_subdiv_loop:
                                 {
-                                    SubdivVert *a, *d, *b, *c;
+                                    CourseBlockSubdivVert *a, *d, *b, *c;
                                     int scr_w, scr_h, near_z, n;
 
                                     b = pstack[1];
@@ -1836,9 +1581,9 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                     __asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));
                                     pass_subdiv_flg_i = 3;
                                     do {
-                                        SubdivVert *vb;
-                                        SubdivVert *va;
-                                        SubdivVert *vc;
+                                        CourseBlockSubdivVert *vb;
+                                        CourseBlockSubdivVert *va;
+                                        CourseBlockSubdivVert *vc;
                                         vb = pstack[1];
                                         va = pstack[0];
                                         vc = &vpool[1];
@@ -1890,10 +1635,10 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                             prev = pass_md - 1;
                                             if (pass_md < 0) break;
                                             {
-                                        SubdivVert *q0;
-                                        SubdivVert *q1;
-                                        SubdivVert *q2;
-                                        SubdivVert *q3;
+                                        CourseBlockSubdivVert *q0;
+                                        CourseBlockSubdivVert *q1;
+                                        CourseBlockSubdivVert *q2;
+                                        CourseBlockSubdivVert *q3;
                                         int f0, f1, f2, f3;
                                         prev &= 3;
                                         if ((pass_md & 1) == 0) {
@@ -2020,7 +1765,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                                             }
                                         }
                                     }
-                   } while (pass_24_u = (unsigned int)((CoursePolyF4 *)pass_24_u + 1), pass_count_g4_ft4 != 0);      }
+                   } while (pass_24_u = (unsigned int)((CoursePolyFlat *)pass_24_u + 1), pass_count_g4_ft4 != 0);      }
         pass_w1_17 = (unsigned int)(ctx->mesh);
         ctx->poly_ptr = (void *)pass_24_u;
         ctx->pkt = pkt;
@@ -2028,9 +1773,9 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
     /* 7. POLY_GT3 */
     {
         CoursePolyG3 *poly;
-        pass_24_u = ((CourseMesh *)pass_w1_17)->n_gt3;
+        pass_24_u = ((CourseBlockMesh *)pass_w1_17)->n_gt3;
         poly = (CoursePolyG3 *)ctx->poly_ptr;
-        ctx->mesh = (CourseMesh *)pass_w1_17;
+        ctx->mesh = (CourseBlockMesh *)pass_w1_17;
         if ((unsigned short)pass_24_u != 0) {
             PktGT3 *pkt = (PktGT3 *)ctx->pkt;
             unsigned int idx;
@@ -2115,7 +1860,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
                             GTE_SWC2_V(13, ctx->scratch.clip.v[0].scr.sxy);
                             GTE_SWC2_V(14, ctx->scratch.clip.v[2].scr.sxy);
                             c0 = *(volatile unsigned int *)&poly->rgb0;
-                            COURSE_CLIP_LD_G3_RGB_DP(poly, c0, fog);
+                            COURSE_LD_G3_RGB_DP(poly, c0, fog);
                             ot_e = (unsigned int *)pass_ot + ot_bias;
                             GTE_DPCT();
                             BBOX3_CHECK(ctx->scratch.clip.v[0].scr.c.sx, ctx->scratch.clip.v[1].scr.c.sx, ctx->scratch.clip.v[2].scr.c.sx,
@@ -2182,9 +1927,9 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
     {
         CoursePolyG4 *poly;
         int count;
-        count = ((CourseMesh *)pass_w1_17)->n_gt4;
+        count = ((CourseBlockMesh *)pass_w1_17)->n_gt4;
         poly = (CoursePolyG4 *)ctx->poly_ptr;
-        ctx->mesh = (CourseMesh *)pass_w1_17;
+        ctx->mesh = (CourseBlockMesh *)pass_w1_17;
         if ((unsigned short)count != 0) {
             PktGT4 *pkt = (PktGT4 *)ctx->pkt;
             SVECTOR *verts = ctx->verts;
@@ -2371,7 +2116,7 @@ void draw_course_block_clipped(CourseRenderCtx *ctx, CourseBlock *obj, int lod)
     }
 
     {
-        void *p = draw_course_billboards(ctx, ctx->poly_ptr, ((CourseMesh *)pass_w1_17)->n_billboards);
-        draw_course_light_flares(ctx, p, ((CourseMesh *)pass_w1_17)->n_flares);
+        void *p = draw_course_billboards(ctx, ctx->poly_ptr, ((CourseBlockMesh *)pass_w1_17)->n_billboards);
+        draw_course_light_flares(ctx, p, ((CourseBlockMesh *)pass_w1_17)->n_flares);
     }
 }

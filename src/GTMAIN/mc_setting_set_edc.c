@@ -2,9 +2,7 @@
 #include "setting.h"
 #include "gtmain_internal.h"
 
-
-static void mc_setting_set_edc(struct SettingData *settings)
+void setting_update_edc(struct SettingData *settings)
 {
-    settings->edc = compute_edc_checksum(settings, 0x3860);
+    settings->edc = calc_edc(settings, 0x3860);
 }
-asm("\t.globl\tsetting_update_edc\nsetting_update_edc = mc_setting_set_edc\n");

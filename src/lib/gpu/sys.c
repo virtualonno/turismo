@@ -53,33 +53,7 @@ static int _version(int mode);
 static void _restore_que(void);
 #endif
 
-/* a queued call: the routine, its parameter or a copy of it in buf, and a value */
-typedef struct {
-	void	(*func)();
-	volatile u_long	*param;
-	u_long	value;
-	u_long	buf[21];
-} GpuQueueEntry;
-
-/* the GPU's jump table */
-typedef struct {
-	char	*ver;
-	int	(*addque)();
-	int	(*addque2)();
-	int	(*clr)();
-	int	(*ctl)();
-	int	(*cwb)();
-	void	(*cwc)();
-	int	(*drs)();
-	int	(*dws)();
-	int	(*exeque)();
-	int	(*getctl)();
-	int	(*otc)();
-	int	(*param)();
-	int	(*reset)();
-	u_long	(*status)();
-	int	(*sync)();
-} GpuJumpTable;
+#include "gpu.h"
 
 /* "Ps", a byte that differs by library, then five more; nothing reads them */
 #if SDK_RELEASE >= 430

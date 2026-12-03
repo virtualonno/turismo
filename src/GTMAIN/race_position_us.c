@@ -1,9 +1,9 @@
 #include "race_font.h"
 extern char *g_gtmain_ordinal_suffix_table[];
-void font_set_face();
-void font_set_tint();
-int font_print_string();
-void *draw_rect_poly();
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+int font_print_string(int ot, int x, int y, int text);
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 void draw_race_position(int ot, int x, int y, short *box, char *car)
 {
@@ -26,7 +26,7 @@ void draw_race_position(int ot, int x, int y, short *box, char *car)
     draw_rect_poly(ot, box, 0);
 }
 #ifdef VERSION_EU
-asm("\t.globl\tcd_dir_cache_lookup\ncd_dir_cache_lookup = draw_race_position\n");
+
 #endif
 
 #ifdef VERSION_US
@@ -38,7 +38,7 @@ extern unsigned char g_gtmain_active_event_kind;
 extern int g_gtmain_active_stage_phase;
 void draw_race_position(int ot, int x, int y, short *box, char *car);
 
-void draw_player_race_position_us(int ot, int car)
+void draw_player_race_position_us(int ot, int car, int unused)
 {
     unsigned char mode;
 
@@ -63,7 +63,7 @@ extern unsigned char g_gtmain_active_event_kind;
 extern int g_gtmain_active_stage_phase;
 void draw_race_position(int ot, int x, int y, short *box, char *car);
 
-void draw_player_race_position_eu(int ot, int car)
+void draw_player_race_position_eu(int ot, int car, int unused)
 {
     unsigned char mode;
 

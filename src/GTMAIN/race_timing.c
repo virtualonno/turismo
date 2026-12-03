@@ -2,7 +2,6 @@
 #include "race_timing.h"
 #include "gtmain_internal.h"
 
-
 short gap_display_frames = 0;
 short distance_checkpoint_count = 5;
 short distance_checkpoints[5] = { 50, 100, 200, 400, 1000 };

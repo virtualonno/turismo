@@ -18,9 +18,7 @@ g_crt_heap_cur:
 g_crt_heap_end:
 	.word	0
 	.globl	errno
-	.globl	g_crt_cwd_buf
 errno:
-g_crt_cwd_buf:
 	.word	0
 	/* 64-bit decimal powers 10^18 down to 10^0 (little-endian low, high word pairs). */
 	.globl	k_gtmain_crt_pow10_u64_table

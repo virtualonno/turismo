@@ -3,12 +3,12 @@
 #include "gtmenu_internal.h"
 
 extern char g_gtmenu_trade_price_info[];
-void menu_font_select(int);
-void menu_font_set_color(int);
-int menu_font_measure_text(int, char *);
+void menu_font_select(int id);
+void menu_font_set_color(int color);
+int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-int insert_commas(char *, char *);
-int draw_filled_rect();
+int insert_commas(char *dst, char *src);
+void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 #ifdef VERSION_US
 #define PRICE_Y 205
@@ -20,11 +20,11 @@ int draw_filled_rect();
 
 void trade_draw_car_info(int ot)
 {
-    struct MenuBox box;
+    struct MenuBounds box;
     char formatted[32];
     char digits[32];
-    struct MenuBox titleBox;
-    struct MenuBox priceBox;
+    struct MenuBounds titleBox;
+    struct MenuBounds priceBox;
     int x;
     int width;
     int y;

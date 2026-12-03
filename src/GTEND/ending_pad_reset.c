@@ -49,5 +49,5 @@ void sound_entry_play_stereo(SoundEntry *entry, int stereo);
 
 static void ending_play_sound_entry(int idx)
 {
-    sound_entry_play_stereo(((idx << 2) + idx << 2) + g_gtend_sfx_entry_table, 0);
+    sound_entry_play_stereo((((idx << 2) + idx) << 2) + g_gtend_sfx_entry_table, 0);
 }

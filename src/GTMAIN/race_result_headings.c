@@ -1,7 +1,9 @@
-/* Fills the race-result headings: the session, the car name and the course
-   name without its "ARCADE " or "2P " prefix. */
 #include "gt_crt.h"
 #include "gtmain_internal.h"
+
+/* Fills the race-result headings: the session, the car name and the course
+   name without its "ARCADE " or "2P " prefix. */
+#include <strings.h>
 
 extern char *g_gtmain_ordinal_suffix_table[];
 extern int g_gtmain_result_session_heading_ptr[];
@@ -9,7 +11,6 @@ extern int g_gtmain_car0_model_id;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char session_text[];
 #endif
-int strncmp();
 void set_race_result_headings(int session)
 {
     char *course_name;
@@ -31,4 +32,11 @@ void set_race_result_headings(int session)
 #endif
     crt_strcpy(g_gtmain_result_session_heading_ptr[18], car_name_by_index(g_gtmain_car0_model_id));
     crt_strcpy(g_gtmain_result_session_heading_ptr[2], course_name);
+}
+
+extern int g_gtmain_result_course_heading_ptr;
+
+int set_race_title_text(int title)
+{
+    return crt_strcpy(g_gtmain_result_course_heading_ptr, title);
 }

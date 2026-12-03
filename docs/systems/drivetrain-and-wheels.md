@@ -4,7 +4,7 @@
 **Inputs:** Tuned runtime `CarSpec` / `CarCfg`, per-tick `accel` / brake / handbrake controls, current wheel slip, and `SCRATCH_STEP_TIME`.  
 **Observable result:** Front/rear drive and brake torques staged in `CarDynamicsScratchpad` (`0x1F800000`), updated engine RPM and gear selection, HUD speedometer, vibration outputs, and `car->travel` dirt accumulation.
 
-## Engine Torque Curves, Dual-Turbo Lag, and Dyno Math (`src/GTMAIN/engine_init_turbo_curve.c`, `engine_torque_curve.c`, `engine_calc_turbo_boost.c`, `car_engine_torque.c`)
+## Engine Torque Curves, Dual-Turbo Lag, and Dyno Math (`src/GTMAIN/engine_calc_boost_clamped.c`, `engine_torque_curve.c`, `engine_calc_turbo_boost.c`, `car_engine_torque.c`)
 
 Keep units distinct across engine variables: curve X coordinates (`eng->xs[i]`) and `car->engine_speed` are **revolutions per second in `Q12`** (`((rpm * 100) << 12) / 60`), whereas `car->rpm`, `car->spool[0..1]`, and `cfg->max_rpm` are **integer RPM**.
 
@@ -39,9 +39,9 @@ Before a race starts, `car_build_transmission` (`src/GTMAIN/car_build_transmissi
   *Worked example:* Encoded fields `tire_width = 20` (`20 × 10 + 5 = 205 mm`), `tire_aspect = 11` (`11 × 5 = 55%`), and `rim_inch = 16` (`16 in` diameter → `203.2 mm` rim radius) yield a sidewall height of `205 × 0.55 = 112.75 mm` and a nominal outer tire radius of `203.2 + 112.75 = 315.95 mm` (`~316 mm` before `Q12` integer truncation).
 - **Drivetrain rotational inertia & AT shift points:** Clamps raw wheel inertia (`raw - 12`, minimum `1`), computes per-gear reflected inverse inertia `inv_inertia[i]`, and derives `gear_shift_up` / `gear_shift_down` RPM thresholds against `eng->min_rpm` and `eng->max_rpm`.
 
-## Per-Tick Torque Split, Clutch, and Braking (`src/GTMAIN/car_drivetrain.c`)
+## Per-Tick Torque Split, Clutch, and Braking (`src/GTMAIN/tire_slip_physics.c`)
 
-Each race tick, `car_calc_drivetrain(car, idx)` (`src/GTMAIN/car_drivetrain.c`) writes front/rear drive and brake torques into `CarDynamicsScratchpad` (`0x1F800000`) and updates per-axle drive masks (`flag_f`, `flag_r`: bit `3` = primary driven axle with reflected engine inertia, bit `2` = secondary driven axle, bit `1` = braking active, bit `0` = axle airborne):
+Each race tick, `car_calc_drivetrain(car, idx)` (`src/GTMAIN/tire_slip_physics.c`) writes front/rear drive and brake torques into `CarDynamicsScratchpad` (`0x1F800000`) and updates per-axle drive masks (`flag_f`, `flag_r`: bit `3` = primary driven axle with reflected engine inertia, bit `2` = secondary driven axle, bit `1` = braking active, bit `0` = axle airborne):
 
 1. **Four-state clutch (`car->clutch`):**
    - `0` = disengaged/neutral; `1` = locked; `2` = standing-start slipping launch clutch (`clutch_t2`); `3` = rev-matching shift clutch (`clutch_t3`), overriding throttle to `0` (`rpm_copy > gear_rpm`) or `4096` (`rpm_copy <= gear_rpm`) to synchronize engine and gearbox speed.
@@ -53,27 +53,27 @@ Each race tick, `car_calc_drivetrain(car, idx)` (`src/GTMAIN/car_drivetrain.c`) 
    - **Active rear-biased AWD (`drive_type == 4`):** Runs 100% RWD until rear wheels spin faster than front (`speed_r - speed_f > 0`). Transfer then ramps linearly with rear speed (saturating at `45520` = `40 km/h`) up to a **50% (`2048`) front cap** and sets `flag_f = 4`. *(Code note: `car_drivetrain.c` computes `lat = |car->f788|` and branches on `if (lat > 0)`, with both arms executing the identical torque-split formula.)*
 4. **Longitudinal slip & two-half-step axle integration (`calc_wheel_slip_ratio`, `car_calc_longitudinal_forces`, `car_integrate_axle_speed` in `car_drivetrain.c`):** Computes per-axle `Q12` longitudinal slip and separate `sign`/`dir` flags: when `wheel_speed` lies in `[-568, 568]` (`≈ ±0.5 km/h`), avoids small-divisor division by setting `dir = -1` and `slip = 4096` whenever `wheel_speed != car_speed` (with `sign = ±1`, or `0` only when equal); outside that band, divides `(car_speed - wheel_speed) << 12` by `wheel_speed` (driving, `dir = 1`) or `car_speed` (braking, `dir = -1`, zeroing `slip` if `car_speed` itself is in `[-568, 568]`), clamps `slip` to `[-4096, 4096]`, and tapers it linearly by `|v| / 22760` below `22760` (`20 km/h`, where `v` is `wheel_speed` for `dir > 0` or `car_speed` for `dir < 0`). `car_calc_longitudinal_forces` then looks up front/rear longitudinal friction curves, and `car_integrate_axle_speed` integrates axle speeds across two half-steps (`dt >> 1` and `dt - (dt >> 1)`), clamping braking deceleration cleanly at `0` without reversing direction.
 
-## Hidden Built-In ABS and TCS (`src/GTMAIN/car_apply_abs.c`, `car_apply_tcs.c`, `car_update_player_controls.c`)
+## Hidden Built-In ABS and TCS (`src/GTMAIN/course_line_follow.c`, `car_apply_tcs.c`, `car_update_player_controls.c`)
 
 Although Gran Turismo 1 exposes no ABS/TCS menu toggles, `car_update_player_controls` and `ai_drive_race` run proportional anti-lock and traction controllers under the hood (enabled by default in `race_setup_defaults`, `gtmain_race_setup.c`):
 
-- **Proportional ABS (`car_apply_abs`, `src/GTMAIN/car_apply_abs.c`):** Modulates `brake_f` and `brake_r` independently from the worst grounded-wheel slip on each axle against `spec->f256`/`f296` with baseline `0xCCC` (`0.80`) and slope `spec->f4d0`/`f4d4`. Installing a Brake Balance Controller changes the slope from default `70` (`7.0`) to `160 - setting` (`car_physics_init.c`).
-- **2WD-Only TCS (`car_apply_tcs`, `src/GTMAIN/car_apply_tcs.c:39-51`):** Returns early whenever the clutch is not locked (`car->f69b != 1`), for all 4WD modes (`traction_mode == 2, 3, 4`), when RPM (`car->f26`) is below half of `car->f5be`, or when `car->throttle == 0`. On 2WD cars passing all four guards, it throttles back proportionally to excess slip (`g_gtmain_tcs_base_scale_q12 = 1.0`, slope `g_gtmain_tcs_slip_gain_q12 = 0.5`). In Reverse (`gear == 0`), `car_update_player_controls` requests a TCS check regardless of the TCS toggle, **without** bypassing `car_apply_tcs`'s clutch, 4WD, RPM, or zero-throttle early-outs.
+- **Proportional ABS (`car_apply_abs`, `src/GTMAIN/course_line_follow.c`):** Modulates `brake_f` and `brake_r` independently from the worst grounded-wheel slip on each axle against `spec->f256`/`f296` with baseline `0xCCC` (`0.80`) and slope `spec->f4d0`/`f4d4`. Installing a Brake Balance Controller changes the slope from default `70` (`7.0`) to `160 - setting` (`car_physics_init.c`).
+- **2WD-Only TCS (`car_apply_tcs`, `src/GTMAIN/course_line_follow.c`):** Returns early whenever the clutch is not locked (`car->f69b != 1`), for all 4WD modes (`traction_mode == 2, 3, 4`), when RPM (`car->f26`) is below half of `car->f5be`, or when `car->throttle == 0`. On 2WD cars passing all four guards, it throttles back proportionally to excess slip (`g_gtmain_tcs_base_scale_q12 = 1.0`, slope `g_gtmain_tcs_slip_gain_q12 = 0.5`). In Reverse (`gear == 0`), `car_update_player_controls` requests a TCS check regardless of the TCS toggle, **without** bypassing `car_apply_tcs`'s clutch, 4WD, RPM, or zero-throttle early-outs.
 
-## Gearbox, Automatic Shifting, and Regional Changes (`src/GTMAIN/car_drivetrain.c`, `car_select_gear.c`)
+## Gearbox, Automatic Shifting, and Regional Changes (`src/GTMAIN/tire_slip_physics.c`, `car_select_gear.c`)
 
-`car_update_gearbox` (`src/GTMAIN/car_drivetrain.c`) updates `car->engine_speed` / `car->rpm` (free-revving in neutral, locking to driven-axle speed when `clutch == 1`, or snapping `clutch = 1` the tick engine speed crosses `gear_rpm`) and calls `car_select_gear` (`src/GTMAIN/car_select_gear.c`):
+`car_update_gearbox` (`src/GTMAIN/tire_slip_physics.c`) updates `car->engine_speed` / `car->rpm` (free-revving in neutral, locking to driven-axle speed when `clutch == 1`, or snapping `clutch = 1` the tick engine speed crosses `gear_rpm`) and calls `car_select_gear` (`src/GTMAIN/car_engine_torque.c`):
 
-- **AT wheelspin upshift lock (`auto_shift`, `src/GTMAIN/car_select_gear.c:26-100`):** First checks an emergency overspeed upshift whenever `fwd_speed > (rev_limit + 1000) / gear_ratio`. After requiring `clutch_state == 1` (and in Europe, `hold_shift == 0`), even above `up_rpm` automatic mode refuses to upshift unless at least one grounded driven wheel exceeds **`cfg->drive_peak_slip_r`** (RWD/4WD) or **`cfg->drive_peak_slip_f`** (FWD/4WD), preventing premature shifts during wheelspin.
+- **AT wheelspin upshift lock (`auto_shift`, `src/GTMAIN/car_engine_torque.c`):** First checks an emergency overspeed upshift whenever `fwd_speed > (rev_limit + 1000) / gear_ratio`. After requiring `clutch_state == 1` (and in Europe, `hold_shift == 0`), even above `up_rpm` automatic mode refuses to upshift unless at least one grounded driven wheel exceeds **`cfg->drive_peak_slip_r`** (RWD/4WD) or **`cfg->drive_peak_slip_f`** (FWD/4WD), preventing premature shifts during wheelspin.
 - **Two regional gearbox changes:**
   - **US & EU neutral free-rev multiplication order (`car_update_gearbox` in `car_drivetrain.c`):** Reorders neutral integration from `FMUL(FMUL32_16(torque, dt), f490)` (JP) to `FMUL_16(FMUL(torque, f490), dt)` (US/EU).
   - **EU-only `hold_shift` guard (`car_update_gearbox` in `car_drivetrain.c`, `car_select_gear.c:36-40`):** Europe passes `hold_shift = 1` on the tick clutch lock-up completes, gating the normal automatic shift path *after* the emergency overspeed upshift check (not blocking every possible shift).
 
-## Velocity Projection, Speedometer, and Feedback (`src/GTMAIN/car_update_telemetry.c`)
+## Velocity Projection, Speedometer, and Feedback (`src/GTMAIN/car_collision.c`)
 
 - `car_update_local_velocities` projects 3D `vel` onto `axis_x` (`fwd_speed`) and `axis_y` (`side_speed`), locks undriven axles (`axle_flags[a] == 0`) to `fwd_speed`, converts `car->engine_speed` (`Q12` rev/s) to integer `car->rpm = (engine_speed * 60) / 4096`, advances visual wheel spin by `FMUL(FMUL(FMUL_16(step_time, axle_fwd_speed), inv_tire_radius), 652)` (`652 / 4096 ≈ 1 / 2π` turns), and computes `car->speedometer`:
   - **Japan & Europe:** `FMUL(|fwd_speed|, 14745) >> 12` (`14745 / 4096 = 3.600` → **km/h**).
   - **North America (`VERSION_US`):** `FMUL(|fwd_speed|, 9164) >> 12` (`9164 / 4096 = 2.237` → **mph**).
 - `car_update_feedback` computes `WheelPhys.skid_volume` and `WheelPhys.smoke`, sets vibration outputs (`car->vibration_level` `0..255` from slip, dampers, surface-1 curb hits `FMUL(w->force_total / 8, car->fwd_speed / 64)` — with a US/EU `if (v < 0) v = -v;` change — and collisions; `car->vibration_on` for `1/5 s` after impact), and accumulates car travel/dirtiness into **`car->travel`** (`car_update_telemetry.c:260`) from off-track dust and speed for GT Mode's Car Wash.
 
-*Boundary:* Menu dyno graph rendering (`src/GTMAIN/dyno_chart_draw.c`) is separate from the per-tick drivetrain solver.
+*Boundary:* Menu dyno graph rendering (`src/GTMAIN/chart_draw.c`) is separate from the per-tick drivetrain solver.

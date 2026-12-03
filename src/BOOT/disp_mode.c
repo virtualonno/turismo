@@ -34,15 +34,15 @@ void disp_set_mode(int flags)
 
     v->mode = mode;
     flag = row[0];
-    g_boot_disp.rect[0].x = 0;
-    g_boot_disp.rect[0].y = 0;
-    g_boot_disp.flag = flag;
-    g_boot_disp.rect[0].w = row[1];
-    g_boot_disp.rect[0].h = row[2];
-    g_boot_disp.rect[1].x = row[3];
-    g_boot_disp.rect[1].y = row[4];
-    g_boot_disp.rect[1].w = row[1];
-    g_boot_disp.rect[1].h = row[2];
+    v->rect[0].x = 0;
+    v->rect[0].y = 0;
+    v->flag = flag;
+    v->rect[0].w = row[1];
+    v->rect[0].h = row[2];
+    v->rect[1].x = row[3];
+    v->rect[1].y = row[4];
+    v->rect[1].w = row[1];
+    v->rect[1].h = row[2];
     if (flags & 0x20) {
         SetVideoMode(1);
     }

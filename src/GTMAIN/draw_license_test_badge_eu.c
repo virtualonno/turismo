@@ -4,14 +4,14 @@
 #include "license_icon.h"
 extern Icon k_gtmain_license_tier_icons[];
 extern unsigned char *license_group_ranks(void);
-extern void draw_sprite(Icon *, void *, int, int, int);
-extern void draw_rect_outline(void *, ScreenRect *, int);
+extern void draw_sprite(void *, unsigned int *, int, int, int);
+extern void *draw_rect_outline(void *, const void *, unsigned int);
 extern int menu_gray_color(int);
-extern int font_set_tint(int);
-extern int font_set_face(int);
+extern void font_set_tint(unsigned int);
+extern void font_set_face(int);
 extern void font_set_mode(int);
-extern int font_string_width(int, const char *);
-extern int font_print_string(void *, int, int, const char *);
+extern int font_string_width(int, char *);
+extern int font_print_string(int, int, int, int);
 
 void draw_license_test_badge_eu(void *draw, int x, int y, int style, int index)
 {
@@ -20,7 +20,6 @@ void draw_license_test_badge_eu(void *draw, int x, int y, int style, int index)
     int shade;
     int icon;
     Icon *icons;
-
 
     text[0] = 0;
     text[1] = 0;
@@ -38,6 +37,6 @@ void draw_license_test_badge_eu(void *draw, int x, int y, int style, int index)
     font_set_face(RACE_FONT_8);
     font_set_mode(0);
     text[0] = index + '1';
-    font_print_string(draw, x - (font_string_width(2, text) >> 1), y, text);
+    font_print_string((int)draw, x - (font_string_width(2, text) >> 1), y, (int)text);
 }
 #endif

@@ -1,7 +1,7 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include <libetc.h>
-#include "vsync_list.h"
+#include "vsync_node.h"
 #include "gtmenu_internal.h"
 
 extern int g_gtmenu_vsync_installed;

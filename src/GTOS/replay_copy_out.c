@@ -4,7 +4,6 @@
 #include "gt_crt.h"
 #include "gtos_internal.h"
 
-
 void replay_copy_out(char *buf)
 {
     Replay *first = &replays[0];

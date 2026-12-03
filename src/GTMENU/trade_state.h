@@ -29,4 +29,6 @@ struct TradeState {
     struct TradeCosts costs;
 };
 
+extern struct TradeState g_gtmenu_trade_input_delay;
+
 #endif /* GTMENU_TRADE_STATE_H */

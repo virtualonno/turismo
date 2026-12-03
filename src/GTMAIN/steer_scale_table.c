@@ -1,4 +1,4 @@
-/* GTMAIN physics/HUD .rdata table k_gtmain_steer_scale_table..end of steer-scale table (28 B, identical JP/US/EU). */
+/* Yaw spring stiffness and overlapping damping gain lookup tables. */
 
 const int k_gtmain_yaw_spring_stiffness_tbl[7] = {
     0x3c000, 0x1e000, 0xa000, 0xa000, 0xa000, 0x5000, 0,

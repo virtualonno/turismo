@@ -3,16 +3,14 @@ short vram_clear_rect[4] = { 0, 0, 640, 512 };
 #endif
 #if defined(VERSION_EU)
 /* Shows an EU-only screen for 150 frames while gtos.exe loads, then clears VRAM. */
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include <libetc.h>
 #include "cd_load.h"
+#include "boot_internal.h"
 
 extern char k_boot_splash_eu_warning_gtzip[];
-void load_gtzip_tim(int clut_xy, int image_xy, void *zip);
-void disp_set_mode(int flags);
-void disp_set_mask(int on);
-void disp_apply_envs();
-void DrawSync();
-void ClearImage();
-void VSync();
 
 void show_region_screen(void)
 {
@@ -21,8 +19,8 @@ void show_region_screen(void)
     disp_set_mode(37);
     VSync(0);
     disp_set_mask(0);
-    load_gtzip_tim(-1, 0, k_boot_splash_eu_warning_gtzip);
-    load_gtzip_tim(-1, 0x01000000, k_boot_splash_eu_warning_gtzip);
+    load_gtzip_tim(-1, 0, (GtZip *)k_boot_splash_eu_warning_gtzip);
+    load_gtzip_tim(-1, 0x01000000, (GtZip *)k_boot_splash_eu_warning_gtzip);
     VSync(0);
     disp_apply_envs();
     disp_set_mask(1);
@@ -32,7 +30,7 @@ void show_region_screen(void)
     }
     for (i = 0; i < 3; i++) {
         cd_load_poll();
-        ClearImage(vram_clear_rect, 0, 0, 0);
+        ClearImage((RECT *)vram_clear_rect, 0, 0, 0);
         DrawSync(0);
         VSync(0);
     }

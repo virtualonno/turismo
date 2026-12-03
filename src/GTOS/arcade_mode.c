@@ -1,4 +1,11 @@
 #include "gtos_internal.h"
+#include "gt_crt.h"
+#include <sys/types.h>
+#include <stdio.h>
+#include "archive.h"
+#include "carcade.h"
+#include "sequence_bank.h"
+#include "texture_sprite.h"
 
 struct InstBank;
 extern char g_gtos_arcade_inst_bank_buf[];
@@ -11,13 +18,6 @@ static void arcade_load_seq_bank(void)
     load_seq_bank((struct InstBank *)bank_buf, g_gtos_arcade_inst_bank_buf + 28672, 0x1000);
     g_gtos_arcade_seq_inst_bank = (int)bank_buf;
 }
-
-#include <sys/types.h>
-#include <stdio.h>
-#include "archive.h"
-#include "carcade.h"
-#include "sequence_bank.h"
-#include "texture_sprite.h"
 
 #if defined(VERSION_US)
 extern TextureSprite g_gtos_arcade_maker_sprites_us[12];
@@ -60,7 +60,6 @@ extern char g_gtos_localized_course_str_buf[];
 extern char g_gtos_loc_strings_buf[];
 #endif
 
-
 void arcade_load_assets(void)
 {
     short xs[3] = { 864, 864, 832 };
@@ -72,7 +71,7 @@ void arcade_load_assets(void)
 
     cd_set_mode(0x80);
     carcade_read_index();
-    fd = cd_load_file_retry(crt_getenv("arcade.file"), (int)g_gtos_arcade_archive_buf, 0, 0);
+    fd = cd_load_file_retry((char *)crt_getenv((int)"arcade.file"), (int)g_gtos_arcade_archive_buf, 0, 0);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
     arc_unpack_entry(fd, 0x48, g_gtos_p1_car_model_buf, 0);
@@ -123,8 +122,7 @@ void arcade_load_assets(void)
         int c_y;
         short *xp;
 
-        /* GCC 2.7.2 places xs[3] and ys[3] 8 bytes apart on the stack and
-         * coalesces their loop-induction accesses onto a single pointer. */
+        /* xs[3] and ys[3] sit 8 bytes apart in the frame; step through both via xp[0] and xp[4]. */
         i = 0;
         c_clut = 0x6c00;
         spr = (TextureSprite *)g_gtos_arcade_bonus_course_sprs;
@@ -148,6 +146,7 @@ void arcade_load_assets(void)
 #if defined(VERSION_US) || defined(VERSION_EU)
     {
         unsigned char *table_base = CFG_BASE;
+        /* kept: preserves shared base register for table_base[61] in US/EU */
         __asm__ volatile ("" : "=r"(table_base) : "0"(table_base));
         if (table_base[61] == 0) {
             MENU_SPRITES[0] = MENU_SPRITES[10];
@@ -314,7 +313,6 @@ void arcade_load_assets(void)
 }
 
 #include "menu_command.h"
-#include "gt_crt.h"
 
 extern char *k_gtos_course_id_strs_normal[];
 extern char *k_gtos_course_id_strs_hifi[];
@@ -334,7 +332,6 @@ int machine_name(int);
 #else
 int car_display_name(int);
 #endif
-int printf();
 
 static void arcade_setup_race(void)
 {
@@ -363,11 +360,17 @@ static void arcade_setup_race(void)
 }
 
 extern char g_gtos_quick_arcade_screen[];
-extern char g_gtos_root_screen[];
+extern struct GTScreenDescriptor g_gtos_root_screen;
 
 static void arcade_load_seq_bank(void);
 void arcade_load_assets(void);
 static void arcade_setup_race(void);
+
+enum {
+    ARCADE_CMD_EXIT = 0,
+    ARCADE_CMD_RACE = 1,
+    ARCADE_CMD_ENDING = 2
+};
 
 int arcade_mode_run(void)
 {
@@ -376,9 +379,9 @@ int arcade_mode_run(void)
 
     printf("arc main loop\n");
     command = &g_gtos_menu_cmd.command;
-    *command = 0;
+    *command = ARCADE_CMD_EXIT;
     root_screen_set_child((int)g_gtos_quick_arcade_screen);
-    menu_first_screen((int)g_gtos_menu_ctx_storage, (int)g_gtos_root_screen);
+    menu_first_screen((struct MenuContext *)g_gtos_menu_ctx_storage, &g_gtos_root_screen);
     arcade_load_seq_bank();
     arcade_load_assets();
     music_file_init();
@@ -387,16 +390,16 @@ int arcade_mode_run(void)
     cd_pause(1);
     printf("stoped music\n");
     switch (*command) {
-    case 2:
+    case ARCADE_CMD_ENDING:
         printf("com :ending\n");
         result = 1;
         break;
-    case 1:
+    case ARCADE_CMD_RACE:
         arcade_setup_race();
         printf("com : race\n");
         result = 0;
         break;
-    case 0:
+    case ARCADE_CMD_EXIT:
         printf("com : exit\n");
         break;
     }

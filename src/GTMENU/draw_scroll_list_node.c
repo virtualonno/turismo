@@ -2,7 +2,6 @@
 #include "page_widget.h"
 #include "gtmenu_internal.h"
 
-
 void draw_scroll_list_node(int ot, PageWidget *widget)
 {
     ScrollList *list;

@@ -1,32 +1,14 @@
-/* GTMENU procedural 3D wheel LOD meshes (k_gtmenu_wheel_mesh_lod4..lod0). */
+/* Procedural 3D wheel LOD meshes (k_gtmenu_wheel_mesh_lod4..lod0). */
+#include "gtmenu_internal.h"
 
-typedef struct {
-    short x;
-    short y;
-    short z;
-    unsigned char u;
-    unsigned char v;
-} WheelVertex;
-
-typedef struct {
-    WheelVertex v[4];
-} WheelQuad;
-
-
-struct {
-    int quad_count;
-    WheelQuad quads[1];
-} k_gtmenu_wheel_mesh_lod4 = {
+WheelMeshBillboard k_gtmenu_wheel_mesh_lod4 = {
     1,
     {
         { { {  4096, -4096, -2048, 0x06, 0x24 }, {  4096,  4096, -2048, 0x06, 0x4c }, { -4096,  4096, -2048, 0x2e, 0x4c }, { -4096, -4096, -2048, 0x2e, 0x24 } } },
     },
 };
 
-struct {
-    int quad_count;
-    WheelQuad quads[11];
-} k_gtmenu_wheel_mesh_lod3 = {
+WheelMeshCoarse k_gtmenu_wheel_mesh_lod3 = {
     11,
     {
         { { {     0, -4729,  2048, 0x00, 0x20 }, {     0,  4729,  2048, 0x00, 0x20 }, {  4096,  2364,  2048, 0x00, 0x20 }, {  4096, -2364,  2048, 0x00, 0x20 } } },
@@ -43,10 +25,7 @@ struct {
     },
 };
 
-struct {
-    int quad_count;
-    WheelQuad quads[15];
-} k_gtmenu_wheel_mesh_lod2 = {
+WheelMeshMedium k_gtmenu_wheel_mesh_lod2 = {
     15,
     {
         { { {  3163, -3163,  2048, 0x00, 0x20 }, {     0, -4433,  2048, 0x00, 0x20 }, {  3163,  3163,  2048, 0x00, 0x20 }, {  4433,     0,  2048, 0x00, 0x20 } } },
@@ -67,10 +46,7 @@ struct {
     },
 };
 
-struct {
-    int quad_count;
-    WheelQuad quads[23];
-} k_gtmenu_wheel_mesh_lod1 = {
+WheelMeshFine k_gtmenu_wheel_mesh_lod1 = {
     23,
     {
         { { {  4240,     0, -2048, 0x05, 0x38 }, {     0,     0, -2048, 0x1a, 0x38 }, {  2120, -3672, -2048, 0x10, 0x26 }, {  3672, -2120, -2048, 0x08, 0x2e } } },
@@ -99,10 +75,7 @@ struct {
     },
 };
 
-struct {
-    int quad_count;
-    WheelQuad quads[31];
-} k_gtmenu_wheel_mesh_lod0 = {
+WheelMeshFinest k_gtmenu_wheel_mesh_lod0 = {
     31,
     {
         { { {  4176,     0, -2048, 0x05, 0x38 }, {     0,     0, -2048, 0x1a, 0x38 }, {  2953, -2953, -2048, 0x0c, 0x2a }, {  3858, -1598, -2048, 0x07, 0x30 } } },

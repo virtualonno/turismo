@@ -2,23 +2,9 @@
 #include <libgte.h>
 #include "gt_render.h"
 #include "camera_view.h"
-
-typedef struct {
-    short car_index;
-    unsigned char color_index;
-    unsigned char before_clut_padding;
-    unsigned short clut;
-    unsigned short tpage;
-    void *car;
-    unsigned char padC[64];
-} CarPreviewSlot;
-
-struct CarPreviewViewportRect {
-    unsigned short x;
-    short y;
-    short w;
-    short h;
-} __attribute__((aligned(4)));
+#include "car_model_render.h"
+#include "rotary_car.h"
+#include "shadow_render_ctx.h"
 
 typedef struct {
     char lead_padding[18];
@@ -28,35 +14,37 @@ typedef struct {
     char before_shadow_padding[4];
     void *shadow;
     int body;
-} CarModel;
+} CarPreviewModel;
 
 extern short g_gtmenu_showroom_color_idx;
-extern unsigned short g_gtmenu_showroom_car_yaw;
+extern short g_gtmenu_showroom_car_yaw;
 extern short g_gtmenu_showroom_cam_pitch;
 extern short g_gtmenu_showroom_cam_zoom;
 extern char g_gtmenu_showroom_render_active;
 extern int g_gtmenu_showroom_car_shine;
 extern short k_gtmenu_identity_rot_mat[];
-extern short rsin_tbl[];
+extern short gt_sin_tbl[];
 extern short k_gtmenu_rcos_table[];
 extern CarPreviewSlot g_gtmenu_car_preview_slots[16];
 extern struct CarPreviewViewportRect g_gtmenu_car_preview_viewport;
 extern int g_gtmenu_car_preview_flags;
-extern unsigned int *g_gtmenu_pkt_ptr;
+extern unsigned int *g_gpu_pkt_ptr;
 
 int get_car_preview_ot_us(void);
-void *emit_tpage_prim(unsigned int *, unsigned short);
-void camera_build_frustum(int);
-void transform_init(int);
-void rotation_from_yxz(short *, int, int, int);
-void rotate_vector_long(int *, int *, int *);
+void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
+void camera_build_frustum(void *cam);
+void transform_init(PlacementTransform *xf);
+void rotation_from_yxz(short *out, int yaw, int pitch, int roll);
+void rotate_vector_long(int *out, int *rotation, int *in);
 void camera_build_view_rotation(char *, char *);
 void set_camera(RenderCtx *ctx, CameraPose *cam);
-void set_depth_cue(int, int, int, int);
-int draw_car_body_3d();
-void draw_car_wheels_3d();
-void car_shadow_render();
-void gte_load_rot_mat_neg_y(unsigned int *);
+struct DepthCueContext;
+void set_depth_cue(struct DepthCueContext *ctx, int far_color, int dqa, int dqb);
+int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod);
+void draw_car_wheels_3d(CarBodyRenderCtx *ctx, WheelSpec *spec, int bank_in, int steer, int spin);
+struct ShadowMesh;
+void car_shadow_render(ShadowRenderCtx *ctx, struct ShadowMesh *mesh_arg);
+void set_rot_matrix_neg_y(unsigned int *m);
 
 int car_preview_draw(int preview_slot)
 {
@@ -64,7 +52,7 @@ int car_preview_draw(int preview_slot)
     CamCfg *cfgp = &cfg;
     int *pos = cfg.pos;
     ScratchCtx *sp = (ScratchCtx *)0x1f800000;
-    CarModel *car;
+    CarPreviewModel *car;
     int ot_base = get_car_preview_ot_us();
 
     if (g_gtmenu_showroom_render_active != 0) {
@@ -80,10 +68,10 @@ int car_preview_draw(int preview_slot)
         int car_y;
 
         {
-            int y = g_gtmenu_car_preview_viewport.y;
+            int y = (short)g_gtmenu_car_preview_viewport.y;
             unsigned short x = g_gtmenu_car_preview_viewport.x;
-            short w = g_gtmenu_car_preview_viewport.w;
-            int h = (unsigned short)g_gtmenu_car_preview_viewport.h;
+            short w = (short)g_gtmenu_car_preview_viewport.w;
+            int h = g_gtmenu_car_preview_viewport.h;
             cfg.margin_x = 16;
             cfg.margin_y = 16;
             cfg.x1 = x + w;
@@ -95,17 +83,17 @@ int car_preview_draw(int preview_slot)
         }
         cfg.dist = g_gtmenu_showroom_cam_zoom;
 
-        camera_build_frustum((int)cfgp);
-        camera_build_frustum((int)cfgp);
-        transform_init((int)pos);
+        camera_build_frustum((void *)cfgp);
+        camera_build_frustum((void *)cfgp);
+        transform_init((PlacementTransform *)pos);
         rotation_from_yxz(cfg.rot, (short)(g_gtmenu_showroom_car_yaw + 2048), g_gtmenu_showroom_cam_pitch, 0);
         pos[0] = 0;
         pos[1] = 0xcccc;
         pos[2] = -0xc0000;
         rotate_vector_long(pos, (int *)cfg.rot, pos);
         camera_build_view_rotation((char *)cfgp, k_gtmenu_identity_rot_mat);
-        set_camera(0x1f800000, (int)cfgp);
-        set_depth_cue(0x1f800000, 0, 256, 0);
+        set_camera((RenderCtx *)0x1f800000, (CameraPose *)cfgp);
+        set_depth_cue((struct DepthCueContext *)0x1f800000, 0, 256, 0);
 
         {
             unsigned int h = sp->dist;
@@ -125,21 +113,21 @@ int car_preview_draw(int preview_slot)
         sp->gte_off_y = 64;
         sp->env_fade = g_gtmenu_showroom_car_shine;
         sp->uv_clut_base = clut << 16;
-        transform_init((int)&sp->obj_x);
+        transform_init((PlacementTransform *)&sp->obj_x);
 
-        car = (CarModel *)g_gtmenu_car_preview_slots[0].car;
+        car = (CarPreviewModel *)g_gtmenu_car_preview_slots[0].car;
         car_y = (car->y_hi - car->y_lo) << 4;
         sp->flip_cull = 0;
         sp->ot = (void *)ot_base;
         sp->obj_y = car_y;
-        draw_car_body_3d((void *)0x1f800000, &car->body, 1);
+        draw_car_body_3d((CarBodyRenderCtx *)0x1f800000, (CarLodTable *)&car->body, 1);
 
         sp->clut = g_gtmenu_car_preview_slots[g_gtmenu_showroom_color_idx].clut;
         sp->tpage = g_gtmenu_car_preview_slots[g_gtmenu_showroom_color_idx].tpage;
-        draw_car_wheels_3d((void *)0x1f800000, car, 0, 0, 0);
+        draw_car_wheels_3d((CarBodyRenderCtx *)0x1f800000, (WheelSpec *)car, 0, 0, 0);
 
         sp->obj_y = 0;
-        car_shadow_render((void *)0x1f800000, car->shadow);
+        car_shadow_render((ShadowRenderCtx *)0x1f800000, (struct ShadowMesh *)car->shadow);
 
         rotation_from_yxz(cfg.rot, 0, g_gtmenu_showroom_cam_pitch, 0);
         pos[0] = 0;
@@ -191,7 +179,7 @@ int car_preview_draw(int preview_slot)
             "mtc2 %1, $1\n\t"
             ".set reorder"
             : : "r"((nx & 0xffff) | (ny << 16)), "r"(nz));
-        gte_load_rot_mat_neg_y(mat_p);
+        set_rot_matrix_neg_y(mat_p);
         __asm__ volatile ("nop; nop; c2 0x486012");
         __asm__ volatile (
             "mfc2 %0, $25\n\t"
@@ -228,13 +216,13 @@ int car_preview_draw(int preview_slot)
             : : "r"(nx), "r"(nz));
         nx = ((short *)k_gtmenu_identity_rot_mat)[74] >> shift;
         nz = ((short *)k_gtmenu_identity_rot_mat)[1098] >> shift;
-        pkt = g_gtmenu_pkt_ptr;
+        pkt = g_gpu_pkt_ptr;
         nx &= 0xffff;
         GTE_MFC2(14, prev_sxy);
 
         i = 64;
         {
-            short *sinp = rsin_tbl;
+            short *sinp = gt_sin_tbl;
             short *cosp = k_gtmenu_rcos_table;
             unsigned int tag = 0x06000000;
             unsigned int col = 0x32404040;
@@ -275,7 +263,7 @@ int car_preview_draw(int preview_slot)
             pkt += 7;
         } while (i <= 4096);
         }
-        g_gtmenu_pkt_ptr = pkt;
+        g_gpu_pkt_ptr = pkt;
         emit_tpage_prim(ot_disc, 544);
     }
 }

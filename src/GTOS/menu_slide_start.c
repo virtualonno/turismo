@@ -2,7 +2,6 @@
 #include "menu_context.h"
 #include "gtos_internal.h"
 
-
 void menu_slide_start(signed char slide)
 {
     struct MenuContext *menu = g_gtos_active_menu_ctx;

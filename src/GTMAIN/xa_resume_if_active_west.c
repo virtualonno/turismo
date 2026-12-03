@@ -5,7 +5,7 @@
 #define XA_TRACK_START_LBA g_gtmain_xa_track_start_lba_us
 #endif
 extern int XA_TRACK_START_LBA;
-int xa_resume();
+int xa_resume(void);
 int xa_resume_if_active(void)
 {
     int res;

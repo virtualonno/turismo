@@ -1,5 +1,5 @@
 /* Start-up: CD, sound, memory card, pad, graphics and the VSync callback list. */
-#include "sound_driver.h"
+#include "gt_sound.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libapi.h>
@@ -12,7 +12,6 @@
 
 extern char g_gtmain_main_vsync_node[];
 void gtmain_audio_tick(void);
-void gtosInit(int state_buf);
 void pad_init_direct(void);
 int vsync_system_init();
 void sound_init(void);
@@ -50,7 +49,7 @@ void gtmain_init(void)
     vsync_system_init(1);
     mc_open_events();
     *(volatile unsigned short *)RCNT2_TARGET_ADDR = 0xffff;
-    gtosInit(g_gtmain_runtime_lang_cfg);
+    gtosInit((GtosSpuState *)g_gtmain_runtime_lang_cfg);
     node = (struct VSyncHandler *)g_gtmain_main_vsync_node;
     node->fn = gtmain_audio_tick;
     node->prio = -1;
@@ -64,7 +63,7 @@ void gtmain_init(void)
     seq_set_rate(60);
 #endif
     spu_set_reverb_mode(4);
-    spu_set_reverb_enabled(1);
+    spu_set_reverb_enable(1);
     load_system_dat("system.dat", g_system_dat_buf, 0x4000);
 #if defined(VERSION_US) || defined(VERSION_EU)
     load_msg_dat();

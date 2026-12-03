@@ -2,12 +2,12 @@
 #include "menu_box.h"
 #include "font_glyph.h"
 
-void menu_font_select(int);
-void menu_font_set_color(int);
-int menu_font_measure_text(int, char *);
-void menu_font_draw_text(int, int, int, char *);
+void menu_font_select(int id);
+void menu_font_set_color(int color);
+int menu_font_measure_text(int unused_mode, char *text);
+void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
-void draw_text_in_box(int ot, struct MenuBox *box, int color, char *text)
+void draw_text_in_box(int ot, struct MenuBounds *box, int color, char *text)
 {
     int right;
     int bottom;

@@ -4,7 +4,6 @@
 #include <libgpu.h>
 #include "gtos_internal.h"
 
-
 void vram_clear_screen(void)
 {
     short local_b58[4];

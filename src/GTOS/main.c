@@ -35,21 +35,21 @@ int vsync_list_init(int mode);
 void mc_events_open();
 void vsync_cb_register(CbNode *node);
 void spu_set_cd_enable(int en);
-void gtos_sound_init();
-void gtos_sound_set_rate(int rate);
-void seq_sys_init();
+void sound_init();
+void sound_set_rate(int rate);
+void seq_driver_init();
 void seq_set_rate(int rate);
 int spu_set_reverb_mode(int mode, ...);
 void spu_set_reverb_enable(int on);
-void spu_set_reverb_depth(int l, int r);
+void spu_set_reverb_volume(int l, int r);
 
-int main(void)
+int main(int argc, char **argv)
 {
     char *stateBase;
 
     ResetCallback();
     CdInit();
-    gtos_sound_init();
+    sound_init();
     InitCARD(0);
     StartCARD();
     pad_sys_init();
@@ -66,8 +66,8 @@ int main(void)
         ((int *)cb)[1] = -1;
         vsync_cb_register(&sound_node);
     }
-    seq_sys_init();
-    gtos_sound_set_rate(60);
+    seq_driver_init();
+    sound_set_rate(60);
     seq_set_rate(60);
     spu_set_reverb_mode(4);
     spu_set_reverb_enable(1);
@@ -86,7 +86,7 @@ int main(void)
         fade_to_black();
         play_opening_movie();
     }
-    spu_set_reverb_depth(10922, 10922);
+    spu_set_reverb_volume(10922, 10922);
     gtos_main_loop();
 }
 

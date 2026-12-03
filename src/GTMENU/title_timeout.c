@@ -1,7 +1,7 @@
 #include "gtmenu_internal.h"
 
 extern char g_gtmenu_gamemode_page_name[];
-void load_menu_page(char *);
+void load_menu_page(char *page_name);
 
 int title_timeout(void)
 {

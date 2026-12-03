@@ -1,17 +1,16 @@
 /* Aligns the page's text after an image by the last drawn image's flags. The page
    layout fields are reached from one base each, as the program reaches them. */
 #include "page_node.h"
+#include "gtmenu_internal.h"
 
-extern unsigned char g_gtmenu_page_last_drawn_nodes[];
 extern unsigned char g_gtmenu_page_cursor_y[];
-extern unsigned char g_gtmenu_page_line_margins[];
 
 void apply_text_align(void)
 {
     unsigned char *nodes;
     PageImage *image;
 
-    nodes = g_gtmenu_page_last_drawn_nodes;
+    nodes = (unsigned char *)&g_gtmenu_page_last_drawn_nodes;
     image = *(PageImage **)nodes;
     if ((image->flags & 0x20) != 0) {
         unsigned short *node_words = (unsigned short *)nodes;

@@ -1,10 +1,4 @@
-#include "gtmenu_internal.h"
-
-typedef struct {
-    unsigned int width : 16;
-    unsigned int height : 16;
-} TextExtent;
-
+#include "page_layout_types.h"
 
 TextExtent measure_text_control(TextExtent extent, unsigned char code)
 {
@@ -18,13 +12,13 @@ TextExtent measure_text_control(TextExtent extent, unsigned char code)
     if ((code & 0x80) == 0) {
         switch (code & 0x7f) {
         case 0x0e:
-            extent.width = 0;
+            extent.s.width = 0;
             break;
         case 0x35:
-            if (extent.width == 0) {
-                extent.height = line_height + extent.height;
+            if (extent.s.width == 0) {
+                extent.s.height = line_height + extent.s.height;
             } else {
-                extent.width = 0;
+                extent.s.width = 0;
             }
             break;
         }

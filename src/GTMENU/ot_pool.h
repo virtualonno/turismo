@@ -3,7 +3,14 @@
 
 #include "ordering_table.h"
 
+struct OtPoolAllocCfg {
+    int count;
+    void *a;
+    void *b;
+};
+
 extern struct OtPool g_gtmenu_ot_pool;
+extern struct OtPoolAllocCfg g_gtmenu_ot_pool_cfg;
 
 void gtmenu_ot_init(u_long *ot0, u_long *ot1, unsigned int limit);
 int gtmenu_ot_insert(struct OtNode *node);

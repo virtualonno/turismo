@@ -1,5 +1,5 @@
 #include "gtmain_internal.h"
-#include "sound_driver.h"
+#include "gt_sound.h"
 #include "game_mode.h"
 
 extern char g_gtmain_xa_music_playing;

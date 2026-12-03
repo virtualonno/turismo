@@ -2,7 +2,6 @@
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 
-
 int lookup_car_db_entry(int name, int data, int group)
 {
     int found;

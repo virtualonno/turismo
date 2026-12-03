@@ -12,7 +12,7 @@ void disp_put_disp_env(int use_back)
     int idx;
 
     if (use_back == 0) {
-        idx = g_boot_disp.front;
+        idx = v->front;
     } else {
         idx = v->back;
     }
@@ -26,7 +26,7 @@ void disp_put_draw_env(int use_back)
     int idx;
 
     if (use_back == 0) {
-        idx = g_boot_disp.front;
+        idx = v->front;
     } else {
         idx = v->back;
     }

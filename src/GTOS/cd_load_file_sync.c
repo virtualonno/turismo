@@ -12,7 +12,7 @@ enum {
     GTOS_CD_LOAD_ERR_NOMEM = 12
 };
 
-int cd_load_file_sync(char *path, int buf, u_long size, u_long out_len)
+int cd_load_file(char *path, int buf, u_long size, u_long out_len)
 {
     CdlFILE file;
     int allocated;
@@ -31,7 +31,7 @@ int cd_load_file_sync(char *path, int buf, u_long size, u_long out_len)
         buf = heap_alloc(size);
         allocated = 1;
         if (buf == 0) {
-            g_crt_cwd_buf = GTOS_CD_LOAD_ERR_NOMEM;
+            errno = GTOS_CD_LOAD_ERR_NOMEM;
             return 0;
         }
     }
@@ -45,7 +45,7 @@ int cd_load_file_sync(char *path, int buf, u_long size, u_long out_len)
             allocated = 0;
         }
     } else {
-        if (cd_lz77_decompress(buf, pos << 11, size, out_len) != -1) {
+        if (cd_read_lz_stream(buf, pos << 11, size, out_len) != -1) {
             allocated = 0;
         }
     }
@@ -53,7 +53,7 @@ int cd_load_file_sync(char *path, int buf, u_long size, u_long out_len)
         heap_free(buf);
         buf = 0;
     }
-    mask = g_crt_cwd_buf == GTOS_CD_LOAD_ERR_OK ? -1 : 0;
+    mask = errno == GTOS_CD_LOAD_ERR_OK ? -1 : 0;
     return mask & buf;
 }
 

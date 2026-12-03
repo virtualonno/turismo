@@ -5,7 +5,7 @@
 #include <libgpu.h>
 #include "gt_crt.h"
 #include "font_glyph.h"
-void *lz77_decompress(void *, void *, int);
+void *gtzip_decompress(void *, void *, int);
 
 void font_upload_atlas(BitmapFontAtlas *font, unsigned int page, void *src)
 {
@@ -19,7 +19,7 @@ void font_upload_atlas(BitmapFontAtlas *font, unsigned int page, void *src)
     rect.y = ty;
     rect.h = 256;
     DrawSync(0);
-    LoadImage(&rect, lz77_decompress(buf, src, 0x8000));
+    LoadImage(&rect, gtzip_decompress(buf, src, 0x8000));
     crt_memset(font, 0, 32);
     {
         unsigned int col;

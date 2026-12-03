@@ -1,6 +1,6 @@
 #include "video.h"
 
-u_long *gtmain_ot_last_tag(int);
+u_long *gtmain_ot_last_tag(int idx);
 
 u_long *video_ot_last_tag(int buffer_select)
 {

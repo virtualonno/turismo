@@ -31,8 +31,8 @@ void decode_image(u_short *data, RECT *rect)
 
     rl = (u_long *)g_gtos_mdec_still_rl_buf;
     g_gtos_still_slice_buf = slice;
-    height = rect->h + 15 & ~15;
-    g_gtos_still_slices_remaining = rect->w + 15 >> 4;
+    height = (rect->h + 15) & ~15;
+    g_gtos_still_slices_remaining = (rect->w + 15) >> 4;
     g_gtos_still_upload_rect.x = rect->x;
     y = rect->y;
     g_gtos_still_upload_rect.w = 24;

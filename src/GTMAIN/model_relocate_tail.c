@@ -12,4 +12,4 @@ void *model_relocate_tail(char *p)
     tail->wide_records = p;
     return p + tail->wide_record_count * 32;
 }
-asm("\t.globl\tmodel_tail_relocate\nmodel_tail_relocate = model_relocate_tail\n");
+

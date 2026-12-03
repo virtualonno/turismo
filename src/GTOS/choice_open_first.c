@@ -9,10 +9,8 @@ void choice_open_first_gtos(Choice *choice)
 
 /* Two-option prompt: opens it with the second option selected. */
 
-void choice_open_second_gtos(int arg)
+void choice_open_second_gtos(Choice *choice)
 {
-    Choice *choice = (Choice *)arg;
-
     choice->selected = 1;
     choice->countdown = 12;
 }
@@ -23,7 +21,7 @@ void choice_restart_slide(char *choice)
     choice[13] = 12;
 }
 
-void play_sfx_sample(int, int, int, int);
+void play_sfx_sample(int index, int vol, int pan, int prio);
 
 int choice_input_gtos(signed char *state, unsigned short *pad)
 {

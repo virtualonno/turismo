@@ -2,6 +2,7 @@
    handed over says otherwise, then loads the front end again. */
 
 #include "vsync_list.h"
+#include "gtos_state.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -12,36 +13,36 @@
 unsigned int g_crt_heap_buf = 0x20000;
 
 extern CbNode g_gtend_spu_vsync_cb_node;
-extern unsigned char g_gtend_gtos_state[];
+extern GtosSpuStateBuf g_gtend_gtos_state;
 
-void sound_driver_init(void);
+void sound_init(void);
 void pad_init(void);
 int vsync_list_init(int mode);
-void sound_driver_vsync_tick(void);
+void sound_update(void);
 void vsync_list_add(CbNode *);
-void gtosInit(void *);
+void gtosInit(GtosSpuState *state);
 void exec_gtos(void);
 int system_dat_load(char *path, void *buf, int size);
 void stream_dat_locate(void);
 void ending_load_inst_bank(void);
 void music_file_locate(void);
-void spu_set_cd_enable(int);
+void spu_set_cd_enable(int en);
 void ending_run(void);
 
-void main(void)
+int main(int argc, char **argv)
 {
     ResetCallback();
     CdInit();
-    sound_driver_init();
+    sound_init();
     pad_init();
     ResetGraph(3);
     InitGeom();
     vsync_list_init(1);
-    g_gtend_spu_vsync_cb_node.fn = sound_driver_vsync_tick;
+    g_gtend_spu_vsync_cb_node.fn = sound_update;
     g_gtend_spu_vsync_cb_node.prio = -1;
     vsync_list_add(&g_gtend_spu_vsync_cb_node);
-    gtosInit(g_gtend_gtos_state);
-    if (g_gtend_gtos_state[0x6bf4] == 0) {
+    gtosInit(&g_gtend_gtos_state.state);
+    if (g_gtend_gtos_state.state.ending_mode == 0) {
         exec_gtos();
     }
     system_dat_load("system.dat", g_system_dat_buf, 0x4000);

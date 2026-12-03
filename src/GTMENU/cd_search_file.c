@@ -1,4 +1,3 @@
-/* Look up a disc file by path in the ISO 9660 directory and fill in its CdlFILE. */
 #include <stdio.h>
 #include <sys/types.h>
 #include <libcd.h>
@@ -6,11 +5,15 @@
 #include "psx_hw.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
+#include <libapi.h>
+#include "cd_read_async.h"
+
+/* Look up a disc file by path in the ISO 9660 directory and fill in its CdlFILE. */
 
 extern unsigned char g_gtmenu_cd_disc_ready_state;
 char *path_resolve(char *dst, const char *src);
 
-int cd_search_file(char *name, CdlFILE *file)
+int cd_find_file(char *name, CdlFILE *file)
 {
 #if defined(VERSION_US) || defined(VERSION_EU)
     unsigned int caller;
@@ -65,3 +68,105 @@ int cd_search_file(char *name, CdlFILE *file)
     errno = 0;
     return 0;
 }
+
+/* CD: read sectors into a buffer and wait for the read; on failure errno is set to 5. */
+
+int cd_read_sync(void *buf, int lba, unsigned int size)
+{
+    int result;
+
+    cd_set_sector_cb(0);
+    cd_begin_read_sectors(buf, lba, size);
+    if (cd_read_wait() != 0) {
+        errno = 5;
+        result = -1;
+    } else {
+        errno = 0;
+        result = 0;
+    }
+    return result;
+}
+
+extern unsigned char g_gtmenu_cd_status_code_west;
+
+int cd_lz_sector_cb(void)
+{
+    int idx;
+    int cnt;
+    int rem;
+    int *ptrs;
+
+    CdGetSector(g_cd_ring_cur_dst, 512);
+    idx = g_cd_ring_write_idx;
+    cnt = g_cd_ring_queued_cnt;
+    rem = g_cd_ring_rem_sectors;
+    ptrs = g_cd_ring_ptrs;
+    idx++;
+    if (idx >= 16) {
+        idx = 0;
+    }
+    g_cd_ring_write_idx = idx;
+    g_cd_ring_cur_dst = ptrs[idx];
+    cnt++;
+    rem--;
+    g_cd_ring_queued_cnt = cnt;
+    g_cd_ring_rem_sectors = rem;
+    if (cnt >= 16 || rem == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+#if defined(VERSION_US) || defined(VERSION_EU)
+int cd_lz_wait_sector(void)
+{
+    EnterCriticalSection();
+    if (g_cd_ring_queued_cnt != 0) {
+        g_cd_ring_queued_cnt--;
+    }
+    ExitCriticalSection();
+    for (;;) {
+        if (g_cd_ring_queued_cnt != 0) {
+            return 0;
+        }
+        if (cd_is_idle_gtmenu() != 0) {
+            if (g_gtmenu_cd_status_code_west == 4) {
+                return -1;
+            }
+            cd_set_sector_cb(cd_lz_sector_cb);
+            cd_read_start_lba(g_gtmenu_cd_cur_sector_lba);
+        }
+    }
+}
+#else
+int cd_lz_wait_sector(void)
+{
+    int buffered;
+    int idle;
+    int result;
+
+    buffered = g_cd_ring_queued_cnt;
+    idle = 0;
+    if (buffered != 0) {
+        goto consume_sector;
+    }
+    do {
+        idle = cd_is_idle_gtmenu();
+    } while (idle == 0 && g_cd_ring_queued_cnt == 0);
+    if (g_cd_ring_queued_cnt != 0) {
+consume_sector:
+        EnterCriticalSection();
+        g_cd_ring_queued_cnt -= 0x1;
+        ExitCriticalSection();
+        if (idle != 0 && g_cd_ring_rem_sectors != 0) {
+            cd_read_start_lba(g_gtmenu_cd_cur_sector_lba);
+            result = 0;
+        } else {
+            result = 0;
+        }
+    } else {
+        result = -1;
+    }
+    return result;
+}
+#endif

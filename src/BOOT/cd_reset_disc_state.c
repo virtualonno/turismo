@@ -1,12 +1,14 @@
 #include "boot_internal.h"
 
-int iso_dir_reset();
+enum {
+    BOOT_CD_INIT_WAIT_MOTOR = 1
+};
 
 int cd_reset_disc_state(void)
 {
-    *(char *)&g_boot_cd_err_code = 4;
+    g_boot_cd_err_code = 4;
     *(char *)&g_boot_cd_setmode_param = 0;
-    *(char *)&g_boot_cd_init_phase = 1;
-    *(char *)&g_boot_cd_disc_type = 0;
-    return iso_dir_reset();
+    g_boot_cd_init_phase = BOOT_CD_INIT_WAIT_MOTOR;
+    g_boot_cd_disc_type = 0;
+    iso_dir_reset();
 }

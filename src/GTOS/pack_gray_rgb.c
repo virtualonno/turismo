@@ -1,4 +1,4 @@
-int pack_gray_rgb(int gray)
+int menu_gray_color(int gray)
 {
     int ch;
 

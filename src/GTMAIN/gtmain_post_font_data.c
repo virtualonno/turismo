@@ -1,4 +1,4 @@
-/* GTMAIN mode header strings (.rdata) and post-font display/pad/CD tables (.data). */
+/* Mode header strings and display, controller, and CD configuration tables. */
 #include "pad_mgr.h"
 #include "video_mode_info.h"
 
@@ -33,9 +33,6 @@ VideoModeInfo k_gtmain_video_mode_table[7] = {
 };
 #endif
 
-
-
-
 struct DigitalControllerBindings k_gtmain_default_digital_pad_cfg = {
     { 0x0a, 0x0b, 0x07, 0x0e, 0x0f, 0x0c, 0x09, 0x08, 0x0d },
 };
@@ -55,12 +52,12 @@ struct AnalogControllerBindings k_gtmain_default_negcon_pad_cfg = {
 unsigned char g_gtmain_cd_toc_track_arg[4] = { 0, 0, 0, 0 };
 unsigned char g_gtmain_cd_default_mode_arg[4] = { 0, 0, 0, 0 };
 unsigned char g_gtmain_cd_initial_msf_arg[4] = { 0, 2, 0, 0 };
-unsigned short k_gtmain_kanji_nibble_aa_lut[16] = {
+unsigned short k_kanji_nibble_aa_lut[16] = {
     0x0000, 0x0c00, 0x0440, 0x1040, 0x0041, 0x0c41, 0x0481, 0x1081,
     0x0003, 0x0c03, 0x0443, 0x1043, 0x0044, 0x0c44, 0x0484, 0x1084,
 };
 #else
-unsigned short k_gtmain_kanji_nibble_aa_lut[16] = {
+unsigned short k_kanji_nibble_aa_lut[16] = {
     0x0000, 0x0c00, 0x0440, 0x1040, 0x0041, 0x0c41, 0x0481, 0x1081,
     0x0003, 0x0c03, 0x0443, 0x1043, 0x0044, 0x0c44, 0x0484, 0x1084,
 };
@@ -68,4 +65,4 @@ unsigned char g_gtmain_cd_toc_track_arg[4] = { 0, 0, 0, 0 };
 unsigned char g_gtmain_cd_default_mode_arg[4] = { 0, 0, 0, 0 };
 unsigned char g_gtmain_cd_initial_msf_arg[4] = { 0, 2, 0, 0 };
 #endif
-asm("\t.globl\tk_kanji_nibble_aa_lut\nk_kanji_nibble_aa_lut = k_gtmain_kanji_nibble_aa_lut\n");
+

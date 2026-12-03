@@ -1,30 +1,71 @@
 #ifndef GTMENU_CARINF_DB_H
 #define GTMENU_CARINF_DB_H
 
-/* The car database file: a directory of 39 tables, each a header, its fixed-size entries and
-   then its strings, which an entry names by key (group << 16 | string). */
+#include "carinf_db_def.h"
 
-#define CARINF_TABLE_COUNT 39
-#define CARINF_COLOR_TABLE 38
-
-typedef struct {
-    int offset; /* from the start of the file */
-    int middle_reserved;
-    int tail_reserved;
-} CarinfDirEntry;
+#if defined(VERSION_US) || defined(VERSION_EU)
+#define PART_TAIL_VAR int tail[2]
+#else
+#define PART_TAIL_VAR int tail[3]
+#endif
 
 typedef struct {
-    int header_reserved[4];
-    CarinfDirEntry tables[CARINF_TABLE_COUNT];
-} CarinfDb;
+    unsigned char pad[14];
+    unsigned short car_id;
+    int price;
+    int tail[3];
+} RacingModPartRow;
 
-/* A table's header; its entries follow it. */
 typedef struct {
-    unsigned char header_padding[14];
-    unsigned short count;
-    int *strings; /* a group count, one pointer per group, then the groups: each a
-                     count of length-prefixed strings */
-    int entry_size;
-} CarinfTable;
+    unsigned char pad[16];
+    unsigned short car_id;
+    unsigned short after_car_id_padding;
+    int price;
+    int tail[2];
+} EngineStepPartRow;
+
+typedef struct {
+    unsigned char pad[4];
+    unsigned short car_id;
+    unsigned short after_car_id_padding;
+    int price;
+    int tail[3];
+} BrakePartRow;
+
+typedef struct {
+    unsigned char pad[8];
+    unsigned char flag;
+    unsigned char after_flag_padding;
+    unsigned short car_id;
+    int before_price_padding;
+    int price;
+    int tail[2];
+} BrakeControllerPartRow;
+
+typedef struct {
+    unsigned char pad[4];
+    unsigned short car_id;
+    unsigned char stage;
+    unsigned char after_stage_padding;
+    int price;
+    PART_TAIL_VAR;
+} CompactPartRow;
+
+typedef struct {
+    unsigned char lead_padding;
+    unsigned char stage;
+    unsigned short car_id;
+    int price;
+    int tail[3];
+} WeightReductionPartRow;
+
+typedef struct {
+    unsigned char pad[16];
+    unsigned short car_id;
+    unsigned char after_car_id_padding;
+    unsigned char stage;
+    int price;
+    int tail[3];
+} NaTuningPartRow;
 
 #endif

@@ -8,14 +8,14 @@ short g_gtmenu_carwash_dirt_level = 0;
 short g_gtmenu_carwash_dirt_step = 0;
 int g_gtmenu_carwash_active_flag = 0;
 #ifdef VERSION_US
-asm("\t.globl\tg_gtmenu_us_carwash_active_flag\ng_gtmenu_us_carwash_active_flag = g_gtmenu_carwash_active_flag\n");
+
 #elif defined(VERSION_EU)
-asm("\t.globl\tg_gtmenu_eu_carwash_active_flag\ng_gtmenu_eu_carwash_active_flag = g_gtmenu_carwash_active_flag\n");
+
 #endif
-int garage_get_car(int);
+void *garage_get_car(int slot_index);
 int garage_get_current_car(void);
-void car_preview_set_dirt(int);
-void carwash_event(MenuEvent *);
+void car_preview_set_dirt(int dirt_level);
+void carwash_event(MenuEvent *event);
 
 void carwash_open(void)
 {
@@ -28,7 +28,7 @@ void carwash_open(void)
     } else {
         *(char *)&g_gtmenu_carwash_active_flag = 1;
     }
-    slot = &g_gtmenu_active_event_handler;
+    slot = (volatile int *)&g_gtmenu_active_event_handler;
     previousCallback = *slot;
     carwash_spin = 5;
     carwash_frames = 0;

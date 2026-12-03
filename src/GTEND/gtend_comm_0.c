@@ -1,3 +1,3 @@
-/* GTEND common block 0 (0x800454a0). */
+/* Common storage block 0: GPU packet pool. */
 
 char g_gtend_gpu_packet_pool[0x8000];

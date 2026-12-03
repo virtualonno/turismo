@@ -13,8 +13,8 @@ int load_and_draw_background_tim(int name, int clut_xy, int img_xy)
     int img_pos;
     int tim;
 
-    clut_pos = clut_xy & 0xffff | (unsigned int)clut_xy >> 0x10 << 0x10;
-    img_pos = img_xy & 0xffff | (unsigned int)img_xy >> 0x10 << 0x10;
+    clut_pos = (clut_xy & 0xffff) | (((unsigned int)clut_xy >> 0x10) << 0x10);
+    img_pos = (img_xy & 0xffff) | (((unsigned int)img_xy >> 0x10) << 0x10);
     tim = menu_img_load(name);
     load_background_tim(tim, clut_pos, img_pos);
     heap_free(tim);

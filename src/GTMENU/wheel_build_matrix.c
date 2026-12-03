@@ -2,7 +2,6 @@
 #include "car_model_render.h"
 #include "gtmenu_internal.h"
 
-
 void wheel_build_matrix(WheelTransformCtx *ctx, int aspect)
 {
     short *dst = ctx->wheel.mat;
@@ -29,7 +28,7 @@ void wheel_build_matrix(WheelTransformCtx *ctx, int aspect)
     ctx->wheel.mat[2] = x;
     ctx->wheel.mat[5] = y;
     ctx->wheel.mat[8] = z;
-    gtmenu_matrix_mul(dst, ctx->body.mat, dst);
+    matrix_mul(dst, ctx->body.mat, dst);
 }
 
 void wheel_transform_pos(WheelTransformCtx *ctx, int x, int y, int z)

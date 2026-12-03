@@ -3,6 +3,6 @@
 
 void gtmenu_sound_vsync(void)
 {
-    spu_tick_voices();
-    gtmenu_seq_tick();
+    sound_update();
+    seq_update();
 }

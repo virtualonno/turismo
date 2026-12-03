@@ -4,7 +4,7 @@
 
 extern int g_gtmain_car_tex_file_id_base;
 
-int car_assign_asset_slots(CarModelLoadEntry *, int, int *, int *, int *, int *);
+int car_assign_asset_slots(CarModelLoadEntry *slots, int count, int *ids, int *tags, int *id_count, int *tag_count);
 void model_set_relocate(void *, int);
 
 int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *tex_stage_buf)
@@ -81,4 +81,14 @@ int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *te
         }
     }
     return ret;
+}
+
+/* Reads the header of the car archive into buf, keeping the header pointer for
+   car_archive_load_entry. */
+
+void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
+
+void load_car_archive_header(int buf, int size)
+{
+    g_gtmain_car_loader_entry_id = archive_read_header(g_gtmain_car_loader_file_id, (int)g_gtmain_car_loader_offset, buf, size);
 }

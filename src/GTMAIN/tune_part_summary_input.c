@@ -3,6 +3,13 @@
 #include "gtmain_internal.h"
 #include "tune_setting.h"
 #include "part_table.h"
+#include "scroll_menu.h"
+
+enum {
+    PART_GROUP_SUSPENSION = 0,
+    PART_GROUP_ENGINE = 1,
+    PART_GROUP_DRIVETRAIN = 2
+};
 struct MenuSelection {
     unsigned char value;
     char pad;
@@ -10,11 +17,9 @@ struct MenuSelection {
     int item;
 };
 
-
 extern struct GTScreenDescriptor tune_setup_screen;
 extern struct PartLabel *k_gtmain_tune_suspension_opt_tables[], *k_gtmain_tune_engine_opt_tables[], *k_gtmain_tune_drivetrain_opt_tables[], *k_gtmain_tune_aspiration_opt_tables[];
 extern unsigned char k_gtmain_tune_suspension_cat_ids[], k_gtmain_tune_engine_cat_ids[], k_gtmain_tune_drivetrain_cat_ids[], k_gtmain_tune_aspiration_cat_ids[];
-
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -23,94 +28,8 @@ extern char g_tune_empty[4];
 char g_tune_empty[4] = "";
 #endif
 #else
-extern char g_tune_empty[4];
 #endif
-extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
-extern struct PartLabelLink g_gtmain_tune_suspension_links[], g_gtmain_tune_engine_links[], g_gtmain_tune_drivetrain_links[], g_gtmain_tune_aspiration_links[];
-extern struct PartLabel g_gtmain_tune_tire_options[];
 
-extern char k_gt_tune_title_stabilizer[];
-extern char k_gt_tune_title_brake_balance[];
-extern char k_gt_tune_title_tires[];
-extern char k_gt_tune_title_brake_type[];
-extern char k_gt_tune_title_suspension_type[];
-extern char k_gt_tune_title_computer[];
-extern char k_gt_tune_title_turbine_type[];
-extern char k_gt_tune_title_na_tuning[];
-extern char k_gt_tune_title_gear_type[];
-extern char k_gt_tune_title_flywheel[];
-extern char k_gt_tune_title_clutch[];
-extern char k_gt_tune_title_drive_shaft[];
-extern char k_gt_tune_title_muffler[];
-extern char k_gt_tune_title_intercooler[];
-extern char k_gt_tune_desc_default_parts[];
-extern char k_gt_tune_cur_tires[];
-extern char k_gt_tune_cur_brake_type[];
-extern char k_gt_tune_cur_brake_controller[];
-extern char k_gt_tune_cur_suspension_type[];
-extern char k_gt_tune_cur_stabilizers[];
-extern char k_gt_tune_cur_computer[];
-extern char k_gt_tune_cur_turbine_type[];
-extern char k_gt_tune_cur_na_tuning[];
-extern char k_gt_tune_cur_gear_type[];
-extern char k_gt_tune_cur_flywheel[];
-extern char k_gt_tune_cur_clutch[];
-extern char k_gt_tune_cur_drive_shaft[];
-extern char k_gt_tune_cur_muffler[];
-extern char k_gt_tune_cur_intercooler[];
-extern char k_gt_tune_desc_semi_racing_tires[];
-extern char k_gt_tune_desc_racing_tires[];
-extern char k_gt_tune_desc_carbon_brake_pads[];
-extern char k_gt_tune_desc_brake_balance[];
-extern char k_gt_tune_desc_susp_street_spec[];
-extern char k_gt_tune_desc_susp_circuit_spec[];
-extern char k_gt_tune_desc_susp_full_custom[];
-extern char k_gt_tune_desc_stabilizer_roll[];
-extern char k_gt_tune_desc_sports_computer[];
-extern char k_gt_tune_desc_lightly_modified[];
-extern char k_gt_tune_desc_turbo_racing[];
-extern char k_gt_tune_desc_turbo_0_400[];
-extern char k_gt_tune_desc_turbo_max_speed[];
-extern char k_gt_tune_desc_na_light_racing[];
-extern char k_gt_tune_desc_na_heavy_racing[];
-extern char k_gt_tune_desc_gear_close_ratio[];
-extern char k_gt_tune_desc_gear_super_close[];
-extern char k_gt_tune_desc_gear_full_custom[];
-extern char k_gt_tune_desc_flywheel_response[];
-extern char k_gt_tune_desc_clutch_power[];
-extern char k_gt_tune_desc_clutch_twin_blade[];
-extern char k_gt_tune_desc_clutch_triple_blade[];
-extern char k_gt_tune_desc_carbon_prop_shaft[];
-extern char k_gt_tune_desc_muffler_sports[];
-extern char k_gt_tune_desc_muffler_competition[];
-extern char k_gt_tune_desc_muffler_racing[];
-extern char k_gt_tune_desc_intercooler_high_cap[];
-
-extern TuneMenuSpriteInfo g_gtmain_tune_part_preview_sprites[12];
-extern unsigned char g_tune_cursor_order[12];
-extern struct TuneGroupMenu g_tune_group_0;
-extern char *g_tune_help_0[6];
-extern struct TuneGroupMenu g_tune_group_1;
-extern char *g_tune_help_1[3];
-extern struct TuneGroupMenu g_tune_group_2;
-extern char *g_tune_help_2[4];
-extern struct TuneGroupMenu g_tune_group_3;
-extern char *g_tune_help_3[2];
-extern char *g_tune_desc_0[9];
-extern char *g_tune_desc_1[2];
-extern char *g_tune_desc_2[2];
-extern char *g_tune_desc_3[4];
-extern char *g_tune_desc_4[4];
-extern char *g_tune_desc_5[4];
-extern char *g_tune_desc_6[2];
-extern char *g_tune_desc_7[5];
-extern char *g_tune_desc_8[4];
-extern char *g_tune_desc_9[4];
-extern char *g_tune_desc_10[4];
-extern char *g_tune_desc_11[4];
-extern char *g_tune_desc_12[2];
-extern char *g_tune_desc_13[4];
-extern char *g_tune_desc_14[3];
 extern unsigned char k_gtmain_tune_suspension_opt_counts[8];
 extern unsigned char k_gtmain_tune_engine_opt_counts[4];
 extern unsigned char k_gtmain_tune_drivetrain_opt_counts[4];
@@ -129,10 +48,10 @@ extern unsigned char k_gtmain_tune_drivetrain_icon_ids[4];
 extern unsigned char k_gtmain_tune_aspiration_icon_ids[4];
 
 extern void tune_part_groups_refresh(void), menu_bgm_poll(void);
-extern void menu_set_fade_speed(int), menu_play_sfx_gtmain(int);
-extern int tune_icon_menu_input(MenuCursor *, PadState *);
+extern void menu_set_fade_speed(int), menu_play_sfx(int);
+extern int tune_icon_menu_input(MenuCursor *menu, PadState *pad);
 struct SetupPage;
-extern int setup_page_select(struct SetupPage *, PadState *);
+extern int setup_page_select(struct SetupPage *page, PadState *pad);
 struct PartSlotState;
 struct PartSlot;
 extern void tune_populate_part_slots(struct PartSlotState *state, struct PartSlot *slots, int slotCount, int category);
@@ -142,7 +61,6 @@ extern char g_gtmain_str_tune_change_parts_title[];
 #else
 extern char k_gtmain_jp_change_parts_title[];
 #endif
-
 
 struct MenuScreen g_gtmain_part_list_screen_desc = {
     0x200,
@@ -200,15 +118,15 @@ int tune_part_summary_input(void)
         if (!*state) {
             menu_set_fade_speed(0);
             switch (tune_icon_menu_input((MenuCursor *)&g_gtmain_change_parts_group_cursor, (PadState *)input->selection)) {
-            case -2:
-                menu_play_sfx_gtmain(2);
+            case SCROLL_MENU_CANCEL:
+                menu_play_sfx(2);
                 result = 1;
                 break;
-            case -1:
+            case SCROLL_MENU_NONE:
                 if (input->pressed & 0x400) {
-                    menu_play_sfx_gtmain(1);
+                    menu_play_sfx(1);
                     result = 5;
-                    menu_stack_replace((int)&tune_setup_screen);
+                    menu_stack_replace(&tune_setup_screen);
                     *state = 0;
                     break;
                 }
@@ -216,8 +134,8 @@ int tune_part_summary_input(void)
                     break;
                 /* fall through */
             default:
-                menu_play_sfx_gtmain(5);
-                setup_page_reset(tune_group_menu(((MenuCursor *)&g_gtmain_change_parts_group_cursor)->cursor));
+                menu_play_sfx(5);
+                setup_page_reset((struct SetupPage *)tune_group_menu(((MenuCursor *)&g_gtmain_change_parts_group_cursor)->cursor));
                 *(char *)&g_gtmain_tune_submenu_state = 1;
                 break;
             }
@@ -227,24 +145,24 @@ int tune_part_summary_input(void)
             switch (ret = setup_page_select(
                         (struct SetupPage *)tune_group_menu(*kind),
                         (PadState *)input->selection)) {
-            case -2:
+            case SCROLL_MENU_CANCEL:
                 goto back;
-            case -1:
+            case SCROLL_MENU_NONE:
                 if (input->pressed & 0x400) {
-                    menu_play_sfx_gtmain(1);
+                    menu_play_sfx(1);
                     result = 5;
-                    menu_stack_replace((int)&tune_setup_screen);
+                    menu_stack_replace(&tune_setup_screen);
                     *state = 0;
                 } else if (input->pressed & 0x80) {
                 back:
-                    menu_play_sfx_gtmain(3);
+                    menu_play_sfx(3);
                     *(char *)&g_gtmain_tune_submenu_state = 0;
                 }
                 break;
             default:
                 index = ret;
                 switch (*kind) {
-                case 0:
+                case PART_GROUP_SUSPENSION:
                     g_gtmain_part_list_screen_desc.title = k_gtmain_tune_suspension_part_titles[index];
                     item = ((int *)k_gtmain_tune_suspension_opt_tables)[index];
                     g_gtmain_tune_part_desc_ptrs = k_gtmain_tune_suspension_desc_tables[index];
@@ -253,7 +171,7 @@ int tune_part_summary_input(void)
                     g_gtmain_tune_part_preview_style[0] = style;
                     extra = k_gtmain_tune_suspension_cat_ids[index];
                     break;
-                case 1:
+                case PART_GROUP_ENGINE:
                     g_gtmain_part_list_screen_desc.title = k_gtmain_tune_engine_part_titles[index];
                     item = ((int *)k_gtmain_tune_engine_opt_tables)[index];
                     g_gtmain_tune_part_desc_ptrs = k_gtmain_tune_engine_desc_tables[index];
@@ -262,7 +180,7 @@ int tune_part_summary_input(void)
                     g_gtmain_tune_part_preview_style[0] = style;
                     extra = k_gtmain_tune_engine_cat_ids[index];
                     break;
-                case 2:
+                case PART_GROUP_DRIVETRAIN:
                     g_gtmain_part_list_screen_desc.title = k_gtmain_tune_drivetrain_part_titles[index];
                     item = ((int *)k_gtmain_tune_drivetrain_opt_tables)[index];
                     g_gtmain_tune_part_desc_ptrs = k_gtmain_tune_drivetrain_desc_tables[index];
@@ -286,9 +204,9 @@ int tune_part_summary_input(void)
                 menu->item = item;
                 menu->value = value;
                 menu->capped = value;
-                menu_play_sfx_gtmain(4);
+                menu_play_sfx(4);
                 result = 3;
-                menu_stack_push((int)&g_gtmain_part_list_screen_desc);
+                menu_stack_push((struct GTScreenDescriptor *)&g_gtmain_part_list_screen_desc);
                 break;
             }
         }

@@ -7,7 +7,7 @@
 extern unsigned char g_gtmain_selectable_lap_counts[];
 extern int replay_mode;
 extern int frame_rate_mode;
-extern int g_gtmain_race_lap_limit;
+extern short g_gtmain_race_lap_limit;
 extern unsigned char g_gtmain_configured_car_count;
 extern unsigned char current_course;
 extern unsigned char g_gtmain_course_ranking_idx;
@@ -22,7 +22,7 @@ unsigned char g_arcade_tt_pause_menu[] = { 1, PAUSE_ITEM_GHOST, 3, 0 };
 unsigned char g_gtmain_selectable_lap_counts[12] = { 1, 2, 3, 5, 7, 10, 15, 20, 30 };
 #endif
 
-void set_pause_menu_items(char **table);
+void set_pause_menu_items(void *table);
 
 void run_arcade_session(void)
 {

@@ -3,7 +3,7 @@
 
 /* Each handler sets its own bit of the pending card-event flags:
    HwCARD events in the low nibble, SwCARD events in the high one. */
-void mc_set_event_flag(unsigned short flag);
+void mc_set_event_flag(unsigned short flag_mask);
 
 void mc_hw_ioe(void);
 void mc_hw_error(void);

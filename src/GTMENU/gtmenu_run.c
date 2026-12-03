@@ -1,7 +1,6 @@
 #include "heap.h"
 #include "gtmenu_internal.h"
 
-
 void gtmenu_run(void)
 {
     heap_init();

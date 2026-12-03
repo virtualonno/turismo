@@ -6,13 +6,13 @@
 #ifdef VERSION_US
 const char k_gtos_lang_screen_empty_title_us[8] = "";
 #else
-const char k_gtos_lang_screen_empty_title_eu[8] = "";
+const char k_gtos_lang_screen_empty_title_us[8] = "";
 #endif
-extern unsigned short g_gtos_mc_async_status_west;
+extern unsigned short g_mc_port_state;
 extern struct MemoryCardState g_gtos_mc_op_ctx;
-/* Keeps GNU as aware of the 1200-byte extent so it fills the jal delay slot. */
+/* Declare the full 1200-byte size of the external memory-card state block. */
 asm("\t.extern\tg_gtos_mc_op_ctx, 1200\n");
-int mc_io_poll(void);
+int mc_step(void);
 
 enum {
     AL_MC_STAT_BUSY = 0,
@@ -35,8 +35,8 @@ void auto_load_poll_card(void)
     int status;
     struct MemoryCardState *card = &g_gtos_mc_op_ctx;
 
-    mc_io_poll();
-    status = g_gtos_mc_async_status_west;
+    mc_step();
+    status = g_mc_port_state;
     switch (status) {
     case AL_MC_STAT_BUSY: break;
     case AL_MC_STAT_OK: card->status = status; break;
@@ -54,18 +54,19 @@ extern unsigned char g_gtos_autoload_result_us;
 #define AL_RESULT g_gtos_autoload_result_us
 #define AL_STEP (*(unsigned char *)&g_gtos_autoload_step_us)
 #else
-extern int g_gtos_autoload_timer_eu, g_gtos_autoload_step_eu;
+extern int g_gtos_autoload_timer_us, g_gtos_autoload_step_us;
 extern unsigned char g_gtos_autoload_result_eu;
-#define AL_TIMER (*(unsigned char *)&g_gtos_autoload_timer_eu)
+#define AL_TIMER (*(unsigned char *)&g_gtos_autoload_timer_us)
 #define AL_RESULT g_gtos_autoload_result_eu
-#define AL_STEP (*(unsigned char *)&g_gtos_autoload_step_eu)
+#define AL_STEP (*(unsigned char *)&g_gtos_autoload_step_us)
 #endif
 
 #define MC g_gtos_mc_op_ctx
 
 void auto_load_poll_card(void);
-void mc_select_slot(int);
-int mc_list_files(char *);
+void mc_select_port(int);
+struct DIRENTRY;
+int mc_list_files(struct DIRENTRY *);
 void mc_clear_save_buffer(void);
 int mc_read_blocks(int, const char *, void *, int);
 int game_data_unpack(int);
@@ -86,8 +87,8 @@ int auto_load_step(void)
     switch (AL_STEP) {
     case AL_STAGE_INIT_SLOT:
         MC.port = 0;
-        mc_select_slot(0);
-        mc_io_poll();
+        mc_select_port(0);
+        mc_step();
         AL_STEP = AL_STAGE_FIND_FILE;
         MC.status = AL_MC_STAT_BUSY;
         printf("AUTO LOAD : set slot 1\n");
@@ -106,7 +107,7 @@ int auto_load_step(void)
             AL_TIMER = 60;
             break;
         case AL_MC_STAT_OK:
-            MC.num_files = mc_list_files((char *)mc->entries);
+            MC.num_files = mc_list_files((struct DIRENTRY *)mc->entries);
             for (i = 0; i < mc->num_files; i++) {
                 printf("     %d : %-21.21s <%d>\n", i, mc->entries[i].name, mc->entries[i].size);
                 if (strcmp(mc->filename, mc->entries[i].name) == 0) {
