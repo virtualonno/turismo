@@ -1,6 +1,6 @@
 #include "race_labels.h"
+#include "gtmain_internal.h"
 
-int font_string_width(int, char *);
 
 void center_text_entries(int font, struct RaceResultLabel *entries)
 {

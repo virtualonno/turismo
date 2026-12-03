@@ -5,10 +5,10 @@
 
 extern struct TrackNodes *g_gtmain_track_nodes_ptr;
 void camera_cycle_car(RaceCamera *cam, int buttons);
-int camera_place_path();
-void camera_place_fixed();
-void camera_place_preset();
-int camera_place_zoom();
+int camera_place_path(RaceCamera *cam);
+void camera_place_fixed(RaceCamera *cam);
+void camera_place_preset(RaceCamera *cam);
+int camera_place_zoom(RaceCamera *cam);
 void camera_update_car(char *);
 CameraEvent *camera_event_find(int lap, int course_dist);
 

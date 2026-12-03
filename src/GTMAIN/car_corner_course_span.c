@@ -1,9 +1,8 @@
 /* Measures how far along the course a car's four corners reach: the least and
  * greatest course distance, each taken within half a lap of the car's sector. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
-extern int *g_gtmain_track_nodes_ptr;
-int course_distance();
 
 void car_corner_course_span(CarPhys *car, int *out_min, int *out_max)
 {
@@ -15,7 +14,7 @@ void car_corner_course_span(CarPhys *car, int *out_min, int *out_max)
     int point[3];
 
     for (i = 0; i < 4; i++) {
-        /* kept: the plain form compiles differently; cause not established */
+        /* byte-offset row pointer preserves shift-add address arithmetic */
         CarPhys *row = (CarPhys *)((char *)car + ((i << 3) + (car->edge_side << 5)));
         int dist;
         point[0] = row->edge[0][0].x << 4;

@@ -1,9 +1,9 @@
 /* Picks the camera to draw: the first player's, or for event kind 2 the
  * camera of whichever of the two players' cars ranks higher. */
 #include "race_camera.h"
+#include "gtmain_internal.h"
 
 extern char g_gtmain_p1_camera_state[];
-extern unsigned char g_gtmain_active_event_kind;
 
 RaceCamera *camera_leading_car_preview(void)
 {

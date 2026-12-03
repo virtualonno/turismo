@@ -12,20 +12,18 @@ void apply_text_align(void)
     PageImage *image;
 
     nodes = g_gtmenu_page_last_drawn_nodes;
-    __asm__("" : "=r"(nodes) : "0"(nodes));
     image = *(PageImage **)nodes;
     if ((image->flags & 0x20) != 0) {
-        *(unsigned short *)(nodes - 106) += *(unsigned short *)(nodes + 42) - *(unsigned short *)(nodes - 34);
+        unsigned short *node_words = (unsigned short *)nodes;
+        node_words[-53] += node_words[21] - node_words[-17];
     } else if ((image->flags & 0x08) != 0) {
-        unsigned char *cursor_y = g_gtmenu_page_cursor_y;
-        __asm__("" : "=r"(cursor_y) : "0"(cursor_y));
-        *(unsigned short *)cursor_y += (*(unsigned short *)(cursor_y + 148) >> 1) - *(unsigned short *)(cursor_y + 72);
+        unsigned short *cursor = (unsigned short *)g_gtmenu_page_cursor_y;
+        cursor[0] += (cursor[74] >> 1) - cursor[36];
     } else if ((image->flags & 0x80) != 0) {
-        unsigned char *margins = g_gtmenu_page_line_margins;
+        unsigned short *margin_words = (unsigned short *)g_gtmenu_page_line_margins;
         unsigned short v;
-        __asm__("" : "=r"(margins) : "0"(margins));
-        v = *(unsigned short *)(margins + 32);
-        *(unsigned short *)(margins - 80) = v;
-        *(unsigned short *)margins = v;
+        v = margin_words[16];
+        margin_words[-40] = v;
+        margin_words[0] = v;
     }
 }

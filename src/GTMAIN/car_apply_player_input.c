@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 struct CarInputCfgView {
     unsigned char lead_padding[0x36];
     short f36;
@@ -37,9 +39,9 @@ struct CarInputPhysState {
     unsigned char pad69e[2];
     unsigned char drive_mode;
     unsigned char before_fwd_speed_padding[0x1b];
-    int f6bc;
+    int fwd_speed;
     unsigned char before_slip_angle_padding[0x0c];
-    short f6cc;
+    short front_slip_angle;
 };
 
 struct CarControllerInput {
@@ -68,28 +70,25 @@ short g_gtmain_handbrake_fall_rate[2] = { 4096, 4096 };
 
 int curve_table_lookup();
 
-#define PAD ((struct CarControllerInput *)a1)
-#define OUT ((unsigned char *)a2)
-
-void car_apply_player_input(struct CarInputPhysState *a0, int a1, int *a2, int a3)
+void car_apply_player_input(struct CarInputPhysState *car, struct CarControllerInput *input, unsigned char *out, int rate_idx)
 {
     struct CarInputCfgView *sub;
-    short s1;
+    short slip_angle;
     int spd;
     short max_steer;
     short lim;
 
     spd = 0;
-    s1 = a0->f6cc;
-    sub = &a0->sub;
+    slip_angle = car->front_slip_angle;
+    sub = &car->sub;
 
-    if (a0->f6bc > 0) {
+    if (car->fwd_speed > 0) {
 #if defined(VERSION_US) || defined(VERSION_EU)
-        int t = a0->f6bc * 461;
+        int t = car->fwd_speed * 461;
         if (t < 0) t += 4095;
         spd = t >> 12;
 #else
-        spd = a0->f24 << 7;
+        spd = car->f24 << 7;
 #endif
         if (spd > 32767) {
             spd = 32767;
@@ -102,190 +101,187 @@ void car_apply_player_input(struct CarInputPhysState *a0, int a1, int *a2, int a
         lim = max_steer;
     }
 
-    if (a0->f6bc <= 0x855b || (-lim <= s1 && lim >= s1)) {
-        a0->f36 = max_steer;
-        a0->f34 = -max_steer;
-    } else if (s1 > 0) {
-        a0->f36 = s1;
-        if (a0->f36 > sub->f36) {
-            a0->f36 = sub->f36;
+    if (car->fwd_speed <= 0x855b || (-lim <= slip_angle && lim >= slip_angle)) {
+        car->f36 = max_steer;
+        car->f34 = -max_steer;
+    } else if (slip_angle > 0) {
+        car->f36 = slip_angle;
+        if (car->f36 > sub->f36) {
+            car->f36 = sub->f36;
         }
-        a0->f34 = -max_steer;
-    } else if (s1 < 0) {
-        a0->f36 = max_steer;
-        a0->f34 = s1;
-        if (a0->f34 < -sub->f36) {
-            a0->f34 = -sub->f36;
+        car->f34 = -max_steer;
+    } else if (slip_angle < 0) {
+        car->f36 = max_steer;
+        car->f34 = slip_angle;
+        if (car->f34 < -sub->f36) {
+            car->f34 = -sub->f36;
         }
     }
 
-    if ((PAD->flags & 1) == 0) {
+    if ((input->flags & 1) == 0) {
         short target;
         int acc;
         int next_steer;
 
-        if (PAD->steer > 0) {
-            target = a0->f36;
-        } else if (PAD->steer < 0) {
-            target = a0->f34;
+        if (input->steer > 0) {
+            target = car->f36;
+        } else if (input->steer < 0) {
+            target = car->f34;
         } else {
             target = 0;
         }
 
         {
-            int t1 = (target - a0->f0e) * g_gtmain_steer_spring_gain_q12;
-            int t2;
-            if (t1 < 0) t1 += 4095;
-            t1 >>= 12;
-            t2 = a0->f1a * g_gtmain_steer_damper_gain_q12;
-            if (t2 < 0) t2 += 4095;
-            acc = t1 - (t2 >> 12);
+            int spring_term = (target - car->f0e) * g_gtmain_steer_spring_gain_q12;
+            int damper_term;
+            if (spring_term < 0) spring_term += 4095;
+            spring_term >>= 12;
+            damper_term = car->f1a * g_gtmain_steer_damper_gain_q12;
+            if (damper_term < 0) damper_term += 4095;
+            acc = spring_term - (damper_term >> 12);
         }
         if (target == 0) {
-            int t3 = a0->f0e * g_gtmain_steer_return_gain_q12;
-            if (t3 < 0) t3 += 4095;
-            acc -= t3 >> 12;
+            int return_term = car->f0e * g_gtmain_steer_return_gain_q12;
+            if (return_term < 0) return_term += 4095;
+            acc -= return_term >> 12;
         }
         {
             int d1 = acc * *(volatile int *)0x1f800000;
             int d2, prev;
             if (d1 < 0) d1 += 65535;
-            a0->f1a += d1 >> 16;
-            d2 = a0->f1a * *(volatile int *)0x1f800000;
-            prev = a0->f0e;
+            car->f1a += d1 >> 16;
+            d2 = car->f1a * *(volatile int *)0x1f800000;
+            prev = car->f0e;
             if (d2 < 0) d2 += 65535;
             next_steer = prev + (d2 >> 16);
         }
         if ((target > 0 && target < next_steer) || (target < 0 && next_steer < target) ||
-            (a0->f0e < target && next_steer >= target) || (a0->f0e > target && next_steer <= target)) {
-            a0->f0e = target;
-            a0->f1a = 0;
+            (car->f0e < target && next_steer >= target) || (car->f0e > target && next_steer <= target)) {
+            car->f0e = target;
+            car->f1a = 0;
         } else {
-            a0->f0e = next_steer;
+            car->f0e = next_steer;
         }
     } else {
         int st;
-        if (PAD->flags & 8) {
-            st = PAD->steer;
+        if (input->flags & 8) {
+            st = input->steer;
             if (st < 0) {
                 st = -st;
             }
             st = (short)curve_table_lookup(&k_gtmain_analog_steer_curve, (short)st);
-            if (PAD->steer < 0) {
+            if (input->steer < 0) {
                 st = -st;
             }
         } else {
-            st = PAD->steer * PAD->steer;
+            st = input->steer * input->steer;
             if (st < 0) st += 4095;
             st >>= 12;
-            if (PAD->steer < 0) {
+            if (input->steer < 0) {
                 st = -st;
             }
         }
         if (st >= 0) {
-            int r = a0->f36 * st;
+            int r = car->f36 * st;
             if (r < 0) r += 4095;
-            a0->f0e = r >> 12;
+            car->f0e = r >> 12;
         } else {
-            int r = a0->f34 * -st;
+            int r = car->f34 * -st;
             if (r < 0) r += 4095;
-            a0->f0e = r >> 12;
+            car->f0e = r >> 12;
         }
     }
 
-    if ((PAD->flags & 2) == 0) {
-        if (PAD->f9 != 0 && a0->f0c == 0) {
-            OUT[0] = 1;
-            a0->f10 += g_gtmain_throttle_rise_rate[a3];
-            if (a0->f10 > 4096) {
-                a0->f10 = 4096;
+    if ((input->flags & 2) == 0) {
+        if (input->f9 != 0 && car->f0c == 0) {
+            out[0] = 1;
+            car->f10 += g_gtmain_throttle_rise_rate[rate_idx];
+            if (car->f10 > 4096) {
+                car->f10 = 4096;
             }
         } else {
-            OUT[0] = 0;
-            if (PAD->accel != 0) {
-                a0->f10 += g_gtmain_throttle_rise_rate[a3];
-                if (a0->f10 > 4096) {
-                    a0->f10 = 4096;
+            out[0] = 0;
+            if (input->accel != 0) {
+                car->f10 += g_gtmain_throttle_rise_rate[rate_idx];
+                if (car->f10 > 4096) {
+                    car->f10 = 4096;
                 }
             } else {
-                a0->f10 -= g_gtmain_throttle_fall_rate[a3];
-                if (a0->f10 < 0) {
-                    a0->f10 = 0;
+                car->f10 -= g_gtmain_throttle_fall_rate[rate_idx];
+                if (car->f10 < 0) {
+                    car->f10 = 0;
                 }
             }
         }
     } else {
-        if (PAD->f9 != 0) {
-            OUT[0] = 1;
-            a0->f10 = 4096;
+        if (input->f9 != 0) {
+            out[0] = 1;
+            car->f10 = 4096;
         } else {
-            OUT[0] = 0;
-            a0->f10 = PAD->accel;
+            out[0] = 0;
+            car->f10 = input->accel;
         }
-        if (a0->f10 != 0) {
-            a0->f10 = (a0->f10 * 3584) / 4096 + 512;
+        if (car->f10 != 0) {
+            car->f10 = (car->f10 * 3584) / 4096 + 512;
         }
     }
 
-    if ((PAD->flags & 4) == 0) {
-        if (PAD->brake != 0) {
-            a0->f14 += g_gtmain_brake_rise_rate[a3];
-            if (a0->f14 > 4096) {
-                a0->f14 = 4096;
+    if ((input->flags & 4) == 0) {
+        if (input->brake != 0) {
+            car->f14 += g_gtmain_brake_rise_rate[rate_idx];
+            if (car->f14 > 4096) {
+                car->f14 = 4096;
             }
         } else {
-            a0->f14 -= g_gtmain_brake_fall_rate[a3];
-            if (a0->f14 < 0) {
-                a0->f14 = 0;
+            car->f14 -= g_gtmain_brake_fall_rate[rate_idx];
+            if (car->f14 < 0) {
+                car->f14 = 0;
             }
         }
     } else {
-        a0->f14 = PAD->brake;
-        if (a0->f14 != 0) {
-            a0->f14 = (a0->f14 * 3584) / 4096 + 512;
+        car->f14 = input->brake;
+        if (car->f14 != 0) {
+            car->f14 = (car->f14 * 3584) / 4096 + 512;
         }
     }
 
-    if (a0->f0c == 0) {
-        OUT[2] = PAD->f8;
+    if (car->f0c == 0) {
+        out[2] = input->f8;
     } else {
-        OUT[2] = 0;
+        out[2] = 0;
     }
 
-    if (PAD->fa != 0) {
-        a0->f69c += g_gtmain_handbrake_rise_rate[a3];
-        if (a0->f69c > 4096) {
-            a0->f69c = 4096;
+    if (input->fa != 0) {
+        car->f69c += g_gtmain_handbrake_rise_rate[rate_idx];
+        if (car->f69c > 4096) {
+            car->f69c = 4096;
         }
     } else {
-        a0->f69c -= g_gtmain_handbrake_fall_rate[a3];
-        if (a0->f69c < 0) {
-            a0->f69c = 0;
+        car->f69c -= g_gtmain_handbrake_fall_rate[rate_idx];
+        if (car->f69c < 0) {
+            car->f69c = 0;
         }
     }
 
-    if (a0->f698 == 0 && a0->f0c == 0 && a0->drive_mode != 7 && (sub->f423 != 1 || a0->f69c != 4096)) {
-        if (a0->f69b == 0) {
-            OUT[1] = 0;
+    if (car->f698 == 0 && car->f0c == 0 && car->drive_mode != 7 && (sub->f423 != 1 || car->f69c != 4096)) {
+        if (car->f69b == 0) {
+            out[1] = 0;
 #if defined(VERSION_US) || defined(VERSION_EU)
-            if (a0->f14 != 4096 && (a0->f26 > sub->f428 || a0->f6bc < -11380 || a0->f6bc > 11380)) {
-                OUT[1] = 1;
+            if (car->f14 != 4096 && (car->f26 > sub->f428 || car->fwd_speed < -11380 || car->fwd_speed > 11380)) {
+                out[1] = 1;
             }
 #else
-            if (a0->f14 != 4096 && a0->f26 > sub->f428) {
-                OUT[1] = 1;
+            if (car->f14 != 4096 && car->f26 > sub->f428) {
+                out[1] = 1;
             }
 #endif
         } else {
-            OUT[1] = 1;
-            if (a0->f26 < sub->f102) {
-                OUT[1] = 0;
+            out[1] = 1;
+            if (car->f26 < sub->f102) {
+                out[1] = 0;
             }
         }
     } else {
-        OUT[1] = 0;
+        out[1] = 0;
     }
 }
-
-#undef PAD
-#undef OUT

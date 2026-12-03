@@ -1,12 +1,19 @@
-extern unsigned char g_gtend_cd_pending_req;
-extern unsigned char g_gtend_cd_cmd_state;
-int cd_probe_poll(void);
-int xa_poll_state(int);
-void xa_install_callbacks(void);
-int xa_start_filter(void);
+#include <sys/types.h>
+#include <libapi.h>
+#include "gtend_internal.h"
+
+enum {
+    GTEND_XA_RESUME_IDLE = 0,
+    GTEND_XA_RESUME_CHECK_END = 15,
+    GTEND_XA_RESUME_STREAMING = 16
+};
+
+enum {
+    GTEND_XA_RESUME_REQ_NONE = 0,
+    GTEND_XA_RESUME_REQ_RESTART = 1
+};
+
 int xa_can_start(int);
-void EnterCriticalSection(void);
-void ExitCriticalSection(void);
 
 static void xa_resume(void)
 {
@@ -20,18 +27,18 @@ static void xa_resume(void)
     if (xa_can_start(state) != 0) {
         int req;
         switch (state) {
-        case 15:
-        case 16:
-            req = 0;
+        case GTEND_XA_RESUME_CHECK_END:
+        case GTEND_XA_RESUME_STREAMING:
+            req = GTEND_XA_RESUME_REQ_NONE;
             break;
-        case 0:
+        case GTEND_XA_RESUME_IDLE:
             xa_install_callbacks();
             xa_start_filter();
-            req = 0;
+            req = GTEND_XA_RESUME_REQ_NONE;
             break;
         default:
             xa_poll_state(1);
-            req = 1;
+            req = GTEND_XA_RESUME_REQ_RESTART;
             break;
         }
         g_gtend_cd_pending_req = req;

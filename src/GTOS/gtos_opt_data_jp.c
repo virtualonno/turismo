@@ -1,0 +1,112 @@
+/* GTOS (Japan) options menu tables, screen descriptors, and lap count strings. */
+
+#include "gt_screen_descriptor.h"
+#include "texture_sprite.h"
+
+extern int menu_screen_noop();
+extern int root_screen_update();
+extern int exit_screen_update();
+extern int root_screen_draw();
+extern int root_screen_enter();
+extern int root_screen_return();
+extern int exit_screen_draw();
+extern int exit_screen_enter();
+extern char k_gtos_jp_opt_tire_damage_label[];
+extern char k_gtos_jp_opt_laps_label[];
+extern char k_gtos_jp_opt_handicap_label[];
+extern char k_gtos_jp_opt_music_label[];
+extern char k_gtos_jp_opt_effect_label[];
+extern char k_gtos_jp_opt_vibration_label[];
+extern char k_gtos_jp_opt_none_label[];
+extern char k_gtos_jp_opt_slow_label[];
+extern char k_gtos_jp_opt_fast_label[];
+extern char k_gtos_jp_opt_off_label[];
+extern char k_gtos_jp_opt_on_label[];
+extern char k_gtos_jp_opt_low_label[];
+extern char k_gtos_jp_opt_high_label[];
+
+const char k_gtos_jp_opt_laps_free[8] = "FREE";
+const char k_gtos_jp_opt_laps_30[8] = "30 LAPS";
+const char k_gtos_jp_opt_laps_20[8] = "20 LAPS";
+const char k_gtos_jp_opt_laps_15[8] = "15 LAPS";
+const char k_gtos_jp_opt_laps_10[8] = "10 LAPS";
+const char k_gtos_jp_opt_laps_7[8] = "7 LAPS";
+const char k_gtos_jp_opt_laps_5[8] = "5 LAPS";
+const char k_gtos_jp_opt_laps_3[8] = "3 LAPS";
+const char k_gtos_jp_opt_laps_2[8] = "2 LAPS";
+const char k_gtos_jp_opt_laps_1[8] = "1 LAP";
+
+TextureSprite g_gtos_car_banner_sprites[4] = {
+    { 0x1e, 0, 0x7ff80000u, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0, 0x7ff93000u, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0, 0x7ffa6000u, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0, 0x7ffb9000u, 256, 48, (48 << 16) | 256 },
+};
+
+struct GTScreenDescriptor g_gtos_root_screen = {
+    0x200,
+    0,
+    root_screen_update,
+    root_screen_draw,
+    root_screen_enter,
+    root_screen_return,
+    0,
+};
+
+struct GTScreenDescriptor g_gtos_exit_screen = {
+    0x200,
+    0,
+    exit_screen_update,
+    exit_screen_draw,
+    exit_screen_enter,
+    menu_screen_noop,
+    0,
+};
+
+short car_display_pitch = -96;
+short car_display_wheel_bank = 0;
+unsigned int car_display_bg_rect[2] = { 0, 0x00f00140u };
+
+char *g_gtos_opt_on_off_labels[2] = {
+    k_gtos_jp_opt_on_label,
+    k_gtos_jp_opt_off_label,
+};
+
+char *g_gtos_opt_tire_damage_labels[3] = {
+    k_gtos_jp_opt_none_label,
+    k_gtos_jp_opt_slow_label,
+    k_gtos_jp_opt_fast_label,
+};
+
+char *g_gtos_opt_handicap_labels[3] = {
+    k_gtos_jp_opt_none_label,
+    k_gtos_jp_opt_low_label,
+    k_gtos_jp_opt_high_label,
+};
+
+const char *g_gtos_opt_2p_laps_labels[10] = {
+    k_gtos_jp_opt_laps_1,
+    k_gtos_jp_opt_laps_2,
+    k_gtos_jp_opt_laps_3,
+    k_gtos_jp_opt_laps_5,
+    k_gtos_jp_opt_laps_7,
+    k_gtos_jp_opt_laps_10,
+    k_gtos_jp_opt_laps_15,
+    k_gtos_jp_opt_laps_20,
+    k_gtos_jp_opt_laps_30,
+    k_gtos_jp_opt_laps_free,
+};
+
+unsigned char g_gtos_opt_cfg1_value_limits[8] = { 10, 3, 3, 2, 2, 2, 0, 0 };
+
+struct {
+    int type;
+    char *label;
+} g_gtos_opt_cfg1_items[6] = {
+    { 1, k_gtos_jp_opt_laps_label },
+    { 1, k_gtos_jp_opt_tire_damage_label },
+    { 1, k_gtos_jp_opt_handicap_label },
+    { 5, k_gtos_jp_opt_music_label },
+    { 1, k_gtos_jp_opt_effect_label },
+    { 5, k_gtos_jp_opt_vibration_label },
+};

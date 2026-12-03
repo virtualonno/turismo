@@ -1,8 +1,8 @@
 /* Movie: reset the playback state and start the movie again. */
-extern int g_gtos_course_movie_disp_buf_eu;
+#include "gtos_internal.h"
+
 extern int g_gtos_course_movie_dec_buf_eu;
 extern int g_gtos_eu_movie_frame_counter;
-void movie_start(void);
 
 void course_movie_restart(void)
 {
@@ -13,13 +13,20 @@ void course_movie_restart(void)
 }
 
 #ifndef VERSION_US
-extern char g_gtos_course_movie_vram_xy_jp[];
+enum {
+    COURSE_MOVIE_READY = 0,
+    COURSE_MOVIE_BUSY = 1,
+    COURSE_MOVIE_DONE = 2,
+    COURSE_MOVIE_ERROR = 3
+};
+
+extern unsigned short g_gtos_course_movie_vram_xy_jp[];
 extern char g_gtos_preview_movie_dec_buf[];
 extern char g_gtos_preview_movie_active;
 extern int g_gtos_preview_movie_delay;
 void course_movie_restart();
 int movie_poll_status();
-void movie_vlc_then_decode();
+void movie_vlc_then_decode(int x, int y);
 
 void course_movie_update(void)
 {
@@ -38,17 +45,17 @@ void course_movie_update(void)
     }
 
     switch (movie_poll_status()) {
-    case 0: {
+    case COURSE_MOVIE_READY: {
         short *entry = (short *)g_gtos_course_movie_vram_xy_jp + *(int *)g_gtos_preview_movie_dec_buf * 2;
         movie_vlc_then_decode(entry[0], entry[1]);
         if (++(*(int *)g_gtos_preview_movie_dec_buf) == 2)
             (*(int *)g_gtos_preview_movie_dec_buf) = 0;
         break;
     }
-    case 1:
+    case COURSE_MOVIE_BUSY:
         break;
-    case 2:
-    case 3:
+    case COURSE_MOVIE_DONE:
+    case COURSE_MOVIE_ERROR:
     restart:
         course_movie_restart();
         break;

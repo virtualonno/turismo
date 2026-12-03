@@ -1,6 +1,6 @@
 #include "xa_stream.h"
+#include "gtmain_internal.h"
 
-extern u_char g_gtmain_cd_active_cmd_state;
 int cd_reset_disc_state(void);
 
 void xa_handle_disc_error(u_char intr, int flags)

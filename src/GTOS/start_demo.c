@@ -1,4 +1,6 @@
 /* Japan's attract demo: plays the next "Demo %d" replay from replay.dat in gtmain.exe. */
+#include "gtos_internal.h"
+
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 #include "start_kind.h"
 

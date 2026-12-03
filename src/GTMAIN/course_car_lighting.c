@@ -1,6 +1,5 @@
-extern int current_course;
-int course_info_by_index();
-void set_car_model_bank();
+#include "gtmain_internal.h"
+
 
 void set_course_car_lighting(void)
 {

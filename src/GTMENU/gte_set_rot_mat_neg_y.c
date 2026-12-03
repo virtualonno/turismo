@@ -1,4 +1,6 @@
 /* Loads a packed 3x3 matrix into the GTE rotation matrix with its Y row negated. */
+#include "gtmenu_internal.h"
+
 void gte_set_rot_mat_neg_y(unsigned int *m)
 {
     unsigned int mask = 0xffff0000;

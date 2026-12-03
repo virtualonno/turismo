@@ -2,12 +2,12 @@
  * the VS.HTM page and the save-data buffer. */
 #include "mc_request.h"
 #include "vs_screen.h"
+#include "heap.h"
+#include "gt_crt.h"
 
 extern VsState *g_gtmenu_vs_state_ptr;
 extern unsigned short g_gtmenu_prev_page_id;
 extern unsigned short g_gtmenu_cur_page_id;
-void *heap_alloc(int);
-void crt_memset(void *, int, int);
 void load_menu_page(char *);
 
 void vs_screen_open(void)

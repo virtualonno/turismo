@@ -1,14 +1,19 @@
 /* Puts a car into the render list, sorted out from the active camera, and works out its
  * distance and scale from the camera. */
+#include "psx_hw.h"
 #include "race_camera.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_car_render_sort_head;
-extern int replay_mode;
-extern int g_gtmain_active_camera_ptr;
+
+asm("\t.extern\tg_gtmain_car_render_sort_head, 4\n");
 
 void sort_car_by_camera_distance(CarSlot *car)
 {
-    register RaceCamera *cam __asm__("$5"); register int dx __asm__("$4"); register int dy __asm__("$3"); register int rz __asm__("$2"); register int dz __asm__("$6");
+    RaceCamera *cam;
+    register int dx __asm__("$4");
+    int dy;
+    int rz;
+    register int dz __asm__("$6");
     unsigned int dist;
     int num;
     int flag;
@@ -45,8 +50,7 @@ void sort_car_by_camera_distance(CarSlot *car)
             break;
         }
     }
-    /* kept: a C divide brings the assembler's divide-by-zero check, which this code lacks */
-    __asm__ volatile ("div $0, %0, %1" : : "r"(num), "r"(scale + 1));
+    MIPS_DIV_START(num, scale + 1);
     next = (CarSlot *)g_gtmain_car_render_sort_head;
     prev = 0;
     car->camera_dist = dist;
@@ -55,15 +59,11 @@ void sort_car_by_camera_distance(CarSlot *car)
             break;
         prev = next;
     }
-    if (prev == 0) {
-        /* kept: the plain form compiles differently; cause not established */
-        __asm__ volatile("lui $1, %%hi(g_gtmain_car_render_sort_head)
-	"
-                         "sw %1, %%lo(g_gtmain_car_render_sort_head)($1)"
-                         : "=m"(g_gtmain_car_render_sort_head) : "r"(car));
-    } else
+    if (prev == 0)
+        g_gtmain_car_render_sort_head = (int)car;
+    else
         prev->render_next = car;
-    __asm__ volatile ("mflo %0" : "=r"(scale));
+    MIPS_MFLO(scale);
     car->render_next = next;
     if (scale > 0x4000)
         scale = 0x4000;

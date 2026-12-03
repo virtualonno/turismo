@@ -1,5 +1,6 @@
-extern char *g_gtos_replay_header_ptr;
-extern char *g_gtos_replay_card_buf_ptr;
+#include "replay_file.h"
+#include "gtos_internal.h"
+
 unsigned int calc_edc(const unsigned char *, unsigned int);
 #ifndef GTOS_REPLAY_JOINED
 int printf();
@@ -9,10 +10,10 @@ void load_as_replay(char *, int);
 
 int load_replay(int file, int index, int as_ghost)
 {
-    char *entry = g_gtos_replay_header_ptr + index * 52;
-    char *data = g_gtos_replay_card_buf_ptr + 6016;
-    int size = *(unsigned short *)(entry + 42) * 128;
-    int edc = *(int *)(entry + 56);
+    ReplayDir *dir = (ReplayDir *)g_gtos_replay_header_ptr;
+    int size = dir->entries[index].blocks * REPLAY_SECTOR_SIZE;
+    int edc = dir->entries[index].edc;
+    char *data = g_gtos_replay_card_buf_ptr + sizeof(ReplayFileHeader);
 
     if (edc != calc_edc(data, size)) {
         printf("    edc error.\n");

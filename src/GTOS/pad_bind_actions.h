@@ -26,4 +26,8 @@ int pad_bind_analog_action(int row, int btn, AnalogBindings *bind);
 int pad_toggle_negcon_steer(int row, int key, unsigned char *bindings);
 int pad_bind_negcon_action(int row, int btn, unsigned char *bindings);
 
+typedef struct {
+    unsigned char button[9];
+} PadActionMap;
+
 #endif

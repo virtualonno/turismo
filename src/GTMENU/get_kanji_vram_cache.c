@@ -1,4 +1,4 @@
-extern char g_gtmenu_glyph_cache_state[];
+#include "gtmenu_internal.h"
 
 int get_kanji_vram_cache(void)
 {

@@ -1,9 +1,8 @@
 #include "clear_information.h"
 
 #include "texture_sprite.h"
+#include "gtos_internal.h"
 
-void arcade_xa_start();
-int clear_information_draw(int, int, int, int, int);
 extern char g_opt_title_str[];
 
 static int clear_information_exit(void)
@@ -61,10 +60,7 @@ TextureSprite k_gtos_ctrl_button_sprites[33] = {
     { 25, 0, 0x7fa4b7e0u, 12, 12, 0x000c000cu },
 };
 
-char k_gtos_analog_gauge_cursor_sprite[16] = {
-    0x19, 0x00, 0x00, 0x00, 0xf8, 0x27, 0xa5, 0x7f,
-    0x08, 0x00, 0x06, 0x00, 0x08, 0x00, 0x06, 0x00,
-};
+TextureSprite k_gtos_analog_gauge_cursor_sprite = { 25, 0, 0x7fa527f8u, 8, 6, 0x00060008u };
 #else
 TextureSprite k_gtos_ctrl_button_sprites[33] = {
     { 25, 0, 0x7d2620e0u, 16, 16, 0x00100010u },
@@ -102,8 +98,5 @@ TextureSprite k_gtos_ctrl_button_sprites[33] = {
     { 25, 0, 0x7f2690e0u, 12, 12, 0x000c000cu },
 };
 
-char k_gtos_analog_gauge_cursor_sprite[16] = {
-    0x19, 0x00, 0x00, 0x00, 0xf8, 0x00, 0x27, 0x7f,
-    0x08, 0x00, 0x06, 0x00, 0x08, 0x00, 0x06, 0x00,
-};
+TextureSprite k_gtos_analog_gauge_cursor_sprite = { 25, 0, 0x7f2700f8u, 8, 6, 0x00060008u };
 #endif

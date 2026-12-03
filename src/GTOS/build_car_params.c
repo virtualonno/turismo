@@ -1,112 +1,119 @@
+#include "car_setup.h"
+#include "engine_curve.h"
 #include "part_table.h"
-struct PartEntry {
-    short type;
-    short table;
-    unsigned int *commands;
-};
+#include "gt_crt.h"
 
 extern struct PartEntry k_gtos_car_part_apply_table[];
 extern unsigned int k_gtos_gear_ratio_part_cmds[];
-int copy_car_row(int, int);
-void crt_memcpy(void *, void *, int);
+void *copy_car_row(CarSpec *, const void *);
 
-static void build_car_params(char *dst, char *settings, struct DbHdr *db)
+static void build_car_params(CarSpec *dst, TuneCar *settings, struct DbHdr *db)
 {
     struct PartEntry *part = k_gtos_car_part_apply_table;
     unsigned short *selection = (unsigned short *)settings;
 
     short type;
-    int dispatch;
+    int value;
     int first = (unsigned short)part->type;
 
     type = first;
-    if (first == 0)
+    if (first == PART_DISPATCH_END)
         return;
     do {
-        register int id __asm__("$6");
-        id = *selection;
+        int id = *selection;
         if (id != 0) {
             struct Tab *table;
             char *data;
-            dispatch = type;
-            if (dispatch == 2) {
+            value = type;
+            if (value == PART_DISPATCH_BASE_CAR) {
                 id &= 0xfff;
             }
             table = (struct Tab *)((char *)db + db->ents[part->table].off);
-            { register int idx __asm__("$2"); idx = id - 1; data = table->data + idx * table->stride; }
-            switch (dispatch) {
-            case 0:
+            data = table->data + (id - 1) * table->stride;
+            switch (value) {
+            case PART_DISPATCH_END:
                 return;
-            case 2:
-                copy_car_row((int)dst, (int)data);
+            case PART_DISPATCH_BASE_CAR:
+                copy_car_row(dst, data);
                 break;
-            case 1:
+            case PART_DISPATCH_COMMANDS:
             apply:
-                apply_part_commands(dst, data, part->commands, db);
+                apply_part_commands((char *)dst, data, part->commands, db);
                 break;
-            case 3:
-            case 7:
+            case PART_DISPATCH_ENGINE_BALANCE:
+            case PART_DISPATCH_NA_TUNE:
                 {
-                    unsigned char delta = data[18];
                     int i;
+                    value = ((EngineRpmPart *)data)->rpm_delta;
                     for (i = 0; i < 16; i++) {
-                        (dst + i)[52] += delta;
+                        dst->curve_rpm[i] += value;
                     }
-                    dst[50] += delta;
-                    dst[49] += delta;
+                    dst->max_rpm += value;
+                    dst->shift_rpm_hi += value;
                 }
                 goto apply;
-            case 4:
-                dst[46] = settings[64];
-                dst[47] = settings[77];
+            case PART_DISPATCH_BRAKE_CTRL:
+                dst->brake_f = settings->brake_f;
+                dst->brake_r = settings->brake_r;
                 break;
-            case 5:
-                crt_memcpy(dst + 26, settings + 46, 16);
+            case PART_DISPATCH_GEARBOX:
+                crt_memcpy(dst->gear_ratios, settings->gear_ratio, sizeof(dst->gear_ratios));
                 goto apply;
-            case 6:
-                *(short *)(dst + 384) = *(short *)(data + 20);
+            case PART_DISPATCH_MUFFLER:
+                dst->exhaust_bank_id = ((MufflerPart *)data)->exhaust_bank_id;
                 goto apply;
-            case 8:
-                dst[136] = settings[65];
-                dst[137] = settings[78];
+            case PART_DISPATCH_RACING_MOD:
+                dst->downforce_f = settings->downforce_f;
+                dst->downforce_r = settings->downforce_r;
                 goto apply;
-            case 9:
-                dst[111] = settings[66];
+            case PART_DISPATCH_STABILIZER_F:
+                dst->stabilizer_f = settings->stabilizer_f;
                 break;
-            case 10:
-                dst[123] = settings[79];
+            case PART_DISPATCH_STABILIZER_R:
+                dst->stabilizer_r = settings->stabilizer_r;
                 break;
-            case 11:
-                dst[278] = settings[68];
-                dst[108] = settings[67];
-                dst[110] = settings[69];
-                dst[115] = settings[70];
-                dst[119] = settings[71];
-                dst[117] = settings[72];
-                dst[121] = settings[73];
-                dst[279] = settings[81];
-                dst[109] = settings[80];
-                dst[122] = settings[82];
-                dst[127] = settings[83];
-                dst[131] = settings[84];
-                dst[129] = settings[85];
-                dst[133] = settings[86];
+            case PART_DISPATCH_SUSPENSION:
+                dst->ride_height_f = settings->ride_height_f;
+                dst->camber_f = settings->camber_f;
+                dst->spring_f = settings->spring_f;
+                dst->damper_f_f1_bump = settings->damper_f.f1_bump;
+                dst->damper_f_f1_rev = settings->damper_f.f1_rev;
+                dst->damper_f_f2_bump = settings->damper_f.f2_bump;
+                dst->damper_f_f2_rev = settings->damper_f.f2_rev;
+                dst->ride_height_r = settings->ride_height_r;
+                dst->camber_r = settings->camber_r;
+                dst->spring_r = settings->spring_r;
+                dst->damper_r_f1_bump = settings->damper_r.f1_bump;
+                dst->damper_r_f1_rev = settings->damper_r.f1_rev;
+                dst->damper_r_f2_bump = settings->damper_r.f2_bump;
+                dst->damper_r_f2_rev = settings->damper_r.f2_rev;
                 goto apply;
-            case 12:
-                dst[45] = settings[63];
-                apply_part_commands(dst, data, k_gtos_gear_ratio_part_cmds, db);
+            case PART_DISPATCH_TURBO:
+                dst->boost_limit = settings->wastegate;
+                apply_part_commands((char *)dst, data, k_gtos_gear_ratio_part_cmds, db);
                 goto apply;
             }
         }
         part++;
         selection++;
-    } while ((dispatch = (type = part->type)) != 0);
+        type = part->type;
+        value = type;
+    } while (value != PART_DISPATCH_END);
 }
 
-static unsigned int k_gtos_gear_ratio_part_cmds[7] = { 0x01004578u, 0x01004979u, 0x01004d7au, 0x0100517bu, 0x0100557cu, 0x0100597du, 0x00000000u };
+static unsigned int k_gtos_gear_ratio_part_cmds[7] = {
+    0x01004578u, 0x01004979u, 0x01004d7au, 0x0100517bu,
+    0x0100557cu, 0x0100597du, 0x00000000u,
+};
 
-extern unsigned int g_gtos_part_cmd_0[];
-static unsigned int g_gtos_part_cmd_1[17] = { 0x0210013eu, 0x02100540u, 0x02100942u, 0x02100d44u, 0x02101146u, 0x02101548u, 0x0210194au, 0x02101d4cu, 0x0210214eu, 0x02102550u, 0x02102952u, 0x02102d54u, 0x02103156u, 0x02103558u, 0x0210395au, 0x02103d5cu, 0x00000000u };
+extern unsigned int g_gtos_part_cmd_adjustment[];
+static unsigned int g_gtos_part_cmd_1[17] = {
+    0x0210013eu, 0x02100540u, 0x02100942u, 0x02100d44u,
+    0x02101146u, 0x02101548u, 0x0210194au, 0x02101d4cu,
+    0x0210214eu, 0x02102550u, 0x02102952u, 0x02102d54u,
+    0x02103156u, 0x02103558u, 0x0210395au, 0x02103d5cu,
+    0x00000000u,
+};
 extern unsigned int g_gtos_part_cmd_2[];
 extern unsigned int g_gtos_part_cmd_3[];
 extern unsigned int g_gtos_part_cmd_4[];
@@ -118,28 +125,28 @@ extern unsigned int g_gtos_part_cmd_9[];
 extern unsigned int g_gtos_part_cmd_10[];
 
 static struct PartEntry k_gtos_car_part_apply_table[24] = {
-    { 2, 13, 0 },
-    { 1, 14, g_gtos_part_cmd_0 },
-    { 3, 15, g_gtos_part_cmd_1 },
-    { 1, 16, g_gtos_part_cmd_2 },
-    { 4, 17, 0 },
-    { 1, 18, g_gtos_part_cmd_3 },
-    { 1, 19, g_gtos_part_cmd_1 },
-    { 1, 20, g_gtos_part_cmd_1 },
-    { 1, 21, g_gtos_part_cmd_1 },
-    { 1, 22, g_gtos_part_cmd_4 },
-    { 5, 23, g_gtos_part_cmd_5 },
-    { 1, 24, g_gtos_part_cmd_1 },
-    { 1, 25, g_gtos_part_cmd_6 },
-    { 6, 26, g_gtos_part_cmd_1 },
-    { 7, 27, g_gtos_part_cmd_1 },
-    { 1, 28, g_gtos_part_cmd_1 },
-    { 1, 29, g_gtos_part_cmd_7 },
-    { 8, 30, g_gtos_part_cmd_8 },
-    { 9, 31, 0 },
-    { 10, 32, 0 },
-    { 11, 33, g_gtos_part_cmd_9 },
-    { 1, 34, g_gtos_part_cmd_10 },
-    { 12, 35, g_gtos_part_cmd_1 },
-    { 0, 0, 0 },
+    { PART_DISPATCH_BASE_CAR, PART_TABLE_CAR, 0 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_ADJUSTMENT, g_gtos_part_cmd_adjustment },
+    { PART_DISPATCH_ENGINE_BALANCE, PART_TABLE_ENGINE_BALANCE, g_gtos_part_cmd_1 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_BRAKES, g_gtos_part_cmd_2 },
+    { PART_DISPATCH_BRAKE_CTRL, PART_TABLE_BRAKE_CTRL, 0 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_CLUTCH, g_gtos_part_cmd_3 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_COMPRESSION, g_gtos_part_cmd_1 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_COMPUTER, g_gtos_part_cmd_1 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_DISPLACEMENT, g_gtos_part_cmd_1 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_FLYWHEEL, g_gtos_part_cmd_4 },
+    { PART_DISPATCH_GEARBOX, PART_TABLE_GEARBOX, g_gtos_part_cmd_5 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_INTERCOOLER, g_gtos_part_cmd_1 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_WEIGHT_RED, g_gtos_part_cmd_6 },
+    { PART_DISPATCH_MUFFLER, PART_TABLE_MUFFLER, g_gtos_part_cmd_1 },
+    { PART_DISPATCH_NA_TUNE, PART_TABLE_NA_TUNE, g_gtos_part_cmd_1 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_PORT_POLISH, g_gtos_part_cmd_1 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_DRIVESHAFT, g_gtos_part_cmd_7 },
+    { PART_DISPATCH_RACING_MOD, PART_TABLE_RACING_MOD, g_gtos_part_cmd_8 },
+    { PART_DISPATCH_STABILIZER_F, PART_TABLE_STABILIZER_F, 0 },
+    { PART_DISPATCH_STABILIZER_R, PART_TABLE_STABILIZER_R, 0 },
+    { PART_DISPATCH_SUSPENSION, PART_TABLE_SUSPENSION, g_gtos_part_cmd_9 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_TIRES, g_gtos_part_cmd_10 },
+    { PART_DISPATCH_TURBO, PART_TABLE_TURBO, g_gtos_part_cmd_1 },
+    { PART_DISPATCH_END, 0, 0 },
 };

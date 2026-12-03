@@ -1,53 +1,12 @@
 #include "sequence.h"
+#include "gtmenu_internal.h"
 
-struct Fade {
-    unsigned short count;
-    short step;
-    short dir;
-    short err_dec;
-    short err_inc;
-    short err;
-};
+extern struct GtosSequencer g_gtmenu_seq_engine_state;
 
-struct Track {
-    unsigned char *ptr;
-    int delta;
-    unsigned short vol;
-    unsigned short cur_vol;
-    short pitch;
-    short after_pitch_padding;
-    unsigned char prog;
-    unsigned char pan;
-    signed char status;
-    unsigned char pad[21];
-};
-
-struct Seq {
-    struct Seq *next;
-    unsigned short vol;
-    unsigned short cur_vol;
-    int tempo;
-    int acc;
-    int step;
-    int ticks;
-    void *inst;
-    struct Fade fade;
-    struct Track trk[16];
-};
-
-
-extern struct {
-    struct Seq *head;
-    unsigned short rate;
-    unsigned short vol;
-    int unk8;
-    struct Fade fade;
-} g_gtmenu_seq_engine_state;
-
-void seq_unlink(struct Seq *p)
+void seq_unlink(struct GtosSequence *p)
 {
-    struct Seq *prev = 0;
-    struct Seq *q = g_gtmenu_seq_engine_state.head;
+    struct GtosSequence *prev = 0;
+    struct GtosSequence *q = g_gtmenu_seq_engine_state.head;
     while (q) {
         if (q == p) {
             if (prev) {
@@ -64,44 +23,44 @@ void seq_unlink(struct Seq *p)
 
 #define READ_DELTA(tr) do { int b = *(tr)->ptr++; (tr)->delta = b; if (b & 0x80) { (tr)->delta &= 0x7f; do { b = *(tr)->ptr; (tr)->delta = (b & 0x7f) + ((tr)->delta << 7); (tr)->ptr++; } while (b & 0x80); } } while (0)
 
-void gtmenu_seq_init_gtmenu(struct Seq *s, struct SeqHdr *hdr, void *inst)
+void gtmenu_seq_init_gtmenu(struct GtosSequence *s, struct SeqHdr *hdr, void *inst)
 {
     int i;
-    struct Track *t;
+    struct GtosSeqTrack *t;
 
     seq_unlink(s);
     s->next = 0;
     s->vol = hdr->vol;
     s->cur_vol = (g_gtmenu_seq_engine_state.vol * hdr->vol) >> 14;
-    s->inst = inst;
+    s->inst = (struct InstBank *)inst;
     s->step = 480000000 / (int)g_gtmenu_seq_engine_state.rate;
     s->acc = s->step;
     s->tempo = hdr->tempo;
     for (i = 0; i < 16; i++) {
-        struct Track *cur = &s->trk[i];
+        struct GtosSeqTrack *cur = &s->trk[i];
         t = &s->trk[i];
         s->trk[i].ptr = (unsigned char *)hdr->tracks[i];
         READ_DELTA(t);
         cur->vol = 0x4000;
         cur->cur_vol = s->cur_vol;
         cur->pitch = 0;
-        cur->prog = 0;
         cur->pan = 0;
-        cur->status = -1;
+        cur->prog = 0;
+        cur->sp = -1;
     }
 }
 
-void gtmenu_seq_link_gtmenu(struct Seq *s)
+void gtmenu_seq_link_gtmenu(struct GtosSequence *s)
 {
     s->next = g_gtmenu_seq_engine_state.head;
     g_gtmenu_seq_engine_state.head = s;
 }
 
-void gtmenu_seq_update_volume_gtmenu(struct Seq *s)
+void gtmenu_seq_update_volume_gtmenu(struct GtosSequence *s)
 {
     int i;
     int v;
-    struct Track *t;
+    struct GtosSeqTrack *t;
 
     v = (g_gtmenu_seq_engine_state.vol * s->vol) >> 14;
     s->cur_vol = v;
@@ -110,14 +69,14 @@ void gtmenu_seq_update_volume_gtmenu(struct Seq *s)
     }
 }
 
-void gtmenu_seq_start_gtmenu(struct Seq *s)
+void gtmenu_seq_start_gtmenu(struct GtosSequence *s)
 {
     seq_unlink(s);
     gtmenu_seq_update_volume_gtmenu(s);
     gtmenu_seq_link_gtmenu(s);
 }
 
-void gtmenu_seq_fade_init_gtmenu(struct Fade *f, int from, int to, int ms)
+void gtmenu_seq_fade_init_gtmenu(struct GtosSeqFade *f, int from, int to, int ms)
 {
     int diff = to - from;
     int neg;
@@ -161,7 +120,7 @@ void gtmenu_seq_fade_init_gtmenu(struct Fade *f, int from, int to, int ms)
     f->count = ticks;
 }
 
-int gtmenu_seq_fade_step_gtmenu(struct Fade *f)
+int gtmenu_seq_fade_step_gtmenu(struct GtosSeqFade *f)
 {
     int delta;
 
@@ -181,7 +140,7 @@ int gtmenu_seq_fade_step_gtmenu(struct Fade *f)
     return delta;
 }
 
-void gtmenu_seq_fade_volume_gtmenu(struct Seq *seq, unsigned short to, int time)
+void gtmenu_seq_fade_volume_gtmenu(struct GtosSequence *seq, unsigned short to, int time)
 {
     seq->fade.count = 0;
     gtmenu_seq_fade_init_gtmenu(&seq->fade, seq->vol, to, time);

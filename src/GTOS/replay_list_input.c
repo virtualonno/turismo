@@ -1,5 +1,11 @@
 #include <sys/types.h>
 #include <stdio.h>
+#include "gtos_internal.h"
+#include "keyboard_state.h"
+#include "replay_file.h"
+#include "scroll_menu.h"
+/* Held two-button chord (in PadState.held, input[1]) that enables delete mode. */
+#define REPLAY_DELETE_CHORD 0x0c00
 
 typedef struct {
     unsigned char item_flags;
@@ -7,17 +13,9 @@ typedef struct {
     unsigned char pad[6];
 } ReplayListEntry;
 
-extern char g_gtos_replay_list_menu_state[];
 extern char g_gtos_replay_list_menu_cursor[];
 struct ListItem;
-extern struct ListItem *g_gtos_replay_list_items;
-extern signed char g_gtos_replay_list_dirty;
-extern signed char g_gtos_replay_delete_chord;
-extern int g_gtos_replay_delete_tint;
 extern int g_gtos_replay_normal_mode;
-extern int g_gtos_replay_delete_filter;
-extern char g_gtos_replay_delete_anim[];
-extern int g_gtos_replay_edit_slot;
 
 #ifdef VERSION_EU
 extern char g_gtos_replay_list_menu_eu[];
@@ -40,10 +38,15 @@ extern int g_gtos_replay_dim_ineligible_us;
 extern int g_gtos_replay_selected_slot_us;
 #endif
 
-void replay_dir_delete();
+void replay_dir_delete(ReplayFileHeader *file, int slot);
 void menu_play_sfx(int);
-int scroll_menu_poll();
-int replay_list_build();
+int scroll_menu_poll(struct ScrollMenu *menu, unsigned short *pad);
+int replay_list_build(char *buffer, int size, int mode, int execMode, int course, int runMode);
+
+enum {
+    REPLAY_LIST_MODE_SAVE = 0,
+    REPLAY_LIST_MODE_DELETE = 1
+};
 
 #ifdef VERSION_EU
 int replay_save_list_input_eu(unsigned short *input, int replay_buf, int replay_size)
@@ -58,14 +61,14 @@ int replay_save_list_input_eu(unsigned short *input, int replay_buf, int replay_
         if (--(*(unsigned char *)g_gtos_replay_delete_anim_eu) == 0) {
             printf("delete<%d>\n", g_gtos_replay_list_cursor_eu[0]);
             replay_dir_delete(replay_buf, g_gtos_replay_list_cursor_eu[0]);
-            replay_list_build_eu(replay_buf, replay_size, 0, 0, 0, 0);
+            replay_list_build_eu(replay_buf, replay_size, REPLAY_LIST_MODE_SAVE, 0, 0, 0);
             (*(char *)&g_gtos_replay_delete_mode_eu) = 1;
             (*(char *)&g_gtos_replay_delete_tint_eu) = 1;
             (*(char *)&g_gtos_replay_dim_ineligible_eu) = 1;
             (*(char *)&g_gtos_replay_delete_confirm_eu) = 0;
         }
     } else {
-        if ((input[1] & 0xc00) == 0xc00) {
+        if ((input[1] & REPLAY_DELETE_CHORD) == REPLAY_DELETE_CHORD) {
             (*(char *)&g_gtos_replay_delete_mode_eu) = 1;
             (*(char *)&g_gtos_replay_delete_tint_eu) = 1;
             (*(char *)&g_gtos_replay_dim_ineligible_eu) = 1;
@@ -86,7 +89,7 @@ int replay_save_list_input_eu(unsigned short *input, int replay_buf, int replay_
                 result = -3;
             break;
         default:
-            type = ((unsigned char (*)[8])g_gtos_replay_list_entries_eu)[slot][1];
+            type = ((ReplayListEntry *)g_gtos_replay_list_entries_eu)[slot].kind;
             if ((*(char *)&g_gtos_replay_delete_mode_eu)) {
                 if (type < 2) {
                     (*(unsigned char *)g_gtos_replay_delete_anim_eu) = 16;
@@ -131,14 +134,14 @@ int replay_save_list_input(unsigned short *input, int replay_buf, int replay_siz
         if (--(*(unsigned char *)g_gtos_replay_delete_anim) == 0) {
             printf("delete<%d>\n", g_gtos_replay_list_menu_cursor[0]);
             replay_dir_delete(replay_buf, g_gtos_replay_list_menu_cursor[0]);
-            replay_list_build(replay_buf, replay_size, 0, 0, 0, 0);
+            replay_list_build(replay_buf, replay_size, REPLAY_LIST_MODE_SAVE, 0, 0, 0);
             g_gtos_replay_delete_chord = 1;
             *(char *)&g_gtos_replay_delete_tint = 1;
             *(char *)&g_gtos_replay_delete_filter = 1;
             *(char *)&g_gtos_replay_normal_mode = 0;
         }
     } else {
-        if ((input[1] & 0xc00) == 0xc00) {
+        if ((input[1] & REPLAY_DELETE_CHORD) == REPLAY_DELETE_CHORD) {
             g_gtos_replay_delete_chord = 1;
             *(char *)&g_gtos_replay_delete_tint = 1;
             *(char *)&g_gtos_replay_delete_filter = 1;
@@ -222,7 +225,7 @@ int replay_delete_list_input(int input, int replay_buf)
         if ((count & 0xff) == 0) {
             printf("delete<%d>\n", g_gtos_replay_list_menu_cursor[0]);
             replay_dir_delete(replay_buf, g_gtos_replay_list_menu_cursor[0]);
-            replay_list_build(replay_buf, 0, 1, 0, 0, 0);
+            replay_list_build(replay_buf, 0, REPLAY_LIST_MODE_DELETE, 0, 0, 0);
         }
     } else {
         selected = scroll_menu_poll(g_gtos_replay_list_menu_state, input);
@@ -278,7 +281,7 @@ int replay_rename_list_input(int input)
     return result;
 }
 
-int replay_load_list_input(void *input)
+int replay_load_list_input(void *input, void *unused_dir)
 {
     int selected;
     int result;
@@ -337,108 +340,108 @@ int replay_rename_list_input_eu(int input)
     return result;
 }
 
-int replay_load_list_input_eu(int input)
+int replay_load_list_input_eu(void *input, void *unused_dir)
 {
-    int v2;
-    int v3;
+    int selected;
+    int result;
 
     *(char *)&g_gtos_replay_delete_mode_eu = 0;
     *(char *)&g_gtos_replay_delete_tint_eu = 0;
     *(char *)&g_gtos_replay_dim_ineligible_eu = 1;
     *(char *)&g_gtos_replay_delete_confirm_eu = 0;
-    v3 = -1;
-    v2 = scroll_menu_poll((int)g_gtos_replay_list_menu_eu, input);
-    if (v2 == -2) {
-        v3 = -2;
-    } else if (v2 != v3) {
-        v3 = 0x40;
-        if (*(unsigned char *)((v2 << 3) + g_gtos_replay_list_entries_eu + 1) < 2)
-            v3 = v2;
-        printf("select %d\n", v3);
+    result = -1;
+    selected = scroll_menu_poll((int)g_gtos_replay_list_menu_eu, input);
+    if (selected == -2) {
+        result = -2;
+    } else if (selected != result) {
+        result = 0x40;
+        if (((ReplayListEntry *)g_gtos_replay_list_entries_eu)[selected].kind < 2)
+            result = selected;
+        printf("select %d\n", result);
     }
-    return v3;
+    return result;
 }
 #endif
 
 #ifdef VERSION_US
 int replay_rename_list_input_us(int input)
 {
-    int v2;
-    int v3;
-    unsigned char v4;
+    int selected;
+    int result;
+    unsigned char kind;
 
     *(char *)&g_gtos_replay_delete_mode_us = 1;
     *(char *)&g_gtos_replay_delete_tint_us = 1;
     *(char *)&g_gtos_replay_dim_ineligible_us = 1;
     *(char *)&g_gtos_replay_delete_confirm_us = 0;
-    v3 = -1;
-    v2 = scroll_menu_poll((int)g_gtos_replay_list_menu_us, input);
-    if (v2 == -2) {
-        v3 = -2;
-    } else if (v2 != v3) {
-        v4 = *(unsigned char *)((v2 << 3) + g_gtos_opt_flags_or_replay_entries + 1);
-        if ((unsigned char)((unsigned int)v4 < 2) != 0) {
-            *(short *)&g_gtos_replay_selected_slot_us = v2;
-            v3 = v2;
-        } else if (v4 == 5) {
-            v3 = 0x41;
+    result = -1;
+    selected = scroll_menu_poll((int)g_gtos_replay_list_menu_us, input);
+    if (selected == -2) {
+        result = -2;
+    } else if (selected != result) {
+        kind = ((ReplayListEntry *)g_gtos_opt_flags_or_replay_entries)[selected].kind;
+        if ((unsigned char)((unsigned int)kind < 2) != 0) {
+            *(short *)&g_gtos_replay_selected_slot_us = selected;
+            result = selected;
+        } else if (kind == 5) {
+            result = 0x41;
         } else {
-            v3 = 0x40;
+            result = 0x40;
         }
-        printf((int)"select %d\n", v3);
+        printf((int)"select %d\n", result);
     }
-    return v3;
+    return result;
 }
 
-int replay_load_list_input_us(int input)
+int replay_load_list_input_us(void *input, void *unused_dir)
 {
-    int v2;
-    int v3;
+    int selected;
+    int result;
 
     *(char *)&g_gtos_replay_delete_mode_us = 0;
     *(char *)&g_gtos_replay_delete_tint_us = 0;
     *(char *)&g_gtos_replay_dim_ineligible_us = 1;
     *(char *)&g_gtos_replay_delete_confirm_us = 0;
-    v3 = -1;
-    v2 = scroll_menu_poll((int)g_gtos_replay_list_menu_us, input);
-    if (v2 == -2) {
-        v3 = -2;
-    } else if (v2 != v3) {
-        v3 = 0x40;
-        if (*(unsigned char *)((v2 << 3) + g_gtos_opt_flags_or_replay_entries + 1) < 2)
-            v3 = v2;
-        printf("select %d\n", v3);
+    result = -1;
+    selected = scroll_menu_poll((int)g_gtos_replay_list_menu_us, input);
+    if (selected == -2) {
+        result = -2;
+    } else if (selected != result) {
+        result = 0x40;
+        if (((ReplayListEntry *)g_gtos_opt_flags_or_replay_entries)[selected].kind < 2)
+            result = selected;
+        printf("select %d\n", result);
     }
-    return v3;
+    return result;
 }
 #endif
 
 int replay_ghost_list_input(int input)
 {
-    int v1;
-    int v2;
-    unsigned char v3;
+    int result;
+    int selected;
+    unsigned char kind;
 
     g_gtos_replay_delete_chord = 0;
     *(char *)&g_gtos_replay_delete_tint = 0;
     *(char *)&g_gtos_replay_delete_filter = 0;
     *(char *)&g_gtos_replay_normal_mode = 0;
-    v1 = -1;
-    v2 = scroll_menu_poll((int)g_gtos_replay_list_menu_state, input);
-    if (v2 == -2) {
-        v1 = -2;
-    } else if (v2 != v1) {
-        v3 = *(unsigned char *)((v2 << 3) + (int)g_gtos_replay_list_items + 1);
-        if (v3 == 0) {
-            v1 = v2;
-        } else if (v3 == 4) {
-            v1 = 0x40;
+    result = -1;
+    selected = scroll_menu_poll((int)g_gtos_replay_list_menu_state, input);
+    if (selected == -2) {
+        result = -2;
+    } else if (selected != result) {
+        kind = ((ReplayListEntry *)g_gtos_replay_list_items)[selected].kind;
+        if (kind == 0) {
+            result = selected;
+        } else if (kind == 4) {
+            result = 0x40;
         } else {
             menu_play_sfx(6);
         }
-        printf((int)"select %d\n", v1);
+        printf((int)"select %d\n", result);
     }
-    return v1;
+    return result;
 }
 
 #ifdef VERSION_US
@@ -446,3 +449,13 @@ const char g_us_cup_empty[4] = "";
 #elif defined(VERSION_EU)
 const char g_eu_cup_empty[4] = "";
 #endif
+
+void replay_name_open(void)
+{
+    int idx;
+    keyboard_state_init((KbState *)g_gtos_mc_osk_edit_state, 31, 256, g_gtos_replay_title_buf);
+    idx = g_gtos_replay_edit_slot;
+    if (idx >= 0) {
+        kb_set_text((KbState *)g_gtos_mc_osk_edit_state, g_gtos_replay_header_ptr + (idx * 52 + 8));
+    }
+}

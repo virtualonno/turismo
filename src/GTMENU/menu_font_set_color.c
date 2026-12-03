@@ -1,4 +1,6 @@
 /* Sets the colour (0xBBGGRR) of both menu fonts, scaled by the text brightness in tenths. */
+#include "gtmenu_internal.h"
+
 extern int g_gtmenu_text_brightness_scale;
 extern unsigned int g_gtmenu_kanji_font_rgb;
 extern unsigned int g_gtmenu_ascii_font_color;
@@ -21,6 +23,6 @@ void menu_font_set_color(int color)
     bc = b / 100;
     rgb = (rc | (gc << 8) | (bc << 16)) << 8;
     /* kept: swl at byte 2 writes bytes 0..2, the colour, and leaves the primitive code in byte 3; no C form found emits it */
-    __asm__ ("swl %1, 0(%2)" : "=m"(*((unsigned char *)&g_gtmenu_ascii_font_color + 2)) : "r"(rgb), "r"((unsigned char *)&g_gtmenu_ascii_font_color + 2));
-    __asm__ ("swl %1, 0(%2)" : "=m"(*((unsigned char *)&g_gtmenu_kanji_font_rgb + 2)) : "r"(rgb), "r"((unsigned char *)&g_gtmenu_kanji_font_rgb + 2));
+    __asm__ ("swl %1, 0(%2)" : "=m"(((unsigned char *)&g_gtmenu_ascii_font_color)[2]) : "r"(rgb), "r"((unsigned char *)&g_gtmenu_ascii_font_color + 2));
+    __asm__ ("swl %1, 0(%2)" : "=m"(((unsigned char *)&g_gtmenu_kanji_font_rgb)[2]) : "r"(rgb), "r"((unsigned char *)&g_gtmenu_kanji_font_rgb + 2));
 }

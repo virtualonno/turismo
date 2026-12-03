@@ -1,56 +1,8 @@
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-} __attribute__((aligned(4))) PageCursorPoint;
-
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} PageRect;
-
-typedef struct {
-    union {
-        struct {
-            unsigned int clut_x : 6;
-            unsigned int clut_y : 9;
-            unsigned int clut_pad : 1;
-            unsigned int tp_x : 4;
-            unsigned int tp_y : 1;
-            unsigned int abr : 2;
-            unsigned int tp : 2;
-            unsigned int tp_pad : 7;
-        } b;
-        struct {
-            unsigned short clut;
-            unsigned short tpage;
-        } r;
-    } u;
-    short tu;
-    short tv;
-} TexInfo;
-
-typedef struct {
-    int lead_padding[2];
-    PageCursorPoint cur;
-    PageCursorPoint saved;
-    int flags;
-    unsigned char after_flags_padding[0x3C];
-    short font_w;
-    unsigned short font_h;
-    unsigned short font_dy;
-    unsigned short before_margins_padding;
-    short left;
-    short right;
-    unsigned char pad5C[0x10];
-    void *f6C;
-    unsigned char after_link_padding[0x08];
-    unsigned short f78;
-    unsigned short f7A;
-    unsigned char pad7C[0x18];
-    TexInfo tex;
-} PageLayout;
+#include "gt_render.h"
+#include "heap.h"
+#include "tim_block.h"
+#include "page_draw.h"
+#include "page_layout_types.h"
 
 typedef struct {
     unsigned short img_x;
@@ -60,53 +12,15 @@ typedef struct {
     int max_h;
 } VramAlloc;
 
-typedef struct {
-    int f0;
-    int flags;
-    short w;
-    short h;
-    char name[1];
-} ImgNode;
-
-typedef struct {
-    int len;
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} TimBlock;
-
-typedef struct {
-    unsigned char ot_addr[3];
-    unsigned char len;
-    unsigned int code;
-    short x;
-    short y;
-    unsigned char u;
-    unsigned char v;
-    unsigned short clut;
-    short w;
-    short h;
-} SprtPrim;
-
-typedef struct {
-    unsigned char ot_addr[3];
-    unsigned char len;
-    unsigned int code;
-} TpagePrim;
-
 extern VramAlloc g_gtmenu_inline_img_vram_alloc;
 extern PageLayout g_gtmenu_page_layout;
-extern unsigned int *g_gtmenu_pkt_ptr;
 
-int menu_img_load();
 void add_page_link_rect();
-int upload_tim_block();
-void heap_free();
+int upload_tim_block(TimBlock *block, int xy, int wh);
 
 static PageCursorPoint draw_page_tim_image(void *ot, ImgNode *node)
 {
-    int avail_w = g_gtmenu_page_layout.right - g_gtmenu_page_layout.left;
+    int avail_w = g_gtmenu_page_layout.font.right - g_gtmenu_page_layout.font.left;
     void *buf;
     int max_h = g_gtmenu_inline_img_vram_alloc.max_h;
     int clut_xy = g_gtmenu_inline_img_vram_alloc.clut_x | (g_gtmenu_inline_img_vram_alloc.clut_y << 16);
@@ -145,20 +59,20 @@ static PageCursorPoint draw_page_tim_image(void *ot, ImgNode *node)
     p = (TimBlock *)blk;
     if (g_gtmenu_page_layout.flags & 1) {
         if ((int)dim.x >= avail_w) {
-            g_gtmenu_page_layout.cur.x = g_gtmenu_page_layout.left;
+            g_gtmenu_page_layout.cur.x = g_gtmenu_page_layout.font.left;
         } else {
             g_gtmenu_page_layout.cur.x = (avail_w - (int)dim.x) / 2;
         }
     }
     if (node->flags & 0x40) {
-        g_gtmenu_page_layout.cur.x = (g_gtmenu_page_layout.right -= node->w);
+        g_gtmenu_page_layout.cur.x = (g_gtmenu_page_layout.font.right -= node->w);
     }
     if ((int)dim.y >= max_h) {
         tb.x = p->x;
         tb.y = p->y;
         tb.w = p->w;
         tb.h = max_h;
-        tb.len = tb.w * tb.h + 12;
+        tb.bnum = tb.w * tb.h + 12;
     } else {
         SprtPrim *sp;
         TpagePrim *tp;
@@ -178,14 +92,11 @@ static PageCursorPoint draw_page_tim_image(void *ot, ImgNode *node)
         g_gtmenu_page_layout.tex.tu = (img_xy & 0x3f) << (2 - (*tim & 7));
         g_gtmenu_page_layout.tex.tv = img_y & 0xff;
         {
-            register unsigned int ot_next __asm__("$3");
-            __asm__ volatile (
-                "lwl %0, 2(%1)\n\t"
-                "swl %2, 2(%3)\n\t"
-                "swl %0, 2(%4)"
-                : "=&r"(ot_next)
-                : "r"(ot), "r"((unsigned int)sp << 8), "r"(ot), "r"(sp)
-                : "memory");
+            unsigned int link = (unsigned int)sp << 8;
+            unsigned int ot_next;
+            LWL_OFF(ot_next, ot, 2);
+            SWL_OFF(link, ot, 2);
+            SWL_OFF(ot_next, sp, 2);
         }
         sp->len = 4;
         sp->code = 0x64808080;
@@ -202,14 +113,11 @@ static PageCursorPoint draw_page_tim_image(void *ot, ImgNode *node)
         tp = (TpagePrim *)g_gtmenu_pkt_ptr;
         g_gtmenu_pkt_ptr = (unsigned int *)(tp + 1);
         {
-            register unsigned int ot_next __asm__("$3");
-            __asm__ volatile (
-                "lwl %0, 2(%1)\n\t"
-                "swl %2, 2(%3)\n\t"
-                "swl %0, 2(%4)"
-                : "=&r"(ot_next)
-                : "r"(ot), "r"((unsigned int)tp << 8), "r"(ot), "r"(tp)
-                : "memory");
+            unsigned int link = (unsigned int)tp << 8;
+            unsigned int ot_next;
+            LWL_OFF(ot_next, ot, 2);
+            SWL_OFF(link, ot, 2);
+            SWL_OFF(ot_next, tp, 2);
         }
         tp->len = 1;
         tp->code = g_gtmenu_page_layout.tex.u.r.tpage | 0xe1000200;

@@ -1,13 +1,13 @@
 /* The Western builds' setup screen: loads the front and rear stabilizer
    levels from the fitted stabilizer part. */
+#include "gtmain_internal.h"
+
 extern short g_gtmain_west_setup_stab_front;
 extern unsigned char g_gtmain_west_setup_stab_flags[];
 extern unsigned char k_gtmain_part_category_offset_alias[];
 extern short g_gtmain_tune_active_slot_index;
 extern unsigned char *g_gtmain_tune_car_setup_ptr;
 extern int g_gtmain_tune_car_parts_ptr;
-int car_db_section_ptr();
-int setup_value_to_level();
 
 int setup_load_front_stabilizer_west(void)
 {

@@ -2,7 +2,7 @@
 #define ISO9660_H
 
 /* ISO 9660 directory record; multi-byte fields are little-endian, then big-endian. */
-typedef struct {
+struct DirRec {
     unsigned char len;
     unsigned char ext_len;
     int lba;
@@ -16,6 +16,8 @@ typedef struct {
     unsigned char vol_seq[4];
     unsigned char name_len;
     char name[16];
-} __attribute__((packed)) DirRec;
+} __attribute__((packed));
+
+typedef struct DirRec DirRec;
 
 #endif

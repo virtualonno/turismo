@@ -9,7 +9,7 @@ extern char g_gtmain_aux_pad_state[];
 extern char g_gtmain_p2_pad_state[];
 extern char g_gtmain_p1_controller_config[];
 extern char g_gtmain_p2_controller_config[];
-void clear_player_pad(char *);
+void clear_player_pad(PlayerPad *pad);
 void init_pad_config(unsigned char *);
 
 void init_player_pads(void)

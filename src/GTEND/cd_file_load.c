@@ -1,13 +1,11 @@
-/* Load a disc file into memory, allocating the buffer when none is given. */
 #include <sys/types.h>
 #include <libcd.h>
+#include "gt_crt.h"
+#include "heap.h"
+#include "gtend_internal.h"
+/* Load a disc file into memory, allocating the buffer when none is given. */
 
-extern int errno;
 int cd_file_query_gtend(char *name, CdlFILE *file);
-int cd_read_sync();
-int cd_lzss_decompress();
-int heap_alloc();
-void heap_free();
 
 int cd_file_load(char *name, int buf, unsigned int src_len, unsigned int out_len)
 {
@@ -53,4 +51,8 @@ int cd_file_load(char *name, int buf, unsigned int src_len, unsigned int out_len
     }
     ok_mask = -(errno == 0);
     return ok_mask & buf;
+}
+
+void cd_retry_hook_noop(void)
+{
 }

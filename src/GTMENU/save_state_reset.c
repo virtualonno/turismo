@@ -1,12 +1,11 @@
-extern char g_gtmenu_gtos_player_state[];
-void game_day_set(int);
-void garage_set_current_car(int);
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 #ifdef VERSION_US
 void set_player_credits_us(int);
 #else
 void credits_set(int);
 #endif
-int crt_memset();
 
 void save_state_reset(void)
 {

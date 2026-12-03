@@ -2,41 +2,39 @@
    fade-out ends, then the movie stops and its buffers are freed. */
 #include "frame_loop.h"
 #include "ot_layer.h"
+#include "player_pad.h"
+#include "heap.h"
+#include "gt_crt.h"
+#include <sys/types.h>
+#include <libetc.h>
+#include "gtend_internal.h"
 
-extern unsigned char g_gtend_pad_repeat_cfg[];
-extern int g_gtend_ending_done;
+extern KeyRepeat g_gtend_pad_repeat_cfg;
 extern OtLayer g_gtend_ending_ot_layer;
 extern char g_gtend_gpu_packet_pool[];
 extern char g_gtend_ot_buffer[];
-extern void *g_gtend_movie_ring_bufs[4];
-extern void *g_gtend_movie_slice_buf;
-extern void *g_gtend_movie_rl_buf;
 void credits_layout_build(void);
 void credits_reset(void);
-void ot_pool_init();
-void prim_buf_init();
+void ot_pool_init(unsigned long *ot_buf0, unsigned long *ot_buf1, unsigned int limit);
+void prim_buf_init(int buf0, int buf1, int size);
 void disp_set_mode(int);
 int cd_probe_poll(void);
-void cd_set_speed_mode();
-void *heap_alloc(int);
+void cd_set_speed_mode(unsigned char mode);
 void ending_movie_init(void);
 void ending_movie_open(int);
-void crt_memset(void *, int, int);
 void ending_draw(void);
 void ending_update(void);
 int ending_is_done(void);
 void disp_set_vsync_mode(int);
-int ot_layer_add();
-int VSync(int);
-int disp_set_mask(int);
+int ot_layer_add(OtLayer *layer);
+void disp_set_mask(int on);
 void clear_screen(void);
-void disp_set_bg_color();
+void disp_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b);
 void ending_pad_reset(void);
 void font_init_alias(int);
 void movie_request_stop(void);
 void movie_close(void);
-void heap_free(void *);
-void vsync_wait_50_frames_eu(void);
+void wait_one_second(void);
 
 void ending_run(void)
 {
@@ -45,10 +43,10 @@ void ending_run(void)
 
     credits_layout_build();
     credits_reset();
-    g_gtend_pad_repeat_cfg[0] = 30;
-    g_gtend_pad_repeat_cfg[1] = 10;
-    ot_pool_init(g_gtend_ot_buffer, g_gtend_ot_buffer + 0x80, 32);
-    prim_buf_init(g_gtend_gpu_packet_pool, g_gtend_gpu_packet_pool + 0x4000, 0x4000);
+    g_gtend_pad_repeat_cfg.delay = 30;
+    g_gtend_pad_repeat_cfg.repeat = 10;
+    ot_pool_init((unsigned long *)g_gtend_ot_buffer, (unsigned long *)(g_gtend_ot_buffer + 0x80), 32);
+    prim_buf_init((int)g_gtend_gpu_packet_pool, (int)(g_gtend_gpu_packet_pool + 0x4000), 0x4000);
 #if defined(VERSION_EU)
     disp_set_mode(46);
 #elif defined(VERSION_US)
@@ -89,5 +87,5 @@ void ending_run(void)
     for (i = 0; i < 4; i++) {
         heap_free(g_gtend_movie_ring_bufs[i]);
     }
-    vsync_wait_50_frames_eu();
+    wait_one_second();
 }

@@ -1,12 +1,8 @@
 /* Loads the course's best lap and best total time from the arcade or GT HiFi time attack rankings. */
 #include "time_record.h"
+#include "gtmain_internal.h"
 
-extern unsigned char g_gtmain_course_ranking_idx;
 /* Per course: the best lap, then the ranking of best totals. */
-extern char g_gtmain_arcade_time_attack_rankings[];
-extern char g_gtmain_sim_time_attack_rankings[];
-extern int g_gtmain_best_total_record_ms;
-extern int g_gtmain_best_lap_record_ms;
 
 void load_time_attack_records(int hifi)
 {

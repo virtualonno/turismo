@@ -1,8 +1,8 @@
 /* Load a disc file as cd_file_load does, retrying until it loads or fails for want
    of memory (errno 12). */
-extern int errno;
-int cd_file_load();
-void cd_retry_hook_noop();
+#include "gt_crt.h"
+#include "gtend_internal.h"
+
 
 int cd_file_load_retry(char *name, int buf, unsigned int src_len, unsigned int out_len)
 {

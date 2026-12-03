@@ -1,4 +1,5 @@
 #include "car_db.h"
+#include "gtmenu_internal.h"
 
 int car_matches_maker(unsigned short *car, int manufacturer)
 {

@@ -1,7 +1,4 @@
-typedef struct {
-    short x;
-    short y;
-} __attribute__((aligned(4))) PageCursorPoint;
+#include "page_layout_types.h"
 
 typedef struct {
     short x0;
@@ -9,12 +6,6 @@ typedef struct {
     short x1;
     short y1;
 } PageBorderBox;
-
-typedef struct {
-    int lead_padding[2];
-    PageCursorPoint cur;
-    PageCursorPoint saved;
-} PageLayout;
 
 typedef struct {
     short col_w;
@@ -38,8 +29,8 @@ typedef struct {
 } PageTableBorderLayout;
 
 extern PageLayout g_gtmenu_page_layout;
-unsigned char *draw_convex_poly_f();
-void *draw_filled_rect();
+unsigned char *draw_convex_poly_f(unsigned int *ot, unsigned int *points, int count, unsigned int color);
+void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 void draw_page_table_borders(void *ot, PageTableBorderLayout **table_p)
 {

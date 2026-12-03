@@ -1,6 +1,6 @@
 /* Glyph cache: places a cache's image at a VRAM area and derives its texture page,
    size in pixels and row stride. */
-struct GlyphCache {
+struct GlyphCacheVramView {
     char lead_padding[16];
     short x, y, w, h;               /* the VRAM area */
     unsigned int clut:16;
@@ -13,7 +13,7 @@ struct GlyphCache {
 };
 struct GlyphRect { unsigned short x, y, w, h; };
 
-void glyph_cache_set_rect_gtos(struct GlyphCache *cache, struct GlyphRect *rect)
+void glyph_cache_set_rect_gtos(struct GlyphCacheVramView *cache, struct GlyphRect *rect)
 {
     unsigned short x = rect->x;
     unsigned short y = rect->y;

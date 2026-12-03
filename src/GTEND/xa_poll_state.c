@@ -1,9 +1,8 @@
 #include <sys/types.h>
 #include <libapi.h>
+#include <libcd.h>
+#include "gtend_internal.h"
 
-extern int g_gtend_cd_cmd_state;
-int cd_probe_poll();
-int CdControlF();
 
 int xa_poll_state(int advance_state)
 {

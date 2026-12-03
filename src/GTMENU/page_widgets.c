@@ -1,4 +1,5 @@
 #include "menu_overlays.h"
+#include "name_value.h"
 
 #include <ctype.h>
 
@@ -30,11 +31,6 @@ const char g_menu_key_3[12] = "LIST_TRADE";
 const char g_menu_key_2[12] = "CAR_SELECT";
 const char g_menu_key_1[8] = "CAR_NOW";
 const char g_menu_key_0[12] = "LIST_GARAGE";
-
-struct NameValue {
-    char *name;
-    int value;
-};
 
 extern char g_gtmenu_hide_carspec2_link;
 extern char g_gtmenu_hifi_mode_locked;
@@ -95,33 +91,23 @@ struct PageWidgetChain {
 
 extern struct PageWidgetChain g_gtmenu_widget_list;
 extern unsigned short g_gtmenu_cur_page_id;
-void trade_list_draw();
-void dealer_list_draw();
-void list_garage_draw();
+struct PageWidget;
+void trade_list_draw(int, struct PageWidget *);
 void draw_press_button();
 void draw_pal_letterbox(int);
-void draw_scroll_list_node();
 void draw_shop_part_info();
 int draw_game_day();
 
-#if defined(VERSION_US)
-void list_menu_draw_us(int, int);
-#elif defined(VERSION_EU)
-void list_menu_draw_eu(int, int);
+#ifdef VERSION_WEST
+void list_menu_draw(int, struct PageWidget *);
 #else
-void dealer_list_draw(int, int);
+void dealer_list_draw(int, struct PageWidget *);
 #endif
-#if defined(VERSION_US)
-void list_garage_draw_us(int, int);
-#elif defined(VERSION_EU)
-void list_garage_draw_eu(int, int);
-#else
-void list_garage_draw(int, int);
-#endif
+void list_garage_draw(int, struct PageWidget *);
 #if defined(VERSION_US) || defined(VERSION_EU)
-void dealer_list_draw(int, int);
+void dealer_list_draw(int, struct PageWidget *);
 #else
-void draw_scroll_list_node(int, int);
+void draw_scroll_list_node(int, struct PageWidget *);
 #endif
 #if defined(VERSION_US)
 int draw_game_day_us(int);
@@ -133,54 +119,46 @@ int draw_game_day(int);
 
 void page_widgets_draw(int ot)
 {
-    int v1;
-    int v2;
-    int v3;
-    int v4;
-    int v6;
+    PageWidgetNode *node;
+    int widget_type;
+    int alt_type;
+    int page_id;
+    int hifi_locked;
 
-    for (v1 = (int)g_gtmenu_widget_list.head; v1 != 0; v1 = *(int *)(v1 + 0x10)) {
-        v2 = *(int *)(v1 + 0xc);
-        if (v2 == 1) goto draw_type;
-        if (v2 == 2) goto draw_type;
-        if (v2 == 3) goto draw_type;
-        if (v2 == 4) goto draw_type;
-        if (v2 == 5) goto draw_type;
-        if (v2 == 6) goto draw_type;
-        if (v2 == 7) goto draw_type;
-        if (v2 == 8) goto draw_type;
-        if (v2 == 9) goto draw_type;
-        if (v2 == 10) {
+    for (node = g_gtmenu_widget_list.head; node != 0; node = node->next) {
+        widget_type = node->widget_type;
+        if (widget_type == 1) goto draw_type;
+        if (widget_type == 2) goto draw_type;
+        if (widget_type == 3) goto draw_type;
+        if (widget_type == 4) goto draw_type;
+        if (widget_type == 5) goto draw_type;
+        if (widget_type == 6) goto draw_type;
+        if (widget_type == 7) goto draw_type;
+        if (widget_type == 8) goto draw_type;
+        if (widget_type == 9) goto draw_type;
+        if (widget_type == 10) {
         draw_type:
-#if defined(VERSION_US)
-            list_menu_draw_us(ot, v1);
-#elif defined(VERSION_EU)
-            list_menu_draw_eu(ot, v1);
+#ifdef VERSION_WEST
+            list_menu_draw(ot, (struct PageWidget *)node);
 #else
-            dealer_list_draw(ot, v1);
+            dealer_list_draw(ot, (struct PageWidget *)node);
 #endif
-        } else if (v2 == 0xb) {
-#if defined(VERSION_US)
-            list_garage_draw_us(ot, v1);
-#elif defined(VERSION_EU)
-            list_garage_draw_eu(ot, v1);
-#else
-            list_garage_draw(ot, v1);
-#endif
+        } else if (widget_type == 0xb) {
+            list_garage_draw(ot, (struct PageWidget *)node);
         } else {
-            v3 = *(int *)(v1 + 0xc);
-            if (v3 == 0x34) continue;
-            if (v3 == 0x35) continue;
-            if (v3 == 0x36) {
-                trade_list_draw(ot, v1);
+            alt_type = node->widget_type;
+            if (alt_type == 0x34) continue;
+            if (alt_type == 0x35) continue;
+            if (alt_type == 0x36) {
+                trade_list_draw(ot, (struct PageWidget *)node);
             } else {
-                if (v3 == 0xc) continue;
-                if (v3 == 0xd) continue;
-                if (v3 == 0xe) {
+                if (alt_type == 0xc) continue;
+                if (alt_type == 0xd) continue;
+                if (alt_type == 0xe) {
 #if defined(VERSION_US) || defined(VERSION_EU)
-                    dealer_list_draw(ot, v1);
+                    dealer_list_draw(ot, (struct PageWidget *)node);
 #else
-                    draw_scroll_list_node(ot, v1);
+                    draw_scroll_list_node(ot, (struct PageWidget *)node);
 #endif
                 }
             }
@@ -190,13 +168,13 @@ void page_widgets_draw(int ot)
         draw_press_button(ot);
     }
     draw_menu_page_pulse(ot);
-    v4 = g_gtmenu_cur_page_id;
-    if (v4 == 0x13) {
-        v6 = g_gtmenu_hifi_mode_locked;
-        draw_hifi_overlay(ot, (unsigned char)(v6 == 0));
-        v4 = g_gtmenu_cur_page_id;
+    page_id = g_gtmenu_cur_page_id;
+    if (page_id == 0x13) {
+        hifi_locked = g_gtmenu_hifi_mode_locked;
+        draw_hifi_overlay(ot, (unsigned char)(hifi_locked == 0));
+        page_id = g_gtmenu_cur_page_id;
     }
-    if (v4 == 0x27) {
+    if (page_id == 0x27) {
         draw_hifi_overlay(ot, 2);
     }
     if ((g_gtmenu_cur_page_id != 655 && g_gtmenu_cur_page_id != 656) &&
@@ -255,43 +233,43 @@ void car_preview_load_current_car(PageWidgetCreateSpec *);
 void set_car_model_rect(PageWidgetCreateSpec *);
 PageWidgetHandle create_parts_scroll_list(PageWidgetCreateSpec *);
 
-static PageWidgetHandle page_widget_create_one(PageWidgetCreateSpec *a0)
+static PageWidgetHandle page_widget_create_one(PageWidgetCreateSpec *spec)
 {
     PageWidgetHandle res;
     res.val = 0;
 
-    if (a0->type == 1) {
-        res = dealer_list_create(a0);
-    } else if (a0->type == 2) {
-        res = dealer_list_create(a0);
-    } else if (a0->type == 3) {
-        res = dealer_list_create(a0);
-    } else if (a0->type == 4) {
-        res = dealer_list_create(a0);
-    } else if (a0->type == 5) {
-        res = dealer_list_create(a0);
-    } else if (a0->type == 6) {
-        res = dealer_list_create(a0);
-    } else if (a0->type == 7) {
-        res = dealer_list_create(a0);
-    } else if (a0->type == 8) {
-        res = dealer_list_create(a0);
-    } else if (a0->type == 9) {
-        res = dealer_list_create(a0);
-    } else if (a0->type == 10) {
-        dealer_list_create(a0);
-    } else if (a0->type == 11) {
-        res = list_garage_create(a0);
-    } else if (a0->type == 52) {
-    } else if (a0->type == 53) {
-    } else if (a0->type == 54) {
-        res = trade_list_create(a0, 0);
-    } else if (a0->type == 12) {
-        car_preview_load_current_car(a0);
-    } else if (a0->type == 13) {
-        set_car_model_rect(a0);
-    } else if (a0->type == 14) {
-        res = create_parts_scroll_list(a0);
+    if (spec->type == 1) {
+        res = dealer_list_create(spec);
+    } else if (spec->type == 2) {
+        res = dealer_list_create(spec);
+    } else if (spec->type == 3) {
+        res = dealer_list_create(spec);
+    } else if (spec->type == 4) {
+        res = dealer_list_create(spec);
+    } else if (spec->type == 5) {
+        res = dealer_list_create(spec);
+    } else if (spec->type == 6) {
+        res = dealer_list_create(spec);
+    } else if (spec->type == 7) {
+        res = dealer_list_create(spec);
+    } else if (spec->type == 8) {
+        res = dealer_list_create(spec);
+    } else if (spec->type == 9) {
+        res = dealer_list_create(spec);
+    } else if (spec->type == 10) {
+        dealer_list_create(spec);
+    } else if (spec->type == 11) {
+        res = list_garage_create(spec);
+    } else if (spec->type == 52) {
+    } else if (spec->type == 53) {
+    } else if (spec->type == 54) {
+        res = trade_list_create(spec, 0);
+    } else if (spec->type == 12) {
+        car_preview_load_current_car(spec);
+    } else if (spec->type == 13) {
+        set_car_model_rect(spec);
+    } else if (spec->type == 14) {
+        res = create_parts_scroll_list(spec);
     }
     return res;
 }
@@ -329,20 +307,20 @@ void page_widgets_instantiate(void)
     }
 }
 
-static void page_widgets_add_vs(int a0, int a1, int a2, int a3)
+static void page_widgets_add_vs(int list1, int list2, int box1, int box2)
 {
     int i;
     PageWidgetNode *p;
 
-    page_widgets_append(page_widget_type_from_name((char *)g_menu_key_6), a2);
-    page_widgets_append(page_widget_type_from_name((char *)g_menu_key_7), a3);
+    page_widgets_append(page_widget_type_from_name((char *)g_menu_key_6), box1);
+    page_widgets_append(page_widget_type_from_name((char *)g_menu_key_7), box2);
     i = 0;
     p = g_gtmenu_widget_list.head;
     do {
         if (i == 0) {
-            p->list_handle = a0;
+            p->list_handle = list1;
         } else {
-            p->list_handle = a1;
+            p->list_handle = list2;
         }
         i++;
         p = p->next;

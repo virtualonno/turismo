@@ -1,22 +1,24 @@
-void matrix_negate_y_row(unsigned int *a0, unsigned int *a1)
+#include "gtmenu_internal.h"
+
+void matrix_negate_y_row(unsigned int *dst, unsigned int *src)
 {
     unsigned int mask = 0xffff0000;
     unsigned int one = 0x10000;
     unsigned int w1, w2;
-    if (a1 != a0) {
-        unsigned int t0, t1, t2;
-        t0 = a1[0];
-        t1 = a1[3];
-        a0[0] = t0;
-        t2 = a1[4];
-        a0[3] = t1;
-        a0[4] = t2;
+    if (src != dst) {
+        unsigned int w0, w3, w4;
+        w0 = src[0];
+        w3 = src[3];
+        dst[0] = w0;
+        w4 = src[4];
+        dst[3] = w3;
+        dst[4] = w4;
     }
-    w2 = -a1[2];
-    w1 = a1[1];
+    w2 = -src[2];
+    w1 = src[1];
     if ((w2 & 0xffff) != 0) {
         w2 += one;
     }
-    a0[2] = w2;
-    a0[1] = (w1 ^ mask) + one;
+    dst[2] = w2;
+    dst[1] = (w1 ^ mask) + one;
 }

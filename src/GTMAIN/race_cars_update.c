@@ -2,15 +2,16 @@
 #include "car_physics.h"
 
 extern signed char g_gtmain_pit_menu_stage_flag;
-extern int g_gtmain_session_exit_code;
+extern unsigned char g_gtmain_session_exit_code;
 extern short g_gtmain_finish_phase;
 extern char g_gtmain_car_slots[];
 extern short g_gtmain_active_car_count;
-void update_car_vibration();
+void update_car_vibration(CarSlot *car);
 void sort_race_standings();
 void evaluate_license_test_result();
-int alloc_smoke_particle();
-void init_smoke_particle();
+char *alloc_smoke_particle(void);
+struct SmokeParticleInitState;
+void init_smoke_particle(struct SmokeParticleInitState *particle);
 void step_race_physics();
 
 /* A smoke particle; update_smoke_particles raises y and counts life down. */
@@ -49,6 +50,6 @@ void update_race_cars(void)
     }
     evaluate_license_test_result();
     if (((CarSlot *)g_gtmain_car_slots)->phys.timer_0c && g_gtmain_pit_menu_stage_flag) {
-        *(char *)&g_gtmain_session_exit_code = 5;
+        g_gtmain_session_exit_code = 5;
     }
 }

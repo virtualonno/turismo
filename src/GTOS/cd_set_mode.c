@@ -1,3 +1,7 @@
+#include <sys/types.h>
+#include <libcd.h>
+#include <libetc.h>
+
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 short cd_audio_volume = 0x7fff;
 unsigned char cd_last_intr = 0;
@@ -27,8 +31,6 @@ unsigned char disc_check_loc = 0;
 static unsigned char s_disc_check_loc_unused_a = 2;
 static unsigned char s_disc_check_loc_unused_b = 0;
 static unsigned char s_disc_check_loc_unused_c = 0;
-int CdControl();
-int VSync();
 
 void cd_set_mode(unsigned char mode)
 {

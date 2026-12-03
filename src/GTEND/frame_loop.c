@@ -3,6 +3,18 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include "frame_loop.h"
+#include "vsync_list.h"
+#include "psx_hw.h"
+#include <libgte.h>
+#include <libgpu.h>
+#include <libetc.h>
+#include "gtend_internal.h"
+
+#ifdef VERSION_EU
+#define DRAW_TIMER_TARGET 0x4e20
+#else
+#define DRAW_TIMER_TARGET 0x1838
+#endif
 
 static int s_gtend_draw_timer_pending = 0;
 extern int g_gtend_draw_timer_ticks;
@@ -10,17 +22,8 @@ extern int g_gtend_draw_timer_event;
 extern int g_gtend_frame_loop_vsync_total;
 extern FrameLoop *g_gtend_active_frame_loop;
 extern int g_gtend_frame_vblank_count;
-void disp_draw_ot();
-void disp_reset_envs();
-void disp_begin_frame();
-void disp_swap_buffers();
-void vsync_list_add();
-int event_open_enable();
-void vsync_list_remove();
-void event_disable_close();
-int DrawSyncCallback();
-void DrawSync();
-int VSync();
+void vsync_list_add(CbNode *node);
+void vsync_list_remove(CbNode *node);
 
 static void frame_loop_draw_sync_noop(void)
 {
@@ -30,24 +33,16 @@ int draw_timer_handler(void)
 {
     g_gtend_draw_timer_ticks += 1;
     disp_draw_ot(1);
-    StopRCnt(0xf2000002);
-#ifdef VERSION_EU
-    SetRCnt(0xf2000002, 0x4e20, 0x2000);
-#else
-    SetRCnt(0xf2000002, 0x1838, 0x2000);
-#endif
+    StopRCnt(RCntCNT2);
+    SetRCnt(RCntCNT2, DRAW_TIMER_TARGET, RCntMdNOINTR);
     return 0;
 }
 
 int draw_timer_start(void)
 {
-#ifdef VERSION_EU
-    SetRCnt(0xf2000002, 0x4e20, 0x1000);
-#else
-    SetRCnt(0xf2000002, 0x1838, 0x1000);
-#endif
-    ResetRCnt(0xf2000002);
-    return StartRCnt(0xf2000002);
+    SetRCnt(RCntCNT2, DRAW_TIMER_TARGET, RCntMdINTR);
+    ResetRCnt(RCntCNT2);
+    return StartRCnt(RCntCNT2);
 }
 
 static void frame_loop_vsync_handler(void)
@@ -62,61 +57,52 @@ static void frame_loop_vsync_handler(void)
 
 int frame_loop_run(FrameLoop *loop)
 {
-    int v1;
+    int vblank_ptr;
     int vsync_node[4];
-    int v3;
-    int v2;
-    int v4;
-    int v5;
-    int v6;
+    int timer_event;
+    int draw_timer_pending_ptr;
+    int gpu_status;
+    int vblank_interval;
     void (*update)(void);
     int done;
     int (*is_done)(void);
     void (*draw)();
 
-    v1 = (int)(char *)&g_gtend_frame_vblank_count;
+    vblank_ptr = (int)(char *)&g_gtend_frame_vblank_count;
     g_gtend_active_frame_loop = loop;
     g_gtend_frame_loop_vsync_total = 0;
-    *(int *)v1 = 0;
+    *(int *)vblank_ptr = 0;
     vsync_node[2] = (int)frame_loop_vsync_handler;
     vsync_node[3] = 0;
-    vsync_list_add((int)&vsync_node);
+    vsync_list_add((CbNode *)vsync_node);
     VSync(0);
     disp_reset_envs();
     DrawSyncCallback((int)frame_loop_draw_sync_noop);
-#ifdef VERSION_EU
-    SetRCnt(0xf2000002, 0x4e20, 0x2000);
-#else
-    SetRCnt(0xf2000002, 0x1838, 0x2000);
-#endif
-    ResetRCnt(0xf2000002);
-    StopRCnt(0xf2000002);
-    v2 = (int)(char *)&s_gtend_draw_timer_pending;
-    *(int *)v2 = 0;
-    v3 = event_open_enable(0xf2000002, 2, 0x1000, (int)draw_timer_handler);
-    v4 = *(volatile int *)0x1f801814;
-    g_gtend_draw_timer_event = v3;
+    SetRCnt(RCntCNT2, DRAW_TIMER_TARGET, RCntMdNOINTR);
+    ResetRCnt(RCntCNT2);
+    StopRCnt(RCntCNT2);
+    draw_timer_pending_ptr = (int)(char *)&s_gtend_draw_timer_pending;
+    *(int *)draw_timer_pending_ptr = 0;
+    timer_event = event_open_enable(RCntCNT2, EvSpINT, RCntMdINTR, (int)draw_timer_handler);
+    gpu_status = *(volatile int *)GPU_STATUS_ADDR;
+    g_gtend_draw_timer_event = timer_event;
 #if defined(VERSION_US) || defined(VERSION_EU)
-    if (v4 >= 0) {
+    if (gpu_status >= 0) {
         do {
-        } while ((*(volatile int *)0x1f801814 & 0x80000000) == 0);
-    } else {
-        v5 = 0x1f800000;
+        } while ((*(volatile int *)GPU_STATUS_ADDR & GPUSTAT_INTERLACE_FIELD) == 0);
     }
     do {
-    } while ((*(volatile int *)0x1f801814 & 0x80000000) != 0);
+    } while ((*(volatile int *)GPU_STATUS_ADDR & GPUSTAT_INTERLACE_FIELD) != 0);
 #else
-    if (v4 < 0) {
+    if (gpu_status < 0) {
         do {
-        } while ((*(volatile int *)0x1f801814 & 0x80000000) != 0);
-    } else {
-        v5 = 0x1f800000;
+        } while ((*(volatile int *)GPU_STATUS_ADDR & GPUSTAT_INTERLACE_FIELD) != 0);
     }
     do {
-    } while ((*(volatile int *)0x1f801814 & 0x80000000) == 0);
+    } while ((*(volatile int *)GPU_STATUS_ADDR & GPUSTAT_INTERLACE_FIELD) == 0);
 #endif
-    *(volatile int *)v1 = 0;
-    v6 = 2;
+    *(volatile int *)vblank_ptr = 0;
+    vblank_interval = 2;
     for (;;) {
         disp_begin_frame(0);
         update = loop->update;
@@ -126,27 +112,23 @@ int frame_loop_run(FrameLoop *loop)
         is_done = loop->is_done;
         if (is_done != 0) {
             done = is_done();
-            if (done == 0) {
-                goto L_80010e78;
+            if (done != 0) {
+                break;
             }
-            break;
-        } else {
-L_80010e78: ;
-            draw = loop->draw;
-            if (draw != 0) {
-                draw(0);
-            }
-            disp_swap_buffers(0);
-            *(int *)v2 = v6;
-            do {
-            } while ((unsigned char)(*(volatile int *)v1 < 2) != 0);
-            *(int *)v1 = 0;
-            continue;
         }
+        draw = loop->draw;
+        if (draw != 0) {
+            draw(0);
+        }
+        disp_swap_buffers(0);
+        *(int *)draw_timer_pending_ptr = vblank_interval;
+        do {
+        } while ((unsigned char)(*(volatile int *)vblank_ptr < 2) != 0);
+        *(int *)vblank_ptr = 0;
     }
     DrawSync(0);
-    vsync_list_remove((int)&vsync_node);
-    StopRCnt(0xf2000002);
+    vsync_list_remove((CbNode *)vsync_node);
+    StopRCnt(RCntCNT2);
     event_disable_close(g_gtend_draw_timer_event);
     DrawSyncCallback(0);
     return done;

@@ -1,3 +1,25 @@
+#include <sys/types.h>
+#include <libapi.h>
+#include <libcd.h>
+
+enum {
+    GTOS_CD_READ_IDLE = 0,
+    GTOS_CD_READ_FINISH = 1,
+    GTOS_CD_READ_SEEK = 2,
+    GTOS_CD_READ_SET_MODE = 3,
+    GTOS_CD_READ_START = 4,
+    GTOS_CD_READ_WAIT_ACK = 5,
+    GTOS_CD_READ_READING = 6,
+    GTOS_CD_READ_PAUSE_SEEK = 7,
+    GTOS_CD_READ_PAUSE_STOP = 8
+};
+
+enum {
+    GTOS_CD_REQ_NONE = 0,
+    GTOS_CD_REQ_RESEEK = 1,
+    GTOS_CD_REQ_STOP = 2
+};
+
 extern unsigned char cd_last_intr;
 extern unsigned char g_gtos_cd_subrequest_state;
 extern unsigned char g_gtos_cd_drive_ready_state;
@@ -11,78 +33,71 @@ extern int g_gtos_cd_read_cur_lba;
 extern char *g_gtos_cd_read_dst_ptr;
 int disc_check_step();
 int cd_read_finish();
-int cd_read_on_error();
+int cd_read_on_error(int intr, int status);
 int cd_read_seek_gtos();
 int cd_read_pause_stop();
 int cd_read_pause_reseek();
-void cd_read_ready_cb_boot(unsigned char a0, int *a1);
-int CdSyncCallback();
-int CdReadyCallback();
-int CdControlF();
-int CdGetSector();
-int CdPosToInt();
-void EnterCriticalSection();
-void ExitCriticalSection();
+void cd_read_ready_cb_boot(unsigned char intr, int *result);
 
 static void cd_read_sync_cb_gtos(int intr_status, int result_buf)
 {
-    int v1;
+    int intr;
     int v2;
     int v3;
     int v4;
 
     cd_last_intr = intr_status;
-    v1 = intr_status & 0xff;
+    intr = intr_status & 0xff;
     v2 = *(int *)result_buf;
     g_gtos_cd_last_result_word = v2;
-    if (v1 != 2) {
-        cd_read_on_error(v1, v2);
+    if (intr != CdlComplete) {
+        cd_read_on_error(intr, v2);
     } else {
         v3 = cd_pending_cmd;
         v4 = g_gtos_cd_subrequest_state;
-        if (v3 != 5) {
-            g_gtos_cd_subrequest_state = 0;
+        if (v3 != GTOS_CD_READ_WAIT_ACK) {
+            g_gtos_cd_subrequest_state = GTOS_CD_REQ_NONE;
             switch (v4) {
-            case 1:
-                if (v3 == 6) {
-                    v3 = 7;
+            case GTOS_CD_REQ_RESEEK:
+                if (v3 == GTOS_CD_READ_READING) {
+                    v3 = GTOS_CD_READ_PAUSE_SEEK;
                 } else {
-                    v3 = 2;
+                    v3 = GTOS_CD_READ_SEEK;
                 }
                 break;
-            case 2:
-                if (v3 == 6) {
-                    v3 = 8;
+            case GTOS_CD_REQ_STOP:
+                if (v3 == GTOS_CD_READ_READING) {
+                    v3 = GTOS_CD_READ_PAUSE_STOP;
                 } else {
-                    v3 = 1;
+                    v3 = GTOS_CD_READ_FINISH;
                 }
                 break;
             }
         }
         switch (v3) {
-        case 1:
+        case GTOS_CD_READ_FINISH:
             v3 = cd_read_finish();
             break;
-        case 2:
+        case GTOS_CD_READ_SEEK:
             v3 = cd_read_seek_gtos();
             break;
-        case 3:
-            *(unsigned char *)cd_mode = 160;
-            CdControlF(0xe, (int)cd_mode);
-            v3 = 4;
+        case GTOS_CD_READ_SET_MODE:
+            *(unsigned char *)cd_mode = CdlModeSpeed | CdlModeSize1;
+            CdControlF(CdlSetmode, (u_char *)cd_mode);
+            v3 = GTOS_CD_READ_START;
             break;
-        case 4:
-            CdReadyCallback((int)cd_read_ready_cb_boot, v2);
-            CdControlF(6, 0);
-            v3 = 5;
+        case GTOS_CD_READ_START:
+            CdReadyCallback((CdlCB)cd_read_ready_cb_boot);
+            CdControlF(CdlReadN, 0);
+            v3 = GTOS_CD_READ_WAIT_ACK;
             break;
-        case 5:
-            v3 = 6;
+        case GTOS_CD_READ_WAIT_ACK:
+            v3 = GTOS_CD_READ_READING;
             break;
-        case 7:
+        case GTOS_CD_READ_PAUSE_SEEK:
             v3 = cd_read_pause_reseek();
             break;
-        case 8:
+        case GTOS_CD_READ_PAUSE_STOP:
             v3 = cd_read_pause_stop();
             break;
         }
@@ -90,28 +105,28 @@ static void cd_read_sync_cb_gtos(int intr_status, int result_buf)
     }
 }
 
-void cd_read_ready_cb_boot(unsigned char a0, int *a1)
+void cd_read_ready_cb_boot(unsigned char intr, int *result)
 {
     int buf[32];
     int status;
     int req;
     int pos;
 
-    cd_last_intr = a0;
-    status = *a1;
+    cd_last_intr = intr;
+    status = *result;
     req = g_gtos_cd_subrequest_state;
     g_gtos_cd_last_result_word = status;
-    if (a0 != 1) {
-        cd_read_on_error(a0, status);
+    if (intr != CdlDataReady) {
+        cd_read_on_error(intr, status);
         return;
     }
     switch (req) {
-    case 1: cd_read_pause_reseek(); return;
-    case 2: cd_read_pause_stop(); return;
+    case GTOS_CD_REQ_RESEEK: cd_read_pause_reseek(); return;
+    case GTOS_CD_REQ_STOP: cd_read_pause_stop(); return;
     }
     CdGetSector(buf, 3);
     pos = g_gtos_cd_read_cur_lba;
-    if (pos != CdPosToInt(buf)) {
+    if (pos != CdPosToInt((CdlLOC *)buf)) {
         g_gtos_cd_drive_ready_state = 3;
         cd_read_pause_reseek();
         return;
@@ -142,14 +157,14 @@ int cd_read_copy_sector(void)
 
 int cd_is_read_state(int cmd_state)
 {
-    int v1;
+    int is_read;
 
     if (cmd_state == 0 || (unsigned char)((unsigned int)(cmd_state - 0x1) < 8) != 0) {
-        v1 = 1;
+        is_read = 1;
     } else {
-        v1 = 0;
+        is_read = 0;
     }
-    return v1;
+    return is_read;
 }
 
 void cd_read_begin_lba(int start_lba)
@@ -163,7 +178,7 @@ void cd_read_begin_lba(int start_lba)
         int state = 1;
         g_gtos_cd_read_cur_lba = start_lba;
         if (cd_pending_cmd == 0) {
-            CdSyncCallback(cd_read_sync_cb_gtos);
+            CdSyncCallback((CdlCB)cd_read_sync_cb_gtos);
             CdReadyCallback(0);
             cd_read_seek_gtos();
             state = 0;

@@ -1,23 +1,22 @@
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
+#include "gtmain_internal.h"
 
-void build_euler_basis(short *a0, short *a1, short *a2, int a3, int a4, int a5)
+void build_euler_basis(short *right, short *fwd, short *up, int pitch, int roll, int yaw)
 {
-    int sp = gt_sin_tbl[a3 & 0xfff];
-    int cp = gt_cos_tbl[a3 & 0xfff];
-    int sr = gt_sin_tbl[a4 & 0xfff];
-    int cr = gt_cos_tbl[a4 & 0xfff];
-    int sy = gt_sin_tbl[a5 & 0xfff];
-    int cy = gt_cos_tbl[a5 & 0xfff];
+    int sin_p = gt_sin_tbl[pitch & 0xfff];
+    int cos_p = gt_cos_tbl[pitch & 0xfff];
+    int sr = gt_sin_tbl[roll & 0xfff];
+    int cr = gt_cos_tbl[roll & 0xfff];
+    int sy = gt_sin_tbl[yaw & 0xfff];
+    int cy = gt_cos_tbl[yaw & 0xfff];
     int cy_sr = (cy * sr) / 4096;
     int sy_sr = (sy * sr) / 4096;
-    a1[0] = (cy * cr) / 4096;
-    a1[1] = (sy * cr) / 4096;
-    a1[2] = -sr;
-    a0[0] = (cy_sr * sp) / 4096 - (sy * cp) / 4096;
-    a0[1] = (sy_sr * sp) / 4096 + (cy * cp) / 4096;
-    a0[2] = (cr * sp) / 4096;
-    a2[0] = (cy_sr * cp) / 4096 + (sy * sp) / 4096;
-    a2[1] = (sy_sr * cp) / 4096 - (cy * sp) / 4096;
-    a2[2] = (cr * cp) / 4096;
+    fwd[0] = (cy * cr) / 4096;
+    fwd[1] = (sy * cr) / 4096;
+    fwd[2] = -sr;
+    right[0] = (cy_sr * sin_p) / 4096 - (sy * cos_p) / 4096;
+    right[1] = (sy_sr * sin_p) / 4096 + (cy * cos_p) / 4096;
+    right[2] = (cr * sin_p) / 4096;
+    up[0] = (cy_sr * cos_p) / 4096 + (sy * sin_p) / 4096;
+    up[1] = (sy_sr * cos_p) / 4096 - (cy * sin_p) / 4096;
+    up[2] = (cr * cos_p) / 4096;
 }

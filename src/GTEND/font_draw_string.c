@@ -1,6 +1,8 @@
 /* Credits font: draw string s at x, y into ordering table ot. */
-extern char g_gtend_font[];
-void font_render_string();
+#include "gtend_internal.h"
+#include "font.h"
+
+void font_render_string(FontState *fs, void *ot, int x, int y, char *s);
 
 void font_draw_string(void *ot, int x, int y, char *s)
 {

@@ -5,7 +5,7 @@ extern int g_gtmenu_lang_unit_mode;
 extern int g_gtmenu_us_raw_arc_base;
 
 void sound_vsync_install();
-void gtmenu_load_inst_bank();
+void gtmenu_load_inst_bank(char *name);
 void car_db_reset_ptrs();
 void car_db_load();
 void menu_seq_init();

@@ -2,9 +2,9 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include "game_mode.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 extern char g_gtmenu_launch_game_mode[];
-int game_day_advance();
-int crt_memcpy();
 
 struct MenuEntry {
     unsigned short number;

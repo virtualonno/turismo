@@ -4,12 +4,12 @@
 #include <libapi.h>
 
 #include "glyph_cache.h"
+#include "gtmenu_internal.h"
 
 extern unsigned char *glyph_cache_lookup_gtos(MenuGlyphCache *, unsigned short, int *, int *);
 extern void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
-extern unsigned int *g_gtmenu_pkt_ptr;
 
-extern void glyph_expand_1bpp_4bpp(unsigned char *, const unsigned short *, unsigned int, int);
+extern void glyph_expand_1bpp_4bpp(unsigned int *dst, const unsigned short *src, unsigned int colors, int stride);
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 void draw_glyph_16_jp(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,

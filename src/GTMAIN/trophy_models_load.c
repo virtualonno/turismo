@@ -1,34 +1,13 @@
-typedef struct {
-    unsigned char data[32];
-} CarAssetTexBlock;
-
-typedef struct {
-    unsigned short id;
-    unsigned char color;
-    unsigned char color_align_padding;
-    unsigned short pal_idx;
-    unsigned short tex_idx;
-    void *model_ptr;
-    CarAssetTexBlock blk0;
-    CarAssetTexBlock blk1;
-} CarModelLoadEntry;
+#include "gt_crt.h"
+#include "car_model_load.h"
+#include "gtmain_internal.h"
 
 extern char g_gtmain_race_entries[];
-extern int g_gtmain_active_series_or_license_class;
 extern const char *k_gtmain_license_demo_id_table[];
 extern unsigned short k_gtmain_car_vram_tex_slots_sub[];
 extern unsigned short k_gtmain_car_vram_clut_coords_sub[];
-extern char g_gtmain_car_staging_buf_1[];
-extern char g_gtmain_car_staging_buf_2[];
-extern char g_gtmain_race_prim_pool_0[];
 
-int find_car_index_by_code(int);
-int get_car_file(void);
-void set_car_loader(int, unsigned short *, unsigned short *, int, unsigned short);
-void set_car_model_bank(int);
 int load_car_models(CarModelLoadEntry *, int, void **, void *);
-void load_car_archive_header(int, int);
-void *crt_memset(void *, int, unsigned int);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #define SCRATCH_SIZE 0x5000

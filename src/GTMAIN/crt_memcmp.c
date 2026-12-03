@@ -1,3 +1,5 @@
+#include "gt_crt.h"
+
 int crt_memcmp(const void *a, const void *b, unsigned int n)
 {
     const unsigned char *p1 = (const unsigned char *)a;

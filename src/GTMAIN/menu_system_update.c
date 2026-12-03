@@ -1,18 +1,14 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include "menu_context.h"
+#include "gtmain_internal.h"
 
-extern char pulse_phase[1];
 extern int blink_pattern;
-extern char blink_phase[];
-extern char blink_on;
-extern int g_gtmain_menu_runner_ptr;
 extern const char menu_escape_debug[20];
 int menu_call_callback();
 int menu_stack_pop();
-void menu_set_fade_speed();
 int menu_poll_pads();
-void menu_slide_start();
+void menu_slide_start(signed char slide);
 void menu_step_slide_transition();
 void kanji_disable();
 
@@ -138,4 +134,46 @@ int menu_system_update(void)
     }
     result = 1;
     return result;
+}
+
+int menu_screen_noop(void)
+{
+    return 0;
+}
+
+/* The kanji glyph cache: a 0x830-byte cache record whose glyphs reach VRAM
+   after each flip while kanji text is enabled. */
+
+#include "texture_cache.h"
+
+extern short kanji_cache_rect[4];
+extern char g_gtmain_shared_kanji_cache[0x830];
+asm("\t.extern\tg_gtmain_shared_kanji_cache, 0x830\n");
+void glyph_cache_init_gtos();
+struct Tex;
+struct Rect;
+void glyph_cache_set_rect_gtos(struct Tex *, struct Rect *);
+
+int glyph_cache_flush_gtos(int);
+
+void kanji_cache_flush(void)
+{
+    if (kanji_enabled) {
+        glyph_cache_flush_gtos((int)g_gtmain_shared_kanji_cache);
+    }
+}
+
+void kanji_cache_init(void)
+{
+    struct TextureCache *cache;
+
+    cache = (struct TextureCache *)g_gtmain_shared_kanji_cache;
+    glyph_cache_init_gtos(cache);
+    ((struct TextureCache *)g_gtmain_shared_kanji_cache)->next = ((struct TextureCache *)g_gtmain_shared_kanji_cache)->pool;
+    ((struct TextureCache *)g_gtmain_shared_kanji_cache)->entries = ((struct TextureCache *)g_gtmain_shared_kanji_cache)->pool;
+    cache->pixels = ((struct TextureCache *)g_gtmain_shared_kanji_cache)->pool + sizeof(cache->pool);
+    ((struct TextureCache *)g_gtmain_shared_kanji_cache)->clut = 0x114;
+    ((struct TextureCache *)g_gtmain_shared_kanji_cache)->tpage = 0x220;
+    glyph_cache_set_rect_gtos((struct Tex *)cache, (struct Rect *)kanji_cache_rect);
+    ((struct TextureCache *)g_gtmain_shared_kanji_cache)->color = 0x02c0c0c0;
 }

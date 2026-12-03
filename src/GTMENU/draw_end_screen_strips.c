@@ -1,5 +1,4 @@
-void *emit_tpage_prim(unsigned int *, unsigned short);
-void *emit_sprt_prim(unsigned int *, unsigned int, unsigned int, unsigned int, unsigned int);
+#include "gtmenu_internal.h"
 
 void draw_end_screen_strips(unsigned int *ot, int xy, unsigned int uv, int tpage)
 {

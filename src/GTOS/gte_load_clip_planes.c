@@ -1,27 +1,29 @@
-void gte_load_clip_planes(unsigned int *a0)
+#include "gtos_internal.h"
+
+void gte_load_clip_planes(unsigned int *ctx)
 {
-    register unsigned int v0 __asm__("$2");
-    register unsigned int v1 __asm__("$3");
+    volatile unsigned int *p = ctx;
+    unsigned int w0, w1;
 
-    v0 = a0[29];
-    v1 = a0[30];
-    __asm__ volatile ("ctc2 %0, $8" : : "r"(v0));
-    v0 = a0[31];
-    __asm__ volatile ("ctc2 %0, $9" : : "r"(v1));
-    v1 = a0[32];
-    __asm__ volatile ("ctc2 %0, $10" : : "r"(v0));
-    v0 = a0[33];
-    __asm__ volatile ("ctc2 %0, $11" : : "r"(v1));
-    __asm__ volatile ("ctc2 %0, $12" : : "r"(v0));
+    w0 = p[29];
+    w1 = p[30];
+    __asm__ volatile ("ctc2 %0, $8" : : "r"(w0));
+    w0 = p[31];
+    __asm__ volatile ("ctc2 %0, $9" : : "r"(w1));
+    w1 = p[32];
+    __asm__ volatile ("ctc2 %0, $10" : : "r"(w0));
+    w0 = p[33];
+    __asm__ volatile ("ctc2 %0, $11" : : "r"(w1));
+    __asm__ volatile ("ctc2 %0, $12" : : "r"(w0));
 
-    v0 = a0[34];
-    v1 = a0[35];
-    __asm__ volatile ("ctc2 %0, $16" : : "r"(v0));
-    v0 = a0[36];
-    __asm__ volatile ("ctc2 %0, $17" : : "r"(v1));
-    v1 = a0[37];
-    __asm__ volatile ("ctc2 %0, $18" : : "r"(v0));
-    v0 = a0[38];
-    __asm__ volatile ("ctc2 %0, $19" : : "r"(v1));
-    __asm__ volatile ("ctc2 %0, $20" : : "r"(v0));
+    w0 = p[34];
+    w1 = p[35];
+    __asm__ volatile ("ctc2 %0, $16" : : "r"(w0));
+    w0 = p[36];
+    __asm__ volatile ("ctc2 %0, $17" : : "r"(w1));
+    w1 = p[37];
+    __asm__ volatile ("ctc2 %0, $18" : : "r"(w0));
+    w0 = p[38];
+    __asm__ volatile ("ctc2 %0, $19" : : "r"(w1));
+    __asm__ volatile ("ctc2 %0, $20" : : "r"(w0));
 }

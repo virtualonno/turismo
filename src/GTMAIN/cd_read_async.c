@@ -1,3 +1,7 @@
+#include <sys/types.h>
+#include <libcd.h>
+#include <libapi.h>
+
 extern unsigned char cd_last_intr;
 extern unsigned char g_gtmain_xa_pending_request;
 extern unsigned char g_gtmain_cd_status_code;
@@ -11,16 +15,11 @@ extern int g_gtmain_cd_read_lba;
 extern char *g_gtmain_cd_read_dst_ptr;
 int cd_poll_disc_ready();
 int cd_read_finish();
-int cd_read_handle_error();
+int cd_read_handle_error(int intr_status, int cd_status);
 int cd_read_seek_gtmain();
 int cd_read_stop_async();
 int cd_read_retry_async();
-static void cd_read_ready_cb_gtmain(unsigned char arg0, int *arg1);
-int CdSyncCallback();
-int CdReadyCallback();
-int CdControlF();
-void EnterCriticalSection(void);
-void ExitCriticalSection(void);
+static void cd_read_ready_cb_gtmain(unsigned char intr, int *result);
 
 static void cd_read_sync_cb_gtmain(unsigned char intr, int *result)
 {
@@ -87,22 +86,20 @@ static void cd_read_sync_cb_gtmain(unsigned char intr, int *result)
 }
 
 int cd_read_handle_error();
-void CdGetSector();
-int CdPosToInt();
 
-static void cd_read_ready_cb_gtmain(unsigned char a0, int *a1)
+static void cd_read_ready_cb_gtmain(unsigned char intr, int *result)
 {
     int buf[32];
     int status;
     int req;
     int pos;
 
-    cd_last_intr = a0;
-    status = *a1;
+    cd_last_intr = intr;
+    status = *result;
     req = g_gtmain_xa_pending_request;
     g_gtmain_cd_last_status = status;
-    if (a0 != 1) {
-        cd_read_handle_error(a0, status);
+    if (intr != 1) {
+        cd_read_handle_error(intr, status);
         return;
     }
     switch (req) {
@@ -144,14 +141,14 @@ int cd_copy_sector_cb(void)
 
 int cd_is_read_state(int cmd_state)
 {
-    int v1;
+    int in_read;
 
     if (cmd_state == 0 || (unsigned char)((unsigned int)(cmd_state - 0x1) < 8) != 0) {
-        v1 = 1;
+        in_read = 1;
     } else {
-        v1 = 0;
+        in_read = 0;
     }
-    return v1;
+    return in_read;
 }
 
 void cd_read_from_sector(int lba)

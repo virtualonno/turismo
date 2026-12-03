@@ -1,6 +1,6 @@
 /* Draws a label with draw_spaced_text while the kanji cache is enabled. */
-extern char kanji_enabled;
-int draw_spaced_text();
+#include "gtmain_internal.h"
+
 
 void draw_west_label_if_enabled(int ot, int x, int y, int text)
 {

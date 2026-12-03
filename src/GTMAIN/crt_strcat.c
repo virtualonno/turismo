@@ -1,6 +1,5 @@
 /* C runtime strcat. */
-char *crt_strcpy();
-int crt_strlen();
+#include "gt_crt.h"
 
 char *crt_strcat(char *dst, const char *src)
 {

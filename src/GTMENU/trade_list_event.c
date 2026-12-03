@@ -2,8 +2,8 @@
  * the screen, circle or cross take the highlighted car. */
 #include "menu_event.h"
 #include "scroll_list.h"
+#include "gtmenu_internal.h"
 
-extern short g_gtmenu_trade_selected_opt;
 void menu_play_sfx_gtmenu(int id);
 void trade_select_car(void);
 void trade_set_page(int idx);

@@ -3,17 +3,13 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include <libpress.h>
+#include "gtos_internal.h"
 
 extern u_long *g_gtos_still_slice_buf;
 extern int g_gtos_still_slice_words;
 extern volatile int g_gtos_still_slices_remaining;
 extern RECT g_gtos_still_upload_rect;
-extern char g_gtos_mdec_still_rl_buf[];
-void mdec_vlc_decode();
-void DecDCTReset();
-void DecDCTin();
-void DecDCTout();
-int DecDCToutCallback();
 
 static void load_image_slice(void)
 {

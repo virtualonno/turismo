@@ -1,4 +1,5 @@
 #include "wheel_contact.h"
+#include "game_mode.h"
 
 #ifdef VERSION_EU
 #define race_clock_tick race_clock_tick_eu
@@ -11,17 +12,13 @@ extern signed char g_gtmain_cars_by_rank[];
 extern unsigned char g_gtmain_active_event_kind;
 
 void update_car_render_pose();
-void update_car_body_poses();
+void update_car_body_poses(void *cars, int count);
 void update_race_progress();
 void race_clock_tick(void);
-void build_wheel_surface_queries();
-#ifdef VERSION_US
-int battle_update_catchup();
-#else
-void battle_update_catchup();
-#endif
-void ai_update_catchup();
-void race_standings_update();
+void build_wheel_surface_queries(void *cars, int count);
+void battle_update_catchup(CarPhys *car0, CarPhys *car1);
+void ai_update_catchup(CarPhys *neighbour, CarPhys *car);
+void race_standings_update(CarSlot *cars, int count);
 
 static __inline__ void step_collision(CarSlot *cars, int count)
 {
@@ -45,16 +42,16 @@ void step_race_physics(void)
     probe_wheel_surfaces((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
     update_wheel_contacts((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
     update_car_body_poses(g_gtmain_car_slots, g_gtmain_active_car_count);
-    race_standings_update(g_gtmain_car_slots, g_gtmain_active_car_count);
+    race_standings_update((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
     update_race_progress(g_gtmain_car_slots, g_gtmain_active_car_count);
     race_clock_tick();
     for (i = 0; i < g_gtmain_active_car_count; i++) {
         update_car_render_pose(&((CarSlot *)g_gtmain_car_slots)[i]);
     }
     switch (g_gtmain_active_event_kind) {
-    case 0:
-    case 3:
-    case 5:
+    case GAME_MODE_ARCADE:
+    case GAME_MODE_CHAMPIONSHIP:
+    case GAME_MODE_SPECIAL_EVENT:
         for (i = 0; i < ((CarSlot *)g_gtmain_car_slots)[0].phys.rank - 1; i++) {
             ai_update_catchup(&((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i + 1]].phys, &((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i]].phys);
         }
@@ -62,11 +59,11 @@ void step_race_physics(void)
             ai_update_catchup(&((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i - 1]].phys, &((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i]].phys);
         }
         break;
-    case 2:
+    case GAME_MODE_2P_BATTLE:
         battle_update_catchup(&((CarSlot *)g_gtmain_car_slots)[0].phys, &((CarSlot *)g_gtmain_car_slots)[1].phys);
         break;
-    case 1:
-    case 4:
+    case GAME_MODE_TIME_TRIAL:
+    case GAME_MODE_LICENSE:
         break;
     }
 }

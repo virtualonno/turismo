@@ -1,8 +1,6 @@
 #include "spu_voice.h"
+#include "gtmenu_internal.h"
 
-/* producer: ps1-lift */
-extern int g_gtmenu_spu_driver_ready;
-void spu_update_voices_gtmenu(void);
 
 void spu_tick_voices(void)
 {
@@ -11,33 +9,6 @@ void spu_tick_voices(void)
     }
 }
 
-struct SpuVoiceReg {
-    unsigned short vol_l;
-    unsigned short vol_r;
-    unsigned short pitch;
-    unsigned short ssa;
-    unsigned short adsr1;
-    unsigned short adsr2;
-    unsigned short envx;
-    unsigned short rpt;
-};
-struct SpuRegs {
-    struct SpuVoiceReg v[24];
-    unsigned short mvol_l;
-    unsigned short mvol_r;
-    unsigned short rvol_l;
-    unsigned short rvol_r;
-    unsigned short kon_lo;
-    unsigned short kon_hi;
-    unsigned short koff_lo;
-    unsigned short koff_hi;
-    unsigned short pmon_lo;
-    unsigned short pmon_hi;
-    unsigned short non_lo;
-    unsigned short non_hi;
-    unsigned short eon_lo;
-    unsigned short eon_hi;
-};
 extern int g_gtmenu_spu_tick_counter;
 extern unsigned char g_gtmenu_spu_reverb_dirty;
 
@@ -123,11 +94,11 @@ void spu_update_voices_gtmenu(void)
                     sv->vol_r = vr;
                 }
                 if (d & 4) {
-                    unsigned short a1 = v->adsr1;
-                    unsigned short a2 = v->adsr2;
+                    unsigned short adsr1 = v->adsr1;
+                    unsigned short adsr2 = v->adsr2;
                     unsigned short ssa = v->ssa;
-                    sv->adsr1 = a1;
-                    sv->adsr2 = a2;
+                    sv->adsr1 = adsr1;
+                    sv->adsr2 = adsr2;
                     sv->ssa = ssa;
                 }
             }

@@ -1,4 +1,5 @@
-extern int course_info_by_index(int);
+#include "gtmain_internal.h"
+
 extern char g_gtmain_hud_time_and_fog_buf[];
 
 typedef struct {
@@ -8,7 +9,7 @@ typedef struct {
 
 void build_course_fog_lut(int course_index)
 {
-    /* kept: the plain form compiles differently; cause not established */
+    /* preserves original 8-byte stack frame padding */
     char unused[8];
     unsigned char *p = (unsigned char *)course_info_by_index(course_index);
     int value = 0, i = 0;

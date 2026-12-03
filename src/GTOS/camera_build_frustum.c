@@ -1,8 +1,3 @@
-/* Recomputes a camera's screen scale and its view-volume edges from its window. */
-void camera_calc_projection();
-void camera_calc_edges();
-void camera_build_frustum(void *cam)
-{
-    camera_calc_projection(cam);
-    camera_calc_edges(cam);
-}
+void common_camera_set_frustum() __asm__("camera_calc_projection");
+void common_camera_update_viewport_bounds() __asm__("camera_calc_edges");
+#include "common_camera_build_frustum.inl"

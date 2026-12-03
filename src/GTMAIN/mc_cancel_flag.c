@@ -1,5 +1,6 @@
-asm("\t.comm\tg_gtmain_mc_choice_allow_cancel, 1\n");
-extern char g_gtmain_mc_choice_allow_cancel;
+#include "gtmain_internal.h"
+
+asm("\t.extern\tg_gtmain_mc_choice_allow_cancel, 1\n");
 
 static void mc_disable_cancel_gtmain(void)
 {

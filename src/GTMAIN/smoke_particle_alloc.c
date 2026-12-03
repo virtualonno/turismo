@@ -1,6 +1,5 @@
-extern int frame_rate_mode;
-extern int g_gtmain_flare_alloc_bitmap[4];
-extern char g_gtmain_flare_pool[];
+#include "gtmain_internal.h"
+#include "gt_crt.h"
 
 char *alloc_smoke_particle(void)
 {
@@ -18,4 +17,31 @@ char *alloc_smoke_particle(void)
         }
     }
     return 0;
+}
+
+struct SmokeParticleInitState {
+    int f0;
+    int f4;
+    int f8;
+    int pad[3];
+    short f18;
+    short f1a;
+    short f1c;
+    short f1e;
+};
+
+void init_smoke_particle(struct SmokeParticleInitState *particle)
+{
+    int c0;
+    int c1;
+    crt_memset(particle, 0, 32);
+    c0 = 0x7fc00080;
+    c1 = 0x0026008f;
+    particle->f8 = 0x0f8f0f80;
+    particle->f18 = 16;
+    particle->f1a = 17;
+    particle->f1e = 4095;
+    particle->f0 = c0;
+    particle->f4 = c1;
+    particle->f1c = 137;
 }

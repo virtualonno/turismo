@@ -5,22 +5,23 @@
 #ifdef VERSION_EU
 extern int g_gtmenu_lang_unit_mode;
 extern int g_gtmenu_eu_raw_arc_base;
-void sound_vsync_install();
-void gtmenu_load_inst_bank();
-void menu_img_open();
-void init_menu_config();
-void load_menu_icons();
 #else
 extern int g_gtmenu_raw_arc_base;
 #endif
+
+void sound_vsync_install();
+void gtmenu_load_inst_bank(char *name);
+void menu_img_open();
+void init_menu_config();
+void load_menu_icons();
 
 void car_db_reset_ptrs();
 void car_db_load();
 void menu_seq_init();
 void car_logo_reset();
 void init_menu_resource_archive();
-int cd_load_file_retry();
-int disp_set_mask();
+int cd_load_file_retry(char *path, int buf, unsigned int size, unsigned int unpacked_size);
+void disp_set_mask(int on);
 
 void gtmenu_load_resources(void)
 {
@@ -44,17 +45,9 @@ void gtmenu_load_resources(void)
 #endif
     car_db_reset_ptrs();
     car_db_load();
-#ifdef VERSION_EU
     VSync(0);
-#else
-    VSync(0);
-#endif
     disp_set_mask(0);
-#ifdef VERSION_EU
     load_menu_icons();
-#else
-    load_menu_icons();
-#endif
     car_logo_reset();
 }
 #endif

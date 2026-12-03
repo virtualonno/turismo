@@ -1,6 +1,6 @@
 #include <sys/types.h>
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 unsigned long _startTime;
 unsigned long _waitTime;
 #else
@@ -11,7 +11,7 @@ static unsigned long _waitTime;
 void setRC2wait(unsigned long wait)
 {
     _waitTime = wait;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
     _startTime = *(volatile unsigned short *)0x1f801120;
 #else
     _startTime = *(unsigned short *)0x1f801120;
@@ -20,7 +20,7 @@ void setRC2wait(unsigned long wait)
 
 int chkRC2wait(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
     unsigned long now = *(volatile unsigned short *)0x1f801120;
 
     if (now < _startTime) {

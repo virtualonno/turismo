@@ -28,7 +28,7 @@ void PadStopCom(void)
 
 int PadChkMtap(int port)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
     if (_padModeMtap)
         return _padInfoDir[port >> 4].controllerType == 8;
     return 0;

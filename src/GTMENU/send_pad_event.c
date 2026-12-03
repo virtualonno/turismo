@@ -1,10 +1,5 @@
-typedef struct {
-    unsigned short event_edge_mask;
-    unsigned short held;
-    unsigned short trig;
-    unsigned short rel;
-    unsigned short rep;
-} PadState;
+#include "player_pad.h"
+#include "gtmenu_internal.h"
 
 typedef struct {
     int type;
@@ -18,10 +13,6 @@ typedef struct {
 extern PadEvent g_gtmenu_pad_input_event;
 asm("\t.extern\tg_gtmenu_pad_input_event, 20\n");
 static signed char g_gtmenu_pad_init_guard_frames = 3;
-extern int g_gtmenu_cursor_gliding;
-extern int g_gtmenu_cursor_cur_x;
-extern int g_gtmenu_cursor_cur_y;
-extern int g_gtmenu_active_event_handler;
 void cursor_update_glide(void);
 int cursor_navigate_dir_gtmenu(int);
 void menu_play_sfx_gtmenu(int);

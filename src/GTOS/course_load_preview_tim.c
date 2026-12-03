@@ -1,5 +1,6 @@
 /* Course preview picture: unpacks a TIM from the arcade archive into one of two VRAM slots. */
-extern int g_gtos_arcade_file_archive;
+#include "gtos_internal.h"
+
 #if defined(VERSION_US)
 extern char g_gtos_us_shared_scratch_buf[];
 #elif defined(VERSION_EU)
@@ -7,8 +8,6 @@ extern char g_gtos_eu_shared_scratch_buf[];
 #else
 extern char g_gtos_jp_shared_scratch_buf[];
 #endif
-void arc_unpack_entry();
-void load_tim();
 
 void course_load_preview_tim(int entry)
 {

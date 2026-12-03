@@ -8,7 +8,7 @@ void pad_btn_clear();
 void pad_btn_update(void *, unsigned short);
 int pad_repeat_step(void *, unsigned short);
 
-void player_pad_decode(PadState *pad, unsigned char *packet)
+void player_pad_decode(PadState *pad, PadPacket *packet)
 {
     PadState *p = pad;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -16,34 +16,34 @@ void player_pad_decode(PadState *pad, unsigned char *packet)
     int mask;
     int i;
 
-    if (packet == 0 || packet[0] != 0) {
+    if (packet == 0 || packet->status != 0) {
         goto disconnected;
     }
     {
-        int raw = ~*(unsigned short *)(packet + 2);
-        int type = packet[1] & 0xf0;
+        int raw = ~packet->buttons;
+        int type = packet->type & 0xf0;
         btn = raw;
         switch (type) {
-        case 0x10:
-        case 0x30:
-        case 0x60:
+        case PAD_TYPE_MOUSE:
+        case PAD_TYPE_JUSTIFIER:
+        case PAD_TYPE_GUNCON:
         disconnected:
             pad_btn_clear(pad);
             btn = 0;
             goto update_repeat;
-        case 0x20:
+        case PAD_TYPE_NEGCON:
             {
-                int a = packet[5];
-                int b = packet[6];
-                int c = packet[7];
-                if (a >= 0x68) {
-                    btn |= 0x4000;
+                int a = packet->analog[1];
+                int b = packet->analog[2];
+                int c = packet->analog[3];
+                if (a >= PAD_NEGCON_PRESS_THRESH) {
+                    btn |= PAD_BTN_CROSS;
                 }
-                if (b >= 0x68) {
-                    btn |= 0x8000;
+                if (b >= PAD_NEGCON_PRESS_THRESH) {
+                    btn |= PAD_BTN_SQUARE;
                 }
-                if (c >= 0x68) {
-                    btn |= 0x0400;
+                if (c >= PAD_NEGCON_PRESS_THRESH) {
+                    btn |= PAD_BTN_L1;
                 }
             }
             break;
@@ -51,36 +51,38 @@ void player_pad_decode(PadState *pad, unsigned char *packet)
     }
     pad_btn_update(pad, btn);
 update_repeat:
+    mask = 0;
 #else
-    register int btn __asm__("$19");
-    register int mask __asm__("$18");
+    unsigned short btn;
+    int mask;
     int i;
 
-    if (packet == 0 || packet[0] != 0) {
-        pad_btn_clear(pad);
+    if (packet == 0 || packet->status != 0) {
         btn = 0;
+        pad_btn_clear(pad);
+        mask = 0;
     } else {
-        register unsigned int h __asm__("$2") = *(unsigned short *)(packet + 2);
-        register int raw __asm__("$6") = ~h;
+        unsigned int h = packet->buttons;
+        int raw = ~h;
         btn = raw;
-        if ((packet[1] & 0xf0) == 0x20) {
-            int a = packet[5];
-            int b = packet[6];
-            int c = packet[7];
-            if (a >= 0x68) {
-                btn = raw | 0x4000;
+        if ((packet->type & 0xf0) == PAD_TYPE_NEGCON) {
+            int a = packet->analog[1];
+            int b = packet->analog[2];
+            int c = packet->analog[3];
+            if (a >= PAD_NEGCON_PRESS_THRESH) {
+                btn = raw | PAD_BTN_CROSS;
             }
-            if (b >= 0x68) {
-                btn |= 0x8000;
+            if (b >= PAD_NEGCON_PRESS_THRESH) {
+                btn |= PAD_BTN_SQUARE;
             }
-            if (c >= 0x68) {
-                btn |= 0x0400;
+            if (c >= PAD_NEGCON_PRESS_THRESH) {
+                btn |= PAD_BTN_L1;
             }
         }
         pad_btn_update(pad, btn);
+        mask = 0;
     }
 #endif
-    mask = 0;
     for (i = 0; i < 16; i++) {
         int bit = 1 << i;
         mask |= bit & pad_repeat_step(&p->key_repeat[i], btn & bit);

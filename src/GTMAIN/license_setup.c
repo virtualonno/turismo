@@ -1,6 +1,7 @@
 /* Car, course and run settings for the selected license test. */
 
 #include "license_test_info.h"
+#include "gtmain_internal.h"
 
 extern unsigned char current_course;
 extern short g_gtmain_player_car_entry;
@@ -11,11 +12,6 @@ extern unsigned char g_gtmain_player_car_option_b5;
 extern unsigned char g_gtmain_configured_car_count;
 extern char g_gtmain_car_param_db_buf[];
 extern short g_gtmain_race_lap_limit;
-int find_course_by_name(int);
-int find_car_index_by_code(int);
-void reset_loaded_course(void);
-void init_race_car_specs(char *, int, int, int);
-void license_set_title(void);
 
 void init_license_test(void)
 {

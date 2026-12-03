@@ -1,4 +1,4 @@
-extern char g_gtos_exit_fade_timer_eu[];
+#include "gtos_internal.h"
 
 int exit_screen_update(void)
 {

@@ -4,8 +4,8 @@
 #include <libgpu.h>
 
 #include "disp_state.h"
+#include "gtmenu_internal.h"
 
-extern DispState g_gtmenu_disp_state;
 
 void disp_set_clear_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b)
 {

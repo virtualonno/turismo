@@ -7,9 +7,9 @@
 extern struct ScrollMenuItem g_gtos_maker_menu_item_01_us;
 extern struct ScrollMenu g_gtos_maker_scroll_menu_us;
 extern unsigned char g_gtos_us_selected_language;
-void arcade_midi_start();
+void arcade_midi_start(int track_index);
 void arcade_xa_stop();
-void scroll_menu_reset_gtos();
+void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 
 int maker_select_enter(void)
 {

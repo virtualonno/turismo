@@ -1,7 +1,7 @@
 /* Memory card sector of a file's sector: follows the file's block links through a directory copy. */
 #include "mc_dir_frame.h"
 
-int heap_largest_free();
+int heap_largest_free(McDirFrame *dir, char *name);
 static int mc_file_sector_to_card(McDirFrame *dir, char *name, int sector)
 {
     int block;

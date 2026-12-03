@@ -1,8 +1,8 @@
 /* Race standings: keeps the cars ordered by lap and course distance and
  * gives each car its rank. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
-extern signed char g_gtmain_cars_by_rank[6];
 
 static int car_compare_standing(CarSlot *cars, int idx1, int idx2)
 {

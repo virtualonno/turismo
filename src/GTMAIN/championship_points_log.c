@@ -1,21 +1,21 @@
-extern unsigned short g_gtmain_champ_points[];
-extern unsigned char g_gtmain_grid_order_map[];
-void printf();
+#include <stdio.h>
+#include "gtmain_internal.h"
 
-void setting_save_list_input_us(char *a0)
+
+void setting_save_list_input_us(char *label)
 {
     int i;
-    printf("%s - point:", a0);
+    printf("%s - point:", label);
     for (i = 0; i < 6; i++) {
         printf(" %d", g_gtmain_champ_points[i]);
     }
     printf("\n");
 }
 
-void print_championship_ranks(char *a0)
+void print_championship_ranks(char *label)
 {
     int i;
-    printf("%s - point:", a0);
+    printf("%s - point:", label);
     for (i = 0; i < 6; i++) {
         printf(" %d", g_gtmain_grid_order_map[i]);
     }

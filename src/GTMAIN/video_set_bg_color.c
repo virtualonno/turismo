@@ -1,5 +1,6 @@
 /* Sets both draw environments' background clear flag and colour. */
 #include "video.h"
+#include "gtmain_internal.h"
 
 void video_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b)
 {

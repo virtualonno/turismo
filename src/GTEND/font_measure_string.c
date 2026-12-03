@@ -3,6 +3,8 @@
 
 /* A glyph: atlas u, v, sprite w, h, then y offset and advance in bytes 5 and 6.
    Each kerning row holds a 4-bit value per following character. */
+#include "gtend_internal.h"
+
 typedef struct {
     unsigned char u, v, w, h;
     unsigned char before_y_ofs_padding;
@@ -10,14 +12,13 @@ typedef struct {
     unsigned char adv;
     unsigned char after_adv_padding;
 } GlyphInfo;
-extern GlyphInfo font0_glyphs[];
-extern unsigned int *font0_kerns[];
-extern GlyphInfo font1_glyphs[];
-extern unsigned int *font1_kerns[];
-extern GlyphInfo font2_glyphs[];
-extern unsigned int *font2_kerns[];
-extern GlyphInfo font3_glyphs[];
-extern unsigned int *font3_kerns[];
+
+enum {
+    GTEND_MEASURE_FONT_6PX = 0,
+    GTEND_MEASURE_FONT_8PX = 1,
+    GTEND_MEASURE_FONT_12PX = 2,
+    GTEND_MEASURE_FONT_24PX = 3
+};
 
 int font_measure_string_gtend(int font, char *str)
 {
@@ -27,19 +28,19 @@ int font_measure_string_gtend(int font, char *str)
     int c;
 
     switch (font) {
-    case 0:
+    case GTEND_MEASURE_FONT_6PX:
         glyphs = font0_glyphs;
         kerns = font0_kerns;
         break;
-    case 1:
+    case GTEND_MEASURE_FONT_8PX:
         glyphs = font1_glyphs;
         kerns = font1_kerns;
         break;
-    case 2:
+    case GTEND_MEASURE_FONT_12PX:
         glyphs = font2_glyphs;
         kerns = font2_kerns;
         break;
-    case 3:
+    case GTEND_MEASURE_FONT_24PX:
         glyphs = font3_glyphs;
         kerns = font3_kerns;
         break;

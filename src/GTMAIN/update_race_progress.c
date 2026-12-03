@@ -1,13 +1,11 @@
 #include "course_data.h"
 #include "race_gap.h"
+#include "gtmain_internal.h"
+#include "car_physics.h"
 
-extern short g_gtmain_active_car_count;
-extern signed char g_gtmain_cars_by_rank[];
 extern int g_gtmain_gap_sector_times[][6];
-extern int g_gtmain_gap_sector_write_cnt[];
-extern int g_gtmain_gap_sector_read_idx[];
 extern int g_gtmain_gap_sector_car_ids[][6];
-void car_update_progress();
+void car_update_progress(CarPhys *car, int index);
 void race_on_lead_car_noop();
 void race_on_last_car_noop();
 void race_on_trailing_car_noop();

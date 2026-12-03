@@ -4,18 +4,23 @@ struct Car {
     char pad1c[0xd18];
 };
 extern short g_gtmain_active_car_count;
-extern struct Car g_gtmain_car_slots[];
+extern char g_gtmain_car_slots[];
+
+enum {
+    FOREACH_CAR_P1 = 1,
+    FOREACH_CAR_P2 = 2
+};
 
 void for_each_car(void (*player1)(struct Car *), void (*player2)(struct Car *), void (*other)(struct Car *))
 {
-    struct Car *car = g_gtmain_car_slots;
+    struct Car *car = (struct Car *)g_gtmain_car_slots;
     int i;
     for (i = 0; i < g_gtmain_active_car_count; i++, car++) {
         switch (car->kind) {
-        case 1:
+        case FOREACH_CAR_P1:
             if (player1 != 0) player1(car);
             break;
-        case 2:
+        case FOREACH_CAR_P2:
             if (player2 != 0) player2(car);
             break;
         default:

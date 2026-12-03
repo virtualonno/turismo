@@ -1,4 +1,4 @@
-int strcmp();
+#include "gt_crt.h"
 
 typedef struct {
     int type;
@@ -6,7 +6,6 @@ typedef struct {
     char name[22];
 } Entry;
 
-int strcmp(const char *, const char *);
 
 int mc_find_dir_entry(Entry *entries, const char *name)
 {

@@ -1,12 +1,15 @@
-int menu_palette_color();
-void draw_pad_config_title();
-int draw_text_kerned();
-int font_text_width_spaced();
-void scroll_menu_draw();
-void pad_config_draw_column();
-void negcon_calib_draw();
-void bmp_font_select();
-void bmp_font_set_color();
+#include "scroll_menu.h"
+#include "gtos_internal.h"
+
+typedef struct PadProfile PadProfile;
+int menu_palette_color(int index, int level);
+int draw_text_kerned(int ot, int x, int y, int text, int spacing);
+int font_text_width_spaced(int font, char *str, int spacing);
+void scroll_menu_draw(void *ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
+void pad_config_draw_column(int ot, int col_x, int screen_y, int brightness, short *row_y, PadProfile *profile, int slot, int selected_row, int unused_edge_x, int edit_focus);
+void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, PadProfile *profile, int slot, int mode);
+void bmp_font_select(int font);
+void bmp_font_set_color(unsigned int rgb);
 
 #if defined(VERSION_US)
 extern int g_gtos_opt_subpage_edit_mode_us;
@@ -14,8 +17,8 @@ extern char *g_gtos_opt_page_menus_us[];
 extern char g_gtos_opt_analog_1p_cursor_us, g_gtos_opt_analog_2p_cursor_us, g_gtos_opt_ctrl_2p_cursor_us;
 extern unsigned char g_gtos_us_ctrl_profiles_buf[];
 extern char g_gtos_us_dpad_assign_hint[];
-void option_draw_general_page();
-int option_draw_view_page_west();
+void option_draw_general_page(int screen, int x, int y, int brightness, short *layout, int selected);
+int option_draw_view_page_west(int screen, int x, int unused, int brightness, short *layout, int selected);
 #define draw_first option_draw_general_page
 #define draw_second option_draw_view_page_west
 #define mode_flag (*(char *)&g_gtos_opt_subpage_edit_mode_us)
@@ -35,24 +38,14 @@ struct LanguageOption {
     int id;
     char *label;
 };
-struct OptionMenu {
-    unsigned char count;
-    signed char selected;
-    signed char visible;
-    signed char scroll;
-    void *items;
-    unsigned char flags;
-    unsigned char item_height;
-    unsigned char item_gap;
-    unsigned char wrap_enabled;
-    unsigned char previous_selected;
-    unsigned char pad[3];
+extern struct ScrollMenu g_gtos_opt_bgm_menu_eu;
+int pack_gray_rgb(int gray);
+int menu_pulse_channel(int channel, int scale);
+enum {
+    OPTION_PAGE_PULSE_LANGUAGE = 3
 };
-extern struct OptionMenu g_gtos_opt_bgm_menu_eu;
-int pack_gray_rgb();
-int menu_pulse_channel();
-void option_draw_general_page();
-int option_draw_view_page_west();
+void option_draw_general_page(int screen, int x, int y, int brightness, short *layout, int selected);
+int option_draw_view_page_west(int screen, int x, int unused, int brightness, short *layout, int selected);
 #define draw_first option_draw_general_page
 #define draw_second option_draw_view_page_west
 #define mode_flag g_gtos_opt_subpage_edit_mode_eu
@@ -63,13 +56,13 @@ int option_draw_view_page_west();
 #define descriptions g_gtos_eu_ctrl_profiles_buf
 #define player_labels (g_gtos_eu_dpad_assign_hint + 65)
 #else
-extern int g_gtos_option_subpage_active;
-extern char *g_gtos_opt_page_menus[];
+extern signed char g_gtos_option_subpage_active;
+extern struct ScrollMenu *g_gtos_opt_page_menus[];
 extern char g_gtos_opt_analog_1p_cursor_jp, g_gtos_opt_analog_2p_cursor_jp, g_gtos_opt_ctrl_cfg_2p_cursor_jp;
 extern unsigned char g_gtos_pad_cfg_profiles[];
 extern char k_gtos_jp_opt_dpad_assign_hint[], k_gtos_jp_opt_player1_label[], k_gtos_jp_opt_player2_label[];
-void option_draw_general_page();
-int option_draw_view_page();
+void option_draw_general_page(int screen, int x, int y, int brightness, short *layout);
+int option_draw_view_page(int screen, int x, int unused, int brightness, short *layout);
 #define draw_first option_draw_general_page
 #define draw_second option_draw_view_page
 #define mode_flag (*(char *)&g_gtos_option_subpage_active)
@@ -102,7 +95,7 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
             for (i = 0; i < 10; i++) {
                 bmp_font_set_color(pack_gray_rgb(brightness >> 1));
                 if (i == g_gtos_opt_bgm_menu_eu.selected)
-                    bmp_font_set_color(pack_gray_rgb(menu_pulse_channel(3, brightness >> 1)));
+                    bmp_font_set_color(pack_gray_rgb(menu_pulse_channel(OPTION_PAGE_PULSE_LANGUAGE, brightness >> 1)));
                 draw_text_kerned(screen, x - (width >> 1), y + 94 + i * 12, ((struct LanguageOption *)g_gtos_opt_bgm_menu_eu.items)[i].label, 0);
             }
         }
@@ -119,7 +112,7 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
     case 0:
     case 1:
     case 2:
-        choice = choices[mode];
+        choice = (char *)choices[mode];
         draw_pad_config_title(mode, screen, x, y, brightness);
         switch (mode) {
         case 0:

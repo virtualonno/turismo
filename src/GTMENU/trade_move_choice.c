@@ -1,4 +1,5 @@
-extern short g_gtmenu_trade_selected_opt;
+#include "gtmenu_internal.h"
+
 extern char g_gtmenu_trade_pulse_phase;
 void menu_play_sfx_gtmenu(int);
 

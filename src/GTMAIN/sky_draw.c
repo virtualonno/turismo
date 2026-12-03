@@ -1,13 +1,14 @@
+#include "gtmain_internal.h"
+
 typedef struct {
     unsigned char pad_0[0x304];
     int drawBuf;
-} RenderScratch;
+} SkyRenderScratch;
 
-extern int g_gtmain_front_buffer_idx;
-void draw_sky_backdrop(RenderScratch *);
-void draw_sky_mesh(RenderScratch *, int);
+void draw_sky_backdrop(SkyRenderScratch *);
+void draw_sky_mesh(SkyRenderScratch *, int);
 
-void draw_sky(RenderScratch *ctx, int drawBuf, int view)
+void draw_sky(SkyRenderScratch *ctx, int drawBuf, int view)
 {
     int idx;
 

@@ -1,36 +1,6 @@
-int strcmp(const char *, const char *);
-
-struct CarDbSectionEntry {
-    int offset;
-    int other[2];
-};
-
-struct CarDbGroupEntry {
-    unsigned short nameIndex;
-    char pad[32];
-    unsigned short flag;
-    char rest[72];
-};
-
-struct EntryList {
-    char pad[14];
-    unsigned short count;
-    char rest[8];
-    struct CarDbGroupEntry entries[1];
-};
-
-struct NameEntry {
-#if defined(VERSION_US) || defined(VERSION_EU)
-    char name[424];
-#else
-    char name[448];
-#endif
-};
-
-struct NameList {
-    char pad[24];
-    struct NameEntry entries[1];
-};
+#include "car_setup.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
 int db_find_entry_by_name(const char *name, void *data, int group, int checkFlag)
 {
@@ -43,7 +13,7 @@ int db_find_entry_by_name(const char *name, void *data, int group, int checkFlag
     int i = 0;
 
     list = (struct EntryList *)(base + groups[group].offset);
-    base += *(int *)(base + 172);
+    base += groups[13].offset;
     names = ((struct NameList *)base)->entries;
     count = list->count;
     entries = list->entries;

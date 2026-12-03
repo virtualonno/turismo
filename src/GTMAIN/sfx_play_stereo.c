@@ -1,16 +1,4 @@
-typedef struct {
-    unsigned short f0;
-    short f2;
-    unsigned short f4;
-    unsigned short f6;
-    unsigned char f8;
-    unsigned char after_prio_padding;
-    unsigned char fa;
-    unsigned char padb;
-    unsigned char fc;
-    unsigned char padd[3];
-    int f10;
-} SoundEntry;
+#include "sound_entry_def.h"
 
 void sfx_play_entry();
 

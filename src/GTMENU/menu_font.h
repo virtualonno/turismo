@@ -37,4 +37,12 @@ typedef struct MenuFont {
 
 void font_add_tpage(MenuFont *font, unsigned int *ot);
 
+extern MenuFontGlyph k_gtmenu_font0_glyphs[];
+extern MenuFontGlyph k_gtmenu_font2_glyphs[];
+extern MenuFontGlyph k_gtmenu_font3_glyphs[];
+extern MenuFontGlyph menuFont24Data[];
+extern unsigned int *k_gtmenu_font0_kern_rows[];
+extern unsigned int *k_gtmenu_font1_kern_rows[];
+extern unsigned int *k_gtmenu_font3_kern_rows[];
+
 #endif

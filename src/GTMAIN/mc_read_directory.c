@@ -1,8 +1,8 @@
 /* Memory card directory read: copies the head of each of the card's 15 directory frames. */
 #include "mc_dir_frame.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
-int mc_read_sector(long, unsigned char *);
-void crt_memcpy(char *, char *, int);
 
 static int mc_read_directory(McDirFrame *dir)
 {

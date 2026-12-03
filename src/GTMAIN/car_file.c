@@ -1,4 +1,5 @@
-int crt_getenv(int);
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
 int get_car_file(void)
 {

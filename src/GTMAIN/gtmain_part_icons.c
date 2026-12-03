@@ -1,10 +1,6 @@
 /* The parts icon bank follows the frontend icons. */
-struct TuneSpriteEntry {
-    int f0;
-    int f4;
-    int f8;
-    int fc;
-};
+#include "tune_setting.h"
+
 struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[30] = {
     { 6400, 0, 4194512, 0 },
     { 6400, 64, 5767376, 0 },

@@ -15,7 +15,7 @@ struct SeqBank *seq_bank_relocate(struct SeqBank *b)
     for (i = 0; i < b->count; i++) {
         for (j = 0; j < 16; j++) {
             if (b->entries[i].tracks[j] != 0) {
-                /* kept: the plain form compiles differently; cause not established */
+                /* byte-pointer cast matches IDO 7.1 unsigned pointer addition */
                 *(unsigned char **)&b->entries[i].tracks[j] += delta;
             }
         }

@@ -1,21 +1,7 @@
-struct OtNode {
-    struct OtNode *prev;
-    struct OtNode *next;
-    int prio;
-    int len;
-    int *ot[2];
-    int *cur;
-};
-
-struct OtPool {
-    struct OtNode *head;
-    int *ot[2];
-    unsigned int used;
-    unsigned int limit;
-};
+#include "ordering_table.h"
+#include "boot_internal.h"
 
 extern struct OtPool g_boot_ot_pool_state;
-void ot_pool_layout();
 
 int boot_ot_insert(struct OtNode *node)
 {

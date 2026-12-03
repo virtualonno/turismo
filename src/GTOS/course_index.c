@@ -1,6 +1,8 @@
+#include "gtos_internal.h"
+
 #ifndef VERSION_EU
 int course_table_count();
-int course_code_string();
+int course_code_string(int course_index);
 int strcmp();
 
 int course_index(char *name)

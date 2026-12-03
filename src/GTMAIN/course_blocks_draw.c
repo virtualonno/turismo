@@ -1,5 +1,9 @@
 #include <sys/types.h>
 #include <libgte.h>
+#include "gtmain_internal.h"
+#include "gt_render.h"
+#include "camera_view.h"
+#include "race_font.h"
 
 typedef struct {
     int xz[4][2];
@@ -50,25 +54,16 @@ typedef struct {
     unsigned short angle;
 } CourseCar;
 
-extern int g_gtmain_active_vis_block_idx;
 extern char g_gtmain_dbg_course_stats_flag;
-extern short gt_sin_tbl[];
-extern int replay_mode;
-extern int g_gtmain_ot_cur_prio2_hud;
-extern int g_gtmain_active_camera_ptr;
-extern int g_gtmain_track_nodes_ptr;
-extern unsigned int *g_gtmain_prim_alloc_ptr;
-extern char g_gtmain_course_fog_lut[];
 
-void draw_course_block();
-void draw_course_block_clipped();
-void draw_course_block_lod();
-void gte_set_translation();
-void font_printf();
-void font_set_face();
-void gte_load_matrix_neg_y();
-void gte_load_frustum_matrices();
-unsigned int frustum_cull_points();
+void draw_course_block(void *ctx, CourseBlock *obj, int lod);
+void draw_course_block_clipped(void *ctx_arg, CourseBlock *obj, int lod);
+void draw_course_block_lod(void *ctx, void *block);
+void font_printf(int ot, int x, int y, char *fmt, ...);
+void font_set_face(int font);
+void gte_load_matrix_neg_y(unsigned int *mat);
+void gte_load_frustum_matrices(unsigned int *ctx);
+unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 
 static inline int iabs(int v)
 {
@@ -128,7 +123,7 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
     unsigned short *hdr, *vis;
     unsigned int r;
     int n0, n1, n2, mask, count, kind, e, c, i;
-    int ox, oy, oz, t0, t1;
+    int ox, oy, oz, w0, w1;
 
     unsigned int *ot = table;
     int mode = drawMode;
@@ -162,73 +157,87 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
         vis++;
         fill_corners(w, mode == 0 ? &blk->box[0] : &blk->box[1]);
         r = frustum_cull_points(w, w->corner, 8);
-        if (r & 0x1f) {
-            c = 2;
-        } else {
-            unsigned int clip = r >> 16;
-            clip &= 0x3f;
-            c = clip != 0;
-        }
-        if (kind < 3) {
-            switch (c) {
-            case 0:
-                if (n0 < 64) {
-                    list[0][n0++] = blk;
-                }
-                break;
-            case 1:
-                if (n1 < 64) {
-                    list[1][n1++] = blk;
-                }
-                break;
+        {
+            enum {
+                BLOCK_CULL_INSIDE = 0,
+                BLOCK_CULL_CLIPPED = 1,
+                BLOCK_CULL_OUTSIDE = 2
+            };
+            if (r & 0x1f) {
+                c = BLOCK_CULL_OUTSIDE;
+            } else {
+                unsigned int clip = r >> 16;
+                clip &= 0x3f;
+                c = clip != 0;
             }
-        } else {
-            switch (c) {
-            case 0:
-            case 1:
-                if (n2 < 64) {
-                    list[2][n2++] = blk;
+            if (kind < 3) {
+                switch (c) {
+                case BLOCK_CULL_INSIDE:
+                    if (n0 < 64) {
+                        list[0][n0++] = blk;
+                    }
+                    break;
+                case BLOCK_CULL_CLIPPED:
+                    if (n1 < 64) {
+                        list[1][n1++] = blk;
+                    }
+                    break;
                 }
-                break;
+            } else {
+                switch (c) {
+                case BLOCK_CULL_INSIDE:
+                case BLOCK_CULL_CLIPPED:
+                    if (n2 < 64) {
+                        list[2][n2++] = blk;
+                    }
+                    break;
+                }
             }
         }
     }
     {
-        int a0, a1, a2, b0, b1, b2;
-        a0 = w->m.m[0][0];
-        a1 = w->m.m[0][1];
-        a2 = w->m.m[0][2];
-        w->lm.m[0][0] = a0;
+        int c0, c1, c2;
+        int m00, m01, m02, m10, m11, m12;
+        m00 = w->m.m[0][0];
+        m01 = w->m.m[0][1];
+        m02 = w->m.m[0][2];
+        w->lm.m[0][0] = m00;
+        /* kept: sched1 loop-note boundary separates first store from row-1 load */
         do {
-            b0 = w->m.m[1][0];
-            w->lm.m[0][2] = a1;
-            w->lm.m[0][1] = a2;
+            m10 = w->m.m[1][0];
+            w->lm.m[0][2] = m01;
+            w->lm.m[0][1] = m02;
         } while (0);
-        w->lm.m[1][0] = -b0;
-        b1 = w->m.m[1][1];
-        b2 = w->m.m[1][2];
-        w->lm.m[1][2] = -b1;
-        w->lm.m[1][1] = -b2;
+        w->lm.m[1][0] = -m10;
+        /* kept: sched1 loop-note boundary groups row-1/row-2 halfword loads before word load */
+        do {
+            m11 = w->m.m[1][1];
+            m12 = w->m.m[1][2];
+            c0 = w->m.m[2][0];
+        } while (0);
+        m11 = -m11;
+        m12 = -m12;
+        w->lm.m[1][2] = m11;
+        w->lm.m[1][1] = m12;
+        /* kept: sched1 loop-note boundary groups matrix word-0 load with row-2 stores */
+        do {
+            w0 = ((int *)&w->m)[0];
+            c1 = w->m.m[2][1];
+            c2 = w->m.m[2][2];
+            w->lm.m[2][0] = c0;
+            w->lm.m[2][2] = c1;
+            w->lm.m[2][1] = c2;
+        } while (0);
+        w1 = ((int *)&w->m)[1];
     }
-    {
-        int c1, c2;
-        int c0 = w->m.m[2][0];
-        __asm__ volatile ("lw %0, %1" : "=r"(t0) : "m"(((int *)&w->m)[0]));
-        c1 = w->m.m[2][1];
-        c2 = w->m.m[2][2];
-        w->lm.m[2][0] = c0;
-        w->lm.m[2][2] = c1;
-        w->lm.m[2][1] = c2;
-    }
-    __asm__ volatile ("lw %0, %1" : "=r"(t1) : "m"(((int *)&w->m)[1]));
-    __asm__ volatile ("ctc2 %0, $8" : : "r"(t0));
-    __asm__ volatile ("lw %0, %1" : "=r"(t0) : "m"(((int *)&w->m)[2]));
-    __asm__ volatile ("ctc2 %0, $9" : : "r"(t1));
-    __asm__ volatile ("lw %0, %1" : "=r"(t1) : "m"(((int *)&w->m)[3]));
-    __asm__ volatile ("ctc2 %0, $10" : : "r"(t0));
-    __asm__ volatile ("lw %0, %1" : "=r"(t0) : "m"(((int *)&w->m)[4]));
-    __asm__ volatile ("ctc2 %0, $11" : : "r"(t1));
-    __asm__ volatile ("ctc2 %0, $12" : : "r"(t0));
+    __asm__ volatile ("ctc2 %0, $8" : : "r"(w0));
+    w0 = ((int *)&w->m)[2];
+    __asm__ volatile ("ctc2 %0, $9" : : "r"(w1));
+    w1 = ((int *)&w->m)[3];
+    __asm__ volatile ("ctc2 %0, $10" : : "r"(w0));
+    w0 = ((int *)&w->m)[4];
+    __asm__ volatile ("ctc2 %0, $11" : : "r"(w1));
+    __asm__ volatile ("ctc2 %0, $12" : : "r"(w0));
     {
         int x = w->x, y = w->y, z = w->z;
         int dx, dy, dz;
@@ -266,9 +275,140 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
     }
     g_gtmain_prim_alloc_ptr = w->pkt;
     if (g_gtmain_dbg_course_stats_flag) {
-        font_set_face(0);
+        font_set_face(RACE_FONT_6);
         font_printf(g_gtmain_ot_cur_prio2_hud, 16, mode == 0 ? 8 : 16, "V:%2d C:%2d L:%2d B:%2d M:%08X",
                       n0, n1, n2, count, mask);
     }
     return mask;
+}
+
+#define GTE_LOAD_IR12(ir1, ir2) __asm__ volatile ( \
+    ".set noreorder\n\t" \
+    "mtc2 %0, $9\n\t" \
+    "mtc2 %1, $10\n\t" \
+    ".set reorder" \
+    : : "r"(ir1), "r"(ir2))
+
+typedef struct {
+    char lead_padding[0x30];
+    int x;
+    int y;
+    int z;
+    char pad3c[0xa4 - 0x3c];
+    int *verts;
+} CourseMap;
+
+
+int interpolate_surface_height(CourseMap *map, int *poly, int *pos)
+{
+    int x, z, ybase, w0, w1, cx, cz, w, r, flags, y0;
+    int dx, dz;
+    int wx, wz;
+    int dxA, dzA, dxB, dzB, den;
+    char *verts;
+    short *a, *b, *c, *p0, *p1, *p2, *p3;
+    short ctr[3];
+    long long num;
+
+    wx = pos[0] - (map->x & ~0xfffff);
+    x = wx >> 8;
+    wz = pos[2] - (map->z & ~0xfffff);
+    z = wz >> 8;
+    ybase = map->y & ~0xfffff;
+    w0 = poly[0];
+    verts = (char *)map->verts;
+    w1 = poly[1];
+    if (!(w0 & 0x40000000)) {
+        a = (short *)(verts + ((w0 & 0x1ff) << 3));
+        b = (short *)(verts + ((w0 >> 6) & 0xff8));
+        c = (short *)(verts + ((w0 >> 15) & 0xff8));
+    } else {
+        p0 = (short *)(verts + ((w0 & 0x1ff) << 3));
+        p1 = (short *)(verts + ((w0 >> 6) & 0xff8));
+        p2 = (short *)(verts + ((w0 >> 15) & 0xff8));
+        p3 = (short *)(verts + ((w1 & 0x1ff) << 3));
+        flags = 0;
+        ctr[0] = cx = (p0[0] + p1[0] + p2[0] + p3[0]) / 4;
+        ctr[1] = cz = (p0[1] + p1[1] + p2[1] + p3[1]) / 4;
+        ctr[2] = (p0[2] + p1[2] + p2[2] + p3[2]) / 4;
+        __asm__ volatile ("ctc2 %0, $0" : : "r"(x - cx));
+        __asm__ volatile ("ctc2 %0, $2" : : "r"(z - cz));
+        w = *(int *)p0;
+        dz = w >> 16;
+        w <<= 16;
+        dx = w >> 16;
+        w = dx - cx;
+        __asm__ volatile ("mtc2 %0, $9" : : "r"(w));
+        w = dz - cz;
+        __asm__ volatile ("mtc2 %0, $10" : : "r"(w));
+        GTE_OP0();
+        w = *(int *)p1;
+        dz = w >> 16;
+        w <<= 16;
+        dx = (w >> 16) - cx;
+        dz -= cz;
+        GTE_MFC2(27, w);
+        if (w > 0)
+            flags |= 1;
+        GTE_LOAD_IR12(dx, dz);
+        GTE_OP0();
+        w = *(int *)p2;
+        dz = w >> 16;
+        w <<= 16;
+        dx = (w >> 16) - cx;
+        dz -= cz;
+        GTE_MFC2(27, w);
+        if (w > 0)
+            flags |= 2;
+        GTE_LOAD_IR12(dx, dz);
+        GTE_OP0();
+        w = *(int *)p3;
+        dz = w >> 16;
+        w <<= 16;
+        dx = (w >> 16) - cx;
+        dz -= cz;
+        GTE_MFC2(27, w);
+        if (w > 0)
+            flags |= 4;
+        GTE_LOAD_IR12(dx, dz);
+        GTE_OP0();
+        GTE_MFC2(27, w);
+        if (w > 0)
+            flags |= 8;
+
+        c = ctr;
+        switch (flags) {
+        case 1: case 3: case 7:
+            a = p3; b = p0;
+            break;
+        case 4: case 12: case 13:
+            a = p1; b = p2;
+            break;
+        case 8: case 9: case 11:
+            a = p2; b = p3;
+            break;
+        case 2: case 5: case 6: case 10: case 14:
+            a = p0; b = p1;
+            break;
+        default:
+            a = p0; b = p1;
+            break;
+        }
+    }
+    dzB = b[1] - c[1];
+    x -= c[0];
+    dxB = b[0] - c[0];
+    z -= c[1];
+    dxA = a[0] - c[0];
+    y0 = c[2];
+    dzA = a[1] - c[1];
+    den = dxA * dzB - dzA * dxB;
+    num = (long long)(a[2] - y0) * (dzB * x - dxB * z);
+    num += (long long)(b[2] - y0) * (dxA * z - dzA * x);
+    if (den == 0)
+        r = 0;
+    else
+        r = (num << 8) / den;
+    r += y0 << 8;
+    return r + ybase;
 }

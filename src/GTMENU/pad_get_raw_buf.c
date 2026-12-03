@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 extern unsigned char g_gtmenu_pad_latched_buf[0xb0];
 
 unsigned char *pad_get_raw_buf(unsigned int port)

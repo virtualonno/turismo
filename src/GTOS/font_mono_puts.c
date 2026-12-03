@@ -1,13 +1,14 @@
-void font_mono_putc(int);
+/* Keep int parameter here: unsigned char adds an andi 0xff at the call site. */
+int font_mono_putc(int ch);
 void font_set_pos(int, int);
 void font_set_ot(int);
 
-static void font_mono_puts(int a0, int a1, int a2, char *s)
+static void font_mono_puts(int ot, int x, int y, char *s)
 {
     int c;
 
-    font_set_ot(a0);
-    font_set_pos(a1, a2);
+    font_set_ot(ot);
+    font_set_pos(x, y);
     while ((c = *s) != 0) {
         s++;
         font_mono_putc(c);

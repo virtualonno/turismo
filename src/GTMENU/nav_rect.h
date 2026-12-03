@@ -1,10 +1,18 @@
 #ifndef GTMENU_NAV_RECT_H
 #define GTMENU_NAV_RECT_H
 
-/* Cursor navigation: a list of rects the cursor moves between, and the cursor position saved with it. */
+/* Cursor navigation: a list of 50 8-byte rects the cursor moves between,
+ * and the cursor position saved with it (offsets 404 and 406). */
+typedef struct {
+    unsigned short x;
+    unsigned short y;
+    unsigned short w;
+    unsigned short h;
+} NavRect;
+
 typedef struct {
     int count;
-    char data[400];
+    NavRect rects[50];
     short x;
     short y;
 } NavRectList;

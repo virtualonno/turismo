@@ -12,7 +12,7 @@ struct MenuObj {
     short frame;
 };
 
-extern MenuBounds k_gtmenu_vs_start_btn_box[];
+extern int k_gtmenu_vs_start_btn_box[];
 extern MenuBounds k_gtmenu_vs_cancel_btn_box[];
 extern char g_gtmenu_loc_mc_swap_retry_prompt[];
 void draw_choice_pair();

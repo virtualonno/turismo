@@ -1,9 +1,9 @@
 #if !defined(VERSION_EU)
 extern int g_gtos_sysdat_course_codes;
-int pstr_skip();
+char *pstr_skip(char *p, int count);
 
 int course_code_string(int course_index)
 {
-    return pstr_skip(g_gtos_sysdat_course_codes, course_index) + 1;
+    return (int)(pstr_skip((char *)g_gtos_sysdat_course_codes, course_index) + 1);
 }
 #endif

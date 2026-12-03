@@ -1,13 +1,12 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "gtmenu_internal.h"
+#include "player_pad.h"
 
-int get_pad_state(int);
-void reset_pad_state(char *);
-void mouse_state_init(int);
+void reset_pad_state(PadState *pad);
 
 extern unsigned short g_gtmenu_input_viewport_dims[][2];
-extern char g_gtmenu_cursor_clip_rects[];
 extern char g_gtmenu_input_repeat_cfg[];
 extern short g_gtmenu_pointer_x, g_gtmenu_pointer_y;
 extern short g_gtmenu_pointer_min_x, g_gtmenu_pointer_min_y, g_gtmenu_pointer_max_x, g_gtmenu_pointer_max_y;
@@ -19,12 +18,12 @@ void init_input(void)
 
     reset_pad_state((char *)get_pad_state(0));
     reset_pad_state((char *)get_pad_state(1));
-    mouse_state_init((int)g_gtmenu_input_repeat_cfg);
+    mouse_state_init((struct MouseState *)g_gtmenu_input_repeat_cfg);
     g_gtmenu_pointer_x = 320;
     r.x = r.y = 0;
     g_gtmenu_pointer_y = 154;
     r.w = g_gtmenu_input_viewport_dims[12][0] - 32;
-    /* kept: the plain form compiles differently; cause not established */
+    /* volatile halfword reads prevent CSE across clip-rect writes */
     w = *(volatile unsigned short *)&r.w;
     r.h = g_gtmenu_input_viewport_dims[12][1] - 32;
     h = *(volatile unsigned short *)&r.h;

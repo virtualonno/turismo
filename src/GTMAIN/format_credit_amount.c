@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 void format_credit_amount(int n, char *s)
 {
     char buf[32];

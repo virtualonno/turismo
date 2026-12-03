@@ -1,6 +1,7 @@
-typedef struct {
-    short x, y, w, h;
-} KanjiVramRect;
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "gtmenu_internal.h"
 
 typedef struct {
     unsigned short x;
@@ -11,11 +12,11 @@ typedef struct {
 
 extern KanjiVramCacheConfig g_gtmenu_glyph_cache_vram_cfg;
 
-void init_kanji_vram_cache(KanjiVramRect *, unsigned int);
+void init_kanji_vram_cache(RECT *, unsigned int);
 
 void upload_kanji_vram(void)
 {
-    KanjiVramRect r;
+    RECT r;
     int pad[2];
     unsigned int uv;
     uv = g_gtmenu_glyph_cache_vram_cfg.u | (g_gtmenu_glyph_cache_vram_cfg.v << 16);

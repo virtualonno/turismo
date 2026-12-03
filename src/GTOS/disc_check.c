@@ -1,26 +1,16 @@
-struct Toc {
-    unsigned char first;
-    unsigned char last;
-};
+#include <sys/types.h>
+#include <libcd.h>
+#include <libapi.h>
+#include "cd_toc.h"
+#include "gtos_internal.h"
 
-extern unsigned char cd_last_intr;
-extern unsigned char g_gtos_cd_drive_ready_state;
-extern unsigned char cd_pending_cmd;
-extern unsigned char disc_check_state;
-extern unsigned char disc_check_result;
 extern unsigned char disc_check_track;
 extern unsigned char disc_check_mode;
 extern unsigned char disc_check_loc;
-extern int g_gtos_cd_last_result_word;
 extern struct Toc g_gtos_cd_toc_info[];
 void disc_check_reset();
-int bcd_to_int();
-int int_to_bcd();
+unsigned int int_to_bcd(unsigned int number);
 void cd_send_cmd();
-int CdSyncCallback();
-int CdReadyCallback();
-void EnterCriticalSection();
-void ExitCriticalSection();
 
 static void disc_check_sync_cb(unsigned char status, unsigned char *res)
 {

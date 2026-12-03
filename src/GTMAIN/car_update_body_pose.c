@@ -5,6 +5,7 @@
 /* CarPhys as car_update_body_pose reads it: the wheels' ground heights and
  * the positions are volatile-qualified, and the third body basis row
  * (CarPhys.pad7c and f80) is named. */
+#include "gtmain_internal.h"
 typedef struct {
     unsigned char before_ground_height_padding[0x10];
     volatile int ground_height;
@@ -33,8 +34,6 @@ typedef struct {
     unsigned char tail_padding[0xd0c - 0x770];
 } PoseCar;
 
-void build_euler_basis(short *, short *, short *, int, int, int);
-int atan2_long(int, int);
 
 void car_update_body_pose(PoseCar *car)
 {

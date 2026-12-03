@@ -3,6 +3,7 @@
 #include "menu_scroll.h"
 #include "car_preview.h"
 #include "quick_menu.h"
+#include "race_font.h"
 
 /* Where scroll_menu_draw put each visible row: its item index (the list ends at a negative one) and position. */
 struct MenuLayout {
@@ -26,7 +27,7 @@ int font_text_width_spaced_gtos_us();
 int draw_spaced_text();
 #endif
 
-void draw_race_menu_names();
+void draw_race_menu_names(int ot, int x, int y, int shade, int show_course);
 void scroll_menu_draw();
 
 asm("\t.extern\tg_gtmain_quick_menu_state, 20\n");
@@ -61,7 +62,7 @@ int quick_menu_draw(int ot, int x, int y, int state, int shade)
                     label = g_gtmain_locale_text_bank_off_on;
                 }
                 font_set_mode(0);
-                font_set_face(2);
+                font_set_face(RACE_FONT_12);
                 font_set_tint(menu_palette_color_gtmain(6, shade >> 1));
                 w = font_text_width_spaced_gtos_us(2, g_gtmain_str_menu_ghost, 1);
                 draw_spaced_text(ot, layout.x[i] + w + 16, layout.y[i], label, 1);

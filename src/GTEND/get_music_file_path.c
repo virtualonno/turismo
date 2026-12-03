@@ -1,4 +1,5 @@
-int crt_getenv();
+#include "gt_crt.h"
+#include "gtend_internal.h"
 
 int get_music_file_path_gtend(void)
 {

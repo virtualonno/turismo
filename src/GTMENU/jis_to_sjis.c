@@ -1,11 +1,13 @@
-unsigned short jis_to_sjis(unsigned short a0)
+#include "gtmenu_internal.h"
+
+unsigned short jis_to_sjis(unsigned short jis)
 {
     unsigned int hi, lo, r;
-    if (a0 == 11647) {
+    if (jis == 11647) {
         return 0x877f;
     }
-    hi = a0 >> 8;
-    lo = a0 & 0xff;
+    hi = jis >> 8;
+    lo = jis & 0xff;
     r = ((hi + 33) << 7) ^ 0xa000;
     if ((hi & 1) == 0) {
         r -= 2;

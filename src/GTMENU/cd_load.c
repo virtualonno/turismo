@@ -1,12 +1,10 @@
 #include <sys/types.h>
 #include <libcd.h>
+#include "gt_crt.h"
+#include "heap.h"
+#include "gtmenu_internal.h"
 
-extern int errno;
-int cd_search_file();
-int cd_read_sectors_sync();
-int cd_read_lz_stream();
-int heap_alloc();
-void heap_free();
+int cd_search_file(char *name, CdlFILE *file);
 
 int cd_load_file(char *path, int buf, unsigned int size, unsigned int unpacked_size)
 {

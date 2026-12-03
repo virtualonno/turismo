@@ -2,44 +2,43 @@
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern struct FontGlyph k_gtos_prop_font_glyph_table[];
 int add_draw_mode();
-void add_sprt();
+void *add_sprt(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 int indexed_font_draw(int ot, int glyph_str, int x, int y, unsigned short clut, int shade)
 {
-    int v1;
-    
-    int v3;
-    unsigned short v4;
-    int v5;
-    int v6;
-    int v7;
-    int v8;
-    int v9;
-    int v10;
-    int v11;
+    int ch;
+    int half_shade;
+    unsigned short clut_val;
+    int y_hi;
+    struct FontGlyph *glyph_tbl;
+    int clut_hi;
+    int gray;
+    int rgb;
+    struct FontGlyph *glyph;
+    int adv;
 
-    v1 = *(unsigned char *)glyph_str;
+    ch = *(unsigned char *)glyph_str;
     glyph_str = glyph_str + 1;
-    v3 = shade;
-    v4 = clut;
-    v3 >>= 1;
-    if (v1 != 0) {
-        v5 = y << 0x10;
-        v6 = (int)k_gtos_prop_font_glyph_table;
-        v7 = v4 << 0x10;
-        v8 = v3 & 0xff;
-        v9 = v8 | v8 << 8 | v8 << 0x10 | 0x1000000;
+    half_shade = shade;
+    clut_val = clut;
+    half_shade >>= 1;
+    if (ch != 0) {
+        y_hi = y << 0x10;
+        glyph_tbl = k_gtos_prop_font_glyph_table;
+        clut_hi = clut_val << 0x10;
+        gray = half_shade & 0xff;
+        rgb = gray | gray << 8 | gray << 0x10 | 0x1000000;
         do {
-            int xy = (x & 0xffff) | v5;
-            v10 = (v1 << 3) + v6;
-            add_sprt(ot, xy, *(unsigned short *)v10 | v7, *(int *)(v10 + 4), v9);
-            v1 = *(unsigned char *)glyph_str;
-            v11 = *(short *)(v10 + 2);
+            int xy = (x & 0xffff) | y_hi;
+            glyph = (struct FontGlyph *)((ch << 3) + (int)glyph_tbl);
+            add_sprt(ot, xy, glyph->uv | clut_hi, glyph->wh, rgb);
+            ch = *(unsigned char *)glyph_str;
+            adv = glyph->adv;
             ++glyph_str;
-            x += v11;
-        } while (v1 != 0);
+            x += adv;
+        } while (ch != 0);
     }
-    return add_draw_mode(ot, 0x229, v1);
+    return add_draw_mode(ot, 0x229, ch);
 }
 
 struct FontGlyph k_gtos_prop_font_glyph_table[147] = {
@@ -194,15 +193,15 @@ struct FontGlyph k_gtos_prop_font_glyph_table[147] = {
 #endif
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-int indexed_font_width(unsigned char *a0)
+int indexed_font_width(unsigned char *str)
 {
     int w = 0;
-    unsigned char c = *a0++;
+    unsigned char c = *str++;
     if (c != 0) {
         struct FontGlyph *tbl = ((struct FontGlyph *)k_gtos_prop_font_glyph_table);
         do {
             w += tbl[c].adv;
-            c = *a0++;
+            c = *str++;
         } while (c != 0);
     }
     return w;

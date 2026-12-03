@@ -1,7 +1,6 @@
 #include "item_list.h"
+#include "gtmenu_internal.h"
 
-extern char g_gtmenu_car_list_primary[];
-extern char g_gtmenu_car_list_secondary[];
 
 void shop_lists_init(void)
 {

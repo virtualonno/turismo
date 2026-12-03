@@ -1,24 +1,17 @@
 /* Draws the cars in the rear-view mirror: each car in the camera sort after the first, out to
    the mirror's draw distance. */
+#include "race_car_render_pass.h"
+#include "gtmain_internal.h"
+
 struct CarRenderInput {
     struct CarRenderInput *next;
     char before_dist_padding[0x894];
     unsigned int dist;
 };
-struct CarRenderOutput {
-    char lead_padding[0x38c];
-    short image;
-    short pad38e;
-    int count;
-    char before_base_padding[0xc];
-    int base;
-};
-extern int g_gtmain_car_render_sort_head;
-int draw_car_model(struct CarRenderOutput *out, struct CarRenderInput *in, int mode);
 
 void draw_mirror_cars(void *view, int ot)
 {
-    struct CarRenderOutput *out;
+    RaceCarRenderPass *out;
     struct CarRenderInput *car;
     int i;
 
@@ -32,7 +25,7 @@ void draw_mirror_cars(void *view, int ot)
         if (i != 0) {
             if (car->dist > 0x95FFFF)
                 break;
-            draw_car_model(out, car, 2);
+            draw_car_model((struct CarModelRenderCtx *)out, car, 2);
         }
     }
 }

@@ -1,19 +1,16 @@
+#include <stdio.h>
 #include "championship_stage.h"
+#include "gtmain_internal.h"
 
 extern unsigned char g_gtmain_champ_session_flag;
-extern int replay_mode;
-extern int g_gtmain_pit_menu_variant;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern unsigned char g_gtmain_race_finished_flag;
 #endif
-extern signed char g_gtmain_player_car_slot_meta[];
 typedef struct {
     char before_retry_padding[0x6bb5];
     unsigned char retry;
 } RaceState;
 
-extern int g_gtmain_player_credits;
-extern int g_gtmain_game_day_counter;
 extern char g_gtmain_session_settings[];
 extern char g_gtmain_car_param_db_buf[];
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -42,25 +39,7 @@ const char *g_gtmain_pause_pre_final_items[] = {
     g_gtmain_pause_exit, 0,
 };
 #endif
-void init_race_car_specs(char *, int, int, int);
-void setup_car_entries(void);
-void clear_championship_points(void);
-void reorder_championship_grid(void);
-void reset_loaded_cars(void);
-int championship_result_theme(void);
-void setup_championship_opponents(void);
-int championship_has_next_course(void);
-void load_gt_event_records(int);
-void store_race_record(int);
-void award_race_credits(int);
-void award_race_prize(void);
-int race_and_replay(void);
-void update_car_dirt_level(void);
-int run_race_loop(void);
-void set_pause_menu_items();
-void set_race_result_headings(int);
-int quick_menu_championship(int, int);
-void printf(char *, ...);
+void set_pause_menu_items(char **table);
 
 void run_championship_session(void)
 {
@@ -98,22 +77,18 @@ void run_championship_session(void)
         if (result == 4)
             return;
         if (result != 7) {
-            {
-                set_pause_menu_items(g_gtmain_pause_qualify_skip_items);
-                setup_championship_stage(CHAMP_STAGE_QUALIFY);
-                result = race_and_replay();
-                update_car_dirt_level();
-                if (result == 4)
-                    return;
-                if (result == 7)
-                    goto skip;
-                {
-                    store_race_record(0);
-                    award_race_credits(0);
-                    start[0] = start[2];
-                }
-                goto ready;
-            }
+            set_pause_menu_items(g_gtmain_pause_qualify_skip_items);
+            setup_championship_stage(CHAMP_STAGE_QUALIFY);
+            result = race_and_replay();
+            update_car_dirt_level();
+            if (result == 4)
+                return;
+            if (result == 7)
+                goto skip;
+            store_race_record(0);
+            award_race_credits(0);
+            start[0] = start[2];
+            goto ready;
         }
         skip:
         g_gtmain_player_car_slot_meta[0] = 5;
@@ -139,21 +114,29 @@ void run_championship_session(void)
         set_race_result_headings(1);
         result = race_and_replay();
         if (result == 4 || result == 7)
-            goto stop;
+            {
+                update_car_dirt_level();
+                return;
+            }
         store_race_record(1);
         award_race_credits(1);
     menu:
-        switch (quick_menu_championship(1, championship_has_next_course())) {
-        case -1:
-        stop:
-            update_car_dirt_level();
-            return;
-        case 0:
-            replay_mode = 1;
-            run_race_loop();
-            goto menu;
-        default:
-            break;
+        {
+            enum {
+                CHAMP_QMENU_EXIT = -1,
+                CHAMP_QMENU_REPLAY = 0
+            };
+            switch (quick_menu_championship(1, championship_has_next_course())) {
+            case CHAMP_QMENU_EXIT:
+                update_car_dirt_level();
+                return;
+            case CHAMP_QMENU_REPLAY:
+                replay_mode = 1;
+                run_race_loop();
+                goto menu;
+            default:
+                break;
+            }
         }
         ++retry;
         update_car_dirt_level();

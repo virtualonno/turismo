@@ -1,3 +1,6 @@
+#include "gtmenu_internal.h"
+#include "menu_event.h"
+
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 static const char s_race_info_htm[16] = "RACE-INFO.HTM";
 char k_gtmenu_jp_str_purchase[8] = "\x8dw\x93\xfc";
@@ -35,14 +38,8 @@ const char *k_gtmenu_jp_spec_fmt_table[22] = {
 };
 #endif
 
-extern int g_gtmenu_race_info_page_id;
-extern int g_gtmenu_race_info_prev_handler;
-extern int g_gtmenu_active_event_handler;
-extern unsigned short g_gtmenu_prev_page_id;
-extern unsigned short g_gtmenu_cur_page_id;
-void page_set_carspec2_hidden();
 int load_menu_page();
-int race_info_event();
+void race_info_event(MenuEvent *event);
 
 void race_info_open(int page_id)
 {

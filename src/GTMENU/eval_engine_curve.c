@@ -1,10 +1,4 @@
-typedef struct {
-    unsigned short count;
-    char extrap_lo;
-    char extrap_hi;
-    int *xs;
-    int *ys;
-} EngineCurve;
+#include "linear_curve.h"
 
 #define Q12_MUL(a, b)                                               \
     ({                                                              \
@@ -17,7 +11,7 @@ typedef struct {
 
 #define Q12_DIV(a, b) ((int)(((long long)(a) << 12) / (b)))
 
-int eval_engine_curve(EngineCurve *c, int x)
+int eval_engine_curve(LinearCurve *c, int x)
 {
     unsigned short idx;
     unsigned short lo;

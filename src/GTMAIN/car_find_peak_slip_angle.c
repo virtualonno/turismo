@@ -2,10 +2,8 @@
  * tyre curve gives the most force along the wheel. */
 #include "car_physics.h"
 #include "gt_phys_math.h"
+#include "gtmain_internal.h"
 
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
-int tire_curve_eval_angle(int, int);
 
 int car_find_peak_slip_angle(CarCfg *cfg)
 {

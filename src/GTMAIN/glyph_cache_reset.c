@@ -1,7 +1,7 @@
 /* Clears a glyph cache's header and sets its default colour. */
 #include "texture_cache.h"
+#include "gt_crt.h"
 
-int crt_memset();
 
 void glyph_cache_reset(struct TextureCache *cache)
 {

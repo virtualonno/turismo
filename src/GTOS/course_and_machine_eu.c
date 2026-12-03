@@ -2,7 +2,7 @@
 #ifdef VERSION_EU
 extern int g_gtos_eu_sysdat_car_names;
 int car_table_count();
-int car_display_name();
+int car_display_name(int car_index);
 int pstr_skip();
 int strcmp();
 

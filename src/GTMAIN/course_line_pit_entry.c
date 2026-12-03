@@ -1,5 +1,6 @@
 /* The pit-lane entry a car stops at: none (0) when the course has no pit lane. */
 #include "course_line.h"
+#include "gtmain_internal.h"
 
 int course_line_pit_entry(int idx)
 {

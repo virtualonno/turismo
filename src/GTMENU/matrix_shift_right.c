@@ -1,4 +1,6 @@
 /* Shifts each element of a 3x3 matrix right by shift, or left when shift is negative. */
+#include "gtmenu_internal.h"
+
 void matrix_shift_right(short *dst, short *src, int shift)
 {
     if (shift != 0 || src != dst) {

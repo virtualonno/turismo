@@ -1,26 +1,13 @@
-struct OtNode {
-    struct OtNode *prev;
-    struct OtNode *next;
-    int prio;
-    int len;
-    int *ot[2];
-    int *cur;
-};
-
-struct OtPool {
-    struct OtNode *head;
-    int *ot[2];
-    int used;
-    int limit;
-};
+#include "ordering_table.h"
+#include "gtmain_internal.h"
 
 extern struct OtPool g_gtmain_ot_pool_state;
 
 void ot_pool_rebuild(void)
 {
-    int *ot0 = g_gtmain_ot_pool_state.ot[0];
+    u_long *ot0 = g_gtmain_ot_pool_state.ot[0];
     struct OtNode *cur = g_gtmain_ot_pool_state.head;
-    int *ot1 = g_gtmain_ot_pool_state.ot[1];
+    u_long *ot1 = g_gtmain_ot_pool_state.ot[1];
 
     while (cur != 0) {
         int len = cur->len;

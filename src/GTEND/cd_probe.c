@@ -1,26 +1,13 @@
-struct Toc {
-    unsigned char first;
-    unsigned char last;
-};
+#include <sys/types.h>
+#include <libcd.h>
+#include <libapi.h>
+#include "cd_toc.h"
+#include "gtend_internal.h"
 
-extern unsigned char cd_intr;
-extern unsigned char g_gtend_cd_error_code;
-extern unsigned char g_gtend_cd_cmd_state;
-extern unsigned char g_gtend_cd_probe_phase;
-extern unsigned char g_gtend_cd_disc_type;
 extern unsigned char g_gtend_cd_toc_track_bcd;
 extern unsigned char g_gtend_cd_probe_mode_arg;
 extern unsigned char k_gtend_cd_probe_loc;
-extern int g_gtend_cd_last_result;
 extern struct Toc g_gtend_cd_toc_entries[];
-void cd_on_shell_open();
-int bcd_to_int();
-int int_to_bcd();
-void cd_issue_cmd();
-void CdSyncCallback();
-void CdReadyCallback();
-void EnterCriticalSection();
-void ExitCriticalSection();
 
 static void cd_probe_sync_callback(unsigned char status, unsigned char *res)
 {

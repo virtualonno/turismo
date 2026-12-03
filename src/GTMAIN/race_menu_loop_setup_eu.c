@@ -1,17 +1,18 @@
 #ifdef VERSION_EU
+#include "frame_loop.h"
 extern int g_gtmain_eu_key_repeat_delay;
 extern int g_gtmain_eu_key_repeat_rate;
-int menu_system_draw();
+void menu_system_draw(void);
 int menu_system_done();
 int menu_system_update();
-int kanji_cache_flush();
+void kanji_cache_flush(void);
 void menu_setup_ot_buffers();
-void video_set_mode();
-void video_set_vsync_interval();
-void video_set_bg_color();
+void video_set_mode(int video_flags);
+void video_set_vsync_interval(int interval);
+void video_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b);
 void load_font_page(int);
 int crt_memset();
-void race_menu_loop_setup_eu(int loop)
+void race_menu_loop_setup_eu(FrameLoop *loop)
 {
     menu_setup_ot_buffers();
     video_set_mode(0x21);
@@ -20,10 +21,10 @@ void race_menu_loop_setup_eu(int loop)
     video_set_vsync_interval(1);
     video_set_bg_color(1, 0, 0, 0);
     load_font_page(5);
-    crt_memset(loop, 0, 0x28);
-    *(int *)(loop + 0x10) = (int)menu_system_draw;
-    *(int *)(loop + 8) = (int)menu_system_update;
-    *(int *)(loop + 0xc) = (int)menu_system_done;
-    *(int *)(loop + 0x20) = (int)kanji_cache_flush;
+    crt_memset(loop, 0, sizeof(*loop));
+    loop->draw = menu_system_draw;
+    loop->update = (void (*)())menu_system_update;
+    loop->is_done = menu_system_done;
+    loop->after_flip = kanji_cache_flush;
 }
 #endif

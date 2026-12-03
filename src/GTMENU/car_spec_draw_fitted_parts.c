@@ -1,12 +1,13 @@
-int part_format_name();
-void menu_font_select();
-void menu_font_set_color();
-int menu_font_draw_text();
+#include "font_glyph.h"
+char *part_format_name(void *part, int short_only);
+void menu_font_select(int id);
+void menu_font_set_color(int color);
+void menu_font_draw_text(int ot, int x, int y, char *str_in);
 int get_front_ot();
 #if defined(VERSION_US) || defined(VERSION_EU)
 int crt_strcpy();
 #else
-void crt_sprintf_gtos_alias();
+int crt_sprintf_gtos_alias(char *buf, const char *fmt, ...);
 #endif
 
 struct FittedPartQuery {
@@ -45,7 +46,7 @@ void car_spec_draw_fitted_parts(unsigned short *car)
 #endif
 
     menu_font_set_color(0x7f7f7f);
-    menu_font_select(0);
+    menu_font_select(MENU_FONT_16);
     x = 100;
     y = PART_LIST_Y;
     if (car[0x1a / 2] != 0) {

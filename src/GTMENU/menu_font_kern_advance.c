@@ -1,9 +1,12 @@
-extern unsigned char k_gtmenu_font0_glyphs[];
-extern unsigned char k_gtmenu_font0_kern_rows[];
-extern unsigned char menuFont24Data[];
-extern unsigned char k_gtmenu_font1_kern_rows[];
-extern unsigned char k_gtmenu_font3_glyphs[];
-extern unsigned char k_gtmenu_font3_kern_rows[];
+#include "menu_font.h"
+#include "gtmenu_internal.h"
+
+enum {
+    MF_KERN_FONT_16 = 0,
+    MF_KERN_FONT_24 = 1,
+    MF_KERN_FONT_18_A = 2,
+    MF_KERN_FONT_18_B = 3
+};
 
 typedef struct {
     unsigned char bounds[6];
@@ -29,19 +32,19 @@ static int menu_font_kern_advance(int font, const FontGlyphPosition *glyph)
     unsigned int pixel;
 
     switch (font) {
-    case 1:
+    case MF_KERN_FONT_24:
         metrics = (const FontGlyphMetrics *)menuFont24Data;
         rows = (const unsigned int *const *)k_gtmenu_font1_kern_rows;
         break;
-    case 0:
+    case MF_KERN_FONT_16:
         metrics = (const FontGlyphMetrics *)k_gtmenu_font0_glyphs;
         rows = (const unsigned int *const *)k_gtmenu_font0_kern_rows;
         break;
-    case 2:
+    case MF_KERN_FONT_18_A:
         metrics = (const FontGlyphMetrics *)k_gtmenu_font3_glyphs;
         rows = (const unsigned int *const *)k_gtmenu_font3_kern_rows;
         break;
-    case 3:
+    case MF_KERN_FONT_18_B:
         metrics = (const FontGlyphMetrics *)k_gtmenu_font3_glyphs;
         rows = (const unsigned int *const *)k_gtmenu_font3_kern_rows;
         break;

@@ -1,3 +1,6 @@
+#include <stdio.h>
+#include "gtmenu_internal.h"
+
 const char k_gtmenu_cmd_course8[8] = "COURSE8";
 const char k_gtmenu_cmd_coursebr[12] = "COURSEBR";
 const char k_gtmenu_cmd_coursear[12] = "COURSEAR";
@@ -86,17 +89,35 @@ const char g_spec_htm_1[20] = "NISSAN-SPECIAL.HTM";
 const char g_spec_car_0[8] = "tsplr";
 const char g_spec_htm_0[20] = "TOYOTA-SPECIAL.HTM";
 
-extern unsigned short g_gtmenu_cur_page_id;
 int garage_get_current_car(void);
-int garage_get_car(int);
+void *garage_get_car(int slot_index);
 int license_get_award(int);
 int car_has_fitted_parts(int);
-int car_matches_race_filter(int, int, int);
+int car_matches_race_filter(const unsigned short *car, int field, int value);
 void menu_play_sfx_gtmenu(int);
 void confirm_open(int, int, unsigned short, int);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-int printf(const char *, ...);
-#endif
+
+enum {
+    SPECIAL_EVT_NORMAL_CAR = 0,
+    SPECIAL_EVT_TUNED_CAR = 1,
+    SPECIAL_EVT_LIGHTWEIGHT = 2,
+    SPECIAL_EVT_FF_CHALLENGE = 3,
+    SPECIAL_EVT_FR_CHALLENGE = 4,
+    SPECIAL_EVT_4WD_CHALLENGE = 5
+};
+
+enum {
+    SPECIAL_LIC_B = 1,
+    SPECIAL_LIC_A = 2,
+    SPECIAL_LIC_IA = 3
+};
+
+enum {
+    SPECIAL_FILTER_DRIVETRAIN = 1,
+    SPECIAL_FILTER_RACING_CAR = 2,
+    SPECIAL_FILTER_LIGHTWEIGHT = 3,
+    SPECIAL_FILTER_RACING_MOD = 4
+};
 
 int check_special_event_entry(int event_id)
 {
@@ -108,8 +129,8 @@ int check_special_event_entry(int event_id)
     }
     car = garage_get_car(garage_get_current_car());
     switch (event_id) {
-    case 0:
-        ok = license_get_award(2) != 0;
+    case SPECIAL_EVT_NORMAL_CAR:
+        ok = license_get_award(SPECIAL_LIC_A) != 0;
         if (!ok) {
             menu_play_sfx_gtmenu(6);
             confirm_open(6, 0, g_gtmenu_cur_page_id, 2);
@@ -119,7 +140,7 @@ int check_special_event_entry(int event_id)
                 menu_play_sfx_gtmenu(6);
                 confirm_open(20, 0, g_gtmenu_cur_page_id, 2);
             } else {
-                ok = ok && !car_matches_race_filter(car, 2, 0);
+                ok = ok && !car_matches_race_filter(car, SPECIAL_FILTER_RACING_CAR, 0);
                 if (!ok) {
                     menu_play_sfx_gtmenu(6);
                     confirm_open(20, 0, g_gtmenu_cur_page_id, 2);
@@ -127,68 +148,68 @@ int check_special_event_entry(int event_id)
             }
         }
         break;
-    case 1:
-        ok = license_get_award(3) != 0;
+    case SPECIAL_EVT_TUNED_CAR:
+        ok = license_get_award(SPECIAL_LIC_IA) != 0;
         if (!ok) {
             menu_play_sfx_gtmenu(6);
             confirm_open(7, 0, g_gtmenu_cur_page_id, 2);
         } else {
-            ok = ok && !car_matches_race_filter(car, 2, 0) && !car_matches_race_filter(car, 4, 0);
+            ok = ok && !car_matches_race_filter(car, SPECIAL_FILTER_RACING_CAR, 0) && !car_matches_race_filter(car, SPECIAL_FILTER_RACING_MOD, 0);
             if (!ok) {
                 menu_play_sfx_gtmenu(6);
                 confirm_open(25, 0, g_gtmenu_cur_page_id, 2);
             }
         }
         break;
-    case 2:
+    case SPECIAL_EVT_LIGHTWEIGHT:
 #if !defined(VERSION_US) && !defined(VERSION_EU)
         printf("lightweight\n");
 #endif
-        ok = license_get_award(1) != 0;
+        ok = license_get_award(SPECIAL_LIC_B) != 0;
         if (!ok) {
             menu_play_sfx_gtmenu(6);
             confirm_open(5, 0, g_gtmenu_cur_page_id, 2);
         } else {
-            ok = ok && car_matches_race_filter(car, 3, 0);
+            ok = ok && car_matches_race_filter(car, SPECIAL_FILTER_LIGHTWEIGHT, 0);
             if (!ok) {
                 menu_play_sfx_gtmenu(6);
                 confirm_open(24, 0, g_gtmenu_cur_page_id, 2);
             }
         }
         break;
-    case 3:
-        ok = license_get_award(1) != 0;
+    case SPECIAL_EVT_FF_CHALLENGE:
+        ok = license_get_award(SPECIAL_LIC_B) != 0;
         if (!ok) {
             menu_play_sfx_gtmenu(6);
             confirm_open(5, 0, g_gtmenu_cur_page_id, 2);
         } else {
-            ok = ok && car_matches_race_filter(car, 1, 1);
+            ok = ok && car_matches_race_filter(car, SPECIAL_FILTER_DRIVETRAIN, 1);
             if (!ok) {
                 menu_play_sfx_gtmenu(6);
                 confirm_open(21, 0, g_gtmenu_cur_page_id, 2);
             }
         }
         break;
-    case 4:
-        ok = license_get_award(1) != 0;
+    case SPECIAL_EVT_FR_CHALLENGE:
+        ok = license_get_award(SPECIAL_LIC_B) != 0;
         if (!ok) {
             menu_play_sfx_gtmenu(6);
             confirm_open(5, 0, g_gtmenu_cur_page_id, 2);
         } else {
-            ok = ok && car_matches_race_filter(car, 1, 0);
+            ok = ok && car_matches_race_filter(car, SPECIAL_FILTER_DRIVETRAIN, 0);
             if (!ok) {
                 menu_play_sfx_gtmenu(6);
                 confirm_open(22, 0, g_gtmenu_cur_page_id, 2);
             }
         }
         break;
-    case 5:
-        ok = license_get_award(1);
+    case SPECIAL_EVT_4WD_CHALLENGE:
+        ok = license_get_award(SPECIAL_LIC_B);
         if (!ok) {
             menu_play_sfx_gtmenu(6);
             confirm_open(5, 0, g_gtmenu_cur_page_id, 2);
         } else {
-            ok = ok && car_matches_race_filter(car, 1, 2);
+            ok = ok && car_matches_race_filter(car, SPECIAL_FILTER_DRIVETRAIN, 2);
             if (!ok) {
                 menu_play_sfx_gtmenu(6);
                 confirm_open(23, 0, g_gtmenu_cur_page_id, 2);

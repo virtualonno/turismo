@@ -1,5 +1,6 @@
-extern char g_gtos_mc_save_area[];
-int crt_memset();
+#include "gt_crt.h"
+#include "gtos_internal.h"
+
 
 void mc_clear_save_buffer(void)
 {

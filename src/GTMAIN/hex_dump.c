@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 void printf(char *, ...);
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)

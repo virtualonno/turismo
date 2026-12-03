@@ -1,50 +1,46 @@
-asm(
-    "\t.text\n"
-    "\t.set\tnoreorder\n"
-    "\t.set\tnomacro\n"
-    "\t.globl\tcrt_memset\n"
-    "crt_memset:\n"
-    "\tbeq\t$6, $0, 8f\n"
-    "\tnop\n"
-    "\tsltiu\t$2, $6, 4\n"
-    "\tbeq\t$2, $0, 2f\n"
-    "\taddiu\t$2, $0, -1\n"
-    "\taddiu\t$6, $6, -1\n"
-    "\tbeq\t$6, $2, 8f\n"
-    "\taddu\t$3, $4, $0\n"
-    "1:\tsb\t$5, 0($3)\n"
-    "\taddiu\t$6, $6, -1\n"
-    "\tbne\t$6, $2, 1b\n"
-    "\taddiu\t$3, $3, 1\n"
-    "\tj\t8f\n"
-    "\tnop\n"
-    "2:\tandi\t$2, $5, 0xff\n"
-    "\tsll\t$3, $2, 8\n"
-    "\tor\t$2, $2, $3\n"
-    "\tandi\t$5, $4, 3\n"
-    "\tsll\t$3, $2, 16\n"
-    "\tbeq\t$5, $0, 3f\n"
-    "\tor\t$7, $2, $3\n"
-    "\tswr\t$7, 0($4)\n"
-    "\taddiu\t$2, $0, 4\n"
-    "\tsubu\t$5, $2, $5\n"
-    "\taddu\t$4, $4, $5\n"
-    "\tsubu\t$6, $6, $5\n"
-    "3:\tsrl\t$5, $6, 2\n"
-    "\taddiu\t$5, $5, -1\n"
-    "\taddiu\t$2, $0, -1\n"
-    "\tbeq\t$5, $2, 5f\n"
-    "\taddu\t$3, $4, $0\n"
-    "4:\tsw\t$7, 0($3)\n"
-    "\taddiu\t$5, $5, -1\n"
-    "\tbne\t$5, $2, 4b\n"
-    "\taddiu\t$3, $3, 4\n"
-    "5:\tandi\t$5, $6, 3\n"
-    "\tbeq\t$5, $0, 8f\n"
-    "\taddu\t$3, $3, $5\n"
-    "\tswl\t$7, -1($3)\n"
-    "8:\tjr\t$31\n"
-    "\taddu\t$2, $4, $0\n"
-    "\t.set\tmacro\n"
-    "\t.set\treorder\n"
-);
+/* Word-aligned memset using unaligned head/tail stores (Polyphony mini-CRT). */
+#include "psx_hw.h"
+#include "gt_crt.h"
+
+void *crt_memset(void *buf, int c, unsigned int n)
+{
+    unsigned char *dst = (unsigned char *)buf;
+    unsigned char ch = c;
+
+    if (n != 0) {
+        if (n < 4) {
+            unsigned char *p = dst;
+
+            while (n-- != 0) {
+                *p++ = ch;
+            }
+        } else {
+            unsigned int v = ch;
+            unsigned int word;
+            unsigned int count;
+            unsigned char *p;
+
+            v |= v << 8;
+            count = (unsigned int)dst & 3;
+            word = v | (v << 16);
+            if (count != 0) {
+                PSX_SWR(word, dst, 0);
+                count = 4 - count;
+                dst += count;
+                n -= count;
+            }
+            count = n >> 2;
+            p = dst;
+            while (count-- != 0) {
+                *(unsigned int *)p = word;
+                p += 4;
+            }
+            count = n & 3;
+            if (count != 0) {
+                p += count;
+                PSX_SWL(word, p, -1);
+            }
+        }
+    }
+    return dst;
+}

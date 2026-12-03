@@ -3,4 +3,31 @@
 
 void draw_menu_page(int ot);
 
+typedef struct {
+    unsigned char lead_padding[72];
+    int has_hit_rects;
+    unsigned short font_w;
+    unsigned short font_h;
+    unsigned short font_dy;
+    unsigned char after_font_metrics_padding[10];
+    int font_attr;
+    unsigned char tail_padding[132];
+} MenuPageDocState;
+
+typedef struct {
+    unsigned short left;
+    unsigned short right;
+} PageBounds;
+
+typedef struct {
+    unsigned short x;
+    unsigned short y;
+    unsigned short w;
+    unsigned short h;
+} PageRect;
+
+typedef struct {
+    unsigned short w, h, dy, f6;
+} PageBodyFontConfig;
+
 #endif

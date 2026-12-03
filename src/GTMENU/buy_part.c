@@ -1,8 +1,6 @@
-extern int g_gtmenu_tune_selected_part_ptr;
-extern signed char g_gtmenu_part_already_owned;
-int part_get_price(int);
-int part_install_purchased();
-long long __divdi3(long long, long long);
+#include "car_list.h"
+#include "gtmenu_internal.h"
+
 
 #ifdef VERSION_US
 int get_player_credits_us(void);
@@ -11,6 +9,15 @@ void set_player_credits_us(int);
 int credits_get(void);
 void credits_set(int);
 #endif
+
+enum {
+    PART_FIT_HAS_RACING_MOD = -5,
+    PART_FIT_NEEDS_WEIGHT_STAGE3 = -4,
+    PART_FIT_NEEDS_WEIGHT_STAGE2 = -3,
+    PART_FIT_NEEDS_WEIGHT_STAGE1 = -2,
+    PART_FIT_STORED = 0,
+    PART_FIT_INSTALLED = 1
+};
 
 int buy_part(void)
 {
@@ -24,37 +31,35 @@ int buy_part(void)
 
     if (money >= (long long)price) {
         int fit = part_install_purchased(g_gtmenu_tune_selected_part_ptr);
-        if (fit == 0) {
+        if (fit == PART_FIT_STORED) {
             money -= price;
-            __asm__("" : "=r"(money) : "0"(money));
 #ifdef VERSION_US
-            set_player_credits_us((int)__divdi3(money, 100));
+            set_player_credits_us((int)(money / 100));
 #else
-            credits_set((int)__divdi3(money, 100));
+            credits_set((int)(money / 100));
 #endif
             g_gtmenu_part_already_owned = 1;
-        } else if (fit == 1) {
+        } else if (fit == PART_FIT_INSTALLED) {
             money -= price;
-            __asm__("" : "=r"(money) : "0"(money));
 #ifdef VERSION_US
-            set_player_credits_us((int)__divdi3(money, 100));
+            set_player_credits_us((int)(money / 100));
 #else
-            credits_set((int)__divdi3(money, 100));
+            credits_set((int)(money / 100));
 #endif
             ret = 1;
             g_gtmenu_part_already_owned = 1;
         } else {
             switch (fit) {
-            case -2:
+            case PART_FIT_NEEDS_WEIGHT_STAGE1:
                 ret = 4;
                 break;
-            case -3:
+            case PART_FIT_NEEDS_WEIGHT_STAGE2:
                 ret = 5;
                 break;
-            case -4:
+            case PART_FIT_NEEDS_WEIGHT_STAGE3:
                 ret = 6;
                 break;
-            case -5:
+            case PART_FIT_HAS_RACING_MOD:
                 ret = 7;
                 break;
             default:

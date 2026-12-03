@@ -1,5 +1,7 @@
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 extern char g_gtmenu_default_pulse_state[];
-int crt_memset();
 
 void pulse_box_reset(void)
 {

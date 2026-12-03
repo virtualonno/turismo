@@ -1,4 +1,4 @@
-extern int g_gtmenu_nav_rects_built;
+#include "gtmenu_internal.h"
 
 void page_invalidate_hit_rects(void)
 {

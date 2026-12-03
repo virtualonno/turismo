@@ -1,9 +1,10 @@
-int get_kanji_vram_cache();
-void glyph_cache_flush();
-void gtmenu_submit_frame(int cache_ctx)
-{
-    int v1;
+#include "glyph_cache.h"
+#include "gtmenu_internal.h"
 
-    v1 = get_kanji_vram_cache(cache_ctx);
-    glyph_cache_flush(v1);
+void gtmenu_submit_frame(void)
+{
+    int vram_cache;
+
+    vram_cache = get_kanji_vram_cache();
+    glyph_cache_flush((MenuGlyphCache *)vram_cache);
 }

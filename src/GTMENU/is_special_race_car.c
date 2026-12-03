@@ -1,3 +1,5 @@
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
 extern const char k_gtmenu_special_race_car_tsplr[];
 extern const char k_gtmenu_special_race_car_thvr[];
@@ -20,24 +22,20 @@ static char *g_gtmenu_special_race_car_codes[16] = {
     (void *)&k_gtmenu_special_race_car_herr, (void *)&k_gtmenu_special_race_car_afn7r, (void *)&k_gtmenu_special_race_car_aa7r, (void *)&k_gtmenu_special_race_car_sipxr,
     (void *)&k_gtmenu_special_race_car_dpgr, (void *)&k_gtmenu_special_race_car_dphr, (void *)&k_gtmenu_special_race_car_vrbr, 0,
 };
-char *car_db_get_entry(int);
-int strcmp(char *, char *);
 
-int is_special_race_car(unsigned short *a0)
+int is_special_race_car(unsigned short *car_entry)
 {
-    register char **tbl __asm__("$19");
+    char **tbl;
     int found;
     int i;
-    register char *s __asm__("$18");
+    char *s;
 
     tbl = g_gtmenu_special_race_car_codes;
-    __asm__("" : "=r"(tbl) : "0"(tbl));
     found = 0;
     i = 0;
-    s = car_db_get_entry(*a0 & 0xfff);
+    s = car_db_get_entry(*car_entry & 0xfff);
     while (1) {
         char *entry;
-        __asm__("" : "=r"(i) : "0"(i));
         entry = tbl[i];
         if (entry == 0) {
             break;

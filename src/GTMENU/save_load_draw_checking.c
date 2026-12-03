@@ -1,7 +1,7 @@
+#include "gtmenu_internal.h"
+
 extern const char card_checking_msg[];
 extern const char please_wait_msg[];
-int save_load_darken_choices();
-int draw_kanji_text();
 
 int save_load_draw_checking(int ot)
 {

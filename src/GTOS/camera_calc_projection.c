@@ -1,5 +1,7 @@
 /* Recomputes a camera's window size and screen scale from its window corners and projection distance. */
 /* A camera's screen window and view volume; scale is dist / (w / 2), 4.12 fixed point. */
+#include "gtos_internal.h"
+
 typedef struct {
     unsigned short x0;
     unsigned short y0;
@@ -21,8 +23,6 @@ typedef struct {
     short far_z;
 } CameraView;
 
-void camera_calc_h_planes(CameraView *);
-void camera_calc_v_planes(CameraView *);
 
 void camera_calc_projection(CameraView *view)
 {
@@ -31,8 +31,8 @@ void camera_calc_projection(CameraView *view)
 
     view->w = view->x1 - view->x0;
     view->h = view->y1 - view->y0;
-    camera_calc_h_planes(view);
-    camera_calc_v_planes(view);
+    camera_calc_h_planes((struct CameraView *)view);
+    camera_calc_v_planes((struct CameraView *)view);
     scale = (view->dist << 13) / view->w;
     sq = (long long)scale * scale;
     view->far_z = 32767;

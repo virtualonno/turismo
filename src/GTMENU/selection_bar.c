@@ -1,7 +1,5 @@
 /* The selected row's highlight: a shaded bar whose level pulses between 0 and 128. */
-typedef struct {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4))) Box24F80;
+#include "screen_rect.h"
 
 static int bar_pulse_step = 1;
 static int bar_pulse_level = 0x7f;
@@ -12,7 +10,7 @@ void draw_selection_bar(int ot, int x, int y, int w, int slow)
     short h = 30;
     short step;
     short x2, y2;
-    Box24F80 rect;
+    ScreenRect rect;
 
     if (x >= 641 || (unsigned int)y >= 481) {
         return;
@@ -25,7 +23,7 @@ void draw_selection_bar(int ot, int x, int y, int w, int slow)
     x2 = x + w - 1;
     y2 = h + y - 1;
     {
-        Box24F80 bounds;
+        ScreenRect bounds;
         bounds.x0 = x;
         bounds.y0 = y;
         bounds.x1 = x2;

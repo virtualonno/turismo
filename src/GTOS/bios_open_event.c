@@ -1,6 +1,7 @@
 /* BIOS event registration: opens an event and enables it inside a critical section. */
 #include <sys/types.h>
 #include <libapi.h>
+#include "gtos_internal.h"
 
 int bios_open_event(int desc, int spec, int mode, int func)
 {

@@ -3,7 +3,7 @@ extern volatile int g_gtmenu_exit_flags;
 extern char g_gtmenu_intl_gtos_player_state[];
 void gtmenu_hw_shutdown(void);
 int cd_load_file_retry(int, int, int, int);
-void gtmenu_spu_state_save();
+void gtosExit();
 int exec_overlay_image(int);
 void heap_init(void);
 
@@ -24,7 +24,7 @@ int gtmenu_exit_to_exe_west(void)
     }
     heap_init();
     image = cd_load_file_retry((int)exe, 0, 0, 0);
-    gtmenu_spu_state_save(g_gtmenu_intl_gtos_player_state);
+    gtosExit(g_gtmenu_intl_gtos_player_state);
     gtmenu_hw_shutdown();
     return exec_overlay_image(image);
 }

@@ -1,5 +1,5 @@
-void video_apply_disp_env();
-void video_apply_draw_env();
+#include "gtmain_internal.h"
+
 void video_apply_envs(void)
 {
     video_apply_disp_env(0);

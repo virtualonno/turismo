@@ -1,9 +1,7 @@
 /* Makes the current course its two-player variant ("2p_" + its name) when one exists. */
-extern unsigned char current_course;
-char *crt_strcpy(char *, char *);
-char *course_code_by_index(int);
-char *crt_strcat(char *, char *);
-int find_course_by_name(char *);
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 
 void select_2p_course(void)
 {

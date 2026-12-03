@@ -1,6 +1,5 @@
 /* Sets the two packet buffers primitives are allocated from, one per display buffer. */
-extern int g_gtmenu_pkt_pool_size;
-extern int g_gtmenu_pkt_pool_bases[2];
+#include "gtmenu_internal.h"
 
 void prim_buf_init(int buf0, int buf1, int size)
 {

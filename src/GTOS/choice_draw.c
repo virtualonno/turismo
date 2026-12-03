@@ -1,13 +1,10 @@
 #include "choice.h"
+#include "screen_rect.h"
+#include "menu_pulse.h"
 
-typedef struct {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4))) Rect;
-
-
-static __inline__ void set_rect(Rect *dst, short x0, short y0, short x1, short y1)
+static __inline__ void set_rect(ScreenRect *dst, short x0, short y0, short x1, short y1)
 {
-    Rect rect;
+    ScreenRect rect;
     rect.x0 = x0;
     rect.y0 = y0;
     rect.x1 = x1;
@@ -24,12 +21,12 @@ void font_set_code(int);
 void bmp_font_set_color(unsigned int);
 int font_string_width_gtos(int, char *);
 int bmp_font_draw_string(int, int, int, int);
-void *add_rect_outline();
+void *add_rect_outline(void *ot, const void *rect, unsigned int color);
 
 void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade,
                    int highlight, int from_left, int below)
 {
-    Rect rect;
+    ScreenRect rect;
     short center;
     short yy;
     int level;
@@ -79,9 +76,9 @@ void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade,
             set_rect(&rect, center, yy, center + 95, yy + 15);
         }
         if (highlight == 1) {
-            add_rect_f4(ot, (unsigned int *)&rect, (menu_pulse_channel(2, fade) & 255) << 16);
+            add_rect_f4(ot, (unsigned int *)&rect, (menu_pulse_channel(PULSE_CH_B, fade) & 255) << 16);
         } else {
-            add_rect_f4(ot, (unsigned int *)&rect, menu_pulse_channel(2, fade) & 255);
+            add_rect_f4(ot, (unsigned int *)&rect, menu_pulse_channel(PULSE_CH_B, fade) & 255);
         }
     }
     set_rect(&rect, center - 96, yy, center + 95, yy + 15);

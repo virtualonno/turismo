@@ -1,8 +1,8 @@
-int license_description_scroll_limit(int *a0)
+int license_description_scroll_limit(int *lines)
 {
     int n = 0;
-    while (*a0 != 0) {
-        a0++;
+    while (*lines != 0) {
+        lines++;
         n++;
     }
     n -= 7;

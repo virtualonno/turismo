@@ -1,37 +1,39 @@
 #include "arcade_unlock.h"
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
+struct ListHdr;
 extern char g_gtos_course_movie_ids_normal_jp[];
 extern char g_gtos_course_unlock_flags_jp[];
-extern char g_gtos_course_list_normal_jp[];
+extern struct ListHdr g_gtos_course_list_normal_jp;
 extern char g_gtos_course_movie_ids_hifi_jp[];
-extern char g_gtos_course_list_hifi_jp[];
-extern int g_gtos_menu_cmd_mode;
+extern struct ListHdr g_gtos_course_list_hifi_jp;
+extern signed char g_gtos_menu_cmd_mode;
 void course_movie_init();
-void course_movie_select();
-void course_load_preview_tim();
-void menu_list_reset();
+void course_movie_select(int clip_id);
+void course_load_preview_tim(int entry);
+struct MenuList;
+void menu_list_reset(struct MenuList *list);
 
 int course_select_enter(void)
 {
-    int v1;
+    int entry_idx;
     int v2;
     int v3;
     int v4;
     int v5;
 
-    v1 = 4;
+    entry_idx = 4;
     v2 = (int)g_gtos_course_unlock_flags_jp;
     do {
-        if (arcade_entry_unlocked(v1) != 0) {
+        if (arcade_entry_unlocked(entry_idx) != 0) {
             v3 = *(unsigned char *)v2 & 0x3f;
         } else {
             v3 = *(unsigned char *)v2 | 0x40;
         }
         *(char *)v2 = v3;
-        ++v1;
+        ++entry_idx;
         v2 += 0xc;
-    } while ((unsigned char)(v1 < 8) != 0);
+    } while ((unsigned char)(entry_idx < 8) != 0);
     course_movie_init();
     v4 = *(char *)&g_gtos_menu_cmd_mode;
     if (v4 == 6) {

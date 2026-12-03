@@ -1,10 +1,7 @@
+#include "gt_screen_descriptor.h"
 #include "machine_get.h"
 #include "race_menu_root.h"
-#if defined(VERSION_US) || defined(VERSION_EU)
 extern struct GTScreenDescriptor g_gtmain_prize_credit_screen;
-#else
-extern char g_gtmain_prize_credit_screen[];
-#endif
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_loc_string_block[];
 #else
@@ -38,19 +35,19 @@ int prize_result_init(void)
     int local[8];
     int sound;
     int w;
-    char *menu;
+    struct GTScreenDescriptor *menu;
     char *title;
 
-    menu = (char *)&g_gtmain_prize_credit_screen;
+    menu = &g_gtmain_prize_credit_screen;
     __asm__("" : "=r"(menu) : "0"(menu));
 
     RESULT.phase = 0;
 #if defined(VERSION_US) || defined(VERSION_EU)
     title = g_gtmain_loc_string_block + 0x9e9;
     __asm__("" : "=r"(title) : "0"(title));
-    *(char **)(menu + 4) = title;
+    menu->title = title;
 #else
-    *(char **)(menu + 4) = k_gtmain_str_bonus_credit;
+    menu->title = k_gtmain_str_bonus_credit;
 #endif
     if (RESULT.mode == 0) {
         sound = 20;
@@ -59,9 +56,9 @@ int prize_result_init(void)
     }
     if (RESULT.flags & 1) {
 #if defined(VERSION_US) || defined(VERSION_EU)
-        *(char **)(menu + 4) = title + 80;
+        menu->title = title + 80;
 #else
-        *(char **)(menu + 4) = g_gtmain_championship_bonus_str;
+        menu->title = g_gtmain_championship_bonus_str;
 #endif
         sound = 19;
     }
@@ -82,11 +79,12 @@ int prize_result_init(void)
 }
 
 extern char g_gtmain_menu_exit_screen_desc[];
-extern int g_gtmain_menu_runner_ptr;
+extern struct PadInput *g_gtmain_menu_runner_ptr;
 int menu_stack_push();
 void menu_play_sfx_gtmain();
 void menu_bgm_poll();
-void spin_object_update();
+struct Obj;
+void spin_object_update(struct Obj *obj, int idle_spin);
 
 struct PadInput {
     char valid;
@@ -145,7 +143,7 @@ int series_champion_update(void)
 }
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char g_jp_str_80092A40[];
+extern char k_gtmain_str_press_any_button[];
 #endif
 extern char k_gtmain_podium_rank_color_table[][4];
 extern char g_gtmain_car_staging_buf_0[];
@@ -153,8 +151,9 @@ extern char g_gtmain_car_staging_buf_0[];
 #endif
 void draw_text_slide_in();
 int menu_pulse_color();
-void draw_vertical_gradient();
-void spin_object_draw();
+void draw_vertical_gradient(int ot, int x, int y, int w, int h, int bright, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char r1, unsigned char g1, unsigned char b1);
+struct Obj;
+void spin_object_draw(struct Obj *obj, int ot, int x, int y, int a4, int a5, int a6, unsigned short a7, int a8, unsigned short a9, int a10, int a11, int a12);
 void font_set_face();
 void font_set_mode();
 void font_set_tint();
@@ -177,7 +176,7 @@ struct ChampState {
 #else
 #define LINE1 line1
 #define LINE2 line2
-#define PRESS g_jp_str_80092A40
+#define PRESS k_gtmain_str_press_any_button
 #endif
 
 int series_champion_draw(int ot, int x, int y, int fb_y, int brightness)
@@ -262,26 +261,31 @@ int series_champion_init(void)
 
 #include <sys/types.h>
 #include <stdio.h>
+#include "gt_crt.h"
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_str_total_credits[], g_gtmain_str_congratulations[];
+extern char g_gtmain_str_congratulations[];
 int prize_result_update();
-int prize_result_draw_west();
-int prize_result_init();
+int prize_result_draw_west(int, int, int, int, int);
+int prize_result_init(void);
 int series_champion_update(void);
 int series_champion_draw(int, int, int, int, int);
 int series_champion_init(void);
 int menu_screen_noop(void);
 
 struct GTScreenDescriptor g_gtmain_prize_credit_screen = {
-    0x200, g_gtmain_str_total_credits - 0x18, prize_result_update, prize_result_draw_west, prize_result_init, menu_screen_noop, 18,
+    0x200, g_gtmain_loc_string_block + 0x9e9, prize_result_update, prize_result_draw_west, prize_result_init, menu_screen_noop, 18,
 };
 struct GTScreenDescriptor g_gtmain_championship_congrats_screen = {
     0x200, g_gtmain_str_congratulations, series_champion_update, series_champion_draw, series_champion_init, menu_screen_noop, 23,
 };
 #else
-char g_gtmain_prize_credit_screen[28] = {
-    0x00, 0x02, 0x00, 0x00, 0xec, 0x2a, 0x09, 0x80, 0xe4, 0x3b, 0x03, 0x80, 0x80, 0x3f, 0x03, 0x80,
-    0xf0, 0x41, 0x03, 0x80, 0x8c, 0x55, 0x03, 0x80, 0x12, 0x00, 0x00, 0x00,
+int prize_result_update();
+int prize_result_draw(int, int, int, int, int);
+int prize_result_init(void);
+int menu_screen_noop(void);
+
+struct GTScreenDescriptor g_gtmain_prize_credit_screen = {
+    0x200, k_gtmain_str_bonus_credit, prize_result_update, prize_result_draw, prize_result_init, menu_screen_noop, 18,
 };
 #endif
 extern char g_gtmain_menu_root_screen_desc[];
@@ -295,9 +299,8 @@ int archive_load_entry();
 void xa_init_stream_sector();
 void cd_set_drive_mode();
 int xa_stop();
-void car_upload_texture();
-void car_upload_clut();
-int crt_getenv();
+void car_upload_texture(unsigned char *tex, int tpage);
+void car_upload_clut(unsigned char *tex, int clut, int clut_index);
 
 typedef struct {
     unsigned char flags;
@@ -379,12 +382,10 @@ void prize_result_menu(int prize_kind, int finish_place, int credit_amount, int 
 }
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-#include "gt_screen_descriptor.h"
 extern char k_gtmain_str_congratulation[];
 int series_champion_update(void);
 int series_champion_draw(int, int, int, int, int);
 int series_champion_init(void);
-int menu_screen_noop(void);
 struct GTScreenDescriptor g_gtmain_championship_congrats_screen = {
     0x200, k_gtmain_str_congratulation, series_champion_update, series_champion_draw, series_champion_init, menu_screen_noop, 23,
 };

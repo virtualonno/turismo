@@ -16,7 +16,8 @@ void mc_edit_field_draw(int ot, int x, int y, int state, int shade)
 }
 #else
 char setting_name_keyboard[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17, 0, 0, 0, 0, 0 };
-void keyboard_draw();
+struct Edit;
+void keyboard_draw(int ot, struct Edit *edit, int x, int y, int shade);
 
 void mc_edit_field_draw(int ot, int x, int y, int state, int shade)
 {

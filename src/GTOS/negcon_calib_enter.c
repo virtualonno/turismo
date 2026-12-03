@@ -1,35 +1,124 @@
-extern unsigned char g_gtos_pad_cfg_dev_kind[];
-extern char g_gtos_analog_calib_axis_mode;
+#include "gtos_internal.h"
+#include "player_pad.h"
 
-int negcon_calib_enter(int a0, unsigned char *a1)
+enum {
+    NEGCON_CALIB_ENTER_STEER_MIN = 0,
+    NEGCON_CALIB_ENTER_STEER_MAX = 1,
+    NEGCON_CALIB_ENTER_ADJUST = 2
+};
+
+enum {
+    NEGCON_CALIB_ROW_WRAP_TOP = -1,
+    NEGCON_CALIB_ROW_STEER_CENTER = 0,
+    NEGCON_CALIB_ROW_STEER_LOCK = 1,
+    NEGCON_CALIB_ROW_STEER_MARGIN = 2,
+    NEGCON_CALIB_ROW_ACCEL_LOCK = 3,
+    NEGCON_CALIB_ROW_ACCEL_MARGIN = 4,
+    NEGCON_CALIB_ROW_BRAKE_LOCK = 5,
+    NEGCON_CALIB_ROW_BRAKE_MARGIN = 6,
+    NEGCON_CALIB_ROW_EXIT = 7,
+    NEGCON_CALIB_ROW_WRAP_BOTTOM = 8
+};
+
+int negcon_calib_enter(int port, unsigned char *pad)
 {
-    register int v0 __asm__("$2");
-    register int v1 __asm__("$3");
-    register int b0 __asm__("$4");
-    register int b1 __asm__("$3");
-    if (g_gtos_pad_cfg_dev_kind[a0] != 2) {
+    int btn_i;
+    int btn_ii;
+    int btn_l;
+
+    if (g_gtos_pad_cfg_dev_kind[port] != 2) {
         return 0;
     }
-    v0 = a1[12];
-    v1 = a1[13];
-    __asm__("" : "=r"(v0) : "0"(v0));
-    __asm__("" : "=r"(v1) : "0"(v1));
-    b0 = v0 < 16;
-    b1 = v1 < 16;
-    __asm__("" : "=r"(b0) : "0"(b0));
-    __asm__("" : "=r"(b1) : "0"(b1));
-    v0 = a1[14];
-    __asm__("" : "=r"(v0) : "0"(v0));
-    __asm__("and %0, %1, %2" : "=r"(b1) : "r"(b0), "0"(b1));
-    v0 = v0 < 16;
-    b1 &= v0;
-    if (b1 != 0) {
+    btn_i = pad[12];
+    btn_ii = pad[13];
+    btn_l = pad[14];
+    if ((btn_i < 16) & (btn_ii < 16) & (btn_l < 16)) {
         return 0;
     }
-    if (b0 == 0) {
-        g_gtos_analog_calib_axis_mode = 0;
+    if (btn_i >= 16) {
+        g_gtos_analog_calib_axis_mode = NEGCON_CALIB_ENTER_STEER_MIN;
     } else {
-        g_gtos_analog_calib_axis_mode = 2;
+        g_gtos_analog_calib_axis_mode = NEGCON_CALIB_ENTER_ADJUST;
     }
     return 1;
+}
+
+/* NeGcon calibration page: moves the row cursor, skipping the rows of steering,
+   accelerator or brake while that control is not bound to an analog axis (16 and up). */
+
+void menu_play_sfx(int);
+
+int negcon_calib_move_cursor(int sel, PadState *pad, int slot, unsigned char *profile)
+{
+    int steer;
+    int accel;
+    int brake;
+    int buttons;
+
+    steer = profile[12];
+    accel = profile[13];
+    brake = profile[14];
+    switch (g_gtos_analog_calib_axis_mode) {
+    case NEGCON_CALIB_ENTER_STEER_MIN:
+    case NEGCON_CALIB_ENTER_STEER_MAX:
+        return sel;
+    }
+    buttons = pad->trig | pad->rep;
+    if (buttons & 0x10) {
+        menu_play_sfx(0);
+        sel--;
+        switch (sel) {
+        case NEGCON_CALIB_ROW_EXIT:
+            sel = NEGCON_CALIB_ROW_BRAKE_LOCK;
+        case NEGCON_CALIB_ROW_BRAKE_LOCK:
+        case NEGCON_CALIB_ROW_BRAKE_MARGIN:
+            if (brake >= 16) {
+                break;
+            }
+            sel = NEGCON_CALIB_ROW_ACCEL_MARGIN;
+        case NEGCON_CALIB_ROW_ACCEL_LOCK:
+        case NEGCON_CALIB_ROW_ACCEL_MARGIN:
+            if (accel >= 16) {
+                break;
+            }
+            sel = NEGCON_CALIB_ROW_STEER_LOCK;
+        case NEGCON_CALIB_ROW_STEER_CENTER:
+        case NEGCON_CALIB_ROW_STEER_LOCK:
+        case NEGCON_CALIB_ROW_STEER_MARGIN:
+            if (steer >= 16) {
+                break;
+            }
+        case NEGCON_CALIB_ROW_WRAP_TOP:
+            sel = NEGCON_CALIB_ROW_EXIT;
+            break;
+        }
+    } else if (buttons & 0x40) {
+        menu_play_sfx(0);
+        sel++;
+        switch (sel) {
+        case NEGCON_CALIB_ROW_WRAP_BOTTOM:
+            sel = NEGCON_CALIB_ROW_STEER_CENTER;
+        case NEGCON_CALIB_ROW_STEER_CENTER:
+        case NEGCON_CALIB_ROW_STEER_LOCK:
+        case NEGCON_CALIB_ROW_STEER_MARGIN:
+            if (steer >= 16) {
+                break;
+            }
+            sel = NEGCON_CALIB_ROW_ACCEL_LOCK;
+        case NEGCON_CALIB_ROW_ACCEL_LOCK:
+        case NEGCON_CALIB_ROW_ACCEL_MARGIN:
+            if (accel >= 16) {
+                break;
+            }
+            sel = NEGCON_CALIB_ROW_BRAKE_LOCK;
+        case NEGCON_CALIB_ROW_BRAKE_LOCK:
+        case NEGCON_CALIB_ROW_BRAKE_MARGIN:
+            if (brake >= 16) {
+                break;
+            }
+            sel = NEGCON_CALIB_ROW_EXIT;
+            break;
+        }
+    }
+    return sel;
 }

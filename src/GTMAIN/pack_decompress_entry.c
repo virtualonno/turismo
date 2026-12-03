@@ -1,4 +1,6 @@
 /* Unpacks one member of a loaded pack file into dst. */
+#include "gtmain_internal.h"
+
 void *lz_decompress(void *, void *, int);
 
 /* A pack file: 16 header bytes, then one entry per member; offset is from

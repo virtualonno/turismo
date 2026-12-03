@@ -1,65 +1,22 @@
 #include <sys/types.h>
 #include <libgte.h>
-#include "gt_render.h"
+#include <inline_c.h>
+#include "car_model_render.h"
+#include "gtos_internal.h"
 
-extern unsigned int *g_gtos_gpu_pkt_ptr;
 extern void *k_wheel_lod_mesh_table[];
 
-void matrix_transpose(short *, short *);
-void matrix_mul(short *, int *, int *);
-void gte_set_rot_neg_y(unsigned int *);
-void matrix_scale(short *, int *, int);
-void matrix_shift_right(short *, short *, int);
+void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
+
 void set_mv_matrix_neg_y(int, int);
-void gte_load_clip_planes(unsigned int *);
-void matrix_mul_svec(SVECTOR *, const MATRIX *, const SVECTOR *);
 
-typedef struct {
-    int pos[3];
-    int pad[2];
-    short mat[10];
-} ObjXform;
-
-typedef struct {
-    short camera_ptr_lo;
-    short camera_ptr_hi;
-    short scr_w;
-    short scr_h;
-    unsigned short near_z;
-    short after_near_z_padding[15];
-    unsigned short pos_shift;   /* 40 */
-    short mat_shift;            /* 42 */
-    int cam_pos[3];             /* 44, 48, 52 */
-    SVECTOR obj_cam;            /* 56 */
-    short cam_mat[10];          /* 64 */
-    int cam_trans[3];           /* 84, 88, 92 */
-    short mv_mat[10];           /* 96 */
-    int after_mv_mat_padding[33];
-    short inv_mat[10];          /* 248 */
-    int rel_pos[3];             /* 268, 272, 276 */
-    SVECTOR rel_svec;           /* 280 */
-    int after_rel_svec_padding[155];
-    short flip;                 /* 908 */
-    short after_flip_padding;
-    int before_ot_padding[4];
-    unsigned int *ot;           /* 928 */
-    unsigned int *pkt;          /* 932 */
-    unsigned short clut;        /* 936 */
-    unsigned short tpage;       /* 938 */
-    ObjXform obj_xf;            /* 940..979 */
-} RenderCtx;
-
-void wheel_mesh_render(RenderCtx *ctx, int scale, int model_idx)
+void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
 {
-    register RenderCtx *p1 __asm__("$19") = ctx;
-    register RenderCtx *p2 __asm__("$21");
-    ObjXform *xf;
-    register int dx __asm__("$7");
-    register int dy __asm__("$4");
-    register int dz __asm__("$5");
-    register int ax __asm__("$3");
-    register int ay __asm__("$2");
-    register int az __asm__("$2");
+    WheelMeshRenderCtx *p1 = ctx;
+    WheelMeshRenderCtx *p2 = ctx;
+    ObjXform *xf = &ctx->obj_xf;
+    int dx, dy, dz;
+    int m, t;
     int lzc, exp, bits, s;
     short *inv;
     short *obj_mat;
@@ -68,53 +25,33 @@ void wheel_mesh_render(RenderCtx *ctx, int scale, int model_idx)
     short *mesh;
     int count;
 
-    __asm__ ("" : "=r"(ctx) : "0"(ctx));
-    p2 = ctx;
     {
-        register int lx0 __asm__("$3") = ctx->obj_xf.pos[0];
-        register int cx0 __asm__("$2") = ctx->cam_pos[0];
-        dy = ctx->obj_xf.pos[1];
-        dz = ctx->obj_xf.pos[2];
-        dx = lx0 - cx0;
-        {
-            register int cy0 __asm__("$2") = ctx->cam_pos[1];
-            register int cz0 __asm__("$3") = ctx->cam_pos[2];
-            __asm__ volatile ("" : "=r"(dx), "=r"(cy0), "=r"(cz0) : "0"(dx), "1"(cy0), "2"(cz0));
-            xf = &ctx->obj_xf;
-            ctx->rel_pos[0] = dx;
-            __asm__ volatile ("" : : : "memory");
-            dy -= cy0;
-            dz -= cz0;
-            ctx->rel_pos[1] = dy;
-            ctx->rel_pos[2] = dz;
-        }
+        int x0 = xf->pos[0];
+        int y0 = xf->pos[1];
+        int z0 = xf->pos[2];
+        dx = x0 - ctx->cam_pos[0];
+        dy = y0 - ctx->cam_pos[1];
+        dz = z0 - ctx->cam_pos[2];
     }
+    ctx->rel_pos[0] = dx;
+    ctx->rel_pos[1] = dy;
+    ctx->rel_pos[2] = dz;
 
-    __asm__ volatile (
-        "mtc2 %1, $30\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        "mfc2 %0, $31"
-        : "=r"(lzc) : "r"(scale));
+    __asm__ volatile ("mtc2 %1, $30; nop; nop; mfc2 %0, $31" : "=r"(lzc) : "r"(scale));
     exp = 31 - lzc;
 
-    ax = dx;
-    if (dx < 0) ax = -dx;
-    ay = dy;
-    if (dy < 0) ay = -dy;
-    ax |= ay;
-    az = dz;
-    if (dz < 0) az = -dz;
-    ax |= az;
+    m = dx;
+    if (dx < 0) m = -dx;
+    t = dy;
+    if (dy < 0) t = -dy;
+    m |= t;
+    t = dz;
+    if (dz < 0) t = -dz;
+    m |= t;
 
     {
-        register int pos_lzc __asm__("$2");
-        __asm__ volatile (
-            "mtc2 %1, $30\n\t"
-            "nop\n\t"
-            "nop\n\t"
-            "mfc2 %0, $31"
-            : "=r"(pos_lzc) : "r"(ax));
+        int pos_lzc;
+        __asm__ volatile ("mtc2 %1, $30; nop; nop; mfc2 %0, $31" : "=r"(pos_lzc) : "r"(m));
         bits = 31 - pos_lzc;
     }
 
@@ -153,21 +90,19 @@ void wheel_mesh_render(RenderCtx *ctx, int scale, int model_idx)
     gte_set_rot_neg_y((unsigned int *)cam_mat);
     GTE_LWC2(0, *(unsigned int *)&p2->rel_svec.vx);
     GTE_LWC2(1, *(unsigned int *)&p2->rel_svec.vz);
-    __asm__ volatile ("nop; nop; c2 0x486012");
+    GTE_RTV0();
     GTE_SWC2_V(9, p1->cam_trans[0]);
     GTE_SWC2_V(10, p1->cam_trans[1]);
     GTE_SWC2_V(11, p1->cam_trans[2]);
     {
         int tx, ty;
-        __asm__ volatile (
-            "lw %0, 84(%2)\n\t"
-            "lw %1, 88(%2)\n\t"
-            "ctc2 %0, $5\n\t"
-            "lw %0, 92(%2)\n\t"
-            "ctc2 %1, $6\n\t"
-            "ctc2 %0, $7"
-            : "=&r"(tx), "=&r"(ty)
-            : "r"(p1));
+        volatile int *tr = p1->cam_trans;
+        tx = tr[0];
+        ty = tr[1];
+        __asm__ volatile ("ctc2 %0, $5" : : "r"(tx));
+        tx = tr[2];
+        __asm__ volatile ("ctc2 %0, $6" : : "r"(ty));
+        __asm__ volatile ("ctc2 %0, $7" : : "r"(tx));
     }
 
     mv_mat = p1->mv_mat;
@@ -185,9 +120,9 @@ void wheel_mesh_render(RenderCtx *ctx, int scale, int model_idx)
         unsigned int tag = 0x09000000;
         unsigned int *ot = ctx->ot;
         unsigned short shift = ctx->pos_shift;
-        register int flip __asm__("$17") = ctx->flip;
+        int flip = ctx->flip;
         unsigned int *pkt = g_gtos_gpu_pkt_ptr;
-        register unsigned int w0 __asm__("$16") = *verts;
+        unsigned int w0 = *verts;
         unsigned int w1 = verts[1];
         unsigned int w2 = verts[2];
         unsigned int w3 = verts[3];
@@ -195,13 +130,12 @@ void wheel_mesh_render(RenderCtx *ctx, int scale, int model_idx)
         unsigned int w5 = verts[5];
 
         do {
-            register unsigned int v3z __asm__("$4");
-            register int flag1 __asm__("$10");
+            unsigned int v3z;
+            int flag1;
             int flag2;
-            int sz1, sz2, sz3, sz4;
-            int opz1, opz2;
-            register unsigned short clut __asm__("$3");
-            register unsigned short tpage __asm__("$2");
+            int sz1, sz2, sz3;
+            int opz1, clut_or_sz;
+            unsigned short tpage;
 
             GTE_MTC2_6(w2, w3, w4, w5, w0, w1);
             SWL_OFF(w1, pkt, 13);
@@ -231,7 +165,7 @@ void wheel_mesh_render(RenderCtx *ctx, int scale, int model_idx)
                 "mfc2 %0, $24\n\t"
                 ".set reorder"
                 : "=r"(opz1) : "m"(verts[6]), "r"(v3z));
-            clut = ctx->clut;
+            clut_or_sz = ctx->clut;
             tpage = ctx->tpage;
             GTE_RTPS();
 
@@ -239,21 +173,20 @@ void wheel_mesh_render(RenderCtx *ctx, int scale, int model_idx)
             w5 = verts[13];
             pkt[1] = code;
             pkt[0] = tag;
-            ((unsigned short *)pkt)[7] = clut;
+            ((unsigned short *)pkt)[7] = clut_or_sz;
             ((unsigned short *)pkt)[11] = tpage;
             if (flip == 0) {
                 opz1 = -opz1;
             }
             __asm__ volatile ("cfc2 %0, $31" : "=r"(flag2));
-            GTE_MFC2(19, sz4);
+            GTE_MFC2(19, clut_or_sz);
             {
-                register int flg __asm__("$2") = flag1 | flag2;
-                __asm__ volatile ("" : "=r"(flg) : "0"(flg));
+                int opz2 = flag1 | flag2;
                 count--;
                 GTE_NCLIP();
 
-                sz1 += sz4;
-                if (flg >= 0) {
+                sz1 += clut_or_sz;
+                if (opz2 >= 0) {
                     unsigned int *ot_e;
                     int vis;
                     sz1 = (sz1 << shift) >> 15;
@@ -267,8 +200,7 @@ void wheel_mesh_render(RenderCtx *ctx, int scale, int model_idx)
                         opz2 = -opz2;
                     }
                     vis = opz1 & opz2;
-                    __asm__ volatile ("");
-                    GTE_SWC2(13, pkt[2]);
+                    GTE_SWC2_V(13, pkt[2]);
                     if (vis >= 0) {
                         GTE_SWC2(14, pkt[6]);
                         ADD_PRIM(ot_e, pkt);

@@ -1,7 +1,6 @@
 #include "menu_overlays.h"
+#include "gtmenu_internal.h"
 
-extern unsigned short g_gtmenu_cur_page_id;
-extern unsigned short g_gtmenu_cur_page_sub_id;
 char *license_get_results(int);
 void draw_event_trophies(int);
 void draw_menu_icon(int, int, int, int);
@@ -14,6 +13,22 @@ void menu_font_set_color(int);
 void menu_font_draw_text(int, int, int, char *);
 char *format_lap_time_us(char *, unsigned int);
 #endif
+
+enum {
+    LIC_PAGE_B = 9,
+    LIC_PAGE_A = 10,
+    LIC_PAGE_IA = 11
+};
+
+enum {
+    LIC_RES_TIER_B = 1,
+    LIC_RES_TIER_A = 2,
+    LIC_RES_TIER_IA = 3
+};
+
+enum {
+    LIC_RES_FONT_TIME = 0
+};
 
 void draw_license_results(int ot)
 {
@@ -30,31 +45,31 @@ void draw_license_results(int ot)
     int i;
 
     switch (g_gtmenu_cur_page_id) {
-    case 9:
+    case LIC_PAGE_B:
 #if defined(VERSION_US) || defined(VERSION_EU)
-        cleared = license_get_award(1);
+        cleared = license_get_award(LIC_RES_TIER_B);
 #endif
-        results = license_get_results(1);
+        results = license_get_results(LIC_RES_TIER_B);
 #if defined(VERSION_US) || defined(VERSION_EU)
         license_idx = 0;
 #endif
         count = 8;
         break;
-    case 10:
+    case LIC_PAGE_A:
 #if defined(VERSION_US) || defined(VERSION_EU)
-        cleared = license_get_award(2);
+        cleared = license_get_award(LIC_RES_TIER_A);
 #endif
-        results = license_get_results(2);
+        results = license_get_results(LIC_RES_TIER_A);
 #if defined(VERSION_US) || defined(VERSION_EU)
         license_idx = 1;
 #endif
         count = 8;
         break;
-    case 11:
+    case LIC_PAGE_IA:
 #if defined(VERSION_US) || defined(VERSION_EU)
-        cleared = license_get_award(3);
+        cleared = license_get_award(LIC_RES_TIER_IA);
 #endif
-        results = license_get_results(3);
+        results = license_get_results(LIC_RES_TIER_IA);
 #if defined(VERSION_US) || defined(VERSION_EU)
         license_idx = 2;
 #endif
@@ -88,7 +103,7 @@ void draw_license_results(int ot)
                 format_lap_time_us(buf, 0);
             }
             menu_font_set_color(0x808080);
-            menu_font_select(0);
+            menu_font_select(LIC_RES_FONT_TIME);
             menu_font_draw_text(ot, 500, y + 6, buf);
         }
         if (results[i] != 0) {
@@ -99,7 +114,7 @@ void draw_license_results(int ot)
     if (show_times && count != 0) {
         char buf[16];
         menu_font_set_color(0x808080);
-        menu_font_select(0);
+        menu_font_select(LIC_RES_FONT_TIME);
         if (cleared != 0) {
             format_lap_time_us(buf, total_time);
         } else {

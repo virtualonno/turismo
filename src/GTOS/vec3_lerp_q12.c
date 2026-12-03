@@ -1,48 +1,40 @@
+/* Linearly interpolates 3D integer vectors a and b by Q12 weight t into dst. */
+#include "psx_hw.h"
+
 int vec3_lerp_q12(int *dst, int *a, int *b, int t)
 {
-    register int *out __asm__("$2");
-    register int z __asm__("$12");
+    int x0 = a[0];
+    int y0;
+    int z0;
+    int b1;
+    int b2;
+    unsigned int lo0;
+    unsigned int hi0;
+    unsigned int lo1;
+    unsigned int hi1;
+    unsigned int lo2;
+    unsigned int hi2;
 
-    __asm__ volatile (
-        ".set noreorder\n\t"
-        "lw $10, 0($5)\n\t"
-        "lw $3, 0($6)\n\t"
-        "addu %0, $4, $0\n\t"
-        "subu $3, $3, $10\n\t"
-        "mult $7, $3\n\t"
-        "lw $11, 4($5)\n\t"
-        "lw $3, 4($6)\n\t"
-        "mflo $9\n\t"
-        "mfhi $8\n\t"
-        "srl $9, $9, 12\n\t"
-        "subu $3, $3, $11\n\t"
-        "mult $7, $3\n\t"
-        "lw %1, 8($5)\n\t"
-        "lw $3, 8($6)\n\t"
-        "mflo $5\n\t"
-        "mfhi $4\n\t"
-        "srl $5, $5, 12\n\t"
-        "subu $3, $3, %1\n\t"
-        "mult $7, $3\n\t"
-        "sll $8, $8, 20\n\t"
-        "or $8, $8, $9\n\t"
-        "addu $10, $10, $8\n\t"
-        "sll $4, $4, 20\n\t"
-        "or $4, $4, $5\n\t"
-        "addu $11, $11, $4\n\t"
-        "sw $10, 0(%0)\n\t"
-        "sw $11, 4(%0)\n\t"
-        "mflo $4\n\t"
-        "mfhi $3\n\t"
-        "srl $4, $4, 12\n\t"
-        "sll $3, $3, 20\n\t"
-        "or $3, $3, $4\n\t"
-        "addu %1, %1, $3\n\t"
-        ".set reorder"
-        : "=r"(out), "=r"(z)
-        :
-        : "$3", "$4", "$5", "$8", "$9", "$10", "$11", "memory"
-    );
-    out[2] = z;
-    return (int)out;
+    MIPS_MULT(t, b[0] - x0);
+    y0 = a[1];
+    b1 = b[1];
+    MIPS_MFLO(lo0);
+    MIPS_MFHI(hi0);
+    lo0 >>= 12;
+
+    MIPS_MULT(t, b1 - y0);
+    z0 = a[2];
+    b2 = b[2];
+    MIPS_MFLO(lo1);
+    MIPS_MFHI(hi1);
+    lo1 >>= 12;
+
+    MIPS_MULT(t, b2 - z0);
+    dst[0] = x0 + (int)((hi0 << 20) | lo0);
+    dst[1] = y0 + (int)((hi1 << 20) | lo1);
+    MIPS_MFLO(lo2);
+    MIPS_MFHI(hi2);
+    lo2 >>= 12;
+    dst[2] = z0 + (int)((hi2 << 20) | lo2);
+    return (int)dst;
 }

@@ -3,6 +3,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "gtos_internal.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #define IMAGE_BYTES 27840
@@ -10,7 +11,6 @@
 #define IMAGE_BYTES 26880
 #endif
 
-extern char g_gtos_title_btn_vram_rects_jp[];
 #if defined(VERSION_US)
 extern char g_gtos_us_shared_scratch_buf[];
 #elif defined(VERSION_EU)

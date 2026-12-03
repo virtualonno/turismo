@@ -1,5 +1,4 @@
-extern int g_gtmain_p1_battle_finish_time;
-extern int g_gtmain_p2_battle_finish_time;
+#include "gtmain_internal.h"
 
 void clear_battle_times(void)
 {

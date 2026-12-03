@@ -5,7 +5,7 @@
 #include "sequence_bank.h"
 #include "sequencer.h"
 
-void seq_stop(struct Seq *seq);
-void seq_unlink(struct Seq *p);
+void seq_stop(struct GtosSequence *seq);
+void seq_unlink(struct GtosSequence *p);
 
 #endif

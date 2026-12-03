@@ -1,6 +1,6 @@
 /* Memory card sector write on the selected card. */
-int mc_wait();
-int mc_start_write_sector();
+#include "gtmain_internal.h"
+
 static int mc_write_sector(long sector, unsigned char *buf)
 {
     if (!(mc_wait() == 1 && mc_start_write_sector(sector, buf) != 0)) {

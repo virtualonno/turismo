@@ -1,5 +1,6 @@
-extern char g_gtmain_flare_alloc_bitmap[];
-int crt_memset();
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 
 void clear_smoke_particles(void)
 {

@@ -1,12 +1,13 @@
 #include "vs_screen.h"
+#include "heap.h"
 
-extern int g_gtmenu_vs_state_ptr;
-void mc_request_finish();
-int heap_free();
+struct VsState;
+extern struct VsState *g_gtmenu_vs_state_ptr;
+void mc_request_finish(void *req);
 
-int vs_screen_free(void)
+void vs_screen_free(void)
 {
-    mc_request_finish(g_gtmenu_vs_state_ptr + 0x16);
-    heap_free(g_gtmenu_vs_state_ptr);
-    return heap_free(g_gtmenu_vs_save_buf_ptr);
+    mc_request_finish((int)g_gtmenu_vs_state_ptr + 0x16);
+    heap_free((void *)g_gtmenu_vs_state_ptr);
+    heap_free(g_gtmenu_vs_save_buf_ptr);
 }

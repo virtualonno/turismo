@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 struct EngineTurboBoostParams {
     char before_boost_curve_padding[148];
     short center[2];

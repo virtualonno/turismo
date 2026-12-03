@@ -1,10 +1,4 @@
-typedef struct {
-    short count;
-    char flags;
-    char mode;
-    short *axis;
-    short *values;
-} CurveSamples;
+#include "gtmain_internal.h"
 
 void car_build_tire_curves(unsigned char *x0, unsigned char *y0,
                   unsigned char *z0, unsigned char *w0, int n,

@@ -1,11 +1,10 @@
 /* Starts the controllers: clears the pad state and has the BIOS receive
    each port's packets into its own 64-byte buffer. */
+#include "gt_crt.h"
+#include "gtend_internal.h"
 
-extern char g_gtend_pad_mgr_buf[];
-extern char g_gtend_pad_dma_bufs[];
 void PadInitDirect();
 void PadStartCom();
-int crt_memset();
 
 void pad_init(void)
 {

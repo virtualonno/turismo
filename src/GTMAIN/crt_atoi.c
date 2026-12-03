@@ -1,3 +1,5 @@
+#include "gt_crt.h"
+
 int crt_atoi(const char *s)
 {
     int sign;

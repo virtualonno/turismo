@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 typedef struct {
     int type;
     unsigned int flags : 31;
@@ -13,18 +15,17 @@ typedef struct {
     unsigned int flags;
     char after_flags_padding[88];
     MenuNode *pending;
-} MenuState;
+} PageAnchorState;
 
-extern char g_gtmenu_page_parse_flags[];
 
 void begin_page_anchor(MenuNode *node)
 {
     MenuPayload *data = node->data;
-    MenuState *state;
+    PageAnchorState *state;
 
     if (!data->active) {
         data->active = -1;
-        state = (MenuState *)g_gtmenu_page_parse_flags;
+        state = (PageAnchorState *)g_gtmenu_page_parse_flags;
         state->pending = node;
         state->flags |= 0x100;
     }

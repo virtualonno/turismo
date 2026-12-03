@@ -15,7 +15,6 @@ struct IntrChainEntry {
 #define PAD_INTR_PRIORITY 1
 
 extern void _send_pad(void);
-extern long _SendPAD(char *buf1, long len1, char *buf2, long len2);
 
 extern void _patch_pad(void);
 extern long EnablePAD(void);
@@ -26,8 +25,6 @@ extern long StartPAD2(void);
 extern void StopPAD2(void);
 extern void SysEnqIntRP(int priority, void *chain);
 extern void SysDeqIntRP(int priority, void *chain);
-extern long AddDrv(void *dcb);
-extern long DelDrv(char *name);
 
 extern long SendPAD(char *buf1, long len1, char *buf2, long len2);
 

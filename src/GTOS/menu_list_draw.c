@@ -1,12 +1,7 @@
 #include "menu_list.h"
+#include "gtos_internal.h"
 
 struct Item;
-struct ChoiceDraw {
-    char current, previous;
-    short x, y, prev_x, prev_y;
-    unsigned char alpha, prev_alpha;
-};
-extern signed char blink_on;
 int menu_palette_color(int, int);
 void draw_arrow_up(int, int, int, int);
 void draw_arrow_down(int, int, int, int);
@@ -15,7 +10,7 @@ void draw_arrow_left(int, int, int, int);
 void menu_list_draw_item();
 void *add_draw_mode(unsigned int *, unsigned short);
 
-void menu_list_draw(struct ChoiceDraw *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags)
+void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags)
 {
     short prev_x, prev_y, cur_x, cur_y;
     int prev_alpha = 0;

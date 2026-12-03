@@ -3,18 +3,18 @@
 
 /* VS results screen setup: titles the screen for the winner or a draw, formats
    the total time, looks up the car and course names and starts the music. */
+#include "gtmain_internal.h"
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char g_jp_str_800928E8[];
-extern char g_jp_str_800928F8[];
-extern char g_jp_str_80092908[];
+extern char k_gtmain_str_player1_win[];
+extern char k_gtmain_str_player2_win[];
+extern char k_gtmain_str_draw[];
 #endif
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern struct GTScreenDescriptor vs_result_screen;
 #else
-extern char vs_result_screen[];
+extern struct GTScreenDescriptor vs_result_screen;
 #endif
-extern unsigned char current_course;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_loc_string_block[];
 #endif
@@ -33,14 +33,11 @@ int vs_result_init(void)
     int winner;
     struct ResultMenu *menu = &RESULT_MENU;
 
-    screen = (struct GTScreenDescriptor *)&vs_result_screen;
-    __asm__("" : "=r"(screen) : "0"(screen));
+    __asm__("" : "=r"(screen) : "0"(&vs_result_screen));
 #if defined(VERSION_US) || defined(VERSION_EU)
-    title = g_gtmain_loc_string_block + 0x76a;
-    __asm__("" : "=r"(title) : "0"(title));
+    __asm__("" : "=r"(title) : "0"(g_gtmain_loc_string_block + 0x76a));
     screen->title = title;
     winner = menu->new_record;
-    __asm__("" : "=r"(winner) : "0"(winner));
     switch (winner) {
     case 0:
         screen->title = title - 0x30;
@@ -50,19 +47,19 @@ int vs_result_init(void)
         break;
     }
 #else
-    screen->title = g_jp_str_80092908;
+    screen->title = k_gtmain_str_draw;
     winner = menu->new_record;
-    __asm__("" : "=r"(winner) : "0"(winner));
     switch (winner) {
     case 0:
-        screen->title = g_jp_str_800928E8;
+        screen->title = k_gtmain_str_player1_win;
         break;
     case 1:
-        screen->title = g_jp_str_800928F8;
+        screen->title = k_gtmain_str_player2_win;
         break;
     }
 #endif
-    format_race_time(menu->total_text, menu->total);
+    winner = menu->total;
+    format_race_time(menu->total_text, winner);
     menu->car_name = (char *)car_name_by_index(((unsigned short *)menu->total_records)[4]);
     menu->course_name = strip_arcade_course_prefix((char *)course_name_by_index(current_course));
     result_start_music(2);

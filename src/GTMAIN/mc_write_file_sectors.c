@@ -1,7 +1,6 @@
 /* Memory card file write: writes whole 128-byte sectors of a file and waits for the card. */
-void mc_select_port();
-int mc_wait();
-int mc_start_write();
+#include "gtmain_internal.h"
+
 static int mc_write_file_sectors(int port, char *name, void *buf, int sector, int count)
 {
     mc_select_port(port);

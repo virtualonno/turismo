@@ -1,12 +1,12 @@
 /* XA streaming: start the stream from the current read position unless it is already reading. */
 #include "xa_stream.h"
+#include <sys/types.h>
+#include <libapi.h>
+#include "gtmain_internal.h"
 
 extern unsigned char g_gtmain_xa_pending_request;
-extern unsigned char g_gtmain_cd_active_cmd_state;
 int cd_poll_disc_ready(void);
 int cd_check_xa_status(int);
-void EnterCriticalSection(void);
-void ExitCriticalSection(void);
 
 void xa_resume(void)
 {

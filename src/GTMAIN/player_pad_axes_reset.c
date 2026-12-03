@@ -1,4 +1,6 @@
 /* Player pad: clears the analog mask and centres the steering, accelerator and brake axes. */
+#include "gtmain_internal.h"
+
 void reset_player_pad_axes(char *pad)
 {
     pad[0x52] = 0;

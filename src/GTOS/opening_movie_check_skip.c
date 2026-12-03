@@ -1,15 +1,11 @@
-int read_pad0_state(void);
-int gtos_pad_update(void);
+#include "gtos_internal.h"
+
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 int rng_next(int);
 extern int g_gtos_frame_lcg_rng_seed;
 #endif
 
-typedef struct {
-    unsigned char header_padding[4];
-    unsigned short pressed;
-} GtosControllerInputState;
 
 int opening_movie_check_skip(void)
 {

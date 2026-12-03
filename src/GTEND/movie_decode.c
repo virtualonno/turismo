@@ -1,8 +1,8 @@
 #include <sys/types.h>
 #include <libpress.h>
 #include "mdec_slice.h"
+#include "gtend_internal.h"
 
-extern char *g_gtend_movie_slice_buf;
 
 void movie_decode_start(MdecSlice *slice, int x, int y, u_long *bs)
 {

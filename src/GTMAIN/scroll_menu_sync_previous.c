@@ -1,5 +1,6 @@
 /* Scroll menu: records the selected row as the previous one. */
 #include "scroll_menu.h"
+#include "gtmain_internal.h"
 
 int scroll_menu_sync_previous_gtmain(struct ScrollMenu *menu)
 {

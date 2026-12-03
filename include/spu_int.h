@@ -140,13 +140,10 @@ extern SpuReverbAttr _spu_rev_attr;
 extern unsigned long _spu_RQvoice;
 extern volatile unsigned long _spu_RQmask;
 extern unsigned short _spu_voice_centerNote[SPU_VOICE_COUNT];
-extern unsigned char _spu_zerobuf[SPU_ZEROBUF_SIZE];
 extern unsigned long _spu_env;
 extern long _spu_isCalled;
 
 extern long _spu_rev_startaddr[SPU_REV_MODE_MAX];
-extern long _spu_rev_workareasize[SPU_REV_MODE_MAX];
-extern SpuReverbPreset _spu_rev_param[SPU_REV_MODE_MAX];
 
 extern SpuMemBlock *_spu_memList;
 extern long _spu_AllocBlockNum;
@@ -164,11 +161,5 @@ extern unsigned long _spu_FsetRXXa(long reg, unsigned long value);
 extern unsigned long _spu_FgetRXXa(long reg, long mode);
 extern void _spu_FsetPCR(long high_priority);
 extern void _SpuDataCallback(void (*func)(void));
-extern unsigned long _SpuSetAnyVoice(long on_off, unsigned long voice_bit, long reg_lo, long reg_hi);
-extern long _SpuIsInAllocateArea(unsigned long addr);
-extern long _SpuIsInAllocateArea_(unsigned long addr);
-extern void _spu_gcSPU(void);
-extern void _spu_setInTransfer(int flag);
-extern int _spu_getInTransfer(void);
 
 #endif /* _SPU_INT_H_ */

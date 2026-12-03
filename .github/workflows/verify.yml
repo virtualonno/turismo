@@ -3,7 +3,7 @@
 # On the upstream repository this workflow publishes the committed objdiff report(s)
 # exported from verified local builds and states plainly in the job summary that
 # this run did not compile in CI. On forks nothing is uploaded.
-name: Verify Build
+name: Publish match reports
 
 on:
   push:
@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   verify:
+    name: Publish match reports
     runs-on: ubuntu-latest
     env:
       IS_FORK: ${{ github.event.repository.fork }}

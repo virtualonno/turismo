@@ -15,3 +15,10 @@ void car_set_ai_pedal_flags(CarPhys *car)
         car->f7ae |= 0xf0;
     }
 }
+
+/* Clears a car's packed pedal levels (drive mode 4 in update_car_physics). */
+
+void car_clear_pedal_flags(CarPhys *car)
+{
+    car->f7ae = 0;
+}

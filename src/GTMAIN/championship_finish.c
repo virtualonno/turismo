@@ -3,7 +3,7 @@ extern short g_gtmain_finish_phase;
 extern int g_gtmain_finish_phase_timer;
 extern int frame_rate;
 extern int g_gtmain_active_stage_phase;
-void generate_qualifying_times();
+void generate_qualifying_times(int base_time);
 void sort_race_standings();
 void record_player_positions();
 void commit_player_positions();

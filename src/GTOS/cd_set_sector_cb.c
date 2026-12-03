@@ -1,5 +1,6 @@
+#include "gtos_internal.h"
+
 extern int (*g_gtos_cd_sector_callback)(void);
-int cd_read_copy_sector(void);
 
 int cd_set_sector_cb_gtos(int callback)
 {
@@ -14,4 +15,12 @@ int cd_set_sector_cb_gtos(int callback)
     }
     g_gtos_cd_sector_callback = v2;
     return (int)v1;
+}
+
+
+int cd_read_wait(void)
+{
+    do {
+    } while (cd_is_idle() == 0);
+    return *(unsigned char *)&g_gtos_cd_drive_ready_state;
 }

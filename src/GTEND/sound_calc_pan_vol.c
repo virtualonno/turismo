@@ -1,3 +1,5 @@
+#include "gtend_internal.h"
+
 extern unsigned short k_gtend_spu_pan_table[128];
 
 void sound_calc_pan_vol(short *dst, int vol, int pan)

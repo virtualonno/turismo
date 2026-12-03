@@ -1,110 +1,103 @@
-unsigned int frustum_cull_points(void *a0, void *a1, int a2)
-{
-    register int p0 __asm__("$4") = (int)a0;
-    register int p1 __asm__("$5") = (int)a1;
-    register int p2 __asm__("$6") = a2;
-    register unsigned int v0 __asm__("$2");
-    register unsigned int v1 __asm__("$3");
+/* View-frustum outcode test for an array of 3D points using the GTE clip planes. */
+#include "gt_render.h"
+#include "camera_view.h"
 
-    __asm__ volatile (
-        ".set noreorder\n\t"
-        "move $7, %3\n\t"
-        "move $8, %4\n\t"
-        "lwc2 $0, 0($7)\n\t"
-        "lwc2 $1, 4($7)\n\t"
-        "move $12, $0\n\t"
-        "addiu $11, $0, -1\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a180001\n\t"
-        "lhu $24, 8(%2)\n\t"
-        "lh $15, 4(%2)\n\t"
-        "lh $14, 6(%2)\n\t"
-        "beq $8, $0, 8f\n\t"
-        "addiu $13, $0, -1\n\t"
-        "1:\n\t"
-        "lw %3, 8($7)\n\t"
-        "lw %4, 12($7)\n\t"
-        "cfc2 $10, $31\n\t"
-        "mfc2 $2, $9\n\t"
-        "mfc2 $3, $10\n\t"
-        "mfc2 %2, $11\n\t"
-        "mfc2 $9, $14\n\t"
-        "addiu $8, $8, -1\n\t"
-        "addiu $7, $7, 8\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a4be012\n\t"
-        "andi $2, $2, 0xffff\n\t"
-        "sll $3, $3, 16\n\t"
-        "or $2, $2, $3\n\t"
-        "mtc2 $2, $2\n\t"
-        "mtc2 %2, $3\n\t"
-        "mtc2 %3, $0\n\t"
-        "mtc2 %4, $1\n\t"
-        "mfc2 $2, $9\n\t"
-        "mfc2 $3, $10\n\t"
-        "subu %2, %2, $24\n\t"
-        "srl %2, %2, 31\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a4ce012\n\t"
-        "sra $2, $2, 31\n\t"
-        "andi $2, $2, 0x0002\n\t"
-        "or %2, %2, $2\n\t"
-        "sra $3, $3, 31\n\t"
-        "andi $3, $3, 0x0004\n\t"
-        "bgez $10, 2f\n\t"
-        "or %2, %2, $3\n\t"
-        "ori %2, %2, 0x0020\n\t"
-        "2:\n\t"
-        "mfc2 $2, $9\n\t"
-        "mfc2 $3, $10\n\t"
-        "sra $2, $2, 31\n\t"
-        "andi $2, $2, 0x0008\n\t"
-        "or %2, %2, $2\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a180001\n\t"
-        "sra $3, $3, 31\n\t"
-        "andi $3, $3, 0x0010\n\t"
-        "or %2, %2, $3\n\t"
-        "sll $2, $9, 16\n\t"
-        "sra $2, $2, 16\n\t"
-        "move $3, $0\n\t"
-        "bgez $2, 3f\n\t"
-        "sra %3, $9, 16\n\t"
-        "addiu $3, $0, 2\n\t"
-        "3:\n\t"
-        "slt $2, $2, $15\n\t"
-        "bne $2, $0, 4f\n\t"
-        "nop\n\t"
-        "ori $3, $3, 0x0004\n\t"
-        "4:\n\t"
-        "bgez %3, 5f\n\t"
-        "slt $2, %3, $14\n\t"
-        "ori $3, $3, 0x0008\n\t"
-        "5:\n\t"
-        "bne $2, $0, 6f\n\t"
-        "nop\n\t"
-        "ori $3, $3, 0x0010\n\t"
-        "6:\n\t"
-        "bgez $10, 7f\n\t"
-        "nop\n\t"
-        "move $3, $0\n\t"
-        "7:\n\t"
-        "or $12, $12, %2\n\t"
-        "and $11, $11, %2\n\t"
-        "bne $8, $0, 1b\n\t"
-        "and $13, $13, $3\n\t"
-        "8:\n\t"
-        "or %1, $11, $13\n\t"
-        "sll %0, $12, 16\n\t"
-        ".set reorder"
-        : "=r"(v0), "=r"(v1), "=r"(p0), "=r"(p1), "=r"(p2)
-        : "2"(p0), "3"(p1), "4"(p2)
-        : "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$24", "memory"
-    );
-    return v1 | v0;
+#define GTE_MTC2(reg, val) \
+    __asm__ volatile (".set noreorder; mtc2 %0, $" #reg "; .set reorder" : : "r"(val))
+#define GTE_CFC2(reg, dst) __asm__ volatile ("cfc2 %0, $" #reg : "=r"(dst))
+
+
+
+unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count)
+{
+    unsigned int and_mask;
+    unsigned int or_mask;
+    unsigned int screen_and;
+    unsigned int near_z;
+    int screen_w;
+    int screen_h;
+
+    GTE_LOAD_V0(pts);
+    /* kept: raise loop-depth weighting on or_mask/and_mask so they beat screen_and in global-alloc */
+    do {
+        or_mask = 0;
+        and_mask = ~0u;
+    } while (0);
+    GTE_RTPS();
+    screen_and = ~0u;
+    near_z = view->near_z;
+    screen_w = view->w;
+    screen_h = view->h;
+
+    while (count != 0) {
+        int next_xy, next_z;
+        int flag;
+        int vx, vy, vz;
+        int sxy;
+        int d0, d1;
+        unsigned int code;
+        unsigned int scode;
+        int sx, sy;
+
+        next_xy = pts[1].xy;
+        next_z = pts[1].z;
+        GTE_CFC2(31, flag);
+        GTE_MFC2(9, vx);
+        GTE_MFC2(10, vy);
+        GTE_MFC2(11, vz);
+        GTE_MFC2(14, sxy);
+        count--;
+        pts++;
+        GTE_LLIR();
+
+        GTE_MTC2(2, (vx & 0xffff) | (vy << 16));
+        GTE_MTC2(3, vz);
+        GTE_MTC2(0, next_xy);
+        GTE_MTC2(1, next_z);
+
+        GTE_MFC2(9, d0);
+        GTE_MFC2(10, d1);
+        code = (unsigned int)(vz - near_z) >> 31;
+        GTE_LCV1();
+        d0 >>= 31;
+        d0 &= 2;
+        code |= d0;
+        d1 >>= 31;
+        d1 &= 4;
+        code |= d1;
+        if (flag < 0)
+            code |= 0x20;
+
+        GTE_MFC2(9, d0);
+        GTE_MFC2(10, d1);
+        d0 >>= 31;
+        d0 &= 8;
+        code |= d0;
+        GTE_RTPS();
+        d1 >>= 31;
+        d1 &= 0x10;
+        code |= d1;
+
+        sx = (short)sxy;
+        scode = 0;
+        sy = sxy >> 16;
+        if (sx < 0)
+            scode |= 2;
+        if (sx >= screen_w)
+            scode |= 4;
+        if (sy < 0)
+            scode |= 8;
+        if (sy >= screen_h)
+            scode |= 0x10;
+        if (flag < 0)
+            scode = 0;
+
+        or_mask |= code;
+        and_mask &= code;
+        screen_and &= scode;
+    }
+
+    return (and_mask | screen_and) | (or_mask << 16);
 }
+
 asm("\t.globl\tfrustum_test_points\nfrustum_test_points = frustum_cull_points\n");

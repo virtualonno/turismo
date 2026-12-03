@@ -8,8 +8,7 @@
 
 extern char g_gtos_mc_save_area[];
 extern int g_gtos_mc_busy_vsync_cb;
-/* kept: the plain form compiles differently; cause not established */
-asm("\t.comm\tgtos_mc_op_state, 1200\n");
+asm("\t.extern\tgtos_mc_op_state, 1200\n");
 
 int menu_screen_noop(void);
 

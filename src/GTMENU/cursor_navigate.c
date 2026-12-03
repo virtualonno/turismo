@@ -1,9 +1,4 @@
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} CursorNavRect;
+#include "nav_rect.h"
 
 extern int g_gtmenu_cursor_gliding;
 static short k_gtmenu_nav_dir_vectors[10][2] = {
@@ -21,14 +16,14 @@ static short k_gtmenu_nav_dir_vectors[10][2] = {
 extern int g_gtmenu_cursor_cur_x;
 extern int g_gtmenu_nav_rect_count;
 extern int g_gtmenu_cursor_cur_y;
-extern CursorNavRect *g_gtmenu_nav_rects;
+extern NavRect *g_gtmenu_nav_rects;
 
 void cursor_move_to_rect(int);
-int fixed_sqrt();
+int fixed_sqrt(unsigned int value, int fraction);
 
 int cursor_navigate_dir_gtmenu(int direction)
 {
-    CursorNavRect *rects = g_gtmenu_nav_rects;
+    NavRect *rects = g_gtmenu_nav_rects;
     int count = g_gtmenu_nav_rect_count;
     short *dir = k_gtmenu_nav_dir_vectors[direction];
     int best_idx = -1;

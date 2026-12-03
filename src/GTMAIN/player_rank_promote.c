@@ -1,4 +1,4 @@
-extern unsigned char g_gtmain_grid_order_map[];
+#include "gtmain_internal.h"
 
 void promote_player_rank_slot(void)
 {

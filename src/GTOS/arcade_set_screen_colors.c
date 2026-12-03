@@ -1,63 +1,39 @@
 #include <sys/types.h>
 #include <stdio.h>
+#include "gt_screen_descriptor.h"
 #include "texture_sprite.h"
 #include "menu_list.h"
+#include "carcade.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtos_loc_strings_buf[];
 extern TextureSprite g_gtos_arcade_maker_logo_sprites[];
 extern TextureSprite g_gtos_arcade_mode_banner_sprs[];
 int arcade_top_update(void);
-int arcade_top_draw();
+int arcade_top_draw(int ot, int x, int y, int state, int brightness);
 int arcade_top_enter(void);
 int arcade_top_return(void);
 int arcade_level_update(void);
-int arcade_level_draw();
+int arcade_level_draw(int ot, int x, int y, int state, int brightness);
 int arcade_level_enter(void);
 int arcade_level_return(void);
 int maker_select_update(void);
-#ifdef VERSION_US
-void maker_select_draw(void);
+int maker_select_draw(int ot, int x, int y, int state, int brightness);
 #define FN_ARC_MFR_DRAW maker_select_draw
-#else
-void maker_select_draw(void);
-#define FN_ARC_MFR_DRAW maker_select_draw
-#endif
 int battle_2p_enter(void);
-void maker_select_enter(void);
-void menu_screen_noop(void);
-void machine_select_update(void);
-void machine_select_draw(void);
+int maker_select_enter(void);
+int menu_screen_noop(void);
+int machine_select_update(void);
+int machine_select_draw(int ot, int x, int y, int unused, int alpha);
 int machine_select_enter(void);
-void machine_select_return(void);
-void course_select_update(void);
-void course_select_draw(void);
+int machine_select_return(void);
+int course_select_update(void);
+int course_select_draw(int ot, int x, int y, int fb_y, int fade);
 int course_select_enter(void);
-void battle_2p_update(void);
-void battle_2p_select_draw(void);
+int battle_2p_update(void);
+int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade);
 int battle_2p_return(void);
 
-struct ArcadeSimpleMenuItem {
-    unsigned int flags;
-    void *ptr;
-};
-struct ArcadeDualMenuItem {
-    unsigned int flags;
-    void *a;
-    void *b;
-};
-struct MenuHdr {
-    unsigned int a;
-    void *b;
-    unsigned int c;
-    unsigned int d;
-};
-struct ListHdr {
-    unsigned int a;
-    unsigned int b;
-    void *c;
-    unsigned int d;
-};
 
 static struct ArcadeSimpleMenuItem s_quick_arcade_menu_items[6] = {
     { 0, g_gtos_loc_strings_buf + 0x0667 },
@@ -201,27 +177,27 @@ asm(
 );
 #else
 extern char g_gtos_strings_jp[];
-void arcade_top_update(void);
-void arcade_top_draw(void);
-void arcade_top_enter(void);
-void arcade_top_return(void);
-void arcade_level_update(void);
-void arcade_level_draw(void);
-void arcade_level_enter(void);
-void arcade_level_return(void);
+int arcade_top_update(void);
+int arcade_top_draw(int ot, int x, int y, int state, int brightness);
+int arcade_top_enter(void);
+int arcade_top_return(void);
+int arcade_level_update(void);
+int arcade_level_draw(int ot, int x, int y, int state, int brightness);
+int arcade_level_enter(void);
+int arcade_level_return(void);
 int maker_select_update(void);
-void maker_select_draw(void);
-void maker_select_enter(void);
-void menu_screen_noop(void);
-void machine_select_update(void);
-void machine_select_draw(void);
+int maker_select_draw(int ot, int x, int y, int state, int brightness);
+int maker_select_enter(void);
+int menu_screen_noop(void);
+int machine_select_update(void);
+int machine_select_draw(int ot, int x, int y, int unused, int alpha);
 int machine_select_enter(void);
-void machine_select_return(void);
-void course_select_update(void);
-void course_select_draw(void);
+int machine_select_return(void);
+int course_select_update(void);
+int course_select_draw(int ot, int x, int y, int fb_y, int fade);
 int course_select_enter(void);
-void battle_2p_update(void);
-void battle_2p_draw(void);
+int battle_2p_update(void);
+int battle_2p_draw(int ot, int x, int y, int state, int fade);
 int battle_2p_enter(void);
 int battle_2p_return(void);
 
@@ -262,12 +238,14 @@ asm(
 );
 #endif
 
+/* Writes the mode's banner palette index (one byte at GTScreenDescriptor.banner_palette,
+ * offset +24) into the maker, machine, and course select screen descriptors. */
 void arcade_set_screen_colors(int idx)
 {
-    unsigned char val;
+    unsigned char palette_id;
 
-    val = k_gtos_arcade_mode_palette_ids[idx];
-    ((unsigned char *)&s_maker_select_screen_desc[6])[0] = val;
-    ((unsigned char *)&s_machine_select_screen_desc[6])[0] = val;
-    ((unsigned char *)&s_course_select_screen_desc[6])[0] = val;
+    palette_id = k_gtos_arcade_mode_palette_ids[idx];
+    ((struct GTScreenDescriptor *)s_maker_select_screen_desc)->banner_palette = palette_id;
+    ((struct GTScreenDescriptor *)s_machine_select_screen_desc)->banner_palette = palette_id;
+    ((struct GTScreenDescriptor *)s_course_select_screen_desc)->banner_palette = palette_id;
 }

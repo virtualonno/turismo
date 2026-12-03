@@ -3,7 +3,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 
-int fixed_sqrt();
+int fixed_sqrt(unsigned int value, int fraction);
 
 int camera_distance(VECTOR *dir)
 {

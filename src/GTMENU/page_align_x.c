@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 typedef struct {
     unsigned short cur_x;
     unsigned char after_cursor_x_padding[6];
@@ -8,7 +10,6 @@ typedef struct {
 } PageCursorState;
 
 extern PageCursorState g_gtmenu_page_cursor_state;
-extern short g_gtmenu_page_line_margins;
 
 int page_align_x(int w)
 {

@@ -1,25 +1,23 @@
 #include "menu_font.h"
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern MenuFontGlyph k_gtmenu_font2_glyphs[];
-extern MenuFontGlyph k_gtmenu_font3_glyphs[];
 extern unsigned short k_gtmenu_jp_sjis_char_table[];
 extern MenuFont g_gtmenu_kanji_font_state;
 int find_char_code(unsigned short *arr, unsigned short target);
 #endif
 
-extern MenuFont g_gtmenu_ascii_font_state;
+extern unsigned char g_gtmenu_ascii_font_state[];
 extern unsigned int *g_gtmenu_pkt_ptr;
 
 void menu_font_draw_text(int ot, int x, int y, char *str_in)
 {
     unsigned char *str = (unsigned char *)str_in;
 #if defined(VERSION_US) || defined(VERSION_EU)
-    MenuFont *f = &g_gtmenu_ascii_font_state;
+    MenuFont *f = (MenuFont *)g_gtmenu_ascii_font_state;
     unsigned int ch = *str;
 
     while (ch != 0) {
-        MenuFontGlyphWords *gp;
+        MenuFontGlyphWords *glyph;
         unsigned int **kern;
         int color;
         unsigned short clut;
@@ -27,30 +25,24 @@ void menu_font_draw_text(int ot, int x, int y, char *str_in)
         unsigned int next;
 
         ch &= 0xff;
-        gp = &((MenuFontGlyphWords *)f->glyphs)[ch];
+        glyph = &((MenuFontGlyphWords *)f->glyphs)[ch];
         kern = f->kerning;
         color = f->color;
         clut = f->clut;
-        w0 = gp->uvSize;
-        w1 = gp->offset;
+        w0 = glyph->uvSize;
+        w1 = glyph->offset;
         gh = w0 >> 24;
         if (gh != 0) {
             unsigned int gw = (w0 >> 16) & 0xff;
             unsigned int *p = g_gtmenu_pkt_ptr;
             int gy;
-            register unsigned int ot_next __asm__("$5");
+            unsigned int ot_next, p8;
             g_gtmenu_pkt_ptr = p + 5;
-            __asm__ volatile("" : : : "memory");
             gy = y + ((w1 >> 8) & 0xff) - 4;
-            __asm__ volatile("" : "=r"(gy) : "0"(gy));
-            {
-                register unsigned int p8 __asm__("$4") = (unsigned int)p << 8;
-                __asm__ volatile(
-                    "lwl %0, 2(%1)\n\t"
-                    "swl %2, 2(%1)\n\t"
-                    "swl %0, 2(%3)"
-                    : "=&r"(ot_next) : "r"(ot), "r"(p8), "r"(p) : "memory");
-            }
+            p8 = (unsigned int)p << 8;
+            __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot));
+            __asm__ volatile ("swl %0, 2(%1)" : : "r"(p8), "r"(ot) : "memory");
+            __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
             ((unsigned char *)p)[3] = 4;
             p[1] = color;
             ((short *)p)[4] = x;
@@ -82,7 +74,7 @@ void menu_font_draw_text(int ot, int x, int y, char *str_in)
     }
     font_add_tpage(f, (unsigned int *)ot);
 #else
-    MenuFont *f = &g_gtmenu_ascii_font_state;
+    MenuFont *f = (MenuFont *)g_gtmenu_ascii_font_state;
     int is_kanji = 0;
     int page_x = (g_gtmenu_kanji_font_state.tpage & 0xf) << 6;
     unsigned int ch = *str;
@@ -91,7 +83,7 @@ void menu_font_draw_text(int ot, int x, int y, char *str_in)
         int clut_row0 = page_x >> 4;
         int clut_row1 = clut_row0 | 0x40;
         do {
-            MenuFontGlyphWords *gp;
+            MenuFontGlyphWords *glyph;
             unsigned int **kern;
             int color;
             unsigned short clut;
@@ -122,28 +114,27 @@ void menu_font_draw_text(int ot, int x, int y, char *str_in)
                 { unsigned int lo = *str; ch = find_char_code(k_gtmenu_jp_sjis_char_table, ((ch << 8) & 0xff00) | lo); }
             } else if (is_kanji) {
                 font_add_tpage(f, (unsigned int *)ot);
-                f = &g_gtmenu_ascii_font_state;
+                f = (MenuFont *)g_gtmenu_ascii_font_state;
                 is_kanji = 0;
             }
 
-            gp = &((MenuFontGlyphWords *)f->glyphs)[ch];
+            glyph = &((MenuFontGlyphWords *)f->glyphs)[ch];
             kern = f->kerning;
             color = f->color;
             clut = f->clut;
-            w0 = gp->uvSize;
-            w1 = gp->offset;
+            w0 = glyph->uvSize;
+            w1 = glyph->offset;
             gh = w0 >> 24;
             if (gh != 0) {
                 unsigned int gw = (w0 >> 16) & 0xff;
                 int gy = y + ((w1 >> 8) & 0xff);
                 unsigned int *p = g_gtmenu_pkt_ptr;
-                register unsigned int ot_next __asm__("$4");
+                unsigned int ot_next;
+                unsigned int sh = (unsigned int)p << 8;
                 g_gtmenu_pkt_ptr = p + 5;
-                __asm__ volatile(
-                    "lwl %0, 2(%1)\n\t"
-                    "swl %2, 2(%4)\n\t"
-                    "swl %0, 2(%3)"
-                    : "=&r"(ot_next) : "r"(ot), "r"((unsigned int)p << 8), "r"(p), "r"(ot) : "memory");
+                __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot));
+                __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot) : "memory");
+                __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
                 ((unsigned char *)p)[3] = 4;
                 p[1] = color;
                 ((short *)p)[4] = x;

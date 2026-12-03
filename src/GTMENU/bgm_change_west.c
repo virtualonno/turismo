@@ -1,7 +1,7 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
-void bgm_change();
-void bgm_change_west(void)
+void bgm_change(int idx);
+void bgm_change_west(int idx)
 {
-    bgm_change();
+    bgm_change(idx);
 }
 #endif

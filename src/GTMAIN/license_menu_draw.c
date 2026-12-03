@@ -1,8 +1,11 @@
 #include "menu_scroll.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+#include "race_font.h"
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char g_jp_str_80092AA0[];
-extern char g_jp_str_80092AB0[];
-extern char g_jp_str_80092AB4[];
+extern char k_gtmain_str_try_session[];
+extern char k_gtmain_fmt_decimal[];
+extern char k_gtmain_fmt_session_num[];
 #endif
 
 char k_gtmain_license_tier_icon_tim[288] = {
@@ -44,8 +47,7 @@ extern signed char g_gtmain_license_award_status;
 extern signed char g_gtmain_license_current_test_idx;
 extern signed char g_gtmain_license_next_test_idx;
 extern signed char g_gtmain_license_unlocked_count;
-asm("\t.comm\tg_gtmain_quick_menu_show_car_flag, 1\n");
-extern signed char g_gtmain_quick_menu_show_car_flag;
+asm("\t.extern\tg_gtmain_quick_menu_show_car_flag, 1\n");
 struct ScrollMenu g_gtmain_license_session_menu = {
     6, 0, 6, 13, (struct ScrollMenuItem *)g_gtmain_license_session_items, 1, 13, 5, 1, 0, 0, 0,
 };
@@ -90,15 +92,13 @@ void draw_license_test_badge(int ot, int x, int y, int col, int n)
     c = (col >> 2) & 0xff;
     draw_rect_outline(ot, &r, c | c << 8 | c << 16);
     font_set_tint(menu_gray_color(col >> 1));
-    font_set_face(1);
+    font_set_face(RACE_FONT_8);
     font_set_mode(0);
     buf[0] = n + '1';
     font_print_string(ot, x - (font_string_width(2, buf) >> 1), y, buf);
 }
 #endif
 
-extern char blink_on;
-extern unsigned char g_gtmain_active_round_or_license_test;
 extern signed char g_gtmain_quick_menu_state[];
 extern const char g_gtmain_str_results_title[];
 int license_test_names(void);
@@ -110,11 +110,10 @@ void draw_license_header();
 void draw_full_screen_image();
 int draw_spaced_text();
 int font_text_width_spaced_gtos_us();
-int draw_arrow_right_gtmain();
+void draw_arrow_right_gtmain(int ot, int x, int y, int color);
 void draw_arrow_left_gtmain();
 void scroll_menu_draw();
 int draw_rect_poly();
-int crt_sprintf_gtos_alias();
 
 void draw_west_label_if_enabled();
 int west_label_width();
@@ -138,14 +137,14 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
     signed char count;
 
     draw_license_header(ot, x, y, alpha);
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     font_set_mode(0);
     font_set_tint(menu_palette_color_gtmain(6, alpha >> 1));
     session = g_gtmain_active_round_or_license_test;
 #if defined(VERSION_US) || defined(VERSION_EU)
     crt_sprintf_gtos_alias(text, g_gtmain_str_results_title + 0x2df, session + 1);
 #else
-    crt_sprintf_gtos_alias(text, g_jp_str_80092AB4, session + 1);
+    crt_sprintf_gtos_alias(text, k_gtmain_fmt_session_num, session + 1);
 #endif
     i = 0;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -189,7 +188,7 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
             dx += 24;
         } while (i < count);
     }
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     half = alpha >> 1;
     on = g_gtmain_license_session_menu.selected == 2;
     active = on;
@@ -198,7 +197,7 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
 #if defined(VERSION_US) || defined(VERSION_EU)
     label = g_gtmain_str_results_title + 0x2c8;
 #else
-    label = g_jp_str_80092AA0;
+    label = k_gtmain_str_try_session;
 #endif
     width = font_text_width_spaced_gtos_us(2, label, 0);
     label_x = x + 72;
@@ -216,16 +215,16 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
 #if defined(VERSION_US) || defined(VERSION_EU)
     crt_sprintf_gtos_alias(text, label + 20, session + 1);
 #else
-    crt_sprintf_gtos_alias(text, g_jp_str_80092AB0, session + 1);
+    crt_sprintf_gtos_alias(text, k_gtmain_fmt_decimal, session + 1);
 #endif
     font_set_tint(menu_gray_color(half));
     if (active) {
         on = 0;
-        font_set_tint(menu_gray_color(menu_pulse_channel_gtmain(0, half)));
+        font_set_tint(menu_gray_color(menu_pulse_channel_gtmain(PULSE_CH_R, half)));
     }
     draw_spaced_text(ot, x + 72 + width, label_y, text, 0);
 #if defined(VERSION_US) || defined(VERSION_EU)
-    font_set_face(1);
+    font_set_face(RACE_FONT_8);
     font_set_tint(menu_palette_color_gtmain(6, half));
 #endif
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -252,11 +251,7 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
     }
     draw_rect_poly(ot + 4, &box, color);
     scroll_menu_height(&g_gtmain_license_session_menu);
-#if defined(VERSION_US) || defined(VERSION_EU)
     scroll_menu_draw(ot, &g_gtmain_license_session_menu, label_x, y + 96, input, alpha, 0, 0);
-#else
-    scroll_menu_draw(ot, &g_gtmain_license_session_menu, label_x, y + 96, input, alpha, 0, 0);
-#endif
     alpha = half;
     draw_full_screen_image(ot + 8000, x, y, alpha, alpha, alpha);
     }

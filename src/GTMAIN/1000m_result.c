@@ -1,7 +1,6 @@
 #include "gt_screen_descriptor.h"
+#include "gtmain_internal.h"
 extern struct GTScreenDescriptor speed_test_results_screen;
-int arc_result_menu(int new_record, int rank, int lap_records, int total_records, int laps, int lap_count, int total, int mode, int arg8, int give_machine);
-void race_menu_set_initial_screen();
 
 int show_1000m_result(int time, int rank, int records)
 {

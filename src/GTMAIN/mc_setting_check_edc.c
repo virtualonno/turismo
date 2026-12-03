@@ -1,7 +1,7 @@
 /* Setting file: 0 when its stored EDC agrees with its contents, -1 when not. */
 #include "setting.h"
+#include "gtmain_internal.h"
 
-int compute_edc_checksum();
 
 int mc_setting_check_edc(struct SettingData *settings)
 {

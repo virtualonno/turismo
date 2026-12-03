@@ -1,9 +1,9 @@
 /* CD: set the drive mode byte, sending CdlSetmode only when the speed bit changes. */
 #include <sys/types.h>
 #include <libcd.h>
+#include <libetc.h>
+#include "gtmain_internal.h"
 
-extern u_char cd_mode[];
-void VSync();
 
 void cd_set_drive_mode(u_char mode)
 {

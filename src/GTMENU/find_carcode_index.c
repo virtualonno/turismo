@@ -1,7 +1,7 @@
 /* The index of the car code equal to code in the car-code list, or -1 when none is. */
-int get_carcode_count();
-int get_carcode_entry();
-int strcmp();
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 
 int find_carcode_index(int code)
 {

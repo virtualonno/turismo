@@ -1,6 +1,6 @@
 /* Draw-mode packet (GP0 0xE1) linked into an ordering table entry: the font's
    texture page, keeping GPUSTAT bits 9-10 (dither, draw to display area). */
-extern unsigned int *g_gtos_gpu_pkt_ptr;
+#include "gtos_internal.h"
 
 void *add_tpage(unsigned short *font, void *ot)
 {

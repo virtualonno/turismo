@@ -1,11 +1,33 @@
+#include "arcade_bonus.h"
 /* Maker select screen, Japan: draw handler for the maker menu. */
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char g_gtos_maker_scroll_menu_jp[];
+struct MenuHdr;
+extern struct MenuHdr g_gtos_maker_scroll_menu_jp;
 void scroll_menu_draw();
 
 int maker_select_draw(int ot, int x, int y, int state, int brightness)
 {
-    scroll_menu_draw(ot, g_gtos_maker_scroll_menu_jp, x + 160, y + 60, state, brightness, 0, 0);
+    scroll_menu_draw(ot, &g_gtos_maker_scroll_menu_jp, x + 160, y + 60, state, brightness, 0, 0);
+    return 0;
+}
+#endif
+
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+void arcade_midi_start(int track_index);
+void arcade_xa_stop();
+void scroll_menu_reset_gtos();
+
+int maker_select_enter(void)
+{
+    int bonus_count;
+    int v2;
+
+    arcade_xa_stop();
+    bonus_count = arcade_bonus_maker_count();
+    v2 = (int)(char *)&g_gtos_maker_scroll_menu_jp;
+    *(char *)v2 = (char)(bonus_count + 6);
+    arcade_midi_start(1);
+    scroll_menu_reset_gtos(v2);
     return 0;
 }
 #endif

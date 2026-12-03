@@ -1,6 +1,6 @@
 #include <sys/types.h>
 #include <stdio.h>
-extern int g_gtmain_tune_car_record_ptr;
+#include "gtmain_internal.h"
 
 int mc_setting_load(char *data, int slot)
 {

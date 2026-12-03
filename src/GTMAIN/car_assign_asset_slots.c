@@ -1,5 +1,7 @@
 /* Gives each car slot the index of its car's texture page (one per distinct car id) and its
  * own CLUT index; returns 1 or 2 when the ids or the slots exceed the loader's limits. */
+#include "gtmain_internal.h"
+
 typedef struct {
     unsigned short id;
     unsigned char color;
@@ -9,8 +11,6 @@ typedef struct {
     char tail_padding[76 - 8];
 } CarAssetSlot;
 
-extern short g_gtmain_car_loader_tex_limit;
-extern short g_gtmain_car_loader_pal_limit;
 
 int car_assign_asset_slots(CarAssetSlot *slots, int count, int *ids, int *tags, int *id_count, int *tag_count)
 {

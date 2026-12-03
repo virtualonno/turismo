@@ -1,4 +1,4 @@
-extern unsigned char g_gtend_pad_packets[][64];
+#include "gtend_internal.h"
 
 unsigned char *pad_get_raw_packet(unsigned int port_slot)
 {

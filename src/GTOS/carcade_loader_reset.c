@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 extern char g_gtos_carcade_stream_busy_eu[];
 extern int g_gtos_carcade_stream_state_eu;
 extern int g_gtos_carcade_stream_slot_eu;
@@ -5,10 +7,10 @@ extern int g_gtos_carcade_stream_substep_eu;
 
 int carcade_begin_read(void)
 {
-    int v1;
+    int busy;
 
-    v1 = *(char *)g_gtos_carcade_stream_busy_eu;
-    if (!(v1 != 1)) {
+    busy = *(char *)g_gtos_carcade_stream_busy_eu;
+    if (!(busy != 1)) {
         return 0;
     }
     *(char *)&g_gtos_carcade_stream_slot_eu = 0;

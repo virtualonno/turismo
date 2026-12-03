@@ -1,7 +1,6 @@
-void gtmenu_cleanup();
-void gtmenu_init();
-int gtmenu_main_loop();
-void heap_init();
+#include "heap.h"
+#include "gtmenu_internal.h"
+
 
 void gtmenu_run(void)
 {

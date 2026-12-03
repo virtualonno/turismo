@@ -1,13 +1,7 @@
 /* Cursor navigation: read the current rect list's saved cursor position. */
+#include "nav_rect.h"
+#include "gtmenu_internal.h"
 
-typedef struct {
-    int count;
-    char data[400];
-    short x;
-    short y;
-} NavRectList;
-
-extern int g_gtmenu_nav_rect_state; /* first word: the current NavRectList */
 
 static void load_cursor_rect_pos(int *x, int *y)
 {

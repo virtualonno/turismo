@@ -1,4 +1,5 @@
 #include "video.h"
+#include "gtmain_internal.h"
 
 void video_apply_draw_env(int buffer_select)
 {

@@ -1,3 +1,5 @@
+#include "engine_curve.h"
+
 typedef struct {
     short count;
     char before_rpms_padding[10];
@@ -17,7 +19,7 @@ typedef struct {
     short torque[16];
 } DynoOut;
 
-int eval_engine_curve();
+int eval_engine_curve(EngineCurve *c, int x);
 
 void compute_dyno_curve(EngineSpec *spec, DynoOut *out)
 {
@@ -57,8 +59,10 @@ void compute_dyno_curve(EngineSpec *spec, DynoOut *out)
         ps = (ps * 1000) / 1014;
 #elif defined(VERSION_EU)
         {
-            int t = ps * 125;
-            __asm__("" : "=r"(t) : "0"(t));
+            /* Under o1_sched_hf (needed by US), reusing t on += ps matches EU's sched1 order without a barrier. */
+            int t = ps * 31;
+            t <<= 2;
+            t += ps;
             ps = (t << 3) / 1014;
         }
 #endif

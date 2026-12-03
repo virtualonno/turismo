@@ -1,34 +1,54 @@
-extern void gtmenu_matrix_mul();
-struct Ctx {
-    char lead_padding[884];
-    short m0[38];
-    short m1[10];
-};
-void wheel_build_matrix(struct Ctx *a0, int a1)
+#include "gte_inline.h"
+#include "car_model_render.h"
+#include "gtmenu_internal.h"
+
+
+void wheel_build_matrix(WheelTransformCtx *ctx, int aspect)
 {
-    register struct Ctx *p __asm__("$2") = a0;
-    register short *dst __asm__("$6") = p->m1;
-    register int v1 __asm__("$3") = p->m1[2];
-    register int v4 __asm__("$4") = p->m1[5];
-    register int v7 __asm__("$7") = p->m1[8];
+    short *dst = ctx->wheel.mat;
+    int x = ctx->wheel.mat[2];
+    int y = ctx->wheel.mat[5];
+    int z = ctx->wheel.mat[8];
+
     __asm__ volatile (
-        ".set noreorder\n\t"
-        "mtc2 %3, $8\n\t"
-        "mtc2 %0, $9\n\t"
-        "mtc2 %1, $10\n\t"
-        "mtc2 %2, $11\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4b98003d\n\t"
+        ".set push; .set noreorder\n\t"
+        "mtc2 %0, $8\n\t"
+        "mtc2 %1, $9\n\t"
+        "mtc2 %2, $10\n\t"
+        "mtc2 %3, $11\n\t"
+        ".set pop"
+        : : "r"(aspect), "r"(x), "r"(y), "r"(z));
+    GTE_GPF12();
+    __asm__ volatile (
+        ".set push; .set noreorder\n\t"
         "mfc2 %0, $9\n\t"
         "mfc2 %1, $10\n\t"
         "mfc2 %2, $11\n\t"
-        ".set reorder"
-        : "=r"(v1), "=r"(v4), "=r"(v7)
-        : "r"(a1), "0"(v1), "1"(v4), "2"(v7)
-    );
-    p->m1[5] = v4;
-    p->m1[2] = v1;
-    p->m1[8] = v7;
-    gtmenu_matrix_mul(dst, p->m0, dst);
+        ".set pop"
+        : "=r"(x), "=r"(y), "=r"(z));
+    ctx->wheel.mat[2] = x;
+    ctx->wheel.mat[5] = y;
+    ctx->wheel.mat[8] = z;
+    gtmenu_matrix_mul(dst, ctx->body.mat, dst);
+}
+
+void wheel_transform_pos(WheelTransformCtx *ctx, int x, int y, int z)
+{
+    int bx, by, bz;
+    x <<= 4;
+    y <<= 4;
+    z <<= 4;
+    ctx->wheel.pos[1] = y;
+    ctx->wheel.pos[0] = x;
+    ctx->wheel.pos[2] = z;
+    rotate_vector_long(ctx->wheel.pos, (int *)ctx->body.mat, ctx->wheel.pos);
+    x = ctx->wheel.pos[0];
+    y = ctx->wheel.pos[1];
+    z = ctx->wheel.pos[2];
+    bx = ctx->body.pos[0];
+    by = ctx->body.pos[1];
+    bz = ctx->body.pos[2];
+    ctx->wheel.pos[0] = bx + x;
+    ctx->wheel.pos[1] = by + y;
+    ctx->wheel.pos[2] = bz + z;
 }

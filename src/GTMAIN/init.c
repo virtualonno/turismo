@@ -8,21 +8,18 @@
 #include <libcd.h>
 #include "mc_events.h"
 #include "psx_hw.h"
+#include "gtmain_internal.h"
 
 extern char g_gtmain_main_vsync_node[];
-extern char g_system_dat_buf[];
-extern char g_gtmain_runtime_lang_cfg[];
 void gtmain_audio_tick(void);
-void spu_read_gtos_state();
-int load_system_dat();
-void pad_init_direct();
+void gtosInit(int state_buf);
+void pad_init_direct(void);
 int vsync_system_init();
-void vsync_list_add();
-void sound_init();
+void sound_init(void);
 void sound_set_rate(int);
-void seq_driver_init();
-void seq_set_rate();
-int spu_set_reverb_mode();
+void seq_driver_init(void);
+void seq_set_rate(int tick_rate);
+int spu_set_reverb_mode(int mode, ...);
 
 /* The fn and prio words of a VSync list node (struct VSyncNode in vsync_list_add's unit). */
 struct VSyncHandler {
@@ -53,7 +50,7 @@ void gtmain_init(void)
     vsync_system_init(1);
     mc_open_events();
     *(volatile unsigned short *)RCNT2_TARGET_ADDR = 0xffff;
-    spu_read_gtos_state(g_gtmain_runtime_lang_cfg);
+    gtosInit(g_gtmain_runtime_lang_cfg);
     node = (struct VSyncHandler *)g_gtmain_main_vsync_node;
     node->fn = gtmain_audio_tick;
     node->prio = -1;

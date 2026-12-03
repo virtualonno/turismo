@@ -1,16 +1,5 @@
-typedef struct {
-    unsigned char state;
-    unsigned char act_cnt;
-    unsigned char dirty;
-    unsigned char v0;
-    unsigned char v1;
-    unsigned char buf[2];
-    unsigned char pad;
-} ActSlot;
-typedef struct {
-    int pad[4];
-    ActSlot slots[8];
-} PadMgr;
+#include "pad_mgr.h"
+
 extern unsigned char k_gtmain_dualshock_act_align_0[];
 int PadGetState(int);
 int PadInfoAct(int, int, int);

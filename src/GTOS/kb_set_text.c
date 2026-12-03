@@ -1,8 +1,7 @@
 /* Text replacement in the on-screen keyboard. */
 #include "keyboard_state.h"
+#include "gt_crt.h"
 
-char *crt_strcpy(char *, const char *);
-int crt_strlen(const char *);
 
 int kb_set_text(KbState *kb, const char *str)
 {

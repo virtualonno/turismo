@@ -1,13 +1,11 @@
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
 extern short g_gtmain_active_car_count;
 extern char g_gtmain_car_slots[];
 extern int g_gtmain_ai_rank_pace_table[];
-void race_timing_reset(void);
-void car_collision_reset(void);
 void race_standings_init(CarSlot *cars, int count);
 void race_standings_update(CarSlot *cars, int count);
-int course_line_pit_entry(int);
 
 void init_race_cars(void)
 {

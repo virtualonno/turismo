@@ -1,344 +1,432 @@
 #include <sys/types.h>
 #include <libgte.h>
+#include <libgpu.h>
+#include "camera_view.h"
+#include "gte_inline.h"
 #include "gt_render.h"
 #include "gt_mesh_render.h"
+#include "gtmain_internal.h"
 
 void clip_poly_flat(void *);
 void clip_poly_g(void *);
 void clip_poly_gt(void *);
 
+typedef union {
+    SVECTOR s;
+    struct {
+        unsigned int xy;
+        unsigned int zp;
+    } w;
+} Vec3Word;
+
+typedef union {
+    struct {
+        short sx;
+        short sy;
+    } s;
+    unsigned int w;
+} SxyWord;
+
+typedef union {
+    struct {
+        unsigned char u;
+        unsigned char v;
+    } b;
+    unsigned short w;
+} UvHalf;
+
 typedef struct {
-    unsigned int *verts;     /* 0 */
-    unsigned int *polys;     /* 4 */
-    int after_polys_padding[10];           /* 8..47 */
-    unsigned short n_f3;     /* 48 */
-    unsigned short n_f4;     /* 50 */
-    unsigned short n_g3;     /* 52 */
-    unsigned short n_g4;     /* 54 */
-    unsigned short n_ft3;    /* 56 */
-    unsigned short n_ft4;    /* 58 */
-    unsigned short n_gt3;    /* 60 */
-    unsigned short n_gt4;    /* 62 */
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int xy0;
+    unsigned int rgb1;
+    unsigned int xy1;
+    unsigned int rgb2;
+    unsigned int xy2;
+    unsigned int rgb3;
+    unsigned int xy3;
+} GpuPolyG4;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int xy0;
+    unsigned int uv0;
+    unsigned int xy1;
+    unsigned int uv1;
+    unsigned int xy2;
+    unsigned int uv2;
+} GpuPolyFT3;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int xy0;
+    unsigned int uv0;
+    unsigned int xy1;
+    unsigned int uv1;
+    unsigned int xy2;
+    unsigned int uv2;
+    unsigned int xy3;
+    unsigned int uv3;
+} GpuPolyFT4;
+
+
+
+typedef struct {
+    unsigned int hdr;
+    unsigned int flags;
+    CVECTOR rgb;
+} ScenePolyF3;
+
+typedef struct {
+    unsigned int hdr;
+    unsigned int w1;
+    CVECTOR rgb;
+} ScenePolyF4;
+
+
+
+typedef struct {
+    unsigned int hdr;
+    unsigned int flags;
+    CVECTOR rgb;
+    unsigned int uv0;
+    unsigned int uv1;
+    unsigned int uv2;
+} ScenePolyFT3;
+
+typedef struct {
+    unsigned int hdr;
+    unsigned int w1;
+    CVECTOR rgb;
+    unsigned int uv0;
+    unsigned int uv1;
+    unsigned int uv23;
+} ScenePolyFT4;
+
+
+
+typedef struct {
+    Vec3Word *verts;             /* 0 */
+    void *polys;                 /* 4 */
+    int after_polys_padding[10]; /* 8..47 */
+    unsigned short n_f3;         /* 48 */
+    unsigned short n_f4;         /* 50 */
+    unsigned short n_g3;         /* 52 */
+    unsigned short n_g4;         /* 54 */
+    unsigned short n_ft3;        /* 56 */
+    unsigned short n_ft4;        /* 58 */
+    unsigned short n_gt3;        /* 60 */
+    unsigned short n_gt4;        /* 62 */
 } CourseMesh;
 
 typedef struct {
-    SVECTOR pos;      /* 0..7 */
-    short sx, sy;     /* 8..11 */
+    Vec3Word pos;     /* 0..7 */
+    SxyWord sxy;      /* 8..11 */
     short u, v;       /* 12..15 */
     unsigned int rgb; /* 16..19 */
     int pad[3];       /* 20..31 */
 } ClipVert;
 
 typedef struct {
-    short flags;        /* 0 */
-    unsigned char u, v; /* 2, 3 */
-    SVECTOR pos;        /* 4..11 */
-    short sx, sy;       /* 12..15 */
+    short flags;      /* 0..1 */
+    UvHalf uv;        /* 2..3 */
+    Vec3Word pos;     /* 4..11 */
+    SxyWord sxy;      /* 12..15 */
 } SubdivVert;
 
 typedef struct {
-    short camera_ptr_lo;
-    short camera_ptr_hi;
-    short scr_w;              /* 4 */
-    short scr_h;              /* 6 */
-    unsigned short near_z;    /* 8 */
-    short pad0a[15];
-    unsigned short pos_shift; /* 40 */
-    short mat_shift;          /* 42 */
-    int cam_pos[3];           /* 44, 48, 52 */
-    SVECTOR obj_cam;          /* 56 */
-    short cam_mat[10];        /* 64 */
-    int cam_trans[3];         /* 84, 88, 92 */
-    short mv_mat[10];         /* 96 */
-    int after_mv_mat_padding[10];
-    unsigned int clip_rgb;    /* 156 */
-    unsigned int subdiv_rgb;  /* 160 */
-    unsigned int clip_tex;    /* 164 */
-    void *clip_ot;            /* 168 */
-    void *clip_pkt;           /* 172 */
-    void *subdiv_last;        /* 176 */
-    void *clip_pkt_out;       /* 180 */
+    CameraView *camera;           /* 0 */
+    short scr_w;                  /* 4 */
+    short scr_h;                  /* 6 */
+    unsigned short near_z;        /* 8 */
+    short pad0a[15];              /* 10..39 */
+    unsigned short pos_shift;     /* 40 */
+    short mat_shift;              /* 42 */
+    int cam_pos[3];               /* 44, 48, 52 */
+    SVECTOR obj_cam;              /* 56 */
+    short cam_mat[10];            /* 64 */
+    int cam_trans[3];             /* 84, 88, 92 */
+    union {
+        short s[10];
+        int w[5];
+    } mv_mat;                     /* 96..115 */
+    int after_mv_mat_padding[10]; /* 116..155 */
+    unsigned int clip_rgb;        /* 156 */
+    unsigned int subdiv_rgb;      /* 160 */
+    unsigned int clip_tex;        /* 164 */
+    void *clip_ot;                /* 168 */
+    void *clip_pkt;               /* 172 */
+    void *subdiv_last;            /* 176 */
+    void *clip_pkt_out;           /* 180 */
     union {
         short clip_nverts;
         int subdiv_thresh;
-    } u184;
+    } u184;                       /* 184 */
     unsigned short subdiv_max_depth; /* 188 */
-    short padbe[3];           /* 190..195 */
-    signed char subdiv_idx[8];/* 196..203 */
-    SubdivVert *subdiv_stk[25]; /* 204..303 */
-    SubdivVert subdiv_v[38];  /* 304..911 (clip_v[4] overlays +20 at 324..451) */
-    CourseMesh *mesh;         /* 912 */
-    unsigned char *verts;     /* 916 */
-    unsigned short *fog_lut;  /* 920 */
-    unsigned int *ot;         /* 924 */
-    unsigned int *pkt;        /* 928 */
-    unsigned char *poly_ptr;  /* 932 */
-    unsigned char *save_v0;   /* 936 */
-    unsigned char *save_v1;   /* 940 */
-    unsigned char *save_v2;   /* 944 */
-    int unused_before_save_hdr;               /* 948 */
-    unsigned int save_hdr;    /* 952 */
-    int pad3bc;               /* 956 */
-    int save_count;           /* 960 */
+    short padbe[3];               /* 190..195 */
+    signed char subdiv_idx[8];    /* 196..203 */
+    SubdivVert *subdiv_stk[25];   /* 204..303 */
+    union {
+        SubdivVert subdiv_v[38];  /* 304..911 */
+        struct {
+            int pad[5];           /* 304..323 (+20 bytes) */
+            ClipVert v[18];       /* 324..899 */
+        } clip;
+    } vbuf;
+    CourseMesh *mesh;             /* 912 */
+    union {
+        Vec3Word *v;
+        unsigned char *b;
+    } verts;                      /* 916 */
+    unsigned short *fog_lut;      /* 920 */
+    union {
+        unsigned int *w;
+        unsigned char *b;
+    } ot;                         /* 924 */
+    void *pkt;                    /* 928 */
+    void *poly_ptr;               /* 932 */
+    void *save_v0;                /* 936 */
+    void *save_v1;                /* 940 */
+    void *save_v2;                /* 944 */
+    int unused_before_save_hdr;   /* 948 */
+    unsigned int save_hdr;        /* 952 */
+    int pad3bc;                   /* 956 */
+    int save_count;               /* 960 */
 } CourseRenderCtx;
 
-#define COURSE_CLIP_V(c) ((ClipVert *)((char *)(c)->subdiv_v + 20))
+#define SMC_CFC2_FLAG(dst) __asm__ volatile ("cfc2 %0, $31" : "=r"(dst))
 
-#define COURSE_CLIP_BACKFACE_TEST(ctx, va, vb, vc, out) do { \
-    register int cx __asm__("$5"); \
-    register int cy __asm__("$6"); \
-    register int cz __asm__("$7"); \
-    register int m1 __asm__("$5"); \
-    register int m2 __asm__("$6"); \
-    register int m3 __asm__("$7"); \
-    register int r0 __asm__("$3"); \
-    register int r1 __asm__("$4"); \
-    register int r2 __asm__("$2"); \
-    register int n1 __asm__("$3"); \
-    register int n2 __asm__("$2"); \
-    register int n3 __asm__("$4"); \
-    cx = (ctx)->obj_cam.vx; \
-    cy = (ctx)->obj_cam.vy; \
-    cz = (ctx)->obj_cam.vz; \
-    __asm__ ("" : "=r"(cx), "=r"(cy), "=r"(cz) : "0"(cx), "1"(cy), "2"(cz)); \
-    { \
-        register int a0 __asm__("$2"); \
-        register int a1 __asm__("$3"); \
-        register int a2 __asm__("$2"); \
-        register int b0 __asm__("$3"); \
-        register int b1 __asm__("$4"); \
-        register int b2 __asm__("$2"); \
-        a0 = (va)->vx; \
-        a1 = (va)->vy; \
-        a0 -= cx; \
-        __asm__ volatile ("ctc2 %0, $0" : : "r"(a0)); \
-        a1 -= cy; \
-        a2 = (va)->vz; \
-        __asm__ volatile ("ctc2 %0, $2" : : "r"(a1)); \
-        b0 = (vc)->vx; \
-        a2 -= cz; \
-        __asm__ volatile ("ctc2 %0, $4" : : "r"(a2)); \
-        b0 -= cx; \
-        b1 = (vc)->vy; \
-        __asm__ volatile ("mtc2 %0, $9" : : "r"(b0)); \
-        b2 = (vc)->vz; \
-        b1 -= cy; \
-        __asm__ volatile ("mtc2 %0, $10" : : "r"(b1)); \
-        b2 -= cz; \
-        __asm__ volatile ("mtc2 %0, $11" : : "r"(b2)); \
-    } \
-    { \
-        register int c0 __asm__("$3"); \
-        register int c1 __asm__("$4"); \
-        register int c2 __asm__("$2"); \
-        c0 = (vb)->vx; \
-        c1 = (vb)->vy; \
-        __asm__ volatile ("nop; nop; c2 0x170000c"); \
-        c2 = (vb)->vz; \
-        c0 -= cx; \
-        c1 -= cy; \
-        c2 -= cz; \
-        __asm__ volatile ( \
-            ".set noreorder\n\t" \
-            "mfc2 %0, $25\n\t" \
-            "mfc2 %1, $26\n\t" \
-            "mfc2 %2, $27\n\t" \
-            ".set reorder" \
-            : "=r"(m1), "=r"(m2), "=r"(m3)); \
-        __asm__ volatile ( \
-            ".set noreorder\n\t" \
-            "mtc2 %0, $9\n\t" \
-            "mtc2 %1, $10\n\t" \
-            "mtc2 %2, $11\n\t" \
-            ".set reorder" \
-            : : "r"(c0), "r"(c1), "r"(c2)); \
-    } \
-    __asm__ volatile ("ctc2 %0, $16" : : "r"((m1 & 0xfff) | ((m2 & 0xfff) << 16))); \
-    m1 >>= 12; \
-    m2 >>= 12; \
-    __asm__ volatile ("ctc2 %0, $17" : : "r"((m3 & 0xfff) | ((m1 & 0xfff) << 16))); \
-    m3 >>= 12; \
-    m1 >>= 12; \
-    __asm__ volatile ("ctc2 %0, $18" : : "r"((m2 & 0xfff) | ((m3 & 0xfff) << 16))); \
-    m2 >>= 12; \
-    m3 >>= 12; \
-    { \
-        register int lo __asm__("$2"); \
-        register int hi __asm__("$3"); \
-        lo = m1 & 0xffff; \
-        hi = m2 << 16; \
-        __asm__ volatile ("ctc2 %0, $19" : : "r"(lo | hi)); \
-    } \
-    __asm__ volatile ("ctc2 %0, $20" : : "r"(m3)); \
-    r0 = *(int *)&(ctx)->mv_mat[0]; \
-    r1 = *(int *)&(ctx)->mv_mat[4]; \
-    __asm__ volatile ("nop; nop; c2 0x45e012"); \
-    r2 = *(int *)&(ctx)->mv_mat[8]; \
-    __asm__ volatile ( \
-        ".set noreorder\n\t" \
-        "ctc2 %3, $0\n\t" \
-        "ctc2 %4, $2\n\t" \
-        "ctc2 %5, $4\n\t" \
-        "mfc2 %0, $25\n\t" \
-        "mfc2 %1, $26\n\t" \
-        "mfc2 %2, $27\n\t" \
-        ".set reorder" \
-        : "=r"(n1), "=r"(n2), "=r"(n3) \
-        : "r"(r0), "r"(r1), "r"(r2)); \
-    n1 >>= 12; \
-    n2 += n1; \
-    n2 >>= 12; \
-    n3 += n2; \
-    (out) = n3; \
-} while (0)
+static inline int smc_ld_v0_rd_opz(unsigned int w0, unsigned int w1)
+{
+    int opz;
+    __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(w0));
+    __asm__ volatile (
+        ".set noreorder\n\t"
+        "mtc2 %1, $1\n\t"
+        "mfc2 %0, $24\n\t"
+        ".set reorder"
+        : "=r"(opz) : "r"(w1));
+    return opz;
+}
 
-#define COURSE_BBOX3_CHECK_R(rx0, rx1, rxc1, rcap, sx0, sx1, sx2, sy0, sy1, sy2, flg, on_reject) do { \
-    { \
-        register int minv __asm__(rx0); \
-        register int x1 __asm__(rx1); \
-        register int c1 __asm__(rxc1); \
-        register int c2 __asm__("$5"); \
-        register int x2 __asm__("$6"); \
-        register int maxv __asm__("$7"); \
-        register int cap __asm__(rcap); \
-        register int lim __asm__("$2"); \
-        register int span __asm__("$3"); \
-        minv = sx0; x1 = sx1; x2 = sx2; __asm__ ("" : "=r"(minv), "=r"(x1), "=r"(x2) : "0"(minv), "1"(x1), "2"(x2)); maxv = minv; \
-        c1 = x1 < minv; c2 = minv < x1; \
-        if (c1) minv = x1; if (c2) maxv = x1; \
-        c1 = x2 < minv; c2 = maxv < x2; \
-        if (c1) minv = x2; cap = 1023; if (c2) maxv = x2; \
-        lim = ctx->scr_w; span = maxv - minv; \
-        if (maxv <= 0) on_reject; \
-        { register int _lt __asm__("$2"); _lt = minv < lim; if (!_lt) on_reject; } \
-        { register int _d __asm__("$2"); _d = cap - span; flg |= _d; } \
-    } \
-    { \
-        register int minv __asm__("$2"); \
-        register int x1 __asm__("$3"); \
-        register int c1 __asm__("$4"); \
-        register int c2 __asm__("$5"); \
-        register int x2 __asm__("$6"); \
-        register int maxv __asm__("$7"); \
-        int lim, span, cap; \
-        minv = sy0; x1 = sy1; x2 = sy2; __asm__ ("" : "=r"(minv), "=r"(x1), "=r"(x2) : "0"(minv), "1"(x1), "2"(x2)); maxv = minv; \
-        c1 = x1 < minv; c2 = minv < x1; \
-        if (c1) minv = x1; if (c2) maxv = x1; \
-        c1 = x2 < minv; c2 = maxv < x2; \
-        if (c1) minv = x2; cap = 511; if (c2) maxv = x2; \
-        lim = ctx->scr_h; span = maxv - minv; \
-        if (maxv <= 0 || minv >= lim) on_reject; \
-        { register int _d __asm__("$2"); _d = cap - span; flg |= _d; } \
-    } \
-} while (0)
+static inline void smc_ld_rgb_ir0(const void *rgb, int ir0)
+{
+    __asm__ volatile (
+        ".set noreorder\n\t"
+        "lwc2 $6, %0\n\t"
+        "mtc2 %1, $8\n\t"
+        ".set reorder"
+        : : "m"(*(const unsigned int *)rgb), "r"(ir0));
+}
 
-#define COURSE_BBOX3_CHECK(sx0, sx1, sx2, sy0, sy1, sy2, flg, on_reject) \
-    COURSE_BBOX3_CHECK_R("$4", "$2", "$3", "$8", sx0, sx1, sx2, sy0, sy1, sy2, flg, on_reject)
+#define SMC_SWC2_AFTER(reg, mem, dep) \
+    __asm__ ("swc2 $" #reg ", %0" : "=m"(mem) : "r"(dep))
 
-#define COURSE_BBOX3_CHECK_GT3(sx0, sx1, sx2, sy0, sy1, sy2, flg, on_reject) \
-    COURSE_BBOX3_CHECK_R("$4", "$2", "$3", "$9", sx0, sx1, sx2, sy0, sy1, sy2, flg, on_reject)
+static inline void smc_ld_rgb_fifo(unsigned int c1, unsigned int c2, unsigned int c3)
+{
+    __asm__ volatile (
+        ".set noreorder\n\t"
+        "mtc2 %0, $20\n\t"
+        "mtc2 %1, $21\n\t"
+        "mtc2 %2, $22\n\t"
+        ".set reorder"
+        : : "r"(c1), "r"(c2), "r"(c3));
+}
 
-#define COURSE_BBOX3_CHECK_FT3(sx0, sx1, sx2, sy0, sy1, sy2, flg, opz_abs, on_reject) do { \
-    { \
-        register int minv __asm__("$2"); \
-        register int x1 __asm__("$3"); \
-        register int c1 __asm__("$4"); \
-        register int c2 __asm__("$5"); \
-        register int x2 __asm__("$6"); \
-        register int maxv __asm__("$7"); \
-        int lim, span, cap; \
-        minv = sx0; x1 = sx1; x2 = sx2; __asm__ ("" : "=r"(minv), "=r"(x1), "=r"(x2) : "0"(minv), "1"(x1), "2"(x2)); maxv = minv; \
-        c1 = x1 < minv; c2 = minv < x1; \
-        if (c1) minv = x1; if (c2) maxv = x1; \
-        c1 = x2 < minv; c2 = maxv < x2; \
-        if (c1) minv = x2; cap = 1023; if (c2) maxv = x2; \
-        lim = ctx->scr_w; span = maxv - minv; \
-        if (maxv <= 0 || minv >= lim) on_reject; \
-        { register int _d __asm__("$2"); _d = cap - span; flg |= _d; } \
-    } \
-    { \
-        register int minv __asm__("$2"); \
-        register int x1 __asm__("$3"); \
-        register int c1 __asm__("$4"); \
-        register int c2 __asm__("$5"); \
-        register int x2 __asm__("$6"); \
-        register int maxv __asm__("$7"); \
-        int lim, span, cap; \
-        minv = sy0; x1 = sy1; x2 = sy2; __asm__ ("" : "=r"(minv), "=r"(x1), "=r"(x2) : "0"(minv), "1"(x1), "2"(x2)); maxv = minv; \
-        c1 = x1 < minv; c2 = minv < x1; \
-        if (c1) minv = x1; if (c2) maxv = x1; \
-        c1 = x2 < minv; c2 = maxv < x2; \
-        if (c1) minv = x2; cap = 511; if (c2) maxv = x2; \
-        lim = ctx->scr_h; span = maxv - minv; \
-        if (maxv <= 0 || minv >= lim) on_reject; \
-        { register int _sm __asm__("$2"); _sm = (opz_abs) < 800; if (!_sm) flg = -1; } \
-        { register int _d __asm__("$2"); _d = cap - span; flg |= _d; } \
-    } \
-} while (0)
+#define SMC_LD_RGB3_AND_IR0(c0, c1_mem, c2_mem, ir0) __asm__ volatile ( \
+    ".set noreorder\n\t" \
+    "lwc2 $21, %0\n\t" \
+    "lwc2 $22, %1\n\t" \
+    "mtc2 %2, $6\n\t" \
+    "mtc2 %2, $20\n\t" \
+    "mtc2 %3, $8\n\t" \
+    ".set reorder" \
+    : : "m"(c1_mem), "m"(c2_mem), "r"(c0), "r"(ir0))
 
-#define COURSE_BBOX4_CHECK_R(rx0, rx1, rxc1, sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject) do { \
-    { \
-        register int minv __asm__(rx0); \
-        register int x1 __asm__(rx1); \
-        register int c1 __asm__(rxc1); \
-        register int x2 __asm__("$5"); \
-        register int maxv __asm__("$6"); \
-        register int c2 __asm__("$7"); \
-        int lim, span, cap; \
-        minv = sx0; x1 = sx1; maxv = minv; \
-        c1 = x1 < minv; c2 = minv < x1; \
-        if (c1) minv = x1; x2 = sx2; if (c2) maxv = x1; \
-        c1 = x2 < minv; c2 = maxv < x2; \
-        if (c1) minv = x2; x1 = sx3; if (c2) maxv = x2; \
-        c1 = x1 < minv; c2 = maxv < x1; \
-        if (c1) minv = x1; cap = 1023; if (c2) maxv = x1; \
-        lim = ctx->scr_w; span = maxv - minv; \
-        if (maxv <= 0) on_reject; \
-        { register int _lt __asm__("$2"); _lt = minv < lim; if (!_lt) on_reject; } \
-        { register int _d __asm__("$2"); _d = cap - span; flg |= _d; } \
-    } \
-    { \
-        register int minv __asm__("$2"); \
-        register int x1 __asm__("$3"); \
-        register int c1 __asm__("$4"); \
-        register int x2 __asm__("$5"); \
-        register int maxv __asm__("$6"); \
-        register int c2 __asm__("$7"); \
-        int lim, span, cap; \
-        minv = sy0; x1 = sy1; maxv = minv; \
-        c1 = x1 < minv; c2 = minv < x1; \
-        if (c1) minv = x1; x2 = sy2; if (c2) maxv = x1; \
-        c1 = x2 < minv; c2 = maxv < x2; \
-        if (c1) minv = x2; x1 = sy3; if (c2) maxv = x2; \
-        c1 = x1 < minv; c2 = maxv < x1; \
-        if (c1) minv = x1; cap = 511; if (c2) maxv = x1; \
-        lim = ctx->scr_h; span = maxv - minv; \
-        if (maxv <= 0 || minv >= lim) on_reject; \
-        { register int _d __asm__("$2"); _d = cap - span; flg |= _d; } \
-    } \
-} while (0)
+static inline void smc_st_clip_v210(CourseRenderCtx *ctx)
+{
+    __asm__ volatile (
+        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
+        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
+        "swc2 $4, %4\n\tswc2 $5, %5"
+        : "=m"(ctx->vbuf.clip.v[2].pos.w.xy), "=m"(ctx->vbuf.clip.v[2].pos.w.zp),
+          "=m"(ctx->vbuf.clip.v[1].pos.w.xy), "=m"(ctx->vbuf.clip.v[1].pos.w.zp),
+          "=m"(ctx->vbuf.clip.v[0].pos.w.xy), "=m"(ctx->vbuf.clip.v[0].pos.w.zp));
+}
 
-#define COURSE_BBOX4_CHECK(sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject) \
-    COURSE_BBOX4_CHECK_R("$4", "$2", "$3", sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject)
+static inline void smc_st_clip_v320(CourseRenderCtx *ctx)
+{
+    __asm__ volatile (
+        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
+        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
+        "swc2 $4, %4\n\tswc2 $5, %5"
+        : "=m"(ctx->vbuf.clip.v[3].pos.w.xy), "=m"(ctx->vbuf.clip.v[3].pos.w.zp),
+          "=m"(ctx->vbuf.clip.v[2].pos.w.xy), "=m"(ctx->vbuf.clip.v[2].pos.w.zp),
+          "=m"(ctx->vbuf.clip.v[0].pos.w.xy), "=m"(ctx->vbuf.clip.v[0].pos.w.zp));
+}
 
-#define COURSE_BBOX4_CHECK_G(sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject) \
-    COURSE_BBOX4_CHECK_R("$2", "$3", "$4", sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject)
+static inline void smc_st_clip_v20(CourseRenderCtx *ctx)
+{
+    __asm__ volatile (
+        "swc2 $2, %0\n\tswc2 $3, %1\n\t"
+        "swc2 $4, %2\n\tswc2 $5, %3"
+        : "=m"(ctx->vbuf.clip.v[2].pos.w.xy), "=m"(ctx->vbuf.clip.v[2].pos.w.zp),
+          "=m"(ctx->vbuf.clip.v[0].pos.w.xy), "=m"(ctx->vbuf.clip.v[0].pos.w.zp));
+}
 
-#define COURSE_TRI_MINMAX_Z(minz, maxz, z1, z2) do { \
-    register int _c1 __asm__("$2"); \
-    register int _c2 __asm__("$3"); \
+static inline void smc_st_subdiv_v210(CourseRenderCtx *ctx)
+{
+    __asm__ volatile (
+        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
+        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
+        "swc2 $4, %4\n\tswc2 $5, %5"
+        : "=m"(ctx->vbuf.subdiv_v[2].pos.w.xy), "=m"(ctx->vbuf.subdiv_v[2].pos.w.zp),
+          "=m"(ctx->vbuf.subdiv_v[1].pos.w.xy), "=m"(ctx->vbuf.subdiv_v[1].pos.w.zp),
+          "=m"(ctx->vbuf.subdiv_v[0].pos.w.xy), "=m"(ctx->vbuf.subdiv_v[0].pos.w.zp));
+}
+
+static inline void smc_st_subdiv_v320(CourseRenderCtx *ctx)
+{
+    __asm__ volatile (
+        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
+        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
+        "swc2 $4, %4\n\tswc2 $5, %5"
+        : "=m"(ctx->vbuf.subdiv_v[3].pos.w.xy), "=m"(ctx->vbuf.subdiv_v[3].pos.w.zp),
+          "=m"(ctx->vbuf.subdiv_v[2].pos.w.xy), "=m"(ctx->vbuf.subdiv_v[2].pos.w.zp),
+          "=m"(ctx->vbuf.subdiv_v[0].pos.w.xy), "=m"(ctx->vbuf.subdiv_v[0].pos.w.zp));
+}
+
+static inline void smc_st_subdiv_v20(CourseRenderCtx *ctx)
+{
+    __asm__ volatile (
+        "swc2 $2, %0\n\tswc2 $3, %1\n\t"
+        "swc2 $4, %2\n\tswc2 $5, %3"
+        : "=m"(ctx->vbuf.subdiv_v[2].pos.w.xy), "=m"(ctx->vbuf.subdiv_v[2].pos.w.zp),
+          "=m"(ctx->vbuf.subdiv_v[0].pos.w.xy), "=m"(ctx->vbuf.subdiv_v[0].pos.w.zp));
+}
+
+#define SMC_LD_V0_MEM(v) __asm__ volatile ( \
+    "lwc2 $0, %0\n\t" \
+    "lwc2 $1, %1" \
+    : : "m"((v).w.xy), "m"((v).w.zp))
+
+#define SMC_LD_SXY012(xy0, xy1, xy2) __asm__ volatile ( \
+    "lwc2 $12, %0\n\t" \
+    "lwc2 $13, %1\n\t" \
+    "lwc2 $14, %2" \
+    : : "m"(xy0), "m"(xy1), "m"(xy2))
+
+static inline int clip_backface_test(CourseRenderCtx *ctx, const SVECTOR *va,
+                                     const SVECTOR *vb, const SVECTOR *vc)
+{
+    int cx = ctx->obj_cam.vx;
+    int cy = ctx->obj_cam.vy;
+    int cz = ctx->obj_cam.vz;
+    int r0, r1, r2;
+    {
+        int ax = va->vx;
+        int ay = va->vy;
+        int az, dx, t, dz;
+        int bx, bz;
+        ax -= cx;
+        __asm__ volatile ("ctc2 %0, $0" : : "r"(ax));
+        ay -= cy;
+        az = va->vz;
+        __asm__ volatile ("ctc2 %0, $2" : : "r"(ay));
+        dx = vc->vx;
+        az -= cz;
+        __asm__ volatile ("ctc2 %0, $4" : : "r"(az));
+        dx -= cx;
+        t = vc->vy;
+        __asm__ volatile ("mtc2 %0, $9" : : "r"(dx));
+        dz = vc->vz;
+        t -= cy;
+        __asm__ volatile ("mtc2 %0, $10" : : "r"(t));
+        dz -= cz;
+        __asm__ volatile ("mtc2 %0, $11" : : "r"(dz));
+        bx = vb->vx;
+        t = vb->vy;
+        GTE_OP0();
+        bz = vb->vz;
+        bx -= cx;
+        t -= cy;
+        bz -= cz;
+        __asm__ volatile (
+            ".set noreorder\n\t"
+            "mfc2 %0, $25\n\t"
+            "mfc2 %1, $26\n\t"
+            "mfc2 %2, $27\n\t"
+            ".set reorder"
+            : "=r"(cx), "=r"(cy), "=r"(cz));
+        __asm__ volatile (
+            ".set noreorder\n\t"
+            "mtc2 %0, $9\n\t"
+            "mtc2 %1, $10\n\t"
+            "mtc2 %2, $11\n\t"
+            ".set reorder"
+            : : "r"(bx), "r"(t), "r"(bz));
+    }
+    __asm__ volatile ("ctc2 %0, $16" : : "r"((cx & 0xfff) | ((cy & 0xfff) << 16)));
+    cx >>= 12;
+    cy >>= 12;
+    __asm__ volatile ("ctc2 %0, $17" : : "r"((cz & 0xfff) | ((cx & 0xfff) << 16)));
+    cz >>= 12;
+    cx >>= 12;
+    __asm__ volatile ("ctc2 %0, $18" : : "r"((cy & 0xfff) | ((cz & 0xfff) << 16)));
+    cy >>= 12;
+    cz >>= 12;
+    __asm__ volatile ("ctc2 %0, $19" : : "r"((cx & 0xffff) | (cy << 16)));
+    __asm__ volatile ("ctc2 %0, $20" : : "r"(cz));
+    r0 = ctx->mv_mat.w[0];
+    r1 = ctx->mv_mat.w[2];
+    GTE_LCIR_SF0();
+    r2 = ctx->mv_mat.w[4];
+    __asm__ volatile (
+        ".set noreorder\n\t"
+        "ctc2 %3, $0\n\t"
+        "ctc2 %4, $2\n\t"
+        "ctc2 %5, $4\n\t"
+        "mfc2 %0, $25\n\t"
+        "mfc2 %1, $26\n\t"
+        "mfc2 %2, $27\n\t"
+        ".set reorder"
+        : "=r"(r0), "=r"(r2), "=r"(r1)
+        : "r"(r0), "r"(r1), "r"(r2));
+    r0 >>= 12;
+    r2 += r0;
+    r2 >>= 12;
+    r1 += r2;
+    return r1;
+}
+
+#define SMC_TRI_MINMAX_Z(minz, maxz, z1, z2, nofog, w1) { \
+    int _c1, _c2; \
     maxz = minz; \
     _c1 = (z1) < minz; _c2 = minz < (z1); \
     if (_c1) minz = (z1); \
     if (_c2) maxz = (z1); \
     _c1 = (z2) < minz; _c2 = maxz < (z2); \
     if (_c1) minz = (z2); \
+    (nofog) = (w1) & 0x400; \
     if (_c2) maxz = (z2); \
-} while (0)
+}
 
-#define COURSE_QUAD_MINMAX_Z(minz, maxz, z1, z2, neg_var) do { \
-    register int _c1 __asm__("$2"); \
-    register int _c2 __asm__("$3"); \
+#define SMC_QUAD_MINMAX_Z_B(minz, maxz, z1, z2, neg_var) { \
+    int _c1, _c2; \
+    maxz = minz; \
+    _c1 = (z1) < minz; _c2 = minz < (z1); \
+    if (_c1) minz = (z1); \
+    if (_c2) maxz = (z1); \
+    _c1 = (z2) < minz; _c2 = maxz < (z2); \
+    if (_c1) minz = (z2); \
+    neg_var = -(neg_var); \
+    if (_c2) maxz = (z2); \
+}
+
+#define SMC_QUAD_MINMAX_Z(minz, maxz, z1, z2, neg_var) do { \
+    int _c1, _c2; \
     maxz = minz; \
     _c1 = (z1) < minz; _c2 = minz < (z1); \
     if (_c1) minz = (z1); \
@@ -349,2599 +437,1966 @@ typedef struct {
     if (_c2) maxz = (z2); \
 } while (0)
 
-CourseMesh *draw_scene_mesh_clipped(CourseRenderCtx *ctx_arg, CourseMesh *mesh_arg)
+#define SMC_BBOX3_CHECK_CAP(ctx, sx0, sx1, sx2, sy0, sy1, sy2, flg, cx, cy, on_reject) { \
+    int cur_val, cmp_val, c2, x2; \
+    { \
+        int minv, maxv; \
+        minv = (sx0); cur_val = (sx1); x2 = (sx2); \
+        maxv = minv; \
+        cmp_val = cur_val < minv; c2 = minv < cur_val; \
+        if (cmp_val) minv = cur_val; if (c2) maxv = cur_val; \
+        cmp_val = x2 < minv; c2 = maxv < x2; \
+        if (cmp_val) minv = x2; (cx) = 1023; if (c2) maxv = x2; \
+        { \
+            int lim = (ctx)->scr_w; \
+            int span = maxv - minv; \
+            if (maxv <= 0) on_reject; \
+            { int _ok = minv < lim; if (!_ok) on_reject; } \
+            { int _d = (cx) - span; flg |= _d; } \
+        } \
+    } \
+    { \
+        int c1, maxv, lim, span; \
+        cur_val = (sy0); cmp_val = (sy1); x2 = (sy2); \
+        maxv = cur_val; \
+        c1 = cmp_val < cur_val; c2 = cur_val < cmp_val; \
+        if (c1) cur_val = cmp_val; if (c2) maxv = cmp_val; \
+        c1 = x2 < cur_val; c2 = maxv < x2; \
+        if (c1) cur_val = x2; (cy) = 511; if (c2) maxv = x2; \
+        lim = (ctx)->scr_h; span = maxv - cur_val; \
+        if (maxv <= 0 || cur_val >= lim) on_reject; \
+        flg |= ((cy) - span); \
+    } \
+}
+
+#define SMC_BBOX3_CHECK(ctx, sx0, sx1, sx2, sy0, sy1, sy2, flg, on_reject) { int _cap; SMC_BBOX3_CHECK_CAP(ctx, sx0, sx1, sx2, sy0, sy1, sy2, flg, _cap, _cap, on_reject); }
+#define SMC_BBOX3_CHECK_SPLIT(ctx, sx0, sx1, sx2, sy0, sy1, sy2, flg, on_reject) { int _cx, _cy; SMC_BBOX3_CHECK_CAP(ctx, sx0, sx1, sx2, sy0, sy1, sy2, flg, _cx, _cy, on_reject); }
+
+#define SMC_BBOX3_CHECK_FT3(ctx, sx0, sx1, sx2, sy0, sy1, sy2, flg, opz_abs, on_reject) { \
+    int minv, x1, c2, x2; \
+    int lim, span, cap; \
+    { int c1, maxv; \
+      minv = (sx0); x1 = (sx1); x2 = (sx2); maxv = minv; \
+      c1 = x1 < minv; c2 = minv < x1; \
+      if (c1) minv = x1; if (c2) maxv = x1; \
+      c1 = x2 < minv; c2 = maxv < x2; \
+      if (c1) minv = x2; cap = 1023; if (c2) maxv = x2; \
+      lim = (ctx)->scr_w; span = maxv - minv; \
+      if (maxv <= 0 || minv >= lim) on_reject; \
+      flg |= (cap - span); } \
+    { int c1, maxv; \
+      minv = (sy0); x1 = (sy1); x2 = (sy2); maxv = minv; \
+      c1 = x1 < minv; c2 = minv < x1; \
+      if (c1) minv = x1; if (c2) maxv = x1; \
+      c1 = x2 < minv; c2 = maxv < x2; \
+      if (c1) minv = x2; cap = 511; if (c2) maxv = x2; \
+      lim = (ctx)->scr_h; span = maxv - minv; \
+      if (maxv <= 0 || minv >= lim) on_reject; \
+      minv = (opz_abs) < 800; \
+      if (!minv) flg = -1; \
+      flg |= (cap - span); } \
+}
+
+#define SMC_BBOX4_CHECK_Y(ctx, sy0, sy1, sy2, sy3, flg, on_reject) { \
+    int minv, x1, c1, x2, maxv, c2; \
+    int lim, span, cap; \
+    minv = (sy0); x1 = (sy1); maxv = minv; \
+    c1 = x1 < minv; c2 = minv < x1; \
+    if (c1) minv = x1; \
+    x2 = (sy2); \
+    if (c2) maxv = x1; \
+    c1 = x2 < minv; c2 = maxv < x2; \
+    if (c1) minv = x2; \
+    x1 = (sy3); \
+    if (c2) maxv = x2; \
+    c1 = x1 < minv; c2 = maxv < x1; \
+    if (c1) minv = x1; \
+    cap = 511; \
+    if (c2) maxv = x1; \
+    lim = (ctx)->scr_h; span = maxv - minv; \
+    if (maxv <= 0 || minv >= lim) on_reject; \
+    flg |= (cap - span); \
+}
+
+#define SMC_BBOX4_CHECK(ctx, sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject) { \
+    { \
+        int minv, x1, c1, x2, maxv, c2; \
+        int lim, span, cap; \
+        minv = (sx0); x1 = (sx1); maxv = minv; \
+        c1 = x1 < minv; c2 = minv < x1; \
+        if (c1) minv = x1; \
+        x2 = (sx2); \
+        if (c2) maxv = x1; \
+        c1 = x2 < minv; c2 = maxv < x2; \
+        if (c1) minv = x2; \
+        x1 = (sx3); \
+        if (c2) maxv = x2; \
+        c1 = x1 < minv; c2 = maxv < x1; \
+        if (c1) minv = x1; \
+        cap = 1023; \
+        if (c2) maxv = x1; \
+        lim = (ctx)->scr_w; span = maxv - minv; \
+        if (maxv <= 0 || minv >= lim) on_reject; \
+        flg |= (cap - span); \
+    } \
+    SMC_BBOX4_CHECK_Y(ctx, sy0, sy1, sy2, sy3, flg, on_reject); \
+}
+
+/* Per-vertex subdivision flag set when GTE RTPS overflow/error flag (sflg) < 0. */
+#define SUBDIV_VERT_PROJ_OVERFLOW 0x20
+
+static inline void subdiv_ft4_clipped(CourseRenderCtx *ctx)
 {
-    register CourseRenderCtx *ctx __asm__("$16");
-    register CourseMesh *mesh __asm__("$2");
-    volatile int nofog_spill;
+    int max_z;
+    SubdivVert *vpool;
+    int depth;
+    SubdivVert **pstack;
+    int and_flags;
+    int min_z;
+    int near_z0;
+    int n;
+    int sflg_i;
+    GpuPolyFT4 *spkt;
 
-    ctx = ctx_arg;
-    mesh = mesh_arg;
-    __asm__ ("" : "=r"(ctx), "=r"(mesh) : "0"(ctx), "1"(mesh));
-
-    /* 1. POLY_F3 */
+    SMC_LD_V0_MEM(ctx->vbuf.subdiv_v[0].pos);
     {
-        register int count __asm__("$24");
-        register unsigned char *poly __asm__("$13");
-        count = mesh->n_f3;
-        poly = ctx->poly_ptr;
-        if (count != 0) {
-            register unsigned int *pkt __asm__("$9");
-            register unsigned int hdr __asm__("$12");
-            register unsigned char *verts __asm__("$3");
-            register unsigned char *v0 __asm__("$18");
-            register unsigned char *v1 __asm__("$17");
-            register unsigned char *v2 __asm__("$25");
-            pkt = ctx->pkt;
-            hdr = *(unsigned int *)poly;
-            verts = ctx->verts;
-            { register unsigned int _i __asm__("$2"); _i = (hdr & 0x3ff) << 3; v0 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i; }
-            __asm__ ("" : "=r"(count) : "0"(count));
-            if (count != 0) {
-                do {
-                    register int flg __asm__("$15");
-                    register int minz __asm__("$8");
-                    register int maxz __asm__("$11");
-                    register int sz2 __asm__("$4");
-                    register int sz3 __asm__("$5");
-                    register int cull __asm__("$4");
-                    
-                    register int ot_bias __asm__("$14");
-                    register int near_z __asm__("$10");
-                    register int hdr_sh __asm__("$19");
-                    register unsigned int cur_hdr __asm__("$6");
-                    register unsigned int w1 __asm__("$7");
-                    register unsigned int nofog __asm__("$20");
-                    register unsigned int *ot_e __asm__("$10");
-                    GTE_LOAD_V012(v2, v1, v0);
-                    count--;
-                    cur_hdr = hdr;
-                    GTE_RTPT();
-                    hdr = *(unsigned int *)(poly + 12);
-                    w1 = *(unsigned int *)(poly + 4);
+        int scr_w;
+        int scr_h;
+        int ir3;
+        unsigned int srgb;
+        void *p;
+        and_flags = 0xffff;
+        vpool = ctx->vbuf.subdiv_v;
+        GTE_RTPS();
+        ir3 = (int)0xf7ffffff;
+        max_z = 0;
+        min_z = 0;
+        n = 4;
+        near_z0 = ctx->near_z;
+        scr_w = ctx->scr_w;
+        scr_h = ctx->scr_h;
+        p = ctx->clip_pkt;
+        srgb = ctx->clip_rgb;
+        ctx->subdiv_stk[1] = vpool + 1;
+        ctx->subdiv_stk[2] = vpool + 2;
+        ctx->subdiv_stk[0] = vpool;
+        ctx->subdiv_stk[3] = vpool + 3;
+        ctx->subdiv_last = p;
+        ctx->clip_pkt_out = p;
+        ctx->subdiv_rgb = srgb & (unsigned int)ir3;
+        do {
+            int sx, sy, f, c;
+            SMC_CFC2_FLAG(sflg_i);
+            GTE_SWC2_V(14, vpool->sxy.w);
+            GTE_MFC2(11, ir3);
+            SMC_LD_V0_MEM(vpool[1].pos);
+            sx = vpool->sxy.s.sx;
+            sy = vpool->sxy.s.sy;
+            GTE_RTPS();
+            n--;
+            f = ir3 < near_z0;
+            if (sx < 0) f |= 2;
+            c = scr_w < sx;
+            f |= c << 2;
+            if (sy < 0) f |= 8;
+            c = scr_h < sy;
+            f |= c << 4;
+            if (sflg_i < 0) f |= SUBDIV_VERT_PROJ_OVERFLOW;
+            {
+                int c_max;
+                unsigned int fm;
+                c_max = f;
+                vpool->flags = c_max;
+                fm = c_max & 0xffff;
+                {
+                    int c_min = ir3 < min_z;
+                    if (c_min) min_z = ir3;
+                }
+                {
+                    c_max = max_z < ir3;
+                    and_flags &= fm;
+                    if (c_max) max_z = ir3;
+                }
+            }
+            vpool++;
+        } while (n != 0);
+    }
+    {
+        int chk;
+        n = ctx->subdiv_max_depth;
+        depth = 0;
+        chk = and_flags & 0x1f;
+        if (chk == 0) {
+            chk = max_z - min_z;
+            n++;
+            chk >>= n;
+            chk = max_z - chk;
+            pstack = ctx->subdiv_stk;
+            if (chk >= near_z0) {
+            ft4_subdiv_top:
+                {
+                    SubdivVert *a, *d, *b, *c;
+                    int scr_w, scr_h, near_z2, n;
+                    b = pstack[1]; c = pstack[2]; a = pstack[0]; d = pstack[3];
                     {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr & 0x3ff) << 3;
-                        __asm__ volatile ("" : "=r"(_i) : "0"(_i));
-                        hdr_sh = (int)(cur_hdr << 1);
-                        verts = ctx->verts;
-                        near_z = ctx->near_z;
-                        v0 = verts + _i;
-                        _i = (hdr >> 7) & 0x1ff8;
-                        v1 = verts + _i;
-                        _i = (hdr >> 17) & 0x1ff8;
-                        v2 = verts + _i;
+                        int vb = b->pos.s.vx, vc = c->pos.s.vx, va = a->pos.s.vx, vd = d->pos.s.vx;
+                        vpool[2].pos.s.vx = (vb + vc) >> 1; vpool[4].pos.s.vx = (vd + va) >> 1;
+                        vpool[1].pos.s.vx = (va + vb) >> 1; vpool[3].pos.s.vx = (vc + vd) >> 1;
+                        vpool[0].pos.s.vx = (va + vb + vc + vd) >> 2;
                     }
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(flg));
-                    GTE_MFC2(17, minz);
-                    GTE_MFC2(18, sz2);
-                    GTE_MFC2(19, sz3);
-                    { register int _s __asm__("$2"); _s = hdr_sh >> 31; ot_bias = _s & 0x60; }
-                    GTE_NCLIP();
-                    COURSE_TRI_MINMAX_Z(minz, maxz, sz2, sz3);
-                    nofog = w1 & 0x400;
-                    GTE_MFC2(24, cull);
                     {
-                        register int _lt __asm__("$2");
-                        _lt = maxz < near_z;
-                        GTE_SWC2(12, *(int *)&COURSE_CLIP_V(ctx)[2].sx);
-                        if (!_lt) {
-                            cull &= (int)cur_hdr;
-                            if (flg < 0) {
-                                cull = 0;
-                                if ((int)cur_hdr < 0) {
-                                    __asm__ volatile (
-                                        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                        "swc2 $4, %4\n\tswc2 $5, %5"
-                                        : "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                    COURSE_CLIP_BACKFACE_TEST(ctx, &COURSE_CLIP_V(ctx)[1].pos, &COURSE_CLIP_V(ctx)[0].pos, &COURSE_CLIP_V(ctx)[2].pos, cull);
-                                }
+                        int vb = b->pos.s.vy, vc = c->pos.s.vy, va = a->pos.s.vy, vd = d->pos.s.vy;
+                        vpool[2].pos.s.vy = (vb + vc) >> 1; vpool[4].pos.s.vy = (vd + va) >> 1;
+                        vpool[1].pos.s.vy = (va + vb) >> 1; vpool[3].pos.s.vy = (vc + vd) >> 1;
+                        vpool[0].pos.s.vy = (va + vb + vc + vd) >> 2;
+                    }
+                    {
+                        int vb = b->pos.s.vz, vc = c->pos.s.vz, va = a->pos.s.vz, vd = d->pos.s.vz;
+                        vpool[2].pos.s.vz = (vb + vc) >> 1; vpool[4].pos.s.vz = (vd + va) >> 1;
+                        vpool[1].pos.s.vz = (va + vb) >> 1; vpool[3].pos.s.vz = (vc + vd) >> 1;
+                        vpool[0].pos.s.vz = (va + vb + vc + vd) >> 2;
+                    }
+                    SMC_LD_V0_MEM(vpool[0].pos);
+                    scr_w = ctx->scr_w;
+                    scr_h = ctx->scr_h;
+                    GTE_RTPS();
+                    {
+                        int vb = b->uv.b.u, vc = c->uv.b.u, va = a->uv.b.u, vd = d->uv.b.u;
+                        vpool[2].uv.b.u = (vb + vc) >> 1; vpool[4].uv.b.u = (vd + va) >> 1;
+                        vpool[1].uv.b.u = (va + vb) >> 1; vpool[3].uv.b.u = (vc + vd) >> 1;
+                        vpool[0].uv.b.u = (va + vb + vc + vd) >> 2;
+                    }
+                    {
+                        int vb = b->uv.b.v, vc = c->uv.b.v, va = a->uv.b.v, vd = d->uv.b.v;
+                        vpool[2].uv.b.v = (vb + vc) >> 1; vpool[4].uv.b.v = (vd + va) >> 1;
+                        vpool[1].uv.b.v = (va + vb) >> 1; vpool[3].uv.b.v = (vc + vd) >> 1;
+                        vpool[0].uv.b.v = (va + vb + vc + vd) >> 2;
+                    }
+                    near_z2 = ctx->near_z;
+                    n = 5;
+                    do {
+                        int sflg, sz, sx, sy, f, cmp;
+                        SMC_CFC2_FLAG(sflg);
+                        GTE_SWC2_V(14, vpool->sxy.w);
+                        GTE_MFC2(11, sz);
+                        SMC_LD_V0_MEM(vpool[1].pos);
+                        sx = vpool->sxy.s.sx;
+                        sy = vpool->sxy.s.sy;
+                        GTE_RTPS();
+                        n--;
+                        f = sz < near_z2;
+                        if (sx < 0) f |= 2;
+                        cmp = scr_w < sx;
+                        f |= cmp << 2;
+                        if (sy < 0) f |= 8;
+                        cmp = scr_h < sy;
+                        f |= cmp << 4;
+                        if (sflg < 0) f |= SUBDIV_VERT_PROJ_OVERFLOW;
+                        vpool->flags = f;
+                        vpool++;
+                    } while (n != 0);
+                    vpool -= 5;
+                }
+                {
+                    unsigned int clut_hi, tpage_hi;
+                    spkt = (GpuPolyFT4 *)ctx->clip_pkt_out;
+                    LWL_OFF(clut_hi, ctx, 165);
+                    tpage_hi = ctx->clip_tex;
+                    __asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));
+                    sflg_i = 3;
+                    do {
+                        SubdivVert *vb = pstack[1];
+                        SubdivVert *va = pstack[0];
+                        SubdivVert *vc = &vpool[1];
+                        if (sflg_i == 0) vb = pstack[-3];
+                        sflg_i--;
+                        if (((va->flags | vb->flags | vc->flags) & SUBDIV_VERT_PROJ_OVERFLOW) == 0) {
+                            int sopz;
+                            unsigned int sub_uv_tail;
+                            int pkt_len_ft;
+                            GpuPolyFT3 *nxt_pkt;
+                            unsigned int srgb;
+                            SMC_LD_SXY012(va->sxy.w, vb->sxy.w, vc->sxy.w);
+                            pkt_len_ft = 7;
+                            nxt_pkt = ((GpuPolyFT3 *)spkt) + 1;
+                            GTE_NCLIP();
+                            srgb = ctx->subdiv_rgb;
+                            LWR_OFF(clut_hi, va, 2);
+                            spkt->rgb0 = srgb;
+                            LWR_OFF(tpage_hi, vb, 2);
+                            spkt->uv0 = clut_hi;
+                            LWR_NEW(sub_uv_tail, vc, 2);
+                            spkt->uv1 = tpage_hi;
+                            spkt->uv2 = sub_uv_tail;
+                            GTE_MFC2(24, sopz);
+                            GTE_SWC2(12, spkt->xy0);
+                            GTE_SWC2(13, spkt->xy1);
+                            if (sopz != 0) {
+                                unsigned int nxt;
+                                GTE_SWC2(14, spkt->xy2);
+                                nxt = (unsigned int)nxt_pkt << 8;
+                                setlen(spkt, pkt_len_ft);
+                                SWL_OFF(nxt, spkt, 2);
+                                ctx->subdiv_last = spkt;
+                                spkt = (GpuPolyFT4 *)nxt_pkt;
                             }
-                            GTE_SWC2(13, *(int *)&COURSE_CLIP_V(ctx)[1].sx);
-                            if (cull >= 0) {
-                                register int z __asm__("$4");
-                                register int fog __asm__("$2");
-                                register int sh __asm__("$2");
-                                sh = ctx->pos_shift;
-                                z = maxz << sh;
-                                if (hdr_sh >= 0) z = minz << sh;
-                                z >>= 13;
+                        }
+                        vpool++;
+                        pstack++;
+                    } while (sflg_i >= 0);
+                    ctx->clip_pkt_out = spkt;
+                    pstack -= 4;
+                    vpool -= 4;
+                }
+                {
+                    int prev;
+                    and_flags = 3;
+                    goto ft4_subdiv_next_child;
+                ft4_subdiv_child_loop:
+                    {
+                        SubdivVert *q0, *q1, *q2, *q3;
+                        int f0, f1, f2, f3;
+                        prev &= 3;
+                        if ((and_flags & 1) == 0) {
+                            q0 = pstack[and_flags];
+                            q1 = &vpool[and_flags + 1];
+                            q2 = &vpool[0];
+                            q3 = &vpool[prev + 1];
+                        } else {
+                            q0 = &vpool[prev + 1];
+                            q1 = pstack[and_flags];
+                            q2 = &vpool[and_flags + 1];
+                            q3 = &vpool[0];
+                        }
+                        f0 = (unsigned short)q0->flags;
+                        f1 = (unsigned short)q1->flags;
+                        f2 = (unsigned short)q2->flags;
+                        f3 = (unsigned short)q3->flags;
+                        and_flags--;
+                        if (((f0 & f1 & f2 & f3) & 0x1f) == 0) {
+                            int any_ovf;
+                            int can_sub;
+                            max_z = ctx->subdiv_max_depth;
+                            any_ovf = (f0 | f1 | f2 | f3) & SUBDIV_VERT_PROJ_OVERFLOW;
+                            can_sub = depth < max_z;
+                            if (any_ovf != 0) {
+                                pstack[4] = q0;
+                                if (can_sub) {
+                                ft4_subdiv_push:
+                                    vpool += 5;
+                                    pstack += 4;
+                                    ctx->subdiv_idx[depth++] = and_flags;
+                                    pstack[1] = q1;
+                                    pstack[2] = q2;
+                                    pstack[3] = q3;
+                                    goto ft4_subdiv_top;
+                                }
+                            } else {
+                                unsigned int uv0, uv1, uv2, uv3;
+                                int sopz1;
+                                int sopz2;
+                                SMC_LD_SXY012(q1->sxy.w, q0->sxy.w, q2->sxy.w);
+                                spkt = (GpuPolyFT4 *)ctx->clip_pkt_out;
+                                LWL_OFF(uv0, ctx, 165);
+                                GTE_NCLIP();
+                                uv1 = ctx->clip_tex;
+                                LWR_OFF(uv0, q1, 2);
+                                LWR_OFF(uv1, q0, 2);
+                                spkt->uv0 = uv0;
+                                LWR_NEW(uv2, q2, 2);
+                                spkt->uv1 = uv1;
+                                LWR_NEW(uv3, q3, 2);
+                                spkt->uv2 = uv2;
                                 {
-                                    register int _lt4k __asm__("$2");
-                                    _lt4k = z < 4096;
-                                    GTE_SWC2(14, *(int *)&COURSE_CLIP_V(ctx)[0].sx);
-                                    if (!_lt4k) z = 4095;
-                                }
-                                fog = 0;
-                                if (nofog == 0) {
-                                    register unsigned short *flut __asm__("$3");
-                                    register unsigned int _fi __asm__("$2");
-                                    flut = ctx->fog_lut;
-                                    _fi = z << 1;
-                                    fog = *(unsigned short *)(_fi + (unsigned int)flut);
-                                }
-                                __asm__ volatile (
-                                    ".set noreorder\n\t"
-                                    "lwc2 $6, 8(%0)\n\t"
-                                    "mtc2 %1, $8\n\t"
-                                    ".set reorder"
-                                    : : "r"(poly), "r"(fog));
-                                {
-                                    register unsigned int *ot __asm__("$3");
-                                    register unsigned int _o __asm__("$2");
-                                    ot = ctx->ot;
-                                    __asm__ volatile ("" : "=r"(ot) : "0"(ot));
-                                    ot_bias += z;
-                                    __asm__ volatile ("" : "=r"(ot_bias) : "0"(ot_bias));
-                                    __asm__ volatile ("nop; nop; c2 0x780010");
-                                    _o = ot_bias << 2;
-                                    ot_e = (unsigned int *)((unsigned char *)ot + _o);
-                                }
-                                COURSE_BBOX3_CHECK(COURSE_CLIP_V(ctx)[0].sx, COURSE_CLIP_V(ctx)[1].sx, COURSE_CLIP_V(ctx)[2].sx,
-                                            COURSE_CLIP_V(ctx)[0].sy, COURSE_CLIP_V(ctx)[1].sy, COURSE_CLIP_V(ctx)[2].sy,
-                                            flg, goto L_f3_skip);
-                                if (flg < 0) {
-                                    ctx->poly_ptr = poly;
-                                    ctx->save_count = count;
-                                    ctx->save_hdr = hdr;
-                                    ctx->save_v0 = v0;
-                                    ctx->save_v1 = v1;
-                                    ctx->save_v2 = v2;
-                                    ctx->clip_ot = ot_e;
-                                    ctx->clip_pkt = pkt;
-                                    ctx->u184.clip_nverts = 3;
-                                    GTE_SWC2_V(22, ctx->clip_rgb);
-                                    __asm__ volatile (
-                                        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                        "swc2 $4, %4\n\tswc2 $5, %5"
-                                        : "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                    clip_poly_flat(ctx);
-                                    pkt = (unsigned int *)ctx->clip_pkt_out;
-                                    poly = ctx->poly_ptr;
-                                    count = ctx->save_count;
-                                    hdr = ctx->save_hdr;
-                                    v0 = ctx->save_v0;
-                                    v1 = ctx->save_v1;
-                                    v2 = ctx->save_v2;
-                                } else {
-                                    pkt[0] = 0x04000000;
-                                    ADD_PRIM(ot_e, pkt);
-                                    GTE_SWC2_V(12, pkt[4]);
-                                    GTE_SWC2_V(13, pkt[3]);
-                                    GTE_SWC2_V(14, pkt[2]);
-                                    GTE_SWC2_V(22, pkt[1]);
-                                    pkt += 5;
+                                    unsigned int rgb;
+                                    unsigned int xy1;
+                                    GpuPolyFT4 *nxt_pkt;
+                                    int thresh;
+                                    GTE_MFC2(24, sopz1);
+                                    GTE_LWC2(12, q3->sxy.w);
+                                    spkt->uv3 = uv3;
+                                    rgb = ctx->clip_rgb;
+                                    xy1 = q1->sxy.w;
+                                    GTE_NCLIP();
+                                    spkt->xy0 = xy1;
+                                    spkt->rgb0 = rgb;
+                                    __asm__ volatile ("" : : : "memory");
+                                    {
+                                        int pkt_len_quad = 9;
+                                        nxt_pkt = spkt + 1;
+                                        setlen(spkt, pkt_len_quad);
+                                    }
+                                    {
+                                        unsigned int nxt = (unsigned int)nxt_pkt << 8;
+                                        SWL_OFF(nxt, spkt, 2);
+                                    }
+                                    thresh = ctx->u184.subdiv_thresh;
+                                    GTE_MFC2(24, sopz2);
+                                    GTE_SWC2(12, spkt->xy3);
+                                    sopz1 -= sopz2;
+                                    GTE_SWC2(13, spkt->xy1);
+                                    if (sopz1 < 0) sopz1 = -sopz1;
+                                    GTE_SWC2_V(14, spkt->xy2);
+                                    thresh = thresh < sopz1;
+                                    pstack[4] = q0;
+                                    thresh &= can_sub;
+                                    if (thresh != 0)
+                                        goto ft4_subdiv_push;
+                                    ctx->subdiv_last = spkt;
+                                    ctx->clip_pkt_out = nxt_pkt;
                                 }
                             }
                         }
                     }
-                L_f3_skip:
-                    poly += 12;
-                } while (count != 0);
+                ft4_subdiv_next_child:
+                    prev = and_flags - 1;
+                    if (and_flags >= 0) goto ft4_subdiv_child_loop;
+                    depth--;
+                    and_flags = ctx->subdiv_idx[depth];
+                    pstack -= 4;
+                    vpool -= 5;
+                    if (depth >= 0) goto ft4_subdiv_next_child;
+                }
+                {
+                    unsigned int *sot = (unsigned int *)ctx->clip_ot;
+                    void *head = ctx->clip_pkt;
+                    void *end = ctx->clip_pkt_out;
+                    void *last = ctx->subdiv_last;
+                    if (head != end) {
+                        unsigned int hsh = (unsigned int)head << 8;
+                        unsigned int ot_val;
+                        LWL_OFF(ot_val, sot, 2);
+                        SWL_OFF(hsh, sot, 2);
+                        SWL_OFF(ot_val, last, 2);
+                    }
+                }
+            }
+        }
+    }
+}
+
+CourseMesh *draw_scene_mesh_clipped(CourseRenderCtx *ctx, CourseMesh *mesh)
+{
+    volatile int nofog_spill;
+    unsigned int pass_o0;
+    unsigned int *pass_ot;
+    Vec3Word *pass_v2_ft4_gt4;
+    Vec3Word *pass_v1_ft4_gt4;
+    Vec3Word *pass_v0_ft4_gt4;
+    int pass_z_s;
+    int pass_z;
+    unsigned short *pass_fog_lut;
+    int pass_r10;
+    unsigned char *pass_pkt_cursor;
+    unsigned char *pass_verts;
+    unsigned int pass_vert_off;
+    int pass_flg;
+    unsigned int ot_off_shared;
+    unsigned char *ot_shared;
+    int pass_flg_shift;
+    unsigned int tri_w1;
+    int pass_v3_w1;
+    int pass_r25;
+    int pass_r24;
+    int pass_poly_cnt;
+    int pass_rtpt_flags;
+    unsigned int pass_cur_hdr_slot;
+    int pass_r8;
+    int pass_r7;
+    int pass_r6;
+    int pass_r12;
+    unsigned int pass_r14;
+    unsigned int pass_c3;
+    int pass_sz3;
+
+    /* 1. POLY_F3 */
+    {
+        ScenePolyF3 *poly = (ScenePolyF3 *)ctx->poly_ptr;
+        pass_r24 = mesh->n_f3;
+        if ((unsigned short)pass_r24 != 0) {
+            unsigned int hdr;
+            unsigned char *vert0;
+            unsigned char *vert1;
+            pass_pkt_cursor = (unsigned char *)ctx->pkt;
+            hdr = poly->hdr;
+            pass_verts = ctx->verts.b;
+            vert0 = pass_verts + ((hdr & 0x3ff) << 3);
+            vert1 = pass_verts + ((hdr >> 7) & 0x1ff8);
+            {
+                unsigned int o2 = (hdr >> 17) & 0x1ff8;
+                pass_r25 = (int)pass_verts + o2;
+            }
+            for (; pass_r24 != 0; poly++) {
+                int minz, sz2, sz3, cull, ot_bias;
+                int maxz;
+                int hdr_sh;
+                unsigned int cur_hdr;
+                unsigned int nofog;
+                GTE_LOAD_V012(((unsigned char *)pass_r25), vert1, vert0);
+                pass_r24--;
+                cur_hdr = hdr;
+                GTE_RTPT();
+                hdr = poly[1].hdr;
+                tri_w1 = poly->flags;
+                {
+                    unsigned int o2;
+                    pass_o0 = (hdr & 0x3ff) << 3;
+                    __asm__ volatile ("" : "=r"(pass_o0) : "0"(pass_o0));
+                    hdr_sh = (int)(cur_hdr << 1);
+                    pass_verts = ctx->verts.b;
+                    pass_r10 = ctx->near_z;
+                    vert0 = pass_verts + pass_o0;
+                    vert1 = pass_verts + ((hdr >> 7) & 0x1ff8);
+                    o2 = (hdr >> 17) & 0x1ff8;
+                    pass_r25 = (int)pass_verts + o2;
+                }
+                SMC_CFC2_FLAG(pass_flg_shift);
+                GTE_MFC2(17, minz);
+                GTE_MFC2(18, sz2);
+                GTE_MFC2(19, sz3);
+                ot_bias = (hdr_sh >> 31) & 0x60;
+                GTE_NCLIP();
+                SMC_TRI_MINMAX_Z(minz, maxz, sz2, sz3, nofog, tri_w1);
+                GTE_MFC2(24, cull);
+                {
+                    int lt = maxz < pass_r10;
+                    SMC_SWC2_AFTER(12, ctx->vbuf.clip.v[2].sxy.w, lt);
+                    if (!lt) {
+                        cull &= (int)cur_hdr;
+                        if (pass_flg_shift < 0) {
+                            cull = 0;
+                            if ((int)cur_hdr < 0) {
+                                smc_st_clip_v210(ctx);
+                                cull = clip_backface_test(ctx,
+                                                          &ctx->vbuf.clip.v[1].pos.s,
+                                                          &ctx->vbuf.clip.v[0].pos.s,
+                                                          &ctx->vbuf.clip.v[2].pos.s);
+                            }
+                        }
+                        GTE_SWC2(13, ctx->vbuf.clip.v[1].sxy.w);
+                        if (cull >= 0) {
+                            int sh = ctx->pos_shift;
+                            int fog;
+                            pass_z = maxz << sh;
+                            if (hdr_sh >= 0) pass_z = minz << sh;
+                            pass_z >>= 13;
+                            {
+                                int lt4k = pass_z < 4096;
+                                SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[0].sxy.w, lt4k);
+                                if (!lt4k) pass_z = 4095;
+                            }
+                            fog = 0;
+                            if (nofog == 0)
+                                fog = ctx->fog_lut[pass_z];
+                            smc_ld_rgb_ir0(&poly->rgb, fog);
+                            ot_shared = ctx->ot.b;
+                            __asm__ volatile ("" : "=r"(ot_shared) : "0"(ot_shared));
+                            ot_bias += pass_z;
+                            GTE_DPCS();
+                            ot_off_shared = (unsigned int)ot_bias << 2;
+                            pass_r10 = (int)(ot_shared + ot_off_shared);
+                            SMC_BBOX3_CHECK(ctx,
+                                        ctx->vbuf.clip.v[0].sxy.s.sx,
+                                        ctx->vbuf.clip.v[1].sxy.s.sx,
+                                        ctx->vbuf.clip.v[2].sxy.s.sx,
+                                        ctx->vbuf.clip.v[0].sxy.s.sy,
+                                        ctx->vbuf.clip.v[1].sxy.s.sy,
+                                        ctx->vbuf.clip.v[2].sxy.s.sy,
+                                        pass_flg_shift, continue);
+                            if (pass_flg_shift < 0) {
+                                ctx->poly_ptr = poly;
+                                ctx->save_count = pass_r24;
+                                ctx->save_hdr = hdr;
+                                ctx->save_v0 = vert0;
+                                ctx->save_v1 = vert1;
+                                ctx->save_v2 = ((unsigned char *)pass_r25);
+                                ctx->clip_ot = ((void *)pass_r10);
+                                ctx->clip_pkt = ((POLY_F3 *)pass_pkt_cursor);
+                                ctx->u184.clip_nverts = 3;
+                                GTE_SWC2_V(22, ctx->clip_rgb);
+                                smc_st_clip_v210(ctx);
+                                clip_poly_flat(ctx);
+                                pass_pkt_cursor = (unsigned char *)ctx->clip_pkt_out;
+                                poly = (ScenePolyF3 *)ctx->poly_ptr;
+                                pass_r24 = ctx->save_count;
+                                hdr = ctx->save_hdr;
+                                vert0 = ctx->save_v0;
+                                vert1 = ctx->save_v1;
+                                pass_r25 = (int)ctx->save_v2;
+                            } else {
+                                ((POLY_F3 *)pass_pkt_cursor)->tag = 0x04000000;
+                                ADD_PRIM(((void *)pass_r10), ((POLY_F3 *)pass_pkt_cursor));
+                                GTE_SWC2_V(12, ((POLY_F3 *)pass_pkt_cursor)->x2);
+                                GTE_SWC2_V(13, ((POLY_F3 *)pass_pkt_cursor)->x1);
+                                GTE_SWC2_V(14, ((POLY_F3 *)pass_pkt_cursor)->x0);
+                                GTE_SWC2_V(22, ((POLY_F3 *)pass_pkt_cursor)->r0);
+                                pass_pkt_cursor += sizeof(POLY_F3);
+                            }
+                        }
+                    }
+                }
             }
             mesh = ctx->mesh;
             ctx->poly_ptr = poly;
-            ctx->pkt = pkt;
+            ctx->pkt = ((POLY_F3 *)pass_pkt_cursor);
         }
     }
 
     /* 2. POLY_F4 */
     {
-        register int count __asm__("$25");
-        register unsigned char *poly __asm__("$14");
-        count = mesh->n_f4;
-        poly = ctx->poly_ptr;
-        if (count != 0) {
-            register unsigned int *pkt __asm__("$11");
-            register unsigned int hdr __asm__("$12");
-            register unsigned char *verts __asm__("$7");
-            register unsigned char *v0 __asm__("$20");
-            register unsigned char *v1 __asm__("$19");
-            register unsigned char *v2 __asm__("$18");
-            pkt = ctx->pkt;
-            hdr = *(unsigned int *)poly;
-            verts = ctx->verts;
-            { register unsigned int _i __asm__("$2"); _i = (hdr & 0x3ff) << 3; v0 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i; }
-            __asm__ ("" : "=r"(count) : "0"(count));
-            if (count != 0) {
-                do {
-                    register int rtpt_flag __asm__("$17");
-                    register int flg __asm__("$13");
-                    register int minz __asm__("$8");
-                    register int maxz __asm__("$9");
-                    register int near_z __asm__("$13");
-                    register int shift __asm__("$15");
-                    register int hdr_sh __asm__("$24");
-                    register unsigned int cur_hdr __asm__("$10");
-                    register unsigned short *fog_lut __asm__("$21");
-                    register unsigned int *ot_e __asm__("$8");
-                                        register unsigned int nofog __asm__("$22");
-register unsigned int w1 __asm__("$3");
-                    register unsigned int v3_w0 __asm__("$4");
-                    register unsigned int v3_w1 __asm__("$5");
-                    register int opz1 __asm__("$4");
-                    register int opz2 __asm__("$2");
-                    register int sz2 __asm__("$5");
-                    register int sz3 __asm__("$6");
-                    register int cull __asm__("$4");
-                    int rtps_flag, sz4;
-                    GTE_LWC2_V3_SAVE0(v1, v2, v0, *(int *)&COURSE_CLIP_V(ctx)[1].pos.vx, *(int *)&COURSE_CLIP_V(ctx)[1].pos.vz);
-                    verts = ctx->verts;
-                    __asm__ volatile ("" : "=r"(verts) : "0"(verts));
-                    cur_hdr = hdr;
-                    GTE_RTPT();
-                    w1 = *(unsigned int *)(poly + 4);
-                    hdr = *(unsigned int *)(poly + 12);
-                    {
-                        register unsigned int *v3 __asm__("$2");
-                        v3 = (unsigned int *)(verts + ((w1 & 0x3ff) << 3));
-                        v3_w0 = v3[0];
-                        v3_w1 = v3[1];
-                    }
-                    GTE_SWC2_V(12, *(int *)&COURSE_CLIP_V(ctx)[1].sx);
-                    GTE_SWC2_V(12, pkt[3]);
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(rtpt_flag));
-                    near_z = ctx->near_z;
-                    __asm__ volatile ("" : "=r"(near_z) : "0"(near_z));
-                    count--;
-                    GTE_NCLIP();
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr & 0x3ff) << 3; v0 = verts + _i;
-                        _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i;
-                    }
-                    __asm__ volatile (
-                        ".set noreorder\n\t"
-                        "mtc2 %1, $0\n\t"
-                        "mtc2 %2, $1\n\t"
-                        "mfc2 %0, $24\n\t"
-                        ".set reorder"
-                        : "=r"(opz1) : "r"(v3_w0), "r"(v3_w1));
-                    GTE_MFC2(17, minz);
-                    GTE_MFC2(18, sz2);
-                    GTE_MFC2(19, sz3);
-                    hdr_sh = (int)(cur_hdr << 1);
-                    nofog = w1 & 0x400;
-                    GTE_RTPS();
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i;
-                    }
-                    COURSE_QUAD_MINMAX_Z(minz, maxz, sz2, sz3, opz1);
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(rtps_flag));
-                    GTE_MFC2(19, sz4);
-                    shift = ctx->pos_shift;
-                    fog_lut = ctx->fog_lut;
-                    GTE_NCLIP();
-                    {
-                        register int _c __asm__("$2");
-                        _c = maxz < sz4;
-                        if (_c) maxz = sz4;
-                        _c = sz4 < minz;
-                        if (_c) minz = sz4;
-                    }
-                    {
-                        register int _lt __asm__("$2");
-                        _lt = maxz < near_z;
-                        flg = rtpt_flag | rtps_flag;
-                        if (!_lt) {
-                            GTE_MFC2(24, opz2);
-                            
-                            GTE_SWC2_V(12, *(int *)&COURSE_CLIP_V(ctx)[2].sx);
-                            opz1 &= opz2; cull = opz1 & (int)cur_hdr;
-                            if (flg < 0) {
-                                cull = 0;
-                                if ((int)cur_hdr < 0) {
-                                    __asm__ volatile (
-                                        "swc2 $2, %0\n\tswc2 $3, %1\n\t"
-                                        "swc2 $4, %2\n\tswc2 $5, %3"
-                                        : "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                    COURSE_CLIP_BACKFACE_TEST(ctx, &COURSE_CLIP_V(ctx)[1].pos, &COURSE_CLIP_V(ctx)[0].pos, &COURSE_CLIP_V(ctx)[2].pos, cull);
-                                }
+        ScenePolyF4 *poly = (ScenePolyF4 *)ctx->poly_ptr;
+        pass_r25 = mesh->n_f4;
+        if ((unsigned short)pass_r25 != 0) {
+            unsigned int hdr;
+            Vec3Word *verts, *vert0, *vert1;
+            pass_cur_hdr_slot = (unsigned int)ctx->pkt;
+            hdr = poly->hdr;
+            verts = ctx->verts.v;
+            vert0 = &verts[hdr & 0x3ff];
+            vert1 = &verts[(hdr >> 10) & 0x3ff];
+            pass_poly_cnt = (int)&verts[(hdr >> 20) & 0x3ff];
+            for (; pass_r25 != 0; poly++) {
+                register int rtpt_flag __asm__("$17");
+                int rtps_flag;
+                int minz;
+                int maxz;
+                unsigned int cur_hdr, nofog;
+                unsigned int w1;
+                unsigned short *fog_lut;
+                void *ot_e;
+                int opz1, opz2, sz4, cull;
+                Vec3Word *v3;
+                GTE_LWC2_V3_SAVE0(vert1, ((Vec3Word *)pass_poly_cnt), vert0, ctx->vbuf.clip.v[1].pos.w.xy, ctx->vbuf.clip.v[1].pos.w.zp);
+                verts = ctx->verts.v;
+                __asm__ volatile ("" : "=r"(verts) : "0"(verts));
+                cur_hdr = hdr;
+                GTE_RTPT();
+                w1 = poly->w1;
+                hdr = poly[1].hdr;
+                v3 = &verts[w1 & 0x3ff];
+                pass_z = v3->w.xy;
+                pass_v3_w1 = v3->w.zp;
+                GTE_SWC2_V(12, ctx->vbuf.clip.v[1].sxy.w);
+                GTE_SWC2_V(12, ((POLY_F4 *)pass_cur_hdr_slot)->x1);
+                SMC_CFC2_FLAG(rtpt_flag);
+                pass_flg = ctx->near_z;
+                __asm__ volatile ("" : "=r"(pass_flg) : "0"(pass_flg));
+                pass_r25--;
+                GTE_NCLIP();
+                vert0 = &verts[hdr & 0x3ff];
+                vert1 = &verts[(hdr >> 10) & 0x3ff];
+                opz1 = smc_ld_v0_rd_opz(pass_z, pass_v3_w1);
+                GTE_MFC2(17, minz);
+                GTE_MFC2(18, pass_v3_w1);
+                GTE_MFC2(19, pass_sz3);
+                pass_r24 = (int)(cur_hdr << 1);
+                nofog = w1 & 0x400;
+                GTE_RTPS();
+                pass_poly_cnt = (int)&verts[(hdr >> 20) & 0x3ff];
+                SMC_QUAD_MINMAX_Z(minz, maxz, pass_v3_w1, pass_sz3, opz1);
+                SMC_CFC2_FLAG(rtps_flag);
+                GTE_MFC2(19, sz4);
+                pass_flg_shift = ctx->pos_shift;
+                fog_lut = ctx->fog_lut;
+                GTE_NCLIP();
+                if (maxz < sz4) maxz = sz4;
+                if (sz4 < minz) minz = sz4;
+                {
+                    int lt = maxz < pass_flg;
+                    pass_flg = rtpt_flag | rtps_flag;
+                    if (!lt) {
+                        GTE_MFC2(24, opz2);
+                        GTE_SWC2_V(12, ctx->vbuf.clip.v[2].sxy.w);
+                        opz1 &= opz2;
+                        cull = opz1 & (int)cur_hdr;
+                        if (pass_flg < 0) {
+                            cull = 0;
+                            if ((int)cur_hdr < 0) {
+                                smc_st_clip_v20(ctx);
+                                cull = clip_backface_test(ctx,
+                                                          &ctx->vbuf.clip.v[1].pos.s,
+                                                          &ctx->vbuf.clip.v[0].pos.s,
+                                                          &ctx->vbuf.clip.v[2].pos.s);
                             }
-                            GTE_SWC2(13, *(int *)&COURSE_CLIP_V(ctx)[0].sx);
-                            if (cull >= 0) {
-                                register int z __asm__("$3");
-                                register int fog __asm__("$2");
-                                z = maxz << shift;
-                                if (hdr_sh >= 0) z = minz << shift;
-                                z >>= 13;
-                                {
-                                    register int _lt4k __asm__("$2");
-                                    _lt4k = z < 4096;
-                                    GTE_SWC2(14, *(int *)&COURSE_CLIP_V(ctx)[3].sx);
-                                    if (!_lt4k) z = 4095;
-                                }
-                                {
-                                    fog = 0;
-                                    if (nofog == 0) {
-                                        fog = fog_lut[z];
-                                    }
-                                }
-                                __asm__ volatile (
-                                    ".set noreorder\n\t"
-                                    "lwc2 $6, 8(%0)\n\t"
-                                    "mtc2 %1, $8\n\t"
-                                    ".set reorder"
-                                    : : "r"(poly), "r"(fog));
-                                {
-                                    register int ot_bias __asm__("$2");
-                                    register unsigned int *ot __asm__("$3");
-                                    register int minv __asm__("$4");
-                                    register int x1 __asm__("$2");
-                                    register int c1 __asm__("$3");
-                                    register int x2 __asm__("$5");
-                                    register int maxv __asm__("$6");
-                                    register int c2 __asm__("$7");
-                                    int lim, span, cap;
-                                    ot_bias = (hdr_sh >> 31) & 0x60;
-                                    __asm__ volatile ("nop; nop; c2 0x780010");
-                                    ot_bias = (ot_bias + z) << 2;
-                                    __asm__ volatile ("" : "=r"(ot_bias) : "0"(ot_bias));
-                                    ot = ctx->ot;
-                                    minv = COURSE_CLIP_V(ctx)[0].sx;
-                                    ot_e = (unsigned int *)((unsigned char *)ot + ot_bias);
-                                    x1 = COURSE_CLIP_V(ctx)[1].sx; maxv = minv;
-                                    c1 = x1 < minv; c2 = minv < x1;
-                                    if (c1) minv = x1; x2 = COURSE_CLIP_V(ctx)[2].sx; if (c2) maxv = x1;
-                                    c1 = x2 < minv; c2 = maxv < x2;
-                                    if (c1) minv = x2; x1 = COURSE_CLIP_V(ctx)[3].sx; if (c2) maxv = x2;
-                                    c1 = x1 < minv; c2 = maxv < x1;
-                                    if (c1) minv = x1; cap = 1023; if (c2) maxv = x1;
-                                    lim = ctx->scr_w; span = maxv - minv;
-                                    if (maxv <= 0) goto L_f4_skip;
-                                    { register int _lt __asm__("$2"); _lt = minv < lim; if (!_lt) goto L_f4_skip; }
-                                    { register int _d __asm__("$2"); _d = cap - span; flg |= _d; }
-                                }
-                                {
-                                    register int minv __asm__("$2");
-                                    register int x1 __asm__("$3");
-                                    register int c1 __asm__("$4");
-                                    register int x2 __asm__("$5");
-                                    register int maxv __asm__("$6");
-                                    register int c2 __asm__("$7");
-                                    int lim, span, cap;
-                                    minv = COURSE_CLIP_V(ctx)[0].sy; x1 = COURSE_CLIP_V(ctx)[1].sy; maxv = minv;
-                                    c1 = x1 < minv; c2 = minv < x1;
-                                    if (c1) minv = x1; x2 = COURSE_CLIP_V(ctx)[2].sy; if (c2) maxv = x1;
-                                    c1 = x2 < minv; c2 = maxv < x2;
-                                    if (c1) minv = x2; x1 = COURSE_CLIP_V(ctx)[3].sy; if (c2) maxv = x2;
-                                    c1 = x1 < minv; c2 = maxv < x1;
-                                    if (c1) minv = x1; cap = 511; if (c2) maxv = x1;
-                                    lim = ctx->scr_h; span = maxv - minv;
-                                    if (maxv <= 0 || minv >= lim) goto L_f4_skip;
-                                    { register int _d __asm__("$2"); _d = cap - span; flg |= _d; }
-                                }
-                                if (flg < 0) {
-                                    ctx->poly_ptr = poly;
-                                    ctx->save_count = count;
-                                    ctx->save_hdr = hdr;
-                                    ctx->save_v0 = v0;
-                                    ctx->save_v1 = v1;
-                                    ctx->save_v2 = v2;
-                                    ctx->clip_ot = ot_e;
-                                    ctx->clip_pkt = pkt;
-                                    ctx->u184.clip_nverts = 4;
-                                    GTE_SWC2_V(22, ctx->clip_rgb);
-                                    __asm__ volatile (
-                                        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                        "swc2 $4, %4\n\tswc2 $5, %5"
-                                        : "=m"(*(int *)&COURSE_CLIP_V(ctx)[3].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[3].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                    clip_poly_flat(ctx);
-                                    pkt = (unsigned int *)ctx->clip_pkt_out;
-                                    poly = ctx->poly_ptr;
-                                    count = ctx->save_count;
-                                    hdr = ctx->save_hdr;
-                                    v0 = ctx->save_v0;
-                                    v1 = ctx->save_v1;
-                                    v2 = ctx->save_v2;
-                                } else {
-                                    pkt[0] = 0x05000000;
-                                    ADD_PRIM(ot_e, pkt);
-                                    GTE_SWC2_V(12, pkt[5]);
-                                    GTE_SWC2_V(13, pkt[2]);
-                                    GTE_SWC2_V(14, pkt[4]);
-                                    GTE_SWC2_V(22, pkt[1]);
-                                    pkt += 6;
-                                }
+                        }
+                        GTE_SWC2(13, ctx->vbuf.clip.v[0].sxy.w);
+                        if (cull >= 0) {
+                            int z = maxz << pass_flg_shift;
+                            int fog, lt4k;
+                            int ot_bias;
+                            if (pass_r24 >= 0) z = minz << pass_flg_shift;
+                            z >>= 13;
+                            lt4k = z < 4096;
+                            SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[3].sxy.w, lt4k);
+                            if (!lt4k) z = 4095;
+                            fog = 0;
+                            if (nofog == 0)
+                                fog = fog_lut[z];
+                            smc_ld_rgb_ir0(&poly->rgb, fog);
+                            ot_bias = (pass_r24 >> 31) & 0x60;
+                            GTE_DPCS();
+                            ot_bias = (ot_bias + z) << 2;
+                            ot_shared = ctx->ot.b;
+                            {
+                                int c1, x2, maxv, c2, lim, span, cap;
+                                pass_z = ctx->vbuf.clip.v[0].sxy.s.sx;
+                                ot_e = ot_shared + ot_bias;
+                                ot_bias = ctx->vbuf.clip.v[1].sxy.s.sx; maxv = pass_z;
+                                c1 = ot_bias < pass_z; c2 = pass_z < ot_bias;
+                                if (c1) pass_z = ot_bias; x2 = ctx->vbuf.clip.v[2].sxy.s.sx; if (c2) maxv = ot_bias;
+                                c1 = x2 < pass_z; c2 = maxv < x2;
+                                if (c1) pass_z = x2; ot_bias = ctx->vbuf.clip.v[3].sxy.s.sx; if (c2) maxv = x2;
+                                c1 = ot_bias < pass_z; c2 = maxv < ot_bias;
+                                if (c1) pass_z = ot_bias; cap = 1023; if (c2) maxv = ot_bias;
+                                lim = ctx->scr_w; span = maxv - pass_z;
+                                if (maxv <= 0 || pass_z >= lim) continue;
+                                pass_flg |= (cap - span);
+                                SMC_BBOX4_CHECK_Y(ctx,
+                                    ctx->vbuf.clip.v[0].sxy.s.sy,
+                                    ctx->vbuf.clip.v[1].sxy.s.sy,
+                                    ctx->vbuf.clip.v[2].sxy.s.sy,
+                                    ctx->vbuf.clip.v[3].sxy.s.sy,
+                                    pass_flg, continue);
+                            }
+                            if (pass_flg < 0) {
+                                ctx->poly_ptr = poly;
+                                ctx->save_count = pass_r25;
+                                ctx->save_hdr = hdr;
+                                ctx->save_v0 = vert0;
+                                ctx->save_v1 = vert1;
+                                ctx->save_v2 = (Vec3Word *)pass_poly_cnt;
+                                ctx->clip_ot = ot_e;
+                                ctx->clip_pkt = ((POLY_F4 *)pass_cur_hdr_slot);
+                                ctx->u184.clip_nverts = 4;
+                                GTE_SWC2_V(22, ctx->clip_rgb);
+                                smc_st_clip_v320(ctx);
+                                clip_poly_flat(ctx);
+                                pass_cur_hdr_slot = (unsigned int)ctx->clip_pkt_out;
+                                poly = (ScenePolyF4 *)ctx->poly_ptr;
+                                pass_r25 = ctx->save_count;
+                                hdr = ctx->save_hdr;
+                                vert0 = ctx->save_v0;
+                                vert1 = ctx->save_v1;
+                                pass_poly_cnt = (int)ctx->save_v2;
+                            } else {
+                                ((POLY_F4 *)pass_cur_hdr_slot)->tag = 0x05000000;
+                                ADD_PRIM(ot_e, ((POLY_F4 *)pass_cur_hdr_slot));
+                                GTE_SWC2_V(12, ((POLY_F4 *)pass_cur_hdr_slot)->x3);
+                                GTE_SWC2_V(13, ((POLY_F4 *)pass_cur_hdr_slot)->x0);
+                                GTE_SWC2_V(14, ((POLY_F4 *)pass_cur_hdr_slot)->x2);
+                                GTE_SWC2_V(22, ((POLY_F4 *)pass_cur_hdr_slot)->r0);
+                                pass_cur_hdr_slot += sizeof(POLY_F4);
                             }
                         }
                     }
-                L_f4_skip:
-                    poly += 12;
-                } while (count != 0);
+                }
             }
             mesh = ctx->mesh;
             ctx->poly_ptr = poly;
-            ctx->pkt = pkt;
+            ctx->pkt = ((POLY_F4 *)pass_cur_hdr_slot);
         }
     }
 
     /* 3. POLY_G3 */
     {
-        register int count __asm__("$24");
-        register unsigned char *poly __asm__("$12");
-        count = mesh->n_g3;
-        poly = ctx->poly_ptr;
-        if (count != 0) {
-            register unsigned int *pkt __asm__("$9");
-            register unsigned int hdr __asm__("$13");
-            register unsigned char *verts __asm__("$3");
-            register unsigned char *v0 __asm__("$25");
-            register unsigned char *v1 __asm__("$18");
-            register unsigned char *v2 __asm__("$17");
-            pkt = ctx->pkt;
-            hdr = *(unsigned int *)poly;
-            verts = ctx->verts;
-            { register unsigned int _i __asm__("$2"); _i = (hdr & 0x3ff) << 3; v0 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i; }
-            __asm__ ("" : "=r"(count) : "0"(count));
-            if (count != 0) {
-                do {
-                    register int flg __asm__("$15");
-                    register int minz __asm__("$8");
-                    register int maxz __asm__("$11");
-                    register int sz2 __asm__("$4");
-                    register int sz3 __asm__("$5");
-                    register int cull __asm__("$4");
-                    
-                    register int ot_bias __asm__("$14");
-                    register int near_z __asm__("$10");
-                    register int hdr_sh __asm__("$19");
-                    register unsigned int cur_hdr __asm__("$6");
-                    register unsigned int w1 __asm__("$7");
-                    register unsigned int nofog __asm__("$20");
-                    register unsigned int *ot_e __asm__("$10");
-                    GTE_LOAD_V012(v2, v1, v0);
-                    count--;
-                    cur_hdr = hdr;
-                    GTE_RTPT();
-                    hdr = *(unsigned int *)(poly + 20);
-                    w1 = *(unsigned int *)(poly + 4);
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr & 0x3ff) << 3;
-                        __asm__ volatile ("" : "=r"(_i) : "0"(_i));
-                        hdr_sh = (int)(cur_hdr << 1);
-                        verts = ctx->verts;
-                        near_z = ctx->near_z;
-                        v0 = verts + _i;
-                        _i = (hdr >> 7) & 0x1ff8;
-                        v1 = verts + _i;
-                        _i = (hdr >> 17) & 0x1ff8;
-                        v2 = verts + _i;
-                    }
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(flg));
-                    GTE_MFC2(17, minz);
-                    GTE_MFC2(18, sz2);
-                    GTE_MFC2(19, sz3);
-                    { register int _s __asm__("$2"); _s = hdr_sh >> 31; ot_bias = _s & 0x60; }
-                    GTE_NCLIP();
-                    COURSE_TRI_MINMAX_Z(minz, maxz, sz2, sz3);
-                    nofog = w1 & 0x400;
-                    GTE_MFC2(24, cull);
-                    {
-                        register int _lt __asm__("$2");
-                        _lt = maxz < near_z;
-                        GTE_SWC2(12, *(int *)&COURSE_CLIP_V(ctx)[2].sx);
-                        if (!_lt) {
-                            cull &= (int)cur_hdr;
-                            if (flg < 0) {
-                                cull = 0;
-                                if ((int)cur_hdr < 0) {
-                                    __asm__ volatile (
-                                        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                        "swc2 $4, %4\n\tswc2 $5, %5"
-                                        : "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                    COURSE_CLIP_BACKFACE_TEST(ctx, &COURSE_CLIP_V(ctx)[1].pos, &COURSE_CLIP_V(ctx)[0].pos, &COURSE_CLIP_V(ctx)[2].pos, cull);
-                                }
+        ScenePolyG3 *poly = (ScenePolyG3 *)ctx->poly_ptr;
+        pass_r24 = mesh->n_g3;
+        if ((unsigned short)pass_r24 != 0) {
+            unsigned int hdr;
+            unsigned char *vert1, *v2;
+            pass_pkt_cursor = (unsigned char *)ctx->pkt;
+            hdr = poly->hdr;
+            pass_verts = ctx->verts.b;
+            pass_o0 = (hdr & 0x3ff) << 3;
+            pass_r25 = (int)pass_verts + pass_o0;
+            vert1 = pass_verts + ((hdr >> 7) & 0x1ff8);
+            v2 = pass_verts + ((hdr >> 17) & 0x1ff8);
+            for (; pass_r24 != 0; poly++) {
+                int minz, sz2, sz3, cull, ot_bias;
+                int maxz;
+                int hdr_sh;
+                unsigned int cur_hdr;
+                unsigned int nofog;
+                GTE_LOAD_V012(v2, vert1, ((unsigned char *)pass_r25));
+                pass_r24--;
+                cur_hdr = hdr;
+                GTE_RTPT();
+                hdr = poly[1].hdr;
+                tri_w1 = poly->flags;
+                pass_vert_off = (hdr & 0x3ff) << 3;
+                __asm__ volatile ("" : "=r"(pass_vert_off) : "0"(pass_vert_off));
+                hdr_sh = (int)(cur_hdr << 1);
+                pass_verts = ctx->verts.b;
+                pass_r10 = ctx->near_z;
+                pass_r25 = (int)pass_verts + pass_vert_off;
+                vert1 = pass_verts + ((hdr >> 7) & 0x1ff8);
+                v2 = pass_verts + ((hdr >> 17) & 0x1ff8);
+                SMC_CFC2_FLAG(pass_flg_shift);
+                GTE_MFC2(17, minz);
+                GTE_MFC2(18, sz2);
+                GTE_MFC2(19, sz3);
+                ot_bias = (hdr_sh >> 31) & 0x60;
+                GTE_NCLIP();
+                SMC_TRI_MINMAX_Z(minz, maxz, sz2, sz3, nofog, tri_w1);
+                GTE_MFC2(24, cull);
+                {
+                    int lt = maxz < pass_r10;
+                    SMC_SWC2_AFTER(12, ctx->vbuf.clip.v[2].sxy.w, lt);
+                    if (!lt) {
+                        cull &= (int)cur_hdr;
+                        if (pass_flg_shift < 0) {
+                            cull = 0;
+                            if ((int)cur_hdr < 0) {
+                                smc_st_clip_v210(ctx);
+                                cull = clip_backface_test(ctx,
+                                                          &ctx->vbuf.clip.v[1].pos.s,
+                                                          &ctx->vbuf.clip.v[0].pos.s,
+                                                          &ctx->vbuf.clip.v[2].pos.s);
                             }
-                            GTE_SWC2(13, *(int *)&COURSE_CLIP_V(ctx)[1].sx);
-                            if (cull >= 0) {
-                                register int z __asm__("$4");
-                                register int fog __asm__("$3");
-                                register int sh __asm__("$2");
-                                sh = ctx->pos_shift;
-                                z = maxz << sh;
-                                if (hdr_sh >= 0) z = minz << sh;
-                                z >>= 13;
-                                {
-                                    register int _lt4k __asm__("$2");
-                                    _lt4k = z < 4096;
-                                    GTE_SWC2(14, *(int *)&COURSE_CLIP_V(ctx)[0].sx);
-                                    if (!_lt4k) z = 4095;
-                                }
-                                fog = 0;
-                                if (nofog == 0) {
-                                    register unsigned short *flut __asm__("$3");
-                                    register unsigned int _fi __asm__("$2");
-                                    flut = ctx->fog_lut;
-                                    _fi = z << 1;
-                                    fog = *(unsigned short *)(_fi + (unsigned int)flut);
-                                }
-                                {
-                                    register unsigned int c0 __asm__("$2");
-                                    register unsigned int *ot __asm__("$3");
-                                    register unsigned int _o __asm__("$2");
-                                    c0 = *(unsigned int *)(poly + 8);
-                                    __asm__ volatile (
-                                        ".set noreorder\n\t"
-                                        "lwc2 $21, 12(%0)\n\t"
-                                        "lwc2 $22, 16(%0)\n\t"
-                                        "mtc2 %1, $6\n\t"
-                                        "mtc2 %1, $20\n\t"
-                                        "mtc2 %2, $8\n\t"
-                                        ".set reorder"
-                                        : : "r"(poly), "r"(c0), "r"(fog));
-                                    ot = ctx->ot;
-                                    __asm__ volatile ("" : "=r"(ot) : "0"(ot));
-                                    ot_bias += z;
-                                    __asm__ volatile ("" : "=r"(ot_bias) : "0"(ot_bias));
-                                    __asm__ volatile ("nop; nop; c2 0xf8002a");
-                                    _o = ot_bias << 2;
-                                    ot_e = (unsigned int *)((unsigned char *)ot + _o);
-                                }
-                                COURSE_BBOX3_CHECK(COURSE_CLIP_V(ctx)[0].sx, COURSE_CLIP_V(ctx)[1].sx, COURSE_CLIP_V(ctx)[2].sx,
-                                            COURSE_CLIP_V(ctx)[0].sy, COURSE_CLIP_V(ctx)[1].sy, COURSE_CLIP_V(ctx)[2].sy,
-                                            flg, goto L_g3_skip);
-                                if (flg < 0) {
-                                    ctx->poly_ptr = poly;
-                                    ctx->save_count = count;
-                                    ctx->save_hdr = hdr;
-                                    ctx->save_v0 = v0;
-                                    ctx->save_v1 = v1;
-                                    ctx->save_v2 = v2;
-                                    ctx->clip_ot = ot_e;
-                                    ctx->clip_pkt = pkt;
-                                    ctx->u184.clip_nverts = 3;
-                                    GTE_SWC2_V(20, ctx->clip_rgb);
-                                    GTE_SWC2_V(20, COURSE_CLIP_V(ctx)[0].rgb);
-                                    GTE_SWC2_V(21, COURSE_CLIP_V(ctx)[1].rgb);
-                                    GTE_SWC2_V(22, COURSE_CLIP_V(ctx)[2].rgb);
-                                    __asm__ volatile (
-                                        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                        "swc2 $4, %4\n\tswc2 $5, %5"
-                                        : "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                    clip_poly_g(ctx);
-                                    pkt = (unsigned int *)ctx->clip_pkt_out;
-                                    poly = ctx->poly_ptr;
-                                    count = ctx->save_count;
-                                    hdr = ctx->save_hdr;
-                                    v0 = ctx->save_v0;
-                                    v1 = ctx->save_v1;
-                                    v2 = ctx->save_v2;
-                                } else {
-                                    pkt[0] = 0x06000000;
-                                    ADD_PRIM(ot_e, pkt);
-                                    GTE_SWC2_V(12, pkt[6]);
-                                    GTE_SWC2_V(13, pkt[4]);
-                                    GTE_SWC2_V(14, pkt[2]);
-                                    GTE_SWC2_V(20, pkt[1]);
-                                    GTE_SWC2_V(21, pkt[3]);
-                                    GTE_SWC2_V(22, pkt[5]);
-                                    pkt += 7;
-                                }
+                        }
+                        GTE_SWC2(13, ctx->vbuf.clip.v[1].sxy.w);
+                        if (cull >= 0) {
+                            int sh = ctx->pos_shift;
+                            int fog, lt4k;
+                            unsigned int c0;
+                            pass_z = maxz << sh;
+                            if (hdr_sh >= 0) pass_z = minz << sh;
+                            pass_z >>= 13;
+                            lt4k = pass_z < 4096;
+                            SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[0].sxy.w, lt4k);
+                            if (!lt4k) pass_z = 4095;
+                            fog = 0;
+                            if (nofog == 0)
+                                fog = ctx->fog_lut[pass_z];
+                            c0 = *(volatile unsigned int *)&(poly->rgb[0]);
+                            SMC_LD_RGB3_AND_IR0(c0, poly->rgb[1], poly->rgb[2], fog);
+                            ot_shared = ctx->ot.b;
+                            __asm__ volatile ("" : "=r"(ot_shared) : "0"(ot_shared));
+                            ot_bias += pass_z;
+                            GTE_DPCT();
+                            ot_off_shared = (unsigned int)ot_bias << 2;
+                            pass_r10 = (int)(ot_shared + ot_off_shared);
+                            SMC_BBOX3_CHECK(ctx,
+                                        ctx->vbuf.clip.v[0].sxy.s.sx,
+                                        ctx->vbuf.clip.v[1].sxy.s.sx,
+                                        ctx->vbuf.clip.v[2].sxy.s.sx,
+                                        ctx->vbuf.clip.v[0].sxy.s.sy,
+                                        ctx->vbuf.clip.v[1].sxy.s.sy,
+                                        ctx->vbuf.clip.v[2].sxy.s.sy,
+                                        pass_flg_shift, continue);
+                            if (pass_flg_shift < 0) {
+                                ctx->poly_ptr = poly;
+                                ctx->save_count = pass_r24;
+                                ctx->save_hdr = hdr;
+                                ctx->save_v0 = ((unsigned char *)pass_r25);
+                                ctx->save_v1 = vert1;
+                                ctx->save_v2 = v2;
+                                ctx->clip_ot = ((void *)pass_r10);
+                                ctx->clip_pkt = ((POLY_G3 *)pass_pkt_cursor);
+                                ctx->u184.clip_nverts = 3;
+                                GTE_SWC2_V(20, ctx->clip_rgb);
+                                GTE_SWC2_V(20, ctx->vbuf.clip.v[0].rgb);
+                                GTE_SWC2_V(21, ctx->vbuf.clip.v[1].rgb);
+                                GTE_SWC2_V(22, ctx->vbuf.clip.v[2].rgb);
+                                smc_st_clip_v210(ctx);
+                                clip_poly_g(ctx);
+                                pass_pkt_cursor = (unsigned char *)ctx->clip_pkt_out;
+                                poly = (ScenePolyG3 *)ctx->poly_ptr;
+                                pass_r24 = ctx->save_count;
+                                hdr = ctx->save_hdr;
+                                pass_r25 = (int)ctx->save_v0;
+                                vert1 = ctx->save_v1;
+                                v2 = ctx->save_v2;
+                            } else {
+                                ((POLY_G3 *)pass_pkt_cursor)->tag = 0x06000000;
+                                ADD_PRIM(((void *)pass_r10), ((POLY_G3 *)pass_pkt_cursor));
+                                GTE_SWC2_V(12, ((POLY_G3 *)pass_pkt_cursor)->x2);
+                                GTE_SWC2_V(13, ((POLY_G3 *)pass_pkt_cursor)->x1);
+                                GTE_SWC2_V(14, ((POLY_G3 *)pass_pkt_cursor)->x0);
+                                GTE_SWC2_V(20, ((POLY_G3 *)pass_pkt_cursor)->r0);
+                                GTE_SWC2_V(21, ((POLY_G3 *)pass_pkt_cursor)->r1);
+                                GTE_SWC2_V(22, ((POLY_G3 *)pass_pkt_cursor)->r2);
+                                pass_pkt_cursor += sizeof(POLY_G3);
                             }
                         }
                     }
-                L_g3_skip:
-                    poly += 20;
-                } while (count != 0);
+                }
             }
             mesh = ctx->mesh;
             ctx->poly_ptr = poly;
-            ctx->pkt = pkt;
+            ctx->pkt = ((POLY_G3 *)pass_pkt_cursor);
         }
     }
 
     /* 4. POLY_G4 */
-    {
-        register int count __asm__("$25");
-        register unsigned char *poly __asm__("$12");
-        count = mesh->n_g4;
-        poly = ctx->poly_ptr;
-        if (count != 0) {
-            register unsigned int *pkt __asm__("$10");
-            register unsigned int hdr __asm__("$13");
-            register unsigned char *verts __asm__("$7");
-            register unsigned char *v0 __asm__("$20");
-            register unsigned char *v1 __asm__("$19");
-            register unsigned char *v2 __asm__("$18");
-            pkt = ctx->pkt;
-            hdr = *(unsigned int *)poly;
-            verts = ctx->verts;
-            { register unsigned int _i __asm__("$2"); _i = (hdr & 0x3ff) << 3; v0 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i; }
-            __asm__ ("" : "=r"(count) : "0"(count));
-            if (count != 0) {
-                do {
-                    register int rtpt_flag __asm__("$17");
-                    register int flg __asm__("$14");
-                    register int minz __asm__("$8");
-                    register int maxz __asm__("$9");
-                    register int near_z __asm__("$14");
-                    register int shift __asm__("$15");
-                    register int hdr_sh __asm__("$24");
-                    register unsigned int cur_hdr __asm__("$11");
-                    register unsigned short *fog_lut __asm__("$21");
-                    register unsigned int *ot_e __asm__("$8");
-                                        register unsigned int nofog __asm__("$22");
-register unsigned int w1 __asm__("$3");
-                    register unsigned int v3_w0 __asm__("$4");
-                    register unsigned int v3_w1 __asm__("$5");
-                    register int opz1 __asm__("$4");
-                    register int opz2 __asm__("$2");
-                    register int sz2 __asm__("$5");
-                    register int sz3 __asm__("$6");
-                    register int cull __asm__("$4");
-                    int rtps_flag, sz4;
-                    GTE_LWC2_V3_SAVE0(v1, v2, v0, *(int *)&COURSE_CLIP_V(ctx)[1].pos.vx, *(int *)&COURSE_CLIP_V(ctx)[1].pos.vz);
-                    verts = ctx->verts;
-                    __asm__ volatile ("" : "=r"(verts) : "0"(verts));
-                    cur_hdr = hdr;
-                    GTE_RTPT();
-                    w1 = *(unsigned int *)(poly + 4);
-                    hdr = *(unsigned int *)(poly + 24);
-                    {
-                        register unsigned int *v3 __asm__("$2");
-                        v3 = (unsigned int *)(verts + ((w1 & 0x3ff) << 3));
-                        v3_w0 = v3[0];
-                        v3_w1 = v3[1];
-                    }
-                    GTE_SWC2_V(12, *(int *)&COURSE_CLIP_V(ctx)[1].sx);
-                    GTE_SWC2_V(12, pkt[4]);
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(rtpt_flag));
-                    near_z = ctx->near_z;
-                    __asm__ volatile ("" : "=r"(near_z) : "0"(near_z));
-                    count--;
-                    GTE_NCLIP();
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr & 0x3ff) << 3; v0 = verts + _i;
-                        _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i;
-                    }
-                    __asm__ volatile (
-                        ".set noreorder\n\t"
-                        "mtc2 %1, $0\n\t"
-                        "mtc2 %2, $1\n\t"
-                        "mfc2 %0, $24\n\t"
-                        ".set reorder"
-                        : "=r"(opz1) : "r"(v3_w0), "r"(v3_w1));
-                    GTE_MFC2(17, minz);
-                    GTE_MFC2(18, sz2);
-                    GTE_MFC2(19, sz3);
-                    hdr_sh = (int)(cur_hdr << 1);
-                    nofog = w1 & 0x400;
-                    GTE_RTPS();
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i;
-                    }
-                    COURSE_QUAD_MINMAX_Z(minz, maxz, sz2, sz3, opz1);
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(rtps_flag));
-                    GTE_MFC2(19, sz4);
-                    shift = ctx->pos_shift;
-                    fog_lut = ctx->fog_lut;
-                    GTE_NCLIP();
-                    {
-                        register int _c __asm__("$2");
-                        _c = maxz < sz4;
-                        if (_c) maxz = sz4;
-                        _c = sz4 < minz;
-                        if (_c) minz = sz4;
-                    }
-                    {
-                        register int _lt __asm__("$2");
-                        _lt = maxz < near_z;
-                        flg = rtpt_flag | rtps_flag;
-                        if (!_lt) {
-                            GTE_MFC2(24, opz2);
-                            
-                            GTE_SWC2_V(12, *(int *)&COURSE_CLIP_V(ctx)[2].sx);
-                            opz1 &= opz2; cull = opz1 & (int)cur_hdr;
-                            if (flg < 0) {
-                                cull = 0;
-                                if ((int)cur_hdr < 0) {
-                                    __asm__ volatile (
-                                        "swc2 $2, %0\n\tswc2 $3, %1\n\t"
-                                        "swc2 $4, %2\n\tswc2 $5, %3"
-                                        : "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                    COURSE_CLIP_BACKFACE_TEST(ctx, &COURSE_CLIP_V(ctx)[1].pos, &COURSE_CLIP_V(ctx)[0].pos, &COURSE_CLIP_V(ctx)[2].pos, cull);
-                                }
-                            }
-                            GTE_SWC2(13, *(int *)&COURSE_CLIP_V(ctx)[0].sx);
-                            if (cull >= 0) {
-                                register int z __asm__("$3");
-                                register int fog __asm__("$2");
-                                z = maxz << shift;
-                                if (hdr_sh >= 0) z = minz << shift;
-                                z >>= 13;
-                                {
-                                    register int _lt4k __asm__("$2");
-                                    _lt4k = z < 4096;
-                                    GTE_SWC2(14, *(int *)&COURSE_CLIP_V(ctx)[3].sx);
-                                    if (!_lt4k) z = 4095;
-                                }
-                                {
-                                    fog = 0;
-                                    if (nofog == 0) {
-                                        fog = fog_lut[z];
-                                    }
-                                }
-                                __asm__ volatile (
-                                    ".set noreorder\n\t"
-                                    "lwc2 $6, 8(%0)\n\t"
-                                    "mtc2 %1, $8\n\t"
-                                    ".set reorder"
-                                    : : "r"(poly), "r"(fog));
-                                {
-                                    register int ot_bias __asm__("$2");
-                                    register unsigned int *ot __asm__("$3");
-                                    register unsigned int c0 __asm__("$2");
-                                    register unsigned int c1 __asm__("$3");
-                                    register unsigned int c2 __asm__("$4");
-                                    register unsigned int c3 __asm__("$5");
-                                    ot_bias = (hdr_sh >> 31) & 0x60;
-                                    __asm__ volatile ("nop; nop; c2 0x780010");
-                                    ot_bias = (ot_bias + z) << 2;
-                                    ot = ctx->ot;
-                                    c2 = *(unsigned int *)(poly + 16);
-                                    c3 = *(unsigned int *)(poly + 20);
-                                    ot_e = (unsigned int *)((unsigned char *)ot + ot_bias);
-                                    __asm__ volatile ("" : "=r"(ot_e) : "0"(ot_e));
-                                    c1 = *(unsigned int *)(poly + 12);
-                                    GTE_MFC2(22, c0);
-                                    __asm__ volatile (
-                                        ".set noreorder\n\t"
-                                        "mtc2 %0, $20\n\t"
-                                        "mtc2 %1, $21\n\t"
-                                        "mtc2 %2, $22\n\t"
-                                        ".set reorder"
-                                        : : "r"(c1), "r"(c2), "r"(c3));
-                                    ctx->clip_rgb = c0;
-                                    COURSE_CLIP_V(ctx)[0].rgb = c0;
-                                    __asm__ volatile ("nop; nop; c2 0xf8002a");
-                                    pkt[1] = c0;
-                                }
-                                COURSE_BBOX4_CHECK_G(COURSE_CLIP_V(ctx)[0].sx, COURSE_CLIP_V(ctx)[1].sx, COURSE_CLIP_V(ctx)[2].sx, COURSE_CLIP_V(ctx)[3].sx,
-                                            COURSE_CLIP_V(ctx)[0].sy, COURSE_CLIP_V(ctx)[1].sy, COURSE_CLIP_V(ctx)[2].sy, COURSE_CLIP_V(ctx)[3].sy,
-                                            flg, goto L_g4_skip);
-                                if (flg < 0) {
-                                    ctx->poly_ptr = poly;
-                                    ctx->save_count = count;
-                                    ctx->save_hdr = hdr;
-                                    ctx->save_v0 = v0;
-                                    ctx->save_v1 = v1;
-                                    ctx->save_v2 = v2;
-                                    ctx->clip_ot = ot_e;
-                                    ctx->clip_pkt = pkt;
-                                    ctx->u184.clip_nverts = 4;
-                                    GTE_SWC2_V(20, COURSE_CLIP_V(ctx)[1].rgb);
-                                    GTE_SWC2_V(21, COURSE_CLIP_V(ctx)[2].rgb);
-                                    GTE_SWC2_V(22, COURSE_CLIP_V(ctx)[3].rgb);
-                                    __asm__ volatile (
-                                        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                        "swc2 $4, %4\n\tswc2 $5, %5"
-                                        : "=m"(*(int *)&COURSE_CLIP_V(ctx)[3].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[3].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                    clip_poly_g(ctx);
-                                    pkt = (unsigned int *)ctx->clip_pkt_out;
-                                    poly = ctx->poly_ptr;
-                                    count = ctx->save_count;
-                                    hdr = ctx->save_hdr;
-                                    v0 = ctx->save_v0;
-                                    v1 = ctx->save_v1;
-                                    v2 = ctx->save_v2;
-                                } else {
-                                    pkt[0] = 0x08000000;
-                                    ADD_PRIM(ot_e, pkt);
-                                    GTE_SWC2_V(12, pkt[8]);
-                                    GTE_SWC2_V(13, pkt[2]);
-                                    GTE_SWC2_V(14, pkt[6]);
-                                    GTE_SWC2_V(20, pkt[3]);
-                                    GTE_SWC2_V(21, pkt[7]);
-                                    GTE_SWC2_V(22, pkt[5]);
-                                    pkt += 9;
-                                }
-                            }
+    pass_r25 = mesh->n_g4;
+    pass_r12 = (int)ctx->poly_ptr;
+    if ((unsigned short)pass_r25 != 0) {
+        unsigned int hdr;
+        Vec3Word *verts, *vert0, *vert1, *v2;
+        pass_r10 = (int)ctx->pkt;
+        hdr = ((ScenePolyG4 *)pass_r12)->hdr;
+        verts = ctx->verts.v;
+        vert0 = &verts[hdr & 0x3ff];
+        vert1 = &verts[(hdr >> 10) & 0x3ff];
+        v2 = &verts[(hdr >> 20) & 0x3ff];
+        for (; pass_r25 != 0; pass_r12 += sizeof(ScenePolyG4)) {
+            int sz4;
+            int opz2;
+            int rtpt_flag;
+            int rtps_flag;
+            int minz;
+            int maxz;
+            unsigned int nofog;
+            unsigned int w1;
+            unsigned short *fog_lut;
+            unsigned int *ot_e;
+            int opz1, sz3, cull;
+            Vec3Word *v3;
+            GTE_LWC2_V3_SAVE0(vert1, v2, vert0, ctx->vbuf.clip.v[1].pos.w.xy, ctx->vbuf.clip.v[1].pos.w.zp);
+            verts = ctx->verts.v;
+            __asm__ volatile ("" : "=r"(verts) : "0"(verts));
+            pass_cur_hdr_slot = hdr;
+            GTE_RTPT();
+            w1 = ((ScenePolyG4 *)pass_r12)->w1;
+            hdr = ((ScenePolyG4 *)pass_r12)[1].hdr;
+            v3 = &verts[w1 & 0x3ff];
+            pass_z = v3->w.xy;
+            pass_v3_w1 = v3->w.zp;
+            GTE_SWC2_V(12, ctx->vbuf.clip.v[1].sxy.w);
+            GTE_SWC2_V(12, ((GpuPolyG4 *)pass_r10)->xy1);
+            SMC_CFC2_FLAG(rtpt_flag);
+            pass_r14 = ctx->near_z;
+            __asm__ volatile ("" : "=r"(pass_r14) : "0"(pass_r14));
+            pass_r25--;
+            GTE_NCLIP();
+            vert0 = &verts[hdr & 0x3ff];
+            vert1 = &verts[(hdr >> 10) & 0x3ff];
+            opz1 = smc_ld_v0_rd_opz(pass_z, pass_v3_w1);
+            GTE_MFC2(17, minz);
+            GTE_MFC2(18, pass_v3_w1);
+            GTE_MFC2(19, sz3);
+            pass_r24 = (int)(pass_cur_hdr_slot << 1);
+            nofog = w1 & 0x400;
+            GTE_RTPS();
+            v2 = &verts[(hdr >> 20) & 0x3ff];
+            SMC_QUAD_MINMAX_Z(minz, maxz, pass_v3_w1, sz3, opz1);
+            SMC_CFC2_FLAG(rtps_flag);
+            GTE_MFC2(19, sz4);
+            pass_flg_shift = ctx->pos_shift;
+            fog_lut = ctx->fog_lut;
+            GTE_NCLIP();
+            if (maxz < sz4) maxz = sz4;
+            if (sz4 < minz) minz = sz4;
+            {
+                int lt = maxz < (int)pass_r14;
+                pass_r14 = rtpt_flag | rtps_flag;
+                if (!lt) {
+                    GTE_MFC2(24, opz2);
+                    GTE_SWC2_V(12, ctx->vbuf.clip.v[2].sxy.w);
+                    opz1 &= opz2;
+                    cull = opz1 & (int)pass_cur_hdr_slot;
+                    if ((int)pass_r14 < 0) {
+                        cull = 0;
+                        if ((int)pass_cur_hdr_slot < 0) {
+                            smc_st_clip_v20(ctx);
+                            cull = clip_backface_test(ctx,
+                                                      &ctx->vbuf.clip.v[1].pos.s,
+                                                      &ctx->vbuf.clip.v[0].pos.s,
+                                                      &ctx->vbuf.clip.v[2].pos.s);
                         }
                     }
-                L_g4_skip:
-                    poly += 24;
-                } while (count != 0);
+                    GTE_SWC2(13, ctx->vbuf.clip.v[0].sxy.w);
+                    if (cull >= 0) {
+                        int fog, lt4k;
+                        unsigned int c0, c1;
+                        sz4 = maxz << pass_flg_shift;
+                        if (pass_r24 >= 0) sz4 = minz << pass_flg_shift;
+                        sz4 >>= 13;
+                        lt4k = sz4 < 4096;
+                        SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[3].sxy.w, lt4k);
+                        if (!lt4k) sz4 = 4095;
+                        fog = 0;
+                        if (nofog == 0)
+                            fog = fog_lut[sz4];
+                        smc_ld_rgb_ir0(&((ScenePolyG4 *)pass_r12)->rgb[0], fog);
+                        opz2 = (pass_r24 >> 31) & 0x60;
+                        GTE_DPCS();
+                        opz2 += sz4;
+                        pass_ot = ctx->ot.w;
+                        pass_z = (int)((ScenePolyG4 *)pass_r12)->rgb[2];
+                        pass_c3 = ((ScenePolyG4 *)pass_r12)->rgb[3];
+                        ot_e = pass_ot + opz2;
+                        c1 = ((ScenePolyG4 *)pass_r12)->rgb[1];
+                        GTE_MFC2(22, c0);
+                        smc_ld_rgb_fifo(c1, (unsigned int)pass_z, pass_c3);
+                        ctx->clip_rgb = c0;
+                        ctx->vbuf.clip.v[0].rgb = c0;
+                        GTE_DPCT();
+                        ((GpuPolyG4 *)pass_r10)->rgb0 = c0;
+                        SMC_BBOX4_CHECK(ctx,
+                                    ctx->vbuf.clip.v[0].sxy.s.sx,
+                                    ctx->vbuf.clip.v[1].sxy.s.sx,
+                                    ctx->vbuf.clip.v[2].sxy.s.sx,
+                                    ctx->vbuf.clip.v[3].sxy.s.sx,
+                                    ctx->vbuf.clip.v[0].sxy.s.sy,
+                                    ctx->vbuf.clip.v[1].sxy.s.sy,
+                                    ctx->vbuf.clip.v[2].sxy.s.sy,
+                                    ctx->vbuf.clip.v[3].sxy.s.sy,
+                                    pass_r14, continue);
+                        if ((int)pass_r14 < 0) {
+                            ctx->poly_ptr = ((ScenePolyG4 *)pass_r12);
+                            ctx->save_count = pass_r25;
+                            ctx->save_hdr = hdr;
+                            ctx->save_v0 = vert0;
+                            ctx->save_v1 = vert1;
+                            ctx->save_v2 = v2;
+                            ctx->clip_ot = ot_e;
+                            ctx->clip_pkt = ((GpuPolyG4 *)pass_r10);
+                            ctx->u184.clip_nverts = 4;
+                            GTE_SWC2_V(20, ctx->vbuf.clip.v[1].rgb);
+                            GTE_SWC2_V(21, ctx->vbuf.clip.v[2].rgb);
+                            GTE_SWC2_V(22, ctx->vbuf.clip.v[3].rgb);
+                            smc_st_clip_v320(ctx);
+                            clip_poly_g(ctx);
+                            pass_r10 = (int)ctx->clip_pkt_out;
+                            pass_r12 = (int)ctx->poly_ptr;
+                            pass_r25 = ctx->save_count;
+                            hdr = ctx->save_hdr;
+                            vert0 = ctx->save_v0;
+                            vert1 = ctx->save_v1;
+                            v2 = ctx->save_v2;
+                        } else {
+                            ((GpuPolyG4 *)pass_r10)->tag = 0x08000000;
+                            ADD_PRIM(ot_e, ((GpuPolyG4 *)pass_r10));
+                            GTE_SWC2_V(12, ((GpuPolyG4 *)pass_r10)->xy3);
+                            GTE_SWC2_V(13, ((GpuPolyG4 *)pass_r10)->xy0);
+                            GTE_SWC2_V(14, ((GpuPolyG4 *)pass_r10)->xy2);
+                            GTE_SWC2_V(20, ((GpuPolyG4 *)pass_r10)->rgb1);
+                            GTE_SWC2_V(21, ((GpuPolyG4 *)pass_r10)->rgb3);
+                            GTE_SWC2_V(22, ((GpuPolyG4 *)pass_r10)->rgb2);
+                            pass_r10 += sizeof(GpuPolyG4);
+                        }
+                    }
+                }
             }
-            mesh = ctx->mesh;
-            ctx->poly_ptr = poly;
-            ctx->pkt = pkt;
         }
+        mesh = ctx->mesh;
+        ctx->poly_ptr = ((ScenePolyG4 *)pass_r12);
+        ctx->pkt = ((GpuPolyG4 *)pass_r10);
     }
 
     /* 5. POLY_FT3 */
-    {
-        register int count __asm__("$25");
-        register unsigned char *poly __asm__("$10");
-        count = mesh->n_ft3;
-        poly = ctx->poly_ptr;
-        if (count != 0) {
-            register unsigned int *pkt __asm__("$9");
-            register unsigned int hdr __asm__("$14");
-            register unsigned char *verts __asm__("$3");
-            register unsigned char *v0 __asm__("$19");
-            register unsigned char *v1 __asm__("$18");
-            register unsigned char *v2 __asm__("$17");
-            pkt = ctx->pkt;
-            hdr = *(unsigned int *)poly;
-            verts = ctx->verts;
-            { register unsigned int _i __asm__("$2"); _i = (hdr & 0x3ff) << 3; v0 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i; }
-            __asm__ ("" : "=r"(count) : "0"(count));
-            if (count != 0) {
-                do {
-                    register int flg __asm__("$13");
-                    register int minz __asm__("$8");
-                    register int maxz __asm__("$12");
-                    register int sz2 __asm__("$4");
-                    register int sz3 __asm__("$5");
-                    register int cull __asm__("$4");
-                    register int opz_abs __asm__("$24");
-                    register int ot_bias __asm__("$15");
-                    register int near_z __asm__("$11");
-                    register int hdr_sh __asm__("$20");
-                    register unsigned int cur_hdr __asm__("$6");
-                    register unsigned int w1 __asm__("$7");
-                    register unsigned int nofog __asm__("$21");
-                    register unsigned int *ot_e __asm__("$11");
-                    GTE_LOAD_V012(v2, v1, v0);
-                    count--;
-                    cur_hdr = hdr;
+            pass_r25 = mesh->n_ft3;
+            pass_r10 = (int)ctx->poly_ptr;
+            if ((unsigned short)pass_r25 != 0) {
+                unsigned char *verts, *vert0, *vert1, *v2;
+                pass_pkt_cursor = (unsigned char *)ctx->pkt;
+                pass_r14 = ((ScenePolyFT3 *)pass_r10)->hdr;
+                verts = ctx->verts.b;
+                vert0 = verts + ((pass_r14 & 0x3ff) << 3);
+                vert1 = verts + ((pass_r14 >> 7) & 0x1ff8);
+                v2 = verts + ((pass_r14 >> 17) & 0x1ff8);
+                for (; pass_r25 != 0; pass_r10 += sizeof(ScenePolyFT3)) {
+                    int sz2, sz3, cull, ot_bias;
+                    int near_z;
+                    int hdr_sh;
+                    unsigned int cur_hdr;
+                    unsigned int nofog;
+                    GTE_LOAD_V012(v2, vert1, vert0);
+                    pass_r25--;
+                    cur_hdr = pass_r14;
                     GTE_RTPT();
-                    hdr = *(unsigned int *)(poly + 24);
-                    w1 = *(unsigned int *)(poly + 4);
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr & 0x3ff) << 3;
-                        __asm__ volatile ("" : "=r"(_i) : "0"(_i));
-                        hdr_sh = (int)(cur_hdr << 1);
-                        verts = ctx->verts;
-                        near_z = ctx->near_z;
-                        v0 = verts + _i;
-                        _i = (hdr >> 7) & 0x1ff8;
-                        v1 = verts + _i;
-                        _i = (hdr >> 17) & 0x1ff8;
-                        v2 = verts + _i;
-                    }
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(flg));
-                    GTE_MFC2(17, minz);
+                    pass_r14 = ((ScenePolyFT3 *)pass_r10)[1].hdr;
+                    tri_w1 = ((ScenePolyFT3 *)pass_r10)->flags;
+                    pass_vert_off = (pass_r14 & 0x3ff) << 3;
+                    __asm__ volatile ("" : "=r"(pass_vert_off) : "0"(pass_vert_off));
+                    hdr_sh = (int)(cur_hdr << 1);
+                    verts = ctx->verts.b;
+                    near_z = ctx->near_z;
+                    vert0 = verts + pass_vert_off;
+                    vert1 = verts + ((pass_r14 >> 7) & 0x1ff8);
+                    v2 = verts + ((pass_r14 >> 17) & 0x1ff8);
+                    SMC_CFC2_FLAG(pass_flg);
+                    GTE_MFC2(17, pass_r8);
                     GTE_MFC2(18, sz2);
                     GTE_MFC2(19, sz3);
-                    { register int _s __asm__("$2"); _s = hdr_sh >> 31; ot_bias = _s & 0x60; }
+                    ot_bias = (hdr_sh >> 31) & 0x60;
                     GTE_NCLIP();
-                    COURSE_TRI_MINMAX_Z(minz, maxz, sz2, sz3);
-                    nofog = w1 & 0x400;
-                    GTE_MFC2(24, opz_abs);
+                    SMC_TRI_MINMAX_Z(pass_r8, pass_r12, sz2, sz3, nofog, tri_w1);
+                    GTE_MFC2(24, pass_r24);
                     {
-                        register int _lt __asm__("$2");
-                        _lt = maxz < near_z;
-                        GTE_SWC2(12, *(int *)&ctx->subdiv_v[2].sx);
-                        if (!_lt) {
-                            cull = opz_abs & (int)cur_hdr;
-                            if (flg < 0) {
+                        int lt = pass_r12 < near_z;
+                        SMC_SWC2_AFTER(12, ctx->vbuf.subdiv_v[2].sxy.w, lt);
+                        if (!lt) {
+                            cull = pass_r24 & (int)cur_hdr;
+                            if (pass_flg < 0) {
                                 cull = 0;
                                 if ((int)cur_hdr < 0) {
-                                    __asm__ volatile (
-                                        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                        "swc2 $4, %4\n\tswc2 $5, %5"
-                                        : "=m"(*(int *)&ctx->subdiv_v[2].pos.vx), "=m"(*(int *)&ctx->subdiv_v[2].pos.vz),
-                                          "=m"(*(int *)&ctx->subdiv_v[1].pos.vx), "=m"(*(int *)&ctx->subdiv_v[1].pos.vz),
-                                          "=m"(*(int *)&ctx->subdiv_v[0].pos.vx), "=m"(*(int *)&ctx->subdiv_v[0].pos.vz));
-                                    COURSE_CLIP_BACKFACE_TEST(ctx, &ctx->subdiv_v[1].pos, &ctx->subdiv_v[0].pos, &ctx->subdiv_v[2].pos, cull);
+                                    smc_st_subdiv_v210(ctx);
+                                    cull = clip_backface_test(ctx,
+                                                              &ctx->vbuf.subdiv_v[1].pos.s,
+                                                              &ctx->vbuf.subdiv_v[0].pos.s,
+                                                              &ctx->vbuf.subdiv_v[2].pos.s);
                                 }
                             }
-                            GTE_SWC2(13, *(int *)&ctx->subdiv_v[1].sx);
+                            GTE_SWC2(13, ctx->vbuf.subdiv_v[1].sxy.w);
                             if (cull >= 0) {
-                                register int z __asm__("$4");
-                                register int fog __asm__("$2");
-                                register int sh __asm__("$2");
-                                sh = ctx->pos_shift;
-                                z = maxz << sh;
-                                if (hdr_sh >= 0) z = minz << sh;
-                                z >>= 13;
-                                {
-                                    register int _lt4k __asm__("$2");
-                                    _lt4k = z < 4096;
-                                    GTE_SWC2(14, *(int *)&ctx->subdiv_v[0].sx);
-                                    if (!_lt4k) z = 4095;
-                                }
+                                int sh = ctx->pos_shift;
+                                int fog, lt4k;
+                                unsigned int uv0, uv1, uv2;
+                                pass_z_s = pass_r12 << sh;
+                                if (hdr_sh >= 0) pass_z_s = pass_r8 << sh;
+                                pass_z_s >>= 13;
+                                lt4k = pass_z_s < 4096;
+                                SMC_SWC2_AFTER(14, ctx->vbuf.subdiv_v[0].sxy.w, lt4k);
+                                if (!lt4k) pass_z_s = 4095;
                                 fog = 0;
-                                if (nofog == 0) {
-                                    register unsigned short *flut __asm__("$3");
-                                    register unsigned int _fi __asm__("$2");
-                                    flut = ctx->fog_lut;
-                                    _fi = z << 1;
-                                    fog = *(unsigned short *)(_fi + (unsigned int)flut);
-                                }
-                                __asm__ volatile (
-                                    ".set noreorder\n\t"
-                                    "lwc2 $6, 8(%0)\n\t"
-                                    "mtc2 %1, $8\n\t"
-                                    ".set reorder"
-                                    : : "r"(poly), "r"(fog));
+                                if (nofog == 0)
+                                    fog = ctx->fog_lut[pass_z_s];
+                                smc_ld_rgb_ir0(&((ScenePolyFT3 *)pass_r10)->rgb, fog);
+                                ot_shared = ctx->ot.b;
+                                ot_bias += pass_z_s;
+                                GTE_DPCS();
                                 {
-                                    register unsigned int *ot __asm__("$3");
-                                    ot = ctx->ot;
-                                    __asm__ volatile ("" : "=r"(ot) : "0"(ot));
-                                    ot_bias += z;
-                                    __asm__ volatile ("nop; nop; c2 0x780010");
+                                    unsigned int ot_off = (unsigned int)ot_bias << 2;
+                                    ((void *)pass_cur_hdr_slot) = ot_shared + ot_off;
+                                }
+                                if (pass_r24 < 0) pass_r24 = -pass_r24;
+                                SMC_BBOX3_CHECK_FT3(ctx,
+                                                ctx->vbuf.subdiv_v[0].sxy.s.sx,
+                                                ctx->vbuf.subdiv_v[1].sxy.s.sx,
+                                                ctx->vbuf.subdiv_v[2].sxy.s.sx,
+                                                ctx->vbuf.subdiv_v[0].sxy.s.sy,
+                                                ctx->vbuf.subdiv_v[1].sxy.s.sy,
+                                                ctx->vbuf.subdiv_v[2].sxy.s.sy,
+                                                pass_flg, pass_r24, continue);
+                                uv0 = ((ScenePolyFT3 *)pass_r10)->uv0;
+                                uv1 = ((ScenePolyFT3 *)pass_r10)->uv1;
+                                uv2 = ((ScenePolyFT3 *)pass_r10)->uv2;
+                                if (pass_flg < 0) {
+                                    ctx->subdiv_max_depth = 5;
+                                    ctx->poly_ptr = ((ScenePolyFT3 *)pass_r10);
+                                    ctx->save_count = pass_r25;
+                                    ctx->save_hdr = pass_r14;
+                                    ctx->save_v0 = vert0;
+                                    ctx->save_v1 = vert1;
+                                    ctx->save_v2 = v2;
+                                    ctx->clip_ot = ((void *)pass_cur_hdr_slot);
+                                    ctx->clip_pkt = ((GpuPolyFT3 *)pass_pkt_cursor);
+                                    ctx->u184.subdiv_thresh = 1152;
+                                    ctx->clip_tex = uv1;
+                                    SWL_OFF(uv0, ctx, 165);
+                                    ctx->vbuf.subdiv_v[0].uv.w = uv0;
+                                    ctx->vbuf.subdiv_v[1].uv.w = uv1;
+                                    ctx->vbuf.subdiv_v[2].uv.w = uv2;
+                                    GTE_SWC2_V(22, ctx->clip_rgb);
+                                    smc_st_subdiv_v210(ctx);
                                     {
-                                        register unsigned int _o __asm__("$2");
-                                        _o = ot_bias << 2;
-                                        ot_e = (unsigned int *)((unsigned char *)ot + _o);
-                                    }
-                                    if (opz_abs < 0) opz_abs = -opz_abs;
+        int f0;
+        int i;
+        int md;
+        SubdivVert *vpool;
+        int depth;
+        SubdivVert **pstack;
+        int near_z0;
+        int n;
+
+        SMC_LD_V0_MEM(ctx->vbuf.subdiv_v[0].pos);
+        {
+            int scr_w;
+            int scr_h;
+            void *p;
+            unsigned int crgb;
+            md = 0xffff;
+            vpool = ctx->vbuf.subdiv_v;
+            GTE_RTPS();
+            pass_r8 = 0;
+            i = 0;
+            near_z0 = ctx->near_z;
+            scr_w = ctx->scr_w;
+            scr_h = ctx->scr_h;
+            p = ctx->clip_pkt;
+            ctx->subdiv_stk[1] = vpool + 1;
+            ctx->subdiv_stk[2] = vpool + 2;
+            crgb = ctx->clip_rgb;
+            n = 3;
+            ctx->subdiv_stk[0] = vpool;
+            ctx->subdiv_last = p;
+            ctx->clip_pkt_out = p;
+            ctx->subdiv_rgb = crgb | 0x08000000;
+            do {
+                int sflg;
+                int sx, sy, f, c;
+                SMC_CFC2_FLAG(sflg);
+                GTE_MFC2(11, f0);
+                GTE_SWC2_V(14, vpool->sxy.w);
+                SMC_LD_V0_MEM(vpool[1].pos);
+                sx = vpool->sxy.s.sx;
+                sy = vpool->sxy.s.sy;
+                GTE_RTPS();
+                n--;
+                f = f0 < near_z0;
+                if (sx < 0) f |= 2;
+                c = scr_w < sx;
+                f |= c << 2;
+                if (sy < 0) f |= 8;
+                c = scr_h < sy;
+                f |= c << 4;
+                if (sflg < 0) f |= SUBDIV_VERT_PROJ_OVERFLOW;
+                {
+                    int c_max;
+                    unsigned int fm;
+                    c_max = f;
+                    vpool->flags = c_max;
+                    fm = c_max & 0xffff;
+                    {
+                        int c_min = f0 < i;
+                        if (c_min) i = f0;
+                    }
+                    c_max = pass_r8 < f0;
+                    md &= fm;
+                    if (c_max) pass_r8 = f0;
+                }
+                vpool++;
+            } while (n != 0);
+        }
+        {
+            int chk;
+            n = ctx->subdiv_max_depth;
+            depth = 0;
+            chk = md & 0x1f;
+            if (chk == 0) {
+                chk = pass_r8 - i;
+                n++;
+                chk >>= n;
+                chk = pass_r8 - chk;
+                pstack = ctx->subdiv_stk;
+                if (chk >= near_z0) {
+                ft3_subdiv_top:
+                    {
+                        SubdivVert *a, *b, *c;
+                        int scr_w, scr_h, near_z2, n;
+                        a = pstack[0]; b = pstack[1]; c = pstack[2];
+                        { int va = a->pos.s.vx, vb = b->pos.s.vx, vc = c->pos.s.vx; vpool[0].pos.s.vx = (va + vb) >> 1; vpool[1].pos.s.vx = (vb + vc) >> 1; vpool[2].pos.s.vx = (vc + va) >> 1; }
+                        { int va = a->pos.s.vy, vb = b->pos.s.vy, vc = c->pos.s.vy; vpool[0].pos.s.vy = (va + vb) >> 1; vpool[1].pos.s.vy = (vb + vc) >> 1; vpool[2].pos.s.vy = (vc + va) >> 1; }
+                        { int va = a->pos.s.vz, vb = b->pos.s.vz, vc = c->pos.s.vz; vpool[0].pos.s.vz = (va + vb) >> 1; vpool[1].pos.s.vz = (vb + vc) >> 1; vpool[2].pos.s.vz = (vc + va) >> 1; }
+                        SMC_LD_V0_MEM(vpool[0].pos);
+                        scr_w = ctx->scr_w;
+                        scr_h = ctx->scr_h;
+                        GTE_RTPS();
+                        { int va = a->uv.b.u, vb = b->uv.b.u, vc = c->uv.b.u; vpool[0].uv.b.u = (va + vb) >> 1; vpool[1].uv.b.u = (vb + vc) >> 1; vpool[2].uv.b.u = (vc + va) >> 1; }
+                        { int va = a->uv.b.v, vb = b->uv.b.v, vc = c->uv.b.v; vpool[0].uv.b.v = (va + vb) >> 1; vpool[1].uv.b.v = (vb + vc) >> 1; vpool[2].uv.b.v = (vc + va) >> 1; }
+                        near_z2 = ctx->near_z;
+                        n = 3;
+                        do {
+                            int sflg, sz, sx, sy, f, cmp;
+                            SMC_CFC2_FLAG(sflg);
+                            GTE_MFC2(19, sz);
+                            GTE_SWC2_V(14, vpool->sxy.w);
+                            SMC_LD_V0_MEM(vpool[1].pos);
+                            sx = vpool->sxy.s.sx;
+                            sy = vpool->sxy.s.sy;
+                            GTE_RTPS();
+                            n--;
+                            f = sz < near_z2;
+                            if (sx < 0) f |= 2;
+                            cmp = scr_w < sx;
+                            f |= cmp << 2;
+                            if (sy < 0) f |= 8;
+                            cmp = scr_h < sy;
+                            f |= cmp << 4;
+                            if (sflg < 0) f |= SUBDIV_VERT_PROJ_OVERFLOW;
+                            vpool->flags = f;
+                            vpool++;
+                        } while (n != 0);
+                        vpool -= 3;
+                    }
+                    {
+                        GpuPolyFT3 *spkt = (GpuPolyFT3 *)ctx->clip_pkt_out;
+                        unsigned int rgb;
+                        unsigned int clut_hi;
+                        unsigned int tpage_hi;
+                        int prev;
+                        __asm__ volatile ("" : "=r"(spkt) : "0"(spkt));
+                        pass_r24 = 7;
+                        rgb = ctx->clip_rgb;
+                        LWL_OFF(clut_hi, ctx, 165);
+                        tpage_hi = ctx->clip_tex;
+                        __asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));
+                        i = 2;
+                        prev = 1;
+                        do {
+                            SubdivVert *va = pstack[i];
+                            SubdivVert *vb;
+                            SubdivVert *vc;
+                            if (prev < 0) prev = 2;
+                            vb = &vpool[prev];
+                            vc = pstack[prev];
+                            i--;
+                            if (((va->flags | vb->flags | vc->flags) & SUBDIV_VERT_PROJ_OVERFLOW) == 0) {
+                                int sopz;
+                                unsigned int sub_uv_tail;
+                                GpuPolyFT3 *nxt_pkt;
+                                unsigned int nxt;
+                                SMC_LD_SXY012(va->sxy.w, vb->sxy.w, vc->sxy.w);
+                                setlen(spkt, pass_r24);
+                                LWR_NEW(sub_uv_tail, vc, 2);
+                                GTE_NCLIP();
+                                LWR_OFF(clut_hi, va, 2);
+                                spkt->uv2 = sub_uv_tail;
+                                LWR_OFF(tpage_hi, vb, 2);
+                                spkt->uv0 = clut_hi;
+                                spkt->uv1 = tpage_hi;
+                                nxt_pkt = spkt + 1;
+                                nxt = (unsigned int)nxt_pkt << 8;
+                                SWL_OFF(nxt, spkt, 2);
+                                GTE_MFC2(24, sopz);
+                                GTE_SWC2(12, spkt->xy0);
+                                GTE_SWC2(13, spkt->xy1);
+                                if (sopz != 0) {
+                                    GTE_SWC2(14, spkt->xy2);
+                                    spkt->rgb0 = rgb;
+                                    ctx->subdiv_last = spkt;
+                                    spkt = nxt_pkt;
                                 }
-                                COURSE_BBOX3_CHECK_FT3(ctx->subdiv_v[0].sx, ctx->subdiv_v[1].sx, ctx->subdiv_v[2].sx,
-                                            ctx->subdiv_v[0].sy, ctx->subdiv_v[1].sy, ctx->subdiv_v[2].sy,
-                                            flg, opz_abs, goto L_ft3_skip);
-                                {
-                                    register unsigned int uv0 __asm__("$4");
-                                    register unsigned int uv1 __asm__("$5");
-                                    register unsigned int uv2 __asm__("$6");
-                                    uv0 = *(unsigned int *)(poly + 12);
-                                    uv1 = *(unsigned int *)(poly + 16);
-                                    uv2 = *(unsigned int *)(poly + 20);
-                                    if (flg < 0) {
-                                        {
-                                            register int md5 __asm__("$2");
-                                            md5 = 5;
-                                            ctx->subdiv_max_depth = md5;
-                                        }
-                                        __asm__ volatile ("" : : : "memory");
-                                        {
-                                            register int th __asm__("$2");
-                                            th = 1152;
-                                            __asm__ volatile ("" : "=r"(th) : "0"(th) : "memory");
-                                            ctx->poly_ptr = poly;
-                                            ctx->save_count = count;
-                                            ctx->save_hdr = hdr;
-                                            ctx->save_v0 = v0;
-                                            ctx->save_v1 = v1;
-                                            ctx->save_v2 = v2;
-                                            ctx->clip_ot = ot_e;
-                                            ctx->clip_pkt = pkt;
-                                            ctx->u184.subdiv_thresh = th;
-                                        }
-                                        ctx->clip_tex = uv1;
-                                        __asm__ volatile ("swl %0, 165(%1)" : : "r"(uv0), "r"(ctx) : "memory");
-                                        *(unsigned short *)&ctx->subdiv_v[0].u = uv0;
-                                        *(unsigned short *)&ctx->subdiv_v[1].u = uv1;
-                                        *(unsigned short *)&ctx->subdiv_v[2].u = uv2;
-                                        GTE_SWC2_V(22, ctx->clip_rgb);
-                                        __asm__ volatile (
-                                            "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                            "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                            "swc2 $4, %4\n\tswc2 $5, %5"
-                                            : "=m"(*(int *)&ctx->subdiv_v[2].pos.vx), "=m"(*(int *)&ctx->subdiv_v[2].pos.vz),
-                                              "=m"(*(int *)&ctx->subdiv_v[1].pos.vx), "=m"(*(int *)&ctx->subdiv_v[1].pos.vz),
-                                              "=m"(*(int *)&ctx->subdiv_v[0].pos.vx), "=m"(*(int *)&ctx->subdiv_v[0].pos.vz));
-                                        {
-                                            register SubdivVert *vpool __asm__("$9");
-                                            register int depth __asm__("$14");
-                                            register SubdivVert **pstack __asm__("$12");
-                                            register int and_flags __asm__("$7");
-                                            register int max_z __asm__("$8");
-                                            register int min_z __asm__("$10");
-                                            register int near_z0 __asm__("$13");
-                                            __asm__ volatile (
-                                                "lwc2 $0, 308(%0)\n\t"
-                                                "lwc2 $1, 312(%0)"
-                                                : : "r"(ctx));
-                                            {
-                                                register int scr_w __asm__("$14");
-                                                register int scr_h __asm__("$12");
-                                                register int n __asm__("$6");
-                                                and_flags = 0xffff;
-                                                vpool = ctx->subdiv_v;
-                                                __asm__ volatile ("nop; nop; c2 0x180001");
-                                                max_z = 0;
-                                                min_z = 0;
-                                                near_z0 = ctx->near_z;
-                                                scr_w = ctx->scr_w;
-                                                scr_h = ctx->scr_h;
-                                                {
-                                                    register void *p __asm__("$3");
-                                                    register unsigned int crgb __asm__("$2");
-                                                    p = ctx->clip_pkt;
-                                                    __asm__ volatile ("" : "=r"(p) : "0"(p));
-                                                    {
-                                                        register SubdivVert *sv __asm__("$2");
-                                                        sv = vpool + 1;
-                                                        ctx->subdiv_stk[1] = sv;
-                                                        sv = vpool + 2;
-                                                        ctx->subdiv_stk[2] = sv;
-                                                    }
-                                                    __asm__ volatile ("" : : : "memory");
-                                                    crgb = ctx->clip_rgb;
-                                                    n = 3;
-                                                    ctx->subdiv_stk[0] = vpool;
-                                                    __asm__ volatile ("" : : : "memory");
-                                                    ctx->subdiv_last = p;
-                                                    ctx->clip_pkt_out = p;
-                                                    ctx->subdiv_rgb = crgb | 0x08000000;
-                                                }
-                                                do {
-                                                    register int sflg __asm__("$11");
-                                                    register int ir3 __asm__("$5");
-                                                    register int sx __asm__("$2");
-                                                    register int sy __asm__("$4");
-                                                    int f, c;
-                                                    __asm__ volatile ("cfc2 %0, $31" : "=r"(sflg));
-                                                    __asm__ volatile ("mfc2 %0, $11" : "=r"(ir3));
-                                                    GTE_SWC2_V(14, *(int *)&vpool->sx);
-                                                    __asm__ volatile (
-                                                        "lwc2 $0, 20(%0)\n\t"
-                                                        "lwc2 $1, 24(%0)"
-                                                        : : "r"(vpool));
-                                                    sx = vpool->sx;
-                                                    sy = vpool->sy;
-                                                    __asm__ volatile ("nop; nop; c2 0x180001");
-                                                    n--;
-                                                    f = ir3 < near_z0;
-                                                    if (sx < 0) f |= 2;
-                                                    c = scr_w < sx;
-                                                    f |= c << 2;
-                                                    if (sy < 0) f |= 8;
-                                                    c = scr_h < sy;
-                                                    f |= c << 4;
-                                                    if (sflg < 0) f |= 0x20;
-                                                    {
-                                                        register int pool_flags __asm__("$2");
-                                                        register unsigned int sf_u __asm__("$3");
-                                                        pool_flags = f;
-                                                        vpool->flags = pool_flags;
-                                                        sf_u = (unsigned short)pool_flags;
-                                                        __asm__ volatile ("" : "=r"(sf_u) : "0"(sf_u));
-                                                        {
-                                                            register int c1r __asm__("$2");
-                                                            c1r = ir3 < min_z;
-                                                            if (c1r) min_z = ir3;
-                                                            {
-                                                                register int c2r __asm__("$2");
-                                                                c2r = max_z < ir3;
-                                                                and_flags &= sf_u;
-                                                                if (c2r) max_z = ir3;
-                                                            }
-                                                        }
-                                                    }
-                                                    vpool++;
-                                                } while (n != 0);
-                                            }
-                                            {
-                                                register int max_d __asm__("$6");
-                                                register int chk __asm__("$2");
-                                                max_d = ctx->subdiv_max_depth;
-                                                depth = 0;
-                                                chk = and_flags & 0x1f;
-                                                if (chk == 0) {
-                                                    chk = max_z - min_z;
-                                                    chk >>= (max_d + 1);
-                                                    chk = max_z - chk;
-                                                    if (chk >= near_z0) {
-                                                        pstack = ctx->subdiv_stk;
-                                                    L_subdiv:
-                                                        {
-                                                            register SubdivVert *a __asm__("$6");
-                                                            register SubdivVert *b __asm__("$7");
-                                                            register SubdivVert *c __asm__("$8");
-                                                            register int va __asm__("$5");
-                                                            register int vb __asm__("$3");
-                                                            register int vc __asm__("$4");
-                                                            register int m0 __asm__("$2");
-                                                            register int m1 __asm__("$3");
-                                                            register int m2 __asm__("$4");
-                                                            register int scr_w __asm__("$11");
-                                                            register int scr_h __asm__("$10");
-                                                            register int near_z2 __asm__("$8");
-                                                            register int n __asm__("$6");
-                                                            a = pstack[0];
-                                                            b = pstack[1];
-                                                            c = pstack[2];
-                                                            va = a->pos.vx; vb = b->pos.vx; vc = c->pos.vx;
-                                                            m0 = (va + vb) >> 1; m1 = (vb + vc) >> 1; m2 = (vc + va) >> 1;
-                                                            vpool[0].pos.vx = m0; vpool[1].pos.vx = m1; vpool[2].pos.vx = m2;
-                                                            va = a->pos.vy; vb = b->pos.vy; vc = c->pos.vy;
-                                                            m0 = (va + vb) >> 1; m1 = (vb + vc) >> 1; m2 = (vc + va) >> 1;
-                                                            vpool[0].pos.vy = m0; vpool[1].pos.vy = m1; vpool[2].pos.vy = m2;
-                                                            va = a->pos.vz; vb = b->pos.vz; vc = c->pos.vz;
-                                                            m0 = (va + vb) >> 1; m1 = (vb + vc) >> 1; m2 = (vc + va) >> 1;
-                                                            vpool[0].pos.vz = m0; vpool[1].pos.vz = m1; vpool[2].pos.vz = m2;
-                                                            __asm__ volatile (
-                                                                "lwc2 $0, 4(%0)\n\t"
-                                                                "lwc2 $1, 8(%0)"
-                                                                : : "r"(vpool));
-                                                            scr_w = ctx->scr_w;
-                                                            scr_h = ctx->scr_h;
-                                                            __asm__ volatile ("nop; nop; c2 0x180001");
-                                                            va = a->u; vb = b->u; vc = c->u;
-                                                            m0 = (va + vb) >> 1; m1 = (vb + vc) >> 1; m2 = (vc + va) >> 1;
-                                                            vpool[0].u = m0; vpool[1].u = m1; vpool[2].u = m2;
-                                                            va = a->v; vb = b->v; vc = c->v;
-                                                            m0 = (va + vb) >> 1; m1 = (vb + vc) >> 1; m2 = (vc + va) >> 1;
-                                                            vpool[0].v = m0; vpool[1].v = m1; vpool[2].v = m2;
-                                                            near_z2 = ctx->near_z;
-                                                            n = 3;
-                                                            do {
-                                                                register int sflg __asm__("$7");
-                                                                int sz, sx, sy, f, cmp;
-                                                                __asm__ volatile ("cfc2 %0, $31" : "=r"(sflg));
-                                                                __asm__ volatile ("mfc2 %0, $19" : "=r"(sz));
-                                                                GTE_SWC2_V(14, *(int *)&vpool->sx);
-                                                                __asm__ volatile (
-                                                                    "lwc2 $0, 20(%0)\n\t"
-                                                                    "lwc2 $1, 24(%0)"
-                                                                    : : "r"(vpool));
-                                                                sx = vpool->sx;
-                                                                sy = vpool->sy;
-                                                                __asm__ volatile ("nop; nop; c2 0x180001");
-                                                                n--;
-                                                                f = sz < near_z2;
-                                                                if (sx < 0) f |= 2;
-                                                                cmp = scr_w < sx;
-                                                                f |= cmp << 2;
-                                                                if (sy < 0) f |= 8;
-                                                                cmp = scr_h < sy;
-                                                                f |= cmp << 4;
-                                                                if (sflg < 0) f |= 0x20;
-                                                                vpool->flags = f;
-                                                                vpool++;
-                                                            } while (n != 0);
-                                                            vpool -= 3;
-                                                        }
-                                                        {
-                                                            register unsigned char *spkt __asm__("$5");
-                                                            register int ft3_words __asm__("$24");
-                                                            register unsigned int rgb __asm__("$15");
-                                                            register unsigned int clut_hi __asm__("$13");
-                                                            register unsigned int tpage_hi __asm__("$11");
-                                                            register int i __asm__("$10");
-                                                            register int prev __asm__("$3");
-                                                            spkt = (unsigned char *)ctx->clip_pkt_out;
-                                                            __asm__ volatile ("" : "=r"(spkt) : "0"(spkt));
-                                                            ft3_words = 7;
-                                                            rgb = ctx->clip_rgb;
-                                                            __asm__ volatile ("lwl %0, 165(%1)" : "=r"(clut_hi) : "r"(ctx));
-                                                            tpage_hi = ctx->clip_tex;
-                                                            __asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));
-                                                            i = 2;
-                                                            prev = 1;
-                                                            do {
-                                                                register SubdivVert *va __asm__("$8");
-                                                                register SubdivVert *vb __asm__("$7");
-                                                                register SubdivVert *vc __asm__("$6");
-                                                                va = pstack[i];
-                                                                if (prev < 0) prev = 2;
-                                                                {
-                                                                    register unsigned int off __asm__("$2");
-                                                                    off = prev << 4;
-                                                                    vb = (SubdivVert *)((unsigned char *)vpool + off);
-                                                                    __asm__ volatile ("" : "=r"(vb) : "0"(vb));
-                                                                    off = prev << 2;
-                                                                    vc = *(SubdivVert **)(off + (unsigned int)pstack);
-                                                                }
-                                                                i--;
-                                                                if (((va->flags | vb->flags | vc->flags) & 0x20) == 0) {
-                                                                    int sopz;
-                                                                    unsigned int sub_uv_tail;
-                                                                    __asm__ volatile (
-                                                                        "lwc2 $12, 12(%0)\n\t"
-                                                                        "lwc2 $13, 12(%1)\n\t"
-                                                                        "lwc2 $14, 12(%2)"
-                                                                        : : "r"(va), "r"(vb), "r"(vc));
-                                                                    spkt[3] = ft3_words;
-                                                                    __asm__ volatile ("lwr %0, 2(%1)" : "=r"(sub_uv_tail) : "r"(vc));
-                                                                    __asm__ volatile ("nop; nop; c2 0x1400006");
-                                                                    __asm__ volatile ("lwr %0, 2(%2)" : "=r"(clut_hi) : "0"(clut_hi), "r"(va));
-                                                                    *(unsigned int *)(spkt + 28) = sub_uv_tail;
-                                                                    __asm__ volatile ("lwr %0, 2(%2)" : "=r"(tpage_hi) : "0"(tpage_hi), "r"(vb));
-                                                                    *(unsigned int *)(spkt + 12) = clut_hi;
-                                                                    *(unsigned int *)(spkt + 20) = tpage_hi;
-                                                                    {
-                                                                        unsigned char *nxt_pkt = spkt + 32;
-                                                                        unsigned int nxt = (unsigned int)nxt_pkt << 8;
-                                                                        __asm__ volatile ("swl %0, 2(%1)" : : "r"(nxt), "r"(spkt) : "memory");
-                                                                        __asm__ volatile ("mfc2 %0, $24" : "=r"(sopz));
-                                                                        GTE_SWC2(12, *(int *)(spkt + 8));
-                                                                        GTE_SWC2(13, *(int *)(spkt + 16));
-                                                                        if (sopz != 0) {
-                                                                            GTE_SWC2(14, *(int *)(spkt + 24));
-                                                                            *(unsigned int *)(spkt + 4) = rgb;
-                                                                            ctx->subdiv_last = spkt;
-                                                                            spkt = nxt_pkt;
-                                                                        }
-                                                                    }
-                                                                }
-                                                                prev = i - 1;
-                                                            } while (i >= 0);
-                                                            ctx->clip_pkt_out = spkt;
-                                                        }
-                                                        {
-                                                            register int child __asm__("$6");
-                                                            register int prev __asm__("$3");
-                                                            child = 3;
-                                                            goto L_next_child;
-                                                        L_child_loop:
-                                                            {
-                                                                register SubdivVert *t0 __asm__("$8");
-                                                                register SubdivVert *t3 __asm__("$11");
-                                                                register SubdivVert *t2 __asm__("$10");
-                                                                register int f0 __asm__("$5");
-                                                                register int f1 __asm__("$3");
-                                                                register int f2 __asm__("$4");
-                                                                if (child == 3) {
-                                                                    t0 = &vpool[0];
-                                                                    t3 = &vpool[1];
-                                                                    t2 = &vpool[2];
-                                                                } else {
-                                                                    register unsigned int off __asm__("$2");
-                                                                    off = child << 2;
-                                                                    t0 = *(SubdivVert **)(off + (unsigned int)pstack);
-                                                                    off = child << 4;
-                                                                    t3 = (SubdivVert *)((unsigned char *)vpool + off);
-                                                                    if (prev < 0) prev = 2;
-                                                                    off = prev << 4;
-                                                                    t2 = (SubdivVert *)((unsigned char *)vpool + off);
-                                                                }
-                                                                f0 = (unsigned short)t0->flags;
-                                                                __asm__ volatile ("" : "=r"(f0) : "0"(f0));
-                                                                f1 = (unsigned short)t3->flags;
-                                                                f2 = (unsigned short)t2->flags;
-                                                                child--;
-                                                                if (((f2 & (f0 & f1)) & 0x1f) == 0) {
-                                                                    register int md __asm__("$7");
-                                                                    register int any_ovf __asm__("$2");
-                                                                    register int can_sub __asm__("$7");
-                                                                    md = ctx->subdiv_max_depth;
-                                                                    any_ovf = f0 | f1;
-                                                                    can_sub = depth < md;
-                                                                    any_ovf = (f2 | any_ovf) & 0x20;
-                                                                    __asm__ ("" : "=r"(can_sub) : "0"(can_sub));
-                                                                    if (any_ovf != 0) {
-                                                                        pstack[3] = t0;
-                                                                        if (can_sub) {
-                                                                        L_push:
-                                                                            pstack += 3;
-                                                                            vpool += 3;
-                                                                            ctx->subdiv_idx[depth++] = child;
-                                                                            pstack[1] = t3;
-                                                                            pstack[2] = t2;
-                                                                            goto L_subdiv;
-                                                                        }
-                                                                    } else {
-                                                                        register unsigned char *spkt __asm__("$5");
-                                                                        register unsigned int sub_uv_clut __asm__("$3");
-                                                                        register unsigned int sub_uv_tpage __asm__("$4");
-                                                                        register unsigned int sub_uv_tail __asm__("$2");
-                                                                        int sopz;
-                                                                        spkt = (unsigned char *)ctx->clip_pkt_out;
-                                                                        __asm__ volatile (
-                                                                            "lwc2 $12, 12(%0)\n\t"
-                                                                            "lwc2 $13, 12(%1)\n\t"
-                                                                            "lwc2 $14, 12(%2)"
-                                                                            : : "r"(t3), "r"(t0), "r"(t2));
-                                                                        __asm__ volatile ("lwl %0, 165(%1)" : "=r"(sub_uv_clut) : "r"(ctx));
-                                                                        sub_uv_tpage = ctx->clip_tex;
-                                                                        __asm__ volatile ("nop; nop; c2 0x1400006");
-                                                                        {
-                                                                            register unsigned int crgb __asm__("$2");
-                                                                            crgb = ctx->clip_rgb;
-                                                                            __asm__ volatile ("lwr %0, 2(%2)" : "=r"(sub_uv_clut) : "0"(sub_uv_clut), "r"(t3));
-                                                                            *(unsigned int *)(spkt + 4) = crgb;
-                                                                        }
-                                                                        __asm__ volatile ("lwr %0, 2(%2)" : "=r"(sub_uv_tpage) : "0"(sub_uv_tpage), "r"(t0));
-                                                                        *(unsigned int *)(spkt + 12) = sub_uv_clut;
-                                                                        __asm__ volatile ("lwr %0, 2(%1)" : "=r"(sub_uv_tail) : "r"(t2));
-                                                                        *(unsigned int *)(spkt + 20) = sub_uv_tpage;
-                                                                        *(unsigned int *)(spkt + 28) = sub_uv_tail;
-                                                                        {
-                                                                            register int thresh __asm__("$3");
-                                                                            int cmp;
-                                                                            __asm__ volatile ("mfc2 %0, $24" : "=r"(sopz));
-                                                                            thresh = ctx->u184.subdiv_thresh;
-                                                                            GTE_SWC2(12, *(int *)(spkt + 8));
-                                                                            if (sopz < 0) sopz = -sopz;
-                                                                            cmp = thresh < sopz;
-                                                                            __asm__ ("" : "=r"(cmp) : "0"(cmp));
-                                                                            pstack[3] = t0;
-                                                                            if ((cmp & can_sub) != 0) {
-                                                                                goto L_push;
-                                                                            }
-                                                                        }
-                                                                        GTE_SWC2_V(13, *(int *)(spkt + 16));
-                                                                        GTE_SWC2_V(14, *(int *)(spkt + 24));
-                                                                        {
-                                                                            register int ft3_words __asm__("$3");
-                                                                            register unsigned int nxt __asm__("$2");
-                                                                            ft3_words = 7;
-                                                                            nxt = (unsigned int)(spkt + 32) << 8;
-                                                                            spkt[3] = ft3_words;
-                                                                            __asm__ volatile ("swl %0, 2(%1)" : : "r"(nxt), "r"(spkt) : "memory");
-                                                                            __asm__ volatile ("" : "=r"(spkt) : "0"(spkt));
-                                                                            nxt = (unsigned int)(spkt + 32);
-                                                                            ctx->subdiv_last = spkt;
-                                                                            ctx->clip_pkt_out = (void *)nxt;
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        L_next_child:
-                                                            prev = child - 1;
-                                                            if (child >= 0) goto L_child_loop;
-                                                            depth--;
-                                                            child = ctx->subdiv_idx[depth];
-                                                            pstack -= 3;
-                                                            vpool -= 3;
-                                                            if (depth >= 0) goto L_next_child;
-                                                        }
-                                                        {
-                                                            register unsigned int *sot __asm__("$4");
-                                                            register unsigned char *head __asm__("$3");
-                                                            register unsigned char *end __asm__("$2");
-                                                            register unsigned char *last __asm__("$5");
-                                                            sot = (unsigned int *)ctx->clip_ot;
-                                                            head = (unsigned char *)ctx->clip_pkt;
-                                                            end = (unsigned char *)ctx->clip_pkt_out;
-                                                            last = (unsigned char *)ctx->subdiv_last;
-                                                            if (head != end) {
-                                                                register unsigned int hsh __asm__("$2");
-                                                                register unsigned int ot_val __asm__("$3");
-                                                                hsh = (unsigned int)head << 8;
-                                                                __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_val) : "r"(sot));
-                                                                __asm__ volatile ("swl %0, 2(%1)" : : "r"(hsh), "r"(sot) : "memory");
-                                                                __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_val), "r"(last) : "memory");
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        pkt = (unsigned int *)ctx->clip_pkt_out;
-                                        poly = ctx->poly_ptr;
-                                        count = ctx->save_count;
-                                        hdr = ctx->save_hdr;
-                                        v0 = ctx->save_v0;
-                                        v1 = ctx->save_v1;
-                                        v2 = ctx->save_v2;
-                                    } else {
-                                        pkt[0] = 0x07000000;
-                                        ADD_PRIM(ot_e, pkt);
-                                        pkt[3] = uv0;
-                                        pkt[5] = uv1;
-                                        pkt[7] = uv2;
-                                        GTE_SWC2_V(12, pkt[6]);
-                                        GTE_SWC2_V(13, pkt[4]);
-                                        GTE_SWC2_V(14, pkt[2]);
-                                        GTE_SWC2_V(22, pkt[1]);
-                                        pkt += 8;
+                            }
+                            prev = i - 1;
+                        } while (i >= 0);
+                        ctx->clip_pkt_out = spkt;
+                    }
+                    {
+                                            int prev;
+                        pass_r6 = 3;
+                        do {
+                            for (;;) {
+                                prev = pass_r6 - 1;
+                                if (pass_r6 < 0) break;
+                        {
+                            SubdivVert *tv0, *tv3, *tv2;
+                            int f1, f2;
+                            if (pass_r6 == 3) {
+                                tv0 = &vpool[0];
+                                tv3 = &vpool[1];
+                                tv2 = &vpool[2];
+                            } else {
+                                tv0 = pstack[pass_r6];
+                                tv3 = &vpool[pass_r6];
+                                if (prev < 0) prev = 2;
+                                tv2 = &vpool[prev];
+                            }
+                            f0 = (unsigned short)tv0->flags;
+                            f1 = (unsigned short)tv3->flags;
+                            f2 = (unsigned short)tv2->flags;
+                            pass_r6--;
+                            if (((f2 & (f0 & f1)) & 0x1f) == 0) {
+                                int any_ovf;
+                                md = ctx->subdiv_max_depth;
+                                pass_r7 = depth < md;
+                                any_ovf = (f2 | (f0 | f1)) & SUBDIV_VERT_PROJ_OVERFLOW;
+                                if (any_ovf != 0) {
+                                    pstack[3] = tv0;
+                                    if (pass_r7) {
+                                    ft3_subdiv_push:
+                                        pstack += 3;
+                                        vpool += 3;
+                                        ctx->subdiv_idx[depth++] = pass_r6;
+                                        pstack[1] = tv3;
+                                        pstack[2] = tv2;
+                                        goto ft3_subdiv_top;
                                     }
+                                } else {
+                                    GpuPolyFT3 *spkt = (GpuPolyFT3 *)ctx->clip_pkt_out;
+                                    unsigned int sub_uv_clut, sub_uv_tpage, sub_uv_tail;
+                                    unsigned int crgb;
+                                    int sopz;
+                                    int thresh;
+                                    int cmp;
+                                    unsigned int nxt;
+                                    SMC_LD_SXY012(tv3->sxy.w, tv0->sxy.w, tv2->sxy.w);
+                                    LWL_OFF(sub_uv_clut, ctx, 165);
+                                    sub_uv_tpage = ctx->clip_tex;
+                                    GTE_NCLIP();
+                                    crgb = ctx->clip_rgb;
+                                    LWR_OFF(sub_uv_clut, tv3, 2);
+                                    spkt->rgb0 = crgb;
+                                    LWR_OFF(sub_uv_tpage, tv0, 2);
+                                    spkt->uv0 = sub_uv_clut;
+                                    LWR_NEW(sub_uv_tail, tv2, 2);
+                                    spkt->uv1 = sub_uv_tpage;
+                                    spkt->uv2 = sub_uv_tail;
+                                    GTE_MFC2(24, sopz);
+                                    thresh = ctx->u184.subdiv_thresh;
+                                    GTE_SWC2(12, spkt->xy0);
+                                    if (sopz < 0) sopz = -sopz;
+                                    cmp = thresh < sopz;
+                                    pstack[3] = tv0;
+                                    cmp &= pass_r7;
+                                    if (cmp != 0)
+                                        goto ft3_subdiv_push;
+                                    GTE_SWC2_V(13, spkt->xy1);
+                                    GTE_SWC2_V(14, spkt->xy2);
+                                    cmp = 7;
+                                    nxt = (unsigned int)(spkt + 1) << 8;
+                                    setlen(spkt, cmp);
+                                    SWL_OFF(nxt, spkt, 2);
+                                    ctx->subdiv_last = spkt;
+                                    ctx->clip_pkt_out = spkt + 1;
                                 }
                             }
                         }
+                            }
+                            depth--;
+                            pass_r6 = ctx->subdiv_idx[depth];
+                            pstack -= 3;
+                            vpool -= 3;
+                        } while (depth >= 0);
                     }
-                L_ft3_skip:
-                    poly += 24;
-                } while (count != 0);
+                    {
+                        unsigned int *sot = (unsigned int *)ctx->clip_ot;
+                        void *head = ctx->clip_pkt;
+                        void *end = ctx->clip_pkt_out;
+                        void *last = ctx->subdiv_last;
+                        if (head != end) {
+                            unsigned int hsh = (unsigned int)head << 8;
+                            unsigned int ot_val;
+                            LWL_OFF(ot_val, sot, 2);
+                            SWL_OFF(hsh, sot, 2);
+                            SWL_OFF(ot_val, last, 2);
+                        }
+                    }
+                }
             }
-            mesh = ctx->mesh;
-            ctx->poly_ptr = poly;
-            ctx->pkt = pkt;
         }
     }
-
-    /* 6. POLY_FT4 */
-    {
-        register int count __asm__("$18");
-        register unsigned char *poly __asm__("$12");
-        count = mesh->n_ft4;
-        poly = ctx->poly_ptr;
-        if (count != 0) {
-            register unsigned int *pkt __asm__("$9");
-            register unsigned int hdr __asm__("$14");
-            register unsigned char *verts __asm__("$6");
-            register unsigned char *v0 __asm__("$21");
-            register unsigned char *v1 __asm__("$20");
-            register unsigned char *v2 __asm__("$19");
-            pkt = ctx->pkt;
-            hdr = *(unsigned int *)poly;
-            verts = ctx->verts;
-            { register unsigned int _i __asm__("$2"); _i = (hdr & 0x3ff) << 3; v0 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i; }
-            __asm__ ("" : "=r"(count) : "0"(count));
-            if (count != 0) {
-                do {
-                    register int rtpt_flag __asm__("$17");
-                    register int flg __asm__("$11");
-                    register int minz __asm__("$8");
-                    register int maxz __asm__("$10");
-                    register int near_z __asm__("$11");
-                    register int shift __asm__("$15");
-                    register int hdr_sh __asm__("$25");
-                    register unsigned int cur_hdr __asm__("$7");
-                    register unsigned short *fog_lut __asm__("$22");
-                    register unsigned int *ot_e __asm__("$8");
-                    register unsigned int w1 __asm__("$3");
-                    register unsigned int v3_w0 __asm__("$4");
-                    register unsigned int v3_w1 __asm__("$5");
-                    register int opz1 __asm__("$13");
-                    register int opz2 __asm__("$24");
-                    register int sz2 __asm__("$4");
-                    register int sz3 __asm__("$5");
-                    register int cull __asm__("$4");
-                    int rtps_flag, sz4;
-                    GTE_LWC2_V3_SAVE0(v1, v2, v0, *(int *)&ctx->subdiv_v[1].pos.vx, *(int *)&ctx->subdiv_v[1].pos.vz);
-                    verts = ctx->verts;
-                    __asm__ volatile ("" : "=r"(verts) : "0"(verts));
-                    cur_hdr = hdr;
-                    GTE_RTPT();
-                    w1 = *(unsigned int *)(poly + 4);
-                    hdr = *(unsigned int *)(poly + 24);
-                    {
-                        register unsigned int *v3 __asm__("$2");
-                        v3 = (unsigned int *)(verts + ((w1 & 0x3ff) << 3));
-                        v3_w0 = v3[0];
-                        v3_w1 = v3[1];
-                    }
-                    GTE_SWC2_V(12, *(int *)&ctx->subdiv_v[1].sx);
-                    GTE_SWC2_V(12, pkt[4]);
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(rtpt_flag));
-                    near_z = ctx->near_z;
-                    __asm__ volatile ("" : "=r"(near_z) : "0"(near_z));
-                    count--;
-                    GTE_NCLIP();
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr & 0x3ff) << 3; v0 = verts + _i;
-                        _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i;
-                    }
-                    __asm__ volatile (
-                        ".set noreorder\n\t"
-                        "mtc2 %1, $0\n\t"
-                        "mtc2 %2, $1\n\t"
-                        "mfc2 %0, $24\n\t"
-                        ".set reorder"
-                        : "=r"(opz1) : "r"(v3_w0), "r"(v3_w1));
-                    GTE_MFC2(17, minz);
-                    GTE_MFC2(18, sz2);
-                    GTE_MFC2(19, sz3);
-                    hdr_sh = (int)(cur_hdr << 1);
-                    nofog_spill = w1 & 0x400;
-                    GTE_RTPS();
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i;
-                    }
-                    COURSE_QUAD_MINMAX_Z(minz, maxz, sz2, sz3, opz1);
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(rtps_flag));
-                    GTE_MFC2(19, sz4);
-                    shift = ctx->pos_shift;
-                    fog_lut = ctx->fog_lut;
-                    GTE_NCLIP();
-                    {
-                        register int _c __asm__("$2");
-                        _c = maxz < sz4;
-                        if (_c) maxz = sz4;
-                        _c = sz4 < minz;
-                        if (_c) minz = sz4;
-                    }
-                    {
-                        register int _lt __asm__("$2");
-                        _lt = maxz < near_z;
-                        flg = rtpt_flag | rtps_flag;
-                        if (!_lt) {
-                            GTE_MFC2(24, opz2);
-                            __asm__ ("" : : : "$2");
-                            GTE_SWC2_V(12, *(int *)&ctx->subdiv_v[2].sx);
-                            cull = (opz1 & opz2) & (int)cur_hdr;
-                            if (flg < 0) {
-                                cull = 0;
-                                if ((int)cur_hdr < 0) {
-                                    __asm__ volatile (
-                                        "swc2 $2, %0\n\tswc2 $3, %1\n\t"
-                                        "swc2 $4, %2\n\tswc2 $5, %3"
-                                        : "=m"(*(int *)&ctx->subdiv_v[2].pos.vx), "=m"(*(int *)&ctx->subdiv_v[2].pos.vz),
-                                          "=m"(*(int *)&ctx->subdiv_v[0].pos.vx), "=m"(*(int *)&ctx->subdiv_v[0].pos.vz));
-                                    COURSE_CLIP_BACKFACE_TEST(ctx, &ctx->subdiv_v[1].pos, &ctx->subdiv_v[0].pos, &ctx->subdiv_v[2].pos, cull);
-                                }
-                            }
-                            GTE_SWC2(13, *(int *)&ctx->subdiv_v[0].sx);
-                            if (cull >= 0) {
-                                register int z __asm__("$3");
-                                register int fog __asm__("$2");
-                                z = maxz << shift;
-                                if (hdr_sh >= 0) z = minz << shift;
-                                z >>= 13;
-                                {
-                                    register int _lt4k __asm__("$2");
-                                    _lt4k = z < 4096;
-                                    GTE_SWC2(14, *(int *)&ctx->subdiv_v[3].sx);
-                                    if (!_lt4k) z = 4095;
-                                }
-                                {
-                                    register int nf_val __asm__("$23");
-                                    nf_val = nofog_spill;
-                                    fog = 0;
-                                    if (nf_val == 0) {
-                                        fog = fog_lut[z];
-                                    }
-                                }
-                                __asm__ volatile (
-                                    ".set noreorder\n\t"
-                                    "lwc2 $6, 8(%0)\n\t"
-                                    "mtc2 %1, $8\n\t"
-                                    ".set reorder"
-                                    : : "r"(poly), "r"(fog));
-                                {
-                                    register int ot_bias __asm__("$2");
-                                    register unsigned int *ot __asm__("$3");
-                                    ot_bias = (hdr_sh >> 31) & 0x60;
-                                    __asm__ volatile ("nop; nop; c2 0x780010");
-                                    ot_bias = (ot_bias + z) << 2;
-                                    ot = ctx->ot;
-                                    ot_e = (unsigned int *)((unsigned char *)ot + ot_bias);
-                                }
-                                {
-                                    register int minv __asm__("$4");
-                                    register int x1 __asm__("$2");
-                                    register int c1 __asm__("$3");
-                                    register int x2 __asm__("$5");
-                                    register int maxv __asm__("$6");
-                                    register int c2 __asm__("$7");
-                                    int lim, span, cap;
-                                    minv = ctx->subdiv_v[0].sx; x1 = ctx->subdiv_v[1].sx; maxv = minv;
-                                    c1 = x1 < minv; c2 = minv < x1;
-                                    if (c1) minv = x1; x2 = ctx->subdiv_v[2].sx; if (c2) maxv = x1;
-                                    c1 = x2 < minv; c2 = maxv < x2;
-                                    if (c1) minv = x2; x1 = ctx->subdiv_v[3].sx; if (c2) maxv = x2;
-                                    c1 = x1 < minv; c2 = maxv < x1;
-                                    if (c1) minv = x1; cap = 1023; if (c2) maxv = x1;
-                                    lim = ctx->scr_w;
-                                    span = maxv - minv;
-                                    if (opz1 < 0) opz1 = -opz1;
-                                    __asm__ volatile ("" : "=r"(opz1) : "0"(opz1));
-                                    if (maxv <= 0) goto L_ft4_skip;
-                                    {
-                                        register int _ltw __asm__("$2");
-                                        _ltw = minv < lim;
-                                        if (!_ltw) goto L_ft4_skip;
-                                    }
-                                    { register int _d __asm__("$2"); _d = cap - span; flg |= _d; }
-                                }
-                                {
-                                    register int minv __asm__("$2");
-                                    register int x1 __asm__("$3");
-                                    register int c1 __asm__("$4");
-                                    register int x2 __asm__("$5");
-                                    register int maxv __asm__("$6");
-                                    register int c2 __asm__("$7");
-                                    register int lim __asm__("$3");
-                                    register int span __asm__("$4");
-                                    int cap;
-                                    minv = ctx->subdiv_v[0].sy; x1 = ctx->subdiv_v[1].sy; maxv = minv;
-                                    c1 = x1 < minv; c2 = minv < x1;
-                                    if (c1) minv = x1; x2 = ctx->subdiv_v[2].sy; if (c2) maxv = x1;
-                                    c1 = x2 < minv; c2 = maxv < x2;
-                                    if (c1) minv = x2; x1 = ctx->subdiv_v[3].sy; if (c2) maxv = x2;
-                                    c1 = x1 < minv; c2 = maxv < x1;
-                                    if (c1) minv = x1; cap = 511; if (c2) maxv = x1;
-                                    lim = ctx->scr_h;
-                                    span = maxv - minv;
-                                    if (opz2 < 0) opz2 = -opz2;
-                                    __asm__ volatile ("" : "=r"(opz2) : "0"(opz2));
-                                    if (maxv <= 0) goto L_ft4_skip;
-                                    {
-                                        register int _lth __asm__("$2");
-                                        _lth = minv < lim;
-                                        if (!_lth) goto L_ft4_skip;
-                                    }
-                                    {
-                                        register int _sum __asm__("$2");
-                                        _sum = opz1 + opz2;
-                                        if (_sum >= 2048) flg = -1;
-                                    }
-                                    {
-                                        register int _d __asm__("$2");
-                                        _d = cap - span;
-                                        flg |= _d;
-                                    }
-                                }
-                                {
-                                    register unsigned int uv0 __asm__("$6");
-                                    register unsigned int uv1 __asm__("$5");
-                                    register unsigned int uv2 __asm__("$4");
-                                    uv0 = *(unsigned int *)(poly + 12);
-                                    uv1 = *(unsigned int *)(poly + 16);
-                                    uv2 = *(unsigned int *)(poly + 20);
-                                    if (flg < 0) {
-                                        {
-                                            register int md5 __asm__("$2");
-                                            md5 = 5;
-                                            ctx->subdiv_max_depth = md5;
-                                        }
-                                        __asm__ volatile ("" : : : "memory");
-                                        {
-                                            register int th __asm__("$2");
-                                            th = 2048;
-                                            __asm__ volatile ("" : "=r"(th) : "0"(th) : "memory");
-                                            ctx->poly_ptr = poly;
-                                            ctx->save_count = count;
-                                            ctx->save_hdr = hdr;
-                                            ctx->save_v0 = v0;
-                                            ctx->save_v1 = v1;
-                                            ctx->save_v2 = v2;
-                                            ctx->clip_ot = ot_e;
-                                            ctx->clip_pkt = pkt;
-                                            ctx->u184.subdiv_thresh = th;
-                                        }
-                                        *(unsigned short *)&ctx->subdiv_v[0].u = uv0;
-                                        *(unsigned short *)&ctx->subdiv_v[1].u = uv1;
-                                        *(unsigned short *)&ctx->subdiv_v[2].u = uv2;
-                                        __asm__ volatile ("swl %0, 355(%1)" : : "r"(uv2), "r"(ctx) : "memory");
-                                        GTE_SWC2_V(22, ctx->clip_rgb);
-                                        ctx->clip_tex = uv1;
-                                        __asm__ volatile ("swl %0, 165(%1)" : : "r"(uv0), "r"(ctx) : "memory");
-                                        __asm__ volatile (
-                                            "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                            "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                            "swc2 $4, %4\n\tswc2 $5, %5"
-                                            : "=m"(*(int *)&ctx->subdiv_v[3].pos.vx), "=m"(*(int *)&ctx->subdiv_v[3].pos.vz),
-                                              "=m"(*(int *)&ctx->subdiv_v[2].pos.vx), "=m"(*(int *)&ctx->subdiv_v[2].pos.vz),
-                                              "=m"(*(int *)&ctx->subdiv_v[0].pos.vx), "=m"(*(int *)&ctx->subdiv_v[0].pos.vz));
-                                        {
-                                            register SubdivVert *vpool __asm__("$11");
-                                            register int depth __asm__("$15");
-                                            register SubdivVert **pstack __asm__("$12");
-                                            register int and_flags __asm__("$7");
-                                            register int max_z __asm__("$8");
-                                            register int min_z __asm__("$10");
-                                            register int near_z0 __asm__("$13");
-                                            __asm__ volatile (
-                                                "lwc2 $0, 308(%0)\n\t"
-                                                "lwc2 $1, 312(%0)"
-                                                : : "r"(ctx));
-                                            {
-                                                register int scr_w __asm__("$14");
-                                                register int scr_h __asm__("$12");
-                                                register int n __asm__("$6");
-                                                and_flags = 0xffff;
-                                                vpool = ctx->subdiv_v;
-                                                __asm__ volatile ("nop; nop; c2 0x180001");
-                                                {
-                                                    register unsigned int mask __asm__("$5");
-                                                    register unsigned int srgb __asm__("$3");
-                                                    register void *p __asm__("$4");
-                                                    mask = 0xf7ffffff;
-                                                    __asm__ volatile ("" : "=r"(mask) : "0"(mask));
-                                                    max_z = 0;
-                                                    min_z = 0;
-                                                    n = 4;
-                                                    __asm__ volatile ("" : "=r"(n) : "0"(n));
-                                                    near_z0 = ctx->near_z;
-                                                    scr_w = ctx->scr_w;
-                                                    scr_h = ctx->scr_h;
-                                                    p = ctx->clip_pkt;
-                                                    srgb = ctx->clip_rgb;
-                                                    __asm__ volatile ("" : "=r"(p), "=r"(srgb) : "0"(p), "1"(srgb));
-                                                    {
-                                                        register SubdivVert *sv __asm__("$2");
-                                                        sv = vpool + 1;
-                                                        ctx->subdiv_stk[1] = sv;
-                                                        sv = vpool + 2;
-                                                        ctx->subdiv_stk[2] = sv;
-                                                    }
-                                                    {
-                                                        register SubdivVert *sv3 __asm__("$2");
-                                                        sv3 = vpool + 3;
-                                                        __asm__ volatile ("" : "=r"(sv3) : "0"(sv3));
-                                                        ctx->subdiv_stk[0] = vpool;
-                                                        ctx->subdiv_stk[3] = sv3;
-                                                    }
-                                                    __asm__ volatile ("" : : : "memory");
-                                                    srgb &= mask;
-                                                    ctx->subdiv_last = p;
-                                                    ctx->clip_pkt_out = p;
-                                                    ctx->subdiv_rgb = srgb;
-                                                }
-                                                do {
-                                                    register int sflg __asm__("$9");
-                                                    register int ir3 __asm__("$5");
-                                                    register int sx __asm__("$2");
-                                                    register int sy __asm__("$4");
-                                                    int f, c;
-                                                    __asm__ volatile ("cfc2 %0, $31" : "=r"(sflg));
-                                                    GTE_SWC2_V(14, *(int *)&vpool->sx);
-                                                    __asm__ volatile ("mfc2 %0, $11" : "=r"(ir3));
-                                                    __asm__ volatile (
-                                                        "lwc2 $0, 20(%0)\n\t"
-                                                        "lwc2 $1, 24(%0)"
-                                                        : : "r"(vpool));
-                                                    sx = vpool->sx;
-                                                    sy = vpool->sy;
-                                                    __asm__ volatile ("nop; nop; c2 0x180001");
-                                                    n--;
-                                                    f = ir3 < near_z0;
-                                                    if (sx < 0) f |= 2;
-                                                    c = scr_w < sx;
-                                                    f |= c << 2;
-                                                    if (sy < 0) f |= 8;
-                                                    c = scr_h < sy;
-                                                    f |= c << 4;
-                                                    if (sflg < 0) f |= 0x20;
-                                                    {
-                                                        register int pool_flags __asm__("$2");
-                                                        register unsigned int sf_u __asm__("$3");
-                                                        pool_flags = f;
-                                                        vpool->flags = pool_flags;
-                                                        sf_u = (unsigned short)pool_flags;
-                                                        __asm__ volatile ("" : "=r"(sf_u) : "0"(sf_u));
-                                                        {
-                                                            register int c1r __asm__("$2");
-                                                            c1r = ir3 < min_z;
-                                                            if (c1r) min_z = ir3;
-                                                            {
-                                                                register int c2r __asm__("$2");
-                                                                c2r = max_z < ir3;
-                                                                and_flags &= sf_u;
-                                                                if (c2r) max_z = ir3;
-                                                            }
-                                                        }
-                                                    }
-                                                    vpool++;
-                                                } while (n != 0);
-                                            }
-                                            {
-                                                register int max_d __asm__("$6");
-                                                register int chk __asm__("$2");
-                                                max_d = ctx->subdiv_max_depth;
-                                                depth = 0;
-                                                chk = and_flags & 0x1f;
-                                                if (chk == 0) {
-                                                    chk = max_z - min_z;
-                                                    chk >>= (max_d + 1);
-                                                    chk = max_z - chk;
-                                                    if (chk >= near_z0) {
-                                                        pstack = ctx->subdiv_stk;
-                                                    L_subdiv4:
-                                                        {
-                                                            register SubdivVert *b __asm__("$9");
-                                                            register SubdivVert *c __asm__("$10");
-                                                            register SubdivVert *a __asm__("$7");
-                                                            register SubdivVert *d __asm__("$8");
-                                                            register int vb __asm__("$6");
-                                                            register int vc __asm__("$5");
-                                                            register int va __asm__("$3");
-                                                            register int vd __asm__("$4");
-                                                            register int scr_w __asm__("$14");
-                                                            register int scr_h __asm__("$13");
-                                                            register int near_z2 __asm__("$7");
-                                                            register int n __asm__("$9");
-                                                            b = pstack[1];
-                                                            c = pstack[2];
-                                                            a = pstack[0];
-                                                            d = pstack[3];
-                                                            vb = b->pos.vx; vc = c->pos.vx; va = a->pos.vx; vd = d->pos.vx;
-                                                            vpool[2].pos.vx = (vb + vc) >> 1;
-                                                            vpool[4].pos.vx = (vd + va) >> 1;
-                                                            vpool[1].pos.vx = (va + vb) >> 1;
-                                                            vpool[3].pos.vx = (vc + vd) >> 1;
-                                                            vpool[0].pos.vx = (va + vb + vc + vd) >> 2;
-                                                            vb = b->pos.vy; vc = c->pos.vy; va = a->pos.vy; vd = d->pos.vy;
-                                                            vpool[2].pos.vy = (vb + vc) >> 1;
-                                                            vpool[4].pos.vy = (vd + va) >> 1;
-                                                            vpool[1].pos.vy = (va + vb) >> 1;
-                                                            vpool[3].pos.vy = (vc + vd) >> 1;
-                                                            vpool[0].pos.vy = (va + vb + vc + vd) >> 2;
-                                                            vb = b->pos.vz; vc = c->pos.vz; va = a->pos.vz; vd = d->pos.vz;
-                                                            vpool[2].pos.vz = (vb + vc) >> 1;
-                                                            vpool[4].pos.vz = (vd + va) >> 1;
-                                                            vpool[1].pos.vz = (va + vb) >> 1;
-                                                            vpool[3].pos.vz = (vc + vd) >> 1;
-                                                            vpool[0].pos.vz = (va + vb + vc + vd) >> 2;
-                                                            __asm__ volatile (
-                                                                "lwc2 $0, 4(%0)\n\t"
-                                                                "lwc2 $1, 8(%0)"
-                                                                : : "r"(vpool));
-                                                            scr_w = ctx->scr_w;
-                                                            scr_h = ctx->scr_h;
-                                                            __asm__ volatile ("nop; nop; c2 0x180001");
-                                                            vb = b->u; vc = c->u; va = a->u; vd = d->u;
-                                                            vpool[2].u = (vb + vc) >> 1;
-                                                            vpool[4].u = (vd + va) >> 1;
-                                                            vpool[1].u = (va + vb) >> 1;
-                                                            vpool[3].u = (vc + vd) >> 1;
-                                                            vpool[0].u = (va + vb + vc + vd) >> 2;
-                                                            vb = b->v; n = 5; vc = c->v; va = a->v; vd = d->v;
-                                                            vpool[2].v = (vb + vc) >> 1;
-                                                            vpool[4].v = (vd + va) >> 1;
-                                                            vpool[1].v = (va + vb) >> 1;
-                                                            vpool[3].v = (vc + vd) >> 1;
-                                                            vpool[0].v = (va + vb + vc + vd) >> 2;
-                                                            near_z2 = ctx->near_z;
-                                                            do {
-                                                                register int sflg __asm__("$6");
-                                                                int sz, sx, sy, f, cmp;
-                                                                __asm__ volatile ("cfc2 %0, $31" : "=r"(sflg));
-                                                                GTE_SWC2_V(14, *(int *)&vpool->sx);
-                                                                __asm__ volatile ("mfc2 %0, $11" : "=r"(sz));
-                                                                __asm__ volatile (
-                                                                    "lwc2 $0, 20(%0)\n\t"
-                                                                    "lwc2 $1, 24(%0)"
-                                                                    : : "r"(vpool));
-                                                                sx = vpool->sx;
-                                                                sy = vpool->sy;
-                                                                __asm__ volatile ("nop; nop; c2 0x180001");
-                                                                n--;
-                                                                f = sz < near_z2;
-                                                                if (sx < 0) f |= 2;
-                                                                cmp = scr_w < sx;
-                                                                f |= cmp << 2;
-                                                                if (sy < 0) f |= 8;
-                                                                cmp = scr_h < sy;
-                                                                f |= cmp << 4;
-                                                                if (sflg < 0) f |= 0x20;
-                                                                vpool->flags = f;
-                                                                vpool++;
-                                                            } while (n != 0);
-                                                            vpool -= 5;
-                                                        }
-                                                        {
-                                                            register unsigned char *spkt __asm__("$5");
-                                                            register unsigned int clut_hi __asm__("$13");
-                                                            register unsigned int tpage_hi __asm__("$10");
-                                                            register int i __asm__("$9");
-                                                            spkt = (unsigned char *)ctx->clip_pkt_out;
-                                                            __asm__ volatile ("lwl %0, 165(%1)" : "=r"(clut_hi) : "r"(ctx));
-                                                            tpage_hi = ctx->clip_tex;
-                                                            __asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));
-                                                            i = 3;
-                                                            do {
-                                                                register SubdivVert *vb __asm__("$6");
-                                                                register SubdivVert *va __asm__("$7");
-                                                                register SubdivVert *vc __asm__("$8");
-                                                                vb = pstack[1];
-                                                                va = pstack[0];
-                                                                vc = &vpool[1];
-                                                                if (i == 0) vb = pstack[-3];
-                                                                i--;
-                                                                if (((va->flags | vb->flags | vc->flags) & 0x20) == 0) {
-                                                                    int sopz;
-                                                                    unsigned int sub_uv_tail;
-                                                                    register int ft3_words __asm__("$4");
-                                                                    register unsigned char *nxt_pkt __asm__("$3");
-                                                                    register unsigned int srgb __asm__("$2");
-                                                                    __asm__ volatile (
-                                                                        "lwc2 $12, 12(%0)\n\t"
-                                                                        "lwc2 $13, 12(%1)\n\t"
-                                                                        "lwc2 $14, 12(%2)"
-                                                                        : : "r"(va), "r"(vb), "r"(vc));
-                                                                    ft3_words = 7;
-                                                                    nxt_pkt = spkt + 32;
-                                                                    __asm__ volatile ("" : "=r"(ft3_words), "=r"(nxt_pkt) : "0"(ft3_words), "1"(nxt_pkt));
-                                                                    __asm__ volatile ("nop; nop; c2 0x1400006");
-                                                                    srgb = ctx->subdiv_rgb;
-                                                                    __asm__ volatile ("lwr %0, 2(%2)" : "=r"(clut_hi) : "0"(clut_hi), "r"(va));
-                                                                    *(unsigned int *)(spkt + 4) = srgb;
-                                                                    __asm__ volatile ("lwr %0, 2(%2)" : "=r"(tpage_hi) : "0"(tpage_hi), "r"(vb));
-                                                                    *(unsigned int *)(spkt + 12) = clut_hi;
-                                                                    __asm__ volatile ("lwr %0, 2(%1)" : "=r"(sub_uv_tail) : "r"(vc));
-                                                                    *(unsigned int *)(spkt + 20) = tpage_hi;
-                                                                    *(unsigned int *)(spkt + 28) = sub_uv_tail;
-                                                                    __asm__ volatile ("mfc2 %0, $24" : "=r"(sopz));
-                                                                    GTE_SWC2(12, *(int *)(spkt + 8));
-                                                                    GTE_SWC2(13, *(int *)(spkt + 16));
-                                                                    if (sopz != 0) {
-                                                                        unsigned int nxt;
-                                                                        GTE_SWC2(14, *(int *)(spkt + 24));
-                                                                        nxt = (unsigned int)nxt_pkt << 8;
-                                                                        spkt[3] = ft3_words;
-                                                                        __asm__ volatile ("swl %0, 2(%1)" : : "r"(nxt), "r"(spkt) : "memory");
-                                                                        ctx->subdiv_last = spkt;
-                                                                        spkt = nxt_pkt;
-                                                                    }
-                                                                }
-                                                                vpool++;
-                                                                pstack++;
-                                                            } while (i >= 0);
-                                                            ctx->clip_pkt_out = spkt;
-                                                            pstack -= 4;
-                                                            vpool -= 4;
-                                                        }
-                                                        {
-                                                            register int child __asm__("$7");
-                                                            register int prev __asm__("$3");
-                                                            child = 3;
-                                                            goto L_next_child4;
-                                                        L_child_loop4:
-                                                            {
-                                                                register SubdivVert *q0 __asm__("$9");
-                                                                register SubdivVert *q1 __asm__("$10");
-                                                                register SubdivVert *q2 __asm__("$14");
-                                                                register SubdivVert *q3 __asm__("$13");
-                                                                register int f0 __asm__("$6");
-                                                                register int f1 __asm__("$5");
-                                                                register int f2 __asm__("$3");
-                                                                register int f3 __asm__("$4");
-                                                                prev &= 3;
-                                                                if ((child & 1) == 0) {
-                                                                    register unsigned int off __asm__("$2");
-                                                                    off = child << 2;
-                                                                    q0 = *(SubdivVert **)(off + (unsigned int)pstack);
-                                                                    off = (child << 4) + 16;
-                                                                    q1 = (SubdivVert *)((unsigned char *)vpool + off);
-                                                                    q2 = &vpool[0];
-                                                                    off = (prev << 4) + 16;
-                                                                    q3 = (SubdivVert *)((unsigned char *)vpool + off);
-                                                                } else {
-                                                                    register unsigned int off __asm__("$2");
-                                                                    off = (prev << 4) + 16;
-                                                                    q0 = (SubdivVert *)((unsigned char *)vpool + off);
-                                                                    off = child << 2;
-                                                                    q1 = *(SubdivVert **)(off + (unsigned int)pstack);
-                                                                    off = (child << 4) + 16;
-                                                                    q2 = (SubdivVert *)((unsigned char *)vpool + off);
-                                                                    q3 = &vpool[0];
-                                                                }
-                                                                f0 = (unsigned short)q0->flags;
-                                                                __asm__ volatile ("" : "=r"(f0) : "0"(f0));
-                                                                f1 = (unsigned short)q1->flags;
-                                                                f2 = (unsigned short)q2->flags;
-                                                                f3 = (unsigned short)q3->flags;
-                                                                child--;
-                                                                if (((f0 & f1 & f2 & f3) & 0x1f) == 0) {
-                                                                    register int md __asm__("$8");
-                                                                    register int any_ovf __asm__("$2");
-                                                                    register int can_sub __asm__("$8");
-                                                                    md = ctx->subdiv_max_depth;
-                                                                    any_ovf = f0 | f1;
-                                                                    can_sub = depth < md;
-                                                                    any_ovf = (any_ovf | f2 | f3) & 0x20;
-                                                                    __asm__ ("" : "=r"(can_sub) : "0"(can_sub));
-                                                                    if (any_ovf != 0) {
-                                                                        pstack[4] = q0;
-                                                                        if (can_sub) {
-                                                                        L_push4:
-                                                                            vpool += 5;
-                                                                            pstack += 4;
-                                                                            ctx->subdiv_idx[depth++] = child;
-                                                                            pstack[1] = q1;
-                                                                            pstack[2] = q2;
-                                                                            pstack[3] = q3;
-                                                                            goto L_subdiv4;
-                                                                        }
-                                                                    } else {
-                                                                        register unsigned char *spkt __asm__("$5");
-                                                                        register unsigned int sub_uv_clut __asm__("$2");
-                                                                        register unsigned int sub_uv_tpage __asm__("$3");
-                                                                        register int sopz1 __asm__("$4");
-                                                                        register unsigned char *nxt_pkt __asm__("$6");
-                                                                        __asm__ volatile (
-                                                                            "lwc2 $12, 12(%0)\n\t"
-                                                                            "lwc2 $13, 12(%1)\n\t"
-                                                                            "lwc2 $14, 12(%2)"
-                                                                            : : "r"(q1), "r"(q0), "r"(q2));
-                                                                        spkt = (unsigned char *)ctx->clip_pkt_out;
-                                                                        __asm__ volatile ("lwl %0, 165(%1)" : "=r"(sub_uv_clut) : "r"(ctx));
-                                                                        __asm__ volatile ("nop; nop; c2 0x1400006");
-                                                                        sub_uv_tpage = ctx->clip_tex;
-                                                                        __asm__ volatile ("lwr %0, 2(%2)" : "=r"(sub_uv_clut) : "0"(sub_uv_clut), "r"(q1));
-                                                                        __asm__ volatile ("lwr %0, 2(%2)" : "=r"(sub_uv_tpage) : "0"(sub_uv_tpage), "r"(q0));
-                                                                        *(unsigned int *)(spkt + 12) = sub_uv_clut;
-                                                                        __asm__ volatile ("lwr %0, 2(%1)" : "=r"(sub_uv_clut) : "r"(q2));
-                                                                        *(unsigned int *)(spkt + 20) = sub_uv_tpage;
-                                                                        __asm__ volatile ("lwr %0, 2(%1)" : "=r"(sub_uv_tpage) : "r"(q3));
-                                                                        *(unsigned int *)(spkt + 28) = sub_uv_clut;
-                                                                        __asm__ volatile ("mfc2 %0, $24" : "=r"(sopz1));
-                                                                        __asm__ volatile ("lwc2 $12, 12(%0)" : : "r"(q3));
-                                                                        *(unsigned int *)(spkt + 36) = sub_uv_tpage;
-                                                                        {
-                                                                            register unsigned int rgb __asm__("$3");
-                                                                            register unsigned int xy1 __asm__("$2");
-                                                                            rgb = ctx->clip_rgb;
-                                                                            xy1 = *(unsigned int *)&q1->sx;
-                                                                            __asm__ volatile ("" : "=r"(rgb), "=r"(xy1) : "0"(rgb), "1"(xy1));
-                                                                            __asm__ volatile ("nop; nop; c2 0x1400006");
-                                                                            *(unsigned int *)(spkt + 8) = xy1;
-                                                                            *(unsigned int *)(spkt + 4) = rgb;
-                                                                            __asm__ volatile ("" : : : "memory");
-                                                                        }
-                                                                        {
-                                                                            register int ft4_words __asm__("$2");
-                                                                            ft4_words = 9;
-                                                                            nxt_pkt = spkt + 40;
-                                                                            __asm__ volatile ("" : "=r"(ft4_words), "=r"(nxt_pkt) : "0"(ft4_words), "1"(nxt_pkt));
-                                                                            spkt[3] = ft4_words;
-                                                                        }
-                                                                        {
-                                                                            register unsigned int nxt __asm__("$2");
-                                                                            nxt = (unsigned int)nxt_pkt << 8;
-                                                                            __asm__ volatile ("swl %0, 2(%1)" : : "r"(nxt), "r"(spkt) : "memory");
-                                                                        }
-                                                                        {
-                                                                            register int thresh __asm__("$3");
-                                                                            register int sopz2 __asm__("$2");
-                                                                            int cmp;
-                                                                            thresh = ctx->u184.subdiv_thresh;
-                                                                            __asm__ volatile ("mfc2 %0, $24" : "=r"(sopz2));
-                                                                            GTE_SWC2(12, *(int *)(spkt + 32));
-                                                                            sopz1 -= sopz2;
-                                                                            GTE_SWC2(13, *(int *)(spkt + 16));
-                                                                            if (sopz1 < 0) sopz1 = -sopz1;
-                                                                            GTE_SWC2_V(14, *(int *)(spkt + 24));
-                                                                            cmp = thresh < sopz1;
-                                                                            __asm__ ("" : "=r"(cmp) : "0"(cmp));
-                                                                            pstack[4] = q0;
-                                                                            if ((cmp & can_sub) != 0) {
-                                                                                goto L_push4;
-                                                                            }
-                                                                        }
-                                                                        ctx->subdiv_last = spkt;
-                                                                        ctx->clip_pkt_out = nxt_pkt;
-                                                                    }
-                                                                }
-                                                            }
-                                                        L_next_child4:
-                                                            prev = child - 1;
-                                                            if (child >= 0) goto L_child_loop4;
-                                                            depth--;
-                                                            child = ctx->subdiv_idx[depth];
-                                                            pstack -= 4;
-                                                            vpool -= 5;
-                                                            if (depth >= 0) goto L_next_child4;
-                                                        }
-                                                        {
-                                                            register unsigned int *sot __asm__("$4");
-                                                            register unsigned char *head __asm__("$3");
-                                                            register unsigned char *end __asm__("$2");
-                                                            register unsigned char *last __asm__("$5");
-                                                            sot = (unsigned int *)ctx->clip_ot;
-                                                            head = (unsigned char *)ctx->clip_pkt;
-                                                            end = (unsigned char *)ctx->clip_pkt_out;
-                                                            last = (unsigned char *)ctx->subdiv_last;
-                                                            if (head != end) {
-                                                                register unsigned int hsh __asm__("$2");
-                                                                register unsigned int ot_val __asm__("$3");
-                                                                hsh = (unsigned int)head << 8;
-                                                                __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_val) : "r"(sot));
-                                                                __asm__ volatile ("swl %0, 2(%1)" : : "r"(hsh), "r"(sot) : "memory");
-                                                                __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_val), "r"(last) : "memory");
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        pkt = (unsigned int *)ctx->clip_pkt_out;
-                                        poly = ctx->poly_ptr;
-                                        count = ctx->save_count;
-                                        hdr = ctx->save_hdr;
-                                        v0 = ctx->save_v0;
-                                        v1 = ctx->save_v1;
-                                        v2 = ctx->save_v2;
-                                    } else {
-                                        pkt[0] = 0x09000000;
-                                        ADD_PRIM(ot_e, pkt);
-                                        pkt[3] = uv0;
-                                        pkt[5] = uv1;
-                                        pkt[9] = uv2;
-                                        __asm__ volatile ("swl %0, 29(%1)" : : "r"(uv2), "r"(pkt) : "memory");
-                                        GTE_SWC2_V(12, pkt[8]);
-                                        GTE_SWC2_V(13, pkt[2]);
-                                        GTE_SWC2_V(14, pkt[6]);
-                                        GTE_SWC2_V(22, pkt[1]);
-                                        pkt += 10;
-                                    }
+                                    pass_pkt_cursor = (unsigned char *)ctx->clip_pkt_out;
+                                    pass_r10 = (int)ctx->poly_ptr;
+                                    pass_r25 = ctx->save_count;
+                                    pass_r14 = ctx->save_hdr;
+                                    vert0 = ctx->save_v0;
+                                    vert1 = ctx->save_v1;
+                                    v2 = ctx->save_v2;
+                                } else {
+                                    ((GpuPolyFT3 *)pass_pkt_cursor)->tag = 0x07000000;
+                                    ADD_PRIM(((void *)pass_cur_hdr_slot), ((GpuPolyFT3 *)pass_pkt_cursor));
+                                    ((GpuPolyFT3 *)pass_pkt_cursor)->uv0 = uv0;
+                                    ((GpuPolyFT3 *)pass_pkt_cursor)->uv1 = uv1;
+                                    ((GpuPolyFT3 *)pass_pkt_cursor)->uv2 = uv2;
+                                    GTE_SWC2_V(12, ((GpuPolyFT3 *)pass_pkt_cursor)->xy2);
+                                    GTE_SWC2_V(13, ((GpuPolyFT3 *)pass_pkt_cursor)->xy1);
+                                    GTE_SWC2_V(14, ((GpuPolyFT3 *)pass_pkt_cursor)->xy0);
+                                    GTE_SWC2_V(22, ((GpuPolyFT3 *)pass_pkt_cursor)->rgb0);
+                                    pass_pkt_cursor += sizeof(GpuPolyFT3);
                                 }
                             }
                         }
                     }
-                L_ft4_skip:
-                    poly += 24;
-                } while (count != 0);
+                }
+                mesh = ctx->mesh;
+                ctx->poly_ptr = ((ScenePolyFT3 *)pass_r10);
+                ctx->pkt = ((GpuPolyFT3 *)pass_pkt_cursor);
             }
-            mesh = ctx->mesh;
-            ctx->poly_ptr = poly;
-            ctx->pkt = pkt;
+
+    /* 6. POLY_FT4 */
+    pass_poly_cnt = mesh->n_ft4;
+    pass_r12 = (int)ctx->poly_ptr;
+    if ((unsigned short)pass_poly_cnt != 0) {
+        GpuPolyFT4 *pkt = (GpuPolyFT4 *)ctx->pkt;
+        unsigned int pass_r14 = ((ScenePolyFT4 *)pass_r12)->hdr;
+        Vec3Word *verts = ctx->verts.v;
+        pass_v0_ft4_gt4 = &verts[pass_r14 & 0x3ff];
+        pass_v1_ft4_gt4 = &verts[(pass_r14 >> 10) & 0x3ff];
+        pass_v2_ft4_gt4 = &verts[(pass_r14 >> 20) & 0x3ff];
+        for (; pass_poly_cnt != 0; pass_r12 += sizeof(ScenePolyFT4)) {
+            int flg;
+            int minz;
+            int maxz;
+            unsigned int cur_hdr;
+            unsigned int w1;
+            int opz1;
+            int sz2, sz3, sz4, cull;
+            Vec3Word *v3;
+            GTE_LWC2_V3_SAVE0(pass_v1_ft4_gt4, pass_v2_ft4_gt4, pass_v0_ft4_gt4, ctx->vbuf.subdiv_v[1].pos.w.xy, ctx->vbuf.subdiv_v[1].pos.w.zp);
+            verts = ctx->verts.v;
+            __asm__ volatile ("" : "=r"(verts) : "0"(verts));
+            cur_hdr = pass_r14;
+            GTE_RTPT();
+            w1 = ((ScenePolyFT4 *)pass_r12)->w1;
+            pass_r14 = ((ScenePolyFT4 *)pass_r12)[1].hdr;
+            v3 = &verts[w1 & 0x3ff];
+            pass_z_s = v3->w.xy;
+            pass_v3_w1 = v3->w.zp;
+            GTE_SWC2_V(12, ctx->vbuf.subdiv_v[1].sxy.w);
+            GTE_SWC2_V(12, pkt->xy1);
+            SMC_CFC2_FLAG(pass_rtpt_flags);
+            flg = ctx->near_z;
+            __asm__ volatile ("" : "=r"(flg) : "0"(flg));
+            pass_poly_cnt--;
+            GTE_NCLIP();
+            pass_v0_ft4_gt4 = &verts[pass_r14 & 0x3ff];
+            pass_v1_ft4_gt4 = &verts[(pass_r14 >> 10) & 0x3ff];
+            opz1 = smc_ld_v0_rd_opz(pass_z_s, pass_v3_w1);
+            GTE_MFC2(17, minz);
+            GTE_MFC2(18, sz2);
+            GTE_MFC2(19, sz3);
+            pass_r25 = (int)(cur_hdr << 1);
+            nofog_spill = w1 & 0x400;
+            GTE_RTPS();
+            pass_v2_ft4_gt4 = &verts[(pass_r14 >> 20) & 0x3ff];
+            SMC_QUAD_MINMAX_Z_B(minz, maxz, sz2, sz3, opz1);
+            SMC_CFC2_FLAG(pass_z_s);
+            GTE_MFC2(19, sz4);
+            pass_flg_shift = ctx->pos_shift;
+            pass_fog_lut = ctx->fog_lut;
+            GTE_NCLIP();
+            if (maxz < sz4) maxz = sz4;
+            if (sz4 < minz) minz = sz4;
+            {
+                int lt = maxz < flg;
+                flg = pass_rtpt_flags | pass_z_s;
+                if (!lt) {
+                    GTE_MFC2(24, pass_r24);
+                    GTE_SWC2_V(12, ctx->vbuf.subdiv_v[2].sxy.w);
+                    cull = (opz1 & pass_r24) & (int)cur_hdr;
+                    if (flg < 0) {
+                        cull = 0;
+                        if ((int)cur_hdr < 0) {
+                            smc_st_subdiv_v20(ctx);
+                            cull = clip_backface_test(ctx,
+                                                      &ctx->vbuf.subdiv_v[1].pos.s,
+                                                      &ctx->vbuf.subdiv_v[0].pos.s,
+                                                      &ctx->vbuf.subdiv_v[2].pos.s);
+                        }
+                    }
+                    GTE_SWC2(13, ctx->vbuf.subdiv_v[0].sxy.w);
+                    if (cull >= 0) {
+                        int z = maxz << pass_flg_shift;
+                        int fog, lt4k;
+                        int ot_bias;
+                        unsigned int uv0, uv1, uv2;
+                        if (pass_r25 >= 0) z = minz << pass_flg_shift;
+                        z >>= 13;
+                        lt4k = z < 4096;
+                        SMC_SWC2_AFTER(14, ctx->vbuf.subdiv_v[3].sxy.w, lt4k);
+                        if (!lt4k) z = 4095;
+                        {
+                            register int nf_val __asm__("$23") = nofog_spill;
+                            fog = 0;
+                            if (nf_val == 0)
+                                fog = pass_fog_lut[z];
+                        }
+                        smc_ld_rgb_ir0(&((ScenePolyFT4 *)pass_r12)->rgb, fog);
+                        ot_bias = (pass_r25 >> 31) & 0x60;
+                        GTE_DPCS();
+                        ot_bias = (ot_bias + z) << 2;
+                        ot_shared = ctx->ot.b;
+                        {
+                            int x2, c1, lim, span, cap;
+                            pass_z = ctx->vbuf.subdiv_v[0].sxy.s.sx;
+                            pass_r8 = (int)(ot_shared + ot_bias);
+                            ot_bias = ctx->vbuf.subdiv_v[1].sxy.s.sx;
+                            pass_r6 = pass_z;
+                            c1 = ot_bias < pass_z; pass_r7 = pass_z < ot_bias;
+                            if (c1) pass_z = ot_bias; x2 = ctx->vbuf.subdiv_v[2].sxy.s.sx; if (pass_r7) pass_r6 = ot_bias;
+                            c1 = x2 < pass_z; pass_r7 = pass_r6 < x2;
+                            if (c1) pass_z = x2; ot_bias = ctx->vbuf.subdiv_v[3].sxy.s.sx; if (pass_r7) pass_r6 = x2;
+                            c1 = ot_bias < pass_z; pass_r7 = pass_r6 < ot_bias;
+                            if (c1) pass_z = ot_bias; pass_v3_w1 = 1023; if (pass_r7) pass_r6 = ot_bias;
+                            lim = ctx->scr_w;
+                            span = pass_r6 - pass_z;
+                            if (opz1 < 0) opz1 = -opz1;
+                            if (pass_r6 <= 0) continue;
+                            lim = pass_z < lim;
+                            if (!lim) continue;
+                            flg |= (pass_v3_w1 - span);
+                        }
+                        {
+                            int minv, x1, x2, c1, lim, span, cap;
+                            minv = ctx->vbuf.subdiv_v[0].sxy.s.sy;
+                            x1 = ctx->vbuf.subdiv_v[1].sxy.s.sy;
+                            pass_r6 = minv;
+                            c1 = x1 < minv; pass_r7 = minv < x1;
+                            if (c1) minv = x1; x2 = ctx->vbuf.subdiv_v[2].sxy.s.sy; if (pass_r7) pass_r6 = x1;
+                            c1 = x2 < minv; pass_r7 = pass_r6 < x2;
+                            if (c1) minv = x2; x1 = ctx->vbuf.subdiv_v[3].sxy.s.sy; if (pass_r7) pass_r6 = x2;
+                            c1 = x1 < minv; pass_r7 = pass_r6 < x1;
+                            if (c1) minv = x1; cap = 511; if (pass_r7) pass_r6 = x1;
+                            lim = ctx->scr_h;
+                            span = pass_r6 - minv;
+                            if (pass_r24 < 0) pass_r24 = -pass_r24;
+                            if (pass_r6 <= 0 || minv >= lim) continue;
+                            minv = opz1 + pass_r24;
+                            if (minv >= 2048) flg = -1;
+                            flg |= (cap - span);
+                        }
+                        uv0 = ((ScenePolyFT4 *)pass_r12)->uv0;
+                        uv1 = ((ScenePolyFT4 *)pass_r12)->uv1;
+                        uv2 = ((ScenePolyFT4 *)pass_r12)->uv23;
+                        if (flg < 0) {
+                            ctx->subdiv_max_depth = 5;
+                            ctx->poly_ptr = ((ScenePolyFT4 *)pass_r12);
+                            ctx->save_count = pass_poly_cnt;
+                            ctx->save_hdr = pass_r14;
+                            ctx->save_v0 = pass_v0_ft4_gt4;
+                            ctx->save_v1 = pass_v1_ft4_gt4;
+                            ctx->save_v2 = pass_v2_ft4_gt4;
+                            ctx->clip_ot = ((void *)pass_r8);
+                            ctx->clip_pkt = pkt;
+                            ctx->u184.subdiv_thresh = 2048;
+                            ctx->vbuf.subdiv_v[0].uv.w = uv0;
+                            ctx->vbuf.subdiv_v[1].uv.w = uv1;
+                            ctx->vbuf.subdiv_v[2].uv.w = uv2;
+                            SWL_OFF(uv2, ctx, 355);
+                            GTE_SWC2_V(22, ctx->clip_rgb);
+                            ctx->clip_tex = uv1;
+                            SWL_OFF(uv0, ctx, 165);
+                            smc_st_subdiv_v320(ctx);
+                            subdiv_ft4_clipped(ctx);
+                            pkt = (GpuPolyFT4 *)ctx->clip_pkt_out;
+                            pass_r12 = (int)ctx->poly_ptr;
+                            pass_poly_cnt = ctx->save_count;
+                            pass_r14 = ctx->save_hdr;
+                            pass_v0_ft4_gt4 = ctx->save_v0;
+                            pass_v1_ft4_gt4 = ctx->save_v1;
+                            pass_v2_ft4_gt4 = ctx->save_v2;
+                        } else {
+                            pkt->tag = 0x09000000;
+                            ADD_PRIM(((void *)pass_r8), pkt);
+                            pkt->uv0 = uv0;
+                            pkt->uv1 = uv1;
+                            pkt->uv3 = uv2;
+                            SWL_OFF(uv2, pkt, 29);
+                            GTE_SWC2_V(12, pkt->xy3);
+                            GTE_SWC2_V(13, pkt->xy0);
+                            GTE_SWC2_V(14, pkt->xy2);
+                            GTE_SWC2_V(22, pkt->rgb0);
+                            pkt++;
+                        }
+                    }
+                }
+            }
         }
+        mesh = ctx->mesh;
+        ctx->poly_ptr = ((ScenePolyFT4 *)pass_r12);
+        ctx->pkt = pkt;
     }
 
     /* 7. POLY_GT3 */
-    {
-        register int count __asm__("$24");
-        register unsigned char *poly __asm__("$10");
-        count = mesh->n_gt3;
-        poly = ctx->poly_ptr;
-        if (count != 0) {
-            register unsigned int *pkt __asm__("$8");
-            register unsigned int hdr __asm__("$13");
-            register unsigned char *verts __asm__("$3");
-            register unsigned char *v0 __asm__("$19");
-            register unsigned char *v1 __asm__("$18");
-            register unsigned char *v2 __asm__("$17");
-            pkt = ctx->pkt;
-            hdr = *(unsigned int *)poly;
-            verts = ctx->verts;
-            { register unsigned int _i __asm__("$2"); _i = (hdr & 0x3ff) << 3; v0 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i; }
-            __asm__ ("" : "=r"(count) : "0"(count));
-            if (count != 0) {
-                do {
-                    register int flg __asm__("$15");
-                    register int minz __asm__("$9");
-                    register int maxz __asm__("$12");
-                    register int sz2 __asm__("$4");
-                    register int sz3 __asm__("$5");
-                    register int cull __asm__("$4");
-                    
-                    register int ot_bias __asm__("$14");
-                    register int near_z __asm__("$11");
-                    register int hdr_sh __asm__("$20");
-                    register unsigned int cur_hdr __asm__("$6");
-                    register unsigned int w1 __asm__("$7");
-                    register unsigned int nofog __asm__("$21");
-                    register unsigned int *ot_e __asm__("$11");
-                    GTE_LOAD_V012(v2, v1, v0);
-                    count--;
-                    cur_hdr = hdr;
-                    GTE_RTPT();
-                    hdr = *(unsigned int *)(poly + 32);
-                    w1 = *(unsigned int *)(poly + 4);
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr & 0x3ff) << 3;
-                        __asm__ volatile ("" : "=r"(_i) : "0"(_i));
-                        hdr_sh = (int)(cur_hdr << 1);
-                        verts = ctx->verts;
-                        near_z = ctx->near_z;
-                        v0 = verts + _i;
-                        _i = (hdr >> 7) & 0x1ff8;
-                        v1 = verts + _i;
-                        _i = (hdr >> 17) & 0x1ff8;
-                        v2 = verts + _i;
-                    }
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(flg));
-                    GTE_MFC2(17, minz);
-                    GTE_MFC2(18, sz2);
-                    GTE_MFC2(19, sz3);
-                    { register int _s __asm__("$2"); _s = hdr_sh >> 31; ot_bias = _s & 0x60; }
-                    GTE_NCLIP();
-                    COURSE_TRI_MINMAX_Z(minz, maxz, sz2, sz3);
-                    nofog = w1 & 0x400;
-                    GTE_MFC2(24, cull);
-                    {
-                        register int _lt __asm__("$2");
-                        _lt = maxz < near_z;
-                        GTE_SWC2(12, *(int *)&COURSE_CLIP_V(ctx)[2].sx);
-                        if (!_lt) {
-                            cull &= (int)cur_hdr;
-                            if (flg < 0) {
-                                cull = 0;
-                                if ((int)cur_hdr < 0) {
-                                    __asm__ volatile (
-                                        "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                        "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                        "swc2 $4, %4\n\tswc2 $5, %5"
-                                        : "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                    COURSE_CLIP_BACKFACE_TEST(ctx, &COURSE_CLIP_V(ctx)[1].pos, &COURSE_CLIP_V(ctx)[0].pos, &COURSE_CLIP_V(ctx)[2].pos, cull);
-                                }
-                            }
-                            GTE_SWC2(13, *(int *)&COURSE_CLIP_V(ctx)[1].sx);
-                            if (cull >= 0) {
-                                register int z __asm__("$4");
-                                register int fog __asm__("$3");
-                                register int sh __asm__("$2");
-                                sh = ctx->pos_shift;
-                                z = maxz << sh;
-                                if (hdr_sh >= 0) z = minz << sh;
-                                z >>= 13;
-                                {
-                                    register int _lt4k __asm__("$2");
-                                    _lt4k = z < 4096;
-                                    GTE_SWC2(14, *(int *)&COURSE_CLIP_V(ctx)[0].sx);
-                                    if (!_lt4k) z = 4095;
-                                }
-                                fog = 0;
-                                if (nofog == 0) {
-                                    register unsigned short *flut __asm__("$3");
-                                    register unsigned int _fi __asm__("$2");
-                                    flut = ctx->fog_lut;
-                                    _fi = z << 1;
-                                    fog = *(unsigned short *)(_fi + (unsigned int)flut);
-                                }
-                                {
-                                    register unsigned int c0 __asm__("$2");
-                                    register unsigned int *ot __asm__("$3");
-                                    register unsigned int _o __asm__("$2");
-                                    c0 = *(unsigned int *)(poly + 8);
-                                    __asm__ volatile (
-                                        ".set noreorder\n\t"
-                                        "lwc2 $21, 24(%0)\n\t"
-                                        "lwc2 $22, 28(%0)\n\t"
-                                        "mtc2 %1, $6\n\t"
-                                        "mtc2 %1, $20\n\t"
-                                        "mtc2 %2, $8\n\t"
-                                        ".set reorder"
-                                        : : "r"(poly), "r"(c0), "r"(fog));
-                                    ot = ctx->ot;
-                                    __asm__ volatile ("" : "=r"(ot) : "0"(ot));
-                                    ot_bias += z;
-                                    __asm__ volatile ("" : "=r"(ot_bias) : "0"(ot_bias));
-                                    __asm__ volatile ("nop; nop; c2 0xf8002a");
-                                    _o = ot_bias << 2;
-                                    ot_e = (unsigned int *)((unsigned char *)ot + _o);
-                                }
-                                COURSE_BBOX3_CHECK_GT3(COURSE_CLIP_V(ctx)[0].sx, COURSE_CLIP_V(ctx)[1].sx, COURSE_CLIP_V(ctx)[2].sx,
-                                            COURSE_CLIP_V(ctx)[0].sy, COURSE_CLIP_V(ctx)[1].sy, COURSE_CLIP_V(ctx)[2].sy,
-                                            flg, goto L_gt3_skip);
-                                {
-                                    register unsigned int uv0 __asm__("$4");
-                                    register unsigned int uv1 __asm__("$5");
-                                    register unsigned int uv2 __asm__("$6");
-                                    uv0 = *(unsigned int *)(poly + 12);
-                                    uv1 = *(unsigned int *)(poly + 16);
-                                    uv2 = *(unsigned int *)(poly + 20);
-                                    if (flg < 0) {
-                                        ctx->poly_ptr = poly;
-                                        ctx->save_count = count;
-                                        ctx->save_hdr = hdr;
-                                        ctx->save_v0 = v0;
-                                        ctx->save_v1 = v1;
-                                        ctx->save_v2 = v2;
-                                        ctx->clip_ot = ot_e;
-                                        ctx->clip_pkt = pkt;
-                                        ctx->u184.clip_nverts = 3;
-                                        ctx->clip_tex = uv1;
-                                        __asm__ volatile ("swl %0, 165(%1)" : : "r"(uv0), "r"(ctx) : "memory");
-                                        { register unsigned int _t __asm__("$2"); _t = ((uv0 << 7) & 0x7f80) | 0x40; __asm__ volatile ("" : "=r"(_t) : "0"(_t)); COURSE_CLIP_V(ctx)[0].u = _t; }
-                                        { register unsigned int _t __asm__("$2"); _t = ((uv0 >> 1) & 0x7f80) | 0x40; __asm__ volatile ("" : "=r"(_t) : "0"(_t)); COURSE_CLIP_V(ctx)[0].v = _t; }
-                                        { register unsigned int _t __asm__("$2"); _t = ((uv1 << 7) & 0x7f80) | 0x40; __asm__ volatile ("" : "=r"(_t) : "0"(_t)); COURSE_CLIP_V(ctx)[1].u = _t; }
-                                        { register unsigned int _t __asm__("$2"); _t = ((uv1 >> 1) & 0x7f80) | 0x40; __asm__ volatile ("" : "=r"(_t) : "0"(_t)); COURSE_CLIP_V(ctx)[1].v = _t; }
-                                        { register unsigned int _t __asm__("$2"); _t = ((uv2 << 7) & 0x7f80) | 0x40; __asm__ volatile ("" : "=r"(_t) : "0"(_t)); COURSE_CLIP_V(ctx)[2].u = _t; }
-                                        { register unsigned int _t __asm__("$2"); _t = ((uv2 >> 1) & 0x7f80) | 0x40; __asm__ volatile ("" : "=r"(_t) : "0"(_t)); COURSE_CLIP_V(ctx)[2].v = _t; }
-                                        GTE_SWC2_V(20, ctx->clip_rgb);
-                                        GTE_SWC2_V(20, COURSE_CLIP_V(ctx)[0].rgb);
-                                        GTE_SWC2_V(21, COURSE_CLIP_V(ctx)[1].rgb);
-                                        GTE_SWC2_V(22, COURSE_CLIP_V(ctx)[2].rgb);
-                                        __asm__ volatile (
-                                            "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                            "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                            "swc2 $4, %4\n\tswc2 $5, %5"
-                                            : "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                              "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[1].pos.vz),
-                                              "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                        clip_poly_gt(ctx);
-                                        pkt = (unsigned int *)ctx->clip_pkt_out;
-                                        poly = ctx->poly_ptr;
-                                        count = ctx->save_count;
-                                        hdr = ctx->save_hdr;
-                                        v0 = ctx->save_v0;
-                                        v1 = ctx->save_v1;
-                                        v2 = ctx->save_v2;
-                                    } else {
-                                        pkt[0] = 0x09000000;
-                                        ADD_PRIM(ot_e, pkt);
-                                        pkt[3] = uv0;
-                                        pkt[6] = uv1;
-                                        pkt[9] = uv2;
-                                        GTE_SWC2_V(12, pkt[8]);
-                                        GTE_SWC2_V(13, pkt[5]);
-                                        GTE_SWC2_V(14, pkt[2]);
-                                        GTE_SWC2_V(20, pkt[1]);
-                                        GTE_SWC2_V(21, pkt[4]);
-                                        GTE_SWC2_V(22, pkt[7]);
-                                        pkt += 10;
-                                    }
-                                }
-                            }
+    pass_r24 = mesh->n_gt3;
+    pass_r10 = (int)ctx->poly_ptr;
+    if ((unsigned short)pass_r24 != 0) {
+        GpuPolyGT3 *pkt = (GpuPolyGT3 *)ctx->pkt;
+        unsigned int hdr = ((ScenePolyGT3 *)pass_r10)->hdr;
+        unsigned char *verts = ctx->verts.b;
+        unsigned char *vert0 = verts + ((hdr & 0x3ff) << 3);
+        unsigned char *vert1 = verts + ((hdr >> 7) & 0x1ff8);
+        unsigned char *v2 = verts + ((hdr >> 17) & 0x1ff8);
+        for (; pass_r24 != 0; pass_r10 += sizeof(ScenePolyGT3)) {
+            int minz, sz2, sz3, cull, ot_bias;
+            int maxz;
+            int hdr_sh;
+            unsigned int cur_hdr;
+            unsigned int nofog;
+            GTE_LOAD_V012(v2, vert1, vert0);
+            pass_r24--;
+            cur_hdr = hdr;
+            GTE_RTPT();
+            hdr = ((ScenePolyGT3 *)pass_r10)[1].hdr;
+            tri_w1 = ((ScenePolyGT3 *)pass_r10)->flags;
+            {
+                unsigned int vert_byte_off = (hdr & 0x3ff) << 3;
+                __asm__ volatile ("" : "=r"(vert_byte_off) : "0"(vert_byte_off));
+                hdr_sh = (int)(cur_hdr << 1);
+                verts = ctx->verts.b;
+                pass_cur_hdr_slot = (unsigned int)ctx->near_z;
+                vert0 = verts + vert_byte_off;
+                vert1 = verts + ((hdr >> 7) & 0x1ff8);
+                v2 = verts + ((hdr >> 17) & 0x1ff8);
+            }
+            SMC_CFC2_FLAG(pass_flg_shift);
+            GTE_MFC2(17, minz);
+            GTE_MFC2(18, sz2);
+            GTE_MFC2(19, sz3);
+            ot_bias = (hdr_sh >> 31) & 0x60;
+            GTE_NCLIP();
+            SMC_TRI_MINMAX_Z(minz, maxz, sz2, sz3, nofog, tri_w1);
+            GTE_MFC2(24, cull);
+            {
+                int lt = maxz < (int)pass_cur_hdr_slot;
+                SMC_SWC2_AFTER(12, ctx->vbuf.clip.v[2].sxy.w, lt);
+                if (!lt) {
+                    cull &= (int)cur_hdr;
+                    if (pass_flg_shift < 0) {
+                        cull = 0;
+                        if ((int)cur_hdr < 0) {
+                            smc_st_clip_v210(ctx);
+                            cull = clip_backface_test(ctx,
+                                                      &ctx->vbuf.clip.v[1].pos.s,
+                                                      &ctx->vbuf.clip.v[0].pos.s,
+                                                      &ctx->vbuf.clip.v[2].pos.s);
                         }
                     }
-                L_gt3_skip:
-                    poly += 32;
-                } while (count != 0);
+                    GTE_SWC2(13, ctx->vbuf.clip.v[1].sxy.w);
+                    if (cull >= 0) {
+                        int sh = ctx->pos_shift;
+                        int fog, lt4k;
+                        unsigned int c0;
+                        unsigned int uv0, uv1, uv2;
+                        pass_z_s = maxz << sh;
+                        if (hdr_sh >= 0) pass_z_s = minz << sh;
+                        pass_z_s >>= 13;
+                        lt4k = pass_z_s < 4096;
+                        SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[0].sxy.w, lt4k);
+                        if (!lt4k) pass_z_s = 4095;
+                        fog = 0;
+                        if (nofog == 0)
+                            fog = ctx->fog_lut[pass_z_s];
+                        c0 = *(volatile unsigned int *)&(((ScenePolyGT3 *)pass_r10)->rgb0);
+                        SMC_LD_RGB3_AND_IR0(c0, ((ScenePolyGT3 *)pass_r10)->rgb1, ((ScenePolyGT3 *)pass_r10)->rgb2, fog);
+                        ot_shared = ctx->ot.b;
+                        __asm__ volatile ("" : "=r"(ot_shared) : "0"(ot_shared));
+                        ot_bias += pass_z_s;
+                        GTE_DPCT();
+                        ot_off_shared = (unsigned int)ot_bias << 2;
+                        pass_cur_hdr_slot = (unsigned int)(ot_shared + ot_off_shared);
+                        SMC_BBOX3_CHECK_SPLIT(ctx,
+                                    ctx->vbuf.clip.v[0].sxy.s.sx,
+                                    ctx->vbuf.clip.v[1].sxy.s.sx,
+                                    ctx->vbuf.clip.v[2].sxy.s.sx,
+                                    ctx->vbuf.clip.v[0].sxy.s.sy,
+                                    ctx->vbuf.clip.v[1].sxy.s.sy,
+                                    ctx->vbuf.clip.v[2].sxy.s.sy,
+                                    pass_flg_shift, continue);
+                        uv0 = ((ScenePolyGT3 *)pass_r10)->uv0;
+                        uv1 = ((ScenePolyGT3 *)pass_r10)->uv1;
+                        uv2 = ((ScenePolyGT3 *)pass_r10)->uv2;
+                        if (pass_flg_shift < 0) {
+                            ctx->poly_ptr = ((ScenePolyGT3 *)pass_r10);
+                            ctx->save_count = pass_r24;
+                            ctx->save_hdr = hdr;
+                            ctx->save_v0 = vert0;
+                            ctx->save_v1 = vert1;
+                            ctx->save_v2 = v2;
+                            ctx->clip_ot = ((void *)pass_cur_hdr_slot);
+                            ctx->clip_pkt = pkt;
+                            ctx->u184.clip_nverts = 3;
+                            ctx->clip_tex = uv1;
+                            SWL_OFF(uv0, ctx, 165);
+                            ctx->vbuf.clip.v[0].u = ((uv0 << 7) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[0].v = ((uv0 >> 1) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[1].u = ((uv1 << 7) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[1].v = ((uv1 >> 1) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[2].u = ((uv2 << 7) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[2].v = ((uv2 >> 1) & 0x7f80) | 0x40;
+                            GTE_SWC2_V(20, ctx->clip_rgb);
+                            GTE_SWC2_V(20, ctx->vbuf.clip.v[0].rgb);
+                            GTE_SWC2_V(21, ctx->vbuf.clip.v[1].rgb);
+                            GTE_SWC2_V(22, ctx->vbuf.clip.v[2].rgb);
+                            smc_st_clip_v210(ctx);
+                            clip_poly_gt(ctx);
+                            pkt = (GpuPolyGT3 *)ctx->clip_pkt_out;
+                            pass_r10 = (int)ctx->poly_ptr;
+                            pass_r24 = ctx->save_count;
+                            hdr = ctx->save_hdr;
+                            vert0 = ctx->save_v0;
+                            vert1 = ctx->save_v1;
+                            v2 = ctx->save_v2;
+                        } else {
+                            pkt->tag = 0x09000000;
+                            ADD_PRIM(((void *)pass_cur_hdr_slot), pkt);
+                            pkt->uv0 = uv0;
+                            pkt->uv1 = uv1;
+                            pkt->uv2 = uv2;
+                            GTE_SWC2_V(12, pkt->xy2);
+                            GTE_SWC2_V(13, pkt->xy1);
+                            GTE_SWC2_V(14, pkt->xy0);
+                            GTE_SWC2_V(20, pkt->rgb0);
+                            GTE_SWC2_V(21, pkt->rgb1);
+                            GTE_SWC2_V(22, pkt->rgb2);
+                            pkt++;
+                        }
+                    }
+                }
             }
-            mesh = ctx->mesh;
-            ctx->poly_ptr = poly;
-            ctx->pkt = pkt;
         }
+        mesh = ctx->mesh;
+        ctx->poly_ptr = ((ScenePolyGT3 *)pass_r10);
+        ctx->pkt = pkt;
     }
 
     /* 8. POLY_GT4 */
-    {
-        register int count __asm__("$18");
-        register unsigned char *poly __asm__("$12");
-        count = mesh->n_gt4;
-        poly = ctx->poly_ptr;
-        if (count != 0) {
-            register unsigned int *pkt __asm__("$8");
-            register unsigned int hdr __asm__("$13");
-            register unsigned char *verts __asm__("$7");
-            register unsigned char *v0 __asm__("$21");
-            register unsigned char *v1 __asm__("$20");
-            register unsigned char *v2 __asm__("$19");
-            pkt = ctx->pkt;
-            hdr = *(unsigned int *)poly;
-            verts = ctx->verts;
-            { register unsigned int _i __asm__("$2"); _i = (hdr & 0x3ff) << 3; v0 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i; }
-            { register unsigned int _i __asm__("$2"); _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i; }
-            __asm__ ("" : "=r"(count) : "0"(count));
-            if (count != 0) {
-                do {
-                    register int rtpt_flag __asm__("$17");
-                    register int flg __asm__("$14");
-                    register int minz __asm__("$9");
-                    register int maxz __asm__("$10");
-                    register int near_z __asm__("$14");
-                    register int shift __asm__("$15");
-                    register int hdr_sh __asm__("$24");
-                    register unsigned int cur_hdr __asm__("$11");
-                    register unsigned short *fog_lut __asm__("$22");
-                    register unsigned int *ot_e __asm__("$9");
-                                        register unsigned int nofog __asm__("$25");
-register unsigned int w1 __asm__("$3");
-                    register unsigned int v3_w0 __asm__("$4");
-                    register unsigned int v3_w1 __asm__("$5");
-                    register int opz1 __asm__("$4");
-                    register int opz2 __asm__("$2");
-                    register int sz2 __asm__("$5");
-                    register int sz3 __asm__("$6");
-                    register int cull __asm__("$4");
-                    int rtps_flag, sz4;
-                    GTE_LWC2_V3_SAVE0(v1, v2, v0, *(int *)&COURSE_CLIP_V(ctx)[1].pos.vx, *(int *)&COURSE_CLIP_V(ctx)[1].pos.vz);
-                    verts = ctx->verts;
-                    __asm__ volatile ("" : "=r"(verts) : "0"(verts));
-                    cur_hdr = hdr;
-                    GTE_RTPT();
-                    w1 = *(unsigned int *)(poly + 4);
-                    hdr = *(unsigned int *)(poly + 36);
-                    {
-                        register unsigned int *v3 __asm__("$2");
-                        v3 = (unsigned int *)(verts + ((w1 & 0x3ff) << 3));
-                        v3_w0 = v3[0];
-                        v3_w1 = v3[1];
-                    }
-                    GTE_SWC2_V(12, *(int *)&COURSE_CLIP_V(ctx)[1].sx);
-                    GTE_SWC2_V(12, pkt[5]);
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(rtpt_flag));
-                    near_z = ctx->near_z;
-                    __asm__ volatile ("" : "=r"(near_z) : "0"(near_z));
-                    count--;
-                    GTE_NCLIP();
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr & 0x3ff) << 3; v0 = verts + _i;
-                        _i = (hdr >> 7) & 0x1ff8; v1 = verts + _i;
-                    }
-                    __asm__ volatile (
-                        ".set noreorder\n\t"
-                        "mtc2 %1, $0\n\t"
-                        "mtc2 %2, $1\n\t"
-                        "mfc2 %0, $24\n\t"
-                        ".set reorder"
-                        : "=r"(opz1) : "r"(v3_w0), "r"(v3_w1));
-                    GTE_MFC2(17, minz);
-                    GTE_MFC2(18, sz2);
-                    GTE_MFC2(19, sz3);
-                    hdr_sh = (int)(cur_hdr << 1);
-                    nofog = w1 & 0x400;
-                    GTE_RTPS();
-                    {
-                        register unsigned int _i __asm__("$2");
-                        _i = (hdr >> 17) & 0x1ff8; v2 = verts + _i;
-                    }
-                    COURSE_QUAD_MINMAX_Z(minz, maxz, sz2, sz3, opz1);
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(rtps_flag));
-                    GTE_MFC2(19, sz4);
-                    shift = ctx->pos_shift;
-                    fog_lut = ctx->fog_lut;
-                    GTE_NCLIP();
-                    {
-                        register int _c __asm__("$2");
-                        _c = maxz < sz4;
-                        if (_c) maxz = sz4;
-                        _c = sz4 < minz;
-                        if (_c) minz = sz4;
-                    }
-                    {
-                        register int _lt __asm__("$2");
-                        _lt = maxz < near_z;
-                        flg = rtpt_flag | rtps_flag;
-                        if (!_lt) {
-                            GTE_MFC2(24, opz2);
-                            
-                            GTE_SWC2_V(12, *(int *)&COURSE_CLIP_V(ctx)[2].sx);
-                            opz1 &= opz2; cull = opz1 & (int)cur_hdr;
-                            if (flg < 0) {
-                                cull = 0;
-                                if ((int)cur_hdr < 0) {
-                                    __asm__ volatile (
-                                        "swc2 $2, %0\n\tswc2 $3, %1\n\t"
-                                        "swc2 $4, %2\n\tswc2 $5, %3"
-                                        : "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                          "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                    COURSE_CLIP_BACKFACE_TEST(ctx, &COURSE_CLIP_V(ctx)[1].pos, &COURSE_CLIP_V(ctx)[0].pos, &COURSE_CLIP_V(ctx)[2].pos, cull);
-                                }
-                            }
-                            GTE_SWC2(13, *(int *)&COURSE_CLIP_V(ctx)[0].sx);
-                            if (cull >= 0) {
-                                register int z __asm__("$3");
-                                register int fog __asm__("$2");
-                                z = maxz << shift;
-                                if (hdr_sh >= 0) z = minz << shift;
-                                z >>= 13;
-                                {
-                                    register int _lt4k __asm__("$2");
-                                    _lt4k = z < 4096;
-                                    GTE_SWC2(14, *(int *)&COURSE_CLIP_V(ctx)[3].sx);
-                                    if (!_lt4k) z = 4095;
-                                }
-                                {
-                                    fog = 0;
-                                    if (nofog == 0) {
-                                        fog = fog_lut[z];
-                                    }
-                                }
-                                __asm__ volatile (
-                                    ".set noreorder\n\t"
-                                    "lwc2 $6, 8(%0)\n\t"
-                                    "mtc2 %1, $8\n\t"
-                                    ".set reorder"
-                                    : : "r"(poly), "r"(fog));
-                                {
-                                    register int ot_bias __asm__("$2");
-                                    register unsigned int *ot __asm__("$3");
-                                    register unsigned int c0 __asm__("$2");
-                                    register unsigned int c1 __asm__("$3");
-                                    register unsigned int c2 __asm__("$4");
-                                    register unsigned int c3 __asm__("$5");
-                                    ot_bias = (hdr_sh >> 31) & 0x60;
-                                    __asm__ volatile ("nop; nop; c2 0x780010");
-                                    ot_bias = (ot_bias + z) << 2;
-                                    ot = ctx->ot;
-                                    c2 = *(unsigned int *)(poly + 28);
-                                    c3 = *(unsigned int *)(poly + 32);
-                                    ot_e = (unsigned int *)((unsigned char *)ot + ot_bias);
-                                    __asm__ volatile ("" : "=r"(ot_e) : "0"(ot_e));
-                                    c1 = *(unsigned int *)(poly + 24);
-                                    GTE_MFC2(22, c0);
-                                    __asm__ volatile (
-                                        ".set noreorder\n\t"
-                                        "mtc2 %0, $20\n\t"
-                                        "mtc2 %1, $21\n\t"
-                                        "mtc2 %2, $22\n\t"
-                                        ".set reorder"
-                                        : : "r"(c1), "r"(c2), "r"(c3));
-                                    ctx->clip_rgb = c0;
-                                    COURSE_CLIP_V(ctx)[0].rgb = c0;
-                                    __asm__ volatile ("nop; nop; c2 0xf8002a");
-                                    pkt[1] = c0;
-                                }
-                                COURSE_BBOX4_CHECK_G(COURSE_CLIP_V(ctx)[0].sx, COURSE_CLIP_V(ctx)[1].sx, COURSE_CLIP_V(ctx)[2].sx, COURSE_CLIP_V(ctx)[3].sx,
-                                            COURSE_CLIP_V(ctx)[0].sy, COURSE_CLIP_V(ctx)[1].sy, COURSE_CLIP_V(ctx)[2].sy, COURSE_CLIP_V(ctx)[3].sy,
-                                            flg, goto L_gt4_skip);
-                                {
-                                    register unsigned int uv2 __asm__("$5");
-                                    register unsigned int uv0 __asm__("$6");
-                                    register unsigned int uv1 __asm__("$7");
-                                    uv2 = *(unsigned int *)(poly + 20);
-                                    uv0 = *(unsigned int *)(poly + 12);
-                                    uv1 = *(unsigned int *)(poly + 16);
-                                    if (flg < 0) {
-                                        unsigned int u2, v2_uv;
-                                        ctx->poly_ptr = poly;
-                                        ctx->save_count = count;
-                                        ctx->save_hdr = hdr;
-                                        ctx->save_v0 = v0;
-                                        ctx->save_v1 = v1;
-                                        ctx->save_v2 = v2;
-                                        ctx->clip_ot = ot_e;
-                                        ctx->clip_pkt = pkt;
-                                        ctx->u184.clip_nverts = 4;
-                                        ctx->clip_tex = uv1;
-                                        __asm__ volatile ("swl %0, 165(%1)" : : "r"(uv0), "r"(ctx) : "memory");
-                                        u2 = (uv2 << 7);
-                                        v2_uv = (uv2 >> 1);
-                                        uv2 >>= 16;
-                                        __asm__ ("" : "=r"(u2), "=r"(v2_uv), "=r"(uv2) : "0"(u2), "1"(v2_uv), "2"(uv2));
-                                        { register unsigned int _t __asm__("$2"); _t = ((uv0 << 7) & 0x7f80) | 0x40; __asm__ volatile ("" : "=r"(_t) : "0"(_t)); COURSE_CLIP_V(ctx)[0].u = _t; }
-                                        { register unsigned int _t __asm__("$2"); _t = ((uv0 >> 1) & 0x7f80) | 0x40; __asm__ volatile ("" : "=r"(_t) : "0"(_t)); COURSE_CLIP_V(ctx)[0].v = _t; }
-                                        COURSE_CLIP_V(ctx)[1].u = ((uv1 << 7) & 0x7f80) | 0x40;
-                                        {
-                                            register unsigned int v1v __asm__("$2");
-                                            __asm__ volatile ("" : "=r"(u2), "=r"(v2_uv) : "0"(u2), "1"(v2_uv));
-                                            v1v = ((uv1 >> 1) & 0x7f80) | 0x40;
-                                            u2 = (u2 & 0x7f80) | 0x40;
-                                            v2_uv = (v2_uv & 0x7f80) | 0x40;
-                                            COURSE_CLIP_V(ctx)[1].v = v1v;
-                                        }
-                                        { register unsigned int _t __asm__("$2"); _t = ((uv2 << 7) & 0x7f80) | 0x40; __asm__ volatile ("" : "=r"(_t) : "0"(_t)); COURSE_CLIP_V(ctx)[3].u = _t; }
-                                        COURSE_CLIP_V(ctx)[2].u = u2;
-                                        COURSE_CLIP_V(ctx)[2].v = v2_uv;
-                                        { register unsigned int _t __asm__("$2"); _t = ((uv2 >> 1) & 0x7f80) | 0x40; __asm__ volatile ("" : "=r"(_t) : "0"(_t)); COURSE_CLIP_V(ctx)[3].v = _t; }
-                                        GTE_SWC2_V(20, COURSE_CLIP_V(ctx)[1].rgb);
-                                        GTE_SWC2_V(21, COURSE_CLIP_V(ctx)[2].rgb);
-                                        GTE_SWC2_V(22, COURSE_CLIP_V(ctx)[3].rgb);
-                                        __asm__ volatile (
-                                            "swc2 $0, %0\n\tswc2 $1, %1\n\t"
-                                            "swc2 $2, %2\n\tswc2 $3, %3\n\t"
-                                            "swc2 $4, %4\n\tswc2 $5, %5"
-                                            : "=m"(*(int *)&COURSE_CLIP_V(ctx)[3].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[3].pos.vz),
-                                              "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[2].pos.vz),
-                                              "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vx), "=m"(*(int *)&COURSE_CLIP_V(ctx)[0].pos.vz));
-                                        clip_poly_gt(ctx);
-                                        pkt = (unsigned int *)ctx->clip_pkt_out;
-                                        poly = ctx->poly_ptr;
-                                        count = ctx->save_count;
-                                        hdr = ctx->save_hdr;
-                                        v0 = ctx->save_v0;
-                                        v1 = ctx->save_v1;
-                                        v2 = ctx->save_v2;
-                                    } else {
-                                        pkt[0] = 0x0c000000;
-                                        ADD_PRIM(ot_e, pkt);
-                                        pkt[3] = uv0;
-                                        pkt[6] = uv1;
-                                        pkt[12] = uv2;
-                                        __asm__ volatile ("swl %0, 37(%1)" : : "r"(uv2), "r"(pkt) : "memory");
-                                        GTE_SWC2_V(12, pkt[11]);
-                                        GTE_SWC2_V(13, pkt[2]);
-                                        GTE_SWC2_V(14, pkt[8]);
-                                        GTE_SWC2_V(20, pkt[4]);
-                                        GTE_SWC2_V(21, pkt[10]);
-                                        GTE_SWC2_V(22, pkt[7]);
-                                        pkt += 13;
-                                    }
-                                }
-                            }
+    pass_poly_cnt = mesh->n_gt4;
+    pass_r12 = (int)ctx->poly_ptr;
+    if ((unsigned short)pass_poly_cnt != 0) {
+        unsigned int hdr;
+        Vec3Word *verts;
+        pass_r8 = (int)ctx->pkt;
+        hdr = ((ScenePolyGT4 *)pass_r12)->hdr;
+        verts = ctx->verts.v;
+        pass_v0_ft4_gt4 = &verts[hdr & 0x3ff];
+        pass_v1_ft4_gt4 = &verts[(hdr >> 10) & 0x3ff];
+        pass_v2_ft4_gt4 = &verts[(hdr >> 20) & 0x3ff];
+        for (; pass_poly_cnt != 0; pass_r12 += sizeof(ScenePolyGT4)) {
+            int sz4;
+            int opz2;
+            int rtps_flag;
+            int minz;
+            int maxz;
+            unsigned int w1;
+            unsigned int *ot_e;
+            int opz1, cull;
+            Vec3Word *v3;
+            GTE_LWC2_V3_SAVE0(pass_v1_ft4_gt4, pass_v2_ft4_gt4, pass_v0_ft4_gt4, ctx->vbuf.clip.v[1].pos.w.xy, ctx->vbuf.clip.v[1].pos.w.zp);
+            verts = ctx->verts.v;
+            __asm__ volatile ("" : "=r"(verts) : "0"(verts));
+            pass_cur_hdr_slot = hdr;
+            GTE_RTPT();
+            w1 = ((ScenePolyGT4 *)pass_r12)->w1;
+            hdr = ((ScenePolyGT4 *)pass_r12)[1].hdr;
+            v3 = &verts[w1 & 0x3ff];
+            pass_z = v3->w.xy;
+            pass_v3_w1 = v3->w.zp;
+            GTE_SWC2_V(12, ctx->vbuf.clip.v[1].sxy.w);
+            GTE_SWC2_V(12, ((GpuPolyGT4 *)pass_r8)->xy1);
+            SMC_CFC2_FLAG(pass_rtpt_flags);
+            pass_r14 = ctx->near_z;
+            __asm__ volatile ("" : "=r"(pass_r14) : "0"(pass_r14));
+            pass_poly_cnt--;
+            GTE_NCLIP();
+            pass_v0_ft4_gt4 = &verts[hdr & 0x3ff];
+            pass_v1_ft4_gt4 = &verts[(hdr >> 10) & 0x3ff];
+            opz1 = smc_ld_v0_rd_opz(pass_z, pass_v3_w1);
+            GTE_MFC2(17, minz);
+            GTE_MFC2(18, pass_v3_w1);
+            GTE_MFC2(19, pass_sz3);
+            pass_r24 = (int)(pass_cur_hdr_slot << 1);
+            pass_r25 = w1 & 0x400;
+            GTE_RTPS();
+            pass_v2_ft4_gt4 = &verts[(hdr >> 20) & 0x3ff];
+            SMC_QUAD_MINMAX_Z_B(minz, maxz, pass_v3_w1, pass_sz3, opz1);
+            SMC_CFC2_FLAG(rtps_flag);
+            GTE_MFC2(19, sz4);
+            pass_flg_shift = ctx->pos_shift;
+            pass_fog_lut = ctx->fog_lut;
+            GTE_NCLIP();
+            if (maxz < sz4) maxz = sz4;
+            if (sz4 < minz) minz = sz4;
+            {
+                int lt = maxz < (int)pass_r14;
+                pass_r14 = pass_rtpt_flags | rtps_flag;
+                if (!lt) {
+                    GTE_MFC2(24, opz2);
+                    GTE_SWC2_V(12, ctx->vbuf.clip.v[2].sxy.w);
+                    opz1 &= opz2;
+                    cull = opz1 & (int)pass_cur_hdr_slot;
+                    if ((int)pass_r14 < 0) {
+                        cull = 0;
+                        if ((int)pass_cur_hdr_slot < 0) {
+                            smc_st_clip_v20(ctx);
+                            cull = clip_backface_test(ctx,
+                                                      &ctx->vbuf.clip.v[1].pos.s,
+                                                      &ctx->vbuf.clip.v[0].pos.s,
+                                                      &ctx->vbuf.clip.v[2].pos.s);
                         }
                     }
-                L_gt4_skip:
-                    poly += 36;
-                } while (count != 0);
+                    GTE_SWC2(13, ctx->vbuf.clip.v[0].sxy.w);
+                    if (cull >= 0) {
+                        int fog, lt4k;
+                        unsigned int c0, c1;
+                        unsigned int uv0, uv1, uv2;
+                        sz4 = maxz << pass_flg_shift;
+                        if (pass_r24 >= 0) sz4 = minz << pass_flg_shift;
+                        sz4 >>= 13;
+                        lt4k = sz4 < 4096;
+                        SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[3].sxy.w, lt4k);
+                        if (!lt4k) sz4 = 4095;
+                        fog = 0;
+                        if (pass_r25 == 0)
+                            fog = pass_fog_lut[sz4];
+                        smc_ld_rgb_ir0(&((ScenePolyGT4 *)pass_r12)->rgb0, fog);
+                        opz2 = (pass_r24 >> 31) & 0x60;
+                        GTE_DPCS();
+                        opz2 += sz4;
+                        pass_ot = ctx->ot.w;
+                        pass_z = (int)((ScenePolyGT4 *)pass_r12)->rgb2;
+                        pass_c3 = ((ScenePolyGT4 *)pass_r12)->rgb3;
+                        ot_e = pass_ot + opz2;
+                        c1 = ((ScenePolyGT4 *)pass_r12)->rgb1;
+                        GTE_MFC2(22, c0);
+                        smc_ld_rgb_fifo(c1, (unsigned int)pass_z, pass_c3);
+                        ctx->clip_rgb = c0;
+                        ctx->vbuf.clip.v[0].rgb = c0;
+                        GTE_DPCT();
+                        ((GpuPolyGT4 *)pass_r8)->rgb0 = c0;
+                        SMC_BBOX4_CHECK(ctx,
+                                    ctx->vbuf.clip.v[0].sxy.s.sx,
+                                    ctx->vbuf.clip.v[1].sxy.s.sx,
+                                    ctx->vbuf.clip.v[2].sxy.s.sx,
+                                    ctx->vbuf.clip.v[3].sxy.s.sx,
+                                    ctx->vbuf.clip.v[0].sxy.s.sy,
+                                    ctx->vbuf.clip.v[1].sxy.s.sy,
+                                    ctx->vbuf.clip.v[2].sxy.s.sy,
+                                    ctx->vbuf.clip.v[3].sxy.s.sy,
+                                    pass_r14, continue);
+                        uv2 = ((ScenePolyGT4 *)pass_r12)->uv23;
+                        uv0 = ((ScenePolyGT4 *)pass_r12)->uv0;
+                        uv1 = ((ScenePolyGT4 *)pass_r12)->uv1;
+                        if ((int)pass_r14 < 0) {
+                            ctx->poly_ptr = ((ScenePolyGT4 *)pass_r12);
+                            ctx->save_count = pass_poly_cnt;
+                            ctx->save_hdr = hdr;
+                            ctx->save_v0 = pass_v0_ft4_gt4;
+                            ctx->save_v1 = pass_v1_ft4_gt4;
+                            ctx->save_v2 = pass_v2_ft4_gt4;
+                            ctx->clip_ot = ot_e;
+                            ctx->clip_pkt = ((GpuPolyGT4 *)pass_r8);
+                            ctx->u184.clip_nverts = 4;
+                            ctx->clip_tex = uv1;
+                            SWL_OFF(uv0, ctx, 165);
+                            ctx->vbuf.clip.v[0].u = ((uv0 << 7) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[0].v = ((uv0 >> 1) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[1].u = ((uv1 << 7) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[1].v = ((uv1 >> 1) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[2].u = ((uv2 << 7) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[2].v = ((uv2 >> 1) & 0x7f80) | 0x40;
+                            uv2 >>= 16;
+                            ctx->vbuf.clip.v[3].u = ((uv2 << 7) & 0x7f80) | 0x40;
+                            ctx->vbuf.clip.v[3].v = ((uv2 >> 1) & 0x7f80) | 0x40;
+                            GTE_SWC2_V(20, ctx->vbuf.clip.v[1].rgb);
+                            GTE_SWC2_V(21, ctx->vbuf.clip.v[2].rgb);
+                            GTE_SWC2_V(22, ctx->vbuf.clip.v[3].rgb);
+                            smc_st_clip_v320(ctx);
+                            clip_poly_gt(ctx);
+                            pass_r8 = (int)ctx->clip_pkt_out;
+                            pass_r12 = (int)ctx->poly_ptr;
+                            pass_poly_cnt = ctx->save_count;
+                            hdr = ctx->save_hdr;
+                            pass_v0_ft4_gt4 = ctx->save_v0;
+                            pass_v1_ft4_gt4 = ctx->save_v1;
+                            pass_v2_ft4_gt4 = ctx->save_v2;
+                        } else {
+                            ((GpuPolyGT4 *)pass_r8)->tag = 0x0c000000;
+                            ADD_PRIM(ot_e, ((GpuPolyGT4 *)pass_r8));
+                            ((GpuPolyGT4 *)pass_r8)->uv0 = uv0;
+                            ((GpuPolyGT4 *)pass_r8)->uv1 = uv1;
+                            ((GpuPolyGT4 *)pass_r8)->uv3 = uv2;
+                            SWL_OFF(uv2, ((GpuPolyGT4 *)pass_r8), 37);
+                            GTE_SWC2_V(12, ((GpuPolyGT4 *)pass_r8)->xy3);
+                            GTE_SWC2_V(13, ((GpuPolyGT4 *)pass_r8)->xy0);
+                            GTE_SWC2_V(14, ((GpuPolyGT4 *)pass_r8)->xy2);
+                            GTE_SWC2_V(20, ((GpuPolyGT4 *)pass_r8)->rgb1);
+                            GTE_SWC2_V(21, ((GpuPolyGT4 *)pass_r8)->rgb3);
+                            GTE_SWC2_V(22, ((GpuPolyGT4 *)pass_r8)->rgb2);
+                            pass_r8 += sizeof(GpuPolyGT4);
+                        }
+                    }
+                }
             }
-            mesh = ctx->mesh;
-            ctx->poly_ptr = poly;
-            ctx->pkt = pkt;
         }
+        mesh = ctx->mesh;
+        ctx->poly_ptr = ((ScenePolyGT4 *)pass_r12);
+        ctx->pkt = ((GpuPolyGT4 *)pass_r8);
     }
 
-    __asm__ ("" : : "r"(mesh));
     return mesh;
 }

@@ -1,19 +1,11 @@
 /* Opponent selection for Arcade races. */
 
 #include "arcade_opponents.h"
+#include "gtmain_internal.h"
 
 extern int *g_gtmain_arcade_class_times_ptrs[3];
 extern char **g_gtmain_arcade_class_pools_ptrs[4];
-extern int g_gtmain_arcade_class_idx;
-extern unsigned char g_gtmain_configured_car_count;
-extern unsigned char g_gtmain_course_ranking_idx;
 extern int g_gtmain_arcade_target_time;
-extern short g_gtmain_player_car_entry;
-extern unsigned char g_gtmain_player_car_color;
-void clear_opponent_lineup(void);
-int find_car_group_index(char ***, char *);
-void generate_opponent_lineup(int, int, int, int);
-void *car_code_by_index(int);
 
 void setup_arcade_opponents(void)
 {

@@ -1,5 +1,4 @@
-extern int g_gtend_credits_total_height;
-extern int credits_scroll;
+#include "gtend_internal.h"
 
 int credits_remaining_scroll(void)
 {

@@ -1,6 +1,6 @@
-typedef struct {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4))) Rect;
+#include "gt_crt.h"
+#include "screen_rect.h"
+#include "gtos_internal.h"
 
 typedef struct {
     char pad[0x22];
@@ -20,7 +20,6 @@ typedef struct {
 extern char k_gtos_jp_mc_need_sector_fmt[];
 extern char k_gtos_jp_mc_files_free_sector_fmt[];
 extern short g_gtos_replay_need_sectors;
-extern char *g_gtos_replay_header_ptr;
 
 int menu_palette_color(int, int);
 int pack_gray_rgb(int);
@@ -32,11 +31,10 @@ void bmp_font_set_color(unsigned int);
 int font_string_width_gtos(int, char *);
 void bmp_font_draw_string(int, int, int, char *);
 void *add_rect_outline();
-int crt_sprintf_gtos_alias(char *, const char *, ...);
 
 void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
 {
-    Rect rect;
+    ScreenRect rect;
     char buf[256];
     McInfo *mc = (McInfo *)g_gtos_replay_header_ptr;
     int used = mc->used_sectors;
@@ -75,7 +73,7 @@ void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
                 short y0 = y + 19;
                 short x1 = rx + (x_end - x_start) - 1;
                 short y1 = y + 20;
-                Rect t;
+                ScreenRect t;
                 t.x0 = rx;
                 t.y0 = y0;
                 t.x1 = x1;
@@ -99,7 +97,7 @@ void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
             short y0 = y + 19;
             short x1 = rx + (x_end - x_start) - 1;
             short y1 = y + 20;
-            Rect t;
+            ScreenRect t;
             t.x0 = rx;
             t.y0 = y0;
             t.x1 = x1;
@@ -115,7 +113,7 @@ void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
         short y0 = y + 19;
         short x1 = bar_w + x - 145;
         short y1 = y + 20;
-        Rect t;
+        ScreenRect t;
         t.x0 = x0;
         t.y0 = y0;
         t.x1 = x1;
@@ -129,7 +127,7 @@ void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)
         short y0 = y + 18;
         short x1 = x + 144;
         short y1 = y + 21;
-        Rect t;
+        ScreenRect t;
         t.x0 = x0;
         t.y0 = y0;
         t.x1 = x1;

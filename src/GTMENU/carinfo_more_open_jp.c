@@ -1,10 +1,13 @@
+#include "gt_crt.h"
+#include "menu_event.h"
+
 typedef struct {
     char name[16];
     unsigned char tail_padding[432];
 } CarInfoEntry;
 
 extern int g_gtmenu_carinfo_more_return_page;
-extern char g_gtmenu_carinfo_more_option;
+extern short g_gtmenu_carinfo_more_option;
 extern const unsigned short *g_gtmenu_carinfo_more_car;
 extern int g_gtmenu_jp_carinfo_prev_handler;
 extern char g_gtmenu_jp_carinfo_page1_htm[];
@@ -17,9 +20,7 @@ extern volatile unsigned short g_gtmenu_cur_page_id;
 int car_db_get_table(int);
 void load_menu_page(char *);
 void car_preview_set_pitch_gtmenu(int);
-void carinfo_more_event();
-char *crt_strcpy(char *, const char *);
-char *crt_strcat(char *, const char *);
+void carinfo_more_event(MenuEvent *event);
 
 void carinfo_more_open_jp(const unsigned short *car, int page, char option)
 {
@@ -34,7 +35,7 @@ void carinfo_more_open_jp(const unsigned short *car, int page, char option)
         unsigned short previousPage;
 
         *(short *)&g_gtmenu_carinfo_more_return_page = page;
-        g_gtmenu_carinfo_more_option = option;
+        *(char *)&g_gtmenu_carinfo_more_option = option;
         g_gtmenu_carinfo_more_car = car;
         g_gtmenu_jp_carinfo_prev_handler = previous;
         crt_strcpy(g_gtmenu_jp_carinfo_page1_htm, "ci");

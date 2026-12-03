@@ -1,3 +1,5 @@
+#include "heap.h"
+
 struct LinkGroupNode {
     struct LinkGroupNode *next;
 };
@@ -6,8 +8,8 @@ struct LinkGroupList {
     struct LinkGroupNode *tail;
 };
 extern struct LinkGroupList g_gtmenu_link_group_list;
-void free_link_areas(struct LinkGroupNode *);
-void heap_free(struct LinkGroupNode *);
+struct LinkAreaGroup;
+void free_link_areas(struct LinkAreaGroup *group);
 
 void free_link_area_groups(void)
 {
@@ -22,7 +24,6 @@ void free_link_area_groups(void)
         p = next;
     }
     l = &g_gtmenu_link_group_list;
-    __asm__("" : "=r"(l) : "0"(l));
     l->tail = 0;
     l->head = 0;
 }

@@ -1,8 +1,8 @@
 /* Finds the first connected pad that is a digital pad or a neGcon. */
 #include "player_pad.h"
+#include "boot_internal.h"
+#include "frame_loop.h"
 
-extern unsigned int g_boot_pad_mgr_state;
-unsigned char *pad_get_packet();
 
 int active_pad_find(void)
 {
@@ -22,8 +22,5 @@ int active_pad_find(void)
     return -1;
 }
 
-/* BOOT common order bucket */
-asm(
-    "\t.comm\tg_boot_frame_vblank_count, 4\n"
-    "\t.comm\tg_boot_frame_loop, 4\n"
-);
+int g_boot_frame_vblank_count;
+FrameLoop *g_boot_frame_loop;

@@ -9,7 +9,7 @@ typedef struct {
     int price;
 } CarInfoBuyOffer;
 
-extern CarInfoBuyOffer *carinfo_item;
+extern int carinfo_item;
 int credits_get(void);
 int car_preview_get_color_gtmenu(int);
 int garage_add_car(CarInfoBuyOffer *, signed char);

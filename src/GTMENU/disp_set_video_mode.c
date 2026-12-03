@@ -2,13 +2,8 @@
 #include <libetc.h>
 #include <libgte.h>
 #include <libgpu.h>
-extern char g_gtmenu_disp_state[];
+#include "gtmenu_internal.h"
 
-typedef struct MenuVideoMode {
-    unsigned short mode;
-    short width, height, second_x, second_y;
-    short unused_columns[5];
-} MenuVideoMode;
 
 extern MenuVideoMode k_gtmenu_video_modes[];
 

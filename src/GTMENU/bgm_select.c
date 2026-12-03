@@ -1,5 +1,7 @@
 /* The menu's BGM sequence files, and Japan's loader of one into the BGM sequence. */
 #include "sequence.h"
+#include "gtmenu_internal.h"
+#include "sequence_bank.h"
 
 extern const char g_bgm_seq_0[];
 extern const char g_bgm_seq_1[];
@@ -23,8 +25,8 @@ char *bgm_seq_names[14] = {
 extern int bgm_current;
 extern char bgm_seq[];
 extern int inst_bank;
-int menu_seq_find();
-int gtmenu_seq_init_gtmenu();
+int menu_seq_find(char *name);
+void gtmenu_seq_init_gtmenu(struct GtosSequence *s, struct SeqHdr *hdr, void *inst);
 
 void bgm_change(int idx)
 {
@@ -37,7 +39,7 @@ void bgm_change(int idx)
     if (idx != cur) {
         data = menu_seq_find((int)bgm_seq_names[idx]);
         seq_bank_relocate((struct SeqBank *)data);
-        gtmenu_seq_init_gtmenu((int)bgm_seq, data + 0xc, bank);
+        gtmenu_seq_init_gtmenu((struct GtosSequence *)bgm_seq, (struct SeqHdr *)(data + 0xc), (void *)bank);
         bgm_current = idx;
     }
 }

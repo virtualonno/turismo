@@ -1,4 +1,5 @@
 #include "vector_math.h"
+#include "gtmain_internal.h"
 
 struct ImageEntry {
     unsigned short location;
@@ -9,9 +10,8 @@ struct ImageEntry {
 struct RenderCtx;
 struct ShadowMesh;
 struct RenderInfo { int pad[6]; int scale; };
-struct Position { int x, y, z; };
 struct RenderPlacement {
-    struct Position pos;
+    Vec3i pos;
     int rest[7];
 };
 struct RenderAssets {
@@ -20,7 +20,7 @@ struct RenderAssets {
     int models[1];
 };
 struct RenderWheel {
-    struct Position pos;
+    Vec3i pos;
     short x, y, z, pad;
     short scale, angle;
 };
@@ -55,10 +55,10 @@ struct CarRenderInput {
     short before_flags_padding;
     unsigned short flags;
 };
-struct CarRenderOutput {
+struct CarModelRenderCtx {
     struct RenderInfo *info;
     char before_view_padding[0x28];
-    struct Position view;
+    Vec3i view;
     char before_placement_padding[0x328];
     struct RenderPlacement placement;
     int image;
@@ -66,23 +66,18 @@ struct CarRenderOutput {
     short progress;
     char pad39e[10];
     unsigned short location, flags;
-    struct Position wheel;
+    Vec3i wheel;
     char before_rotation_padding[8];
     short rotation[10];
 };
 
 extern struct ImageEntry g_gtmain_car_image_entries[];
-extern int g_gtmain_ot_cur_prio1_overlay;
-extern int g_gtmain_ot_cur_prio6_bg;
-int car_body_render(struct CarRenderOutput *, void *, int);
-void car_emit_clut_swap(unsigned int *, unsigned int, unsigned int);
-void wheel_apply_matrix(struct RenderCtx *, int);
-void wheel_world_pos(struct RenderCtx *, int, int, int);
+int car_body_render(struct CarModelRenderCtx *, void *, int);
 void wheel_mesh_render(struct RenderCtx *, int, int);
 void render_shadow_mesh(struct RenderCtx *, struct ShadowMesh *);
 
 
-int draw_car_model(struct CarRenderOutput *out, struct CarRenderInput *in, int mode)
+int draw_car_model(struct CarModelRenderCtx *out, struct CarRenderInput *in, int mode)
 {
     int lod_dist, location, result, x, y, z, detail, i;
     struct RenderAssets *assets;
@@ -154,8 +149,8 @@ int draw_car_model(struct CarRenderOutput *out, struct CarRenderInput *in, int m
                 steering += 1024;
             }
             rotation_from_yxz(out->rotation, (short)steering, heading, (short)angle);
-            wheel_apply_matrix((struct RenderCtx *)out, in->wheels[i].angle);
-            wheel_world_pos((struct RenderCtx *)out, in->wheels[i].x, in->wheels[i].y, in->wheels[i].z);
+            wheel_apply_matrix((struct WheelTransformCtx *)out, in->wheels[i].angle);
+            wheel_world_pos((struct WheelTransformCtx *)out, in->wheels[i].x, in->wheels[i].y, in->wheels[i].z);
             in->wheels[i].pos = out->wheel;
             wheel_mesh_render((struct RenderCtx *)out, in->wheels[i].scale << 4, detail);
             i++;

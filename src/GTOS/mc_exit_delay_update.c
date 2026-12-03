@@ -35,9 +35,9 @@ void *k_gtos_replay_launch_screen_desc[7] = {
 };
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 static struct {
-    unsigned char pad0;
+    unsigned char slot_flag;
     unsigned char tpage;
-    unsigned char pad2[6];
+    unsigned char tile_coord_bytes[6];
     unsigned int wh;
     unsigned int uv;
 } s_frontend_tile_icons_jp[12] = {

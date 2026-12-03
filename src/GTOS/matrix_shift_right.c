@@ -1,13 +1,6 @@
 /* Matrix library: shifts each element of a 3x3 matrix right by shift, or left when shift is negative.
-   matrix_shift_left(dst, src, shift) negates shift and falls through into matrix_shift_right. */
-__asm__(
-    ".text\n"
-    ".globl matrix_shift_left\n"
-    ".ent matrix_shift_left\n"
-    "matrix_shift_left:\n"
-    "\tsub $6, $0, $6\n"
-    ".end matrix_shift_left\n"
-);
+   Entered directly or by fallthrough from matrix_shift_left (matrix_shift_left.s). */
+#include "gtos_internal.h"
 
 void matrix_shift_right(short *dst, short *src, int shift)
 {

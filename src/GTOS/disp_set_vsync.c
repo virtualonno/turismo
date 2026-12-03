@@ -3,6 +3,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "display.h"
+#include "gtos_internal.h"
 
 void disp_set_vsync(int vsync)
 {

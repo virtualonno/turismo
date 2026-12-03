@@ -1,8 +1,8 @@
 /* Actuator poll: every slot behind both ports, a multitap's four positions included. */
 #include "pad_mgr.h"
 #include "player_pad.h"
+#include "gtos_internal.h"
 
-extern unsigned char g_gtos_pad_latched_bufs[][64];
 int pad_act_update_port(PadMgr *mgr, int port, int idx);
 
 int pad_act_poll_all(PadMgr *mgr)

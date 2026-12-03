@@ -1,5 +1,7 @@
+#include "camera_view.h"
+
 /* GTE depth cueing: far colour and DQA/DQB, mirrored into the render context. */
-void set_depth_cue(int ctx, int far_color, int dqa, int dqb)
+void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb)
 {
     int r;
     int g;
@@ -13,9 +15,9 @@ void set_depth_cue(int ctx, int far_color, int dqa, int dqb)
     __asm__ volatile ("ctc2 %0, $21" : : "r"(b));
     __asm__ volatile ("ctc2 %0, $27" : : "r"(dqa));
     __asm__ volatile ("ctc2 %0, $28" : : "r"(dqb));
-    *(int *)(ctx + 0xc) = r;
-    *(int *)(ctx + 0x10) = g;
-    *(int *)(ctx + 0x14) = b;
-    *(short *)(ctx + 0x22) = dqa;
-    *(int *)(ctx + 0x24) = dqb;
+    ctx->far_r = r;
+    ctx->far_g = g;
+    ctx->far_b = b;
+    ctx->dqa = dqa;
+    ctx->dqb = dqb;
 }

@@ -1,16 +1,10 @@
 /* Draws every car in the race: sorts each by distance from the camera,
    sets its camera visibility and draws its model unless it carries the camera. */
 #include "car_physics.h"
+#include "race_car_render_pass.h"
+#include "gtmain_internal.h"
 
-/* The scratchpad draw context the car models are drawn into. */
-struct CarRenderOutput {
-    char lead_padding[0x38c];
-    short image;
-    short pad38e;
-    int count;
-    char before_base_padding[0xc];
-    int base;
-};
+struct CarRenderInput;
 
 extern int g_gtmain_car_render_sort_head;
 extern short g_gtmain_race_display_frame;
@@ -29,25 +23,25 @@ extern int g_gtmain_eu_countdown_secs;
 extern unsigned char g_gtmain_ghost_visibility_flag;
 #endif
 
-int car_camera_visibility();
-int car_is_bumper_camera();
-int camera_follows_car();
-void sort_car_by_camera_distance();
-void reset_car_render_lighting();
-int draw_car_model();
+asm("\t.extern\tg_gtmain_race_display_frame, 2\n");
 
-void draw_race_cars(struct CarRenderOutput *dest)
+int car_camera_visibility(CarSlot *car);
+int car_is_bumper_camera(CarSlot *car);
+int camera_follows_car(CarSlot *car);
+void sort_car_by_camera_distance(CarSlot *car);
+
+void draw_race_cars(RaceCarRenderPass *dest)
 {
     CarSlot *car;
     int i;
     int ot;
-    struct CarRenderOutput *out;
+    RaceCarRenderPass *out;
 
     car = (CarSlot *)g_gtmain_car_slots;
-    /* kept: the plain forms of this copy and the ot read compile differently; cause not established */
+    /* local alias and struct-boxed ot read preserve o1_sched_hf allocation */
     out = dest;
     g_gtmain_car_render_sort_head = 0;
-    reset_car_render_lighting(out);
+    reset_car_render_lighting((struct CarRenderOutput *)out);
     ot = ((struct IntBox *)&g_gtmain_ot_cur_prio5_world)->val;
     out->image = 0;
     out->count = 0x10000000;
@@ -64,18 +58,8 @@ void draw_race_cars(struct CarRenderOutput *dest)
                     continue;
                 }
 #endif
-                {
-                    /* kept: the plain form compiles differently; cause not established */
-                    register unsigned int frame __asm__("$3") = (unsigned short)g_gtmain_race_display_frame;
-                    register int next __asm__("$2") = frame + 1;
-                    frame &= 1;
-                    __asm__ volatile("lui $1, %%hi(g_gtmain_race_display_frame)
-	"
-                                     "sh %1, %%lo(g_gtmain_race_display_frame)($1)"
-                                     : "=m"(g_gtmain_race_display_frame) : "r"(next), "r"(frame));
-                    if (!frame) {
-                        continue;
-                    }
+                if ((g_gtmain_race_display_frame++ & 1) == 0) {
+                    continue;
                 }
 #if defined(VERSION_US) || defined(VERSION_EU)
                 if (g_gtmain_ghost_visibility_flag != 0) {
@@ -86,7 +70,7 @@ void draw_race_cars(struct CarRenderOutput *dest)
             sort_car_by_camera_distance(car);
             car->camera_visibility = car_camera_visibility(car);
             if (!car_is_bumper_camera(car)) {
-                draw_car_model(out, car, camera_follows_car(car) != 0);
+                draw_car_model((struct CarModelRenderCtx *)out, (struct CarRenderInput *)car, camera_follows_car(car) != 0);
             }
         }
     }

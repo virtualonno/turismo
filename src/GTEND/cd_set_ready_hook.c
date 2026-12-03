@@ -1,10 +1,10 @@
-extern int cd_ready_hook;
+#include "gtend_internal.h"
 
 int cd_set_ready_hook(int hook)
 {
-    int v1;
+    int prev_hook;
 
-    v1 = cd_ready_hook;
+    prev_hook = cd_ready_hook;
     cd_ready_hook = hook;
-    return v1;
+    return prev_hook;
 }

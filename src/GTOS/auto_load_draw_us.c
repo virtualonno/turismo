@@ -1,21 +1,18 @@
 #ifdef VERSION_US
 #include "menu_input.h"
+#include "screen_rect.h"
 
 extern struct InputState *g_gtos_us_active_input_state_ptr;
 extern char k_gtos_lang_screen_empty_title_us[];
 extern signed char g_gtos_lang_select_state_us[];
-extern char g_gtos_lang_select_screen_us[];
-extern char g_gtos_title_tile_map_eu_or_exit_us[];
 extern signed char g_gtos_autoload_display_state_us;
 extern char g_gtos_loc_str_autoload_base_us[];
 extern unsigned char g_gtos_us_selected_language;
 
-typedef struct { short x0, y0, x1, y1; } __attribute__((aligned(4))) Rect;
-
 int auto_load_step(void);
 int menu_push_screen(int);
 int menu_palette_color(int, int);
-void add_rect_f4(int, Rect *, int);
+void add_rect_f4(int, ScreenRect *, int);
 void bmp_font_select(int);
 void font_set_code(int);
 void bmp_font_set_color(int);
@@ -26,7 +23,7 @@ int auto_load_draw(int ot, int x, int y, int unused, int fade)
 {
     char *first;
     char *second;
-    Rect rect;
+    ScreenRect rect;
 
     ot -= 32;
     bmp_font_set_color(menu_palette_color(6, fade >> 1));
@@ -58,10 +55,23 @@ int auto_load_draw(int ot, int x, int y, int unused, int fade)
         short top = y;
         short right = x + 319;
         short bottom = y + 239;
-        Rect corners = { left, top, right, bottom };
+        ScreenRect corners = { left, top, right, bottom };
         rect = corners;
     }
     add_rect_f4(ot, &rect, 0);
+    return 0;
+}
+#endif
+
+#ifdef VERSION_WEST
+#include <sys/types.h>
+#include <stdio.h>
+int mc_setup_auto_load();
+
+int auto_load_enter(void)
+{
+    mc_setup_auto_load();
+    printf((int)"init auto load.\n");
     return 0;
 }
 #endif

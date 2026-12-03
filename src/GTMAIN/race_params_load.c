@@ -1,17 +1,13 @@
 #include <sys/types.h>
 #include <stdio.h>
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 extern char g_gtmain_default_race_params[];
 extern char g_gtmain_event_race_params_tbl[];
 extern char g_gtmain_catchup_boost_cfg[];
 extern int g_gtmain_race_assist_option;
-extern char g_gtmain_ai_steer_gain_index[];
-extern char g_gtmain_event_setup_backup[];
 extern int g_gtmain_driving_option_flag;
 extern char g_gtmain_session_settings[];
-int current_race_param_index();
-void set_tire_temperature_level();
-void set_catchup_boost_level();
-int crt_memcpy();
 
 struct RaceParameters {
     unsigned char bytes[32];
@@ -31,10 +27,6 @@ struct RaceSettings {
     unsigned char value;
 };
 
-int current_race_param_index(void);
-void set_tire_temperature_level(int);
-void set_catchup_boost_level(int);
-void hex_dump(unsigned char *, unsigned int);
 
 void load_race_params(void)
 {

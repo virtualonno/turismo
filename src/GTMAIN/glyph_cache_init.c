@@ -1,10 +1,11 @@
+#include "gtmain_internal.h"
+
 struct Tex;
 struct Rect;
 
 #include "texture_cache.h"
 
 extern struct Rect g_gtmain_glyph_cache_vram_rect;
-void glyph_cache_set_rect(struct Tex *, struct Rect *);
 
 void init_glyph_cache(void)
 {

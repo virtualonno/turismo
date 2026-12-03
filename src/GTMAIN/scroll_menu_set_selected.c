@@ -1,5 +1,6 @@
 /* Scroll menu: selects an item, clamped to the menu, remembering the previous selection. */
 #include "scroll_menu.h"
+#include "gtmain_internal.h"
 
 void scroll_menu_set_selected_gtmain(struct ScrollMenu *menu, int selected)
 {

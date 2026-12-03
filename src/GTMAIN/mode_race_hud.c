@@ -2,7 +2,7 @@
 #include "game_mode.h"
 
 extern signed char g_gtmain_prestart_gear_select;
-extern int g_gtmain_active_event_kind;
+extern unsigned char g_gtmain_active_event_kind;
 int time_attack_draw();
 void draw_license_overlay();
 void draw_race_gap_banner(void);
@@ -11,8 +11,8 @@ void championship_draw();
 void speed_test_draw();
 int arcade_draw();
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern int g_gtmain_ot_cur_prio2_hud;
-void draw_start_countdown();
+extern void *g_gtmain_ot_cur_prio2_hud;
+void draw_start_countdown(int ot, int y);
 #endif
 #ifdef VERSION_US
 void draw_replay_label_us();
@@ -38,7 +38,7 @@ void draw_mode_race_hud(void)
     if (choosing != 0) {
         draw_transmission_choice_boxes();
     }
-    mode = *(unsigned char *)&g_gtmain_active_event_kind;
+    mode = g_gtmain_active_event_kind;
     switch (mode) {
     case GAME_MODE_ARCADE:
         arcade_draw();
@@ -58,7 +58,7 @@ void draw_mode_race_hud(void)
     case GAME_MODE_2P_BATTLE:
         draw_race_gap_banner();
 #if defined(VERSION_US) || defined(VERSION_EU)
-        draw_start_countdown(g_gtmain_ot_cur_prio2_hud, 0x6e);
+        draw_start_countdown((int)g_gtmain_ot_cur_prio2_hud, 0x6e);
 #endif
         break;
     }

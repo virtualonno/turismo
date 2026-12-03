@@ -1,5 +1,7 @@
+#include "boot_internal.h"
+
 extern unsigned char g_boot_cd_sector_buf[];
-int strncmp();
+int strncmp(const char *, const char *, int);
 
 void *iso_dir_find_entry(char *name, int is_dir, unsigned char *dir)
 {
@@ -45,7 +47,7 @@ void *iso_dir_find_entry(char *name, int is_dir, unsigned char *dir)
         if (rec_len == 0) {
             return 0;
         }
-        if (cur[32] == len && strncmp(buf, cur + 33, len) == 0) {
+        if (cur[32] == len && strncmp(buf, (const char *)(cur + 33), len) == 0) {
             return cur;
         }
         cur = next;

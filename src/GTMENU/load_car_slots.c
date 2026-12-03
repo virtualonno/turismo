@@ -1,40 +1,15 @@
 /* Loads each distinct car of the slot list from car.file: its texture (entry 2n) goes to VRAM
  * with one CLUT per slot colour, its model (entry 2n+1) to a buffer the slots share. */
 #include "car_file_config.h"
-
-typedef struct {
-    unsigned char data[32];
-} CarSlotBlock;
-
-/* tpage and clut first hold indices into the configured tables, then the values. */
-typedef struct {
-    unsigned short id;
-    unsigned char color;
-    unsigned char after_color_align;
-    unsigned short clut;
-    unsigned short tpage;
-    void *model;
-    CarSlotBlock blk0;
-    CarSlotBlock blk1;
-} CarSlot;
-
-/* Texture image at +0x60, CLUTs from +0x8060 (0x200 bytes each). */
-typedef struct {
-    unsigned char header_padding[32];
-    CarSlotBlock blk0;
-    CarSlotBlock blk1;
-} CarTexFile;
+#include "car_model_load.h"
+#include "heap.h"
+#include "gtmenu_internal.h"
 
 extern int car_file_base;
 
-int car_assign_asset_slots(CarSlot *, int, int *, int *, int *, int *);
-CarTexFile *car_file_load_entry(int, void *, int);
-void car_tex_upload_image(CarTexFile *, int);
-void car_tex_upload_clut(CarTexFile *, int, unsigned char);
-void heap_free(void *);
-void car_model_relocate_gtmenu(void *, int);
+int car_assign_asset_slots(CarModelLoadEntry *, int, int *, int *, int *, int *);
 
-int load_car_slots(CarSlot *slots, int count, void **bufs, void *tex_buf)
+int load_car_slots(CarModelLoadEntry *slots, int count, void **bufs, void *tex_buf)
 {
     int ids[count];
     int tags[count];
@@ -78,15 +53,15 @@ int load_car_slots(CarSlot *slots, int count, void **bufs, void *tex_buf)
                 if (id == slots[j].id) {
                     int clut;
                     if (tpage < 0) {
-                        tpage = tpages[slots[j].tpage];
+                        tpage = tpages[slots[j].tex_idx];
                         car_tex_upload_image(tex, tpage);
                     }
-                    slots[j].tpage = tpage;
+                    slots[j].tex_idx = tpage;
                     slots[j].blk1 = tex->blk1;
                     slots[j].blk0 = tex->blk0;
-                    clut = cluts[slots[j].clut];
+                    clut = cluts[slots[j].pal_idx];
                     car_tex_upload_clut(tex, clut, slots[j].color);
-                    slots[j].clut = clut;
+                    slots[j].pal_idx = clut;
                 }
             }
 
@@ -101,7 +76,7 @@ int load_car_slots(CarSlot *slots, int count, void **bufs, void *tex_buf)
             model = car_file_load_entry(index * 2 + 1, model, 0);
             for (j = 0; j < count; j++) {
                 if (id == slots[j].id) {
-                    slots[j].model = model;
+                    slots[j].model_ptr = model;
                 }
             }
             car_model_relocate_gtmenu(model, tpage);

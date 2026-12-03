@@ -1,3 +1,5 @@
+#include "gt_render.h"
+#include "gtmain_internal.h"
 struct CopyPkt {
     unsigned char pad[3];
     unsigned char len;
@@ -14,17 +16,18 @@ struct CopyPkt {
     unsigned int restore_dst;
     unsigned int wh2;
 };
-extern struct CopyPkt *g_gtmain_prim_alloc_ptr;
 
-void car_emit_clut_swap(unsigned int *a0, unsigned int a1, unsigned int a2)
+void car_emit_clut_swap(unsigned int *ot, unsigned int car_idx, unsigned int scratch_xy)
 {
-    unsigned int idx = a1 + 194;
+    unsigned int idx = car_idx + 194;
     unsigned int x = (idx & 0x3f) << 4;
     unsigned int xy0 = x & 0xffff;
     unsigned int y = (idx >> 6) << 16;
     unsigned int xy1;
     unsigned int wh;
     struct CopyPkt *p;
+    unsigned int link;
+    unsigned int ot_next;
     xy0 |= y;
     xy1 = (x + 16) | y;
     wh = 0x00010010;
@@ -36,21 +39,15 @@ void car_emit_clut_swap(unsigned int *a0, unsigned int a1, unsigned int a2)
     p->restore_cmd = 0x80000000;
     p->len = 12;
     p->save_src = xy0;
-    p->save_dst = a2;
+    p->save_dst = scratch_xy;
     p->move_dst = xy0;
-    p->restore_src = a2;
+    p->restore_src = scratch_xy;
     p->wh0 = wh;
     p->wh1 = wh;
+    link = (unsigned int)p << 8;
     p->wh2 = wh;
-    {
-        register unsigned int ot_next __asm__("$5");
-        __asm__ volatile (
-            "lwl %0, 2(%1)\n\t"
-            "swl %2, 2(%1)\n\t"
-            "swl %0, 2(%3)"
-            : "=&r"(ot_next)
-            : "r"(a0), "r"((unsigned int)(p) << 8), "r"(p)
-            : "memory");
-    }
+    LWL_OFF(ot_next, ot, 2);
+    SWL_OFF(link, ot, 2);
+    SWL_OFF(ot_next, p, 2);
     g_gtmain_prim_alloc_ptr = p + 1;
 }

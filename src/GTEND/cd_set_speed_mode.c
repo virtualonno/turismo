@@ -1,6 +1,8 @@
+#include <sys/types.h>
+#include <libcd.h>
+#include <libetc.h>
+
 extern unsigned char g_gtend_cd_mode_param[];
-void CdControl();
-void VSync();
 
 void cd_set_speed_mode(unsigned char mode)
 {

@@ -1,14 +1,10 @@
 #include <sys/types.h>
 #include <stdio.h>
-extern char g_gtos_ot_double_buf[];
-extern char g_gtos_gpu_pkt_pool0[];
-extern char g_gtos_gpu_pkt_pool1[];
-extern char g_gtos_mc_save_area[];
+#include "gtos_internal.h"
 extern char g_gtmain_shared_kanji_cache[];
 extern char g_gtmain_shared_kanji_cache_end[];
-asm("\t.comm\tg_gtmain_shared_kanji_cache_end, 1\n");
+asm("\t.extern\tg_gtmain_shared_kanji_cache_end, 1\n");
 void ot_init_and_clear();
-void prim_buf_init();
 
 void menu_setup_ot_buffers(void)
 {

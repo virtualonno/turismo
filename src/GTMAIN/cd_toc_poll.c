@@ -1,26 +1,13 @@
-struct Toc {
-    unsigned char first;
-    unsigned char last;
-};
+#include <sys/types.h>
+#include <libcd.h>
+#include <libapi.h>
+#include "cd_toc.h"
+#include "gtmain_internal.h"
 
-extern unsigned char cd_last_intr;
-extern unsigned char g_gtmain_cd_status_code;
-extern unsigned char g_gtmain_cd_active_cmd_state;
-extern unsigned char g_gtmain_cd_toc_init_state;
-extern unsigned char g_gtmain_cd_disc_type;
-extern unsigned char g_gtmain_cd_toc_track_arg;
-extern unsigned char g_gtmain_cd_default_mode_arg;
-extern unsigned char g_gtmain_cd_initial_msf_arg;
-extern int g_gtmain_cd_last_status;
 extern struct Toc g_gtmain_cd_toc_table[];
-void cd_reset_disc_state();
-int bcd_to_uint();
+int cd_reset_disc_state(void);
+unsigned int bcd_to_uint(unsigned int bcd);
 int uint_to_bcd();
-void cd_send_cmd();
-void CdSyncCallback();
-void CdReadyCallback();
-void EnterCriticalSection();
-void ExitCriticalSection();
 
 static void cd_toc_sync_cb_gtmain(unsigned char status, unsigned char *res)
 {

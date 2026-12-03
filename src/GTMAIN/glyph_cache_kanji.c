@@ -1,12 +1,12 @@
-unsigned short jis_to_sjis(unsigned short a0)
+unsigned short jis_to_sjis(unsigned short jis)
 {
     unsigned int hi, lo, res;
-    if (a0 == 0x2d7f) {
+    if (jis == 0x2d7f) {
         return 0x877f;
     }
-    hi = a0 >> 8;
+    hi = jis >> 8;
     res = ((hi + 33) << 7) ^ 0xa000;
-    lo = a0 & 0xff;
+    lo = jis & 0xff;
     if ((hi & 1) == 0) {
         res -= 2;
     } else {
@@ -21,22 +21,9 @@ unsigned short jis_to_sjis(unsigned short a0)
 #include <libgte.h>
 #include <libgpu.h>
 #include <libapi.h>
+#include "kanji_glyph_cache.h"
 
-typedef struct MenuGlyphCache {
-    unsigned char *pixels;
-    int entry_pool;
-    void *root, *next;
-    short uBase;
-    unsigned char vBase;
-    char after_vbase_padding[5];
-    unsigned int texture;
-    short x, y, width, height;
-    unsigned int color;
-    unsigned int clut_palette;
-    short stride, inset;
-} MenuGlyphCache;
-
-extern int glyph_cache_lookup();
+extern int glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *pu, int *pv);
 extern void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
 extern unsigned int *g_gtmain_prim_alloc_ptr;
 

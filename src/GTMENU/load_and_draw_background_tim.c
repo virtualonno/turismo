@@ -2,10 +2,10 @@
    background tiles. */
 #ifndef VERSION_EU
 extern int g_gtmenu_bg_redraw_flag;
-int menu_img_load();
-void load_background_tim();
-void draw_background_tiles();
-int heap_free();
+int menu_img_load(char *name);
+void load_background_tim(int *tim, unsigned int clut_xy, unsigned int img_xy);
+void draw_background_tiles(int unused, short y_off);
+void heap_free(void *ptr);
 
 int load_and_draw_background_tim(int name, int clut_xy, int img_xy)
 {

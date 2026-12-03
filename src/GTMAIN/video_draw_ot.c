@@ -1,7 +1,7 @@
 /* Frame drawing: draw the ordering table of the front (0) or back (nonzero) buffer. */
 #include "video.h"
+#include "gtmain_internal.h"
 
-void ot_draw();
 
 void video_draw_ot_alias(int buf)
 {

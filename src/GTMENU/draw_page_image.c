@@ -1,47 +1,16 @@
 #include "page_node.h"
 #include "page_screen.h"
-
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-} __attribute__((aligned(4))) PageCursorPoint;
-
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} PageRect;
-
-typedef struct {
-    unsigned short w;
-    unsigned short h;
-    unsigned short dy;
-    unsigned short after_dy_padding;
-    short left;
-    short right;
-} FontState;
-
-typedef struct {
-    unsigned short cur_x;
-    unsigned short cur_y;
-    unsigned char before_flags_padding[4];
-    int flags;
-    unsigned char padC[0x3C];
-    FontState font;
-} PageCursorState;
+#include "page_draw.h"
+#include "page_layout_types.h"
 
 typedef struct {
     int next;
     PageCursorPoint pos;
 } PageLinkAreaAnchor;
 
-extern unsigned short g_gtmenu_cur_page_id;
-extern PageCursorState g_gtmenu_page_cursor_state;
+extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
-int get_front_ot(void);
 int load_mdec_image(void *, PageRect *);
-int find_link_area_group();
 void draw_page_rect();
 PageCursorPoint load_page_tim_tex(PageImage *, int, int);
 PageCursorPoint draw_page_cached_image(void *, PageImage *);

@@ -1,8 +1,7 @@
 /* Marks every part installed on a car bought at the trade screen as owned. */
 #include "part_type.h"
+#include "gtmenu_internal.h"
 
-extern char g_gtmenu_owned_parts_bitfield[];
-int car_part_slot_ptr();
 
 /* A garage car record holds one unsigned short per PartType from
    PART_ENGINE_BALANCE, starting at byte 4: the installed part's id + 1, or 0. */

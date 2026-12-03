@@ -1,83 +1,70 @@
 /* In: yaw, pitch, roll (4096 per turn). Out: 3x3 rotation, 4.12. Uses: gt_sin_tbl, GTE rotation and vector registers. */
-extern short gt_sin_tbl[];
+#include "gt_render.h"
+#include "psx_hw.h"
+#include "gtos_internal.h"
+
 
 void rotation_from_yxz(short *out, int yaw, int pitch, int roll)
 {
-    register int yaw_work __asm__("$5") = (yaw & 0x0fff) << 1;
-    register int pitch_work __asm__("$6") = pitch;
-    register int roll_work __asm__("$7") = roll;
-    register short *tbl __asm__("$3");
+    short *py, *pp, *pr;
+    int sy, cy, sp, cp, nsp, sr, cr;
+    int r01, m21, m2, m8;
+    int cp16, nsy, cr16, nsr;
+    int x, y, z;
 
-    __asm__("" : "=r"(yaw_work) : "0"(yaw_work));
-    tbl = gt_sin_tbl;
-    __asm__ volatile (
-        ".set noreorder\n\t"
-        "andi %1, %1, 0x0fff\n\t"
-        "sll %1, %1, 1\n\t"
-        "addu %1, %1, %3\n\t"
-        "addu %0, %0, %3\n\t"
-        "lh $12, 0(%1)\n\t"
-        "lh $8, 0(%0)\n\t"
-        "subu $9, $0, $12\n\t"
-        "mult $8, $9\n\t"
-        "lh $11, 2048(%0)\n\t"
-        "lh $10, 2048(%1)\n\t"
-        "mflo $2\n\t"
-        "sra $2, $2, 12\n\t"
-        "nop\n\t"
-        "mult $11, $9\n\t"
-        "andi %2, %2, 0x0fff\n\t"
-        "sll %2, %2, 1\n\t"
-        "addu %2, %2, %3\n\t"
-        "lh %3, 0(%2)\n\t"
-        "lh $9, 2048(%2)\n\t"
-        "mflo %0\n\t"
-        "sra %0, %0, 12\n\t"
-        "andi $2, $2, 0xffff\n\t"
-        "mult $8, $10\n\t"
-        "sll %1, $10, 16\n\t"
-        "subu $8, $0, $8\n\t"
-        "andi %2, $9, 0xffff\n\t"
-        "ctc2 $11, $0\n\t"
-        "ctc2 $2, $1\n\t"
-        "ctc2 %1, $2\n\t"
-        "ctc2 $8, $3\n\t"
-        "ctc2 %0, $4\n\t"
-        "mtc2 %2, $0\n\t"
-        "mtc2 %3, $1\n\t"
-        "subu %3, $0, %3\n\t"
-        "andi %3, %3, 0xffff\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a486012\n\t"
-        "mtc2 %3, $2\n\t"
-        "mtc2 $9, $3\n\t"
-        "mflo $2\n\t"
-        "sra $2, $2, 12\n\t"
-        "sh $2, 4(%8)\n\t"
-        "mult $11, $10\n\t"
-        "mfc2 $2, $9\n\t"
-        "mfc2 %3, $10\n\t"
-        "mfc2 %0, $11\n\t"
-        "sh $2, 0(%8)\n\t"
-        "sh %3, 6(%8)\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a48e012\n\t"
-        "sh %0, 12(%8)\n\t"
-        "sh $12, 10(%8)\n\t"
-        "mflo $2\n\t"
-        "sra $2, $2, 12\n\t"
-        "sh $2, 16(%8)\n\t"
-        "mfc2 $2, $9\n\t"
-        "mfc2 %3, $10\n\t"
-        "mfc2 %0, $11\n\t"
-        "sh $2, 2(%8)\n\t"
-        "sh %3, 8(%8)\n\t"
-        ".set reorder"
-        : "=r"(yaw_work), "=r"(pitch_work), "=r"(roll_work), "=r"(tbl)
-        : "0"(yaw_work), "1"(pitch_work), "2"(roll_work), "3"(tbl), "r"(out)
-        : "$2", "$8", "$9", "$10", "$11", "$12", "memory"
-    );
-    out[7] = yaw_work;
+    py = &gt_sin_tbl[yaw & 0xfff];
+    pp = &gt_sin_tbl[pitch & 0xfff];
+    sp = pp[0];
+    sy = py[0];
+    nsp = -sp;
+    MIPS_MULT(sy, nsp);
+    cy = py[1024];
+    cp = pp[1024];
+    MIPS_MFLO(r01);
+    r01 >>= 12;
+    MIPS_MULT(cy, nsp);
+
+    pr = &gt_sin_tbl[roll & 0xfff];
+    sr = pr[0];
+    cr = pr[1024];
+    MIPS_MFLO(m21);
+    m21 >>= 12;
+
+    r01 &= 0xffff;
+    MIPS_MULT(sy, cp);
+    cp16 = cp << 16;
+    nsy = -sy;
+    cr16 = cr & 0xffff;
+    __asm__ volatile ("ctc2 %0, $0" : : "r"(cy));
+    __asm__ volatile ("ctc2 %0, $1" : : "r"(r01));
+    __asm__ volatile ("ctc2 %0, $2" : : "r"(cp16));
+    __asm__ volatile ("ctc2 %0, $3" : : "r"(nsy));
+    __asm__ volatile ("ctc2 %0, $4" : : "r"(m21));
+    __asm__ volatile (".set noreorder; mtc2 %0, $0; .set reorder" : : "r"(cr16));
+    __asm__ volatile (".set noreorder; mtc2 %0, $1; .set reorder" : : "r"(sr));
+    nsr = (-sr) & 0xffff;
+    GTE_RTV0();
+
+    __asm__ volatile (".set noreorder; mtc2 %0, $2; .set reorder" : : "r"(nsr));
+    __asm__ volatile (".set noreorder; mtc2 %0, $3; .set reorder" : : "r"(cr));
+    MIPS_MFLO(m2);
+    out[2] = m2 >> 12;
+    MIPS_MULT(cy, cp);
+    GTE_MFC2(9, x);
+    GTE_MFC2(10, y);
+    GTE_MFC2(11, z);
+    out[0] = x;
+    out[3] = y;
+    __asm__ volatile ("nop; nop; c2 0x48e012");
+    out[6] = z;
+    out[5] = sp;
+
+    MIPS_MFLO(m8);
+    out[8] = m8 >> 12;
+    GTE_MFC2(9, x);
+    GTE_MFC2(10, y);
+    GTE_MFC2(11, z);
+    out[1] = x;
+    out[4] = y;
+    out[7] = z;
 }

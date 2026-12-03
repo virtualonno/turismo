@@ -1,18 +1,5 @@
 #include "sound_driver.h"
-
-typedef struct {
-    unsigned short f0;
-    short f2;
-    unsigned short f4;
-    unsigned short f6;
-    unsigned char f8;
-    unsigned char after_prio_padding;
-    unsigned char fa;
-    unsigned char padb;
-    unsigned char fc;
-    unsigned char padd[3];
-    int f10;
-} SoundEntry;
+#include "sound_entry_def.h"
 
 extern unsigned char g_gtmain_sfx_volume_setting;
 extern int g_gtmain_sfx_entry_table;
@@ -40,8 +27,8 @@ void car_voice_update(signed char *handle, int id, int vol, int pan, int priorit
             if (vol >= 0x4000) {
                 vol = 0x3fff;
             }
-            voice_pan_volume(&param.vol, (vol * entry->f2) / 0x4000, pan);
-            p = voice_note_to_pitch(entry->fc << 8, entry->f4);
+            voice_pan_volume(&param.vol, (vol * entry->volume) / 0x4000, pan);
+            p = voice_note_to_pitch(entry->note << 8, entry->base_note);
             p *= pitch;
             p /= 0x1000;
             if (*handle >= 0) {
@@ -49,15 +36,15 @@ void car_voice_update(signed char *handle, int id, int vol, int pan, int priorit
                 voice_set_volume(handle, &param.vol);
             } else {
                 param.pitch = p;
-                param.length = entry->f6;
-                param.adsr = entry->f10;
-                param.ssa = entry->f0;
+                param.length = entry->adsr1;
+                param.adsr = entry->adsr;
+                param.ssa = entry->ssa;
                 if (priority < 0) {
-                    param.prio = entry->f8;
+                    param.prio = entry->prio;
                 } else {
                     param.prio = priority;
                 }
-                param.rev = entry->fa;
+                param.rev = entry->rev;
                 voice_play(handle, &param);
             }
         } else if (*handle >= 0) {

@@ -1,10 +1,10 @@
-extern char g_gtmain_pad_driver_state[];
+#include "gtmain_internal.h"
 
-void pad_set_actuator(int a0, char a1, char a2)
+void pad_set_actuator(int port, char small_motor, char large_motor)
 {
     char *base = g_gtmain_pad_driver_state;
-    char *p = (a0 << 3) + base;
-    p[0x13] = a1;
-    p[0x14] = a2;
+    char *p = (port << 3) + base;
+    p[0x13] = small_motor;
+    p[0x14] = large_motor;
     p[0x12] = 1;
 }

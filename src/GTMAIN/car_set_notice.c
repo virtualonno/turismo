@@ -1,6 +1,7 @@
 /* Shows a notice for a car: a timed notice always replaces the current one, an untimed one
  * only once the current one's timer has run out. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
 void car_set_notice(int car_addr, int notice, int timer)
 {

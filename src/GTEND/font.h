@@ -3,7 +3,7 @@
 
 /* The font in use: its glyph tables, its texture in VRAM and the sprite its
    glyphs are drawn with. */
-typedef struct FontState {
+typedef struct GtendFontState {
     char *glyphs;
     char *kerns;
     unsigned short clut;            /* font 0's CLUT; font n's is n rows below */
@@ -18,6 +18,7 @@ typedef struct FontState {
     short font;
     short cursor_x;                 /* mono cursor, from origin_x */
     short width;                    /* mono cursor advance per glyph */
-} FontState;
+} GtendFontState;
+typedef GtendFontState FontState;
 
 #endif

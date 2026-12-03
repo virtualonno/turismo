@@ -1,9 +1,8 @@
 /* Battle races: sets one car's catch-up scale (CarPhys.mass, 1/4096) from how far
  * the other car leads it, as ai_catchup_boost does for computer cars. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_catchup_boost_max_q12;
-extern int g_gtmain_catchup_boost_start_gap;
 extern volatile int g_gtmain_catchup_boost_peak_gap;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern int g_gtmain_ai_handicap_global_scale;

@@ -1,5 +1,6 @@
 /* Ordering-table pool: lays the nodes' slices out over both tables in list order. */
 #include "ordering_table.h"
+#include "gtos_internal.h"
 
 extern struct OtPool g_gtos_ot_pool_state;
 

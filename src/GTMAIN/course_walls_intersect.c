@@ -98,12 +98,13 @@ void intersect_course_walls(WallIntersectProbe *quads, WallIntersectCourseMap *m
 
     zero = 0;
     __asm__ volatile (
+        ".set push\n\t"
         ".set noreorder\n\t"
         "mtc2 %0, $1\n\t"
         "mtc2 %0, $3\n\t"
         "ctc2 %0, $4\n\t"
         "ctc2 %0, $12\n\t"
-        ".set reorder"
+        ".set pop"
         : : "r"(zero)
     );
 
@@ -113,30 +114,30 @@ void intersect_course_walls(WallIntersectProbe *quads, WallIntersectCourseMap *m
     m1 = *(unsigned int *)&cur->lz1;
     while (count != 0) {
         unsigned int w = edge->verts;
-        unsigned int v0, v1;
+        unsigned int vert1;
+        int mac1, mac2, mac3;
         count--;
-        v0 = verts[w & 0xffff].xz;
-        v1 = verts[w >> 16].xz;
+        mac2 = verts[w & 0xffff].xz;
+        vert1 = verts[w >> 16].xz;
         __asm__ volatile ("lwc2 $0, %0" : : "m"(edge->dir));
-        __asm__ volatile ("ctc2 %0, $3" : : "r"(v0));
-        __asm__ volatile ("ctc2 %0, $8" : : "r"(v0));
-        __asm__ volatile ("ctc2 %0, $11" : : "r"(v1));
+        __asm__ volatile ("ctc2 %0, $3" : : "r"(mac2));
+        __asm__ volatile ("ctc2 %0, $8" : : "r"(mac2));
+        __asm__ volatile ("ctc2 %0, $11" : : "r"(vert1));
         inner = 4;
         do {
-            int mac1, mac2, mac3;
             __asm__ volatile ("ctc2 %0, $0" : : "r"(m0));
             __asm__ volatile ("ctc2 %0, $1" : : "r"(m1));
             __asm__ volatile ("ctc2 %0, $2" : : "r"(m1));
+            /* Retail emits trapping addi (plain inner-- emits addiu). */
+            __asm__ volatile ("addi %0, %0, -1" : "=r"(inner) : "0"(inner));
             __asm__ volatile (
+                ".set push\n\t"
                 ".set noreorder\n\t"
-                "addi %0, %0, -1\n\t"
                 "nop\n\t"
                 "nop\n\t"
                 "nop\n\t"
                 "c2 0x406012\n\t"
-                ".set reorder"
-                : "=r"(inner)
-                : "0"(inner)
+                ".set pop"
             );
             __asm__ volatile ("ctc2 %0, $9" : : "r"(m1));
             __asm__ volatile ("ctc2 %0, $10" : : "r"(m1));
@@ -150,35 +151,39 @@ void intersect_course_walls(WallIntersectProbe *quads, WallIntersectCourseMap *m
             __asm__ volatile ("mfc2 %0, $27" : "=r"(mac3));
             __asm__ volatile ("mfc2 %0, $25" : "=r"(mac1));
             __asm__ volatile ("mfc2 %0, $26" : "=r"(mac2));
+            /* Retail emits trapping sub (plain -= emits subu). */
+            __asm__ volatile ("sub %0, %0, %1" : "=r"(mac1) : "r"(mac3), "0"(mac1));
+            __asm__ volatile ("sub %0, %0, %1" : "=r"(mac2) : "r"(mac3), "0"(mac2));
             __asm__ volatile (
+                ".set push\n\t"
                 ".set noreorder\n\t"
-                "sub %0, %0, %2\n\t"
-                "sub %1, %1, %2\n\t"
                 "nop\n\t"
                 "nop\n\t"
                 "c2 0x42e012\n\t"
-                ".set reorder"
-                : "=r"(mac1), "=r"(mac2) : "r"(mac3), "0"(mac1), "1"(mac2)
+                ".set pop"
             );
-            if ((mac1 ^ mac2) < 0) {
+            {
+                int cond = mac1 ^ mac2;
                 int denom = mac1 - mac2;
-                int d3;
-                __asm__ volatile ("mfc2 %0, $26" : "=r"(mac2));
-                __asm__ volatile ("mfc2 %0, $25" : "=r"(mac3));
-                __asm__ volatile ("mfc2 %0, $27" : "=r"(d3));
-                mac3 -= mac2;
-                d3 -= mac2;
-                if ((mac3 ^ d3) < 0) {
-                    int best = cur->dist;
-                    int t = ((long long)mac1 * 4096) / denom;
-                    if (t < best) {
-                        int hx, hz;
-                        cur->dist = t;
-                        __asm__ volatile ("swc2 $0, %0" : "=m"(*(unsigned int *)&cur->hit_x));
-                        hx = cur->hit_x;
-                        hz = cur->hit_z;
-                        cur->hit_x = hz;
-                        cur->hit_z = -hx;
+                if (cond < 0) {
+                    int d2, d3;
+                    __asm__ volatile ("mfc2 %0, $26" : "=r"(d2));
+                    __asm__ volatile ("mfc2 %0, $25" : "=r"(mac3));
+                    __asm__ volatile ("mfc2 %0, $27" : "=r"(d3));
+                    mac3 -= d2;
+                    d3 -= d2;
+                    if ((mac3 ^ d3) < 0) {
+                        int best = cur->dist;
+                        int t = ((long long)mac1 * 4096) / denom;
+                        if (t < best) {
+                            int hx, hz;
+                            cur->dist = t;
+                            __asm__ volatile ("swc2 $0, %0" : "=m"(*(unsigned int *)&cur->hit_x));
+                            hx = cur->hit_x;
+                            hz = cur->hit_z;
+                            cur->hit_x = hz;
+                            cur->hit_z = -hx;
+                        }
                     }
                 }
             }

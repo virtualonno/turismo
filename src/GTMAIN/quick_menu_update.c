@@ -2,26 +2,17 @@
 #include "car_preview.h"
 #include "gt_screen_descriptor.h"
 #include "quick_menu.h"
+#include "gtmain_internal.h"
 
-extern signed char *g_gtmain_menu_runner_ptr;
 extern char g_gtmain_race_grid_screen_desc[];
 extern struct GTScreenDescriptor g_gtmain_course_ranking_screen;
 extern struct GTScreenDescriptor g_gtmain_time_records_screen;
 extern char g_gtmain_challenge_records_screen[];
 extern char g_gtmain_menu_exit_screen_desc[];
-extern char g_gtos_memcard_screen_desc[];
-extern unsigned char current_course;
 extern char g_gtmain_session_settings[];
-extern unsigned char g_gtmain_active_event_kind;
-int menu_stack_push(int);
-void menu_play_sfx_gtmain(int);
-void spin_quick_menu_car(void);
 void quick_menu_car_preview(int, int, int);
 void quick_menu_car_preview_us(int, int, int);
 void quick_menu_car_preview_eu(int, int, int);
-void menu_bgm_poll();
-void mc_prepare_ghost_load(int, int, int, int, int);
-void mc_prepare_current_replay_save(int, int);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern unsigned char g_gtmain_ghost_visibility_flag;

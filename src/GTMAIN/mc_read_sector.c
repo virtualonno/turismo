@@ -1,6 +1,6 @@
 /* Memory card sector read on the selected card. */
-int mc_wait();
-int mc_start_read_sector();
+#include "gtmain_internal.h"
+
 int mc_read_sector(long sector, unsigned char *buf)
 {
     if (!(mc_wait() == 1 && mc_start_read_sector(sector, buf) != 0)) {

@@ -1,0 +1,35 @@
+/*
+ * void voice_key_off(signed char *handle)
+ *
+ * Stages key-off on the 40-byte slot in g_gtmain_spu_voice_pool indexed by
+ * *handle: returns immediately if *handle < 0; otherwise saves and sets +4=1,
+ * verifies owner (+20 == handle), writes 0x0100 to +6 (trig=0, stop=1) on
+ * match, and restores the saved +4 byte on either outcome.
+ */
+	.set	noreorder
+	.set	noat
+	.text
+	.globl	voice_key_off
+voice_key_off:
+	lb	$2, 0($4)
+	lui	$3, %hi(g_gtmain_spu_voice_pool)
+	bltz	$2, .Lret
+	addiu	$3, $3, %lo(g_gtmain_spu_voice_pool)
+	sll	$1, $2, 2
+	addu	$1, $1, $2
+	sll	$2, $1, 3
+	addu	$2, $2, $3
+	addiu	$8, $0, 1
+	lbu	$3, 4($2)
+	sb	$8, 4($2)
+	lw	$8, 20($2)
+	ori	$9, $0, 0x100
+	bne	$8, $4, .Lrestore_state
+	nop
+	sh	$9, 6($2)
+.Lrestore_state:
+	jr	$31
+	sb	$3, 4($2)
+.Lret:
+	jr	$31
+	nop

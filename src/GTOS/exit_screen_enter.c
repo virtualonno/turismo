@@ -1,4 +1,4 @@
-extern int g_gtos_root_transition_timer;
+#include "gtos_internal.h"
 
 int exit_screen_enter(void)
 {

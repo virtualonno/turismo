@@ -1,15 +1,8 @@
+#include "gtmain_internal.h"
+
 extern unsigned char g_gtmain_catchup_boost_cfg[3];
-extern unsigned char g_gtmain_boost_and_tire_tune_bytes[];
-extern int g_gtmain_catchup_boost_max_q12;
-extern int g_gtmain_catchup_boost_start_gap;
 extern int g_gtmain_catchup_boost_peak_gap;
-extern int g_gtmain_ai_lead_slowdown_max_q12;
-extern int g_gtmain_ai_lead_slowdown_start_gap;
-extern int g_gtmain_ai_lead_slowdown_peak_gap;
-extern int g_gtmain_ai_trail_boost_max_q12;
-extern int g_gtmain_ai_trail_boost_start_gap;
 extern int g_gtmain_ai_trail_boost_peak_gap;
-extern int g_gtmain_ai_base_handicap_q12;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern int g_gtmain_ai_handicap_global_scale;
 #endif

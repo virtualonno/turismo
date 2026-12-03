@@ -1,8 +1,7 @@
 #include "voice.h"
+#include "gtos_internal.h"
 
-extern void SpuQuit();
-int spu_set_reverb_mode();
-void spu_set_reverb_enable();
+extern void SpuQuit(void);
 
 void gtos_sound_quit(void)
 {

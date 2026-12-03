@@ -1,8 +1,8 @@
 /* Ordering-table pool: links a node in by priority if its slice still fits, then rebuilds the pool. */
 #include "ordering_table.h"
+#include "gtmain_internal.h"
 
 extern struct OtPool g_gtmain_ot_pool_state;
-void ot_pool_rebuild();
 
 int ot_register(struct OtNode *node)
 {
@@ -13,7 +13,7 @@ int ot_register(struct OtNode *node)
     struct OtNode *next;
     int prio;
 
-    /* kept: the plain form compiles differently; cause not established */
+    /* pointer walk keeps used and limit addressed off one base register */
     unsigned char *counter = (unsigned char *)&g_gtmain_ot_pool_state.used;
     unsigned int total = *(unsigned int *)counter + node->len;
 

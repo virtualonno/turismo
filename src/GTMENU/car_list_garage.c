@@ -1,11 +1,11 @@
 /* The garage's car list: every car the player owns, appended to the primary car list. */
 #include "car_list.h"
+#include "gtmenu_internal.h"
 
-extern char g_gtmenu_car_list_primary[];
 int garage_car_count(void);
 unsigned short *garage_get_car(int);
-struct CarListItem *item_list_alloc_node(void);
-void item_list_append(void *, struct CarListItem *);
+int item_list_alloc_node(void);
+void item_list_append(void *list, void *node);
 
 void car_list_add_garage(unsigned char list_type)
 {

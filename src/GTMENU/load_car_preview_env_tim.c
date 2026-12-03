@@ -1,4 +1,4 @@
-void menu_img_load_tim();
+#include "gtmenu_internal.h"
 
 static void load_car_preview_env_tim(int tim_name)
 {

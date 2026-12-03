@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 int fixed_sqrt(unsigned int value, int fraction)
 {
     int digits, leading;

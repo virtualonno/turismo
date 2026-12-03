@@ -1,6 +1,6 @@
-extern char *g_gtmain_sprintf_cursor;
-int fmt_buf_putc(int c);
-int fmt_vformat(int (*fn)(int), const char *fmt, char *ap);
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 
 int crt_vsprintf(char *buf, const char *fmt, char *ap)
 {

@@ -1,6 +1,8 @@
-typedef struct { short x0, y0, x1, y1; } __attribute__((aligned(4))) GaugeRect;
+#include "texture_sprite.h"
+#include "screen_rect.h"
+#include "gtos_internal.h"
 
-extern char k_gtos_analog_gauge_cursor_sprite[];
+extern TextureSprite k_gtos_analog_gauge_cursor_sprite;
 #if defined(VERSION_US)
 extern char g_gtos_us_ctrl_steering_label[];
 #define GAUGE_LABELS g_gtos_us_ctrl_steering_label
@@ -13,21 +15,19 @@ extern char k_gtos_jp_ctrl_not_avail_label[];
 #endif
 int menu_palette_color(int, int);
 int pack_gray_rgb(int);
-int draw_sprite();
+void draw_sprite(TextureSprite *, unsigned int *, int, int, int);
 int draw_text_kerned(int, int, int, int, int);
-int clamp_int(int, int, int);
-int gauge_scale_x(int, int);
 void *add_draw_mode(unsigned int *, unsigned short);
 void *add_rect_f4(unsigned int *, unsigned int *, unsigned int);
 void bmp_font_select(int);
 void font_set_code(int);
 void bmp_font_set_color(unsigned int);
-void *add_rect_outline();
+void *add_rect_outline(void *, int *, unsigned int);
 
 void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, int y, int shade, int reference)
 {
-    GaugeRect rect;
-    GaugeRect coords;
+    ScreenRect rect;
+    ScreenRect coords;
     int halfShade;
     int span;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -70,7 +70,7 @@ void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, i
         coords.x1 = tx;
         coords.y1 = ty;
         rect = coords;
-        draw_sprite((int)k_gtos_analog_gauge_cursor_sprite, ot, x + gauge_scale_x(v, span) - 3, y + 1, halfShade);
+        draw_sprite(&k_gtos_analog_gauge_cursor_sprite, (unsigned int *)ot, x + gauge_scale_x(v, span) - 3, y + 1, halfShade);
         if (reference >= 0) {
             int rv = clamp_int(reference, lo, hi) - lo;
             tx = x + gauge_scale_x(rv, span);
@@ -93,7 +93,7 @@ void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, i
             coords.y0 = top;
             rect = coords;
         }
-        add_rect_outline(ot, &rect, pack_gray_rgb(shade));
+        add_rect_outline((void *)ot, (int *)&rect, pack_gray_rgb(shade));
         add_draw_mode((unsigned int *)ot, 512);
     }
 }

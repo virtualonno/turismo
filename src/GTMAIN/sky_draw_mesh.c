@@ -3,6 +3,7 @@
 #include "gt_render.h"
 
 #include "sky_model.h"
+#include "gtmain_internal.h"
 
 typedef struct {
     SVECTOR pos;
@@ -17,7 +18,9 @@ typedef struct {
     short scr_y;
     short scr_w;
     short scr_h;
-    int before_clip_rgb_padding[37];
+    int before_cam_mat_padding[14];
+    short cam_mat[10];
+    int before_clip_rgb_padding[18];
     unsigned int clip_rgb;
     int padA0;
     unsigned int clip_clut_tp;
@@ -35,217 +38,327 @@ typedef struct {
     unsigned int *pkt;
 } RenderScratch;
 
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    int xy0;
+    int xy1;
+    int xy2;
+} SkyPktF3;
+
+typedef struct {
+    unsigned int w0;
+    unsigned int w1;
+    SkyPktF3 pkt;
+} SkyF3;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    int xy0;
+    int xy1;
+    int xy2;
+    int xy3;
+} SkyPktF4;
+
+typedef struct {
+    unsigned int w0;
+    unsigned int w1;
+    SkyPktF4 pkt;
+} SkyF4;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    int xy0;
+    unsigned int rgb1;
+    int xy1;
+    unsigned int rgb2;
+    int xy2;
+} SkyPktG3;
+
+typedef struct {
+    unsigned int w0;
+    unsigned int w1;
+    SkyPktG3 pkt;
+} SkyG3;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    int xy0;
+    unsigned int rgb1;
+    int xy1;
+    unsigned int rgb2;
+    int xy2;
+    unsigned int rgb3;
+    int xy3;
+} SkyPktG4;
+
+typedef struct {
+    unsigned int w0;
+    unsigned int w1;
+    SkyPktG4 pkt;
+} SkyG4;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    int xy0;
+    unsigned int uv0;
+    int xy1;
+    unsigned int uv1;
+    int xy2;
+    unsigned int uv2;
+} SkyPktFT3;
+
+typedef struct {
+    unsigned int w0;
+    unsigned int w1;
+    SkyPktFT3 pkt;
+} SkyFT3;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    int xy0;
+    unsigned int uv0;
+    int xy1;
+    unsigned int uv1;
+    int xy2;
+    unsigned int uv2;
+    int xy3;
+    unsigned int uv3;
+} SkyPktFT4;
+
+typedef struct {
+    unsigned int w0;
+    unsigned int w1;
+    SkyPktFT4 pkt;
+} SkyFT4;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    int xy0;
+    unsigned int uv0;
+    unsigned int rgb1;
+    int xy1;
+    unsigned int uv1;
+    unsigned int rgb2;
+    int xy2;
+    unsigned int uv2;
+} SkyPktGT3;
+
+typedef struct {
+    unsigned int w0;
+    unsigned int w1;
+    SkyPktGT3 pkt;
+} SkyGT3;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    int xy0;
+    unsigned int uv0;
+    unsigned int rgb1;
+    int xy1;
+    unsigned int uv1;
+    unsigned int rgb2;
+    int xy2;
+    unsigned int uv2;
+    unsigned int rgb3;
+    int xy3;
+    unsigned int uv3;
+} SkyPktGT4;
+
+typedef struct {
+    unsigned int w0;
+    unsigned int w1;
+    SkyPktGT4 pkt;
+} SkyGT4;
+
 extern signed char g_gtmain_dbg_disable_sky_flag;
-extern unsigned int *g_gtmain_prim_alloc_ptr;
 
 void clip_poly_flat(void *);
 void clip_poly_g(void *);
 void clip_poly_gt(void *);
-void gte_set_translation(int *, volatile int *);
-void gtmain_set_mv_matrix_neg_y(int, int);
 void clip_poly_ft(void *);
 
-#define UNPACK_SKY_V0(dst, verts, w0) do { \
-    register unsigned int _o __asm__("$2") = (w0) & 0xfff; \
-    _o <<= 3; \
-    (dst) = (SVECTOR *)((char *)(verts) + _o); \
-} while (0)
-#define UNPACK_SKY_V1(dst, verts, w0) do { \
-    register unsigned int _o __asm__("$2") = (unsigned int)(w0) >> 9; \
-    _o &= 0x7ff8; \
-    (dst) = (SVECTOR *)((char *)(verts) + _o); \
-} while (0)
-#define UNPACK_SKY_V2(dst, verts, w1) do { \
-    register unsigned int _o __asm__("$2") = (w1) & 0xfff; \
-    _o <<= 3; \
-    (dst) = (SVECTOR *)((char *)(verts) + _o); \
-} while (0)
-#define UNPACK_SKY_V3(dst, verts, w1) do { \
-    register unsigned int _o __asm__("$2") = (unsigned int)(w1) >> 9; \
-    _o &= 0x7ff8; \
-    (dst) = (SVECTOR *)((char *)(verts) + _o); \
-} while (0)
+#define UNPACK_SKY_V0(dst, verts, w0) ((dst) = &(verts)[(w0) & 0xfff])
+#define UNPACK_SKY_V1(dst, verts, w0) ((dst) = (SVECTOR *)((char *)(verts) + (((unsigned int)(w0) >> 9) & 0x7ff8)))
+#define UNPACK_SKY_V2(dst, verts, w1) ((dst) = &(verts)[(w1) & 0xfff])
+#define UNPACK_SKY_V3(dst, verts, w1) ((dst) = (SVECTOR *)((char *)(verts) + (((unsigned int)(w1) >> 9) & 0x7ff8)))
+
+#define SKY_LOAD_V1(v) __asm__ volatile ( \
+    ".set noreorder\n\tlwc2 $2, %0\n\tlwc2 $3, %1\n\t.set reorder" \
+    : : "m"(*(unsigned int *)&(v)->vx), "m"(*(unsigned int *)&(v)->vz))
 
 #define COPY_UV3(c, uv0, uv1, uv2) do { \
-    register unsigned int _u0 __asm__("$3") = (uv0); \
-    register unsigned int _u1 __asm__("$4") = (uv1); \
-    register unsigned int _u2 __asm__("$5") = (uv2); \
-    register int _t __asm__("$2"); \
-    (c)->clip_clut_tp = _u1; \
-    SWL_OFF(_u0, (c), 165); \
-    _t = (((_u0) << 7) & 0x7f80) | 0x40; \
-    _u0 = (((_u0) >> 1) & 0x7f80) | 0x40; \
-    (c)->clip_v[0].u = _t; \
-    _t = (((_u1) << 7) & 0x7f80) | 0x40; \
-    _u1 = (((_u1) >> 1) & 0x7f80) | 0x40; \
-    (c)->clip_v[1].u = _t; \
-    _t = (((_u2) >> 1) & 0x7f80) | 0x40; \
-    (c)->clip_v[0].v = _u0; \
-    (c)->clip_v[1].v = _u1; \
-    (c)->clip_v[2].v = _t; \
-    __asm__ ("" : "=r"(_u2) : "0"(_u2) : "memory"); \
-    _u2 = (((_u2) << 7) & 0x7f80) | 0x40; \
-    (c)->clip_v[2].u = _u2; \
+    unsigned int u0 = (uv0); \
+    unsigned int u1 = (uv1); \
+    unsigned int u2 = (uv2); \
+    (c)->clip_clut_tp = u1; \
+    SWL_OFF(u0, (c), 165); \
+    (c)->clip_v[0].u = ((u0 << 7) & 0x7f80) | 0x40; \
+    (c)->clip_v[0].v = ((u0 >> 1) & 0x7f80) | 0x40; \
+    (c)->clip_v[1].u = ((u1 << 7) & 0x7f80) | 0x40; \
+    (c)->clip_v[1].v = ((u1 >> 1) & 0x7f80) | 0x40; \
+    (c)->clip_v[2].v = ((u2 >> 1) & 0x7f80) | 0x40; \
+    __asm__ ("" : "=r"(u2) : "0"(u2) : "memory"); \
+    (c)->clip_v[2].u = ((u2 << 7) & 0x7f80) | 0x40; \
+} while (0)
+
+#define COPY_GT4_ATTRS(c, pkt) do { \
+    (c)->clip_v[0].rgb = (pkt)->rgb0; \
+    (c)->clip_v[1].rgb = (pkt)->rgb1; \
+    (c)->clip_v[3].rgb = (pkt)->rgb2; \
+    (c)->clip_v[2].rgb = (pkt)->rgb3; \
+    COPY_UV4((c), (pkt)->uv0, (pkt)->uv1, (pkt)->uv2, (pkt)->uv3); \
 } while (0)
 
 #define COPY_UV4(c, uv0, uv1, uv2, uv3) do { \
-    register unsigned int _u0 __asm__("$3") = (uv0); \
-    register unsigned int _u1 __asm__("$5") = (uv1); \
-    register unsigned int _u2 __asm__("$4"); \
-    register unsigned int _u3 __asm__("$3"); \
-    register int _t __asm__("$2"); \
-    (c)->clip_clut_tp = _u1; \
-    SWL_OFF(_u0, (c), 165); \
-    _t = (((_u0) << 7) & 0x7f80) | 0x40; \
-    _u0 = (((_u0) >> 1) & 0x7f80) | 0x40; \
-    (c)->clip_v[0].u = _t; \
-    _t = (((_u1) << 7) & 0x7f80) | 0x40; \
-    _u1 = (((_u1) >> 1) & 0x7f80) | 0x40; \
-    (c)->clip_v[0].v = _u0; \
-    _u2 = (uv2); \
-    (c)->clip_v[1].u = _t; \
-    (c)->clip_v[1].v = _u1; \
-    _u3 = (uv3); \
-    _t = (((_u2) << 7) & 0x7f80) | 0x40; \
-    _u2 = (((_u2) >> 1) & 0x7f80) | 0x40; \
-    (c)->clip_v[3].u = _t; \
-    _t = (((_u3) << 7) & 0x7f80) | 0x40; \
-    _u3 = (((_u3) >> 1) & 0x7f80) | 0x40; \
-    (c)->clip_v[3].v = _u2; \
-    (c)->clip_v[2].u = _t; \
-    (c)->clip_v[2].v = _u3; \
+    unsigned int u0 = (uv0); \
+    unsigned int u1 = (uv1); \
+    unsigned int u2, u3; \
+    (c)->clip_clut_tp = u1; \
+    SWL_OFF(u0, (c), 165); \
+    (c)->clip_v[0].u = ((u0 << 7) & 0x7f80) | 0x40; \
+    (c)->clip_v[0].v = ((u0 >> 1) & 0x7f80) | 0x40; \
+    u2 = (uv2); \
+    (c)->clip_v[1].u = ((u1 << 7) & 0x7f80) | 0x40; \
+    (c)->clip_v[1].v = ((u1 >> 1) & 0x7f80) | 0x40; \
+    u3 = (uv3); \
+    (c)->clip_v[3].u = ((u2 << 7) & 0x7f80) | 0x40; \
+    (c)->clip_v[3].v = ((u2 >> 1) & 0x7f80) | 0x40; \
+    (c)->clip_v[2].u = ((u3 << 7) & 0x7f80) | 0x40; \
+    (c)->clip_v[2].v = ((u3 >> 1) & 0x7f80) | 0x40; \
 } while (0)
 
-#define SKY_ADD_PRIM_3(ot, pkt, off1, off2, s1, s2) do { \
+#define SKY_ADD_PRIM_3(ot, pkt, p_xy1, p_xy2) { \
     unsigned int _tmp; \
     unsigned int _sh = (unsigned int)(pkt) << 8; \
-    *(int *)((pkt) + (off1)) = (s1); \
-    *(int *)((pkt) + (off2)) = (s2); \
+    (pkt)->xy1 = (p_xy1); \
+    (pkt)->xy2 = (p_xy2); \
+    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_tmp) : "r"(ot)); \
+    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot) : "memory"); \
+    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_tmp), "r"(pkt) : "memory"); \
+}
+
+#define SKY_ADD_PRIM_4(ot, pkt, p_xy1, p_xy2, p_xy3) do { \
+    unsigned int _tmp; \
+    unsigned int _sh = (unsigned int)(pkt) << 8; \
+    (pkt)->xy1 = (p_xy1); \
+    (pkt)->xy2 = (p_xy2); \
+    (pkt)->xy3 = (p_xy3); \
     __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_tmp) : "r"(ot)); \
     __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot) : "memory"); \
     __asm__ volatile ("swl %0, 2(%1)" : : "r"(_tmp), "r"(pkt) : "memory"); \
 } while (0)
 
-#define SKY_ADD_PRIM_4(ot, pkt, off1, off2, off3, s1, s2, s3) do { \
-    unsigned int _tmp; \
-    unsigned int _sh = (unsigned int)(pkt) << 8; \
-    *(int *)((pkt) + (off1)) = (s1); \
-    *(int *)((pkt) + (off2)) = (s2); \
-    *(int *)((pkt) + (off3)) = (s3); \
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_tmp) : "r"(ot)); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_tmp), "r"(pkt) : "memory"); \
-} while (0)
-
-#define SKY_TRI_LOOP(tag, pkt_reg, stride, off1, off2, clip_setup, clip_fn) do { \
-    __asm__ ("" : "=r"(p) : "0"(p), "r"(count)); \
-    q = p; \
-    if (count != 0) { \
-        register SVECTOR *verts __asm__("$3"); \
-        register unsigned int w0 __asm__("$4"); \
-        register unsigned int w1 __asm__("$5"); \
-        register SVECTOR *v0 __asm__("$22"); \
-        register SVECTOR *v1 __asm__("$21"); \
-        register SVECTOR *v2 __asm__("$20"); \
-        register unsigned int flags __asm__("$23"); \
-        __asm__ ("" : "=r"(q) : "0"(q) : "memory"); \
+#define SKY_TRI_LOOP(SkyType, PktType, count_expr, y_cap, clip_setup, clip_fn) do { \
+    int count = (count_expr); \
+    SkyType *q; \
+    q = (SkyType *)p; \
+    if ((unsigned short)count != 0) { \
+        SVECTOR *verts; \
+        unsigned int w0, w1; \
+        SVECTOR *sv0, *sv1, *v2; \
+        unsigned int flags; \
+        p = 0; \
         verts = ctx->verts; \
-        w0 = *(unsigned int *)q; \
-        w1 = *(unsigned int *)(q + 4); \
-        UNPACK_SKY_V0(v0, verts, w0); \
-        UNPACK_SKY_V1(v1, verts, w0); \
+        w0 = q->w0; \
+        w1 = q->w1; \
+        UNPACK_SKY_V0(sv0, verts, w0); \
+        UNPACK_SKY_V1(sv1, verts, w0); \
         UNPACK_SKY_V2(v2, verts, w1); \
         flags = w0 >> 24; \
-        __asm__ ("" : "=r"(count) : "0"(count)); \
-        if (count != 0) do { \
-            register unsigned char *pkt __asm__(pkt_reg) = q + 8; \
-            unsigned int cur_flags; \
-            register int h __asm__("$5"); \
-            register int flg __asm__("$8"); \
-            unsigned int h_half; \
-            GTE_LOAD_V012(v0, v1, v2); \
+        for (; count != 0; q++) { \
+            PktType *pkt = &q->pkt; \
+            int h, cap_y; \
+            int h_half; \
+            GTE_LWC2(0, *(unsigned int *)&sv0->vx); \
+            GTE_LWC2(1, *(unsigned int *)&sv0->vz); \
+            GTE_LWC2(2, *(unsigned int *)&sv1->vx); \
+            GTE_LWC2(3, *(unsigned int *)&sv1->vz); \
+            GTE_LWC2(4, *(unsigned int *)&v2->vx); \
+            GTE_LWC2(5, *(unsigned int *)&v2->vz); \
             cur_flags = flags; \
-            __asm__ ("" : "=r"(cur_flags) : "0"(cur_flags)); \
             count--; \
             GTE_RTPT(); \
-            w0 = *(unsigned int *)(q + (stride)); \
-            w1 = *(unsigned int *)(q + (stride) + 4); \
+            w0 = q[1].w0; \
+            w1 = q[1].w1; \
             verts = ctx->verts; \
-            UNPACK_SKY_V0(v0, verts, w0); \
-            UNPACK_SKY_V1(v1, verts, w0); \
+            UNPACK_SKY_V0(sv0, verts, w0); \
+            UNPACK_SKY_V1(sv1, verts, w0); \
             UNPACK_SKY_V2(v2, verts, w1); \
             flags = w0 >> 24; \
             __asm__ volatile ("cfc2 %0, $26" : "=r"(h)); \
             __asm__ volatile ("cfc2 %0, $31" : "=r"(flg)); \
-            h_half = (unsigned int)h >> 1; \
+            h_half = (int)((unsigned int)h >> 1); \
             h = (unsigned int)h < 1024; \
             if (flg < 0) { \
                 int z1, z2, z3; \
-                if (h) goto _next_tri_##tag; \
+                if (h) continue; \
                 GTE_MFC2(17, z1); \
                 GTE_MFC2(18, z2); \
                 GTE_MFC2(19, z3); \
-                if ((z1 | z2 | z3) < (int)h_half) goto _next_tri_##tag; \
+                if ((z1 | z2 | z3) < h_half) continue; \
             } \
             if (!h) { \
-                register int minv __asm__("$2"); \
-                register int x1 __asm__("$3"); \
-                register int c1 __asm__("$4"); \
-                register int c2 __asm__("$5"); \
-                register int x2 __asm__("$6"); \
-                register int maxv __asm__("$7"); \
-                int lim, span, cap; \
+                int minv, x1, cx1, c2, maxx, limx, spanx, cap; \
+                int cy1, maxy, limy, spany; \
                 GTE_SWC2_V(12, *(int *)&ctx->clip_v[0].sx); \
                 GTE_SWC2_V(13, *(int *)&ctx->clip_v[1].sx); \
                 GTE_SWC2_V(14, *(int *)&ctx->clip_v[2].sx); \
                 minv = ctx->clip_v[0].sx; \
+                maxx = minv; \
                 x1 = ctx->clip_v[1].sx; \
-                x2 = ctx->clip_v[2].sx; \
-                maxv = minv; \
-                c1 = x1 < minv; \
+                h_half = ctx->clip_v[2].sx; \
+                cx1 = x1 < minv; \
                 c2 = minv < x1; \
-                if (c1) minv = x1; \
-                if (c2) maxv = x1; \
-                c1 = x2 < minv; \
-                c2 = maxv < x2; \
-                if (c1) minv = x2; \
+                if (cx1) minv = x1; \
+                if (c2) maxx = x1; \
+                cx1 = h_half < minv; \
+                c2 = maxx < h_half; \
+                if (cx1) minv = h_half; \
                 cap = 1023; \
-                if (c2) maxv = x2; \
-                lim = ctx->scr_w; \
-                span = maxv - minv; \
-                if (maxv <= 0 || minv >= lim) goto _next_tri_##tag; \
-                flg |= cap - span; \
+                if (c2) maxx = h_half; \
+                limx = ctx->scr_w; \
+                spanx = maxx - minv; \
+                if (maxx <= 0 || minv >= limx) continue; \
+                minv = cap - spanx; \
+                flg |= minv; \
                 minv = ctx->clip_v[0].sy; \
+                maxy = minv; \
                 x1 = ctx->clip_v[1].sy; \
-                x2 = ctx->clip_v[2].sy; \
-                maxv = minv; \
-                c1 = x1 < minv; \
+                h_half = ctx->clip_v[2].sy; \
+                cy1 = x1 < minv; \
                 c2 = minv < x1; \
-                if (c1) minv = x1; \
-                if (c2) maxv = x1; \
-                c1 = x2 < minv; \
-                c2 = maxv < x2; \
-                if (c1) minv = x2; \
-                cap = 511; \
-                if (c2) maxv = x2; \
-                lim = ctx->scr_h; \
-                span = maxv - minv; \
-                if (maxv <= 0 || minv >= lim) goto _next_tri_##tag; \
-                flg |= cap - span; \
+                if (cy1) minv = x1; \
+                if (c2) maxy = x1; \
+                cy1 = h_half < minv; \
+                c2 = maxy < h_half; \
+                if (cy1) minv = h_half; \
+                y_cap = 511; \
+                if (c2) maxy = h_half; \
+                limy = ctx->scr_h; \
+                spany = maxy - minv; \
+                if (maxy <= 0 || minv >= limy) continue; \
+                minv = y_cap - spany; \
+                flg |= minv; \
                 if (flg < 0) { \
                     RenderScratch *c = ctx; \
-                    register unsigned int *base __asm__("$4"); \
-                    register unsigned int *ot_dst __asm__("$3"); \
-                    unsigned int *cp; \
-                    __asm__ ("" : "=r"(c) : "0"(c)); \
+                    int odd; \
                     base = ctx->ot; \
-                    if (cur_flags & 1) ot_dst = base; else ot_dst = base + 1; \
-                    __asm__ ("" : : "r"(cur_flags)); \
+                    odd = cur_flags & 1; \
+                    ot_dst = base; \
+                    if (odd == 0) ot_dst = base + 1; \
                     c->clip_ot = ot_dst; \
-                    cp = ctx->pkt; \
+                    ot_dst = ctx->pkt; \
                     c->clip_nverts = 3; \
-                    c->clip_pkt = cp; \
-                    c->clip_rgb = *(unsigned int *)(pkt + 4); \
+                    c->clip_pkt = ot_dst; \
+                    c->clip_rgb = pkt->rgb0; \
                     clip_setup \
                     GTE_SWC2_V(0, *(int *)&c->clip_v[0].pos.vx); \
                     GTE_SWC2_V(1, *(int *)&c->clip_v[0].pos.vz); \
@@ -255,165 +368,146 @@ void clip_poly_ft(void *);
                     GTE_SWC2_V(5, *(int *)&c->clip_v[2].pos.vz); \
                     clip_fn(c); \
                     ctx->pkt = c->clip_pkt_out; \
-                    goto _next_tri_##tag; \
+                    continue; \
                 } \
             } \
             { \
-                register int s0 __asm__("$5"); \
-                register int s1 __asm__("$7"); \
-                register int s2 __asm__("$8"); \
-                GTE_MFC2(12, s0); \
-                GTE_MFC2(13, s1); \
-                GTE_MFC2(14, s2); \
-                if ((s0 & s1 & s2 & 0x80008000) == 0) { \
-                    register int odd __asm__("$6") = cur_flags & 1; \
+                int sxy0, sxy1, hi, mask, odd; \
+                GTE_MFC2(12, sxy0); \
+                GTE_MFC2(13, sxy1); \
+                GTE_MFC2(14, flg); \
+                hi = 0x80008000; \
+                mask = sxy0 & sxy1 & flg; \
+                odd = cur_flags & 1; \
+                if ((mask & hi) == 0) { \
                     unsigned int *ot = ctx->ot; \
-                    *(int *)(pkt + 8) = s0; \
+                    pkt->xy0 = sxy0; \
                     if (odd == 0) ot += 1; \
-                    SKY_ADD_PRIM_3(ot, pkt, off1, off2, s1, s2); \
+                    SKY_ADD_PRIM_3(ot, pkt, sxy1, flg); \
                 } \
             } \
-        _next_tri_##tag: \
-            q += (stride); \
-        } while (count != 0); \
-        __asm__ ("" : "=r"(q) : "0"(q)); \
-        p = q; \
+        } \
+        p = (unsigned char *)q; \
     } \
 } while (0)
 
-#define SKY_QUAD_LOOP(tag, pkt_reg, stride, off1, off2, off3, save_p, clip_setup, clip_fn) do { \
-    __asm__ ("" : "=r"(p) : "0"(p), "r"(count)); \
-    q = p; \
-    if (count != 0) { \
-        register SVECTOR *verts __asm__("$6"); \
-        register unsigned int w0 __asm__("$7"); \
-        register unsigned int w1 __asm__("$8"); \
-        SVECTOR *v0; \
-        register SVECTOR *v1 __asm__("$21"); \
-        register SVECTOR *v2 __asm__("$20"); \
-        register SVECTOR *v3 __asm__("$22"); \
-        register unsigned int flags __asm__("$23"); \
-        __asm__ ("" : "=r"(q) : "0"(q) : "memory"); \
-        w0 = *(unsigned int *)q; \
-        w1 = *(unsigned int *)(q + 4); \
+#define SKY_QUAD_LOOP(SkyType, PktType, count_expr, clip_setup, clip_fn) do { \
+    int count = (count_expr); \
+    SkyType *q; \
+    q = (SkyType *)p; \
+    if ((unsigned short)count != 0) { \
+        SVECTOR *verts; \
+        unsigned int w0, w1; \
+        SVECTOR *sv0, *sv1, *v2, *v3; \
+        unsigned int flags; \
+        p = 0; \
+        w0 = q->w0; \
+        w1 = q->w1; \
         verts = ctx->verts; \
-        UNPACK_SKY_V0(v0, verts, w0); \
-        UNPACK_SKY_V1(v1, verts, w0); \
+        UNPACK_SKY_V0(sv0, verts, w0); \
+        UNPACK_SKY_V1(sv1, verts, w0); \
         UNPACK_SKY_V2(v2, verts, w1); \
         UNPACK_SKY_V3(v3, verts, w1); \
         flags = w0 >> 24; \
-        __asm__ ("" : "=r"(count) : "0"(count)); \
-        if (count != 0) do { \
-            register unsigned char *pkt __asm__(pkt_reg) = q + 8; \
-            register unsigned int cur_flags __asm__("$11"); \
-            register int flg __asm__("$5"); \
-            register unsigned int v3a __asm__("$3"); \
-            register unsigned int v3b __asm__("$4"); \
+        for (; count != 0; q++) { \
+            PktType *pkt = &q->pkt; \
+            int flg, clip_flags; \
+            unsigned int v3a, v3b; \
             int flg2, h, h_small, z1, z2, z3, z4; \
-            GTE_LOAD_V0(v0); \
-            GTE_LOAD_V1(v1); \
+            GTE_LOAD_V0(sv0); \
+            SKY_LOAD_V1(sv1); \
             GTE_SWC2_V(0, *(int *)&ctx->clip_v[0].pos.vx); \
             GTE_SWC2_V(1, *(int *)&ctx->clip_v[0].pos.vz); \
-            GTE_LOAD_V2(v2); \
+            GTE_LWC2(4, *(unsigned int *)&v2->vx); \
+            GTE_LWC2(5, *(unsigned int *)&v2->vz); \
             cur_flags = flags; \
             verts = ctx->verts; \
             GTE_RTPT(); \
-            w0 = *(unsigned int *)(q + (stride)); \
-            w1 = *(unsigned int *)(q + (stride) + 4); \
-            v3a = *(unsigned int *)v3; \
-            v3b = *((unsigned int *)v3 + 1); \
-            UNPACK_SKY_V0(v0, verts, w0); \
+            w0 = q[1].w0; \
+            w1 = q[1].w1; \
+            v3a = ((unsigned int *)v3)[0]; \
+            v3b = ((unsigned int *)v3)[1]; \
+            UNPACK_SKY_V0(sv0, verts, w0); \
             __asm__ volatile ("cfc2 %0, $31" : "=r"(flg)); \
             GTE_MFC2(17, z1); \
             GTE_MFC2(17, z2); \
             GTE_MFC2(18, z3); \
             GTE_SWC2_V(12, *(int *)&ctx->clip_v[0].sx); \
-            __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\tmtc2 %1, $1\n\t.set reorder" : : "r"(v3a), "r"(v3b)); \
+            __asm__ volatile (".set noreorder\n\tmtc2 %0, $0" : : "r"(v3a)); \
+            __asm__ volatile ("mtc2 %0, $1\n\t.set reorder" : : "r"(v3b)); \
             flags = w0 >> 24; \
             count--; \
             GTE_RTPS(); \
-            UNPACK_SKY_V1(v1, verts, w0); \
+            UNPACK_SKY_V1(sv1, verts, w0); \
             UNPACK_SKY_V2(v2, verts, w1); \
             UNPACK_SKY_V3(v3, verts, w1); \
             __asm__ volatile ("cfc2 %0, $31" : "=r"(flg2)); \
             __asm__ volatile ("cfc2 %0, $26" : "=r"(h)); \
-            flg |= flg2; \
+            clip_flags = flg | flg2; \
             h_small = (unsigned int)h < 1024; \
-            if (flg < 0) { \
-                if (h_small) goto _next_quad_##tag; \
+            if (clip_flags < 0) { \
+                if (h_small) continue; \
                 GTE_MFC2(19, z4); \
                 __asm__ volatile ("" : : "r"(0)); \
             } \
             if (!h_small) { \
-                register int minv __asm__("$3"); \
-                register int x1 __asm__("$2"); \
-                register int c1 __asm__("$4"); \
-                register int x2 __asm__("$6"); \
-                register int maxv __asm__("$7"); \
-                register int c2 __asm__("$8"); \
-                register int d __asm__("$2"); \
-                int lim; \
+                int minv, x1, c1a, c1b, c1c, x2, maxv, limx; \
+                int cx2a, cx2b, cy2a, cy2b, limy; \
                 GTE_SWC2_V(12, *(int *)&ctx->clip_v[1].sx); \
                 GTE_SWC2_V(13, *(int *)&ctx->clip_v[2].sx); \
                 GTE_SWC2_V(14, *(int *)&ctx->clip_v[3].sx); \
                 minv = ctx->clip_v[0].sx; \
                 x1 = ctx->clip_v[1].sx; \
                 maxv = minv; \
-                c1 = x1 < minv; \
-                c2 = minv < x1; \
-                if (c1) minv = x1; \
+                c1a = x1 < minv; \
+                cx2a = minv < x1; \
+                if (c1a) minv = x1; \
                 x2 = ctx->clip_v[2].sx; \
-                if (c2) maxv = x1; \
-                c1 = x2 < minv; \
-                c2 = maxv < x2; \
-                if (c1) minv = x2; \
+                if (cx2a) maxv = x1; \
+                c1a = x2 < minv; \
+                cx2b = maxv < x2; \
+                if (c1a) minv = x2; \
                 x1 = ctx->clip_v[3].sx; \
-                if (c2) maxv = x2; \
-                c1 = x1 < minv; \
-                c2 = maxv < x1; \
-                if (c1) minv = x1; \
-                if (c2) maxv = x1; \
-                lim = ctx->scr_w; \
-                if (maxv <= 0 || minv >= lim) goto _next_quad_##tag; \
-                d = lim - maxv; \
-                d = minv | d; \
-                flg |= d; \
+                if (cx2b) maxv = x2; \
+                c1b = x1 < minv; \
+                cx2a = maxv < x1; \
+                if (c1b) minv = x1; \
+                if (cx2a) maxv = x1; \
+                limx = ctx->scr_w; \
+                if (maxv <= 0 || minv >= limx) continue; \
+                clip_flags |= minv | (limx - maxv); \
                 minv = ctx->clip_v[0].sy; \
                 x1 = ctx->clip_v[1].sy; \
                 maxv = minv; \
-                c1 = x1 < minv; \
-                c2 = minv < x1; \
-                if (c1) minv = x1; \
+                c1b = x1 < minv; \
+                cy2a = minv < x1; \
+                if (c1b) minv = x1; \
                 x2 = ctx->clip_v[2].sy; \
-                if (c2) maxv = x1; \
-                c1 = x2 < minv; \
-                c2 = maxv < x2; \
-                if (c1) minv = x2; \
+                if (cy2a) maxv = x1; \
+                c1c = x2 < minv; \
+                cy2b = maxv < x2; \
+                if (c1c) minv = x2; \
                 x1 = ctx->clip_v[3].sy; \
-                if (c2) maxv = x2; \
-                c1 = x1 < minv; \
-                c2 = maxv < x1; \
-                if (c1) minv = x1; \
-                if (c2) maxv = x1; \
-                lim = ctx->scr_h; \
-                if (maxv <= 0 || minv >= lim) goto _next_quad_##tag; \
-                d = lim - maxv; \
-                d = minv | d; \
-                flg |= d; \
-                if (flg < 0) { \
+                if (cy2b) maxv = x2; \
+                c1c = x1 < minv; \
+                cy2a = maxv < x1; \
+                if (c1c) minv = x1; \
+                if (cy2a) maxv = x1; \
+                limy = ctx->scr_h; \
+                if (maxv <= 0 || minv >= limy) continue; \
+                clip_flags |= minv | (limy - maxv); \
+                if (clip_flags < 0) { \
                     RenderScratch *c = ctx; \
-                    register unsigned int *base __asm__("$4"); \
-                    register unsigned int *ot_dst __asm__("$3"); \
-                    unsigned int *cp; \
-                    __asm__ ("" : "=r"(c) : "0"(c)); \
+                    int odd; \
                     base = ctx->ot; \
-                    if (cur_flags & 1) ot_dst = base; else ot_dst = base + 1; \
-                    __asm__ ("" : : "r"(cur_flags)); \
+                    odd = cur_flags & 1; \
+                    ot_dst = base; \
+                    if (odd == 0) ot_dst = base + 1; \
                     c->clip_ot = ot_dst; \
-                    cp = ctx->pkt; \
+                    ot_dst = ctx->pkt; \
                     c->clip_nverts = 4; \
-                    c->clip_pkt = cp; \
-                    c->clip_rgb = *(unsigned int *)(pkt + 4); \
+                    c->clip_pkt = ot_dst; \
+                    c->clip_rgb = pkt->rgb0; \
                     clip_setup \
                     GTE_SWC2_V(0, *(int *)&c->clip_v[2].pos.vx); \
                     GTE_SWC2_V(1, *(int *)&c->clip_v[2].pos.vz); \
@@ -423,50 +517,47 @@ void clip_poly_ft(void *);
                     GTE_SWC2_V(5, *(int *)&c->clip_v[3].pos.vz); \
                     clip_fn(c); \
                     ctx->pkt = c->clip_pkt_out; \
-                    goto _next_quad_##tag; \
+                    continue; \
                 } \
             } \
             { \
-                register int s0 __asm__("$6") = *(int *)&ctx->clip_v[0].sx; \
-                register int s1 __asm__("$7"); \
-                register int s2 __asm__("$8"); \
-                int s3; \
-                GTE_MFC2(12, s1); \
-                GTE_MFC2(13, s2); \
-                GTE_MFC2(14, s3); \
-                if ((s0 & s1 & s2 & s3 & 0x80008000) == 0) { \
-                    register int odd __asm__("$5") = cur_flags & 1; \
-                    unsigned int *ot = ctx->ot; \
-                    *(int *)(pkt + 8) = s0; \
-                    if (odd == 0) ot += 1; \
-                    SKY_ADD_PRIM_4(ot, pkt, off1, off2, off3, s1, s2, s3); \
+                int sxy0 = *(int *)&ctx->clip_v[0].sx; \
+                int sxy1, sxy2, sxy3, mask, odd; \
+                GTE_MFC2(12, sxy1); \
+                GTE_MFC2(13, sxy2); \
+                GTE_MFC2(14, sxy3); \
+                mask = sxy0 & sxy1 & sxy2 & sxy3; \
+                odd = cur_flags & 1; \
+                if ((mask & 0x80008000) == 0) { \
+                    base = ctx->ot; \
+                    pkt->xy0 = sxy0; \
+                    if (odd == 0) base += 1; \
+                    SKY_ADD_PRIM_4(base, pkt, sxy1, sxy2, sxy3); \
                 } \
             } \
-        _next_quad_##tag: \
-            q += (stride); \
-        } while (count != 0); \
-        save_p \
+        } \
+        p = (unsigned char *)q; \
     } \
 } while (0)
 
 typedef struct {
     unsigned int before_verts_padding[2];
     unsigned int v[8];
-} ClipVerts1A0DC;
+} SkyClipVerts;
 
 typedef struct {
     unsigned char before_verts_padding[36];
-    ClipVerts1A0DC sub;
-} ClipBox1A0DC;
+    SkyClipVerts sub;
+} SkyClipBox;
 
 typedef struct {
     short nx;
     short ny;
     short d;
-} Plane1A0DC;
+} SkyHorizonPlane;
 
 typedef struct {
-    ClipBox1A0DC *box;
+    SkyClipBox *box;
     unsigned char after_box_padding[0x3e];
     short nx;
     unsigned char after_nx_padding[4];
@@ -476,8 +567,8 @@ typedef struct {
     unsigned char after_plane_d_padding[0x2b4];
     unsigned int *ot;
     unsigned char after_ot_padding[8];
-    Plane1A0DC plane;
-} RenderScratch1A0DC;
+    SkyHorizonPlane plane;
+} SkyBackdropScratch;
 
 typedef struct {
     unsigned char pad[3];
@@ -486,7 +577,7 @@ typedef struct {
     unsigned int xy0;
     unsigned int xy1;
     unsigned int xy2;
-} PolyF3_1A0DC;
+} SkyBackdropPolyF3;
 
 typedef struct {
     unsigned char pad[3];
@@ -496,13 +587,13 @@ typedef struct {
     unsigned int xy1;
     unsigned int xy2;
     unsigned int xy3;
-} PolyF4_1A0DC;
+} SkyBackdropPolyF4;
 
-int clip_box_plane_2d(ClipBox1A0DC *, Plane1A0DC *);
+int clip_box_plane_2d(SkyClipBox *, SkyHorizonPlane *);
 
-static inline void emit_sky_backdrop_tri(unsigned int *ot, unsigned int col, ClipVerts1A0DC *sub, int a, int b, int c)
+static inline void emit_sky_backdrop_tri(unsigned int *ot, unsigned int col, SkyClipVerts *sub, int a, int b, int c)
 {
-    PolyF3_1A0DC *p = (PolyF3_1A0DC *)g_gtmain_prim_alloc_ptr;
+    SkyBackdropPolyF3 *p = (SkyBackdropPolyF3 *)g_gtmain_prim_alloc_ptr;
     unsigned int prev_link, sh;
     g_gtmain_prim_alloc_ptr = (unsigned int *)p + 5;
     sh = (unsigned int)p << 8;
@@ -516,9 +607,9 @@ static inline void emit_sky_backdrop_tri(unsigned int *ot, unsigned int col, Cli
     p->rgb = col;
 }
 
-static inline void emit_sky_backdrop_quad(unsigned int *ot, unsigned int col, ClipVerts1A0DC *sub, int a, int b, int c, int d)
+static inline void emit_sky_backdrop_quad(unsigned int *ot, unsigned int col, SkyClipVerts *sub, int a, int b, int c, int d)
 {
-    PolyF4_1A0DC *p = (PolyF4_1A0DC *)g_gtmain_prim_alloc_ptr;
+    SkyBackdropPolyF4 *p = (SkyBackdropPolyF4 *)g_gtmain_prim_alloc_ptr;
     unsigned int prev_link, sh;
     g_gtmain_prim_alloc_ptr = (unsigned int *)p + 6;
     sh = (unsigned int)p << 8;
@@ -533,14 +624,17 @@ static inline void emit_sky_backdrop_quad(unsigned int *ot, unsigned int col, Cl
     p->rgb = col;
 }
 
+/* GP0 command-word bit distinguishing POLY_F4 (0x28) from POLY_F3 (0x20). */
+#define GP0_POLY_QUAD_BIT 0x08000000
+
 void draw_sky_backdrop(RenderScratch *ctx_in)
 {
-    RenderScratch1A0DC *ctx = (RenderScratch1A0DC *)ctx_in;
+    SkyBackdropScratch *ctx = (SkyBackdropScratch *)ctx_in;
     SkyModel *sky = g_gtmain_active_sky_model;
     unsigned int sky_c0 = sky->fill_colors[0];
     unsigned int sky_c1 = sky->fill_colors[1];
-    ClipBox1A0DC *box;
-    ClipVerts1A0DC *sub;
+    SkyClipBox *box;
+    SkyClipVerts *sub;
     unsigned int *ot;
     unsigned int mask;
     unsigned int c0_f3, c0_f4, c1_f3, c1_f4;
@@ -556,15 +650,15 @@ void draw_sky_backdrop(RenderScratch *ctx_in)
     mask = clip_box_plane_2d(box, &ctx->plane);
 
     if (mask < 8) {
-        c0_f3 = sky_c0 & ~0x08000000;
-        c0_f4 = sky_c0 | 0x08000000;
-        c1_f3 = sky_c1 & ~0x08000000;
-        c1_f4 = sky_c1 | 0x08000000;
+        c0_f3 = sky_c0 & ~GP0_POLY_QUAD_BIT;
+        c0_f4 = sky_c0 | GP0_POLY_QUAD_BIT;
+        c1_f3 = sky_c1 & ~GP0_POLY_QUAD_BIT;
+        c1_f4 = sky_c1 | GP0_POLY_QUAD_BIT;
     } else {
-        c0_f3 = sky_c1 & ~0x08000000;
-        c0_f4 = sky_c1 | 0x08000000;
-        c1_f3 = sky_c0 & ~0x08000000;
-        c1_f4 = sky_c0 | 0x08000000;
+        c0_f3 = sky_c1 & ~GP0_POLY_QUAD_BIT;
+        c0_f4 = sky_c1 | GP0_POLY_QUAD_BIT;
+        c1_f3 = sky_c0 & ~GP0_POLY_QUAD_BIT;
+        c1_f4 = sky_c0 | GP0_POLY_QUAD_BIT;
     }
 
     switch (mask) {
@@ -617,67 +711,50 @@ void draw_sky_mesh(RenderScratch *ctx, int list_idx)
 {
     if (g_gtmain_dbg_disable_sky_flag == 0) {
         SkyModel *model = g_gtmain_active_sky_model;
-        register unsigned char *p __asm__("$2");
-        unsigned char *q;
-        int count;
+        unsigned char *p;
+        unsigned int cur_flags;
+        unsigned int *base, *ot_dst;
+        int flg;
 
         gte_set_translation((int *)ctx, 0);
-        gtmain_set_mv_matrix_neg_y((int)ctx, (int)((char *)ctx + 0x40));
+        gtmain_set_mv_matrix_neg_y((int)ctx, (int)ctx->cam_mat);
         {
             unsigned int *pkt = g_gtmain_prim_alloc_ptr;
             SVECTOR *mv = model->verts;
-            ctx->pkt = pkt;
             ctx->verts = mv;
+            ctx->pkt = pkt;
         }
         p = model->lists[list_idx];
 
-        count = model->num_f3;
-        SKY_TRI_LOOP(f3, "$10", 0x1c, 0x0c, 0x10, {}, clip_poly_flat);
+        SKY_TRI_LOOP(SkyF3, SkyPktF3, model->num_f3, cap, , clip_poly_flat);
 
-        count = model->num_f4;
-        SKY_QUAD_LOOP(f4, "$10", 0x20, 0x0c, 0x10, 0x14, { __asm__ ("" : "=r"(q) : "0"(q)); p = q; }, {}, clip_poly_flat);
+        SKY_QUAD_LOOP(SkyF4, SkyPktF4, model->num_f4, , clip_poly_flat);
 
-        count = model->num_g3;
-        SKY_TRI_LOOP(g3, "$9", 0x24, 0x10, 0x18, {
-            c->clip_v[0].rgb = *(unsigned int *)(pkt + 4);
-            c->clip_v[1].rgb = *(unsigned int *)(pkt + 0x0c);
-            c->clip_v[2].rgb = *(unsigned int *)(pkt + 0x14);
-        }, clip_poly_g);
+        SKY_TRI_LOOP(SkyG3, SkyPktG3, model->num_g3, cap_y,
+            c->clip_v[0].rgb = pkt->rgb0;
+            c->clip_v[1].rgb = pkt->rgb1;
+            c->clip_v[2].rgb = pkt->rgb2;, clip_poly_g);
 
-        count = model->num_g4;
-        SKY_QUAD_LOOP(g4, "$10", 0x2c, 0x10, 0x18, 0x20, { __asm__ ("" : "=r"(q) : "0"(q)); p = q; }, {
-            c->clip_v[0].rgb = *(unsigned int *)(pkt + 4);
-            c->clip_v[1].rgb = *(unsigned int *)(pkt + 0x0c);
-            c->clip_v[3].rgb = *(unsigned int *)(pkt + 0x14);
-            c->clip_v[2].rgb = *(unsigned int *)(pkt + 0x1c);
-        }, clip_poly_g);
+        SKY_QUAD_LOOP(SkyG4, SkyPktG4, model->num_g4,
+            c->clip_v[0].rgb = pkt->rgb0;
+            c->clip_v[1].rgb = pkt->rgb1;
+            c->clip_v[3].rgb = pkt->rgb2;
+            c->clip_v[2].rgb = pkt->rgb3;, clip_poly_g);
 
-        count = model->num_ft3;
-        SKY_TRI_LOOP(ft3, "$9", 0x28, 0x10, 0x18, {
-            COPY_UV3(c, *(unsigned int *)(pkt + 0x0c), *(unsigned int *)(pkt + 0x14), *(unsigned int *)(pkt + 0x1c));
-        }, clip_poly_ft);
+        SKY_TRI_LOOP(SkyFT3, SkyPktFT3, model->num_ft3, cap_y,
+            COPY_UV3(c, pkt->uv0, pkt->uv1, pkt->uv2);, clip_poly_ft);
 
-        count = model->num_ft4;
-        SKY_QUAD_LOOP(ft4, "$10", 0x30, 0x10, 0x18, 0x20, { __asm__ ("" : "=r"(q) : "0"(q)); p = q; }, {
-            COPY_UV4(c, *(unsigned int *)(pkt + 0x0c), *(unsigned int *)(pkt + 0x14), *(unsigned int *)(pkt + 0x1c), *(unsigned int *)(pkt + 0x24));
-        }, clip_poly_ft);
+        SKY_QUAD_LOOP(SkyFT4, SkyPktFT4, model->num_ft4,
+            COPY_UV4(c, pkt->uv0, pkt->uv1, pkt->uv2, pkt->uv3);, clip_poly_ft);
 
-        count = model->num_gt3;
-        SKY_TRI_LOOP(gt3, "$9", 0x30, 0x14, 0x20, {
-            c->clip_v[0].rgb = *(unsigned int *)(pkt + 4);
-            c->clip_v[1].rgb = *(unsigned int *)(pkt + 0x10);
-            c->clip_v[2].rgb = *(unsigned int *)(pkt + 0x1c);
-            COPY_UV3(c, *(unsigned int *)(pkt + 0x0c), *(unsigned int *)(pkt + 0x18), *(unsigned int *)(pkt + 0x24));
-        }, clip_poly_gt);
+        SKY_TRI_LOOP(SkyGT3, SkyPktGT3, model->num_gt3, cap_y,
+            c->clip_v[0].rgb = pkt->rgb0;
+            c->clip_v[1].rgb = pkt->rgb1;
+            c->clip_v[2].rgb = pkt->rgb2;
+            COPY_UV3(c, pkt->uv0, pkt->uv1, pkt->uv2);, clip_poly_gt);
 
-        count = model->num_gt4;
-        SKY_QUAD_LOOP(gt4, "$9", 0x3c, 0x14, 0x20, 0x2c, {}, {
-            c->clip_v[0].rgb = *(unsigned int *)(pkt + 4);
-            c->clip_v[1].rgb = *(unsigned int *)(pkt + 0x10);
-            c->clip_v[3].rgb = *(unsigned int *)(pkt + 0x1c);
-            c->clip_v[2].rgb = *(unsigned int *)(pkt + 0x28);
-            COPY_UV4(c, *(unsigned int *)(pkt + 0x0c), *(unsigned int *)(pkt + 0x18), *(unsigned int *)(pkt + 0x24), *(unsigned int *)(pkt + 0x30));
-        }, clip_poly_gt);
+        SKY_QUAD_LOOP(SkyGT4, SkyPktGT4, model->num_gt4,
+            COPY_GT4_ATTRS(c, pkt);, clip_poly_gt);
 
         g_gtmain_prim_alloc_ptr = ctx->pkt;
     }

@@ -1,4 +1,4 @@
-int crt_getenv();
+#include "gt_crt.h"
 
 int find_sky_file_west(void)
 {

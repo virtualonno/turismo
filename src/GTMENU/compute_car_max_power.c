@@ -1,5 +1,7 @@
 /* A car's dyno curve from its spec; returns its peak power. */
-void build_engine_curve();
+#include "engine_curve.h"
+
+void build_engine_curve(CarSpec *car, EngineCurve *eng, void *extra);
 void compute_dyno_curve();
 
 static unsigned short compute_car_max_power(void *spec, unsigned short *dyno)

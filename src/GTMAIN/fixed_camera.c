@@ -2,6 +2,7 @@
 
 #include "race_camera.h"
 #include "vector_math.h"
+#include "gtmain_internal.h"
 
 typedef struct FixedCameraEvent {
     CameraEvent event;
@@ -10,7 +11,6 @@ typedef struct FixedCameraEvent {
     SVECTOR rot;
 } FixedCameraEvent;
 
-int camera_set_projection();
 int update_course_sector();
 
 void camera_place_fixed(RaceCamera *cam)

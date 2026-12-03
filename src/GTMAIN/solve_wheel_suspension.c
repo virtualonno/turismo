@@ -44,11 +44,11 @@ int solve_wheel_suspension(CarPhys *car, WheelPhys *wheel, int comp,
     if (vel >= spec->d_pos_speed2) {
         damper = -spec->d_pos_force2;
     } else {
-        /* kept: the plain form compiles differently; cause not established */
-        register int kp __asm__("$3") = spec->d_pos_speed1;
+        int kp = spec->d_pos_speed1;
         if (vel > kp) {
-            int d = vel - kp;
-            damper = -spec->d_pos_force1 - (d * spec->d_pos_slope2) / 4096;
+            kp = vel - kp;
+            damper = -spec->d_pos_force1;
+            damper -= (kp * spec->d_pos_slope2) / 4096;
         } else if (vel > 0) {
             damper = -((vel * spec->d_pos_slope1) / 4096);
         } else if (vel <= -spec->d_neg_speed2) {
@@ -56,11 +56,11 @@ int solve_wheel_suspension(CarPhys *car, WheelPhys *wheel, int comp,
         } else {
             int kn = spec->d_neg_speed1;
             if (vel < -kn) {
-                register int d __asm__("$4") = vel + kn;
-                register int q __asm__("$4") = d * spec->d_neg_slope2;
-                if (q < 0) q += 4095;
+                int d = vel + kn;
+                d = d * spec->d_neg_slope2;
+                if (d < 0) d += 4095;
                 {
-                    register int t __asm__("$2") = q >> 12;
+                    int t = d >> 12;
                     damper = spec->d_neg_force1 - t;
                 }
             } else if (vel < 0) {

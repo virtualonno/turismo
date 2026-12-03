@@ -1,9 +1,5 @@
-struct MenuBoundingRect {
-    short x;
-    short y;
-    short w;
-    short h;
-} __attribute__((aligned(4)));
+#include "gtmenu_internal.h"
+
 struct Item {
     struct Item *next;
     char pad[32];
@@ -20,14 +16,9 @@ struct RectList {
     int count;
     struct MenuBoundingRect rect[1];
 };
-struct CursorRectListBuf;
-extern int g_gtmenu_link_group_list;
-extern int g_gtmenu_nav_rects_built;
 int page_widget_rect_count_eu(void);
 int page_widget_fill_rects();
-void set_cursor_rect_list(struct CursorRectListBuf *arg0);
-int get_default_cursor_rect_list_eu(void);
-int count_link_areas(void);
+void set_cursor_rect_list(struct CursorRectListBuf *rect_list);
 struct MenuBoundingRect circle_to_bounding_rect(int pt, int r);
 
 int page_build_hit_rects(void)

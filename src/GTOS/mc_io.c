@@ -1,5 +1,8 @@
 #include <sys/types.h>
 #include <libapi.h>
+#include "gt_crt.h"
+#include <libetc.h>
+#include "gtos_internal.h"
 
 unsigned short g_gtos_mc_active_port = 0;
 unsigned short g_gtos_mc_poll_state = 0;
@@ -14,26 +17,25 @@ void mc_select_slot(int slot)
     *(short *)&g_gtos_mc_dir_loaded = 0;
 }
 
-void crt_sprintf_gtos_alias(char *, char *, ...);
 
-char *mc_format_path_gtos(char *a0, char *a1)
+char *mc_format_path_gtos(char *dst, char *name)
 {
     int v = g_gtos_mc_active_port;
-    crt_sprintf_gtos_alias(a0, "bu%d%d:%s", (v >> 4) & 1, v & 3, a1);
-    return a0;
+    crt_sprintf_gtos_alias(dst, "bu%d%d:%s", (v >> 4) & 1, v & 3, name);
+    return dst;
 }
 
 extern int g_gtos_mc_open_fd;
 
 int mc_open_file_gtos(int filename, int flags)
 {
-    int v1;
+    int fd;
     int file_path[8];
 
     mc_format_path_gtos((int)&file_path, filename);
-    v1 = open((int)&file_path, flags);
-    g_gtos_mc_open_fd = v1;
-    return v1;
+    fd = open((int)&file_path, flags);
+    g_gtos_mc_open_fd = fd;
+    return fd;
 }
 
 int mc_close_file(void)
@@ -42,8 +44,33 @@ int mc_close_file(void)
     return 0;
 }
 
-int mc_close_file();
-int mc_event_consume();
+enum {
+    MC_IO_EV_POLL = 0
+};
+
+enum {
+    MC_IO_IDLE = 0,
+    MC_IO_CARD_INFO = 1,
+    MC_IO_CARD_CLEAR = 2,
+    MC_IO_CARD_LOAD = 3,
+    MC_IO_ERASE = 4,
+    MC_IO_FORMAT = 5,
+    MC_IO_READ = 6,
+    MC_IO_RENAME = 7,
+    MC_IO_WRITE = 8,
+    MC_IO_RAW_READ = 9,
+    MC_IO_RAW_WRITE = 10
+};
+
+enum {
+    MC_IO_STAT_BUSY = 0,
+    MC_IO_STAT_OK = 1,
+    MC_IO_STAT_ERROR = 2,
+    MC_IO_STAT_NO_CARD = 3,
+    MC_IO_STAT_NEW_CARD = 4,
+    MC_IO_STAT_UNFORMATTED = 5
+};
+
 int mc_event_decode();
 
 static int mc_io_step_inner(void)
@@ -53,66 +80,66 @@ static int mc_io_step_inner(void)
     int events;
     int status;
 
-    raw_events = mc_event_consume(0);
+    raw_events = mc_event_consume(MC_IO_EV_POLL);
     state = g_gtos_mc_poll_state;
     events = raw_events & 0xffff;
     g_gtos_mc_last_events = raw_events;
     switch (state) {
-    case 1:
-    case 3:
-    case 6:
-    case 8:
+    case MC_IO_CARD_INFO:
+    case MC_IO_CARD_LOAD:
+    case MC_IO_READ:
+    case MC_IO_WRITE:
         status = mc_event_decode(events & 0xf0);
         break;
-    case 2:
-    case 4:
-    case 5:
-    case 7:
-    case 9:
-    case 10:
+    case MC_IO_CARD_CLEAR:
+    case MC_IO_ERASE:
+    case MC_IO_FORMAT:
+    case MC_IO_RENAME:
+    case MC_IO_RAW_READ:
+    case MC_IO_RAW_WRITE:
         status = mc_event_decode(events & 0xf);
         break;
-    case 0:
+    case MC_IO_IDLE:
         _card_info(g_gtos_mc_active_port);
-        state = 1;
+        state = MC_IO_CARD_INFO;
     default:
-        status = 0;
+        status = MC_IO_STAT_BUSY;
         break;
     }
-    if (status != 0) {
-        if (state == 6 || state == 8) {
+    if (status != MC_IO_STAT_BUSY) {
+        if (state == MC_IO_READ || state == MC_IO_WRITE) {
             state = mc_close_file();
         }
     }
     switch (status) {
-    case 0:
+    case MC_IO_STAT_BUSY:
         break;
-    case 1:
-        if (state != 3) {
+    case MC_IO_STAT_OK:
+        if (state != MC_IO_CARD_LOAD) {
             if (g_gtos_mc_dir_loaded == 0) {
                 _card_load(g_gtos_mc_active_port);
-                state = 3;
+                state = MC_IO_CARD_LOAD;
             } else {
-                state = 0;
+                state = MC_IO_IDLE;
             }
         } else {
             g_gtos_mc_dir_loaded = 1;
-            state = 0;
+            state = MC_IO_IDLE;
         }
         break;
-    case 4:
-        if (state == 1) {
+    case MC_IO_STAT_NEW_CARD:
+        if (state == MC_IO_CARD_INFO) {
             g_gtos_mc_dir_loaded = 0;
             _card_clear(g_gtos_mc_active_port);
-            state = 2;
+            state = MC_IO_CARD_CLEAR;
         } else {
-            state = 0;
-            status = 5;
+            state = MC_IO_IDLE;
+            status = MC_IO_STAT_UNFORMATTED;
         }
         break;
-    case 3:
+    case MC_IO_STAT_NO_CARD:
     default:
-        state = 0;
+        state = MC_IO_IDLE;
         break;
     }
     g_gtos_mc_poll_state = state;
@@ -124,30 +151,27 @@ static int mc_io_step_inner();
 
 int mc_io_poll(void)
 {
-    int v1;
+    int state;
     unsigned int v2;
 
-    v1 = mc_io_step_inner();
+    state = mc_io_step_inner();
     v2 = *(unsigned short *)&g_mc_port_state;
-    if (v1 == 3 && v2 == 1) {
-        v1 = mc_io_step_inner();
+    if (state == 3 && v2 == 1) {
+        state = mc_io_step_inner();
     }
-    return v1;
+    return state;
 }
 
-extern int g_gtos_mc_busy_vsync_cb;
-int mc_io_poll();
-int VSync();
 
 int mc_io_wait(void)
 {
-    int v1;
+    int busy_cb;
 
     for (;;) {
         if (mc_io_poll() != 0) {
-            v1 = g_gtos_mc_busy_vsync_cb;
-            if (v1 != 0) {
-                ((int (*)())v1)();
+            busy_cb = g_gtos_mc_busy_vsync_cb;
+            if (busy_cb != 0) {
+                ((int (*)())busy_cb)();
             }
             VSync(0);
             continue;
@@ -161,53 +185,53 @@ static const char k_gtos_mc_format_empty_name[] = "";
 
 int mc_io_format_start(void)
 {
-    int v1;
+    int path;
     int dev_path[8];
 
-    mc_event_consume(0);
-    v1 = mc_format_path_gtos((int)&dev_path, (int)k_gtos_mc_format_empty_name);
-    format(v1);
+    mc_event_consume(MC_IO_EV_POLL);
+    path = mc_format_path_gtos((int)&dev_path, (int)k_gtos_mc_format_empty_name);
+    format(path);
     *(short *)&g_gtos_mc_poll_state = 5;
     return 5;
 }
 
 int mc_io_erase_start(int filename)
 {
-    int v1;
+    int path;
     int file_path[8];
 
-    mc_event_consume(0);
-    v1 = mc_format_path_gtos((int)&file_path, filename);
-    erase(v1);
+    mc_event_consume(MC_IO_EV_POLL);
+    path = mc_format_path_gtos((int)&file_path, filename);
+    erase(path);
     *(short *)&g_gtos_mc_poll_state = 4;
     return 4;
 }
 
 static int mc_io_rename_start(int old_name, int new_name)
 {
-    int v1;
+    int old_path_str;
     int v2;
     int old_path[8];
     int new_path[8];
 
-    mc_event_consume(0);
-    v1 = mc_format_path_gtos((int)&old_path, old_name);
+    mc_event_consume(MC_IO_EV_POLL);
+    old_path_str = mc_format_path_gtos((int)&old_path, old_name);
     v2 = mc_format_path_gtos((int)&new_path, new_name);
-    rename(v1, v2);
+    rename(old_path_str, v2);
     *(short *)&g_gtos_mc_poll_state = 7;
     return 7;
 }
 
-int mc_io_read_start(int a0, int a1, int a2, int a3)
+int mc_io_read_start(int filename, int buf, int start_block, int block_count)
 {
     int r = 0;
-    int fd = mc_open_file_gtos(a0, 0x8001);
+    int fd = mc_open_file_gtos(filename, 0x8001);
     if (fd != -1) {
-        if (a2 != 0) {
-            lseek(fd, a2 << 7, 0);
+        if (start_block != 0) {
+            lseek(fd, start_block << 7, 0);
         }
-        mc_event_consume(0);
-        read(fd, a1, a3 << 7);
+        mc_event_consume(MC_IO_EV_POLL);
+        read(fd, buf, block_count << 7);
         r = 6;
     }
     return (g_gtos_mc_poll_state = r);
@@ -220,19 +244,17 @@ int mc_io_raw_read_start(long block, unsigned char *buf)
 }
 
 extern unsigned short g_gtos_mc_poll_state;
-int mc_open_file_gtos(int, int);
-int mc_event_consume();
 
-int mc_io_write_start(int a0, int a1, int a2, int a3)
+int mc_io_write_start(int filename, int buf, int start_block, int block_count)
 {
     int r = 0;
-    int fd = mc_open_file_gtos(a0, 0x8002);
+    int fd = mc_open_file_gtos(filename, 0x8002);
     if (fd != -1) {
-        if (a2 != 0) {
-            lseek(fd, a2 << 7, 0);
+        if (start_block != 0) {
+            lseek(fd, start_block << 7, 0);
         }
-        mc_event_consume(0);
-        write(fd, a1, a3 << 7);
+        mc_event_consume(MC_IO_EV_POLL);
+        write(fd, buf, block_count << 7);
         r = 8;
     }
     return (g_gtos_mc_poll_state = r);

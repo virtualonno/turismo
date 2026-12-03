@@ -1,26 +1,8 @@
-typedef struct {
-    signed char used;
-    signed char page;
-    short u;
-    short v;
-    short w;
-    short h;
-    short pad;
-    int uvclut;
-} PitSprite;
+#include "gt_crt.h"
+#include "tune_setting.h"
+#include "gtmain_internal.h"
 
-typedef struct {
-    int f0, f4, f8, fc;
-} NumberSprite;
-
-struct TuneSpriteEntry {
-    int f0;
-    int f4;
-    int f8;
-    int fc;
-};
-
-extern NumberSprite g_gtmain_frontend_icon_sprites[];
+extern struct TuneSpriteEntry g_gtmain_frontend_icon_sprites[];
 extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
 extern PitSprite g_gtos_tune_tab_icon_sprs[];
 extern struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[];
@@ -43,13 +25,7 @@ unsigned char g_pitmenu_lang_uv[4][5][2] = {
     { { 0x90, 0x70 }, { 0x00, 0x80 }, { 0x70, 0x80 }, { 0x00, 0x90 }, { 0x90, 0x90 } },
 };
 #endif
-extern char g_gtmain_car_staging_buf_1[];
-extern char g_gtmain_race_prim_pool_0[];
-int cd_load_file_retry(int, int, int, int);
 void cd_set_drive_mode(unsigned char);
-void tim_upload_image();
-int pack_decompress_entry(int, int, int, int);
-int crt_getenv(int);
 
 void load_pit_menu_assets(void)
 {
@@ -128,6 +104,8 @@ void load_pit_menu_assets(void)
     tim_upload_image((g_gtmain_car_staging_buf_1 + tim_offset), row << 16 | 0x200, -1, 0x780200, -1, 0);
     i++;
     row = n;
+    /* cba (CLUT Base Address; France/US demo GTMAIN 0x80041ce4 prints "cba: %d\n"
+     * after masking with 0xffe0; retail JP stores the unmasked CLUT word directly). */
     *(short *)&g_gtmain_pit_font_clut_b = row << 6 | 0x20;
     pack_decompress_entry(h, i, (int)(g_gtmain_car_staging_buf_1 + tim_offset), 0);
     tim_upload_image((g_gtmain_car_staging_buf_1 + tim_offset), row << 16 | 0x200, -1, 0x240, -1, 0);

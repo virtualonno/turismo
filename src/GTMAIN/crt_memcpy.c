@@ -1,3 +1,5 @@
+#include "gt_crt.h"
+
 void *crt_memcpy(void *dst, const void *src, unsigned int n)
 {
     unsigned char *d;

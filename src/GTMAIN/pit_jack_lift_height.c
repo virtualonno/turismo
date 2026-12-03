@@ -1,5 +1,7 @@
 /* The car's lift height on the jack by its timer, in frames: 0 for the first half second, 1228
    until four and a half seconds, then lowered to 0 over the next half second. */
+#include "gtmain_internal.h"
+
 extern volatile int frame_rate;
 
 /* *phase gets 0, 2 or 1 for those three spans. */

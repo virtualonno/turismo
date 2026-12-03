@@ -1,3 +1,6 @@
+#include "gtmain_internal.h"
+#include "gt_crt.h"
+
 typedef struct {
     unsigned char f0;
     unsigned char f1;
@@ -31,13 +34,17 @@ unsigned char g_gtmain_jp_cup_param_offsets_hi[7] = { 43, 46, 51, 56, 61, 62, 63
 #define TBL_1F81C_A g_gtmain_jp_cup_param_offsets_lo
 #define TBL_1F81C_B g_gtmain_jp_cup_param_offsets_hi
 #endif
-extern unsigned char g_gtmain_course_ranking_idx;
 extern char g_gtmain_session_settings[];
+
+enum {
+    RACE_PARAM_KIND_ARCADE = 1,
+    RACE_PARAM_KIND_GT_MODE = 2
+};
 
 int current_race_param_index(void)
 {
     switch (((RaceSessionSettings *)g_gtmain_session_settings)->f0) {
-    case 1:
+    case RACE_PARAM_KIND_ARCADE:
         if (((RaceSessionSettings *)g_gtmain_session_settings)->f1 != 0) {
             return -1;
         }
@@ -45,7 +52,7 @@ int current_race_param_index(void)
             int base = (((RaceSessionSettings *)g_gtmain_session_settings)->f5 << 3) + 0x40;
             return g_gtmain_course_ranking_idx + base;
         }
-    case 2:
+    case RACE_PARAM_KIND_GT_MODE:
         if (((RaceSessionSettings *)g_gtmain_session_settings)->f1 != 3) {
             return -1;
         }
@@ -63,4 +70,11 @@ int current_race_param_index(void)
     default:
         return -1;
     }
+}
+
+extern char g_gtmain_catchup_boost_cfg[];
+
+void save_default_race_params(void)
+{
+    crt_memcpy((int)g_gtmain_event_setup_backup, (int)g_gtmain_catchup_boost_cfg, 0x45);
 }

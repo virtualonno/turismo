@@ -1,5 +1,5 @@
 /* Upload a TIM to the given CLUT and pixel positions in VRAM. */
-void upload_tim_image(int *tim, int clut_xy, int clut_wh, int pixel_xy, int pixel_wh, int pixels_first);
+#include "gtmenu_internal.h"
 
 void upload_tim_default(int clut_xy, int pixel_xy, int *tim)
 {

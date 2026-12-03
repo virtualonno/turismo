@@ -87,7 +87,7 @@ typedef struct SerialRegisters {
 /* PADMAIN */
 extern void (*_padFuncNextPort)(int result);
 extern void (*_padFuncClrInfo)(PadState *pad);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 extern int (*_padFuncGetTxd)(PadState *pad, int tap);
 #else
 extern int (*_padFuncGetTxd)(PadState *pad);
@@ -118,7 +118,7 @@ int _padChkVsync(void);
 void _padStartCom(void);
 void _padStopCom(void);
 int _padInitSioMode(PadState *pad);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 int _padSioRW(PadState *pad, int tx);
 int _padSioRW2(PadState *pad, int tx);
 #else
@@ -143,7 +143,7 @@ extern int (*padIntFunc[])(PadState *pad);
 
 /* PADSEQD */
 void _padInitDirSeq(void);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#ifdef LIBPAD_PRE42
 void _dirRecvAuto(PadState *pad);
 #endif
 void _dirFailAuto(PadState *pad, int result);

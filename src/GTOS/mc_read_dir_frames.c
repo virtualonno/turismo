@@ -1,7 +1,8 @@
-int mc_read_raw_sector();
-void *crt_memcpy();
+#include "gt_crt.h"
+#include "gtos_internal.h"
 
-int mc_read_dir_frames(char *a0)
+
+int mc_read_dir_frames(char *dst)
 {
     char buf[128];
     int i;
@@ -9,7 +10,7 @@ int mc_read_dir_frames(char *a0)
         if (mc_read_raw_sector(i + 1, buf) == 0) {
             return 0;
         }
-        crt_memcpy(a0 + i * 32, buf, 32);
+        crt_memcpy(dst + i * 32, buf, 32);
     }
     return 1;
 }

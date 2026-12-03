@@ -1,15 +1,24 @@
 #include "sound_driver.h"
 #include "vector_math.h"
 
+/* Speed of sound in per-tick fixed-point units for Doppler pitch = (c_sound + v_cam) / (c_sound + v_car) (Q12). */
+#ifdef VERSION_EU
+#define DOPPLER_C_SOUND_2VBLANK 0xd998
+#define DOPPLER_C_SOUND_1VBLANK 0x6ccc
+#else
+#define DOPPLER_C_SOUND_2VBLANK 0xb554
+#define DOPPLER_C_SOUND_1VBLANK 0x5aaa
+#endif
+
 typedef struct {
-    SVECTOR v0;
-    SVECTOR v1;
+    SVECTOR pos_dir; /* normalized position direction, then camera-rotated direction for pan */
+    SVECTOR vel_dir; /* normalized velocity direction */
     DVECTOR dv;
 } ScratchBuf;
 
 struct EngState {
     unsigned char lead_padding[8];
-    short f8;
+    short rpm;
     short pitch;
     struct VolPair vol;
     short channel_state[12];
@@ -17,11 +26,11 @@ struct EngState {
 
 typedef struct {
     unsigned char lead_padding[0x1a];
-    short type;
+    short driver; /* 0 computer, 1 and 2 players, 3 ghost (CarSlot.driver) */
     unsigned char pad1c[0x2e];
     short f4a;
     short pad4c;
-    short f4e;
+    short rpm;
     short after_rpm_padding;
     short f52;
     short after_shift_padding;
@@ -54,17 +63,19 @@ extern int g_sfx_master_volume;
 #endif
 extern int replay_mode;
 extern int frame_rate_mode;
-extern int g_gtmain_active_camera_ptr;
+extern CamAudio *g_gtmain_active_camera_ptr;
 extern int frame_rate;
 
-void car_voice_update(signed char *handle, int id, int vol, int pan, int arg4, int pitch);
+void car_voice_update(signed char *handle, int id, int vol, int pan, int priority, int pitch);
 void play_sfx_pan(int id, int vol, int pan, int prio);
 void play_sfx_pan_west(int id, int vol, int pan, int prio);
 void rotate_vector_short();
-int short_vector_dot();
-int dvector_normalize();
-void engine_sound_update();
-void engine_sound_set_priority(struct EngState *s, unsigned char prio);
+int short_vector_dot(int *vec_a, int *vec_b);
+int dvector_normalize(DVECTOR *dst, DVECTOR *src);
+struct EngineUpdateState;
+void engine_sound_update(struct EngineUpdateState *s);
+struct EnginePriorityState;
+void engine_sound_set_priority(struct EnginePriorityState *s, unsigned char prio);
 
 void update_car_audio(ScratchBuf *scratch, CarAudio *car, int car_index, int prio)
 {
@@ -87,7 +98,7 @@ void update_car_audio(ScratchBuf *scratch, CarAudio *car, int car_index, int pri
 #if defined(VERSION_US) || defined(VERSION_EU)
     master_vol = g_sfx_master_volume;
 #endif
-    is_player = car->type;
+    is_player = car->driver;
     eng1 = &car->eng1;
     eng2 = &car->eng2;
     replay = replay_mode;
@@ -112,18 +123,18 @@ void update_car_audio(ScratchBuf *scratch, CarAudio *car, int car_index, int pri
         int c_sound;
         int dx;
 
-        cam = (CamAudio *)g_gtmain_active_camera_ptr;
-        shift1 = vector_scale_to_short(&scratch->v0, car->pos);
-        dist = short_vector_normalize(&scratch->v0, &scratch->v0);
+        cam = g_gtmain_active_camera_ptr;
+        shift1 = vector_scale_to_short(&scratch->pos_dir, car->pos);
+        dist = short_vector_normalize(&scratch->pos_dir, &scratch->pos_dir);
         if (shift1 >= 0) {
             dist = (dist << shift1) >> 4;
         } else {
             dist = (dist >> shift1) >> 4;
         }
 
-        shift2 = vector_scale_to_short(&scratch->v1, car->vel);
-        car_speed = short_vector_normalize(&scratch->v1, &scratch->v1);
-        vel_dir_dot = short_vector_dot(&scratch->v0, &scratch->v1);
+        shift2 = vector_scale_to_short(&scratch->vel_dir, car->vel);
+        car_speed = short_vector_normalize(&scratch->vel_dir, &scratch->vel_dir);
+        vel_dir_dot = short_vector_dot(&scratch->pos_dir, &scratch->vel_dir);
         if (shift2 >= 0) {
             car_speed = (car_speed << shift2) >> 4;
         } else {
@@ -132,21 +143,17 @@ void update_car_audio(ScratchBuf *scratch, CarAudio *car, int car_index, int pri
         v_car = (car_speed * vel_dir_dot) >> 12;
 
         cam_speed = cam->speed;
-        v_cam = (cam_speed * short_vector_dot(&scratch->v0, cam->dir)) >> 12;
-#ifdef VERSION_EU
-        c_sound = (frame_rate_mode == 2) ? 0xd998 : 0x6ccc;
-#else
-        c_sound = (frame_rate_mode == 2) ? 0xb554 : 0x5aaa;
-#endif
+        v_cam = (cam_speed * short_vector_dot(&scratch->pos_dir, cam->dir)) >> 12;
+        c_sound = (frame_rate_mode == 2) ? DOPPLER_C_SOUND_2VBLANK : DOPPLER_C_SOUND_1VBLANK;
         pitch = c_sound + v_cam;
         {
             int num = pitch << 12;
             pitch = num / (c_sound + v_car);
         }
 
-        rotate_vector_short(&scratch->v0, cam->mat, &scratch->v0);
-        scratch->dv.vx = scratch->v0.vx;
-        scratch->dv.vy = scratch->v0.vz;
+        rotate_vector_short(&scratch->pos_dir, cam->mat, &scratch->pos_dir);
+        scratch->dv.vx = scratch->pos_dir.vx;
+        scratch->dv.vy = scratch->pos_dir.vz;
         dvector_normalize(&scratch->dv, &scratch->dv);
 
         dx = scratch->dv.vx;
@@ -208,12 +215,12 @@ void update_car_audio(ScratchBuf *scratch, CarAudio *car, int car_index, int pri
         break;
     }
 
-    rpm = car->f4e;
+    rpm = car->rpm;
     if (is_player) {
         int t_pitch;
         int r;
 
-        eng1->f8 = (player_eng_vol != 0) ? rpm : 0;
+        eng1->rpm = (player_eng_vol != 0) ? rpm : 0;
         voice_pan_volume(&eng1->vol, player_eng_vol, pan);
         engine_sound_set_priority(eng1, prio + 1);
         engine_sound_update(eng1);
@@ -228,7 +235,7 @@ void update_car_audio(ScratchBuf *scratch, CarAudio *car, int car_index, int pri
         car_voice_update(&car->f8ad, 24, whine_vol, pan, prio + 2, t_pitch);
     }
 
-    eng2->f8 = (main_eng_vol != 0) ? rpm : 0;
+    eng2->rpm = (main_eng_vol != 0) ? rpm : 0;
     voice_pan_volume(&eng2->vol, main_eng_vol, pan);
     engine_sound_set_priority(eng2, prio);
     engine_sound_update(eng2);

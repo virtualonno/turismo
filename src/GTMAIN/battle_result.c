@@ -1,9 +1,7 @@
 #include "time_record.h"
 #include "race_entry.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_p1_battle_finish_time;
-extern int g_gtmain_p2_battle_finish_time;
-void show_vs_battle_result(int, int, int);
 
 int battle_result(void)
 {

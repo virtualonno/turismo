@@ -1,17 +1,20 @@
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include <libetc.h>
+
 extern volatile int g_gtmenu_exit_flags;
-void gtmenu_submit_frame();
-int flush_menu_frames();
-void menu_frame_step();
-void disp_draw_ot();
-void disp_swap_buffers();
-int disp_set_mask();
+void gtmenu_submit_frame(void);
+void flush_menu_frames(void);
+void menu_frame_step(int buffer_select);
+void disp_draw_ot(int back);
+void disp_swap_buffers(int mode);
+void disp_set_mask(int on);
 int pad_poll_all();
-void DrawSync();
-int VSync();
 
 int gtmenu_main_loop(void)
 {
-    int v1;
+    int exit_mask;
 
     menu_frame_step(1);
     disp_draw_ot(1);
@@ -21,7 +24,7 @@ int gtmenu_main_loop(void)
     disp_draw_ot(1);
     DrawSync(0);
     if (g_gtmenu_exit_flags >= 0) {
-        v1 = 0x80000000;
+        exit_mask = 0x80000000;
         do {
             pad_poll_all();
             menu_frame_step(0);
@@ -30,7 +33,7 @@ int gtmenu_main_loop(void)
             disp_set_mask(1);
             gtmenu_submit_frame();
             disp_draw_ot(1);
-        } while ((g_gtmenu_exit_flags & v1) == 0);
+        } while ((g_gtmenu_exit_flags & exit_mask) == 0);
     }
     flush_menu_frames();
     DrawSync(0);

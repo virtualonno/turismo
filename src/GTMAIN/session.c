@@ -1,17 +1,11 @@
 #include "start_kind.h"
+#include "heap.h"
+#include "gtmain_internal.h"
 
-extern int next_exe;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char demo_replay;
 #endif
 extern char g_gtmain_session_settings[];
-void init_session_state();
-void init_session();
-void run_arcade_session();
-void run_gt_mode_session();
-int run_replay_session();
-void load_race_sfx_bank();
-void heap_init();
 
 void run_session(void)
 {

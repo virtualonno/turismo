@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 #if defined(VERSION_US)
 #define CURRENT_CAR g_gtmain_us_current_car_ptr
 #define OWNED_PARTS g_gtmain_us_owned_parts_ptr
@@ -18,13 +20,11 @@
 extern int CURRENT_CAR;
 extern int OWNED_PARTS;
 extern char PART_DATA[];
-extern int PART_COUNT();
-extern int part_fits_car(int car, int category, int part, int data);
-extern int part_owned_bitmap(int owned, int category);
+extern int PART_COUNT(int category);
 
 int part_mask(unsigned char *categories, int count)
 {
-    /* kept: the plain form compiles differently; cause not established */
+    /* preserves original 8-byte stack frame padding */
     char scratch[8];
     int car = *(unsigned short *)CURRENT_CAR & 0xfff;
     int i = 0;

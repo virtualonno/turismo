@@ -1,14 +1,35 @@
 #ifdef VERSION_US
-int heap_alloc();
-int crt_memset();
-int alloc_scroll_list_us_gtmenu_us(void)
-{
-    int v1;
+#include "heap.h"
+#include "scroll_list.h"
 
-    v1 = heap_alloc(0x18);
-    if (v1 != 0) {
-        crt_memset(v1, 0, 0x18);
+void *crt_memset(void *, int, unsigned int);
+
+struct ScrollListObject *alloc_scroll_list_us_gtmenu_us(void)
+{
+    struct ScrollListObject *list;
+
+    list = heap_alloc(sizeof(*list));
+    if (list != 0) {
+        crt_memset(list, 0, sizeof(*list));
     }
-    return v1;
+    return list;
+}
+#endif
+
+#ifdef VERSION_EU
+#include "heap.h"
+#include "scroll_list.h"
+
+void *crt_memset(void *, int, unsigned int);
+
+struct ScrollListObject *alloc_scroll_list_eu(void)
+{
+    struct ScrollListObject *list;
+
+    list = heap_alloc(sizeof(*list));
+    if (list != 0) {
+        crt_memset(list, 0, sizeof(*list));
+    }
+    return list;
 }
 #endif

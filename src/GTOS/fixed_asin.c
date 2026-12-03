@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 extern short k_gtos_asin_tbl[];
 
 int fixed_asin(short x)

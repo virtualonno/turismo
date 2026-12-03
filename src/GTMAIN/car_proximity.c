@@ -1,14 +1,15 @@
-void car_clear_proximity(char *a0)
+#include "car_physics.h"
+#include "gt_phys_math.h"
+
+void car_clear_proximity(CarPhys *car)
 {
     int i;
-    *(short *)(a0 + 0x71c) = 0;
-    *(int *)(a0 + 0x710) = 0;
+    car->slipstream_in = 0;
+    car->lane_blocked = 0;
     for (i = 0; i < 8; i++) {
-        *(a0 + i + 0x714) = 0;
+        car->lane_clear[i] = 0;
     }
 }
-
-#include "gt_phys_math.h"
 
 typedef struct {
     int front;       /* 0 */
@@ -35,10 +36,10 @@ typedef struct {
     char before_vel_padding[15];
     int vel[3];         /* 1712, 1716, 1720 */
     int speed;          /* 1724 */
-    char before_threat_padding[1808 - 1728];
-    int threat;         /* 1808 */
-    signed char zones[8]; /* 1812..1819 */
-    short slipstream;   /* 1820 */
+    char before_lane_blocked_padding[1808 - 1728];
+    int lane_blocked;       /* 1808 (0x710) */
+    signed char lane_clear[8]; /* 1812..1819 (0x714..0x71b) */
+    short slipstream_in;    /* 1820 (0x71c), input before CarPhys.slipstream at 0x71e */
     char pad71e[1912 - 1822];
     unsigned char f778; /* 1912 */
     char before_inactive_padding[1963 - 1913];
@@ -51,7 +52,7 @@ int car_update_proximity(CarProximityState *a, CarProximityState *b)
     CarBodyCfg *ca = &a->cfg;
     CarBodyCfg *cb = &b->cfg;
     int dx, dy, dz;
-    int rdx, rdy, rdz;
+    int rel_dx, rel_dy, rel_dz;
     int ax, ay, bx, by;
     int a_front, a_rear, b_front, b_rear;
     int a_halfw, b_halfw;
@@ -92,17 +93,17 @@ int car_update_proximity(CarProximityState *a, CarProximityState *b)
     {
         int ha = ca->height;
         int hb = cb->height;
-        rdz = b->pos[2] - a->pos[2];
-        if (rdz < -(hb + 20480) || rdz > ha + 20480) return 0;
+        rel_dz = b->pos[2] - a->pos[2];
+        if (rel_dz < -(hb + 20480) || rel_dz > ha + 20480) return 0;
     }
 
-    rdx = b->pos[0] - a->pos[0];
-    rdy = b->pos[1] - a->pos[1];
+    rel_dx = b->pos[0] - a->pos[0];
+    rel_dy = b->pos[1] - a->pos[1];
 
-    ax = FMUL32(a->axis_x[0], rdx) + FMUL32(a->axis_x[1], rdy) + FMUL32(a->axis_x[2], rdz);
-    ay = FMUL32(a->axis_y[0], rdx) + FMUL32(a->axis_y[1], rdy) + FMUL32(a->axis_y[2], rdz);
-    bx = -(FMUL32(b->axis_x[0], rdx) + FMUL32(b->axis_x[1], rdy) + FMUL32(b->axis_x[2], rdz));
-    by = -(FMUL32(b->axis_y[0], rdx) + FMUL32(b->axis_y[1], rdy) + FMUL32(b->axis_y[2], rdz));
+    ax = FMUL32(a->axis_x[0], rel_dx) + FMUL32(a->axis_x[1], rel_dy) + FMUL32(a->axis_x[2], rel_dz);
+    ay = FMUL32(a->axis_y[0], rel_dx) + FMUL32(a->axis_y[1], rel_dy) + FMUL32(a->axis_y[2], rel_dz);
+    bx = -(FMUL32(b->axis_x[0], rel_dx) + FMUL32(b->axis_x[1], rel_dy) + FMUL32(b->axis_x[2], rel_dz));
+    by = -(FMUL32(b->axis_y[0], rel_dx) + FMUL32(b->axis_y[1], rel_dy) + FMUL32(b->axis_y[2], rel_dz));
 
     a_front = ca->front;
     a_rear = ca->rear;
@@ -126,85 +127,85 @@ int car_update_proximity(CarProximityState *a, CarProximityState *b)
 
         if (ax > b_rear + a_front) {
             if (ay < -(a_halfw + b_halfw) / 2) {
-                a->zones[1] = 2;
+                a->lane_clear[1] = 2;
             } else if (ay > (a_halfw + b_halfw) / 2) {
-                a->zones[2] = 2;
+                a->lane_clear[2] = 2;
             } else {
-                a->zones[0] = 2;
+                a->lane_clear[0] = 2;
                 if (ay > 0) {
-                    a->zones[2] = 1;
+                    a->lane_clear[2] = 1;
                 } else {
-                    a->zones[1] = 1;
+                    a->lane_clear[1] = 1;
                 }
             }
         } else if (ax < -(b_front + a_rear)) {
             if (ay < -(a_halfw + b_halfw) / 2) {
-                a->zones[5] = 2;
+                a->lane_clear[5] = 2;
             } else if (ay > (a_halfw + b_halfw) / 2) {
-                a->zones[6] = 2;
+                a->lane_clear[6] = 2;
             } else {
-                a->zones[7] = 2;
+                a->lane_clear[7] = 2;
                 if (ay > 0) {
-                    a->zones[6] = 1;
+                    a->lane_clear[6] = 1;
                 } else {
-                    a->zones[5] = 1;
+                    a->lane_clear[5] = 1;
                 }
             }
         } else if (ay < 0) {
-            a->zones[3] = 2;
+            a->lane_clear[3] = 2;
             if (ax > 0) {
-                a->zones[1] = 1;
+                a->lane_clear[1] = 1;
             } else {
-                a->zones[5] = 1;
+                a->lane_clear[5] = 1;
             }
         } else {
-            a->zones[4] = 2;
+            a->lane_clear[4] = 2;
             if (ax > 0) {
-                a->zones[2] = 1;
+                a->lane_clear[2] = 1;
             } else {
-                a->zones[6] = 1;
+                a->lane_clear[6] = 1;
             }
         }
 
         if (bx > a_rear + b_front) {
             if (by < -(a_halfw + b_halfw) / 2) {
-                b->zones[1] = 2;
+                b->lane_clear[1] = 2;
             } else if (by > (a_halfw + b_halfw) / 2) {
-                b->zones[2] = 2;
+                b->lane_clear[2] = 2;
             } else {
-                b->zones[0] = 2;
+                b->lane_clear[0] = 2;
                 if (by > 0) {
-                    b->zones[2] = 1;
+                    b->lane_clear[2] = 1;
                 } else {
-                    b->zones[1] = 1;
+                    b->lane_clear[1] = 1;
                 }
             }
         } else if (bx < -(a_front + b_rear)) {
             if (by < -(a_halfw + b_halfw) / 2) {
-                b->zones[5] = 2;
+                b->lane_clear[5] = 2;
             } else if (by > (a_halfw + b_halfw) / 2) {
-                b->zones[6] = 2;
+                b->lane_clear[6] = 2;
             } else {
-                b->zones[7] = 2;
+                b->lane_clear[7] = 2;
                 if (by > 0) {
-                    b->zones[6] = 1;
+                    b->lane_clear[6] = 1;
                 } else {
-                    b->zones[5] = 1;
+                    b->lane_clear[5] = 1;
                 }
             }
         } else if (by < 0) {
-            b->zones[3] = 2;
+            b->lane_clear[3] = 2;
             if (bx > 0) {
-                b->zones[1] = 1;
+                b->lane_clear[1] = 1;
             } else {
-                b->zones[5] = 1;
+                b->lane_clear[5] = 1;
             }
         } else {
-            b->zones[4] = 2;
+            b->lane_clear[4] = 2;
             if (bx > 0) {
-                b->zones[2] = 1;
+                b->lane_clear[2] = 1;
             } else {
-                b->zones[6] = 1;
+                b->lane_clear[6] = 1;
             }
         }
 
@@ -213,14 +214,14 @@ int car_update_proximity(CarProximityState *a, CarProximityState *b)
             if (gap > 0 && ay > -(a_halfw + b_halfw) && ay < (a_halfw + b_halfw)) {
                 int rvx = FMUL(a->axis_x[0], dv[0]) + FMUL(a->axis_x[1], dv[1]) + FMUL(a->axis_x[2], dv[2]);
                 if (rvx < -40968) {
-                    a->threat = 4096;
+                    a->lane_blocked = 4096;
                 } else if (rvx < -1138) {
                     if ((gap << 12) / (-rvx) < 12288) {
-                        a->threat = 2048;
+                        a->lane_blocked = 2048;
                     }
                 }
-                if (a->threat == 0 && gap < 4096) {
-                    a->threat = 1024;
+                if (a->lane_blocked == 0 && gap < 4096) {
+                    a->lane_blocked = 1024;
                 }
             }
         }
@@ -230,35 +231,35 @@ int car_update_proximity(CarProximityState *a, CarProximityState *b)
             if (gap > 0 && by > -(a_halfw + b_halfw) && by < (a_halfw + b_halfw)) {
                 int rvx = -(FMUL(b->axis_x[0], dv[0]) + FMUL(b->axis_x[1], dv[1]) + FMUL(b->axis_x[2], dv[2]));
                 if (rvx < -40968) {
-                    b->threat = 4096;
+                    b->lane_blocked = 4096;
                 } else if (rvx < -1138) {
                     if (-((gap << 12) / rvx) < 12288) {
-                        b->threat = 2048;
+                        b->lane_blocked = 2048;
                     }
                 }
-                if (b->threat == 0 && gap < 4096) {
-                    b->threat = 1024;
+                if (b->lane_blocked == 0 && gap < 4096) {
+                    b->lane_blocked = 1024;
                 }
             }
         }
     }
 
-    if (a->slipstream != 4096) {
+    if (a->slipstream_in != 4096) {
         int spd = b->speed;
         if (spd > 0x1bc88 && bx < 0 && bx > -spd && by > -b_halfw && by < b_halfw) {
-            a->slipstream += (int)(((long long)(bx + spd) << 12) / (long long)spd);
-            if (a->slipstream > 4096) {
-                a->slipstream = 4096;
+            a->slipstream_in += (int)(((long long)(bx + spd) << 12) / (long long)spd);
+            if (a->slipstream_in > 4096) {
+                a->slipstream_in = 4096;
             }
         }
     }
 
-    if (b->slipstream != 4096) {
+    if (b->slipstream_in != 4096) {
         int spd = a->speed;
         if (spd > 0x1bc88 && ax < 0 && ax > -spd && ay > -a_halfw && ay < a_halfw) {
-            b->slipstream += (int)(((long long)(ax + spd) << 12) / (long long)spd);
-            if (b->slipstream > 4096) {
-                b->slipstream = 4096;
+            b->slipstream_in += (int)(((long long)(ax + spd) << 12) / (long long)spd);
+            if (b->slipstream_in > 4096) {
+                b->slipstream_in = 4096;
             }
         }
     }

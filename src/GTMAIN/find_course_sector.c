@@ -1,7 +1,7 @@
 /* Course sector search: the sector whose center is nearest pos, refined by update_course_sector. */
 #include "track_node.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_track_nodes_ptr;
 
 int find_course_sector(int *pos)
 {

@@ -1,5 +1,6 @@
 /* XA streaming: start the set track (resumed in Japan, played from its start in the Western builds). */
-extern int g_gtmain_xa_track_start_lba;
+#include "gtmain_internal.h"
+
 #if defined(VERSION_US) || defined(VERSION_EU)
 void xa_play(void);
 #else

@@ -1,10 +1,10 @@
 /* The VS screen's memory-card reads, one player at a time, and its per-frame update. */
 #include "mc_request.h"
 #include "vs_screen.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-int save_checksum_ok(unsigned char *);
 void save_unpack_car_ids(void *);
-void crt_memcpy(void *, void *, int);
 void vs_card_failed(VsState *, int);
 
 void vs_read_card(VsState *vs)
@@ -12,7 +12,7 @@ void vs_read_card(VsState *vs)
     int player = vs->card;
     int state = vs->state[player];
     int error = vs->error[player];
-    register void *mc __asm__("$4") = &vs->request;
+    void *mc = &vs->request;
 
     switch (state) {
     case VS_CHECK_CARD:
@@ -23,14 +23,15 @@ void vs_read_card(VsState *vs)
         state = VS_READ_CARD;
         error = VS_ERROR_NONE;
         break;
-    case VS_READ_CARD:
+    case VS_READ_CARD: {
 #ifdef VERSION_US
-        switch (mc_request_read(mc, "BASCUS-94194GT", g_gtmenu_vs_save_buf_ptr, 5)) {
+        const char *save_name = "BASCUS-94194GT";
 #elif defined(VERSION_EU)
-        switch (mc_request_read(mc, "BESCES-00984GT", g_gtmenu_vs_save_buf_ptr, 5)) {
+        const char *save_name = "BESCES-00984GT";
 #else
-        switch (mc_request_read(mc, "BISCPS-10045GT", g_gtmenu_vs_save_buf_ptr, 5)) {
+        const char *save_name = "BISCPS-10045GT";
 #endif
+        switch (mc_request_read(mc, save_name, g_gtmenu_vs_save_buf_ptr, 5)) {
         case 2:
             state = VS_CARD_ERROR;
             error = VS_ERROR_READ;
@@ -45,6 +46,7 @@ void vs_read_card(VsState *vs)
             break;
         }
         break;
+    }
     case VS_CHECK_DATA: {
         unsigned char *hdr = g_gtmenu_vs_save_buf_ptr + 512;
         VsGarage *garage = (VsGarage *)(g_gtmenu_vs_save_buf_ptr + 524);
@@ -68,7 +70,6 @@ void vs_read_card(VsState *vs)
     vs->state[player] = state;
     vs->error[player] = error;
     if (state < VS_QUIT) {
-        __asm__("");
         if (state >= 0) {
             vs->card = player ^ 1;
         }
@@ -110,7 +111,6 @@ done:
     mc_request_finish(&vs->request);
 }
 
-int vs_screen_close();
 
 void vs_screen_update(VsState *vs)
 {

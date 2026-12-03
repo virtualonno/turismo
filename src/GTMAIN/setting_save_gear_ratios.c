@@ -1,15 +1,9 @@
 /* Tuning screen: the gear-ratio sliders stored into the tuned car's setup, the last slider being the final drive. */
 #include "car_setup.h"
-
-typedef struct {
-    char *label;
-    short min, max, value;
-    short flags, offset, pad;
-} SettingItem;
+#include "tune_setting.h"
+#include "gtmain_internal.h"
 
 extern SettingItem g_gtmain_slider_gear_ratios[8];
-extern int g_gtmain_active_slider_menu;
-extern int g_gtmain_tune_car_record_ptr;
 
 void setting_save_gear_ratios(void)
 {

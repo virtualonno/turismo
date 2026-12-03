@@ -1,9 +1,11 @@
+#include "gtmain_internal.h"
+
 extern int g_gtmain_sysdat_car_count;
 
 int car_count(void)
 {
-    int v1;
+    int count;
 
-    v1 = *(short *)&g_gtmain_sysdat_car_count;
-    return v1;
+    count = *(short *)&g_gtmain_sysdat_car_count;
+    return count;
 }

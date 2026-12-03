@@ -1,12 +1,12 @@
-extern char blink_on;
+#include "gtmain_internal.h"
+#include "race_font.h"
+
 extern unsigned char k_gtmain_replay_prompt_create_data[];
 extern unsigned char k_gtmain_replay_prompt_select_blocks[];
-extern signed char g_gtmain_replay_folder_blocks;
-extern signed char g_gtmain_replay_folder_max_blocks;
 
 int menu_palette_color_gtmain(int, int);
 int menu_gray_color(int);
-int draw_arrow_right_gtmain(int, int, int, int);
+void draw_arrow_right_gtmain(int, int, int, int);
 void draw_arrow_left_gtmain(int, int, int, int);
 #if defined(VERSION_US) || defined(VERSION_EU)
 void mc_draw_two_line_notice(void *, int, int, unsigned char *, unsigned char *, int);
@@ -15,7 +15,7 @@ void mc_draw_two_line_notice(void *, int, int, unsigned char *, unsigned char *)
 #endif
 void font_set_face(int);
 void font_set_mode(int);
-int font_set_tint(int);
+void font_set_tint(unsigned int rgb);
 int font_string_width(int, char *);
 int font_print_string(int, int, int, int);
 void mc_replay_blocks_draw(int ot, int x, int y, int state, int fade)
@@ -40,7 +40,7 @@ void mc_replay_blocks_draw(int ot, int x, int y, int state, int fade)
     }
     font_set_mode(0);
     font_set_tint(menu_gray_color(fade >> 1));
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     width = font_string_width(2, text);
     width = (width >> 1) - 160;
     font_print_string(ot, x - width, y + 150, (int)text);

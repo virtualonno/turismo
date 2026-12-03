@@ -1,4 +1,6 @@
 /* Matrix library: transposes a 3x3 matrix into dst; dst may be src. */
+#include "gtos_internal.h"
+
 void matrix_transpose(short *dst, short *src)
 {
     if (src != dst) {
@@ -12,9 +14,9 @@ void matrix_transpose(short *dst, short *src)
         dst[7] = src[5];
         dst[8] = src[8];
     } else {
-        short t1, t2;
-        t1 = src[3]; t2 = src[1]; dst[1] = t2; dst[3] = t1;
-        t1 = src[6]; t2 = src[2]; dst[2] = t2; dst[6] = t1;
-        t1 = src[7]; t2 = src[5]; dst[5] = t2; dst[7] = t1;
+        short elem_a, elem_b;
+        elem_a = src[3]; elem_b = src[1]; dst[1] = elem_b; dst[3] = elem_a;
+        elem_a = src[6]; elem_b = src[2]; dst[2] = elem_b; dst[6] = elem_a;
+        elem_a = src[7]; elem_b = src[5]; dst[5] = elem_b; dst[7] = elem_a;
     }
 }

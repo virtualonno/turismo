@@ -1,10 +1,15 @@
 #include "records.h"
+#include "boot_internal.h"
 
 struct Board {
     char hdr[0x18];
     RecordEntry rows[3][8][8];
 };
 
+/* Default license leaderboard seed times (in milliseconds) indexed as
+ * [license class: B, A, IA][test 1..8][0 = gold, 1 = silver].
+ * These seed the first two leaderboard entries; they are not the award
+ * evaluation thresholds. */
 int k_boot_default_record_times[3][8][2] = {
     {
         { 0x000087be, 0x00008980 },
@@ -58,12 +63,14 @@ void init_default_records(struct Board *board)
     }
 }
 
-/* BOOT common order bucket */
-asm(
-    "\t.comm\tg_boot_gtos_state, 46048\n"
+/* BOOT COMMON-bucket storage emitted from this TU to preserve link bucket order:
+ * - g_boot_gtos_state: 46,048 B (0xb3e0) backing allocation (0xb3c0 B transferred
+ *   to SPU 0x2000), initialized by BOOT/main.c and stored by store_gtos_state().
+ * - g_boot_gtzip_unpack_buf_data: TIM unpack scratch buffer (160 KiB JP, 320 KiB
+ *   US/EU), used by load_gtzip_tim(). */
+char g_boot_gtos_state[46048];
 #if defined(VERSION_US) || defined(VERSION_EU)
-    "\t.comm\tg_boot_gtzip_unpack_buf_data, 327680\n"
+char g_boot_gtzip_unpack_buf_data[0x50000];
 #else
-    "\t.comm\tg_boot_gtzip_unpack_buf_data, 163840\n"
+char g_boot_gtzip_unpack_buf_data[0x28000];
 #endif
-);

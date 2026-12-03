@@ -1,4 +1,4 @@
-extern int g_gtmenu_game_day;
+#include "gtmenu_internal.h"
 
 void game_day_set(int day)
 {

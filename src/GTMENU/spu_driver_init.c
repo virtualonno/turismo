@@ -1,17 +1,9 @@
 #include "spu_voice.h"
-
-typedef unsigned short U16;
-struct SpuRegs {
-    U16 pad[0xc0];
-    U16 mvol_l;
-    U16 mvol_r;
-};
-extern int g_gtmenu_spu_driver_ready;
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
 void SpuInit(void);
 void spu_set_transfer_mode(int mode);
-void *crt_memset(void *dst, int val, int n);
-void spu_set_tick_rate_gtmenu(int rate);
 
 void spu_driver_init(void)
 {

@@ -1,6 +1,5 @@
 /* Copies src, its terminator included, into dst, copying at most size bytes. */
-int crt_memcpy();
-int crt_strlen();
+#include "gt_crt.h"
 
 void crt_strlcpy(int dst, int src, int size)
 {

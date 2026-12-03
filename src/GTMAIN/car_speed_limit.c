@@ -2,11 +2,11 @@
    which the drive force still beats rolling and aerodynamic drag. */
 #include "car_physics.h"
 #include "gt_phys_math.h"
+#include "gtmain_internal.h"
 
 struct DragCurve;
 extern struct DragCurve g_gtmain_aero_drag_curve;
-extern int g_gtmain_surface_drag_scale_q12[8];
-int curve_eval_i32();
+int curve_eval_i32(EngineCurve *c, int x);
 
 /* Speeds are m/s in q12: 14745 is 3.6 (to km/h) and 1138 its inverse; 25736 is 2 pi. */
 static void car_calc_top_speed(CarCfg *cfg)

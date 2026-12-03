@@ -1,5 +1,8 @@
 #include <sys/types.h>
 #include <libapi.h>
+#include <libetc.h>
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
 int g_gtmain_pad_repeat_timing = 0x00000a1e;
 #ifdef VERSION_EU
@@ -17,12 +20,8 @@ static unsigned short k_gtmain_dualshock_act_align_1 = 0xffff;
 static unsigned short k_gtmain_dualshock_act_align_2 = 0xffff;
 static unsigned short k_gtmain_dualshock_act_align_pad = 0;
 extern int g_gtmain_mc_open_fd;
-extern int g_gtmain_mc_done_callback;
-extern const char k_gtmain_mc_format_path_seed[];
 
 int mc_port_to_channel();
-void crt_sprintf_gtos_alias(char *, char *, int, int, char *);
-int mc_read_event_flags();
 int mc_decode_event_status();
 
 void mc_select_port(int port)
@@ -33,22 +32,22 @@ void mc_select_port(int port)
 
 static const char s_bu_fmt[16] = "bu%d%d:%s";
 
-char *mc_format_path_gtmenu(char *a0, char *a1)
+char *mc_format_path_gtmenu(char *dst, char *name)
 {
     int v = g_gtmain_mc_selected_port;
-    crt_sprintf_gtos_alias(a0, (char *)s_bu_fmt, (v >> 4) & 1, v & 3, a1);
-    return a0;
+    crt_sprintf_gtos_alias(dst, (char *)s_bu_fmt, (v >> 4) & 1, v & 3, name);
+    return dst;
 }
 
 int mc_open_file_gtmenu(int filename, int open_flags)
 {
-    int v1;
+    int fd;
     int path_buf[8];
 
     mc_format_path_gtmenu((char *)&path_buf, (char *)filename);
-    v1 = open((int)&path_buf, open_flags);
-    g_gtmain_mc_open_fd = v1;
-    return v1;
+    fd = open((int)&path_buf, open_flags);
+    g_gtmain_mc_open_fd = fd;
+    return fd;
 }
 
 int mc_close_file(void)
@@ -133,26 +132,26 @@ static int mc_poll_state_gtmain(void)
 
 int mc_step(void)
 {
-    int v1;
+    int state;
     unsigned int v2;
 
-    v1 = mc_poll_state_gtmain();
+    state = mc_poll_state_gtmain();
     v2 = *(unsigned short *)&g_gtmain_mc_last_status;
-    if (v1 == 3 && v2 == 1) {
-        v1 = mc_poll_state_gtmain();
+    if (state == 3 && v2 == 1) {
+        state = mc_poll_state_gtmain();
     }
-    return v1;
+    return state;
 }
 
 int mc_wait(void)
 {
-    int v1;
+    int cb;
 
     for (;;) {
         if (mc_step() != 0) {
-            v1 = g_gtmain_mc_done_callback;
-            if (v1 != 0) {
-                ((int (*)())v1)();
+            cb = g_gtmain_mc_done_callback;
+            if (cb != 0) {
+                ((int (*)())cb)();
             }
             VSync(0);
             continue;
@@ -164,53 +163,53 @@ int mc_wait(void)
 
 int mc_start_format(void)
 {
-    int v1;
+    int path;
     int path_buf[8];
 
     mc_read_event_flags(0);
-    v1 = (int)mc_format_path_gtmenu((char *)&path_buf, (char *)k_gtmain_mc_format_path_seed);
-    format(v1);
+    path = (int)mc_format_path_gtmenu((char *)&path_buf, (char *)k_gtmain_mc_format_path_seed);
+    format(path);
     *(short *)&g_gtmain_mc_state_machine = 5;
     return 5;
 }
 
 int mc_start_erase(int filename)
 {
-    int v1;
+    int path;
     int path_buf[8];
 
     mc_read_event_flags(0);
-    v1 = (int)mc_format_path_gtmenu((char *)&path_buf, (char *)filename);
-    erase(v1);
+    path = (int)mc_format_path_gtmenu((char *)&path_buf, (char *)filename);
+    erase(path);
     *(short *)&g_gtmain_mc_state_machine = 4;
     return 4;
 }
 
 static int mc_start_rename(int old_name, int new_name)
 {
-    int v1;
+    int old_path;
     int v2;
     int old_path_buf[8];
     int new_path_buf[8];
 
     mc_read_event_flags(0);
-    v1 = (int)mc_format_path_gtmenu((char *)&old_path_buf, (char *)old_name);
+    old_path = (int)mc_format_path_gtmenu((char *)&old_path_buf, (char *)old_name);
     v2 = (int)mc_format_path_gtmenu((char *)&new_path_buf, (char *)new_name);
-    rename(v1, v2);
+    rename(old_path, v2);
     *(short *)&g_gtmain_mc_state_machine = 7;
     return 7;
 }
 
-int mc_start_read(int a0, int a1, int a2, int a3)
+int mc_start_read(int filename, int buf, int sector_offset, int sector_count)
 {
     int r = 0;
-    int fd = mc_open_file_gtmenu(a0, 0x8001);
+    int fd = mc_open_file_gtmenu(filename, 0x8001);
     if (fd != -1) {
-        if (a2 != 0) {
-            lseek(fd, a2 << 7, 0);
+        if (sector_offset != 0) {
+            lseek(fd, sector_offset << 7, 0);
         }
         mc_read_event_flags(0);
-        read(fd, a1, a3 << 7);
+        read(fd, buf, sector_count << 7);
         r = 6;
     }
     return (g_gtmain_mc_state_machine = r);
@@ -222,16 +221,16 @@ int mc_start_read_sector(long block, unsigned char *buf)
     return _card_read(g_gtmain_mc_selected_port, block, buf);
 }
 
-int mc_start_write(int a0, int a1, int a2, int a3)
+int mc_start_write(int filename, int buf, int sector_offset, int sector_count)
 {
     int r = 0;
-    int fd = mc_open_file_gtmenu(a0, 0x8002);
+    int fd = mc_open_file_gtmenu(filename, 0x8002);
     if (fd != -1) {
-        if (a2 != 0) {
-            lseek(fd, a2 << 7, 0);
+        if (sector_offset != 0) {
+            lseek(fd, sector_offset << 7, 0);
         }
         mc_read_event_flags(0);
-        write(fd, a1, a3 << 7);
+        write(fd, buf, sector_count << 7);
         r = 8;
     }
     return (g_gtmain_mc_state_machine = r);

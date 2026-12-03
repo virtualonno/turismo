@@ -1,13 +1,11 @@
 #include "menu_overlays.h"
+#include "gtmenu_internal.h"
 
 #ifdef VERSION_US
 int get_player_credits_us(void);
 #else
 int credits_get(void);
 #endif
-void menu_font_select();
-void menu_font_set_color();
-void font_print_amount();
 
 void draw_credit_balance(int ot)
 {
@@ -25,6 +23,6 @@ void draw_credit_balance(int ot)
     pos.s.y += 16;
 #endif
     menu_font_set_color(credits < 0 ? 0x80 : 0x8080);
-    menu_font_select(0);
+    menu_font_select(MENU_FONT_16);
     font_print_amount(ot, pos.s.x, pos.s.y, 1, credits);
 }

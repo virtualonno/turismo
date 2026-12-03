@@ -1,11 +1,15 @@
 /* Passes a player car's vibration to its pad, stilled once the race finishes;
    off in replays or when vibration is switched off. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
-extern int replay_mode;
-extern short g_gtmain_finish_phase;
 extern int g_gtmain_vibration_disable_flag;
 int pad_set_actuator();
+
+enum {
+    VIB_DRIVER_P1 = 1,
+    VIB_DRIVER_P2 = 2
+};
 
 void update_car_vibration(CarSlot *car)
 {
@@ -18,10 +22,10 @@ void update_car_vibration(CarSlot *car)
     if (replay_mode != 1 && *(unsigned char *)&g_gtmain_vibration_disable_flag == 0) {
         driver = car->driver;
         switch (driver) {
-        case 1:
+        case VIB_DRIVER_P1:
             port = 0;
             goto vibrate;
-        case 2:
+        case VIB_DRIVER_P2:
             port = 4;
 vibrate: ;
             level = car->phys.vibration_level;

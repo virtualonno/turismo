@@ -1,60 +1,58 @@
-void gtmain_matrix_scale(short *a0, int *a1, int a2)
-{
-    register unsigned int s __asm__("$6");
-    register int m __asm__("$5") = (int)a1;
+/* Matrix library: dst = src scaled by the 4.12 factor scale on the GTE; dst may be src. */
+#include "gt_render.h"
 
-    s = a2 & 0xffff;
-    __asm__ volatile (
-        ".set noreorder\n\t"
-        "lw $2, 0(%1)\n\t"
-        "lw $3, 4(%1)\n\t"
-        "ctc2 $2, $0\n\t"
-        "lw $2, 8(%1)\n\t"
-        "ctc2 $3, $1\n\t"
-        "lw $3, 12(%1)\n\t"
-        "ctc2 $2, $2\n\t"
-        "lw $2, 16(%1)\n\t"
-        "ctc2 $3, $3\n\t"
-        "ctc2 $2, $4\n\t"
-        "mtc2 %0, $0\n\t"
-        "move $7, $0\n\t"
-        "mtc2 $7, $1\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a486012\n\t"
-        "mtc2 $7, $4\n\t"
-        "mtc2 %0, $5\n\t"
-        "sll %0, %0, 16\n\t"
-        "mtc2 %0, $2\n\t"
-        "mtc2 $7, $3\n\t"
-        "mfc2 $2, $9\n\t"
-        "mfc2 $3, $10\n\t"
-        "mfc2 %1, $11\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a48e012\n\t"
-        "sh $2, 0(%4)\n\t"
-        "sh $3, 6(%4)\n\t"
-        "sh %1, 12(%4)\n\t"
-        "mfc2 $2, $9\n\t"
-        "mfc2 $3, $10\n\t"
-        "mfc2 %1, $11\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a496012\n\t"
-        "sh $2, 2(%4)\n\t"
-        "sh $3, 8(%4)\n\t"
-        "sh %1, 14(%4)\n\t"
-        "mfc2 $2, $9\n\t"
-        "mfc2 $3, $10\n\t"
-        "mfc2 %1, $11\n\t"
-        "sh $2, 4(%4)\n\t"
-        "sh $3, 10(%4)\n\t"
-        ".set reorder"
-        : "=r"(s), "=r"(m)
-        : "0"(s), "1"(m), "r"(a0)
-        : "$2", "$3", "$7", "memory"
-    );
-    a0[8] = m;
+void gtmain_matrix_scale(short *dst, int *src, int scale)
+{
+    unsigned int s;
+    int r0, r1, r2;
+
+    s = scale & 0xffff;
+    {
+        volatile unsigned int *m = (volatile unsigned int *)src;
+        unsigned int m0, m1;
+
+        m0 = m[0];
+        m1 = m[1];
+        __asm__ volatile ("ctc2 %0, $0" : : "r"(m0));
+        m0 = m[2];
+        __asm__ volatile ("ctc2 %0, $1" : : "r"(m1));
+        m1 = m[3];
+        __asm__ volatile ("ctc2 %0, $2" : : "r"(m0));
+        m0 = m[4];
+        __asm__ volatile ("ctc2 %0, $3" : : "r"(m1));
+        __asm__ volatile (".set noreorder\n\tctc2 %0, $4\n\t.set reorder" : : "r"(m0));
+    }
+
+    __asm__ volatile ("mtc2 %0, $0" : : "r"(s));
+    __asm__ volatile ("mtc2 %0, $1" : : "r"(0));
+    GTE_RTV0();
+
+    __asm__ volatile (".set noreorder; mtc2 %0, $4; mtc2 %1, $5; .set reorder"
+                      : : "r"(0), "r"(s));
+    __asm__ volatile (".set noreorder; mtc2 %0, $2; mtc2 %1, $3; .set reorder"
+                      : : "r"(s << 16), "r"(0));
+
+    GTE_MFC2(9, r0);
+    GTE_MFC2(10, r1);
+    GTE_MFC2(11, r2);
+    __asm__ volatile ("nop; nop; c2 0x48e012");
+    dst[0] = r0;
+    dst[3] = r1;
+    dst[6] = r2;
+
+    GTE_MFC2(9, r0);
+    GTE_MFC2(10, r1);
+    GTE_MFC2(11, r2);
+    __asm__ volatile ("nop; nop; c2 0x496012");
+    dst[1] = r0;
+    dst[4] = r1;
+    dst[7] = r2;
+
+    GTE_MFC2(9, r0);
+    GTE_MFC2(10, r1);
+    GTE_MFC2(11, r2);
+    dst[2] = r0;
+    dst[5] = r1;
+    dst[8] = r2;
 }
 asm("\t.globl\tmatrix_scale\nmatrix_scale = gtmain_matrix_scale\n");

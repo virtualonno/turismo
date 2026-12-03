@@ -1,24 +1,19 @@
 #include "pause_menu.h"
 #include "player_pad.h"
 
-#ifdef VERSION_EU
-extern char g_gtmain_eu_pause_selected_idx;
-extern char g_gtmain_eu_pause_item_count;
-#else
 extern char g_gtmain_pause_selected_idx;
 extern char g_gtmain_pause_item_count;
-#endif
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern unsigned char *g_gtmain_pause_active_list_ptr;
 #else
 extern char **g_gtmain_pause_active_list_ptr;
 #endif
 extern int replay_mode;
-extern int g_gtmain_session_exit_code;
+extern unsigned char g_gtmain_session_exit_code;
 extern char g_gtmain_pause_active;
-int play_race_sfx();
+void play_race_sfx(int sfx_id);
 
-extern PlayerPad g_gtmain_p1_pad_state;
+extern char g_gtmain_p1_pad_state[];
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_p2_pad_state[];
 extern unsigned char g_gtmain_ghost_visibility_flag;
@@ -29,10 +24,31 @@ int pause_check_pads_eu(void);
 int pause_check_pads_us(void);
 #endif
 #endif
+enum {
+    PAUSE_PAD_UP = 0x10,
+    PAUSE_PAD_DOWN = 0x40
+};
+
+enum {
+    PAUSE_ITEM_CONTINUE = 1,
+    PAUSE_ITEM_RESTART = 2,
+    PAUSE_ITEM_EXIT = 3,
+    PAUSE_ITEM_QUIT_RACE = 4,
+    PAUSE_ITEM_RETIRE = 5,
+    PAUSE_ITEM_REPLAY_EXIT = 6
+};
+
+enum {
+    PAUSE_JP_ITEM_EXIT = 0x3c,
+    PAUSE_JP_ITEM_QUIT = 0x3e,
+    PAUSE_JP_ITEM_RESTART = 0x50,
+    PAUSE_JP_ITEM_REPLAY_EXIT = 0x53
+};
+
 void update_pause_menu(void)
 {
 #if defined(VERSION_US) || defined(VERSION_EU)
-    unsigned short v1;
+    unsigned short trig;
     int v3;
     int v4;
     unsigned int v5;
@@ -51,18 +67,18 @@ void update_pause_menu(void)
 #else
     pause_check_pads_us();
 #endif
-    pad = &g_gtmain_p1_pad_state;
+    pad = (PlayerPad *)g_gtmain_p1_pad_state;
     secondary_controller = (PlayerPad *)g_gtmain_p2_pad_state;
-    v5 = g_gtmain_p1_pad_state.raw.trig;
+    v5 = ((PlayerPad *)g_gtmain_p1_pad_state)->raw.trig;
     x = ((PlayerPad *)g_gtmain_p2_pad_state)->raw.trig;
     if (*(unsigned char *)&g_gtmain_us_active_event_kind != 2) {
         x = 0;
     }
-    v1 = v5 | x;
-    if ((v1 & 1) != 0) {
+    trig = v5 | x;
+    if ((trig & 1) != 0) {
         g_gtmain_ghost_visibility_flag = g_gtmain_ghost_visibility_flag == 0;
     }
-    if ((v1 & 8) != 0) {
+    if ((trig & 8) != 0) {
         if (replay_mode == 1) {
             *(char *)&g_gtmain_session_exit_code = 4;
         }
@@ -81,23 +97,18 @@ void update_pause_menu(void)
     }
     x = primaryMask | secondaryMask;
     v9 = x & 0x50;
-#ifdef VERSION_EU
-    v7 = g_gtmain_eu_pause_selected_idx;
-    v8 = g_gtmain_eu_pause_item_count;
-#else
     v7 = g_gtmain_pause_selected_idx;
     v8 = g_gtmain_pause_item_count;
-#endif
     v3 = -1;
     switch (v9) {
-    case 0x10:
+    case PAUSE_PAD_UP:
         v7 -= 0x1;
         v3 = 0;
         if (v7 == -1) {
             v7 = v8 - 0x1;
         }
         break;
-    case 0x40:
+    case PAUSE_PAD_DOWN:
         ++v7;
         v3 = 0;
         if ((unsigned char)(v7 < v8) == 0) {
@@ -105,34 +116,30 @@ void update_pause_menu(void)
         }
         break;
     }
-#ifdef VERSION_EU
-    g_gtmain_eu_pause_selected_idx = v7;
-#else
     g_gtmain_pause_selected_idx = v7;
-#endif
     v10 = g_gtmain_pause_active_list_ptr[v7];
     if (v3 >= 0) {
         play_race_sfx(v3);
         return;
     }
-    if ((v1 & 0x6000) != 0) {
+    if ((trig & 0x6000) != 0) {
         v3 = 4;
         switch (v10) {
-        case 1:
+        case PAUSE_ITEM_CONTINUE:
             g_gtmain_pause_active = 0;
             v3 = 2;
             break;
-        case 3:
+        case PAUSE_ITEM_EXIT:
             *(char *)&g_gtmain_session_exit_code = 4;
             break;
-        case 4:
-        case 5:
+        case PAUSE_ITEM_QUIT_RACE:
+        case PAUSE_ITEM_RETIRE:
             *(char *)&g_gtmain_session_exit_code = 1;
             break;
-        case 2:
+        case PAUSE_ITEM_RESTART:
             *(char *)&g_gtmain_session_exit_code = 5;
             break;
-        case 6:
+        case PAUSE_ITEM_REPLAY_EXIT:
             *(char *)&g_gtmain_session_exit_code = 7;
             break;
         case PAUSE_ITEM_GHOST:
@@ -146,7 +153,7 @@ void update_pause_menu(void)
     }
     play_race_sfx(v3);
 #else
-    unsigned int v1;
+    unsigned int trig;
     int v3;
     int v4;
     unsigned short v5;
@@ -156,10 +163,10 @@ void update_pause_menu(void)
     int v9;
     int v10;
 
-    PlayerPad *pad = &g_gtmain_p1_pad_state;
+    PlayerPad *pad = (PlayerPad *)g_gtmain_p1_pad_state;
 
-    v1 = g_gtmain_p1_pad_state.raw.trig;
-    if ((v1 & 8) != 0) {
+    trig = ((PlayerPad *)g_gtmain_p1_pad_state)->raw.trig;
+    if ((trig & 8) != 0) {
         if (replay_mode == 1) {
             *(char *)&g_gtmain_session_exit_code = 4;
         }
@@ -178,14 +185,14 @@ void update_pause_menu(void)
     v9 = (v5 | v6) & 0x50;
     v3 = -1;
     switch (v9) {
-    case 0x10:
+    case PAUSE_PAD_UP:
         v7 -= 0x1;
         v3 = 0;
         if (v7 == -1) {
             v7 = v8 - 0x1;
         }
         break;
-    case 0x40:
+    case PAUSE_PAD_DOWN:
         ++v7;
         v3 = 0;
         if ((unsigned char)(v7 < v8) == 0) {
@@ -198,20 +205,20 @@ void update_pause_menu(void)
         play_race_sfx(v3);
         return;
     }
-    if ((v1 & 0x6000) != 0) {
+    if ((trig & 0x6000) != 0) {
         v10 = *g_gtmain_pause_active_list_ptr[v7];
         v3 = 4;
         switch (v10) {
-        case 0x3c:
+        case PAUSE_JP_ITEM_EXIT:
             *(char *)&g_gtmain_session_exit_code = 4;
             break;
-        case 0x3e:
+        case PAUSE_JP_ITEM_QUIT:
             *(char *)&g_gtmain_session_exit_code = 1;
             break;
-        case 0x50:
+        case PAUSE_JP_ITEM_RESTART:
             *(char *)&g_gtmain_session_exit_code = 5;
             break;
-        case 0x53:
+        case PAUSE_JP_ITEM_REPLAY_EXIT:
             *(char *)&g_gtmain_session_exit_code = 7;
             break;
         default:

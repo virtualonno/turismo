@@ -1,5 +1,7 @@
 #include "car_db.h"
 #include "garage_car.h"
+#include "rotary_car.h"
+#include "gtmenu_internal.h"
 
 char g_gtmenu_showroom_render_active = 0;
 int g_gtmenu_showroom_car_shine = 0;
@@ -8,17 +10,6 @@ static void car_preview_set_visible(int visible)
 {
     g_gtmenu_showroom_render_active = visible;
 }
-
-struct CarPreviewViewportRect {
-    unsigned short x, y, w, h;
-} __attribute__((aligned(4)));
-
-struct MenuCarRequest {
-    char prefix[9];
-    char mode;
-    unsigned short index;
-    char *entry;
-};
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #ifdef VERSION_US
@@ -33,8 +24,8 @@ int car_logo_load(const char *name);
 extern struct MenuCarRequest g_gtmenu_showroom_car_req;
 void *garage_get_car(int index);
 int garage_get_current_car(void);
-void car_preview_set_color_gtmenu(int arg0, int arg1);
-void car_preview_open_gtmenu(int arg0, struct CarPreviewViewportRect rect, int option, int arg3);
+void car_preview_set_color_gtmenu(int car_slot, int color_idx);
+void car_preview_open_gtmenu(int request, struct CarPreviewViewportRect rect, int racing_mod, int load_flags);
 
 void car_preview_load_current_car(struct CarPreviewViewportRect *rect)
 {

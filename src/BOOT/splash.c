@@ -1,5 +1,8 @@
 /* Shows the boot splash screens while gtos.exe loads. */
 #include "player_pad.h"
+#include "gt_crt.h"
+#include "boot_internal.h"
+#include "frame_loop.h"
 
 struct QNode {
     int prev;
@@ -8,8 +11,6 @@ struct QNode {
     int count;
 };
 
-extern int g_boot_splash_stage_idx;
-extern int g_boot_splash_frame_timer;
 extern unsigned int k_boot_splash_main_gtzip[];
 extern unsigned int k_boot_splash_sub_gtzip[];
 extern KeyRepeat g_boot_key_repeat_default;
@@ -17,19 +18,7 @@ extern struct QNode g_boot_splash_ot_node;
 extern char g_boot_prim_buf_0[0x8000];
 extern char g_boot_prim_buf_1[0x8000];
 extern char g_boot_ot_buf[0x100];
-void load_gtzip_tim();
-void splash_draw();
-void splash_update();
-void splash_is_done();
-int splash_vsync();
-void ot_init();
-void prim_buf_init();
-void disp_set_mode();
-void disp_set_vsync();
-void disp_set_bg_color();
-int boot_ot_insert();
-void boot_frame_loop_run();
-void crt_memset();
+int boot_frame_loop_run(FrameLoop *loop);
 #if defined(VERSION_US) || defined(VERSION_EU)
 void show_region_screen();
 #endif
@@ -77,6 +66,4 @@ void show_boot_splash(void)
     boot_frame_loop_run(ctx);
 }
 
-asm(
-    "\t.comm\tg_boot_cd_read_dst, 4\n"
-);
+char *g_boot_cd_read_dst;

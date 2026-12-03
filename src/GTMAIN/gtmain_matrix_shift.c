@@ -1,56 +1,50 @@
-/* Alternate entry: negate the shift count, then fall through. */
-__asm__(
-    ".text\n"
-    ".globl gtmain_matrix_shift_left\n"
-    ".ent gtmain_matrix_shift_left\n"
-    "gtmain_matrix_shift_left:\n"
-    "\tsub $6, $0, $6\n"
-    ".end gtmain_matrix_shift_left\n"
-);
+/* Shifts each element of a 3x3 matrix right by shift, or left when shift is negative.
+   Entered directly or by fallthrough from gtmain_matrix_shift_left (gtmain_matrix_shift_left.s). */
+#include "gtmain_internal.h"
 
-void gtmain_matrix_shift_right(short *a0, short *a1, int a2)
+void gtmain_matrix_shift_right(short *dst, short *src, int shift)
 {
-    if (a2 != 0 || a1 != a0) {
-        int m0 = a1[0];
-        int m1 = a1[1];
-        int m2 = a1[2];
-        int m3 = a1[3];
-        int m4 = a1[4];
-        int m5 = a1[5];
-        int m6 = a1[6];
-        int m7 = a1[7];
-        int m8 = a1[8];
-        if (a2 >= 0) {
-            m0 >>= a2;
-            m1 >>= a2;
-            m2 >>= a2;
-            m3 >>= a2;
-            m4 >>= a2;
-            m5 >>= a2;
-            m6 >>= a2;
-            m7 >>= a2;
-            m8 >>= a2;
+    if (shift != 0 || src != dst) {
+        int m0 = src[0];
+        int m1 = src[1];
+        int m2 = src[2];
+        int m3 = src[3];
+        int m4 = src[4];
+        int m5 = src[5];
+        int m6 = src[6];
+        int m7 = src[7];
+        int m8 = src[8];
+        if (shift >= 0) {
+            m0 >>= shift;
+            m1 >>= shift;
+            m2 >>= shift;
+            m3 >>= shift;
+            m4 >>= shift;
+            m5 >>= shift;
+            m6 >>= shift;
+            m7 >>= shift;
+            m8 >>= shift;
         } else {
-            a2 = -a2;
-            m0 <<= a2;
-            m1 <<= a2;
-            m2 <<= a2;
-            m3 <<= a2;
-            m4 <<= a2;
-            m5 <<= a2;
-            m6 <<= a2;
-            m7 <<= a2;
-            m8 <<= a2;
+            shift = -shift;
+            m0 <<= shift;
+            m1 <<= shift;
+            m2 <<= shift;
+            m3 <<= shift;
+            m4 <<= shift;
+            m5 <<= shift;
+            m6 <<= shift;
+            m7 <<= shift;
+            m8 <<= shift;
         }
-        a0[0] = m0;
-        a0[1] = m1;
-        a0[2] = m2;
-        a0[3] = m3;
-        a0[4] = m4;
-        a0[5] = m5;
-        a0[6] = m6;
-        a0[7] = m7;
-        a0[8] = m8;
+        dst[0] = m0;
+        dst[1] = m1;
+        dst[2] = m2;
+        dst[3] = m3;
+        dst[4] = m4;
+        dst[5] = m5;
+        dst[6] = m6;
+        dst[7] = m7;
+        dst[8] = m8;
     }
 }
 asm("\t.globl\tmatrix_shift_right\nmatrix_shift_right = gtmain_matrix_shift_right\n");

@@ -1,17 +1,15 @@
-struct TuneSpriteEntry {
-    int f0;
-    int f4;
-    int f8;
-    int fc;
-};
+#include "tune_setting.h"
+#include "gtmain_internal.h"
+#include "setting_slider.h"
+
 extern struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[];
 void add_sprite_prim(int, int, int, int, int);
 
-void tune_diagram_sprite_draw(int a0, int a1, int a2, int a3, int a4)
+void tune_diagram_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
 {
-    int xy = (a1 & 0xffff) | (a2 << 16);
-    struct TuneSpriteEntry *s = &g_gtmain_tune_diagram_sprites[a3];
-    add_sprite_prim(a0, xy, s->fc, s->f8, a4);
+    int xy = (x & 0xffff) | (y << 16);
+    struct TuneSpriteEntry *s = &g_gtmain_tune_diagram_sprites[sprite_idx];
+    add_sprite_prim(ot, xy, s->fc, s->f8, color);
 }
 
 typedef struct {
@@ -27,24 +25,14 @@ typedef struct {
 } TuneSliderItem;
 
 typedef struct {
-    short x;
-    short y;
-    signed char spr;
-    signed char mode;
-} TuneDiagramPartRow;
-
-typedef struct {
     int buf_f0[2];
     int buf_e8[27];
     int buf_7c[15];
 } TuneDynoWorkBuf;
 
-extern int g_gtmain_setup_selected_category;
-extern int g_gtmain_active_slider_menu;
 extern char g_gtmain_active_slider_selected_idx[];
 extern TuneSliderItem *g_gtmain_active_slider_items_ptr;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
 /* Position and sprite rows include a mode byte and sentinel. */
 TuneDiagramPartRow k_gtmain_diagram_layout_suspension[5] = {
     { 8, 128, 4, 0 },
@@ -84,65 +72,18 @@ TuneDiagramPartRow k_gtmain_diagram_layout_downforce[5] = {
 TuneDiagramPartRow k_gtmain_diagram_layout_empty[1] = {
     { -1, -1, -1, -1 },
 };
-#else
-/* Coordinate and sprite rows for the different part-menu displays. */
-TuneDiagramPartRow k_gtmain_diagram_layout_suspension[5] = {
-    { 8, 128, 4, 0 },
-    { 56, 128, 6, 1 },
-    { 128, 128, 8, 0 },
-    { 240, 120, 10, 1 },
-    { -1, -1, -1, -1 },
-};
-TuneDiagramPartRow k_gtmain_diagram_layout_camber[7] = {
-    { 112, 120, 24, 0 },
-    { 108, 172, 28, 0 },
-    { 132, 124, 27, 0 },
-    { 176, 120, 25, 1 },
-    { 196, 172, 29, 1 },
-    { 172, 124, 26, 1 },
-    { -1, -1, -1, -1 },
-};
-TuneDiagramPartRow k_gtmain_diagram_layout_stabilizer[3] = {
-    { 76, 96, 12, 0 },
-    { 192, 96, 13, 1 },
-    { -1, -1, -1, -1 },
-};
-TuneDiagramPartRow k_gtmain_diagram_layout_brake[5] = {
-    { 8, 128, 5, 0 },
-    { 56, 128, 7, 1 },
-    { 128, 128, 9, 0 },
-    { 240, 120, 11, 1 },
-    { -1, -1, -1, -1 },
-};
-TuneDiagramPartRow k_gtmain_diagram_layout_downforce[5] = {
-    { 8, 144, 14, 0 },
-    { 56, 112, 15, 1 },
-    { 104, 144, 16, 0 },
-    { 264, 112, 17, 1 },
-    { -1, -1, -1, -1 },
-};
-TuneDiagramPartRow k_gtmain_diagram_layout_empty[1] = {
-    { -1, -1, -1, -1 },
-};
-#endif
 static TuneDiagramPartRow *k_gtmain_diagram_layout_table[7] = {
     (void *)&k_gtmain_diagram_layout_suspension, (void *)&k_gtmain_diagram_layout_brake, (void *)&k_gtmain_diagram_layout_camber, (void *)&k_gtmain_diagram_layout_stabilizer,
     (void *)&k_gtmain_diagram_layout_empty, (void *)&k_gtmain_diagram_layout_downforce, (void *)&k_gtmain_diagram_layout_empty,
 };
-extern char g_gtmain_tune_part_preview_style[];
 extern int g_gtmain_tune_help_text_ptr;
-extern int g_gtmain_tune_setup_tab_index;
-extern char g_gtmain_car_specs[];
-extern int g_gtmain_tune_car_record_ptr;
 
 void rebuild_player_car_spec();
-int tune_setting_write();
 void tune_help_text_draw();
-void gear_chart_draw();
 void dyno_chart_draw();
 void dyno_bounds_update();
 void dyno_bounds_reset();
-void setting_slider_list_draw();
+void setting_slider_list_draw(unsigned int *ot, SettingSliderList *list, int x, int top, int unused, int shade);
 int car_measure_dyno();
 int add_tpage_prim();
 

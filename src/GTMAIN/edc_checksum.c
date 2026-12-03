@@ -1,6 +1,8 @@
 /* The checksum stored with saved game data, replays and the sound state: a
    CRC-16 (polynomial 0x1021) of the bytes in the low half and an add-and-XOR
    sum of them in the high half. */
+#include "gtmain_internal.h"
+
 unsigned int compute_edc_checksum(unsigned char *data, unsigned int size)
 {
     unsigned int sum = 0xaaaa;

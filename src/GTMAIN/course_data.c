@@ -1,14 +1,8 @@
 /* Header of the loaded course.file data; course_set_pointers fills in its section pointers. */
 #include "course_data.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_track_nodes_ptr;
-extern int g_gtmain_course_ai_lines_ptr;
-void *course_fixup_header_lists();
-int course_fixup_blocks();
-void *course_fixup_models();
-void course_bind_model_meshes();
-void *course_fixup_meshes();
-unsigned char *course_fixup_camera_events();
+int course_fixup_blocks(void *m);
 
 void course_set_pointers(CourseData *data)
 {

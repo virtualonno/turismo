@@ -1,27 +1,16 @@
+#include "screen_rect.h"
 #include "menu_overlays.h"
+#include "gtmenu_internal.h"
 
-typedef union MenuRect {
-    struct {
-        short x0;
-        short y0;
-        short x1;
-        short y1;
-    } s;
-    int words[2];
-} MenuRect;
-
-extern unsigned short g_gtmenu_cur_page_id;
-extern unsigned short g_gtmenu_cur_page_sub_id;
-void pulse_box();
 
 void draw_menu_page_pulse(int ot)
 {
 #ifdef VERSION_EU
-    MenuRect short_rect = ({ MenuRect r; r.s.x0 = 546; r.s.y0 = 58 + 16; r.s.x1 = 615; r.s.y1 = 93 + 16; r; });
-    MenuRect tall_rect = ({ MenuRect r; r.s.x0 = 546; r.s.y0 = 58 + 16; r.s.x1 = 615; r.s.y1 = 129 + 16; r; });
+    PackedScreenRect short_rect = ({ PackedScreenRect r; r.s.x0 = 546; r.s.y0 = 58 + 16; r.s.x1 = 615; r.s.y1 = 93 + 16; r; });
+    PackedScreenRect tall_rect = ({ PackedScreenRect r; r.s.x0 = 546; r.s.y0 = 58 + 16; r.s.x1 = 615; r.s.y1 = 129 + 16; r; });
 #else
-    MenuRect short_rect = ({ MenuRect r; r.s.x0 = 546; r.s.y0 = 58; r.s.x1 = 615; r.s.y1 = 93; r; });
-    MenuRect tall_rect = ({ MenuRect r; r.s.x0 = 546; r.s.y0 = 58; r.s.x1 = 615; r.s.y1 = 129; r; });
+    PackedScreenRect short_rect = ({ PackedScreenRect r; r.s.x0 = 546; r.s.y0 = 58; r.s.x1 = 615; r.s.y1 = 93; r; });
+    PackedScreenRect tall_rect = ({ PackedScreenRect r; r.s.x0 = 546; r.s.y0 = 58; r.s.x1 = 615; r.s.y1 = 129; r; });
 #endif
     int page_id = g_gtmenu_cur_page_id;
 

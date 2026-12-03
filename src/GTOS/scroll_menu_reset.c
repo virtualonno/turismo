@@ -1,9 +1,103 @@
-/* Puts a scroll menu back on its first row with no scroll under way. */
 #include "scroll_menu.h"
+/* Puts a scroll menu back on its first row with no scroll under way. */
 
 void scroll_menu_reset_gtos(struct ScrollMenu *menu)
 {
     menu->selected = 0;
     menu->previous = 0;
     menu->scroll_direction = 0;
+}
+
+static void scroll_menu_clamp_selected(struct ScrollMenu *menu)
+{
+    int vis = menu->rows;
+    int cur = menu->selected;
+    int total = menu->count;
+    int half = vis >> 1;
+    int rem = vis - half;
+
+    if (cur - half < 0) {
+        cur = half;
+    }
+    if (cur + rem >= total) {
+        cur = total - rem;
+    }
+    if (cur >= total) {
+        cur = total - 1;
+    }
+    if (cur < 0) {
+        cur = 0;
+    }
+    menu->selected = cur;
+}
+
+/* Scroll menu: selects an item, clamped to the menu, remembering the previous selection. */
+
+void scroll_menu_set_selected(int menu_addr, int selected)
+{
+    struct ScrollMenu *menu = (struct ScrollMenu *)menu_addr;
+
+    menu->previous = menu->selected;
+    if (selected < 0) {
+        selected = 0;
+    }
+    if (selected >= menu->count) {
+        selected = menu->count - 1;
+    }
+    menu->selected = selected;
+}
+
+/* Scroll menu: takes the selected row as the previous one. */
+
+int scroll_menu_sync_previous_gtos(struct ScrollMenu *menu)
+{
+    unsigned char selected;
+
+    selected = menu->selected;
+    menu->previous = selected;
+    return selected;
+}
+
+/* Height in pixels of a scroll menu's visible rows and the gaps between them. */
+
+int scroll_menu_total_height(const struct ScrollMenu *menu)
+{
+    int rows;
+    int height;
+    int gap;
+
+    rows = menu->rows;
+    height = menu->item_height;
+    gap = menu->item_gap;
+    return rows * height + (rows - 1) * gap;
+}
+
+void menu_play_sfx(int);
+int menu_step_value(unsigned short buttons, int value, int count, int dec_mask, int inc_mask, int sound, int wrap);
+
+int scroll_menu_poll(struct ScrollMenu *menu, unsigned short *pad)
+{
+    unsigned short *p = pad;
+    struct ScrollMenu *m = menu;
+    register unsigned char cur __asm__("$16") = m->selected;
+    int r = -1;
+    unsigned short btn;
+
+    m->previous = cur;
+    btn = p[2];
+    if (btn & 0x9000) {
+        r = -2;
+    } else {
+        if (btn & 0x6000) {
+            int idx = (signed char)cur;
+            if ((*(char *)(((char *)m->items) + (idx << 3)) & 0x40) == 0) {
+                r = idx;
+                goto done;
+            }
+            menu_play_sfx(6);
+        }
+        m->selected = menu_step_value(p[2] | p[4], (signed char)cur, m->count, 16, 64, 0, m->wrap);
+    }
+done:
+    return r;
 }

@@ -15,6 +15,4 @@ void init_pad_bindings(PadBindings *bindings)
     }
 }
 
-asm(
-    "\t.comm\tg_boot_pad_mgr_state, 100\n"
-);
+char g_boot_pad_mgr_state[0x64];

@@ -2,10 +2,14 @@
 #include "car_physics.h"
 #include "course_line.h"
 
+enum {
+    LINE_END_CAR_STATE_AI = 2
+};
+
 int car_at_line_endpoint(CarPhys *car)
 {
     int count;
-    if (car->state != 2) return 0;
+    if (car->state != LINE_END_CAR_STATE_AI) return 0;
     if (car->line == 3) return 0;
     if (car->line == 4) return 0;
     if (car->ai_recovery_state != 0) return 0;

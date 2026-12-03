@@ -1,19 +1,19 @@
-extern unsigned int *g_gtmenu_pkt_ptr;
+#include "gt_render.h"
+#include "gtmenu_internal.h"
+
 
 void *emit_tpage_prim(unsigned int *ot, unsigned short tpage)
 {
     unsigned int *p = g_gtmenu_pkt_ptr;
-    register unsigned int prev_link __asm__("$5");
+    unsigned int link;
+    unsigned int ot_next;
 
     p[0] = 0x01000000;
+    link = (unsigned int)p << 8;
     p[1] = 0xe1000000 | tpage;
-    __asm__ volatile (
-        "lwl %0, 2(%1)\n\t"
-        "swl %2, 2(%1)\n\t"
-        "swl %0, 2(%3)"
-        : "=&r"(prev_link)
-        : "r"(ot), "r"((unsigned int)p << 8), "r"(p)
-        : "memory");
+    LWL_OFF(ot_next, ot, 2);
+    SWL_OFF(link, ot, 2);
+    SWL_OFF(ot_next, p, 2);
     g_gtmenu_pkt_ptr = p + 2;
     return p;
 }

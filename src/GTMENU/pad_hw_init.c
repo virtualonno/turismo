@@ -1,8 +1,8 @@
-extern char g_gtmenu_pad_dma_buf[];
-extern char g_gtmenu_pad_poll_state[];
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 void PadInitDirect();
 void PadStartCom();
-int crt_memset();
 
 void pad_hw_init(void)
 {

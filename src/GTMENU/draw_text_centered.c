@@ -1,8 +1,8 @@
 /* A line of text centred across a box at a given height, eight pixels a byte (Japan). */
 #include <string.h>
 #include "menu_box.h"
+#include "gtmenu_internal.h"
 
-int draw_kanji_text();
 
 void draw_text_centered(int ot, struct MenuBox *bounds, int y, unsigned int color, char *text)
 {

@@ -1,10 +1,12 @@
-int clamp_int(int a0, int a1, int a2)
+#include "gtos_internal.h"
+
+int clamp_int(int val, int lo, int hi)
 {
-    if (a0 < a1) {
-        return a1;
+    if (val < lo) {
+        return lo;
     }
-    if (a2 < a0) {
-        return a2;
+    if (hi < val) {
+        return hi;
     }
-    return a0;
+    return val;
 }

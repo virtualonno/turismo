@@ -1,4 +1,5 @@
 #include "psx_hw.h"
+#include "gtmenu_internal.h"
 
 /* The cursor point, one slot per interlace field. */
 struct CursorPos {

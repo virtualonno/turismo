@@ -1,5 +1,6 @@
+#include "gt_crt.h"
+
 extern char g_gtmenu_jp_pulse_init_state[];
-int crt_memset();
 
 void page_pulse_reset(void)
 {

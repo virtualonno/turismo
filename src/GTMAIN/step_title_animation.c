@@ -1,4 +1,5 @@
-extern short g_gtmain_title_anim_countdown;
+#include "gtmain_internal.h"
+
 extern unsigned char g_gtmain_title_anim_blink_parity;
 
 void step_title_animation(void)

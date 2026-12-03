@@ -8,7 +8,7 @@ int gtmenu_ot_insert(struct OtNode *node)
     struct OtNode *cur;
     int prio;
 
-    /* kept: the plain form compiles differently; cause not established */
+    /* local pointer preserves base-register addressing for used and limit */
     unsigned int *counter = &g_gtmenu_ot_pool.used;
     unsigned int total = *counter + node->len;
 

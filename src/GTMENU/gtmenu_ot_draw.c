@@ -1,6 +1,9 @@
 #include "ot_pool.h"
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "gtmenu_internal.h"
 
-void DrawOTag(u_long *ot);
 
 void gtmenu_ot_draw(int buf_idx)
 {

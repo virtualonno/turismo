@@ -1,3 +1,5 @@
+#include "gt_crt.h"
+
 typedef struct {
     int f0;
     short f4;
@@ -57,8 +59,6 @@ typedef struct {
 } MenuBrowserConfig;
 
 extern MenuBrowserConfig g_gtmenu_browser_config;
-int crt_strcpy();
-int crt_getenv();
 
 void init_menu_config(void)
 {

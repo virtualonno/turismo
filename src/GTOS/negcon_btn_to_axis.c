@@ -1,15 +1,26 @@
-int negcon_btn_to_axis(int a0)
+#include "gtos_internal.h"
+
+enum {
+    NEGCON_B2A_BTN_L = 10,
+    NEGCON_B2A_BTN_I = 14,
+    NEGCON_B2A_BTN_II = 15,
+    NEGCON_B2A_AXIS_I = 17,
+    NEGCON_B2A_AXIS_II = 18,
+    NEGCON_B2A_AXIS_L = 19
+};
+
+int negcon_btn_to_axis(int code)
 {
-    switch (a0) {
-    case 14:
-        a0 = 17;
+    switch (code) {
+    case NEGCON_B2A_BTN_I:
+        code = NEGCON_B2A_AXIS_I;
         break;
-    case 15:
-        a0 = 18;
+    case NEGCON_B2A_BTN_II:
+        code = NEGCON_B2A_AXIS_II;
         break;
-    case 10:
-        a0 = 19;
+    case NEGCON_B2A_BTN_L:
+        code = NEGCON_B2A_AXIS_L;
         break;
     }
-    return a0;
+    return code;
 }

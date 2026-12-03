@@ -5,9 +5,9 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "font.h"
+#include "gt_crt.h"
 
 void *lzss_decompress(void *, void *, int);
-void crt_memset(void *, int, int);
 
 void font_load_atlas(FontState *font, unsigned int page, void *src)
 {
@@ -24,14 +24,14 @@ void font_load_atlas(FontState *font, unsigned int page, void *src)
     LoadImage(&rect, lzss_decompress(buf, src, 0x8000));
     crt_memset(font, 0, sizeof(FontState));
     {
-        register unsigned int col __asm__("$7");
+        unsigned int col;
         font->clut = (tx >> 4) | (ty << 6);
         font->code = 0x64;
         font->tp_id = page;
         font->abr = 1;
         font->tp = 0;
         col = 0x80808000;
-        __asm__ volatile("swl %0, 14(%1)" : : "r"(col), "r"(font) : "memory");
+        __asm__ volatile("swl %1, %0" : "=m"(font->b) : "r"(col) : "memory");
     }
     DrawSync(0);
 }

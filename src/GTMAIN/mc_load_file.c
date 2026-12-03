@@ -1,7 +1,6 @@
 /* Memory card file load: reads a file's whole 8 KB blocks and waits for the card. */
-void mc_select_port();
-int mc_wait();
-int mc_start_read();
+#include "gtmain_internal.h"
+
 static int mc_load_file(int port, char *name, void *buf, int blocks)
 {
     mc_select_port(port);

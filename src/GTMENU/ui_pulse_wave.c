@@ -1,10 +1,12 @@
+#include "gtmenu_internal.h"
+
 int ui_pulse_wave(int phase)
 {
-    int v1;
+    int wave;
 
-    v1 = 0xff - (phase & 0x1ff);
-    if (v1 < 0) {
-        v1 = 0 - v1;
+    wave = 0xff - (phase & 0x1ff);
+    if (wave < 0) {
+        wave = 0 - wave;
     }
-    return v1;
+    return wave;
 }

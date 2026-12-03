@@ -1,49 +1,5 @@
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-    short w;
-    short h;
-} LinkUnderlineRect;
-
-typedef struct {
-    short w;
-    unsigned short h;
-    unsigned short dy;
-    unsigned short after_dy_padding;
-    short left;
-    short right;
-} FontState;
-
-typedef struct {
-    int f0;
-    int flags;
-} PageLayoutCell;
-
-typedef struct {
-    unsigned short cur_x;
-    unsigned short cur_y;
-    unsigned char before_flags_padding[4];
-    int flags;
-    unsigned char padC[0x14];
-    int link_color;
-    unsigned char before_cur_color_padding[0x08];
-    int cur_color;
-    unsigned char before_font_padding[0x18];
-    FontState font;
-    unsigned char after_font_padding[2];
-    short bottom;
-    unsigned char after_bottom_padding[0x0C];
-    void *f64;
-    int *f68;
-    PageLayoutCell *f6C;
-    unsigned char before_wrap_bottom_padding[2];
-    unsigned short f72;
-} PageCursorState;
-
-typedef struct {
-    unsigned short left;
-    unsigned short right;
-} PageBounds;
+#include "page_draw.h"
+#include "page_layout_types.h"
 
 typedef struct {
     int f0;
@@ -51,20 +7,15 @@ typedef struct {
     int f8;
     unsigned char *text;
     int len;
-} TextNode;
+} PageTextDrawNode;
 
 extern PageBounds g_gtmenu_page_default_bounds;
-extern PageCursorState g_gtmenu_page_cursor_state;
+extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
-void apply_text_align(void);
-int page_align_x(int);
-void draw_outlined_glyph(unsigned short, void *, unsigned int, int);
-void end_image_wrap(void);
-void draw_link_underline(void *, LinkUnderlineRect);
+void draw_link_underline(void *, PageLinkUnderlineRect);
 void add_page_link_rect();
-unsigned short jis_to_sjis(unsigned short);
 
-void draw_page_text(void *ot, TextNode **node_p)
+void draw_page_text(void *ot, PageTextDrawNode **node_p)
 {
     int saved_color = g_gtmenu_page_cursor_state.cur_color;
     unsigned short fh = g_gtmenu_page_cursor_state.font.h;
@@ -72,7 +23,7 @@ void draw_page_text(void *ot, TextNode **node_p)
     int total_w = (*node_p)->len * g_gtmenu_page_cursor_state.font.w / 2;
     short fw = g_gtmenu_page_cursor_state.font.w;
     int idx = 0;
-    LinkUnderlineRect r = { 0, 0, 0, 0 };
+    PageLinkUnderlineRect r = { 0, 0, 0, 0 };
 
     if ((*node_p)->flags & 0x80000000) {
         return;

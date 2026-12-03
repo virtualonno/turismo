@@ -1,3 +1,5 @@
+#include "gtend_internal.h"
+
 unsigned int gtos_state_checksum(const unsigned char *buf, unsigned int len)
 {
     unsigned int sum = 0xaaaa;

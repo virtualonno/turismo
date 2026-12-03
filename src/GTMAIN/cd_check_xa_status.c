@@ -1,7 +1,8 @@
 #include <sys/types.h>
 #include <libapi.h>
+#include <libcd.h>
+#include "gtmain_internal.h"
 
-extern unsigned char g_gtmain_cd_active_cmd_state;
 int cd_poll_disc_ready();
 
 int cd_check_xa_status(int issue_poll)

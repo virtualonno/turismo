@@ -23,6 +23,15 @@ struct ScrollMenu {
     signed char scroll_timer;
 };
 
+/* Visible rows recorded by scroll_menu_draw; idx is terminated by -1. */
+typedef struct ScrollMenuLayout {
+    short scroll_off;
+    signed char idx[24];
+    unsigned char alpha[24];
+    short x[24];
+    short y[24];
+} ScrollMenuLayout;
+
 /* Scroll menu input results other than a chosen row. */
 #define SCROLL_MENU_NONE (-1)
 #define SCROLL_MENU_CANCEL (-2)

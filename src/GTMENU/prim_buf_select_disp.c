@@ -4,9 +4,8 @@
 #include <libgpu.h>
 
 #include "disp_state.h"
+#include "gtmenu_internal.h"
 
-extern DispState g_gtmenu_disp_state;
-void prim_buf_switch();
 
 void prim_buf_select_disp(int which)
 {

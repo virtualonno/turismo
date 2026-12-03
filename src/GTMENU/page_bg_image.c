@@ -1,16 +1,18 @@
 #include "page_background.h"
 #include "page_screen.h"
+#include "gt_crt.h"
+#include "heap.h"
+#include "gtmenu_internal.h"
+
+typedef struct {
+    PageNode *node;
+} PendingBgSlot;
 
 extern struct {
     int img_pos;
     int clut_pos;
 } g_gtmenu_bg_img_vram_pos;
 
-char *crt_strcpy(char *, const char *);
-int image_ext_flags(char *);
-int append_page_node(int, int);
-void heap_free(void *);
-int load_background_image(int, int, int);
 
 void set_page_background_image(int list, char *name)
 {
@@ -26,8 +28,7 @@ void set_page_background_image(int list, char *name)
     node->next = 0;
     if ((node->data.image->flags & 0x00100000U) != 0) {
         append_page_node(list, (int)node);
-        g_gtmenu_page_pending_bg_node = 0;
-        __asm__("" : : : "memory");
+        ((PendingBgSlot *)&g_gtmenu_page_pending_bg_node)->node = 0;
         node->data.image->size.dim.h = 480;
     } else if ((node->data.image->flags & 0x00010000U) != 0) {
         heap_free(node->data.raw);

@@ -1,6 +1,9 @@
+#include <sys/types.h>
+#include <libcd.h>
+#include <libetc.h>
+#include "gtmenu_internal.h"
+
 extern unsigned char g_gtmenu_cd_mode_param[];
-void CdControl();
-void VSync();
 
 void model_lod_square_dists(unsigned char mode_bits)
 {

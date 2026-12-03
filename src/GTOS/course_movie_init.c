@@ -9,10 +9,10 @@ extern int g_gtos_preview_movie_dct_buf;
 extern int g_gtos_preview_movie_rl_buf;
 extern Movie *g_gtos_mdec_work_ptr;
 void course_movie_frame_done(void);
-void movie_init();
-void movie_set_ring();
-void movie_set_rl_buffers();
-void movie_set_slice_buffers();
+void movie_init(Movie *movie, int is24);
+void movie_set_ring(int capacity, u_long **frames);
+void movie_set_rl_buffers(u_long *buf0, u_long *buf1);
+void movie_set_slice_buffers(int buf0, int buf1);
 
 void course_movie_init(void)
 {

@@ -16,7 +16,8 @@ typedef struct {
     unsigned char reset_gpu;    /* nonzero: ResetGraph(1) instead of DrawSync */
     unsigned char wait_vblank;  /* nonzero: also wait for the next vblank before the swap */
     unsigned char no_ot;        /* nonzero: no primitive buffer reset or OT draw */
-} FrameLoop;
+} BootFrameLoop;
+typedef BootFrameLoop FrameLoop;
 
 extern FrameLoop *g_boot_frame_loop;          /* the loop boot_frame_loop_run is running */
 extern void (*g_boot_frame_vblank_cb)(void);  /* its vblank callback, or frame_loop_noop */

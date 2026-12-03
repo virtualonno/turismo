@@ -1,9 +1,8 @@
 #include <sys/types.h>
 #include <libgte.h>
+#include "gtmain_internal.h"
 
 extern short k_gtmain_cos_from_sin_q12_table[4098];
-int asin_fixed(short);
-int atan2_short(int, int);
 
 void rotation_from_matrix(SVECTOR *rot, MATRIX *mat)
 {

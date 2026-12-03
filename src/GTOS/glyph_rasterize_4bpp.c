@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 extern unsigned short k_kanji_nibble_aa_lut[16];
 
 void glyph_rasterize_4bpp(unsigned char *dst, const unsigned short *src, int stride)

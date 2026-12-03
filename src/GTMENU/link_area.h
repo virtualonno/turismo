@@ -5,11 +5,13 @@
 #define AREA_RECT   1   /* coords: left, top, right, bottom */
 #define AREA_CIRCLE 2   /* coords[0]: radius; coords[2], coords[3]: centre x, y */
 
-typedef union {
+union LinkAreaCoords {
     short s[4];
     unsigned short u[4];
     void *ptr[2];
-} __attribute__((aligned(4))) LinkAreaCoords;
+} __attribute__((aligned(4)));
+
+typedef union LinkAreaCoords LinkAreaCoords;
 
 struct LinkArea {
     struct LinkArea *next;

@@ -1,33 +1,17 @@
-typedef struct GlyphEntry {
-    struct GlyphEntry *left, *right;
-    unsigned short u, v, code;
-    short pad;
-} GlyphEntry;
+#include "kanji_glyph_cache.h"
 
-typedef struct GlyphCache {
-    unsigned char *pixels;
-    int entry_pool;
-    GlyphEntry *root, *next;
-    short uBase;
-    unsigned char vBase;
-    char after_vbase_padding[9];
-    short x, y, width, height;
-    short color_palette_reserved[4];
-    short stride;
-} GlyphCache;
-
-unsigned char *glyph_cache_lookup_gtos(GlyphCache *cache, unsigned short code, int *u, int *v)
+unsigned char *glyph_cache_lookup_gtos(MenuGlyphCache *cache, unsigned short code, int *u, int *v)
 {
     GlyphEntry *entry, *parent, *newEntry;
     unsigned int mask;
     unsigned short side;
     int uBase, y, x, height, vBase;
-    register int width __asm__("$14");
+    int width;
     int nextX, nextY;
 
     side = 0;
     parent = 0;
-    entry = cache->root;
+    entry = (GlyphEntry *)cache->root;
     mask = 1;
     while (entry != 0) {
         if (code == entry->code) {
@@ -49,9 +33,9 @@ unsigned char *glyph_cache_lookup_gtos(GlyphCache *cache, unsigned short code, i
     width = cache->width;
     height = cache->height;
     vBase = cache->vBase;
-    uBase &= 63;
-    uBase <<= 2;
+    vBase &= 0xff;
     y = nextY;
+    uBase = (uBase & 0x3f) << 2;
     nextX = x + 16;
     if (nextX > width || y + 16 > height) {
         *u = uBase;
@@ -59,15 +43,15 @@ unsigned char *glyph_cache_lookup_gtos(GlyphCache *cache, unsigned short code, i
         return 0;
     }
 
-    { register int fits __asm__("$2"); fits = nextX < width; if (!fits) {
+    if (nextX >= width) {
         nextX = 0;
         nextY += 16;
-    } }
+    }
     cache->x = nextX;
     cache->y = nextY;
     *u = x + uBase;
     *v = y + vBase;
-    newEntry = cache->next;
+    newEntry = (GlyphEntry *)cache->next;
     cache->next = newEntry + 1;
     if (parent == 0)
         cache->root = newEntry;

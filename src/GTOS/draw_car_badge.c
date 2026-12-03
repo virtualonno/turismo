@@ -39,23 +39,23 @@ extern TextureSprite g_gtos_arcade_car_badge_sprites[];
 #endif
 void draw_sprite(TextureSprite *, int, int, int, int);
 
-void draw_car_badge(int a0, int a1, int a2, int a3, int a4)
+void draw_car_badge(int badge_type, int ot, int right_x, int y, int shade)
 {
-    switch (a0) {
+    switch (badge_type) {
     case 0:
         break;
     case 1:
-        draw_sprite(&g_gtos_arcade_car_badge_sprites[0], a1, a2 - g_gtos_arcade_car_badge_sprites[0].w, a3, a4);
+        draw_sprite(&g_gtos_arcade_car_badge_sprites[0], ot, right_x - g_gtos_arcade_car_badge_sprites[0].w, y, shade);
         break;
     case 2:
-        draw_sprite(&g_gtos_arcade_car_badge_sprites[1], a1, a2 - g_gtos_arcade_car_badge_sprites[1].w, a3, a4);
+        draw_sprite(&g_gtos_arcade_car_badge_sprites[1], ot, right_x - g_gtos_arcade_car_badge_sprites[1].w, y, shade);
         break;
     case 3:
-        draw_sprite(&g_gtos_arcade_car_badge_sprites[2], a1, a2 - g_gtos_arcade_car_badge_sprites[2].w, a3, a4);
+        draw_sprite(&g_gtos_arcade_car_badge_sprites[2], ot, right_x - g_gtos_arcade_car_badge_sprites[2].w, y, shade);
         break;
     case 4:
-        draw_sprite(&g_gtos_arcade_car_badge_sprites[1], a1, a2 - g_gtos_arcade_car_badge_sprites[1].w - g_gtos_arcade_car_badge_sprites[0].w, a3, a4);
-        draw_sprite(&g_gtos_arcade_car_badge_sprites[0], a1, a2 - g_gtos_arcade_car_badge_sprites[0].w, a3, a4);
+        draw_sprite(&g_gtos_arcade_car_badge_sprites[1], ot, right_x - g_gtos_arcade_car_badge_sprites[1].w - g_gtos_arcade_car_badge_sprites[0].w, y, shade);
+        draw_sprite(&g_gtos_arcade_car_badge_sprites[0], ot, right_x - g_gtos_arcade_car_badge_sprites[0].w, y, shade);
         break;
     }
 }
@@ -64,16 +64,16 @@ void draw_car_badge(int a0, int a1, int a2, int a3, int a4)
 #include "car_spec.h"
 
 extern TextureSprite g_gtos_arcade_drivetrain_sprites[];
-int pack_gray_rgb();
-void draw_text_spaced();
-void format_power();
+int pack_gray_rgb(int gray);
+void draw_text_spaced(int ot, int x, int y, char *text, int pitch, int font);
+void format_power(char *text, int value, char *suffix);
 void draw_sprite();
-int draw_text_kerned();
-int font_text_width_spaced();
-void bmp_font_select();
-void font_set_code();
-void bmp_font_set_color();
-int bmp_font_draw_string();
+int draw_text_kerned(int ot, int x, int y, int text, int spacing);
+int font_text_width_spaced(int font, char *str, int spacing);
+void bmp_font_select(int font);
+void font_set_code(int code);
+void bmp_font_set_color(unsigned int rgb);
+int bmp_font_draw_string(int ot, int x, int y, int str);
 
 extern const char k_gtos_str_ps_unit_jp[];
 extern const char k_gtos_jp_car_class_label[];
@@ -188,16 +188,7 @@ asm(
 );
 #endif
 
-struct Info {
-    signed char f0;
-    signed char f1;
-    short f2;
-    short f4;
-    short f6;
-    short f8;
-    unsigned char f10;
-    unsigned char f11;
-};
+#include "menu_list.h"
 struct Car {
     char pad[9];
     unsigned char f9;
@@ -209,26 +200,26 @@ void draw_car_badge(int, int, int, int, int);
 void draw_car_specs(int, int, int, int, int, int, int, int, int);
 void draw_car_stat_bars(int, int, int, int, int, int);
 
-void draw_machine_card_overlay(int a0, struct Info *a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13)
+void draw_machine_card_overlay(int ot, struct Info *info, int stats_buf, int player, int show_badge, int badge_x, int badge_y, int spec_x, int spec_y, int small, int label_x, int label_y, int bars_x, int bars_y)
 {
     int v;
 
-    v = a1->f11 >> 1;
-    if (a1->f1 >= 0) {
-        if (a4 != 0) {
-            draw_car_badge(k_gtos_arcade_car_badge_base[g_gtos_menu_cmd_maker_p1[a3]][a1->f1].f9 & 0xf, a0, a1->f6 + a5, a6, v);
+    v = info->prev_alpha >> 1;
+    if (info->previous >= 0) {
+        if (show_badge != 0) {
+            draw_car_badge(k_gtos_arcade_car_badge_base[g_gtos_menu_cmd_maker_p1[player]][info->previous].f9 & 0xf, ot, info->prev_x + badge_x, badge_y, v);
         }
-        if (g_gtos_car_sel_step_p1[a3] == 1) {
-            draw_car_specs(a0, g_gtos_menu_cmd_maker_p1[a3], a1->f1, a1->f6 + a7, a8, a1->f6 + a10, a11, v, a9);
-            draw_car_stat_bars(a0, a2, a1->f6 + a12, a13, a1->f11, a1->f1);
+        if (g_gtos_car_sel_step_p1[player] == 1) {
+            draw_car_specs(ot, g_gtos_menu_cmd_maker_p1[player], info->previous, info->prev_x + spec_x, spec_y, info->prev_x + label_x, label_y, v, small);
+            draw_car_stat_bars(ot, stats_buf, info->prev_x + bars_x, bars_y, info->prev_alpha, info->previous);
         }
     }
-    v = a1->f10 >> 1;
-    if (a4 != 0) {
-        draw_car_badge(k_gtos_arcade_car_badge_base[g_gtos_menu_cmd_maker_p1[a3]][a1->f0].f9 & 0xf, a0, a1->f2 + a5, a6, v);
+    v = info->alpha >> 1;
+    if (show_badge != 0) {
+        draw_car_badge(k_gtos_arcade_car_badge_base[g_gtos_menu_cmd_maker_p1[player]][info->current].f9 & 0xf, ot, info->x + badge_x, badge_y, v);
     }
-    if (g_gtos_car_sel_step_p1[a3] == 1) {
-        draw_car_specs(a0, g_gtos_menu_cmd_maker_p1[a3], a1->f0, a1->f2 + a7, a8, a1->f2 + a10, a11, v, a9);
-        draw_car_stat_bars(a0, a2, a1->f2 + a12, a13, a1->f10, a1->f0);
+    if (g_gtos_car_sel_step_p1[player] == 1) {
+        draw_car_specs(ot, g_gtos_menu_cmd_maker_p1[player], info->current, info->x + spec_x, spec_y, info->x + label_x, label_y, v, small);
+        draw_car_stat_bars(ot, stats_buf, info->x + bars_x, bars_y, info->alpha, info->current);
     }
 }

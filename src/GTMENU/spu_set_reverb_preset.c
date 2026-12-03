@@ -1,4 +1,5 @@
 #include "spu_voice.h"
+#include "gtmenu_internal.h"
 
 typedef char *va_list;
 #define va_arg(ap, type) (*(type *)(((ap) += sizeof(type)) - sizeof(type)))

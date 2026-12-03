@@ -6,9 +6,9 @@ short vram_clear_rect[4] = { 0, 0, 640, 512 };
 #include "cd_load.h"
 
 extern char k_boot_splash_eu_warning_gtzip[];
-void load_gtzip_tim();
-void disp_set_mode();
-void disp_set_mask();
+void load_gtzip_tim(int clut_xy, int image_xy, void *zip);
+void disp_set_mode(int flags);
+void disp_set_mask(int on);
 void disp_apply_envs();
 void DrawSync();
 void ClearImage();
@@ -43,3 +43,5 @@ void show_region_screen(void)
     int unused[4]; /* kept: this unused local gives the routine its 16-byte stack frame */
 }
 #endif
+
+int g_boot_cd_lba;

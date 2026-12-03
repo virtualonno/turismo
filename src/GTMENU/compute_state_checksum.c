@@ -1,5 +1,7 @@
 /* The saved state's checksum: a CRC-16 with the CCITT polynomial (seed 0x3770) in
    the low half, an add-and-xor sum of the bytes (seed 0xaaaa) in the high half. */
+#include "gtmenu_internal.h"
+
 unsigned int compute_state_checksum(const unsigned char *data, unsigned int size)
 {
     unsigned int sum = 0xaaaa;

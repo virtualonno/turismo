@@ -1,14 +1,11 @@
 /* Draws the championship standings: each car's place, name and points, player 1's car in yellow. */
 #include "car_physics.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+#include "race_font.h"
 
-extern signed char g_gtmain_champ_place_points[20];
-extern int g_gtmain_champ_standings_head;
-int car_name_by_index();
 int font_set_face();
 int font_set_tint();
-int font_string_width();
-int font_print_string();
-void crt_sprintf_gtos_alias();
 
 void draw_championship_standings(int ot, int y, int rows, int totals_only)
 {
@@ -17,12 +14,12 @@ void draw_championship_standings(int ot, int y, int rows, int totals_only)
     int highlight;
     char text[64];
 
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     car = (CarSlot *)g_gtmain_champ_standings_head;
     if (car != 0) {
         row = 0;
         highlight = 1;
-        /* kept: the plain form compiles differently; cause not established */
+        /* explicit loop-break header preserves GCC 2.7.2 branch layout */
         for (;;) {
             if (row < rows) {
                 font_set_tint(car->driver == highlight ? 0x808000 : 0x808080);

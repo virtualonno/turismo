@@ -2,15 +2,15 @@
    sliding a row in and the other out when the cursor moves the window. */
 #include "race_font.h"
 #include "setting_slider.h"
+#include "gtmain_internal.h"
 
-extern char blink_on;
 int menu_palette_color_gtmain(int, int);
 void draw_arrow_up_gtmain(int, int, int, int);
 void draw_arrow_down_gtmain(int, int, int, int);
 void setting_slider_row_draw(unsigned int *ot, short *meter, int x, int y, int intensity, int shaded);
 void font_set_face(int);
 void font_set_mode(int);
-void *add_tpage_prim(unsigned int *ot, unsigned short arg1);
+void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
 
 void setting_slider_list_draw(unsigned int *ot, SettingSliderList *list, int x, int top, int unused, int shade)
 {

@@ -2,12 +2,11 @@
 
 #include "race_gap.h"
 #include "race_timing.h"
+#include "gt_crt.h"
 
 extern char gap_text[];
 extern int frame_rate;
 int format_race_time();
-int crt_strcpy();
-int crt_memmove();
 
 typedef struct {
     char before_kind_padding[26];

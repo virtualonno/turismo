@@ -1,7 +1,6 @@
-extern int g_gtmenu_page_doc_list;
-void free_page_nodes();
-void free_page_anchors();
-int heap_free();
+#include "heap.h"
+#include "gtmenu_internal.h"
+
 
 void page_layout_free(void)
 {

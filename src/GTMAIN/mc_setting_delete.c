@@ -1,12 +1,4 @@
-struct SettingEntry {
-    char data[0x72];
-    short used;
-};
-
-struct SettingData {
-    char header[0x200];
-    struct SettingEntry entries[120];
-};
+#include "setting.h"
 
 void mc_setting_delete(struct SettingData *settings, int slot)
 {

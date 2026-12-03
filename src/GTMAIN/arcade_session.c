@@ -1,52 +1,8 @@
 #include "pause_menu.h"
 #include "arcade_opponents.h"
 #include "course_indices.h"
-
-typedef struct {
-    unsigned char id;
-    unsigned char colour;
-    short w[96];
-} CarData;
-
-typedef struct {
-    char c[9];
-} ReplayModeTag;
-
-typedef struct {
-    int flag;
-    char data[400];
-    short ver;
-    char name[10];
-    short s0;
-    short s1;
-    char text0[96];
-    char text1[96];
-    CarData car;
-    ReplayModeTag tag;
-    unsigned char b815;
-    unsigned char mode;
-    unsigned char sub;
-    unsigned char opt;
-    unsigned char carid;
-    unsigned char b820;
-    unsigned char b821;
-    unsigned char b822;
-    unsigned char b823;
-} SaveHead;
-
-typedef struct {
-    unsigned char mode;
-    unsigned char sub;
-    unsigned char opt;
-    unsigned char pad;
-    CarData car;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    char before_save_padding[38];
-#else
-    char before_save_padding[34];
-#endif
-    SaveHead save;
-} GameState;
+#include "replay_session_state.h"
+#include "gtmain_internal.h"
 
 extern unsigned char g_gtmain_selectable_lap_counts[];
 extern int replay_mode;
@@ -66,36 +22,11 @@ unsigned char g_arcade_tt_pause_menu[] = { 1, PAUSE_ITEM_GHOST, 3, 0 };
 unsigned char g_gtmain_selectable_lap_counts[12] = { 1, 2, 3, 5, 7, 10, 15, 20, 30 };
 #endif
 
-void init_race_car_specs(char *, int, int, int);
-void clear_opponent_lineup(void);
-void validate_ghost_replay();
-void init_ghost_car_spec(int);
-void reset_loaded_cars(void);
-int load_race_car_models();
-void build_car_tinted_palettes(int);
-void reset_loaded_course(void);
-void load_course(int);
-void load_arcade_records(void);
-int arcade_race_result(void);
-void load_time_attack_records(int);
-int time_attack_result(int);
-void clear_battle_times(void);
-int battle_result();
-int race_and_replay(void);
-void select_2p_course(void);
-int run_race_loop(void);
-void set_pause_menu_items();
-void set_race_result_headings(int);
-void load_race_sfx_bank(int);
-int quick_menu_arcade_hifi(int);
-int quick_menu_single_race(int);
-int quick_menu_time_attack(int);
-int quick_menu_time_attack_start(void);
-int quick_menu_2p_battle(int);
+void set_pause_menu_items(char **table);
 
 void run_arcade_session(void)
 {
-    int s0;
+    int menu_arg;
     int r;
 
     load_race_sfx_bank(0);
@@ -110,10 +41,10 @@ void run_arcade_session(void)
         init_race_car_specs(g_gtmain_car_param_db_buf, 1, 0, 3);
         reset_loaded_course();
         set_race_result_headings(0);
-    L_c0_retry:
+    retry_single_race:
         g_gtmain_player_car_slot_meta[0] = 5;
         reset_loaded_cars();
-        s0 = 1;
+        menu_arg = 1;
         *(short *)&g_gtmain_race_lap_limit = 2;
         g_gtmain_configured_car_count = 6;
         g_gtmain_session_settings[2] = 1;
@@ -123,17 +54,17 @@ void run_arcade_session(void)
                 break;
             }
         }
-    L_c0_menu:
-        r = quick_menu_single_race(s0);
+    single_race_quick_menu:
+        r = quick_menu_single_race(menu_arg);
         if (r == -1) {
             break;
         }
         if (r != 0) {
-            goto L_c0_retry;
+            goto retry_single_race;
         }
         replay_mode = 1;
         run_race_loop();
-        goto L_c0_menu;
+        goto single_race_quick_menu;
 
     case 1:
         current_course = find_arcade_course_index(current_course);
@@ -154,25 +85,25 @@ void run_arcade_session(void)
         if (quick_menu_time_attack_start() == -1) {
             break;
         }
-    L_c1_retry:
+    retry_time_attack:
         init_ghost_car_spec(1);
         g_gtmain_player_car_slot_meta[0] = 0;
         load_time_attack_records(0);
-        s0 = 1;
+        menu_arg = 1;
         if (race_and_replay() != 4) {
             time_attack_result(0);
         }
-    L_c1_menu:
-        r = quick_menu_time_attack(s0);
+    time_attack_quick_menu:
+        r = quick_menu_time_attack(menu_arg);
         if (r == -1) {
             break;
         }
         if (r != 0) {
-            goto L_c1_retry;
+            goto retry_time_attack;
         }
         replay_mode = 1;
         run_race_loop();
-        goto L_c1_menu;
+        goto time_attack_quick_menu;
 
     case 2:
         g_gtmain_player_car_slot_meta[0] = 0;
@@ -184,23 +115,23 @@ void run_arcade_session(void)
         init_race_car_specs(g_gtmain_car_param_db_buf, 1, 2, 3);
         reset_loaded_course();
         set_race_result_headings(0);
-    L_c2_retry:
+    retry_2p_battle:
         clear_battle_times();
-        s0 = 1;
+        menu_arg = 1;
         if (race_and_replay() != 4) {
             battle_result();
         }
-    L_c2_menu:
-        r = quick_menu_2p_battle(s0);
+    battle_2p_quick_menu:
+        r = quick_menu_2p_battle(menu_arg);
         if (r == -1) {
             break;
         }
         if (r != 0) {
-            goto L_c2_retry;
+            goto retry_2p_battle;
         }
         replay_mode = 1;
         run_race_loop();
-        goto L_c2_menu;
+        goto battle_2p_quick_menu;
 
     case 6:
         frame_rate_mode = 1;
@@ -213,23 +144,23 @@ void run_arcade_session(void)
         init_race_car_specs(g_gtmain_car_param_db_buf, 1, 1, 3);
         reset_loaded_course();
         set_race_result_headings(0);
-    L_c6_retry:
+    retry_hifi_time_attack:
         g_gtmain_player_car_slot_meta[0] = 0;
         load_time_attack_records(1);
-        s0 = 1;
+        menu_arg = 1;
         if (race_and_replay() != 4) {
             time_attack_result(1);
         }
-    L_c6_menu:
-        r = quick_menu_arcade_hifi(s0);
+    hifi_time_attack_quick_menu:
+        r = quick_menu_arcade_hifi(menu_arg);
         if (r == -1) {
             break;
         }
         if (r != 0) {
-            goto L_c6_retry;
+            goto retry_hifi_time_attack;
         }
         replay_mode = 1;
         run_race_loop();
-        goto L_c6_menu;
+        goto hifi_time_attack_quick_menu;
     }
 }

@@ -1,8 +1,7 @@
 /* GPU packet buffers: start filling buffer idx, from its base up to base + size. */
-extern int g_gtend_gpu_pkt_buf_size;
-extern int g_gtend_prim_buf_cur;
+#include "gtend_internal.h"
+
 extern int g_gtend_gpu_pkt_limit;
-extern int g_gtend_gpu_pkt_bufs_buf[];
 extern int g_gtend_gpu_pkt_buf_idx;
 
 void prim_buf_select(int idx)

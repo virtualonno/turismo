@@ -1,17 +1,9 @@
 /* Pad: turns a pad's answer into its buttons, edges and auto-repeat for the frame. */
 #include "player_pad.h"
 
-/* A pad's answer as libpad receives it. */
-typedef struct PadPacket {
-    unsigned char status;       /* 0: a pad answered */
-    unsigned char type;         /* PAD_TYPE_* in the high nibble */
-    unsigned short buttons;     /* one bit per button, 0 while pressed */
-    unsigned char analog[4];    /* neGcon: twist, I, II, L */
-} PadPacket;
-
 void pad_buttons_clear();
 void pad_buttons_update(PadState *pad, unsigned short buttons);
-int pad_repeat_step(KeyRepeat *, unsigned short);
+int pad_repeat_step(KeyRepeat *timer, int pressed);
 
 void pad_decode_packet(PadState *pad, PadPacket *packet)
 {
@@ -41,14 +33,14 @@ void pad_decode_packet(PadState *pad, PadPacket *packet)
                 int a = packet->analog[1];
                 int b = packet->analog[2];
                 int c = packet->analog[3];
-                if (a >= 0x68) {
-                    btn |= 0x4000;
+                if (a >= PAD_NEGCON_PRESS_THRESH) {
+                    btn |= PAD_BTN_CROSS;
                 }
-                if (b >= 0x68) {
-                    btn |= 0x8000;
+                if (b >= PAD_NEGCON_PRESS_THRESH) {
+                    btn |= PAD_BTN_SQUARE;
                 }
-                if (c >= 0x68) {
-                    btn |= 0x0400;
+                if (c >= PAD_NEGCON_PRESS_THRESH) {
+                    btn |= PAD_BTN_L1;
                 }
             }
             break;
@@ -56,39 +48,41 @@ void pad_decode_packet(PadState *pad, PadPacket *packet)
     }
     pad_buttons_update(pad, btn);
 update_repeat:
+    mask = 0;
 #else
-    register int btn __asm__("$19");
-    register int mask __asm__("$18");
+    unsigned short btn;
+    int mask;
     int i;
 
     if (packet == 0 || packet->status != 0) {
-        pad_buttons_clear(pad);
         btn = 0;
+        pad_buttons_clear(pad);
+        mask = 0;
     } else {
-        register unsigned int h __asm__("$2") = packet->buttons;
-        register int raw __asm__("$6") = ~h;
+        unsigned int h = packet->buttons;
+        int raw = ~h;
         btn = raw;
         if ((packet->type & 0xf0) == PAD_TYPE_NEGCON) {
             int a = packet->analog[1];
             int b = packet->analog[2];
             int c = packet->analog[3];
-            if (a >= 0x68) {
-                btn = raw | 0x4000;
+            if (a >= PAD_NEGCON_PRESS_THRESH) {
+                btn = raw | PAD_BTN_CROSS;
             }
-            if (b >= 0x68) {
-                btn |= 0x8000;
+            if (b >= PAD_NEGCON_PRESS_THRESH) {
+                btn |= PAD_BTN_SQUARE;
             }
-            if (c >= 0x68) {
-                btn |= 0x0400;
+            if (c >= PAD_NEGCON_PRESS_THRESH) {
+                btn |= PAD_BTN_L1;
             }
         }
         pad_buttons_update(pad, btn);
+        mask = 0;
     }
 #endif
-    mask = 0;
     for (i = 0; i < 16; i++) {
         int bit = 1 << i;
-        mask |= bit & pad_repeat_step(&p->key_repeat[i], btn & bit);
+        mask |= bit & pad_repeat_step(&p->key_repeat[i], (unsigned short)(btn & bit));
     }
     p->rep = mask;
 }

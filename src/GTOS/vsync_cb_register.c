@@ -1,9 +1,9 @@
 /* Vsync callbacks: inserts a node into the list, after every node of lower or equal prio. */
 #include "callback.h"
+#include <sys/types.h>
+#include <libapi.h>
 
 extern CbNode *g_gtos_vsync_cb_head;
-void EnterCriticalSection();
-void ExitCriticalSection();
 
 void vsync_cb_register(CbNode *node)
 {

@@ -1,8 +1,7 @@
 /* Memory card: creates a file of blocks 8 KB blocks on the selected card. */
 #include <sys/file.h>
+#include "gtmain_internal.h"
 
-int mc_open_file_gtmenu();
-int mc_close_file();
 
 int mc_create_file(char *name, int blocks)
 {

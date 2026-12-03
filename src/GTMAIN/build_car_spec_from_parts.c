@@ -1,12 +1,11 @@
+#include "car_setup.h"
+#include "engine_curve.h"
 #include "part_table.h"
-extern void * crt_memcpy();
-struct PartEntry {
-    short type;
-    short table;
-    unsigned int *commands;
-};
+#include "gt_crt.h"
 
-extern unsigned int k_gtmain_part_cmd_body_spec[7];
+void *copy_car_base_spec(CarSpec *, const void *);
+
+extern unsigned int k_gtmain_part_cmd_adjustment[7];
 extern unsigned int k_gtmain_part_cmd_brakes[4];
 extern unsigned int k_gtmain_part_cmd_clutch[7];
 extern unsigned int k_gtmain_part_cmd_flywheel[5];
@@ -16,130 +15,152 @@ extern unsigned int k_gtmain_part_cmd_driveshaft[4];
 extern unsigned int k_gtmain_part_cmd_racing_mod[6];
 extern unsigned int k_gtmain_part_cmd_suspension[11];
 extern unsigned int k_gtmain_part_cmd_tires[5];
-static unsigned int k_gtmain_part_cmd_turbo_boost[7] = { 16795000, 16796025, 16797050, 16798075, 16799100, 16800125, 0 };
-static unsigned char k_gtmain_part_cmd_torque_curve[68] = {
-    0x3e, 0x01, 0x10, 0x02, 0x40, 0x05, 0x10, 0x02, 0x42, 0x09, 0x10, 0x02, 0x44, 0x0d, 0x10, 0x02,
-    0x46, 0x11, 0x10, 0x02, 0x48, 0x15, 0x10, 0x02, 0x4a, 0x19, 0x10, 0x02, 0x4c, 0x1d, 0x10, 0x02,
-    0x4e, 0x21, 0x10, 0x02, 0x50, 0x25, 0x10, 0x02, 0x52, 0x29, 0x10, 0x02, 0x54, 0x2d, 0x10, 0x02,
-    0x56, 0x31, 0x10, 0x02, 0x58, 0x35, 0x10, 0x02, 0x5a, 0x39, 0x10, 0x02, 0x5c, 0x3d, 0x10, 0x02,
-    0x00, 0x00, 0x00, 0x00,
-}; /* fallback: no type evidence */
-static struct PartEntry k_gtmain_part_dispatch_table[24] = {
-    { 2, 13, 0 },
-    { 1, 14, k_gtmain_part_cmd_body_spec },
-    { 3, 15, (void *)&k_gtmain_part_cmd_torque_curve },
-    { 1, 16, k_gtmain_part_cmd_brakes },
-    { 4, 17, 0 },
-    { 1, 18, k_gtmain_part_cmd_clutch },
-    { 1, 19, (void *)&k_gtmain_part_cmd_torque_curve },
-    { 1, 20, (void *)&k_gtmain_part_cmd_torque_curve },
-    { 1, 21, (void *)&k_gtmain_part_cmd_torque_curve },
-    { 1, 22, k_gtmain_part_cmd_flywheel },
-    { 5, 23, k_gtmain_part_cmd_gearbox },
-    { 1, 24, (void *)&k_gtmain_part_cmd_torque_curve },
-    { 1, 25, k_gtmain_part_cmd_lightweight },
-    { 6, 26, (void *)&k_gtmain_part_cmd_torque_curve },
-    { 7, 27, (void *)&k_gtmain_part_cmd_torque_curve },
-    { 1, 28, (void *)&k_gtmain_part_cmd_torque_curve },
-    { 1, 29, k_gtmain_part_cmd_driveshaft },
-    { 8, 30, k_gtmain_part_cmd_racing_mod },
-    { 9, 31, 0 },
-    { 10, 32, 0 },
-    { 11, 33, k_gtmain_part_cmd_suspension },
-    { 1, 34, k_gtmain_part_cmd_tires },
-    { 12, 35, (void *)&k_gtmain_part_cmd_torque_curve },
-    { 0, 0, 0 },
+
+/* Turbo boost table copies 6 u8 boost-curve fields from part-row bytes 17..22
+ * into CarSpec bytes 0x178..0x17d (offsets 0x178..0x17d). */
+static unsigned int k_gtmain_part_cmd_turbo_boost[7] = {
+    PART_CMD_COPY(PART_COPY_U8, 17, 0x178),
+    PART_CMD_COPY(PART_COPY_U8, 18, 0x179),
+    PART_CMD_COPY(PART_COPY_U8, 19, 0x17a),
+    PART_CMD_COPY(PART_COPY_U8, 20, 0x17b),
+    PART_CMD_COPY(PART_COPY_U8, 21, 0x17c),
+    PART_CMD_COPY(PART_COPY_U8, 22, 0x17d),
+    PART_CMD_END,
 };
-int copy_car_base_spec(int, int);
-void build_car_spec_from_parts(char *dst, char *settings, struct DbHdr *db)
+
+/* Torque-curve scaling table multiplies the 16 u16 CarSpec torque bins at
+ * offsets 0x13e..0x15c by the part row's 16 u8 percentage multipliers (bytes 0..15). */
+static unsigned int k_gtmain_part_cmd_torque_curve[17] = {
+    PART_CMD_SCALE_U16(0,  0x13e), PART_CMD_SCALE_U16(1,  0x140),
+    PART_CMD_SCALE_U16(2,  0x142), PART_CMD_SCALE_U16(3,  0x144),
+    PART_CMD_SCALE_U16(4,  0x146), PART_CMD_SCALE_U16(5,  0x148),
+    PART_CMD_SCALE_U16(6,  0x14a), PART_CMD_SCALE_U16(7,  0x14c),
+    PART_CMD_SCALE_U16(8,  0x14e), PART_CMD_SCALE_U16(9,  0x150),
+    PART_CMD_SCALE_U16(10, 0x152), PART_CMD_SCALE_U16(11, 0x154),
+    PART_CMD_SCALE_U16(12, 0x156), PART_CMD_SCALE_U16(13, 0x158),
+    PART_CMD_SCALE_U16(14, 0x15a), PART_CMD_SCALE_U16(15, 0x15c),
+    PART_CMD_END,
+};
+
+static struct PartEntry k_gtmain_part_dispatch_table[24] = {
+    { PART_DISPATCH_BASE_CAR, PART_TABLE_CAR, 0 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_ADJUSTMENT, k_gtmain_part_cmd_adjustment },
+    { PART_DISPATCH_ENGINE_BALANCE, PART_TABLE_ENGINE_BALANCE, k_gtmain_part_cmd_torque_curve },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_BRAKES, k_gtmain_part_cmd_brakes },
+    { PART_DISPATCH_BRAKE_CTRL, PART_TABLE_BRAKE_CTRL, 0 },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_CLUTCH, k_gtmain_part_cmd_clutch },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_COMPRESSION, k_gtmain_part_cmd_torque_curve },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_COMPUTER, k_gtmain_part_cmd_torque_curve },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_DISPLACEMENT, k_gtmain_part_cmd_torque_curve },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_FLYWHEEL, k_gtmain_part_cmd_flywheel },
+    { PART_DISPATCH_GEARBOX, PART_TABLE_GEARBOX, k_gtmain_part_cmd_gearbox },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_INTERCOOLER, k_gtmain_part_cmd_torque_curve },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_WEIGHT_RED, k_gtmain_part_cmd_lightweight },
+    { PART_DISPATCH_MUFFLER, PART_TABLE_MUFFLER, k_gtmain_part_cmd_torque_curve },
+    { PART_DISPATCH_NA_TUNE, PART_TABLE_NA_TUNE, k_gtmain_part_cmd_torque_curve },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_PORT_POLISH, k_gtmain_part_cmd_torque_curve },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_DRIVESHAFT, k_gtmain_part_cmd_driveshaft },
+    { PART_DISPATCH_RACING_MOD, PART_TABLE_RACING_MOD, k_gtmain_part_cmd_racing_mod },
+    { PART_DISPATCH_STABILIZER_F, PART_TABLE_STABILIZER_F, 0 },
+    { PART_DISPATCH_STABILIZER_R, PART_TABLE_STABILIZER_R, 0 },
+    { PART_DISPATCH_SUSPENSION, PART_TABLE_SUSPENSION, k_gtmain_part_cmd_suspension },
+    { PART_DISPATCH_COMMANDS, PART_TABLE_TIRES, k_gtmain_part_cmd_tires },
+    { PART_DISPATCH_TURBO, PART_TABLE_TURBO, k_gtmain_part_cmd_torque_curve },
+    { PART_DISPATCH_END, 0, 0 },
+};
+
+void build_car_spec_from_parts(CarSpec *dst, TuneCar *settings, struct DbHdr *db)
 {
     struct PartEntry *part = k_gtmain_part_dispatch_table;
+    /* Walks the 23 contiguous u_short selection slots at the head of TuneCar:
+     * slot 0 = car_id, slot 1 = adjustment, slots 2..22 = parts[0..20]. */
     unsigned short *selection = (unsigned short *)settings;
 
     short type;
-    int dispatch;
+    int value;
     int first = (unsigned short)part->type;
 
     type = first;
-    if (first == 0)
+    if (first == PART_DISPATCH_END)
         return;
     do {
-        register int id __asm__("$6");
-        id = *selection;
+        int id = *selection;
         if (id != 0) {
             struct Tab *table;
             char *data;
-            dispatch = type;
-            if (dispatch == 2) {
+            value = type;
+            if (value == PART_DISPATCH_BASE_CAR) {
                 id &= 0xfff;
             }
             table = (struct Tab *)((char *)db + db->ents[part->table].off);
-            { register int idx __asm__("$2"); idx = id - 1; data = table->data + idx * table->stride; }
-            switch (dispatch) {
-            case 0:
+            data = table->data + (id - 1) * table->stride;
+            switch (value) {
+            case PART_DISPATCH_END:
                 return;
-            case 2:
-                copy_car_base_spec((int)dst, (int)data);
+            case PART_DISPATCH_BASE_CAR:
+                copy_car_base_spec(dst, data);
                 break;
-            case 1:
+            case PART_DISPATCH_COMMANDS:
             apply:
-                apply_part_commands(dst, data, part->commands, db);
+                apply_part_commands((char *)dst, data, part->commands, db);
                 break;
-            case 3:
-            case 7:
+            case PART_DISPATCH_ENGINE_BALANCE:
+            case PART_DISPATCH_NA_TUNE:
                 {
-                    unsigned char delta = data[18];
                     int i;
+                    value = ((EngineRpmPart *)data)->rpm_delta;
                     for (i = 0; i < 16; i++) {
-                        (dst + i)[52] += delta;
+                        dst->curve_rpm[i] += value;
                     }
-                    dst[50] += delta;
-                    dst[49] += delta;
+                    dst->max_rpm += value;
+                    dst->shift_rpm_hi += value;
                 }
                 goto apply;
-            case 4:
-                dst[46] = settings[64];
-                dst[47] = settings[77];
+            case PART_DISPATCH_BRAKE_CTRL:
+                dst->brake_f = settings->brake_f;
+                dst->brake_r = settings->brake_r;
                 break;
-            case 5:
-                crt_memcpy(dst + 26, settings + 46, 16);
+            case PART_DISPATCH_GEARBOX:
+                crt_memcpy(dst->gear_ratios, settings->gear_ratio, sizeof(dst->gear_ratios));
                 goto apply;
-            case 6:
-                *(short *)(dst + 384) = *(short *)(data + 20);
+            case PART_DISPATCH_MUFFLER:
+                dst->exhaust_bank_id = ((MufflerPart *)data)->exhaust_bank_id;
                 goto apply;
-            case 8:
-                dst[136] = settings[65];
-                dst[137] = settings[78];
+            case PART_DISPATCH_RACING_MOD:
+                dst->downforce_f = settings->downforce_f;
+                dst->downforce_r = settings->downforce_r;
                 goto apply;
-            case 9:
-                dst[111] = settings[66];
+            case PART_DISPATCH_STABILIZER_F:
+                dst->stabilizer_f = settings->stabilizer_f;
                 break;
-            case 10:
-                dst[123] = settings[79];
+            case PART_DISPATCH_STABILIZER_R:
+                dst->stabilizer_r = settings->stabilizer_r;
                 break;
-            case 11:
-                dst[278] = settings[68];
-                dst[108] = settings[67];
-                dst[110] = settings[69];
-                dst[115] = settings[70];
-                dst[119] = settings[71];
-                dst[117] = settings[72];
-                dst[121] = settings[73];
-                dst[279] = settings[81];
-                dst[109] = settings[80];
-                dst[122] = settings[82];
-                dst[127] = settings[83];
-                dst[131] = settings[84];
-                dst[129] = settings[85];
-                dst[133] = settings[86];
+            case PART_DISPATCH_SUSPENSION:
+                dst->ride_height_f = settings->ride_height_f;
+                dst->camber_f = settings->camber_f;
+                dst->spring_f = settings->spring_f;
+                dst->damper_f_f1_bump = settings->damper_f.f1_bump;
+                dst->damper_f_f1_rev = settings->damper_f.f1_rev;
+                dst->damper_f_f2_bump = settings->damper_f.f2_bump;
+                dst->damper_f_f2_rev = settings->damper_f.f2_rev;
+                dst->ride_height_r = settings->ride_height_r;
+                dst->camber_r = settings->camber_r;
+                dst->spring_r = settings->spring_r;
+                dst->damper_r_f1_bump = settings->damper_r.f1_bump;
+                dst->damper_r_f1_rev = settings->damper_r.f1_rev;
+                dst->damper_r_f2_bump = settings->damper_r.f2_bump;
+                dst->damper_r_f2_rev = settings->damper_r.f2_rev;
                 goto apply;
-            case 12:
-                dst[45] = settings[63];
-                apply_part_commands(dst, data, k_gtmain_part_cmd_turbo_boost, db);
+            case PART_DISPATCH_TURBO:
+                dst->boost_limit = settings->wastegate;
+                apply_part_commands((char *)dst, data, k_gtmain_part_cmd_turbo_boost, db);
                 goto apply;
             }
         }
         part++;
         selection++;
-    } while ((dispatch = (type = part->type)) != 0);
+        type = part->type;
+        value = type;
+    } while (value != PART_DISPATCH_END);
 }

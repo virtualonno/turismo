@@ -1,9 +1,7 @@
-/* Shows (on nonzero) or blanks the display. */
+#include "common_disp_set_mask.inl"
 extern int g_gtend_disp_shown;
-int SetDispMask();
 
-int disp_set_mask(int on)
+void disp_set_mask(int on)
 {
-    g_gtend_disp_shown = on;
-    return SetDispMask((unsigned char)(on != 0));
+    common_disp_set_mask_body(&g_gtend_disp_shown, on);
 }

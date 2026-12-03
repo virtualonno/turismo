@@ -1,4 +1,6 @@
-int car_db_get_table();
+#include "gtmenu_internal.h"
+
+int car_db_get_table(int idx);
 
 void *car_db_get_entry(int id)
 {

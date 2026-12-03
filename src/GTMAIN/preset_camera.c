@@ -8,7 +8,7 @@ typedef struct PresetCameraEvent {
     unsigned short dist;
 } PresetCameraEvent;
 
-void camera_place_car_angle(char *cam, int mode, int fov);
+void camera_place_car_angle(RaceCamera *cam, int angle, int fov);
 
 void camera_place_preset(RaceCamera *cam)
 {

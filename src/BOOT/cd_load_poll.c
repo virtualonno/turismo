@@ -3,9 +3,9 @@
 #include <libcd.h>
 
 #include "cd_load.h"
+#include "boot_internal.h"
 
-/* g_boot_cd_load_req.state under its own symbol.
-   kept: the plain form compiles differently; cause not established */
+/* g_boot_cd_load_req.state loaded directly via its own symbol relocation. */
 extern short g_boot_cd_load_state_state;
 static unsigned short g_boot_cd_audio_vol = 0x7fff;
 unsigned char g_boot_cd_intr_status = 0;
@@ -16,10 +16,7 @@ unsigned char g_boot_cd_io_state = 0;
 unsigned char g_boot_cd_init_phase = 1;
 int g_boot_cd_disc_type = 0;
 int g_boot_cd_setmode_param = 0;
-int cd_file_query_gtend();
-int cd_set_sector_handler();
-void cd_read_start();
-int cd_is_idle();
+int cd_file_query_gtend(char *name, CdlFILE *file);
 
 int cd_load_poll(void)
 {
@@ -70,6 +67,4 @@ int cd_load_poll(void)
     return status;
 }
 
-asm(
-    "\t.comm\tg_boot_pad_dma_buf, 128\n"
-);
+char g_boot_pad_dma_buf[0x80];

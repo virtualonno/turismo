@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 #ifdef VERSION_US
 extern int g_gtmenu_us_player_credits;
 

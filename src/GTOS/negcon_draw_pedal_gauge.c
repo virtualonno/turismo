@@ -1,6 +1,8 @@
-typedef struct { short x0, y0, x1, y1; } __attribute__((aligned(4))) GaugeRect;
+#include "texture_sprite.h"
+#include "screen_rect.h"
+#include "gtos_internal.h"
 
-extern char k_gtos_analog_gauge_cursor_sprite[];
+extern TextureSprite k_gtos_analog_gauge_cursor_sprite;
 #if defined(VERSION_US)
 extern char g_gtos_us_ctrl_gauge_sublabels[];
 #define ADJUST_LABELS g_gtos_us_ctrl_gauge_sublabels
@@ -16,23 +18,19 @@ extern char k_gtos_jp_ctrl_not_avail_label[];
 int menu_palette_color(int, int);
 int pack_gray_rgb(int);
 int menu_pulse_channel(int, int);
-int draw_sprite();
+void draw_sprite(TextureSprite *, unsigned int *, int, int, int);
 int draw_text_kerned(int, int, int, int, int);
-int clamp_int(int, int, int);
-int gauge_scale_x(int, int);
-void gauge_draw_labeled_value(int, int, int, int, int, int, int);
-void gauge_draw_band(int, int, int, int, int, int, int, int, int, int);
 void *add_draw_mode(unsigned int *, unsigned short);
 void bmp_font_select(int);
 void font_set_code(int);
 void bmp_font_set_color(unsigned int);
-void *add_rect_outline();
+void *add_rect_outline(void *, int *, unsigned int);
 
 void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
                    int ot, int x, int y, int shade, int selection, char *label)
 {
-    GaugeRect rect;
-    GaugeRect coords;
+    ScreenRect rect;
+    ScreenRect coords;
     int span;
     int halfShade;
     int labelY;
@@ -77,17 +75,17 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
         {
             int cursorShade;
             if (selection == 0 || selection == 1) {
-                cursorShade = menu_pulse_channel(0, halfShade);
+                cursorShade = menu_pulse_channel(PULSE_CH_R, halfShade);
             } else {
                 cursorShade = halfShade;
             }
-            draw_sprite((int)k_gtos_analog_gauge_cursor_sprite, ot, x + gauge_scale_x(v, span) - 3, y + 1, cursorShade);
+            draw_sprite(&k_gtos_analog_gauge_cursor_sprite, (unsigned int *)ot, x + gauge_scale_x(v, span) - 3, y + 1, cursorShade);
         }
 #else
         if (selection == 0 || selection == 1) {
-            halfShade = menu_pulse_channel(0, halfShade);
+            halfShade = menu_pulse_channel(PULSE_CH_R, halfShade);
         }
-        draw_sprite((int)k_gtos_analog_gauge_cursor_sprite, ot, x + gauge_scale_x(v, span) - 3, y + 1, halfShade);
+        draw_sprite(&k_gtos_analog_gauge_cursor_sprite, (unsigned int *)ot, x + gauge_scale_x(v, span) - 3, y + 1, halfShade);
 #endif
         bmp_font_select(1);
         font_set_code(0);
@@ -114,7 +112,7 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
             coords.y1 = ry1;
             rect = coords;
         }
-        add_rect_outline(ot, &rect, 0x02000000);
+        add_rect_outline((void *)ot, (int *)&rect, 0x02000000);
         {
             short rx0 = x - 1;
             short rx1 = x + 257;
@@ -125,7 +123,7 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
             coords.y1 = ry1;
             rect = coords;
         }
-        add_rect_outline(ot, &rect, pack_gray_rgb(shade));
+        add_rect_outline((void *)ot, (int *)&rect, pack_gray_rgb(shade));
         add_draw_mode((unsigned int *)ot, 512);
     }
 }

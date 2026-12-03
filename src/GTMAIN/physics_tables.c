@@ -1,4 +1,5 @@
 #include "race_setup.h"
+#include "gtmain_internal.h"
 
 extern short g_gtmain_throttle_rise_rate[2];
 extern short g_gtmain_throttle_fall_rate[2];
@@ -11,16 +12,9 @@ extern int frame_rate;
 static void physics_unpack_constants(void);
 
 #include "gt_phys_math.h"
+#include "linear_curve.h"
 
-typedef struct {
-    unsigned short count;
-    char extrap_lo;
-    char extrap_hi;
-    int *xs;
-    int *ys;
-} EngineCurve;
-
-int curve_eval_i32(EngineCurve *c, int x)
+int curve_eval_i32(LinearCurve *c, int x)
 {
     unsigned short idx;
     unsigned short lo;
@@ -93,14 +87,6 @@ int curve_eval_i32(EngineCurve *c, int x)
     return y0;
 }
 
-struct DragCurve {
-    unsigned short count;
-    char extrap_lo;
-    char extrap_hi;
-    int *xs;
-    int *ys;
-};
-
 extern unsigned char g_gtmain_assist_gains_src_bytes[7];
 int g_gtmain_air_density_q12 = 0x0ccd;
 int g_gtmain_slipstream_min_drag_q12 = 0x0400;
@@ -157,7 +143,7 @@ int g_gtmain_oval_frame_origin[3] = { 0, 0, 0 };
 unsigned short g_gtmain_oval_frame_axis_x[4] = { 0, 0, 4096, 0 };
 unsigned short g_gtmain_oval_frame_axis_y[4] = { 4096, 0, 0, 0 };
 short surface_ripple_scale[8] = { 0, 0, 2048, 2048, 4096, 4096, 0, 0 };
-extern struct DragCurve g_gtmain_aero_drag_curve;
+extern LinearCurve g_gtmain_aero_drag_curve;
 
 static void physics_unpack_constants(void)
 {

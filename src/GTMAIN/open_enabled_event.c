@@ -1,6 +1,7 @@
 /* Opens a kernel event and enables it, inside a critical section. */
 #include <sys/types.h>
 #include <libapi.h>
+#include "gtmain_internal.h"
 
 int open_enabled_event(int desc, int spec, int mode, int func)
 {

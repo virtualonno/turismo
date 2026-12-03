@@ -1,35 +1,38 @@
-/* The VS screen's panel for one player, drawn by the player's state. */
 #include "menu_box.h"
 #include "vs_screen.h"
+#include "menu_event.h"
+#include "page_draw.h"
+#include "gtmenu_internal.h"
+/* The VS screen's panel for one player, drawn by the player's state. */
 
-int ui_pulse_wave(int);
 void vs_draw_garage(VsState *, int, int, struct MenuBox *);
 void vs_draw_cursor(VsState *, int, int, struct MenuBox *, int);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern struct MenuBox k_gtmenu_vs_player_boxes[];
+extern int k_gtmenu_vs_player_boxes[];
 extern char *k_gtmenu_vs_mc_headings[];
 extern char *k_gtmenu_vs_status_labels[];
-void draw_start_choice(VsState *, int, int);
-void draw_transmission_choice(VsState *, int, int, int);
-int vs_draw_card_error_west();
+struct MenuObj;
+void draw_start_choice(struct MenuObj *menu, int row, int draw);
+void draw_transmission_choice(int obj, int idx, int ot, int steady);
+int vs_draw_card_error_west(short *menu, int row, int draw, void *bounds);
 void draw_text_centered(int, struct MenuBox *, int, unsigned int, char *);
 #else
-extern struct MenuBox g_gtmenu_vs_panel_bounds_jp[];
+extern int g_gtmenu_vs_panel_bounds_jp[];
 extern char *g_gtmenu_vs_mc_headings_jp[];
 extern char *g_gtmenu_vs_state_labels_jp[];
 void draw_start_choice(VsState *, int, int);
 void draw_transmission_choice(VsState *, int, int, int);
-void vs_draw_card_error(VsState *, int, int, struct MenuBox *);
+int vs_draw_card_error(short *menu, int row, int draw, void *bounds);
 void draw_text_centered(int, struct MenuBox *, int, unsigned int, char *);
 #endif
 
 void vs_draw_player(VsState *vs, int player, int ot)
 {
 #if defined(VERSION_US) || defined(VERSION_EU)
-    struct MenuBox *bounds = &k_gtmenu_vs_player_boxes[player];
+    struct MenuBox *bounds = &((struct MenuBox *)k_gtmenu_vs_player_boxes)[player];
 #else
-    struct MenuBox *bounds = &g_gtmenu_vs_panel_bounds_jp[player];
+    struct MenuBox *bounds = &((struct MenuBox *)g_gtmenu_vs_panel_bounds_jp)[player];
 #endif
     int y = bounds->top;
     int brightness = ui_pulse_wave(vs->frame << 3);
@@ -38,19 +41,11 @@ void vs_draw_player(VsState *vs, int player, int ot)
 
     switch (state) {
     case VS_TO_COURSE:
-#if defined(VERSION_US) || defined(VERSION_EU)
         draw_start_choice(vs, player, ot);
-#else
-        draw_start_choice(vs, player, ot);
-#endif
     case VS_CHOSEN:
         steady = 1;
     case VS_CHOOSE_GEAR:
-#if defined(VERSION_US) || defined(VERSION_EU)
         draw_transmission_choice(vs, player, ot, steady);
-#else
-        draw_transmission_choice(vs, player, ot, steady);
-#endif
         brightness = 256;
     case VS_CHOOSE_CAR:
         vs_draw_garage(vs, player, ot, bounds);
@@ -78,5 +73,31 @@ void vs_draw_player(VsState *vs, int player, int ot)
         draw_text_centered(ot, bounds, y + 64, 0x00808080, g_gtmenu_vs_state_labels_jp[state]);
 #endif
         break;
+    }
+}
+
+/* The VS screen's two player panels, drawn each frame. */
+
+
+void vs_draw_players(VsState *vs, int ot)
+{
+    menu_font_set_color(0x808080);
+    menu_font_select(MENU_FONT_16);
+    vs_draw_player(vs, 0, ot);
+    vs_draw_player(vs, 1, ot);
+    vs->frame += 1;
+}
+
+/* The VS screen's draw event: counts down the input delay and draws the panels and the page. */
+
+
+void vs_screen_draw(VsState *vs, MenuEvent *event)
+{
+    if (event->type == MENU_EVENT_DRAW) {
+        if (vs->input_delay != 0) {
+            vs->input_delay--;
+        }
+        vs_draw_players(vs, event->param);
+        draw_menu_page(event->param);
     }
 }

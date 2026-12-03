@@ -10,4 +10,12 @@ typedef struct {
     unsigned short speed_hi[7];
 } GearChart;
 
+/* Axis scaling parameters shared by gear, dyno, and line chart drawers. */
+struct ChartScale {
+    short sx;
+    short sy;
+    short dx;
+    short dy;
+};
+
 #endif

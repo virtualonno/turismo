@@ -1,7 +1,7 @@
 /* Draws the lap time banner's text on the race HUD. */
 #include "race_font.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_ot_cur_prio2_hud;
 void font_printf(int, int, int, char *, ...);
 void font_set_face(int);
 void font_set_tint(unsigned int);

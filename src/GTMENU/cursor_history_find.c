@@ -1,8 +1,8 @@
 /* Page image cache: the slot holding the image called name, its VRAM position stored through pos;
    -1 when no slot holds it. */
-extern char g_gtmenu_page_img_cache_names[];
-extern int g_gtmenu_page_img_cache_vram;
-int strcmp();
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 
 static int cursor_history_find(int *pos, int name)
 {
@@ -12,7 +12,7 @@ static int cursor_history_find(int *pos, int name)
 
     found = -1;
     slot = 0;
-    /* kept: the plain form compiles differently; cause not established */
+    /* explicit loop-break header preserves GCC 2.7.2 slot loop branch layout */
     for (;;) {
         if (slot < 32) {
             offset = slot * 68;

@@ -1,25 +1,21 @@
+#include "car_list.h"
+#include "font_glyph.h"
 extern signed char g_gtmenu_scroll_list_focused;
 #ifdef VERSION_US
 extern char g_gtmenu_us_loc_nothing_label[];
 #elif defined(VERSION_EU)
 extern char g_gtmenu_eu_loc_nothing_label[];
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
-int get_racing_mod_color(void);
-#define GET_COLOR_199CC get_racing_mod_color
-#else
 int get_menu_accent_color(void);
-#define GET_COLOR_199CC get_menu_accent_color
-#endif
-void scroll_list_draw_car_row();
+void scroll_list_draw_car_row(int ot, int x, int y, int width, struct CarListItem *item);
 void scroll_list_draw_part_row();
 void menu_font_select(int);
 void menu_font_set_color(int);
 int menu_font_measure_text(int, const char *);
 int menu_font_draw_text();
-void add_draw_area();
+void add_draw_area(void *ot, void *rect);
 void draw_selection_bar(int, int, int, int, int);
-void *draw_filled_rect();
+void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 typedef union {
     struct {
@@ -58,38 +54,38 @@ int scroll_list_draw_gtmenu(int ot, ScrollListMenu *menu)
     ScrollListNode *head;
 
     {
-        ScrollListViewRect t0, t1, t2, t3;
+        ScrollListViewRect top_edge, left_edge, right_edge, bot_edge;
         unsigned int x0, y0;
 
-        t0.s.x = menu->box.s.x;
-        t0.s.y = menu->box.s.y;
-        t0.s.w = menu->box.s.x + menu->box.s.w - 1;
-        t0.s.h = menu->box.s.y + 1;
-        r = t0;
+        top_edge.s.x = menu->box.s.x;
+        top_edge.s.y = menu->box.s.y;
+        top_edge.s.w = menu->box.s.x + menu->box.s.w - 1;
+        top_edge.s.h = menu->box.s.y + 1;
+        r = top_edge;
         draw_filled_rect(ot, &r, 0x8080);
 
-        t1.s.x = menu->box.s.x;
-        t1.s.y = menu->box.s.y;
-        t1.s.w = menu->box.s.x + 1;
-        t1.s.h = menu->box.s.y + menu->box.s.h - 1;
-        r = t1;
+        left_edge.s.x = menu->box.s.x;
+        left_edge.s.y = menu->box.s.y;
+        left_edge.s.w = menu->box.s.x + 1;
+        left_edge.s.h = menu->box.s.y + menu->box.s.h - 1;
+        r = left_edge;
         draw_filled_rect(ot, &r, 0x8080);
 
         x0 = (unsigned short)menu->box.s.x;
-        t2.s.x = menu->box.s.w + x0;
-        t2.s.y = menu->box.s.y;
-        t2.s.w = menu->box.s.x + menu->box.s.w + 1;
-        t2.s.h = menu->box.s.y + menu->box.s.h + 1;
-        r = t2;
+        right_edge.s.x = menu->box.s.w + x0;
+        right_edge.s.y = menu->box.s.y;
+        right_edge.s.w = menu->box.s.x + menu->box.s.w + 1;
+        right_edge.s.h = menu->box.s.y + menu->box.s.h + 1;
+        r = right_edge;
         draw_filled_rect(ot, &r, 0x8080);
 
         sel_y += 30;
-        t3.s.x = menu->box.s.x;
+        bot_edge.s.x = menu->box.s.x;
         y0 = (unsigned short)menu->box.s.y;
-        t3.s.y = menu->box.s.h + y0;
-        t3.s.w = menu->box.s.x + menu->box.s.w - 1;
-        t3.s.h = menu->box.s.y + menu->box.s.h + 1;
-        r = t3;
+        bot_edge.s.y = menu->box.s.h + y0;
+        bot_edge.s.w = menu->box.s.x + menu->box.s.w - 1;
+        bot_edge.s.h = menu->box.s.y + menu->box.s.h + 1;
+        r = bot_edge;
         draw_filled_rect(ot, &r, 0x8080);
     }
 
@@ -113,13 +109,13 @@ int scroll_list_draw_gtmenu(int ot, ScrollListMenu *menu)
         do {
             int t = node->type;
             if (t == 0) {
-                scroll_list_draw_car_row(ot, bx, y, box.w[1], node);
+                scroll_list_draw_car_row(ot, bx, y, box.w[1], (struct CarListItem *)node);
             } else if (t == one) {
                 scroll_list_draw_part_row(ot, bx, y, box.w[1], node);
             }
             if (g_gtmenu_scroll_list_focused != 0) {
                 if (idx == menu->sel) {
-                    draw_selection_bar(ot, bx + 2, y + 1, box.w[1], GET_COLOR_199CC());
+                    draw_selection_bar(ot, bx + 2, y + 1, box.w[1], get_menu_accent_color());
                 }
             }
             y += step;
@@ -139,7 +135,7 @@ int scroll_list_draw_gtmenu(int ot, ScrollListMenu *menu)
         int mx = menu->box.s.x + (menu->box.s.w - w) / 2;
         int my = menu->box.s.y + menu->box.s.h / 2 - 20;
         menu_font_set_color(0x808080);
-        menu_font_select(1);
+        menu_font_select(MENU_FONT_24);
         menu_font_draw_text(ot, mx, my, msg);
     }
     add_draw_area(ot, &menu->box);

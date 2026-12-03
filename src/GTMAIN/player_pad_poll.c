@@ -1,13 +1,18 @@
 /* Reads a player's pad each frame and maps its buttons through the pad
  * configuration for the pad's type. */
 #include "player_pad.h"
+#include "gtmain_internal.h"
 
 extern unsigned char g_gtmain_default_steer_axis_cal[];
 extern unsigned char g_gtmain_default_pedal_axis_cal[];
-void clear_player_pad();
-void map_player_pad_inputs();
-unsigned char *pad_raw_buffer(unsigned int port);
-void player_pad_update_gtmain();
+void clear_player_pad(PlayerPad *pad);
+void map_player_pad_inputs(PlayerPad *pad, void *raw_pkt, void *map, void *steer_cal, void *accel_cal, void *brake_cal, int invert_low_max);
+void player_pad_update_gtmain(PadState *pad, unsigned char *buf);
+
+enum {
+    POLL_PAD_TYPE_ANALOG_JOY = 0x50,
+    POLL_PAD_TYPE_ANALOG_PAD = 0x70
+};
 
 void poll_player_pad(PlayerPad *pad, unsigned char *config)
 {
@@ -32,19 +37,19 @@ void poll_player_pad(PlayerPad *pad, unsigned char *config)
             pad->connected = 1;
             pad->buttons = 0;
             pad->analog = 0;
-            player_pad_update_gtmain(&pad->raw, buf);
+            player_pad_update_gtmain((PadState *)&pad->raw, buf);
             type = buf[1] & 0xf0;
             pad->type = type;
             switch (type & 0xff) {
-            case 0x40:
+            case PAD_TYPE_DIGITAL:
                 map_player_pad_inputs(pad, buf, config + 1, g_gtmain_default_steer_axis_cal, g_gtmain_default_pedal_axis_cal, g_gtmain_default_pedal_axis_cal, 0);
                 break;
-            case 0x20:
+            case PAD_TYPE_NEGCON:
                 map_player_pad_inputs(pad, buf, config + 0xa, config + 0x13, config + 0x16, config + 0x18, 0);
                 pad->analog |= 8;
                 break;
-            case 0x50:
-            case 0x70:
+            case POLL_PAD_TYPE_ANALOG_JOY:
+            case POLL_PAD_TYPE_ANALOG_PAD:
                 map_player_pad_inputs(pad, buf, config + 0x1a, g_gtmain_default_steer_axis_cal, config + 0x23, config + 0x25, 1);
                 break;
             default:

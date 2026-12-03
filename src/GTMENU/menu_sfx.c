@@ -1,6 +1,7 @@
 /* Menu sound effects: each id plays an instrument-bank sample at its own volume and pan. */
 #include "spu_voice.h"
 #include "inst_bank.h"
+#include "gtmenu_internal.h"
 
 
 extern struct VoiceDesc g_gtmenu_sfx_voice_desc;
@@ -44,8 +45,6 @@ struct SeEntry g_gtmenu_sfx_entry_table[13] = {
 };
 #endif
 int g_gtmenu_exit_flags = 0;
-extern int se_volume;
-extern int inst_bank;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern int g_gtmenu_west_sfx_desc_offset;
 #endif

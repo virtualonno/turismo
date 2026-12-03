@@ -1,6 +1,8 @@
 /* Turns a model table's level-of-detail distances into squared distances after loading. */
 
 /* dist is q14 as loaded, an integer square after lod_table_square_dists. */
+#include "gtmain_internal.h"
+
 struct LodTable {
     unsigned short count;
     unsigned short after_count_padding;

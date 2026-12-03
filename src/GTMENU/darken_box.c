@@ -1,6 +1,6 @@
 /* Darkens a box: a grey semi-transparent quad drawn in subtractive mode. */
-int draw_filled_rect();
-int emit_tpage_prim();
+void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
 
 int darken_box(int ot, int box, int level)
 {

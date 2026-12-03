@@ -1,35 +1,38 @@
 #include <sys/types.h>
 #include <stdio.h>
-int compute_edc_checksum();
+#include "replay_file.h"
+#include "gtmain_internal.h"
 
-static void mc_replay_set_edc(int replay_header)
+static void mc_replay_set_edc(ReplayFileHeader *header)
 {
-    int v1;
+    int edc;
 
     printf((int)"---- replay file set edc ----\n");
-    *(int *)(replay_header + 0x1708) = 0;
-    v1 = compute_edc_checksum(replay_header, 0x1780);
-    *(int *)(replay_header + 0x1708) = v1;
-    printf((int)"    header edc<%x>\n", v1);
+    header->edc = 0;
+    edc = compute_edc_checksum(header, sizeof(*header));
+    header->edc = edc;
+    printf((int)"    header edc<%x>\n", edc);
 }
 
-static int mc_replay_check_edc(int replay_header)
+/* Note: clears header->edc before checksumming and restores it only on success;
+ * on mismatch, header->edc remains 0. */
+static int mc_replay_check_edc(ReplayFileHeader *header)
 {
-    int v1;
-    int v2;
+    int saved_edc;
+    int status;
 
     printf((int)"---- replay file all load ----\n");
-    v1 = *(int *)(replay_header + 0x1708);
-    *(int *)(replay_header + 0x1708) = 0;
-    if (v1 == compute_edc_checksum(replay_header, 0x1780)) {
-        *(int *)(replay_header + 0x1708) = v1;
-        printf((int)"    header edc<%x>\n", v1);
-        v2 = 0;
+    saved_edc = header->edc;
+    header->edc = 0;
+    if (saved_edc == compute_edc_checksum(header, sizeof(*header))) {
+        header->edc = saved_edc;
+        printf((int)"    header edc<%x>\n", saved_edc);
+        status = 0;
     } else {
         printf((int)"    header edc error.\n");
-        v2 = -1;
+        status = -1;
     }
-    return v2;
+    return status;
 }
 asm("\t.globl\treplay_header_set_edc\nreplay_header_set_edc = mc_replay_set_edc\n");
 asm("\t.globl\treplay_header_verify_edc\nreplay_header_verify_edc = mc_replay_check_edc\n");

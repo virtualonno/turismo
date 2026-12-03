@@ -17,7 +17,8 @@ typedef struct ReplayDirEntry {
 } ReplayDirEntry;
 
 /* fat[block] is the next block of the same replay, -1 after its last. */
-#define REPLAY_BLOCK_FREE 0x400
+#define REPLAY_BLOCK_FREE   0x400
+#define REPLAY_SECTOR_SIZE  128
 
 typedef struct ReplayDir {
     unsigned char count;

@@ -1,7 +1,6 @@
 #include "callback.h"
+#include "gtos_internal.h"
 extern CbNode *g_gtos_vsync_cb_head;
-extern int g_gtos_session_vsync_ticks;
-extern int g_gtos_global_vsync_ticks;
 
 void vsync_cb_dispatch(void)
 {

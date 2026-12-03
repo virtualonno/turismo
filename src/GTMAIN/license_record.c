@@ -2,13 +2,9 @@
  * the time in its eight best times. */
 #include "race_ctrl.h"
 #include "record_entry.h"
+#include "gtmain_internal.h"
 
 extern signed char license_result;
-extern signed char g_gtmain_license_test_trophy;
-extern unsigned char g_gtmain_active_round_or_license_test;
-unsigned char *license_group_ranks(void);
-unsigned char *current_license_time_targets(void);
-int license_group_completion_masks(void);
 
 /* Returns the medal; in bits 16..23, 1 when this result completes a medal
  * in all eight of the group's tests and 2 when it completes medal 3 in all

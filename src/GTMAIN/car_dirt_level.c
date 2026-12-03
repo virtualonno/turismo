@@ -1,4 +1,5 @@
-extern int g_gtmain_saved_odometer_dist;
+#include "gtmain_internal.h"
+
 extern short g_gtmain_car0_wear_factor;
 void update_car_dirt_level(void)
 {

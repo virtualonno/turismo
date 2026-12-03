@@ -1,10 +1,11 @@
 #include "scroll_menu.h"
+#include "gtmain_internal.h"
 
-void scroll_menu_clamp_window(struct ScrollMenu *a0)
+void scroll_menu_clamp_window(struct ScrollMenu *menu)
 {
-    int vis = a0->rows;
-    int cur = a0->selected;
-    int total = a0->count;
+    int vis = menu->rows;
+    int cur = menu->selected;
+    int total = menu->count;
     int half = vis >> 1;
     int rem = vis - half;
 
@@ -20,5 +21,5 @@ void scroll_menu_clamp_window(struct ScrollMenu *a0)
     if (cur < 0) {
         cur = 0;
     }
-    a0->selected = cur;
+    menu->selected = cur;
 }

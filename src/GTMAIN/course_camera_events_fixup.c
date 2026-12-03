@@ -1,27 +1,29 @@
+#include "race_camera.h"
+#include "gtmain_internal.h"
+
 struct CourseCameraEventTable {
     unsigned short count;
     unsigned short pad;
     unsigned char *ptrs[1];
 };
-unsigned char *course_skip_camera_path(unsigned char *);
-unsigned char *course_fixup_camera_events(struct CourseCameraEventTable *a0)
+unsigned char *course_fixup_camera_events(struct CourseCameraEventTable *tbl)
 {
-    int n = a0->count;
-    unsigned char *p = (unsigned char *)&a0->ptrs[n];
+    int n = tbl->count;
+    unsigned char *p = (unsigned char *)&tbl->ptrs[n];
     int i;
     for (i = 0; i < n; i++) {
-        a0->ptrs[i] = p;
+        tbl->ptrs[i] = p;
         switch (*(unsigned short *)p) {
-        case 0:
+        case CAMERA_EVENT_PATH:
             p = course_skip_camera_path(p + 24);
             break;
-        case 1:
+        case CAMERA_EVENT_FIXED:
             p += 40;
             break;
-        case 2:
+        case CAMERA_EVENT_PRESET:
             p += 20;
             break;
-        case 3:
+        case CAMERA_EVENT_ZOOM:
             p = course_skip_camera_path(p + 28);
             break;
         }

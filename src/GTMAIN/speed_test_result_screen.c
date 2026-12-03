@@ -1,19 +1,21 @@
 #include "car_preview.h"
 #include "result_menu.h"
+#include "gt_crt.h"
+#include "race_font.h"
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char g_jp_str_80092BE4[];
+extern char g_gtmain_fmt_speed_kmh[];
 #endif
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char g_jp_str_80092870[];
-extern char g_jp_str_80092878[];
-extern char g_jp_str_80092BB0[];
-extern char g_jp_str_80092BB8[];
-extern char g_jp_str_80092BC0[];
-extern char g_jp_str_80092BCC[];
-extern char g_jp_str_80092BDC[];
-extern char g_jp_str_80092F50[];
-extern char g_jp_str_80092F54[];
-extern char g_jp_str_80092F58[];
+extern char k_gtmain_str_result[];
+extern char k_gtmain_str_you_get_new_record[];
+extern char k_gtmain_str_time[];
+extern char k_gtmain_str_ranking[];
+extern char k_gtmain_str_max_speed[];
+extern char k_gtmain_str_out_of_ranking[];
+extern char k_gtmain_fmt_rank_th[];
+extern char k_gtmain_str_ordinal_1st[];
+extern char k_gtmain_str_ordinal_2nd[];
+extern char k_gtmain_str_ordinal_3rd[];
 #endif
 extern char *g_gtmain_speed_test_result_title_ptr;
 extern char k_gtmain_empty_label_str[];
@@ -25,12 +27,11 @@ extern char *g_gtmain_west_rank_ordinal_ptrs[];
 void result_start_music(int);
 int car_name_by_index(int);
 int format_race_time();
-int crt_sprintf_gtos_alias(char *, const char *, ...);
 
 extern char k_gtmain_podium_rank_color_table[][4];
-void result_draw_time_row();
-void draw_text_slide_in_fast();
-void result_draw_names();
+void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int slide, int record, int lap, int alternate);
+void draw_text_slide_in_fast(int ctx, int x, int y, char *text, int brightness, int frames, int color);
+void result_draw_names(int ot, int x, int y, int brightness);
 int menu_gray_color();
 void font_set_face();
 void font_set_mode();
@@ -60,9 +61,9 @@ int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade)
         label = g_gtmain_loc_string_block + 0xaf2;
     }
 #else
-    label = g_jp_str_80092BB0;
+    label = k_gtmain_str_time;
     if (is_max) {
-        label = g_jp_str_80092BC0;
+        label = k_gtmain_str_max_speed;
     }
 #endif
     if (ranked) {
@@ -84,19 +85,19 @@ int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade)
 #else
         switch (rank) {
         case 0:
-            rank_str = g_jp_str_80092F50;
+            rank_str = k_gtmain_str_ordinal_1st;
             col = k_gtmain_podium_rank_color_table[0][(int)RESULT_MENU.color_cycle];
             break;
         case 1:
-            rank_str = g_jp_str_80092F54;
+            rank_str = k_gtmain_str_ordinal_2nd;
             col = k_gtmain_podium_rank_color_table[1][(int)RESULT_MENU.color_cycle];
             break;
         case 2:
-            rank_str = g_jp_str_80092F58;
+            rank_str = k_gtmain_str_ordinal_3rd;
             col = k_gtmain_podium_rank_color_table[2][(int)RESULT_MENU.color_cycle];
             break;
         default:
-            crt_sprintf_gtos_alias(buf, g_jp_str_80092BDC, w->rank + 1);
+            crt_sprintf_gtos_alias(buf, k_gtmain_fmt_rank_th, w->rank + 1);
             rank_str = buf;
             col = 3;
             break;
@@ -107,15 +108,15 @@ int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade)
 #if defined(VERSION_US) || defined(VERSION_EU)
         rank_str = g_gtmain_loc_string_block + 0xb08;
 #else
-        rank_str = g_jp_str_80092BCC;
+        rank_str = k_gtmain_str_out_of_ranking;
 #endif
         col = 5;
     }
 
-    font_set_face(1);
+    font_set_face(RACE_FONT_8);
     font_set_mode(0);
     result_draw_names(ot, x + 160, y + 48, fade);
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     font_set_tint(menu_gray_color(fade >> 1));
     if (w->timer >= 54) {
         draw_text_slide_in_fast(ot, x + 40, y + 80, label, fade, w->timer - 54, 3);
@@ -124,13 +125,13 @@ int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade)
 #if defined(VERSION_US) || defined(VERSION_EU)
         draw_text_slide_in_fast(ot, x + 40, y + 128, g_gtmain_loc_string_block + 0xae7, fade, w->timer - 78, 3);
 #else
-        draw_text_slide_in_fast(ot, x + 40, y + 128, g_jp_str_80092BB8, fade, w->timer - 78, 3);
+        draw_text_slide_in_fast(ot, x + 40, y + 128, k_gtmain_str_ranking, fade, w->timer - 78, 3);
 #endif
     }
     if (w->total_slide >= 0) {
         result_draw_time_row(ot, x_val, y + 96, w->total_text, fade, w->total_slide, ranked, -1, is_max);
     }
-    font_set_face(3);
+    font_set_face(RACE_FONT_24);
     if (w->timer >= 90) {
         int hw = (font_string_width(3, rank_str) >> 1) - 160;
         draw_text_slide_in_fast(ot, x - hw, y + 144, rank_str, fade, w->timer - 90, col);
@@ -149,9 +150,9 @@ int speed_test_result_init(void)
         g_gtmain_speed_test_result_title_ptr = g_gtmain_loc_string_block + 0x6cd;
     }
 #else
-    g_gtmain_speed_test_result_title_ptr = g_jp_str_80092870;
+    g_gtmain_speed_test_result_title_ptr = k_gtmain_str_result;
     if (RESULT_MENU.rank >= 0) {
-        g_gtmain_speed_test_result_title_ptr = g_jp_str_80092878;
+        g_gtmain_speed_test_result_title_ptr = k_gtmain_str_you_get_new_record;
     }
 #endif
     RESULT_MENU.car_name = (char *)car_name_by_index(g_gtmain_player_car_ids[0]);
@@ -163,7 +164,7 @@ int speed_test_result_init(void)
 #if defined(VERSION_US) || defined(VERSION_EU)
         crt_sprintf_gtos_alias(state->total_text, g_gtmain_loc_string_block + 0xb26, RESULT_MENU.total);
 #else
-        crt_sprintf_gtos_alias(state->total_text, g_jp_str_80092BE4, RESULT_MENU.total);
+        crt_sprintf_gtos_alias(state->total_text, g_gtmain_fmt_speed_kmh, RESULT_MENU.total);
 #endif
     } else {
         format_race_time(state->total_text, RESULT_MENU.total);

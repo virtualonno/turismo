@@ -3,12 +3,12 @@
 #include "gt_phys_math.h"
 #include "car_physics.h"
 #include "car_pose.h"
+#include "gtmain_internal.h"
 
 extern short gt_sin_tbl[];
 extern short gt_cos_tbl[];
 extern int frame_rate;
 
-int dot_long_short(int *, short *);
 
 void car_update_local_velocities(CarSlot *cars, int count)
 {

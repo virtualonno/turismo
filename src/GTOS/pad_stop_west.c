@@ -1,13 +1,19 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
+enum {
+    GTOS_STOP_PAD_DISCON = 0,
+    GTOS_STOP_PAD_FIND_CTP1 = 2,
+    GTOS_STOP_PAD_STABLE = 6
+};
+
 int PadGetState(int port);
 int pad_port_is_ready(int port)
 {
     int bit = port & 4;
 
     switch (PadGetState((port ^ bit) | (bit << 2))) {
-    case 0:
-    case 2:
-    case 6:
+    case GTOS_STOP_PAD_DISCON:
+    case GTOS_STOP_PAD_FIND_CTP1:
+    case GTOS_STOP_PAD_STABLE:
         return 1;
     default:
         return 0;

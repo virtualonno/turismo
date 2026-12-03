@@ -1,16 +1,18 @@
-int machine_default_color(int a0, int a1, int a2)
+#include "gtos_internal.h"
+
+int machine_default_color(int color_count, int color_idx, int from_start)
 {
-    int t = a1;
-    if (a2 != 0) {
-        if (a1 >= a0) {
-            a1 = a0 - 1;
+    int t = color_idx;
+    if (from_start != 0) {
+        if (color_idx >= color_count) {
+            color_idx = color_count - 1;
         }
     } else {
         t++;
-        a1 = a0 - t;
-        if (a1 < 0) {
-            a1 = 0;
+        color_idx = color_count - t;
+        if (color_idx < 0) {
+            color_idx = 0;
         }
     }
-    return a1;
+    return color_idx;
 }

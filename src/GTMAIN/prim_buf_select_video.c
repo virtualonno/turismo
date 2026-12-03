@@ -1,6 +1,6 @@
 #include "video.h"
+#include "gtmain_internal.h"
 
-int prim_buf_select(int);
 
 void prim_buf_select_video(int use_back_buf)
 {

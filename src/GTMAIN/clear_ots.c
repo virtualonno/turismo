@@ -1,6 +1,5 @@
 #include "video.h"
-
-void ot_clear_pool();
+#include "gtmain_internal.h"
 
 void clear_ots(int target)
 {
@@ -8,13 +7,13 @@ void clear_ots(int target)
     int i;
 
     switch (target) {
-    case 0:
+    case CLEAR_OT_FRONT:
         ot_clear_pool(v->front);
         break;
-    case 1:
+    case CLEAR_OT_BACK:
         ot_clear_pool(v->back);
         break;
-    case 2:
+    case CLEAR_OT_BOTH:
         for (i = 0; i < 2; i++) {
             ot_clear_pool(i);
         }

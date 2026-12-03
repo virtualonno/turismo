@@ -1,17 +1,10 @@
 /* The setting save list on the memory-card screen: the count of free files,
    the delete-mode prompt and one row per setting file. */
 #include "menu_context.h"
+#include "menu_pulse.h"
 #include "setting.h"
 #include "scroll_menu.h"
-
-/* The rows scroll_menu_draw records: idx ends at -1. */
-struct MenuLayout {
-    short scroll_off;
-    signed char idx[24];
-    unsigned char alpha[24];
-    short x[24];
-    short y[24];
-};
+#include "gt_crt.h"
 
 #ifdef VERSION_US
 #define g_gtos_setting_list_menu_state g_gtos_setting_list_menu_us
@@ -40,7 +33,7 @@ extern struct ScrollMenuItem *g_gtos_setting_menu_entries;
 extern signed char *g_gtos_setting_entry_flags;
 extern char g_gtos_setting_ui_flags[3];
 extern char g_gtos_setting_delete_mode;
-extern char *g_gtos_active_menu_ctx;
+extern struct MenuContext *g_gtos_active_menu_ctx;
 
 int menu_palette_color();
 int pack_gray_rgb();
@@ -54,13 +47,12 @@ void font_set_code();
 void bmp_font_set_color();
 int font_string_width_gtos();
 int bmp_font_draw_string();
-int crt_sprintf_gtos_alias();
 
 void setting_save_list_draw_us(struct SettingData *file, int ot, int x, int y, int state, int bright)
 {
-    struct MenuLayout layout;
+    ScrollMenuLayout layout;
     char text[128];
-    struct MenuLayout *rows;
+    ScrollMenuLayout *rows;
     unsigned char *alpha;
     char *prompt;
     int count = 0;
@@ -94,11 +86,11 @@ void setting_save_list_draw_us(struct SettingData *file, int ot, int x, int y, i
     bmp_font_draw_string(ot, x + 304 - width, y + 180, text);
 
     if (g_gtos_setting_delete_mode != 1) {
-        bmp_font_set_color(pack_gray_rgb(menu_pulse_channel(0, half_bright)));
+        bmp_font_set_color(pack_gray_rgb(menu_pulse_channel(PULSE_CH_R, half_bright)));
         draw_text_kerned(ot, x + 24, y + 41, prompt, 0);
     }
 
-    rows = &layout; /* kept: the plain form compiles differently; cause not established */
+    rows = &layout; /* local pointer keeps &layout in a register ahead of scroll_menu_draw */
     scroll_menu_draw(ot, &g_gtos_setting_list_menu_state, x + 160, y + 59, state, bright, 1, rows);
     font_set_code(2);
 

@@ -8,7 +8,7 @@ int pad_repeat_step(void *, unsigned short);
 
 void player_pad_update(PadState *pad, unsigned char *buf)
 {
-    PadState *p = pad;  /* kept: the plain form compiles differently; cause not established */
+    PadState *p = pad;  /* local alias keeps pad in saved register across pad_repeat_step calls */
 #if defined(VERSION_US) || defined(VERSION_EU)
     int btn;
     int mask;
@@ -18,7 +18,7 @@ void player_pad_update(PadState *pad, unsigned char *buf)
         goto disconnected;
     }
     {
-        int raw = ~*(unsigned short *)(buf + 2);
+        int raw = ~((PadPacket *)buf)->buttons;
         int type = buf[1] & 0xf0;
         btn = raw;
         switch (type) {
@@ -49,17 +49,19 @@ void player_pad_update(PadState *pad, unsigned char *buf)
     }
     pad_btn_update(pad, btn);
 update_repeat:
+    mask = 0;
 #else
-    register int btn __asm__("$19");
-    register int mask __asm__("$18");
+    unsigned short btn;
+    int mask;
     int i;
 
     if (buf == 0 || buf[0] != 0) {
-        pad_btn_clear(pad);
         btn = 0;
+        pad_btn_clear(pad);
+        mask = 0;
     } else {
-        register unsigned int h __asm__("$2") = *(unsigned short *)(buf + 2);
-        register int raw __asm__("$6") = ~h;
+        unsigned int h = ((PadPacket *)buf)->buttons;
+        int raw = ~h;
         btn = raw;
         if ((buf[1] & 0xf0) == PAD_TYPE_NEGCON) {
             int analog_i = buf[5];
@@ -76,9 +78,9 @@ update_repeat:
             }
         }
         pad_btn_update(pad, btn);
+        mask = 0;
     }
 #endif
-    mask = 0;
     for (i = 0; i < 16; i++) {
         int bit = 1 << i;
         mask |= bit & pad_repeat_step(&p->key_repeat[i], btn & bit);

@@ -9,6 +9,21 @@
 #define PAD_TYPE_GUNCON     0x60
 #define PAD_TYPE_MULTITAP   0x80
 
+/* Received button-word masks (active-high after inverting wire bits) and
+ * inclusive analog press threshold used for neGcon I/II/L buttons. */
+#define PAD_BTN_L1              0x0400
+#define PAD_BTN_CROSS           0x4000
+#define PAD_BTN_SQUARE          0x8000
+#define PAD_NEGCON_PRESS_THRESH 0x68
+
+/* A pad's answer as libpad receives it. */
+typedef struct PadPacket {
+    unsigned char status;       /* 0: a pad answered */
+    unsigned char type;         /* PAD_TYPE_* in the high nibble */
+    unsigned short buttons;     /* one bit per button, 0 while pressed */
+    unsigned char analog[4];    /* neGcon: twist, I, II, L */
+} PadPacket;
+
 /* Auto-repeat for one button: fires after delay frames held, then every
  * repeat frames. */
 typedef struct KeyRepeat {

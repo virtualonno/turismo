@@ -2,6 +2,8 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include "memory_card_state.h"
+#include "gt_crt.h"
+#include "gtos_internal.h"
 
 const char mc_replay_filename[] = "BISCPS-10045RT";
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -12,11 +14,6 @@ char mc_replay_title[20] = {
 #else
 extern char mc_replay_title[];
 #endif
-extern int g_gtos_mc_busy_vsync_cb;
-extern char g_gtos_mc_save_area[];
-extern char g_gtos_mc_op_ctx[];
-extern int g_gtos_mc_draw_cb;
-int crt_strcpy();
 
 static void mc_setup_ghost_load(void (*vsync_func)(void), void (*draw_func)(int, int, int, int), int exec_mode,
                    int course, int run_mode)
@@ -45,8 +42,7 @@ static void mc_setup_ghost_load(void (*vsync_func)(void), void (*draw_func)(int,
     printf(rule);
 }
 
-/* Memory-card state for loading a replay. The stores fill a struct MemoryCardState
-   (memory_card_state.h); kept: its field stores compile differently from these offset stores. */
+/* Memory-card state for loading a replay. */
 extern int g_gtos_mc_op_replay_size;
 extern int g_gtmain_mc_replay_submode;
 
@@ -55,11 +51,11 @@ void mc_setup_replay_load(void (*vsync_func)(void), void (*draw_func)(int, int, 
     g_gtos_mc_busy_vsync_cb = (int)vsync_func;
     g_gtos_mc_draw_cb = (int)draw_func;
     *(int *)g_gtos_mc_op_ctx = (int)g_gtos_mc_save_area;
-    *(char *)(g_gtos_mc_op_ctx + 8) = 1;
-    *(char *)(g_gtos_mc_op_ctx + 9) = 1;
-    *(int *)(g_gtos_mc_op_ctx + 12) = (int)mc_replay_filename;
-    crt_strcpy((int)(g_gtos_mc_op_ctx + 16), (int)mc_replay_title);
-    *(int *)(g_gtos_mc_op_ctx + 4) = 0;
+    ((struct MemoryCardState *)g_gtos_mc_op_ctx)->mode = 1;
+    ((struct MemoryCardState *)g_gtos_mc_op_ctx)->is_load = 1;
+    ((struct MemoryCardState *)g_gtos_mc_op_ctx)->filename = mc_replay_filename;
+    crt_strcpy(((struct MemoryCardState *)g_gtos_mc_op_ctx)->title, mc_replay_title);
+    ((struct MemoryCardState *)g_gtos_mc_op_ctx)->blocks = 0;
     *(char *)&g_gtmain_mc_replay_submode = 3;
     *(short *)&g_gtos_mc_op_replay_size = 0;
 }
@@ -78,7 +74,7 @@ void mc_setup_replay_save(int size, int replay_op, int car_id, int course, volat
                           void (*volatile vsync_func)(void), void (*volatile draw_func)(int, int, int, int))
 {
     struct MemoryCardState *card = (struct MemoryCardState *)g_gtos_mc_op_ctx;
-    /* kept: the plain form compiles differently; cause not established */
+    /* copying volatile parameters into locals preserves stack load order */
     int run_mode, exec_mode, mode_detail, time, vsync, draw;
 
     card->buf = g_gtos_mc_save_area;

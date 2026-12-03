@@ -1,53 +1,95 @@
-struct Frust {
-    short x0, y0, x1, y1;
-    short cx, cy, h, pad_x, pad_y;
-    char before_normals_padding[58];
-    short nx0, ny0, nz0;
-    short nx1, ny1, nz1;
-    short nx2, ny2, nz2;
-};
-struct FrustumPlaneVec { short x, y; };
-extern int vec2_normalize_q12();
-void camera_build_horiz_planes(struct Frust *a0)
-{
-    struct FrustumPlaneVec v;
-    int pad[6];
-    register int a __asm__("$6") = a0->x0;
-    register int b __asm__("$18") = a0->x1;
-    int cx = a0->cx;
-    register int px __asm__("$3") = a0->pad_x;
-    register int h __asm__("$17") = a0->h;
-    (void)pad;
+#include <sys/types.h>
+#include <libgte.h>
+#include "camera_view.h"
 
+typedef DVECTOR AlignedDvector __attribute__((aligned(4)));
+
+int vec2_normalize_q12(DVECTOR *, DVECTOR *);
+
+void camera_build_horiz_planes(CameraView *cam)
+{
+    AlignedDvector v;
+    int frame_pad[6]; /* 24-byte stack frame padding matching retail layout */
+    int a, b, cx, px, h;
+    unsigned int hi, lo;
+    int vy0, vy1;
+
+#define PLANES ((FrustumPlaneNormals *)cam->light_mat)
+    a = cam->x0;
+    b = cam->x1;
+    cx = cam->cx;
+    px = cam->margin_x;
+    h = cam->dist;
     a -= cx;
     a -= px;
     b -= cx;
     b += px;
-    {
-        register unsigned int hi __asm__("$3") = h << 16;
-        register unsigned int lo __asm__("$2") = a & 0xffff;
-        *(unsigned int *)&v = lo | hi;
-    }
+    hi = h << 16;
+    lo = a & 0xffff;
+    *(unsigned int *)&v = lo | hi;
     vec2_normalize_q12(&v, &v);
-    {
-        register int vx __asm__("$6") = v.x;
-        register int vy __asm__("$2") = v.y;
-        a0->ny0 = 0;
-        a0->nx0 = vy;
-        vy = -vx;
-        a0->nz0 = vy;
-    }
-    v.x = b;
-    v.y = h;
+    a = v.vx;
+    vy0 = v.vy;
+    PLANES->ny0 = 0;
+    PLANES->nx0 = vy0;
+    vy0 = -a;
+    PLANES->nz0 = vy0;
+    v.vx = b;
+    v.vy = h;
     vec2_normalize_q12(&v, &v);
-    {
-        register int vx2 __asm__("$18") = v.x;
-        register int vy2 __asm__("$3") = v.y;
-        a0->ny1 = 0;
-        a0->nx2 = 0;
-        a0->ny2 = 0;
-        a0->nz2 = 4096;
-        a0->nx1 = -vy2;
-        a0->nz1 = vx2;
-    }
+    b = v.vx;
+    vy1 = v.vy;
+    PLANES->ny1 = 0;
+    PLANES->nx2 = 0;
+    PLANES->ny2 = 0;
+    PLANES->nz2 = 4096;
+    vy1 = -vy1;
+    PLANES->nx1 = vy1;
+    PLANES->nz1 = b;
+#undef PLANES
+}
+
+
+void camera_build_vert_planes(CameraView *cam)
+{
+    AlignedDvector v;
+    int frame_pad[6]; /* 24-byte stack frame padding matching retail layout */
+    int a, b, cy, py, h;
+    unsigned int hi, lo;
+    int vy0, vy1;
+
+#undef PLANES
+#define PLANES ((FrustumPlaneNormals *)cam->color_mat)
+    a = cam->y0;
+    b = cam->y1;
+    cy = cam->cy;
+    py = cam->margin_y;
+    h = cam->dist;
+    a -= cy;
+    a -= py;
+    b -= cy;
+    b += py;
+    hi = h << 16;
+    lo = a & 0xffff;
+    *(unsigned int *)&v = lo | hi;
+    vec2_normalize_q12(&v, &v);
+    a = v.vx;
+    vy0 = v.vy;
+    PLANES->nx0 = 0;
+    PLANES->ny0 = vy0;
+    vy0 = -a;
+    PLANES->nz0 = vy0;
+    v.vx = b;
+    v.vy = h;
+    vec2_normalize_q12(&v, &v);
+    b = v.vx;
+    vy1 = v.vy;
+    PLANES->nx1 = 0;
+    PLANES->nx2 = 0;
+    PLANES->ny2 = 0;
+    PLANES->nz2 = -4096;
+    vy1 = -vy1;
+    PLANES->ny1 = vy1;
+    PLANES->nz1 = b;
+#undef PLANES
 }

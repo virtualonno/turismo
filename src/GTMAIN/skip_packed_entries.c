@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 unsigned char *skip_packed_entries(unsigned char *p, int count)
 {
     int i;

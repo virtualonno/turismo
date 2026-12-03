@@ -1,14 +1,16 @@
-/* Load a disc file into memory, decompressing it when out_len is given;
-   a buffer is allocated when none is passed. */
 #include <sys/types.h>
 #include <libcd.h>
+#include "heap.h"
+#include "gtos_internal.h"
+/* Load a disc file into memory, decompressing it when out_len is given;
+   a buffer is allocated when none is passed. */
 
-extern int g_crt_cwd_buf;
-int cd_find_file();
-int cd_read_sync();
-int cd_lz77_decompress();
-void heap_free();
-int heap_alloc();
+int cd_find_file(const char *name, CdlFILE *file);
+
+enum {
+    GTOS_CD_LOAD_ERR_OK = 0,
+    GTOS_CD_LOAD_ERR_NOMEM = 12
+};
 
 int cd_load_file_sync(char *path, int buf, u_long size, u_long out_len)
 {
@@ -29,7 +31,7 @@ int cd_load_file_sync(char *path, int buf, u_long size, u_long out_len)
         buf = heap_alloc(size);
         allocated = 1;
         if (buf == 0) {
-            g_crt_cwd_buf = 12;
+            g_crt_cwd_buf = GTOS_CD_LOAD_ERR_NOMEM;
             return 0;
         }
     }
@@ -51,6 +53,10 @@ int cd_load_file_sync(char *path, int buf, u_long size, u_long out_len)
         heap_free(buf);
         buf = 0;
     }
-    mask = g_crt_cwd_buf == 0 ? -1 : 0;
+    mask = g_crt_cwd_buf == GTOS_CD_LOAD_ERR_OK ? -1 : 0;
     return mask & buf;
+}
+
+void cd_load_retry_hook(void)
+{
 }

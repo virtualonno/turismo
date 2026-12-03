@@ -1,6 +1,8 @@
-typedef struct { short x0, y0, x1, y1; } __attribute__((aligned(4))) GaugeRect;
+#include "texture_sprite.h"
+#include "screen_rect.h"
+#include "gtos_internal.h"
 
-extern char k_gtos_analog_gauge_cursor_sprite[];
+extern TextureSprite k_gtos_analog_gauge_cursor_sprite;
 #if defined(VERSION_US)
 extern char g_gtos_us_ctrl_gauge_sublabels[];
 extern char g_gtos_us_ctrl_steering_label[];
@@ -22,25 +24,20 @@ extern char k_gtos_jp_ctrl_not_avail_label[];
 int menu_palette_color();
 int pack_gray_rgb();
 int menu_pulse_channel();
-int draw_sprite();
+void draw_sprite(TextureSprite *, unsigned int *, int, int, int);
 int draw_text_kerned();
-int clamp_int();
-int gauge_scale_x();
-void gauge_draw_labeled_value();
-void gauge_draw_band();
-void *add_draw_mode();
-void *add_rect_f4();
+void *add_draw_mode(unsigned int *ot, unsigned short mode);
+void *add_rect_f4(unsigned int *ot, unsigned int *rect, unsigned int color);
 void bmp_font_select();
 void font_set_code();
 void bmp_font_set_color();
-void *add_rect_outline();
-void *add_line_f2();
+void *add_rect_outline(void *, int *, unsigned int);
 
 void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, int limit,
                    int ot, int x, int y, int shade, int selection, int lower, int upper)
 {
-    GaugeRect rect;
-    GaugeRect coords;
+    ScreenRect rect;
+    ScreenRect coords;
     int span;
     int halfShade;
     int labelY;
@@ -102,11 +99,11 @@ void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, 
         coords.y1 = ty;
         rect = coords;
         if ((selection == 0) | (selection == 1 || selection == 2)) {
-            cursorShade = menu_pulse_channel(0, halfShade);
+            cursorShade = menu_pulse_channel(PULSE_CH_R, halfShade);
         } else {
             cursorShade = halfShade;
         }
-        draw_sprite((int)k_gtos_analog_gauge_cursor_sprite, ot, x + gauge_scale_x(v, span) - 3, y + 1, cursorShade);
+        draw_sprite(&k_gtos_analog_gauge_cursor_sprite, (unsigned int *)ot, x + gauge_scale_x(v, span) - 3, y + 1, cursorShade);
         if (lower > 0) {
             int lv = clamp_int(lower, lo, hi) - lo;
             coords.x0 = x;
@@ -215,7 +212,7 @@ void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, 
             coords.y0 = top;
             rect = coords;
         }
-        add_rect_outline(ot, &rect, pack_gray_rgb(shade));
+        add_rect_outline((void *)ot, (int *)&rect, pack_gray_rgb(shade));
         add_draw_mode((unsigned int *)ot, 512);
     }
 }

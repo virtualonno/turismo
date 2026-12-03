@@ -1,8 +1,7 @@
-struct PackedPointerTable {
-    int count;
-    unsigned short *ptrs[1];
-};
-unsigned char *string_table_nth(unsigned short *, unsigned short);
+#include "gt_render.h"
+#include "gtmenu_internal.h"
+
+unsigned char *string_table_nth(unsigned char *p, int count);
 
 void init_string_table_ptrs(struct PackedPointerTable *tab)
 {

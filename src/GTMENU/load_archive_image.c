@@ -2,8 +2,8 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "gtmenu_internal.h"
 
-int decompress_archive_entry();
 
 void load_archive_image(int archive, int index, int x, int y, int w, int h)
 {

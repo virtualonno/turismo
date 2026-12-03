@@ -2,9 +2,10 @@
 
 #include "menu_event.h"
 
-extern short *g_gtmenu_vs_state_ptr;
+struct VsState;
+extern struct VsState *g_gtmenu_vs_state_ptr;
 void menu_play_sfx_gtmenu(int);
-void vs_screen_close(void);
+int vs_screen_close(void);
 void vs_set_selection(void);
 void vs_start_battle(void);
 
@@ -12,8 +13,8 @@ void vs_course_event(MenuEvent *event)
 {
     switch (event->type) {
     case MENU_EVENT_DRAW:
-        if (*g_gtmenu_vs_state_ptr != 0) {
-            (*g_gtmenu_vs_state_ptr)--;
+        if (*(short *)g_gtmenu_vs_state_ptr != 0) {
+            (*(short *)g_gtmenu_vs_state_ptr)--;
         }
         draw_menu_page(event->param);
         break;

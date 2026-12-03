@@ -1,10 +1,32 @@
 /* Reads the disc from a sector on: seeks, sets the read mode and runs CdlReadN, checks each
    sector's position and hands it to the sector handler until the handler is done. */
+#include <sys/types.h>
+#include <libcd.h>
+#include <libapi.h>
+
+enum {
+    BOOT_CD_READ_IDLE = 0,
+    BOOT_CD_READ_FINISH_IDLE = 1,
+    BOOT_CD_READ_SEEK = 2,
+    BOOT_CD_READ_SET_MODE = 3,
+    BOOT_CD_READ_START = 4,
+    BOOT_CD_READ_WAIT_ACK = 5,
+    BOOT_CD_READ_READING = 6,
+    BOOT_CD_READ_PAUSE_SEEK = 7,
+    BOOT_CD_READ_PAUSE_STOP = 8
+};
+
+enum {
+    BOOT_CD_REQ_NONE = 0,
+    BOOT_CD_REQ_RESEEK = 1,
+    BOOT_CD_REQ_STOP = 2
+};
+
 extern unsigned char g_boot_cd_intr_status;
 extern unsigned char g_boot_cd_pending_cmd;
 extern unsigned char g_boot_cd_err_code;
 extern unsigned char g_boot_cd_io_state;
-extern unsigned char g_boot_cd_setmode_param[];
+extern int g_boot_cd_setmode_param;
 int cd_read_sector_default_boot(void);
 int (*g_boot_cd_sector_cb)(void) = cd_read_sector_default_boot;
 extern int g_boot_cd_result;
@@ -13,18 +35,11 @@ extern int g_boot_cd_lba;
 extern char *g_boot_cd_read_dst;
 int cd_toc_step_boot();
 int cd_set_idle();
-int cd_handle_error_boot();
+int cd_handle_error_boot(int intr, int status);
 int cd_seek_sector_boot();
 int cd_pause_to_stop_boot();
 int cd_pause_to_seek_boot();
 void cd_read_ready_cb_boot(unsigned char status, int *res);
-void CdSyncCallback();
-int CdReadyCallback();
-int CdControlF();
-void CdGetSector();
-int CdPosToInt();
-void EnterCriticalSection();
-void ExitCriticalSection();
 
 void cd_read_sync_cb_boot(unsigned char status, int *res)
 {
@@ -35,55 +50,55 @@ void cd_read_sync_cb_boot(unsigned char status, int *res)
     g_boot_cd_intr_status = status;
     result = *res;
     g_boot_cd_result = result;
-    if (status != 2) {
+    if (status != CdlComplete) {
         cd_handle_error_boot(status, result);
         return;
     }
     state = g_boot_cd_io_state;
     cmd = g_boot_cd_pending_cmd;
-    if (state != 5) {
-        g_boot_cd_pending_cmd = 0;
+    if (state != BOOT_CD_READ_WAIT_ACK) {
+        g_boot_cd_pending_cmd = BOOT_CD_REQ_NONE;
         switch (cmd) {
-        case 1:
-            if (state == 6) {
-                state = 7;
+        case BOOT_CD_REQ_RESEEK:
+            if (state == BOOT_CD_READ_READING) {
+                state = BOOT_CD_READ_PAUSE_SEEK;
             } else {
-                state = 2;
+                state = BOOT_CD_READ_SEEK;
             }
             break;
-        case 2:
-            if (state == 6) {
-                state = 8;
+        case BOOT_CD_REQ_STOP:
+            if (state == BOOT_CD_READ_READING) {
+                state = BOOT_CD_READ_PAUSE_STOP;
             } else {
-                state = 1;
+                state = BOOT_CD_READ_FINISH_IDLE;
             }
             break;
         }
     }
     switch (state) {
-    case 1:
+    case BOOT_CD_READ_FINISH_IDLE:
         state = cd_set_idle();
         break;
-    case 2:
+    case BOOT_CD_READ_SEEK:
         state = cd_seek_sector_boot();
         break;
-    case 3:
-        g_boot_cd_setmode_param[0] = 0xa0;
-        CdControlF(0xe, (int)g_boot_cd_setmode_param);
-        state = 4;
+    case BOOT_CD_READ_SET_MODE:
+        *(unsigned char *)&g_boot_cd_setmode_param = CdlModeSpeed | CdlModeSize1;
+        CdControlF(CdlSetmode, (u_char *)&g_boot_cd_setmode_param);
+        state = BOOT_CD_READ_START;
         break;
-    case 4:
-        CdReadyCallback((int)cd_read_ready_cb_boot);
-        CdControlF(6, 0);
-        state = 5;
+    case BOOT_CD_READ_START:
+        CdReadyCallback((CdlCB)cd_read_ready_cb_boot);
+        CdControlF(CdlReadN, 0);
+        state = BOOT_CD_READ_WAIT_ACK;
         break;
-    case 5:
-        state = 6;
+    case BOOT_CD_READ_WAIT_ACK:
+        state = BOOT_CD_READ_READING;
         break;
-    case 7:
+    case BOOT_CD_READ_PAUSE_SEEK:
         state = cd_pause_to_seek_boot();
         break;
-    case 8:
+    case BOOT_CD_READ_PAUSE_STOP:
         state = cd_pause_to_stop_boot();
         break;
     }
@@ -100,21 +115,21 @@ void cd_read_ready_cb_boot(unsigned char status, int *res)
     result = *res;
     cmd = g_boot_cd_pending_cmd;
     g_boot_cd_result = result;
-    if (status != 1) {
+    if (status != CdlDataReady) {
         cd_handle_error_boot(status, result);
         return;
     }
-    if (cmd == 1) {
+    if (cmd == BOOT_CD_REQ_RESEEK) {
         goto pause_to_seek;
     }
-    if (cmd == 2) {
+    if (cmd == BOOT_CD_REQ_STOP) {
         goto pause_to_stop;
     }
     {
         int lba;
         CdGetSector(header, 3);
         lba = g_boot_cd_lba;
-        if (lba != CdPosToInt(header)) {
+        if (lba != CdPosToInt((CdlLOC *)header)) {
             g_boot_cd_err_code = 3;
         pause_to_seek:
             cd_pause_to_seek_boot();

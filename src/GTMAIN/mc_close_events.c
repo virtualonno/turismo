@@ -1,10 +1,9 @@
 /* Memory-card events: closes the eight events mc_open_events opened. */
 #include "mc_events.h"
+#include <sys/types.h>
+#include <libapi.h>
+#include "gtmain_internal.h"
 
-extern int g_gtmain_mc_event_handles[];
-void EnterCriticalSection(void);
-void CloseEvent(int);
-void ExitCriticalSection(void);
 
 void mc_close_events(void)
 {

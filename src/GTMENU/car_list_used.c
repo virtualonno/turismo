@@ -1,5 +1,6 @@
 /* Shop lists: offer a maker's used cars, from this cycle's used-car table, as a car list. */
 #include "car_list.h"
+#include "gtmenu_internal.h"
 
 /* One used car: its price in thousands, and its colour << 9 | car database index. */
 typedef struct {
@@ -12,7 +13,6 @@ typedef struct {
     UsedCar cars[1];
 } UsedCarList;
 
-extern char g_gtmenu_car_list_primary[];
 int used_car_cycle_index(void);
 void used_car_table_bind(void);
 int used_car_get_cycle(int);

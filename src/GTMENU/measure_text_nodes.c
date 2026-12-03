@@ -1,10 +1,4 @@
-typedef union {
-    int raw;
-    struct {
-        unsigned short width;
-        unsigned short height;
-    } s;
-} TextExtent;
+#include "page_layout_types.h"
 
 typedef struct {
     unsigned int type;

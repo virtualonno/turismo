@@ -15,7 +15,7 @@ void carcade_select_car_slot(int, int);
 void carcade_cancel_player_load(int);
 void carcade_cancel_all_loads(void);
 void arcade_xa_stop(void);
-void scroll_menu_reset_gtos(int);
+void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 
 int battle_2p_enter(void)
 {
@@ -40,8 +40,8 @@ int battle_2p_enter(void)
     carcade_select_car_slot(0, 1);
     g_gtos_us_versus_p1_ready_flag = 0;
     g_gtos_us_versus_p2_ready_flag = 0;
-    scroll_menu_reset_gtos((int)list0);
-    scroll_menu_reset_gtos((int)list1);
+    scroll_menu_reset_gtos(list0);
+    scroll_menu_reset_gtos(list1);
     return 0;
 }
 #endif

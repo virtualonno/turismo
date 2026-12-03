@@ -1,4 +1,5 @@
 #include "video.h"
+#include "gtmain_internal.h"
 
 void video_apply_disp_env(int use_back)
 {

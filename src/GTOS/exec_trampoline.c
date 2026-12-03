@@ -1,26 +1,21 @@
 #include <sys/types.h>
-#include <kernel.h>
-int exec_trampoline(u_long *src, u_long stack)
-{
-    struct XF_HDR head;
-    u_long *p;
-    u_long *q;
-    int n;
-    register int (*bios)() __asm__("$10");
+#include <libapi.h>
+#include "gt_crt.h"
+#include "gtos_internal.h"
 
-    p = src;
-    q = (u_long *)&head;
-    for (n = sizeof(head); n > 0; n -= 4) {
-        *q++ = *p++;
-    }
-    q = (u_long *)head.exec.t_addr;
-    p = src + 0x800 / sizeof(u_long);
-    for (n = head.exec.t_size; n > 0; n -= 4) {
-        *q++ = *p++;
-    }
-    bios = (int (*)())0xA0;
-    head.exec.s_addr = stack;
-    head.exec.s_size = 0;
-    __asm__ volatile ("li $9,0x43" : : : "$9");
-    return bios(&head.exec, 1, 0);
+int exec_image(u_long *src, u_long stack) __asm__("exec_trampoline");
+#include "common_exec_image.inl"
+
+/* Runs a loaded program image: copies the exec trampoline onto the stack and calls it there with the image and the stack top. */
+extern int k_gtos_exe_chain_stack_top;
+int exec_trampoline();
+
+int exec_boot_image(void *image)
+{
+    int trampoline[64];
+
+    EnterCriticalSection();
+    FlushCache();
+    crt_memcpy(trampoline, exec_trampoline, sizeof(trampoline));
+    return ((int (*)())trampoline)(image, k_gtos_exe_chain_stack_top);
 }

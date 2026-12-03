@@ -1,8 +1,8 @@
 /* Player pad: disconnects a pad and clears its buttons, controls and axes. */
 #include "player_pad.h"
+#include "gtmain_internal.h"
 
 void player_pad_init_gtmain(PadState *);
-void reset_player_pad_axes(PlayerPad *);
 
 void clear_player_pad(PlayerPad *pad)
 {

@@ -1,6 +1,7 @@
-typedef struct {
-    short left, top, right, bottom;
-} __attribute__((aligned(4))) MenuBounds;
+#include "car_db.h"
+#include "gt_crt.h"
+#include "screen_rect.h"
+
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 const char k_gtmenu_vs_mc_slot2_jp[20] = "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa3\xb2";
@@ -46,32 +47,32 @@ asm("\t.globl\tg_gtmenu_vs_exit_box_jp\ng_gtmenu_vs_exit_box_jp = g_gtmenu_vs_st
 int draw_text_centered();
 int draw_choice_pair();
 
-int vs_draw_card_error(short *menu, int row, int draw, MenuBounds *bounds)
+int vs_draw_card_error(short *menu, int row, int draw, ScreenRect *bounds)
 {
     int heading = 0x70;
     int color = 0x7070;
     int choice = menu[row + 16];
     int y;
     int center;
-    MenuBounds yes, exit;
+    ScreenRect yes, exit;
 
     if (choice == 0) {
         heading = 0x707000;
         color = 0x707070;
     }
-    y = bounds->top;
+    y = bounds->y0;
     draw_text_centered(draw, bounds, y + 16, heading, g_gtmenu_vs_mc_headings_jp[row]);
     draw_text_centered(draw, bounds, y + 40, color, g_gtmenu_vs_mc_error_labels_jp[choice]);
     draw_text_centered(draw, bounds, y + 64, color, k_gtmenu_vs_swap_mc_prompt_jp);
     draw_text_centered(draw, bounds, y + 80, color, k_gtmenu_vs_retry_load_prompt_jp);
-    center = (bounds->left + bounds->right) >> 1;
-    yes.left = center - 96;
-    yes.top = y + 108;
-    yes.right = center;
-    yes.bottom = y + 132;
+    center = (bounds->x0 + bounds->x1) >> 1;
+    yes.x0 = center - 96;
+    yes.y0 = y + 108;
+    yes.x1 = center;
+    yes.y1 = y + 132;
     exit = yes;
-    exit.right = center + 96;
-    exit.left = center;
+    exit.x1 = center + 96;
+    exit.x0 = center;
     return draw_choice_pair(menu, menu[row + 1], draw, &yes, &exit, g_yes_str, g_exit_str, menu[0x56b4 / 2]);
 }
 #else
@@ -115,34 +116,56 @@ int k_gtmenu_vs_start_btn_box[4] = { 0x004d0101, 0x005d0161, 0x004d0161, 0x005d0
 #endif
 asm("\t.globl\tk_gtmenu_vs_cancel_btn_box\nk_gtmenu_vs_cancel_btn_box = k_gtmenu_vs_start_btn_box + 8\n");
 void draw_text_centered();
+int draw_choice_pair();
 
-int vs_draw_card_error_west(short *menu, int row, int draw, MenuBounds *bounds)
+int vs_draw_card_error_west(short *menu, int row, int draw, ScreenRect *bounds)
 {
     int heading = 0x70;
     int color = 0x7070;
     int choice = menu[row + 16];
     int y;
     int center;
-    MenuBounds yes, exit;
+    ScreenRect yes, exit;
     char *text;
 
     if (choice == 0) {
         heading = 0x707000;
         color = 0x707070;
     }
-    y = bounds->top;
+    y = bounds->y0;
     draw_text_centered(draw, bounds, y + 16, heading, k_gtmenu_vs_mc_headings[row]);
     draw_text_centered(draw, bounds, y + 40, color, k_gtmenu_vs_mc_error_labels[choice]);
     text = g_gtmenu_loc_mc_swap_retry_prompt;
     draw_text_centered(draw, bounds, y + 64, color, text);
-    center = (bounds->left + bounds->right) >> 1;
-    yes.left = center - 96;
-    yes.top = y + 108;
-    yes.right = center;
-    yes.bottom = y + 132;
+    center = (bounds->x0 + bounds->x1) >> 1;
+    yes.x0 = center - 96;
+    yes.y0 = y + 108;
+    yes.x1 = center;
+    yes.y1 = y + 132;
     exit = yes;
-    exit.right = center + 96;
-    exit.left = center;
+    exit.x1 = center + 96;
+    exit.x0 = center;
     return draw_choice_pair(menu, menu[row + 1], draw, &yes, &exit, text + 79, text + 83, menu[0x56b4 / 2]);
 }
 #endif
+
+/* A garage car's name from the car database: its model name, then a space and its suffix name unless that begins with '-'. */
+
+unsigned char *string_table_nth(unsigned char *, int);
+
+char *format_car_name(unsigned short *car, char *dst)
+{
+    struct CarDb *db = car_db_get_table(13);
+    struct CarDbEntry *entries = db->entries;
+    char *model;
+    char *suffix;
+
+    model = (char *)string_table_nth(db->names->tab[entries[*car & 0xfff].model_name >> 16], entries[*car & 0xfff].model_name & 0xffff) + 1;
+    suffix = (char *)string_table_nth(db->names->tab[entries[*car & 0xfff].suffix_name >> 16], entries[*car & 0xfff].suffix_name & 0xffff) + 1;
+    crt_strcpy(dst, model);
+    if (*suffix != '-') {
+        crt_strcat(dst, " ");
+        crt_strcat(dst, suffix);
+    }
+    return dst;
+}

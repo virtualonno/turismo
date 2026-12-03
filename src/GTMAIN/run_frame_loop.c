@@ -1,20 +1,14 @@
 /* Runs a frame loop: calls a FrameLoop's callbacks each frame until its is_done returns nonzero. */
 #include "video.h"
 #include "frame_loop.h"
+#include <sys/types.h>
+#include <libetc.h>
+#include "gtmain_internal.h"
 
-extern int g_gtmain_loop_vsync_cb;
-extern int g_gtmain_loop_total_ticks;
 extern int g_gtmain_active_loop_desc;
-extern int g_gtmain_loop_frame_ticks;
 void frame_loop_noop_vsync(void);
 int frame_loop_vsync_cb(void);
 void video_reset_alias();
-void ot_begin_frame();
-void video_flip_alias();
-void video_draw_ot_alias();
-void vsync_list_add();
-void vsync_list_remove();
-int VSync();
 
 int run_frame_loop(FrameLoop *loop)
 {

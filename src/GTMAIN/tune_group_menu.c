@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 struct TuneGroupMenu;
 extern struct TuneGroupMenu g_tune_group_0, g_tune_group_1, g_tune_group_2, g_tune_group_3;
 #if !defined(VERSION_US) && !defined(VERSION_EU)

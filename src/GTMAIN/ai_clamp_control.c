@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 int ai_clamp_control(int val, int ref, int base, int scale)
 {
     val -= ref;

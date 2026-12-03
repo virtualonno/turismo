@@ -1,7 +1,7 @@
-#ifdef VERSION_EU
+#ifdef VERSION_WEST
 #include "gt_screen_descriptor.h"
 extern struct GTScreenDescriptor speed_test_results_screen;
-int arc_result_menu(int new_record, int rank, int lap_records, int total_records, int laps, int lap_count, int total, int mode, int arg8, int give_machine);
+int arc_result_menu(int new_record, int rank, int lap_records, int total_records, int laps, int lap_count, int total, int mode, int theme_color, int give_machine);
 void race_menu_set_initial_screen();
 
 /* The 400 m test's result screen: the run's time and its rank among the records. */

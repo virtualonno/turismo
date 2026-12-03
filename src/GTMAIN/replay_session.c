@@ -1,6 +1,7 @@
 #include "total_time.h"
 #include "lap_times.h"
 #include "course_indices.h"
+#include "gt_crt.h"
 
 typedef struct {
     short words[97];
@@ -52,7 +53,6 @@ void license_set_title(void);
 int run_race_loop(void);
 void set_race_result_headings(int);
 void load_race_sfx_bank(int);
-void *crt_memcpy(void *, void *, int);
 
 int run_replay_session(void)
 {
@@ -67,9 +67,15 @@ int run_replay_session(void)
     crt_memcpy(g_gtmain_player_car_records, r->player_car_records, 96);
     crt_memcpy(g_gtmain_p2_car_record, r->f204, 96);
 #if defined(VERSION_US) || defined(VERSION_EU)
-    *(ReplayHeaderCopyBlock *)((char *)r - 232) = r->copy_src;
+    {
+        ReplayHeaderCopyBlock *dst = (ReplayHeaderCopyBlock *)((char *)r - 232);
+        *dst = r->copy_src;
+    }
 #else
-    *(ReplayHeaderCopyBlock *)((char *)r - 228) = r->copy_src;
+    {
+        ReplayHeaderCopyBlock *dst = (ReplayHeaderCopyBlock *)((char *)r - 228);
+        *dst = r->copy_src;
+    }
 #endif
     frame_rate_mode = r->f32f;
     g_gtmain_active_event_kind = r->f331;

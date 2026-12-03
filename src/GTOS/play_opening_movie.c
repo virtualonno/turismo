@@ -4,6 +4,9 @@
 #include <libgpu.h>
 
 #include "callback.h"
+#include "heap.h"
+#include "gtos_internal.h"
+#include "movie.h"
 
 typedef struct {
     int before_buffers_padding[20];
@@ -18,11 +21,7 @@ typedef struct {
 extern RECT g_gtos_movie_disp_rects[];
 extern short g_gtos_movie_decode_vram_xy[][2];
 extern volatile short g_gtos_movie_ready_frame_count;
-extern char g_gtos_intro_dispenvs[][20];
-extern short g_gtos_intro_disp_idx;
 extern short g_gtos_intro_decode_idx;
-extern short g_gtos_intro_flip_pending;
-extern int g_gtos_mdec_work_ptr;
 #if defined(VERSION_US)
 extern char g_gtos_us_shared_scratch_buf[];
 #elif defined(VERSION_EU)
@@ -33,29 +32,15 @@ extern char g_gtos_jp_shared_scratch_buf[];
 extern char g_gtos_intro_movie_buf1[];
 extern char g_gtos_intro_movie_ring_pool[];
 
-void reset_pad(void);
 #ifdef VERSION_EU
 void intro_movie_hook_eu(void);
 #else
 void opening_movie_vsync(void);
 #endif
-void opening_movie_frame_ready(void);
-void display_blank_and_clear();
-int opening_movie_check_skip(void);
-void movie_select_clip(int);
-void movie_init(int, int);
-void movie_set_ring(int, int);
-void movie_set_rl_buffers(int, int);
-void movie_set_slice_buffers(int, int);
-void movie_start(void);
-int movie_poll_status(void);
-void movie_abort();
-void movie_decode_then_vlc(int, int);
-int disc_check_step(void);
-void cd_set_mode(unsigned char);
+void movie_init(Movie *movie, int is24);
+void movie_set_ring(int capacity, u_long **frames);
+void movie_set_rl_buffers(u_long *buf0, u_long *buf1);
 void vsync_cb_register(CbNode *);
-void vsync_cb_unregister(int);
-void heap_free(char *);
 
 void play_opening_movie(void)
 {
@@ -156,5 +141,5 @@ finish:
 #if !defined(VERSION_US) && !defined(VERSION_EU)
     heap_free(base);
 #endif
-    vsync_cb_unregister((int)&node);
+    vsync_cb_unregister(&node);
 }

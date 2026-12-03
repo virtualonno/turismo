@@ -1,11 +1,8 @@
 /* Prints an amount with thousands commas at a pen position, aligned on x. */
 #include "menu_font.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-extern MenuFont g_gtmenu_ascii_font_state;
-int menu_font_draw_amount_char(char);
-int menu_font_amount_width(int, char *);
-int insert_commas(char *, char *);
-void crt_sprintf_gtos_alias();
 
 void font_print_amount(void *ot, int x, int y, int align, long long amount)
 {

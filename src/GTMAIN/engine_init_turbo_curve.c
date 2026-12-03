@@ -19,16 +19,15 @@ typedef struct {
     short lim;
 } TurboEngineCurve;
 
-void engine_init_turbo_curve(TurboCarSpec *car, TurboEngineCurve *eng, void *a2)
+void engine_init_turbo_curve(TurboCarSpec *car, TurboEngineCurve *eng, void *unused_ctx)
 {
-    if (car->boost_limit != 0) {
-        __asm__("" : : : "memory");
+    if (car->boost_limit == 0) {
+        eng->lim = 0;
+    } else {
         eng->lim = (car->boost_limit * 4096) / 10;
         if (car->primary_boost_rpm == 0 || car->primary_boost_peak == 0 || car->primary_boost_response == 0) {
             eng->lim = 0;
         }
-    } else {
-        eng->lim = 0;
     }
 
     if (eng->lim == 0) {
@@ -51,7 +50,6 @@ void engine_init_turbo_curve(TurboCarSpec *car, TurboEngineCurve *eng, void *a2)
         long long x = eng->height[0];
         long long num;
         eng->center[0] = center;
-        __asm__("" : "=r"(x) : "0"(x));
         num = x << 12;
         if (prod < 0) {
             prod += 4095;
@@ -76,7 +74,6 @@ void engine_init_turbo_curve(TurboCarSpec *car, TurboEngineCurve *eng, void *a2)
         prod = (long long)center * (long long)center;
         x = eng->height[1];
         eng->center[1] = center;
-        __asm__("" : "=r"(x) : "0"(x));
         num = x << 12;
         if (prod < 0) {
             prod += 4095;

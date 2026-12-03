@@ -26,8 +26,7 @@ typedef struct {
 
 /* memory.h would also declare memset (defined static here), and stdio.h's variadic
  * printf clashes with libgpu.h's unprototyped int (*GPU_printf)() */
-extern void *memcpy();
-extern void bcopy();
+extern void *memcpy(void *, const void *, size_t);
 extern int printf();
 
 static void memset(char *p, int c, int n);

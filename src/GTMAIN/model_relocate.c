@@ -15,13 +15,12 @@ static char *model_relocate_parts(char *p)
     vert_count = model->vert_count;
     normal_count = model->normal_count;
     model->verts = (SVECTOR *)p;
-    /* kept: the plain form compiles differently; cause not established */
-    __asm__("addu %0, %1, %2" : "=r"(p) : "r"(vert_count << 3), "0"(p));
+    p = (char *)(model->verts + vert_count);
     model->normals = (SVECTOR *)p;
-    __asm__("addu %0, %1, %2" : "=r"(p) : "r"(normal_count << 3), "0"(p));
+    p = (char *)(model->normals + normal_count);
     for (i = 0; i < 8; i++) {
-        /* kept: the plain form compiles differently; cause not established */
-        *(char **)((char *)model + (i << 2) + 8) = p;
+        /* base-plus-shift addressing preserves addu operand order into model->prims */
+        ((struct Model *)((char *)model + (i << 2)))->prims[0] = p;
         p += model->prim_count[i] * k_gtmain_model_prim_strides[i];
     }
     return p;
@@ -38,8 +37,8 @@ static void gtmain_model_set_clut(struct Model *model, unsigned int clut)
 
     for (i = 0; i < 8; i++) {
         if ((i & 4) != 0) {
-            /* kept: the plain form compiles differently; cause not established */
-            prim = *(char **)((char *)model + (i << 2) + 8);
+            /* base-plus-shift addressing preserves addu operand order into model->prims */
+            prim = ((struct Model *)((char *)model + (i << 2)))->prims[0];
             count = model->prim_count[i];
             stride = k_gtmain_model_prim_strides[i];
             for (j = 0; j < count; j++) {

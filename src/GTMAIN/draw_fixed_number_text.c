@@ -1,46 +1,46 @@
-int font_string_width(int, char *);
-void font_print_string(void *, int, int, char *);
+#include "gtmain_internal.h"
+#include "race_font.h"
 
-void draw_fixed_number_text(void *a0, int a1, int a2, unsigned char *a3, int a4)
+void draw_fixed_number_text(void *ot, int cur_x, int y, unsigned char *str, int face)
 {
     char buf[2];
     int dw, cw, mw;
     unsigned char c;
 
     buf[1] = 0;
-    switch (a4) {
-    case 1:
+    switch (face) {
+    case RACE_FONT_8:
         dw = 7;
         cw = 3;
         mw = 7;
         break;
-    case 2:
+    case RACE_FONT_12:
         dw = 8;
         cw = 4;
         mw = 8;
         break;
-    case 3:
+    case RACE_FONT_24:
     default:
         dw = 13;
         cw = 5;
         mw = 9;
         break;
     }
-    while ((c = *a3++) != 0) {
+    while ((c = *str++) != 0) {
         int w;
         int x;
         buf[0] = c;
-        w = font_string_width(a4, buf);
+        w = font_string_width(face, buf);
         if ((unsigned int)(c - '0') < 10) {
-            a1 += dw;
-            x = a1 - ((dw + w) >> 1);
+            cur_x += dw;
+            x = cur_x - ((dw + w) >> 1);
         } else if ((signed char)c == '-') {
-            a1 += mw;
-            x = a1 - ((dw + w) >> 1);
+            cur_x += mw;
+            x = cur_x - ((dw + w) >> 1);
         } else {
-            x = a1;
-            a1 += cw;
+            x = cur_x;
+            cur_x += cw;
         }
-        font_print_string(a0, x, a2, buf);
+        font_print_string(ot, x, y, buf);
     }
 }

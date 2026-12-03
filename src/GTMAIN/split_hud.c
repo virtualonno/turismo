@@ -1,3 +1,4 @@
+#include "car_physics.h"
 #if defined(VERSION_US)
 #define k_gtmain_split_hud_p2_pos_rect k_gtmain_us_split_hud_p2_pos_rect
 #define k_gtmain_split_hud_p1_pos_rect k_gtmain_us_split_hud_p1_pos_rect
@@ -10,12 +11,13 @@
 
 extern short k_gtmain_split_hud_p2_pos_rect[];
 extern short k_gtmain_split_hud_p1_pos_rect[];
-extern int g_gtmain_ot_cur_prio2_hud;
-void draw_meter();
-void draw_wheel_icon();
-void draw_race_status_banner();
-void draw_race_position();
-void draw_lap_counter();
+extern void *g_gtmain_ot_cur_prio2_hud;
+void draw_meter(int ctx, int x, int y, char *car);
+void draw_wheel_icon(unsigned int *ot, int x, int y, CarSlot *car);
+void draw_race_status_banner(int ot, int y, void *context);
+void draw_race_position(int ot, int x, int y, short *box, char *car);
+struct LapCounterCarSlot;
+void draw_lap_counter(void *ot, int x, int y, struct LapCounterCarSlot *car);
 
 #ifdef VERSION_EU
 #define OFF_STEP 4
@@ -35,7 +37,7 @@ void draw_split_hud(int player, int car)
     int message_y;
 
     off = player ? 0 : OFF_STEP;
-    ot = g_gtmain_ot_cur_prio2_hud + 4;
+    ot = (int)g_gtmain_ot_cur_prio2_hud + 4;
     bottom_y_offset = off ^ OFF_STEP;
     message_y = 8;
     if (player) {
@@ -45,5 +47,5 @@ void draw_split_hud(int player, int car)
     draw_lap_counter(ot, 16, X_BASE - off, car);
     draw_race_position(ot, 64, X_BASE - off, player ? k_gtmain_split_hud_p2_pos_rect : k_gtmain_split_hud_p1_pos_rect, car);
     draw_meter(ot, 0xee, bottom_y_offset + OFF2_Y, car);
-    draw_wheel_icon(ot, 16, bottom_y_offset + 72, car);
+    draw_wheel_icon(ot, 16, bottom_y_offset + 72, (CarSlot *)car);
 }

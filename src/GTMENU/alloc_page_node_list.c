@@ -1,11 +1,12 @@
-int heap_alloc();
-int crt_memset();
+#include "heap.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
 int alloc_page_node_list(void)
 {
-    int v1;
+    int list;
 
-    v1 = heap_alloc(8);
-    crt_memset(v1, 0, 8);
-    return v1;
+    list = heap_alloc(8);
+    crt_memset(list, 0, 8);
+    return list;
 }

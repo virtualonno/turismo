@@ -1,39 +1,18 @@
 /* Bitmap font: selects one of the four fonts, its glyph and kerning tables,
    CLUT row and character pitch. */
-typedef struct {
-    unsigned char metrics_prefix[6];
-    unsigned char adv;
-    unsigned char tail_padding;
-} GlyphInfo;
-extern GlyphInfo font0_glyphs[];
-extern unsigned int *font0_kerns[];
-extern GlyphInfo font1_glyphs[];
-extern unsigned int *font1_kerns[];
-extern GlyphInfo font2_glyphs[];
-extern unsigned int *font2_kerns[];
-extern GlyphInfo font3_glyphs[];
-extern unsigned int *font3_kerns[];
-extern unsigned short g_gtos_font_base_clut;
+#include "font_glyph.h"
+#include "gtos_internal.h"
 
-typedef struct {
-    GlyphInfo *glyphs;
-    unsigned int **kerns;
-    unsigned short clut;            /* font 0's CLUT; font n's is n rows below */
-    unsigned short tpage;
-    unsigned int color;
-    short origin_x, origin_y;
-    void *ot_tail;
-    unsigned short active_clut;     /* the selected font's CLUT */
-    short font;
-    short cursor_x;
-    short pitch;                    /* mono cursor advance per glyph */
-} FontState;
-extern FontState g_gtos_font_state;
+extern GlyphInfo font0_glyphs[];
+extern GlyphInfo font1_glyphs[];
+extern GlyphInfo font2_glyphs[];
+extern GlyphInfo font3_glyphs[];
+extern unsigned short g_gtos_font_base_clut;
 
 void bmp_font_select(int font)
 {
     unsigned short clut = g_gtos_font_base_clut;
-    FontState *fs = &g_gtos_font_state;
+    BitmapFontState *fs = (BitmapFontState *)g_gtos_font_state;
     GlyphInfo *glyphs;
     unsigned int **kerns;
     int pitch;
@@ -65,9 +44,9 @@ void bmp_font_select(int font)
     default:
         return;
     }
-    fs->font = font;
-    fs->glyphs = glyphs;
+    fs->font_id = font;
+    fs->glyphs = (GlyphPair *)glyphs;
     fs->kerns = kerns;
     fs->pitch = pitch;
-    fs->active_clut = clut;
+    fs->clut = clut;
 }

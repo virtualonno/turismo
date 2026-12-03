@@ -1,5 +1,7 @@
 /* Owned-parts bitfield offsets (one bit per part, 21 part types from PART_ENGINE_BALANCE):
    unused byte table, per-type part counts, and cumulative byte offsets. */
+#include "gtmenu_internal.h"
+
 static unsigned int k_gtmenu_part_owned_bit_tables[28] = {
     0x0a080604, 0x12100e0c, 0x1a181614, 0x22201e1c, 0x2a282624, 0x0000002c,
     0x00a500a5, 0x01ef00a5, 0x00a500a5, 0x01ef00a5, 0x014a01ef, 0x01ef01ef,

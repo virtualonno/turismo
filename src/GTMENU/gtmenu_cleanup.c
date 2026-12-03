@@ -1,7 +1,4 @@
-void bgm_stop();
-void page_invalidate_hit_rects();
-int page_widgets_free();
-void page_layout_free();
+#include "gtmenu_internal.h"
 
 void gtmenu_cleanup(void)
 {

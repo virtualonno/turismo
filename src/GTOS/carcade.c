@@ -3,15 +3,13 @@
 #include <libcd.h>
 
 #include "carcade.h"
+#include "gtos_internal.h"
 
-extern unsigned char g_gtos_cd_drive_ready_state;
 extern CdlFILE g_gtos_carcade_cd_file;
 extern int g_gtos_carcade_base_lba;
 extern char g_gtos_carcade_hdr_buf[];
 void *arc_load_index(char *path, int *out_lba, void *buf, unsigned int size);
-int cd_find_file();
-void cd_read_start();
-int cd_is_idle();
+int cd_find_file(const char *name, CdlFILE *file);
 
 void carcade_read_index(void)
 {

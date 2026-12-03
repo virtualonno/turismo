@@ -1,4 +1,4 @@
-unsigned char *pad_raw_buffer();
+#include "gtmain_internal.h"
 
 int pad_connected(int port)
 {

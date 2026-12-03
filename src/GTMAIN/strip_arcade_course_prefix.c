@@ -1,4 +1,7 @@
 /* Course basenames used by the result panels, in original .rdata order. */
+#include <strings.h>
+#include "gtmain_internal.h"
+
 const char result_course_circuit[8] = "circuit";
 const char result_course_highway[8] = "highway";
 const char result_course_test_in2[12] = "test_in2";
@@ -11,14 +14,13 @@ const char result_course_hifi_outbahn[16] = "hifi_outbahn";
 const char result_course_hifi_highway[16] = "hifi_highway";
 const char result_course_hifi_shortway[16] = "hifi_shortway";
 
-int strncmp(char *, char *, int);
 
-char *strip_arcade_course_prefix(char *a0)
+char *strip_arcade_course_prefix(char *name)
 {
-    if (strncmp(a0, "ARCADE ", 7) == 0) {
-        a0 += 7;
+    if (strncmp(name, "ARCADE ", 7) == 0) {
+        name += 7;
     }
-    return a0;
+    return name;
 }
 #if defined(VERSION_US) || defined(VERSION_EU)
 asm("\t.globl\tdisp_set_clear_color\ndisp_set_clear_color = strip_arcade_course_prefix\n");

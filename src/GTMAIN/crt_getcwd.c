@@ -1,10 +1,9 @@
 /* C runtime getcwd: copies the current directory, "/", into buf, or into a new block of size bytes
    when buf is null; errno 22, 34 or 12 for a zero size, too small a size or no memory. */
-extern int errno;
+#include "gt_crt.h"
+#include "heap.h"
+
 static char g_gtmain_crt_cwd_buf[128] = "/";
-char *crt_strcpy();
-int crt_strlen();
-char *heap_alloc();
 
 char *crt_getcwd(char *buf, int size)
 {

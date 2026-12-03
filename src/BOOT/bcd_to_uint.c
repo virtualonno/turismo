@@ -1,3 +1,5 @@
+#include "boot_internal.h"
+
 unsigned int bcd_to_uint(unsigned int bcd)
 {
     int shift = 32;

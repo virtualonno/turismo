@@ -1,26 +1,7 @@
 #include "car_physics.h"
+#include "course_line.h"
 #include "gt_phys_math.h"
-
-typedef struct {
-    int f00;
-    int x;
-    int y;
-    int f0c;
-    int f10;
-    int pos;
-    int radius;
-    int f1c;
-    int f20;
-    int angle;
-} CourseLineWaypoint;
-typedef struct {
-    int count;
-    CourseLineWaypoint segs[1];
-} LineHdr;
-typedef struct {
-    int pad[2];
-    LineHdr *lines[8];
-} CourseLineTbl;
+#include "gtmain_internal.h"
 
 typedef struct {
     char before_top_speed_padding[0x1bc];
@@ -70,23 +51,14 @@ typedef struct {
 } CourseLineRubberbandMode;
 
 extern CourseLineTbl *g_gtmain_course_line_tbl_ptr;
-extern int *g_gtmain_track_nodes_ptr;
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
-extern int g_gtmain_tire_temp_max;
-extern int g_gtmain_ai_rubberband_mode;
 
 unsigned int fixed_sqrt(int, int);
-int atan2_long(int, int);
-
-#define FX12_MUL_S_53FA0(a, b) ({ long long _p = (long long)(short)(b) * (long long)(a); if (_p < 0) _p += 4095; (int)(_p >> 12); })
-#define FX12_MUL_SU_53FA0(a, b) ({ long long _p = (long long)(short)(b) * (long long)(unsigned int)(a); if (_p < 0) _p += 4095; (int)(_p >> 12); })
 
 static void course_line_update_target_speed(CourseLineCarState *car)
 {
     LineHdr *lh = g_gtmain_course_line_tbl_ptr->lines[car->f778];
     int count = lh->count;
-    CourseLineCarConfig *s1 = &car->f194;
+    CourseLineCarConfig *cfg = &car->f194;
     CourseLineWaypoint *segs = lh->segs;
 
     car->f77a = car->f77b;
@@ -99,7 +71,7 @@ static void course_line_update_target_speed(CourseLineCarState *car)
 
     switch (car->f77b) {
     case 0:
-        car->f780 = s1->f1bc;
+        car->f780 = cfg->f1bc;
         break;
     case 1:
         {
@@ -120,25 +92,25 @@ static void course_line_update_target_speed(CourseLineCarState *car)
             if (v > 4096) {
                 v = 4096;
             }
-            v = FMUL(v, s1->f32c) + s1->f328;
+            v = FMUL(v, cfg->f32c) + cfg->f328;
             if (g_gtmain_tire_temp_max != 0 && (car->f3a & 0x10) == 0) {
                 short sum = 0;
                 int i;
                 for (i = 0; i < 4; i++) {
                     sum += car->w[i].grip;
                 }
-                v = ({ int _t = (sum >> 2) * v; if (_t < 0) _t += 4095; _t >> 12; });
+                v = FMUL32(sum >> 2, v);
             }
-            v = ({ int _t = car->corner_speed_scale * v; if (_t < 0) _t += 4095; _t >> 12; });
+            v = FMUL32(car->corner_speed_scale, v);
             v = FMUL(r, v);
             if (r > 0) {
-                int bank = segs[idx].f20;
+                int bank = segs[idx].bank_angle;
                 if (bank < 0) {
                     int s = gt_sin_tbl[bank & 0xfff] + 4096;
                     v = ((long long)v << 12) / (long long)s;
                 }
             } else {
-                int bank = segs[idx].f20;
+                int bank = segs[idx].bank_angle;
                 if (bank > 0) {
                     v = ((long long)(-v) << 12) / (long long)(4096 - gt_sin_tbl[bank & 0xfff]);
                 } else {
@@ -146,16 +118,16 @@ static void course_line_update_target_speed(CourseLineCarState *car)
                 }
             }
             sq = fixed_sqrt(v, 6);
-            idx = FX12_MUL_SU_53FA0(sq, car->f6ac->f02) + car->f6ac->f04;
+            idx = FMUL((short)car->f6ac->f02, (unsigned int)sq) + car->f6ac->f04;
             car->f780 = idx;
             mode = ((CourseLineRubberbandMode *)&g_gtmain_ai_rubberband_mode)->mode;
             if (mode == 1) {
-                car->f780 = FX12_MUL_S_53FA0(idx, car->rubberband_speed_adjust);
+                car->f780 = FMUL((short)car->rubberband_speed_adjust, idx);
             } else if (mode == 2) {
                 car->f780 += car->rubberband_speed_adjust;
             }
-            if (car->f780 > s1->f1bc) {
-                car->f780 = s1->f1bc;
+            if (car->f780 > cfg->f1bc) {
+                car->f780 = cfg->f1bc;
             } else if (car->f780 < 22760) {
                 car->f780 = 22760;
             }
@@ -247,9 +219,9 @@ int course_line_sample(int line_idx, int hint_idx, int pos, int *out_x, int *out
                 a0_ang += 4096;
             }
         }
-        ang = ({ int _t = (4096 - frac) * a0_ang; if (_t < 0) _t += 4095; _t >> 12; }) + ({ int _t = frac * a1_ang; if (_t < 0) _t += 4095; _t >> 12; });
-        *out_x = cx - FX12_MUL_S_53FA0(r, gt_sin_tbl[ang & 0xfff]);
-        *out_y = cy + FX12_MUL_S_53FA0(r, gt_cos_tbl[ang & 0xfff]);
+        ang = FMUL32(4096 - frac, a0_ang) + FMUL32(frac, a1_ang);
+        *out_x = cx - FMUL((short)gt_sin_tbl[ang & 0xfff], r);
+        *out_y = cy + FMUL((short)gt_cos_tbl[ang & 0xfff], r);
     }
     return 1;
 }
@@ -260,9 +232,9 @@ int course_line_sample_open(int line_idx, int unused, int pos, int *out_x, int *
     int lap_len = *g_gtmain_track_nodes_ptr;
     int i1 = 0;
     int i0 = 0;
-    register CourseLineWaypoint *segs __asm__("$18") = lh->segs;
+    CourseLineWaypoint *segs = lh->segs;
     int count = lh->count;
-    register int frac __asm__("$7") = 0;
+    int frac = 0;
     int i;
 
     if (pos < 0) {
@@ -298,61 +270,58 @@ int course_line_sample_open(int line_idx, int unused, int pos, int *out_x, int *
     return 1;
 }
 
-void course_line_sync_waypoint(int car_addr)
+void course_line_sync_waypoint(CourseLineCarState *car)
 {
-    unsigned char *a0 = (unsigned char *)car_addr;
-    LineHdr *tbl = g_gtmain_course_line_tbl_ptr->lines[a0[0x778]];
-    int pos = *(int *)(a0 + 0x70c);
+    LineHdr *tbl = g_gtmain_course_line_tbl_ptr->lines[car->f778];
+    int pos = car->cur_dist;
     int n = tbl->count;
     CourseLineWaypoint *secs = tbl->segs;
     int i;
-    a0[0x779] = n;
+    car->f779 = n;
     for (i = 0; i < n; i++) {
         if (pos < secs[i].pos) {
-            a0[0x779] = i;
+            car->f779 = i;
             break;
         }
     }
-    if (a0[0x779] == 0) {
-        a0[0x77b] = 0;
+    if (car->f779 == 0) {
+        car->f77b = 0;
     } else {
-        int prev = a0[0x779] + n - 1;
+        int prev = car->f779 + n - 1;
         while (prev >= n) {
             prev -= n;
         }
-        a0[0x77b] = (unsigned char)secs[prev].f00;
+        car->f77b = (unsigned char)secs[prev].f00;
     }
-    course_line_update_target_speed((CourseLineCarState *)a0);
+    course_line_update_target_speed(car);
 }
 
-static void course_line_sync_open(char *car)
+static void course_line_sync_open(CourseLineCarState *car)
 {
-    int pos = *(int *)(car + 0x70c);
-    LineHdr *lh = g_gtmain_course_line_tbl_ptr->lines[(unsigned char)car[0x778]];
+    int pos = car->cur_dist;
+    LineHdr *lh = g_gtmain_course_line_tbl_ptr->lines[car->f778];
+    CourseLineCarConfig *sub = &car->f194;
     int lap_len = *g_gtmain_track_nodes_ptr;
     CourseLineWaypoint *segs = lh->segs;
     int count = lh->count;
     int i;
     int v;
-    register char *sub __asm__("$8");
 
     if (pos < lap_len / 2) {
         pos += lap_len;
     }
-    sub = car + 0x194;
-    __asm__("" : "=r"(sub) : "0"(sub));
-    car[0x779] = 0;
+    car->f779 = 0;
     for (i = 1; i < count; i++) {
         if (pos < segs[i].pos) {
-            car[0x779] = i;
+            car->f779 = i;
             break;
         }
     }
-    car[0x77b] = 0;
-    car[0x77a] = 0;
-    v = *(int *)(sub + 0x1bc);
-    *(int *)(car + 0x780) = v;
-    *(int *)(car + 0x77c) = v;
+    car->f77b = 0;
+    car->f77a = 0;
+    v = sub->f1bc;
+    car->f780 = v;
+    car->f77c = v;
 }
 
 void course_line_check_braking(CourseLineCarState *car, int unused)

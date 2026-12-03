@@ -1,7 +1,8 @@
+#include "gtmain_internal.h"
+
 extern char *g_gtmain_lic_desc_ptrs[];
 extern unsigned short g_gtmain_license_desc_b_offsets[], g_gtmain_license_desc_a_offsets[], g_gtmain_license_desc_ia_offsets[];
 extern char g_gtmain_license_desc_text_base[];
-void reset_license_scroll(void);
 
 void init_license_screen_west(void)
 {

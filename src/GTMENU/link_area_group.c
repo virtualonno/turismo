@@ -1,9 +1,9 @@
 /* Adds a named, empty link area group to the page's group list. */
 #include "link_area.h"
+#include "heap.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-void *heap_alloc(unsigned int);
-char *crt_strcpy(char *, const char *);
-void append_link_area_group(struct LinkAreaGroup *);
 
 void add_link_area_group(char *name)
 {

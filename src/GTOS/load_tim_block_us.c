@@ -3,21 +3,22 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "tim_block.h"
 
-int load_tim_block(u_short *block, int xy, int wh)
+int load_tim_block(TimBlock *block, int xy, int wh)
 {
     RECT rect;
 
     if (xy == -1)
-        xy = block[2] | (u_long)block[3] << 16;
+        xy = block->x | (u_long)block->y << 16;
     if (wh == -1)
-        wh = block[4] | (u_long)block[5] << 16;
+        wh = block->w | (u_long)block->h << 16;
     rect.y = (u_long)xy >> 16;
     rect.x = xy;
     rect.w = wh;
     rect.h = (u_long)wh >> 16;
     DrawSync(0);
-    LoadImage(&rect, (u_long *)(block + 6));
+    LoadImage(&rect, (u_long *)(block + 1));
     DrawSync(0);
     return xy;
 }

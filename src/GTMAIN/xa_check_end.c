@@ -1,12 +1,7 @@
 #include "xa_stream.h"
+#include "gtmain_internal.h"
 
 extern u_char g_gtmain_xa_track_finished_flag;
-extern u_char g_gtmain_cd_active_cmd_state;
-extern short xa_repeat;
-extern int g_gtmain_xa_cur_sector;
-extern int g_gtmain_xa_sector_mask;
-extern int g_gtmain_xa_start_sector;
-extern int g_gtmain_xa_end_sector;
 
 int gtmain_xa_check_end(CdlLOC *loc)
 {

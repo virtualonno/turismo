@@ -1,4 +1,5 @@
-extern unsigned char g_gtos_iso_sector_buf[];
+#include "gtos_internal.h"
+
 int strncmp();
 
 unsigned char *iso_find_dir_entry(char *name, int is_dir, unsigned char *buf)

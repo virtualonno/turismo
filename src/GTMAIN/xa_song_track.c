@@ -1,4 +1,6 @@
 /* The CD and XA driver data block, the XA song-name table and the lookup of a song's track. */
+#include "gtmain_internal.h"
+
 asm("\t.data\n"
 #if defined(VERSION_US) || defined(VERSION_EU)
     "\t.globl\tg_gtmain_gamefont_loaded_page\ng_gtmain_gamefont_loaded_page:\n"
@@ -79,7 +81,6 @@ short k_gtmain_z_flip_matrix[10] = { 4096, 0, 0, 0, 4096, 0, 0, 0, -4096, 0 };
 int g_sfx_master_volume = 0x4000;
 #endif
 
-int xa_find_track(char *name);
 int xa_song_track(int song)
 {
     return xa_find_track(xa_song_names[song]);

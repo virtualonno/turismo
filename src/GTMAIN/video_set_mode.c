@@ -3,17 +3,16 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "video.h"
+#include "video_mode_info.h"
+#include "gtmain_internal.h"
 
-typedef struct {
-    unsigned short flag, w, h, x2, y2, pad[5];
-} ModeInfo;
-extern ModeInfo k_gtmain_video_mode_table[7];
+extern VideoModeInfo k_gtmain_video_mode_table[8];
 
 void video_set_mode(int video_flags)
 {
     int mode = video_flags & 7;
     DispState *ds = &g_gtmain_disp_state;
-    ModeInfo *m = &k_gtmain_video_mode_table[mode];
+    VideoModeInfo *m = &k_gtmain_video_mode_table[mode];
     int i;
     int mode_flag;
 

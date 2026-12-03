@@ -1,27 +1,12 @@
-struct OtNode {
-    struct OtNode *prev;
-    struct OtNode *next;
-    int prio;
-    int len;
-    int *ot[2];
-    int *cur;
-};
+#include "gt_crt.h"
+#include "gtos_internal.h"
+#include "frame_loop.h"
+#include "ordering_table.h"
+#include <sys/types.h>
+
 extern struct OtNode g_gtos_fade_ot_node;
-extern char g_gtos_ot_double_buf[];
-extern char g_gtos_gpu_pkt_pool0[];
-extern char g_gtos_gpu_pkt_pool1[];
-void fade_draw(void);
-void fade_count(void);
-int fade_done(void);
-int fade_vsync(void);
-void ot_init_and_clear();
-void prim_buf_init();
-void disp_init_mode();
-void disp_set_vsync();
-void disp_set_bg_color(unsigned char a0, unsigned char a1, unsigned char a2, unsigned char a3);
-int ot_pool_insert();
-int frame_loop_exec();
-int crt_memset();
+void ot_init_and_clear(u_long *ot0, u_long *ot1, unsigned int limit);
+int frame_loop_exec(FrameLoop *loop);
 
 void fade_to_black(void)
 {

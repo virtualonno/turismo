@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 typedef struct {
     int x, y, z;
 } GridPlacePos;
@@ -14,24 +16,22 @@ typedef struct {
     void *f920;
 } GridPlaceCarSlot;
 
-extern short gt_sin_tbl[1024];
-extern short gt_cos_tbl[4096];
 
 int car_model_front_overhang();
 GridPlacePos *course_grid_pos();
 int course_grid_angle();
 int update_course_sector();
 
-void place_car_on_grid(GridPlaceCarSlot *car, int a1, int a2)
+void place_car_on_grid(GridPlaceCarSlot *car, int grid_slot, int course)
 {
-    volatile int t;
+    int stack_pad[2]; /* kept: preserves the 48-byte stack frame without a volatile scalar */
     int d;
     int i;
     int s;
     int c;
     long long sx;
     long long sz;
-    car->pos = *course_grid_pos(a1);
+    car->pos = *course_grid_pos(grid_slot);
     car->yaw = course_grid_angle();
     car->pitch = 0;
     car->roll = 0;
@@ -45,5 +45,5 @@ void place_car_on_grid(GridPlaceCarSlot *car, int a1, int a2)
         car->pos.x -= sx >> 12;
         car->pos.z -= sz >> 12;
     }
-    car->f014 = update_course_sector(a2, &car->pos);
+    car->f014 = update_course_sector(course, &car->pos);
 }

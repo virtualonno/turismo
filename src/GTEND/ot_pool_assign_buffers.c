@@ -2,6 +2,7 @@
    buffers' ordering tables, in list order. */
 
 #include "ot_layer.h"
+#include "gtend_internal.h"
 
 extern OtPool g_gtend_ot_pool_state;
 

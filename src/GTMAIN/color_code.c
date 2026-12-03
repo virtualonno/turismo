@@ -1,4 +1,5 @@
 #include "car_color.h"
+#include "gtmain_internal.h"
 
 int color_code(int color, struct CarColorTable *tab)
 {

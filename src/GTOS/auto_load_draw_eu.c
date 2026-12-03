@@ -1,18 +1,16 @@
 #ifdef VERSION_EU
 #include "menu_input.h"
+#include "screen_rect.h"
 
 extern struct InputState *g_gtos_eu_active_input_state_ptr;
 extern char g_gtos_lang_select_state_eu[];
-extern char g_gtos_lang_select_screen_eu[];
+extern void *g_gtos_lang_select_screen_eu[];
 extern char g_gtos_exit_screen_eu[];
 extern char g_gtos_autoload_display_state_eu;
 extern char g_gtos_eu_mc_card1_label_str[];
 extern char k_gtos_lang_screen_empty_title_eu[];
 extern unsigned char g_gtos_eu_selected_language;
 
-typedef struct {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4))) ScreenBounds;
 
 int auto_load_step(void);
 int menu_push_screen(int);
@@ -22,13 +20,13 @@ void bmp_font_select(int);
 void font_set_code(int);
 int font_string_width_gtos(int, char *);
 int bmp_font_draw_string();
-void *add_rect_f4(unsigned int *, ScreenBounds *, unsigned int);
+void *add_rect_f4(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 int auto_load_draw(unsigned int *ot, int x, int y, int draw_state, int fade)
 {
     char *line1;
     char *line2;
-    ScreenBounds clip, bounds;
+    ScreenRect clip, bounds;
     short right, bottom;
 
     ot -= 8;

@@ -1,10 +1,10 @@
-extern int g_gtmenu_game_day;
+#include "gtmenu_internal.h"
 
 int game_day_advance(int days)
 {
-    int v1;
+    int prev_day;
 
-    v1 = g_gtmenu_game_day;
-    g_gtmenu_game_day = days + v1;
-    return v1;
+    prev_day = g_gtmenu_game_day;
+    g_gtmenu_game_day = days + prev_day;
+    return prev_day;
 }

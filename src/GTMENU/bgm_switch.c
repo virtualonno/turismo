@@ -1,7 +1,5 @@
 /* Switches the menu music: stops it, selects another sequence, starts it again. */
-void bgm_change();
-void bgm_start();
-void bgm_stop();
+#include "gtmenu_internal.h"
 
 void bgm_switch(int idx)
 {

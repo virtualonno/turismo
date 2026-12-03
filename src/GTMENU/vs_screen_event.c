@@ -1,7 +1,10 @@
-extern int g_gtmenu_vs_state_ptr;
-void vs_screen_draw();
-void vs_screen_update();
-void vs_screen_handle_pad();
+#include "gtmenu_internal.h"
+#include "menu_event.h"
+#include "vs_screen.h"
+
+void vs_screen_draw(VsState *vs, MenuEvent *event);
+void vs_screen_update(VsState *vs);
+void vs_screen_handle_pad(VsState *vs, MenuEvent *event);
 
 void vs_screen_event(int event)
 {

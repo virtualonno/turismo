@@ -1,3 +1,7 @@
+#include <strings.h>
+#include "gt_crt.h"
+#include "garage_save.h"
+
 #ifdef VERSION_US
 #define SAVE_LOAD_RETURN_TO_MENU save_load_return_to_menu_us
 #else
@@ -40,11 +44,11 @@ extern const char save_error_htm[];
 extern const char save_full_htm[];
 extern const char save_formaterror_htm[];
 extern const char load_notfound_htm[];
-extern SaveLoadBoxPair g_mc_rect_0;
-extern SaveLoadBoxPair g_mc_rect_1;
-extern SaveLoadBoxPair g_mc_rect_2;
+extern int g_mc_rect_0[];
+extern int g_mc_rect_1[];
+extern int g_mc_rect_2[];
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern SaveLoadBoxPair g_mc_rect_3;
+extern int g_mc_rect_3[];
 #endif
 #if defined(VERSION_US) || defined(VERSION_EU)
 SaveLoadPageEntry k_gtmenu_west_load_page_entries[13] = {
@@ -126,7 +130,6 @@ struct SaveLoadPulseState g_gtmenu_saveload_pulse_state = { 5, 100, -1, 0 };
 asm("\t.globl\tg_gtmenu_saveload_pulse_phase\ng_gtmenu_saveload_pulse_phase = g_gtmenu_saveload_pulse_state + 1\n");
 #endif
 void load_menu_page(char *);
-void load_menu_page(char *);
 void menu_play_sfx_gtmenu(int);
 
 int save_load_set_page_gtmenu(int page)
@@ -203,7 +206,7 @@ void save_load_handle_card_status_gtmenu(int card_status, int next_page, int nex
         break;
     }
     save_load_set_page_gtmenu(next_page);
-    *(short *)&g_gtmenu_saveload_cursor = next_cursor;
+    g_gtmenu_saveload_cursor.cursor = next_cursor;
 }
 
 typedef struct {
@@ -237,7 +240,7 @@ int save_load_check_card_inserted(void)
     int card_status;
     int inserted;
 
-    card_status = *(short *)&g_gtmenu_saveload_mc_status;
+    card_status = g_gtmenu_saveload_mc_status.status;
     if (card_status == 1 || card_status == 5) {
         save_load_set_page_gtmenu(0);
         inserted = 1;
@@ -248,7 +251,6 @@ int save_load_check_card_inserted(void)
 }
 
 extern int g_gtmenu_saveload_page;
-void save_load_handle_card_status_gtmenu();
 
 int save_load_check_card_ready(void)
 {
@@ -268,10 +270,12 @@ int save_load_check_card_ready(void)
             save_load_handle_card_status_gtmenu(card_status, 1, 0);
             break;
         }
+        /* fall through: already on page 8, treat card as ready */
     case 1:
         return 0;
     case 3:
         g_gtmenu_saveload_mc_status.checking = 1;
+        /* fall through: switch to status error page via shared handler */
     case 2:
         save_load_handle_card_status_gtmenu(card_status, 1, 0);
         break;
@@ -279,19 +283,19 @@ int save_load_check_card_ready(void)
     return 1;
 }
 
-extern int g_gtmenu_saveload_buf_ptr;
-extern int g_gtmenu_unlock_flags;
+extern void *g_gtmenu_saveload_buf_ptr;
+extern unsigned int g_gtmenu_unlock_flags;
 int game_day_get();
 void save_state_reset();
 #if defined(VERSION_US) || defined(VERSION_EU)
 int sound_apply_volume_options();
 #endif
-void save_load_buffer();
+void save_load_buffer(int save_buf);
 
 static void save_load_apply_loaded_data(void)
 {
 #ifdef VERSION_US
-    extern void apply_loaded_save_us();
+    extern void apply_loaded_save_us(int save_buf);
     apply_loaded_save_us(g_gtmenu_saveload_buf_ptr + 0x200);
 #else
     save_load_buffer(g_gtmenu_saveload_buf_ptr + 0x200);
@@ -305,20 +309,18 @@ static void save_load_apply_loaded_data(void)
     }
 }
 
-extern int g_gtmenu_mc_last_result;
+extern unsigned short g_gtmenu_mc_last_result;
 extern int g_gtmenu_saveload_mode;
 static int save_load_goto_error();
 static void save_load_apply_loaded_data();
 int SAVE_LOAD_RETURN_TO_MENU();
-int save_checksum_ok();
+int save_checksum_ok(unsigned char *save);
 
 extern char k_gtmenu_mc_save_icon_data[];
-void save_pack_buffer();
+void save_pack_buffer(GarageSave *save);
 unsigned short jis_to_sjis(unsigned short jis_code);
 void * pslz_decompress();
 #if defined(VERSION_US) || defined(VERSION_EU)
-int crt_memset();
-int strlen();
 
 void save_load_build_save_data_west(void)
 {
@@ -397,7 +399,7 @@ void save_load_poll_transfer(void)
 }
 
 extern int g_gtmenu_saveload_slot;
-int mc_format_slot();
+int mc_format_slot(int slot);
 
 int save_load_format_card(void)
 {
@@ -576,13 +578,13 @@ void save_load_dispatch_choice_gtmenu(SaveLoadMenuEvent *evt, void (*on_move)(in
     }
 }
 
-int save_load_wait_button(int event_ptr, int on_press)
+int save_load_wait_button(SaveLoadMenuEvent *evt, int on_press)
 {
     int result;
     int sfx_id;
 
-    if (*(int *)event_ptr == 0x18) {
-        result = *(int *)(event_ptr + 0xc) & 0xf000;
+    if (evt->type == 0x18) {
+        result = evt->btn & 0xf000;
         if (result != 0) {
             sfx_id = *(short *)&g_gtmenu_saveload_ok_sfx;
             menu_play_sfx_gtmenu(sfx_id);
@@ -595,17 +597,17 @@ int save_load_wait_button(int event_ptr, int on_press)
 }
 
 #ifdef VERSION_US
-int save_load_wait_exit_us(int event_ptr)
+int save_load_wait_exit_us(SaveLoadMenuEvent *evt)
 #else
-int save_load_wait_exit(int event_ptr)
+int save_load_wait_exit(SaveLoadMenuEvent *evt)
 #endif
 {
-    return save_load_wait_button(event_ptr, (int)SAVE_LOAD_RETURN_TO_MENU);
+    return save_load_wait_button(evt, (int)SAVE_LOAD_RETURN_TO_MENU);
 }
 
-int save_load_wait_slot_select(int event_ptr)
+int save_load_wait_slot_select(SaveLoadMenuEvent *evt)
 {
-    return save_load_wait_button(event_ptr, (int)save_load_goto_slot_select);
+    return save_load_wait_button(evt, (int)save_load_goto_slot_select);
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -632,9 +634,9 @@ void save_load_update(SaveLoadMenuEvent *evt)
         break;
     case 4:
 #ifdef VERSION_US
-        save_load_wait_exit_us((int)evt);
+        save_load_wait_exit_us(evt);
 #else
-        save_load_wait_exit((int)evt);
+        save_load_wait_exit(evt);
 #endif
         break;
     case 5:
@@ -642,15 +644,15 @@ void save_load_update(SaveLoadMenuEvent *evt)
         break;
     case 12:
         if (!save_load_check_card_ready())
-            save_load_wait_slot_select((int)evt);
+            save_load_wait_slot_select(evt);
         break;
     case 6:
         if (!save_load_check_card_inserted())
-            save_load_wait_slot_select((int)evt);
+            save_load_wait_slot_select(evt);
         break;
     case 10:
     case 11:
-        save_load_wait_slot_select((int)evt);
+        save_load_wait_slot_select(evt);
         break;
     case 8:
         if (!save_load_check_card_ready())
@@ -685,22 +687,22 @@ void save_load_update(SaveLoadMenuEvent *evt)
         save_load_poll_transfer();
         break;
     case 4:
-        save_load_wait_exit((int)evt);
+        save_load_wait_exit(evt);
         break;
     case 5:
         save_load_format_card();
         break;
     case 12:
         if (!save_load_check_card_ready())
-            save_load_wait_slot_select((int)evt);
+            save_load_wait_slot_select(evt);
         break;
     case 6:
         if (!save_load_check_card_inserted())
-            save_load_wait_slot_select((int)evt);
+            save_load_wait_slot_select(evt);
         break;
     case 10:
     case 11:
-        save_load_wait_slot_select((int)evt);
+        save_load_wait_slot_select(evt);
         break;
     case 8:
         if (!save_load_check_card_ready())

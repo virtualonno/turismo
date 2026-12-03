@@ -1,8 +1,13 @@
-typedef struct {
-    int *purse;
-    int event_tables[5];
-} ChampEventPurseEntry;
+#include "gtmain_internal.h"
 
+typedef struct {
+    char **courses;
+    int *purse;
+    int *target_times;
+    char **opponents;
+    char **prize_cars;
+    int laps;
+} ChampionshipEvent;
 
 extern int g_gtmain_sunday_cup_purse[];
 extern char *g_gtmain_sunday_cup_opponent_cars[];
@@ -42,7 +47,7 @@ extern char *g_gtmain_arcade_class_c_cars[];
 extern int g_gtmain_spot_race_4_purse[];
 extern char *g_gtmain_arcade_class_a_cars[];
 extern int g_gtmain_spot_race_5_purse[];
-extern char *g_gtmain_megaspeed_sunday_courses[];
+extern char *g_gtmain_megaspeed_sunday_courses[8];
 extern int g_gtmain_mega_speed_cup_purse[];
 extern char *g_gtmain_mega_speed_opponent_cars[];
 extern char *g_gtmain_us_jp_cup_courses[];
@@ -58,6 +63,7 @@ extern int g_gtmain_gv300_enduro_purse[];
 extern char *g_gtmain_gv300_enduro_cars[];
 extern int g_gtmain_ssr11_enduro_purses[];
 extern char *g_gtmain_ssr11_enduro_cars[];
+
 #if defined(VERSION_US) || defined(VERSION_EU)
 int g_gtmain_ff_cup_target_times[3] = { 86030, 73670, 134866 };
 #else
@@ -148,208 +154,187 @@ int g_gtmain_world_enduro_spot_times[14] = {
 };
 #endif
 
-/* The purse view starts after the first event's course list pointer. */
-extern char *g_gtmain_megaspeed_sunday_courses[8];
-static char **first_event_courses = &g_gtmain_megaspeed_sunday_courses[4];
-asm("\t.globl g_gtmain_champ_event_table\ng_gtmain_champ_event_table = first_event_courses\n");
-ChampEventPurseEntry g_gtmain_champ_event_purses[21] = {
+static ChampionshipEvent champ_events[22] = {
     {
-        (void *)&g_gtmain_sunday_cup_purse,
-        {
-            (int)&g_gtmain_sunday_cup_target_times,
-            (int)&g_gtmain_sunday_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (136)),
-            2,
-            (int)&g_gtmain_clubman_cup_courses,
-        },
+        &g_gtmain_megaspeed_sunday_courses[4],
+        g_gtmain_sunday_cup_purse,
+        g_gtmain_sunday_cup_target_times,
+        g_gtmain_sunday_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[34],
+        2,
     },
     {
-        (void *)&g_gtmain_clubman_cup_purse,
-        {
-            (int)&g_gtmain_clubman_cup_target_times,
-            (int)&g_gtmain_clubman_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (144)),
-            2,
-            (int)&g_gtmain_gt_cup_courses,
-        },
+        g_gtmain_clubman_cup_courses,
+        g_gtmain_clubman_cup_purse,
+        g_gtmain_clubman_cup_target_times,
+        g_gtmain_clubman_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[36],
+        2,
     },
     {
-        (void *)&g_gtmain_gt_cup_purse,
-        {
-            (int)&g_gtmain_gt_cup_target_times,
-            (int)&g_gtmain_gt_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (152)),
-            3,
-            (int)&g_gtmain_world_enduro_spot_courses,
-        },
+        g_gtmain_gt_cup_courses,
+        g_gtmain_gt_cup_purse,
+        g_gtmain_gt_cup_target_times,
+        g_gtmain_gt_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[38],
+        3,
     },
     {
-        (void *)&g_gtmain_world_cup_purse,
-        {
-            (int)&g_gtmain_world_enduro_spot_times,
-            (int)&g_gtmain_world_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (160)),
-            3,
-            (int)&g_gtmain_tuned_cup_courses,
-        },
+        g_gtmain_world_enduro_spot_courses,
+        g_gtmain_world_cup_purse,
+        g_gtmain_world_enduro_spot_times,
+        g_gtmain_world_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[40],
+        3,
     },
     {
-        (void *)&g_gtmain_tuned_cup_purse,
-        {
-            (int)&g_gtmain_tuned_cup_target_times, (int)&g_gtmain_tuned_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (64)), 5,
-            (int)&g_gtmain_normal_cup_courses,
-        },
+        g_gtmain_tuned_cup_courses,
+        g_gtmain_tuned_cup_purse,
+        g_gtmain_tuned_cup_target_times,
+        g_gtmain_tuned_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[16],
+        5,
     },
     {
-        (void *)&g_gtmain_normal_cup_purse,
-        {
-            (int)&g_gtmain_normal_cup_target_times, (int)&g_gtmain_normal_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (52)), 5,
-            (int)&g_gtmain_lightweight_cup_courses,
-        },
+        g_gtmain_normal_cup_courses,
+        g_gtmain_normal_cup_purse,
+        g_gtmain_normal_cup_target_times,
+        g_gtmain_normal_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[13],
+        5,
     },
     {
-        (void *)&g_gtmain_lightweight_cup_purse,
-        {
-            (int)&g_gtmain_lightweight_cup_target_times, (int)&g_gtmain_lightweight_cup_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (76)), 2,
-            (int)&g_gtmain_ff_cup_courses,
-        },
+        g_gtmain_lightweight_cup_courses,
+        g_gtmain_lightweight_cup_purse,
+        g_gtmain_lightweight_cup_target_times,
+        g_gtmain_lightweight_cup_cars,
+        &g_gtmain_champ_prize_car_table[19],
+        2,
     },
     {
-        (void *)&g_gtmain_ff_cup_purse,
-        {
-            (int)&g_gtmain_ff_cup_target_times, (int)&g_gtmain_ff_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (16)), 2,
-            (int)&g_gtmain_fr_cup_courses,
-        },
+        g_gtmain_ff_cup_courses,
+        g_gtmain_ff_cup_purse,
+        g_gtmain_ff_cup_target_times,
+        g_gtmain_ff_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[4],
+        2,
     },
     {
-        (void *)&g_gtmain_fr_cup_purse,
-        {
-            (int)&g_gtmain_fr_cup_target_times, (int)&g_gtmain_fr_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (28)), 2,
-            (int)&g_gtmain_4wd_cup_courses,
-        },
+        g_gtmain_fr_cup_courses,
+        g_gtmain_fr_cup_purse,
+        g_gtmain_fr_cup_target_times,
+        g_gtmain_fr_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[7],
+        2,
     },
     {
-        (void *)&g_gtmain_4wd_cup_purse,
-        {
-            (int)&g_gtmain_4wd_cup_target_times, (int)&g_gtmain_4wd_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (40)), 2,
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_courses + (52)),
-        },
+        g_gtmain_4wd_cup_courses,
+        g_gtmain_4wd_cup_purse,
+        g_gtmain_4wd_cup_target_times,
+        g_gtmain_4wd_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[10],
+        2,
     },
     {
-        (void *)&g_gtmain_spot_race_1_purse,
-        {
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_times + (36)), (int)&g_gtmain_arcade_class_b_cars,
-            0, 2,
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_courses + (60)),
-        },
+        &g_gtmain_world_enduro_spot_courses[13],
+        g_gtmain_spot_race_1_purse,
+        &g_gtmain_world_enduro_spot_times[9],
+        g_gtmain_arcade_class_b_cars,
+        0,
+        2,
     },
     {
-        (void *)&g_gtmain_spot_race_2_purse,
-        {
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_times + (40)), (int)&g_gtmain_arcade_class_b_cars,
-            0, 2,
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_courses + (68)),
-        },
+        &g_gtmain_world_enduro_spot_courses[15],
+        g_gtmain_spot_race_2_purse,
+        &g_gtmain_world_enduro_spot_times[10],
+        g_gtmain_arcade_class_b_cars,
+        0,
+        2,
     },
     {
-        (void *)&g_gtmain_spot_race_3_purse,
-        {
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_times + (44)), (int)&g_gtmain_arcade_class_c_cars,
-            0, 2,
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_courses + (76)),
-        },
+        &g_gtmain_world_enduro_spot_courses[17],
+        g_gtmain_spot_race_3_purse,
+        &g_gtmain_world_enduro_spot_times[11],
+        g_gtmain_arcade_class_c_cars,
+        0,
+        2,
     },
     {
-        (void *)&g_gtmain_spot_race_4_purse,
-        {
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_times + (48)), (int)&g_gtmain_arcade_class_a_cars,
-            0, 2,
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_courses + (84)),
-        },
+        &g_gtmain_world_enduro_spot_courses[19],
+        g_gtmain_spot_race_4_purse,
+        &g_gtmain_world_enduro_spot_times[12],
+        g_gtmain_arcade_class_a_cars,
+        0,
+        2,
     },
     {
-        (void *)&g_gtmain_spot_race_5_purse,
-        { (int)((unsigned char *)&g_gtmain_world_enduro_spot_times + (52)), (int)&g_gtmain_arcade_class_c_cars, 0, 2, (int)&g_gtmain_megaspeed_sunday_courses },
+        &g_gtmain_world_enduro_spot_courses[21],
+        g_gtmain_spot_race_5_purse,
+        &g_gtmain_world_enduro_spot_times[13],
+        g_gtmain_arcade_class_c_cars,
+        0,
+        2,
     },
     {
-        (void *)&g_gtmain_mega_speed_cup_purse,
-        {
-            (int)&g_gtmain_mega_speed_target_times,
-            (int)&g_gtmain_mega_speed_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (124)),
-            2,
-            (int)&g_gtmain_us_jp_cup_courses,
-        },
+        g_gtmain_megaspeed_sunday_courses,
+        g_gtmain_mega_speed_cup_purse,
+        g_gtmain_mega_speed_target_times,
+        g_gtmain_mega_speed_opponent_cars,
+        &g_gtmain_champ_prize_car_table[31],
+        2,
     },
     {
-        (void *)&g_gtmain_us_jp_cup_purse,
-        {
-            (int)&g_gtmain_us_jp_cup_target_times, (int)&g_gtmain_us_jp_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (88)), 3,
-            (int)&g_gtmain_uk_jp_cup_courses,
-        },
+        g_gtmain_us_jp_cup_courses,
+        g_gtmain_us_jp_cup_purse,
+        g_gtmain_us_jp_cup_target_times,
+        g_gtmain_us_jp_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[22],
+        3,
     },
     {
-        (void *)&g_gtmain_uk_jp_cup_purse,
-        {
-            (int)&g_gtmain_uk_jp_cup_target_times,
-            (int)&g_gtmain_uk_jp_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (100)),
-            3,
-            (int)&g_gtmain_uk_us_cup_courses,
-        },
+        g_gtmain_uk_jp_cup_courses,
+        g_gtmain_uk_jp_cup_purse,
+        g_gtmain_uk_jp_cup_target_times,
+        g_gtmain_uk_jp_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[25],
+        3,
     },
     {
-        (void *)&g_gtmain_uk_us_cup_purse,
-        {
-            (int)&g_gtmain_uk_us_cup_target_times,
-            (int)&g_gtmain_uk_us_cup_opponent_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (112)),
-            3,
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_courses + (28)),
-        },
+        g_gtmain_uk_us_cup_courses,
+        g_gtmain_uk_us_cup_purse,
+        g_gtmain_uk_us_cup_target_times,
+        g_gtmain_uk_us_cup_opponent_cars,
+        &g_gtmain_champ_prize_car_table[28],
+        3,
     },
     {
-        (void *)&g_gtmain_gv300_enduro_purse,
-        {
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_times + (24)),
-            (int)&g_gtmain_gv300_enduro_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (164)),
-            60,
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_courses + (36)),
-        },
+        &g_gtmain_world_enduro_spot_courses[7],
+        g_gtmain_gv300_enduro_purse,
+        &g_gtmain_world_enduro_spot_times[6],
+        g_gtmain_gv300_enduro_cars,
+        &g_gtmain_champ_prize_car_table[41],
+        60,
     },
     {
-        (void *)&g_gtmain_ssr11_enduro_purses,
-        {
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_times + (28)),
-            (int)&g_gtmain_ssr11_enduro_cars,
-            (int)((unsigned char *)&g_gtmain_champ_prize_car_table + (172)),
-            30,
-            (int)((unsigned char *)&g_gtmain_world_enduro_spot_courses + (44)),
-        },
+        &g_gtmain_world_enduro_spot_courses[9],
+        g_gtmain_ssr11_enduro_purses,
+        &g_gtmain_world_enduro_spot_times[7],
+        g_gtmain_ssr11_enduro_cars,
+        &g_gtmain_champ_prize_car_table[43],
+        30,
     },
-};
-struct LastRaceEvent {
-    int *purse;
-    int *best_times;
-    char **opponents;
-    char **awards;
-    int requirement;
-} last_race_event = {
-    &g_gtmain_ssr11_enduro_purses[9], &g_gtmain_world_enduro_spot_times[8],
+    {
+        &g_gtmain_world_enduro_spot_courses[11],
+        &g_gtmain_ssr11_enduro_purses[9],
+        &g_gtmain_world_enduro_spot_times[8],
 #if defined(VERSION_US) || defined(VERSION_EU)
-    &g_gtmain_ssr11_enduro_cars[13],
+        &g_gtmain_ssr11_enduro_cars[13],
 #else
-    &g_gtmain_ssr11_enduro_cars[14],
+        &g_gtmain_ssr11_enduro_cars[14],
 #endif
-    &g_gtmain_champ_prize_car_table[45], 30
+        &g_gtmain_champ_prize_car_table[45],
+        30,
+    },
 };
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -361,38 +346,35 @@ const char *speed_test_titles[3] = { k_gtmain_speed_test_400m_label, k_gtmain_sp
 #endif
 asm("\t.globl g_gtmain_speed_test_title_ptrs\ng_gtmain_speed_test_title_ptrs = speed_test_titles\n");
 int g_gtmain_active_vis_block_idx = 0;
-extern char g_gtmain_player_finish_rank;
-extern int g_gtmain_player_credits;
-extern int g_gtmain_active_series_or_license_class;
-void prize_result_menu(int, int, int, int, int);
 
 void award_race_credits(int is_final)
 {
     unsigned int idx;
-    int v2;
+    int rank;
     int *table;
     int amount;
     int total;
 
-    idx = *(unsigned char *)&g_gtmain_active_series_or_license_class;
-    v2 = g_gtmain_player_finish_rank;
-    table = g_gtmain_champ_event_purses[idx].purse;
+    idx = g_gtmain_active_series_or_license_class;
+    rank = g_gtmain_player_finish_rank;
+    table = champ_events[idx].purse;
     amount = 0;
     if (is_final == 0) {
-        if (v2 == 0) {
+        if (rank == 0) {
             amount = table[0];
         }
     } else {
-        amount = table[v2 + 1];
+        amount = table[rank + 1];
     }
     total = g_gtmain_player_credits + amount;
     if (total >= 2000000000) {
         total = 2000000000;
     }
     g_gtmain_player_credits = total;
-    prize_result_menu(is_final, v2, amount, total, 0);
+    prize_result_menu(is_final, rank, amount, total, 0);
 }
 
-
-asm("\t.globl g_gtmain_champ_event_times_view\ng_gtmain_champ_event_times_view = g_gtmain_champ_event_purses + 4\n"
-    "\t.globl g_gtmain_champ_event_opponents_view\ng_gtmain_champ_event_opponents_view = g_gtmain_champ_event_purses + 8\n");
+asm("\t.globl g_gtmain_champ_event_table\ng_gtmain_champ_event_table = champ_events\n"
+    "\t.globl g_gtmain_champ_event_purses\ng_gtmain_champ_event_purses = champ_events + 4\n"
+    "\t.globl g_gtmain_champ_event_times_view\ng_gtmain_champ_event_times_view = champ_events + 8\n"
+    "\t.globl g_gtmain_champ_event_opponents_view\ng_gtmain_champ_event_opponents_view = champ_events + 12\n");

@@ -3,8 +3,8 @@
    the last frame has arrived. */
 
 #include "movie.h"
+#include "gtend_internal.h"
 
-extern Movie *g_gtend_active_movie_ctx_buf;
 int movie_ring_read_sector();
 
 int movie_cd_ready_hook(void)

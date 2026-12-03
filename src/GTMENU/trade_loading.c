@@ -1,9 +1,10 @@
+#include "font_glyph.h"
 static short g_gtmenu_trade_loading_scroll = 0;
 static unsigned short g_gtmenu_trade_loading_phase = 0;
 void menu_font_select(int);
 void menu_font_set_color(int);
-void menu_font_draw_text();
-void *emit_draw_area_prim();
+void menu_font_draw_text(int ot, int x, int y, char *str_in);
+void *emit_draw_area_prim(unsigned int *ot, unsigned int offset, unsigned int top_left, unsigned int bottom_right);
 
 void trade_draw_loading(int ot)
 {
@@ -27,7 +28,7 @@ void trade_draw_loading(int ot)
         pulse = -pulse;
     }
     emit_draw_area_prim(ot, 0, 0, 0x77e7f);
-    menu_font_select(1);
+    menu_font_select(MENU_FONT_24);
     col = pulse & 0xff;
     menu_font_set_color(col | (col << 8) | 0x800000);
     i = 0;

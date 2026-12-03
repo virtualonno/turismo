@@ -1,7 +1,7 @@
 /* The index of the course whose code is name, or -1. */
-int course_count(void);
-char *course_code_by_index(int);
-int strcmp();
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 
 int find_course_by_name(char *name)
 {

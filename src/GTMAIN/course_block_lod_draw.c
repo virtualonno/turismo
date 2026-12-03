@@ -6,8 +6,8 @@ typedef struct {
     unsigned int *polys;
     int after_polys_padding[8];
     void *flares;
-    char pad2c[0x42 - 0x2c];
-    unsigned short n_extra2;
+    char after_flares_padding[0x42 - 0x2c];
+    unsigned short n_flares;
 } CourseMesh;
 
 typedef struct {
@@ -23,12 +23,12 @@ typedef struct {
 } CourseDrawCtx;
 
 int draw_course_light_flares();
-void setup_course_block_matrix();
+void setup_course_block_matrix(void *c, void *t);
 
 void draw_course_block_lod(CourseDrawCtx *ctx, CourseBlockObj *block)
 {
     ctx->obj = block;
     ctx->verts = block->mesh.verts;
     setup_course_block_matrix(ctx, block);
-    draw_course_light_flares(ctx, block->mesh.flares, block->mesh.n_extra2);
+    draw_course_light_flares(ctx, block->mesh.flares, block->mesh.n_flares);
 }

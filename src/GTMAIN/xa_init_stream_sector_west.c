@@ -1,9 +1,9 @@
+#include <sys/types.h>
+#include <libcd.h>
+#include "gtmain_internal.h"
+
 extern int g_gtmain_xa_base_lba_us;
 int cd_file_query_gtend();
-int music_track_count();
-int find_sky_or_music_file();
-void spu_set_cd_audio_enable();
-int CdPosToInt();
 void xa_init_stream_sector_west(void)
 {
     int file[6];

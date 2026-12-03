@@ -1,5 +1,7 @@
 #include "record_entry.h"
+#include "menu_input.h"
 #include "menu_scroll.h"
+#include "gtmain_internal.h"
 
 struct ChallengeRecordListEntry {
     unsigned char count;
@@ -7,8 +9,7 @@ struct ChallengeRecordListEntry {
 };
 
 extern char g_gtmain_menu_work_area[];
-extern char g_gtmain_quick_menu_kind;
-extern char g_gtos_frontend_scroll_state[];
+extern signed char g_gtmain_quick_menu_kind;
 extern const char k_gtmain_empty_label_str[];
 
 
@@ -20,10 +21,7 @@ struct ChallengeRecordsLayout {
     short y[24];
 };
 
-void scroll_menu_draw(void *, void *, int, int, int, int, int, void *);
-void font_set_mode(int);
-int draw_record_row();
-void draw_backdrop(int, int, int, int);
+void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, int layout);
 
 int challenge_records_draw(int ot, int base_x, int base_y, int state, int fade)
 {
@@ -101,4 +99,29 @@ int challenge_records_init(void)
     list->count = count;
     scroll_menu_reset_gtmain((struct ScrollMenu *)list);
     return 0;
+}
+
+/* Update of the Records screen showing course times: moves the course grid and leaves on either button pair. */
+
+void tab_bar_input(char *, char *);
+
+int time_records_update(void)
+{
+    struct InputState *pad = (struct InputState *)g_gtmain_menu_runner_ptr;
+    int ret = 0;
+    menu_bgm_poll();
+    if (pad->active != 0) {
+        unsigned short buttons;
+        tab_bar_input(g_gtmain_records_course_grid_state, (char *)&pad->edge_mask);
+        buttons = pad->pressed;
+        if (buttons & 0x6000) {
+            menu_play_sfx_gtmain(4);
+            ret = 1;
+        }
+        if (buttons & 0x9000) {
+            menu_play_sfx_gtmain(2);
+            ret = 1;
+        }
+    }
+    return ret;
 }

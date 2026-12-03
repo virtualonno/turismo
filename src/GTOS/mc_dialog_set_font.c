@@ -6,11 +6,11 @@ void bmp_font_set_color();
 
 void mc_dialog_set_font(int brightness)
 {
-    int v1;
+    int color;
 
     bmp_font_select(2);
     font_set_code(2);
-    v1 = pack_gray_rgb(brightness >> 1);
-    bmp_font_set_color(v1);
+    color = pack_gray_rgb(brightness >> 1);
+    bmp_font_set_color(color);
 }
 #endif

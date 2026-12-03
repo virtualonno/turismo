@@ -1,9 +1,7 @@
 /* Resets each wheel's tire temperature, grip and heat. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_tire_temp_max;
-extern int g_gtmain_tire_temp_cold_min;
-extern unsigned short g_gtmain_tire_cold_grip_loss_q12[];
 
 void car_reset_tires(CarPhys *car)
 {

@@ -1,11 +1,9 @@
 /* Load an instrument bank from disc into main RAM and SPU RAM. */
+#include "archive_io.h"
 #include "inst_bank_load.h"
+#include "gt_crt.h"
+#include "gtend_internal.h"
 
-int get_sound_archive_path(void);
-void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
-void *archive_read_entry();
-void spu_dma_upload(int, int, int);
-void *crt_memcpy(void *dst, const void *src, unsigned int n);
 
 void gtend_load_inst_bank(struct InstBank *bank, unsigned int spu_addr, void *buf, int header_size, int index)
 {

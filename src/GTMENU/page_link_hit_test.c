@@ -1,18 +1,17 @@
 /* Find the menu page's link under a point: rect links first, then each link
    area group's areas. Returns the link's href, or null. */
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "link_area.h"
-typedef struct {
-    short x, y, w, h;
-} Rect;
+#include "gtmenu_internal.h"
 struct LinkRect {
     int before_next_padding;
     struct LinkRect *next;
     char href[32];
-    Rect rect;
+    RECT rect;
 };
-extern struct LinkRect *g_gtmenu_page_link_rects;
-extern struct LinkAreaGroup *g_gtmenu_link_group_list;
-int rect_contains_point(Rect, short, short);
+int rect_contains_point(RECT, short, short);
 
 void *page_link_hit_test(int x, int y)
 {

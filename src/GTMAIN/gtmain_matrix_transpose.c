@@ -1,20 +1,22 @@
-void gtmain_matrix_transpose(short *a0, short *a1)
+#include "gtmain_internal.h"
+
+void gtmain_matrix_transpose(short *dst, short *src)
 {
-    if (a1 != a0) {
-        a0[0] = a1[0];
-        a0[1] = a1[3];
-        a0[2] = a1[6];
-        a0[3] = a1[1];
-        a0[4] = a1[4];
-        a0[5] = a1[7];
-        a0[6] = a1[2];
-        a0[7] = a1[5];
-        a0[8] = a1[8];
+    if (src != dst) {
+        dst[0] = src[0];
+        dst[1] = src[3];
+        dst[2] = src[6];
+        dst[3] = src[1];
+        dst[4] = src[4];
+        dst[5] = src[7];
+        dst[6] = src[2];
+        dst[7] = src[5];
+        dst[8] = src[8];
     } else {
-        short t1, t2;
-        t1 = a1[3]; t2 = a1[1]; a0[1] = t2; a0[3] = t1;
-        t1 = a1[6]; t2 = a1[2]; a0[2] = t2; a0[6] = t1;
-        t1 = a1[7]; t2 = a1[5]; a0[5] = t2; a0[7] = t1;
+        short elem_lower, elem_upper;
+        elem_lower = src[3]; elem_upper = src[1]; dst[1] = elem_upper; dst[3] = elem_lower;
+        elem_lower = src[6]; elem_upper = src[2]; dst[2] = elem_upper; dst[6] = elem_lower;
+        elem_lower = src[7]; elem_upper = src[5]; dst[5] = elem_upper; dst[7] = elem_lower;
     }
 }
 asm("\t.globl\tmatrix_transpose\nmatrix_transpose = gtmain_matrix_transpose\n");

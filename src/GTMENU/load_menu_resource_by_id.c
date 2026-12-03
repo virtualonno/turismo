@@ -1,7 +1,5 @@
-extern int g_gtmenu_html_arc_base;
-extern char g_gtmenu_html_decomp_buf[];
-extern int g_gtmenu_last_html_arc_idx;
-int decompress_archive_entry();
+#include "gtmenu_internal.h"
+
 
 static int load_menu_resource_by_id(int entry_index)
 {

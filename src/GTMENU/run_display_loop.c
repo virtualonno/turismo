@@ -7,26 +7,12 @@
 #include "disp_state.h"
 #include "vsync_list.h"
 #include "display_loop.h"
+#include "gtmenu_internal.h"
 
-extern char g_gtmenu_disp_state[];
-extern int g_gtmenu_loop_vsync_hook;
-extern int g_gtmenu_loop_vblank_count;
 extern LoopHooks *g_gtmenu_loop_hooks_ptr;
-extern int g_gtmenu_loop_frame_ticks;
-void disp_draw_ot();
-void disp_swap_buffers();
-void disp_reset_and_apply();
-void disp_begin_frame();
-void loop_default_vsync_hook(void);
-int loop_vsync_trampoline(void);
-void vsync_cb_register();
-void vsync_cb_unregister();
 
-#if defined(VERSION_US)
-void loop_idle_hook_us(void);
-#elif defined(VERSION_EU)
-void loop_idle_hook_eu(void);
-#else
+#ifdef VERSION_WEST
+void loop_idle_hook(void);
 #endif
 
 int run_display_loop(LoopHooks *hooks)
@@ -43,10 +29,8 @@ int run_display_loop(LoopHooks *hooks)
     g_gtmenu_loop_hooks_ptr = hooks;
     g_gtmenu_loop_vblank_count = 0;
     if (vsync_hook == 0) {
-#if defined(VERSION_US)
-        vsync_hook = loop_idle_hook_us;
-#elif defined(VERSION_EU)
-        vsync_hook = loop_idle_hook_eu;
+#ifdef VERSION_WEST
+        vsync_hook = loop_idle_hook;
 #else
         vsync_hook = loop_default_vsync_hook;
 #endif

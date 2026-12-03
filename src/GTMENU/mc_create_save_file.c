@@ -1,8 +1,7 @@
 /* Creates a save file of the given block count on the selected memory card. */
 #include <sys/file.h>
+#include "gtmenu_internal.h"
 
-int mc_open_file_gtmenu();
-int mc_close_file();
 
 int mc_create_save_file(const char *name, int blocks)
 {

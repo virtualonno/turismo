@@ -1,7 +1,8 @@
 /* A slip angle from a velocity's two components, with its weight: 0 below
    1138, 4096 from 11380, linear between (4096 = 1.0). */
+#include "gtmain_internal.h"
+
 int fixed_sqrt(int, int);
-int atan2_long(int, int);
 
 short calc_slip_angle(short *weight_out, int x, int y)
 {

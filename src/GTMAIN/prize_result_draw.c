@@ -1,19 +1,19 @@
 /* The prize screen: the race's placing, the credits before and gained, the
  * new total and the prompt, each sliding in on its own frame. */
+#include "gtmain_internal.h"
+#include "race_font.h"
+
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char g_jp_str_80092A40[];
-extern char g_jp_str_80092AFC[];
-extern char g_jp_str_80092B0C[];
+extern char k_gtmain_str_press_any_button[];
+extern char k_gtmain_str_total_credit[];
+extern char k_gtmain_str_pole_position[];
 #endif
 extern char *g_gtmain_jp_prize_rank_ptrs[];
-extern char credit_amount_colors[];
-extern char k_gtmain_podium_rank_color_table[][4];
 extern char g_gtmain_menu_work_area[];
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_loc_string_block[];
 #endif
 void draw_text_slide_in();
-void draw_credit_amount();
 int menu_pulse_color();
 void font_set_face();
 void font_set_mode();
@@ -21,24 +21,8 @@ void font_set_tint();
 int font_string_width();
 int font_print_string();
 
-struct ResultState {
-    unsigned char flags;
-    char after_flags_padding;
-    signed char mode;
-    char after_mode_padding;
-    int before;
-    int after;
-    int gain;
-    short before_width;
-    short width;
-    int rate;
-    short frames;
-    char before_phase_padding[44];
-    short phase;
-    unsigned char lang;
-};
 
-static int prize_result_draw(int ot, int x, int y, int unused, int brightness)
+int prize_result_draw(int ot, int x, int y, int unused, int brightness)
 {
     struct ResultState *r;
     int mode;
@@ -76,20 +60,20 @@ static int prize_result_draw(int ot, int x, int y, int unused, int brightness)
 #if defined(VERSION_US) || defined(VERSION_EU)
             s = g_gtmain_loc_string_block + 0xbc0;
 #else
-            s = g_jp_str_80092B0C;
+            s = k_gtmain_str_pole_position;
 #endif
         }
         cx = 160;
         w = font_string_width(3, s);
         draw_text_slide_in(ot, x - ((w >> 1) - cx), y + 64, s, place_color, brightness, t);
     }
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     t = r->phase - 78;
     if (t >= 0) {
 #if defined(VERSION_US) || defined(VERSION_EU)
         s = g_gtmain_loc_string_block + 0xbb1;
 #else
-        s = g_jp_str_80092AFC;
+        s = k_gtmain_str_total_credit;
 #endif
         cx = 160;
         w = font_string_width(2, s);
@@ -103,8 +87,8 @@ static int prize_result_draw(int ot, int x, int y, int unused, int brightness)
         font_print_string(ot, x - ((w >> 1) - cx), y + 204, g_gtmain_loc_string_block + 0xabc);
 #else
         cx = 160;
-        w = font_string_width(2, g_jp_str_80092A40);
-        font_print_string(ot, x - ((w >> 1) - cx), y + 204, g_jp_str_80092A40);
+        w = font_string_width(2, k_gtmain_str_press_any_button);
+        font_print_string(ot, x - ((w >> 1) - cx), y + 204, k_gtmain_str_press_any_button);
 #endif
     }
     return 0;

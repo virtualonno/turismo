@@ -1,9 +1,10 @@
+#include "gtmenu_internal.h"
+
 typedef struct {
     unsigned int width : 16;
     unsigned int height : 16;
 } TextExtent;
 
-extern unsigned short g_gtmenu_page_font_vmetrics[2];
 
 TextExtent measure_text_control(TextExtent extent, unsigned char code)
 {

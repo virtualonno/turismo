@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 struct Wheel68Real {
     unsigned char before_surface_padding[0x2c];
     unsigned char f2c;
@@ -8,12 +10,12 @@ struct OfftrackWheelCar {
     struct Wheel68Real wheels[4];
 };
 
-int car_count_offtrack_wheels(struct OfftrackWheelCar *a0)
+int car_count_offtrack_wheels(struct OfftrackWheelCar *car)
 {
     int i = 0;
     int cnt = 0;
     for (; i < 4; i++) {
-        if (a0->wheels[i].f2c >= 2) {
+        if (car->wheels[i].f2c >= 2) {
             cnt++;
         }
     }

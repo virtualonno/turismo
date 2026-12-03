@@ -1,23 +1,8 @@
-struct Rect4BDFC {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4)));
-
-static inline struct Rect4BDFC make_rect_bdfc(short x0, short y0, short x1, short y1)
-{
-    struct Rect4BDFC r;
-    r.x0 = x0;
-    r.y0 = y0;
-    r.x1 = x1;
-    r.y1 = y1;
-    return r;
-}
-
-struct Scale4BDFC {
-    short sx;
-    short sy;
-    short dx;
-    short dy;
-};
+#include "gear_chart.h"
+#include "screen_rect.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+#include "race_font.h"
 
 struct GearData4BDFC {
     int n_gears;
@@ -37,7 +22,6 @@ extern char k_gtmain_unit_kmh[];
 extern char k_gtmain_fmt_rpm_lower[];
 #endif
 extern char *k_gtmain_gear_graph_gear_labels[];
-extern char g_gtmain_car_specs[];
 
 void font_set_face(int);
 int menu_gray_color(int);
@@ -48,8 +32,6 @@ int draw_spaced_text();
 void car_calc_gear_chart(void *, void *);
 int menu_palette_color_gtmain(int, int);
 void chart_line_draw();
-void crt_sprintf_gtos_alias();
-int crt_strlen();
 
 static inline int text_w1(char *s)
 {
@@ -62,16 +44,17 @@ static inline int text_w75(char *s)
 }
 
 #include "dyno_format.h"
+#include "gt_crt.h"
 
-static const struct Scale4BDFC initial_gear_scale = { 110, 74, 350, 1 };
+static const struct ChartScale initial_gear_scale = { 110, 74, 350, 1 };
 const char dyno_decimal_format[4] = "%d";
 
 void gear_chart_draw(int ot, int x, int y, int alpha, int sel_gear, int tx, int ty)
 {
     struct GearData4BDFC data;
-    struct Rect4BDFC r;
+    ScreenRect r;
     char str[16];
-    struct Scale4BDFC scale = initial_gear_scale;
+    struct ChartScale scale = initial_gear_scale;
     int col;
     int n_gears;
     struct GearData4BDFC *dp;
@@ -79,11 +62,11 @@ void gear_chart_draw(int ot, int x, int y, int alpha, int sel_gear, int tx, int 
     int y80;
     int i;
     
-    font_set_face(1);
+    font_set_face(RACE_FONT_8);
     col = menu_gray_color(alpha - (alpha >> 2));
-    r = make_rect_bdfc(x, y, x + 1, y + 79);
+    r = screen_rect_make(x, y, x + 1, y + 79);
     draw_rect_poly(ot, &r, col);
-    r = make_rect_bdfc(x, y + 78, x + 109, y + 79);
+    r = screen_rect_make(x, y + 78, x + 109, y + 79);
     draw_rect_poly(ot, &r, col);
     font_set_tint(col);
     draw_text_fixed_pitch(ot, x + 4, y - 4, g_gtmain_unit_rpm_upper, 7, 1);
@@ -172,10 +155,10 @@ char *k_gtmain_gear_graph_gear_labels[7] = {
 };
 #else
 extern char g_tune_empty[];
-extern char g_jp_str_80092F54[], g_jp_str_80092F58[], g_jp_str_80092F5C[];
-extern char g_jp_str_80092F60[], g_jp_str_80092F64[], g_jp_str_80092F68[];
+extern char k_gtmain_str_ordinal_2nd[], k_gtmain_str_ordinal_3rd[], k_gtmain_str_ordinal_4th[];
+extern char k_gtmain_str_ordinal_5th[], k_gtmain_str_ordinal_6th[], k_gtmain_str_ordinal_7th[];
 char *k_gtmain_gear_graph_gear_labels[7] = {
-    g_jp_str_80092F54, g_jp_str_80092F58, g_jp_str_80092F5C,
-    g_jp_str_80092F60, g_jp_str_80092F64, g_jp_str_80092F68, g_tune_empty
+    k_gtmain_str_ordinal_2nd, k_gtmain_str_ordinal_3rd, k_gtmain_str_ordinal_4th,
+    k_gtmain_str_ordinal_5th, k_gtmain_str_ordinal_6th, k_gtmain_str_ordinal_7th, g_tune_empty
 };
 #endif

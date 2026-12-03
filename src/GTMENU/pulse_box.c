@@ -1,4 +1,6 @@
 /* A darkened box whose shade pulses between calls. */
+#include "gtmenu_internal.h"
+
 #if defined(VERSION_US)
 extern char g_gtmenu_us_default_pulse_state[];
 #define DEFAULT_PULSE_STATE g_gtmenu_us_default_pulse_state
@@ -10,7 +12,6 @@ extern char g_gtmenu_default_pulse_state[];
 #define DEFAULT_PULSE_STATE g_gtmenu_default_pulse_state
 #endif
 
-int darken_box();
 
 /* level moves by step in direction each call, bouncing between 0 and 100; step 0: unset */
 struct PulseState {

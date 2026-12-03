@@ -1,12 +1,8 @@
 /* Starts the credits roll at its top, with no fade and the hold after the last
    line set to its full length. */
 #include "credits.h"
+#include "gtend_internal.h"
 
-extern int credits_first;
-extern int credits_scroll;
-extern int credits_hold;
-extern int credits_fade;
-extern int credits_phase;
 
 void credits_reset(void)
 {

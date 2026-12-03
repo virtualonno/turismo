@@ -1,9 +1,4 @@
-struct MenuBoundingRect {
-    short x;
-    short y;
-    short w;
-    short h;
-} __attribute__((aligned(4)));
+#include "gtmenu_internal.h"
 
 struct MenuBoundingRect circle_to_bounding_rect(int pt, int r)
 {

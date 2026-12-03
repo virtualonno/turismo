@@ -1,27 +1,23 @@
 /* Option screen: the screen's table and its View Status page (view position, chase view, course map, view volume). */
 #include "options.h"
-extern char *g_gtos_opt_on_off_labels[];
+#include "gtos_internal.h"
 extern char *g_gtos_opt_view_pos_labels_jp[];
 extern char *g_gtos_opt_chase_view_labels_jp[];
-extern char *g_gtos_opt_view_vol_cfg_jp[];
 extern char k_gtos_jp_opt_view_status_label[];
 extern char g_gtos_strings_jp[];
 int option_screen_update(void);
-int option_screen_draw();
 int option_screen_enter(void);
-void menu_screen_noop(void);
+int menu_screen_noop(void);
 void *g_gtos_options_screen[7] = {
     (void *)0x200, g_gtos_strings_jp + 0x1408, (void *)option_screen_update, (void *)option_screen_draw,
     (void *)option_screen_enter, (void *)menu_screen_noop, (void *)0x10,
 };
 
-extern char g_gtos_options_ptr[];
-int menu_palette_color();
-int option_view_volume_index();
-int option_draw_choice_row();
-int draw_text_kerned();
-int bmp_font_select();
-void bmp_font_set_color();
+int menu_palette_color(int index, int level);
+int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness);
+int draw_text_kerned(int ot, int x, int y, int text, int spacing);
+void bmp_font_select(int font);
+void bmp_font_set_color(unsigned int rgb);
 
 int option_draw_view_page(int screen, int x, int unused, int brightness, short *layout)
 {

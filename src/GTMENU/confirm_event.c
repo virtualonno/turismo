@@ -1,10 +1,9 @@
-/* Confirm dialog event handler: draw the dialog, and on circle or cross run the clicked command. */
 #include "page_draw.h"
-
 #include "menu_event.h"
+#include "gtmenu_internal.h"
+/* Confirm dialog event handler: draw the dialog, and on circle or cross run the clicked command. */
 
-void confirm_draw(void);
-int confirm_command(void);
+
 
 void confirm_event(MenuEvent *event)
 {
@@ -19,4 +18,11 @@ void confirm_event(MenuEvent *event)
         }
         break;
     }
+}
+
+/* Confirm dialog: whether it is open. */
+
+int confirm_is_open(void)
+{
+    return confirm_active;
 }

@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 extern short k_gtmenu_asin_table[];
 
 int fixed_asin(short x)

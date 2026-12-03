@@ -4,15 +4,8 @@
 #include <libcd.h>
 #include <libapi.h>
 #include "cd_read_async.h"
+#include "gtmenu_internal.h"
 
-extern unsigned int g_gtmenu_cd_read_bytes_rem;
-extern char *g_gtmenu_cd_read_dst_ptr;
-int cd_set_idle_callbacks();
-int cd_handle_error_boot();
-int cd_seek_current_sector();
-int cd_stop_to_idle();
-int cd_stop_for_retry();
-int cd_check_disc_ready(void);
 static void cd_read_ready_cb_gtmenu(unsigned char intr, int *result);
 
 static void cd_read_sync_cb_gtmenu(unsigned char intr, int *result)

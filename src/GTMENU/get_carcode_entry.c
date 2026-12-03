@@ -1,7 +1,8 @@
 #include "system_dat.h"
+#include "gtmenu_internal.h"
 
-void *get_carcode_entry(int a0)
+void *get_carcode_entry(int index)
 {
-    int off = a0 * 6 + 32;
+    int off = index * 6 + 32;
     return carcode_table + off;
 }

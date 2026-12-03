@@ -51,11 +51,11 @@ extern int g_gtmain_race_clock_ticks;
 extern int frame_rate_mode;
 extern struct TrackNodes *g_gtmain_track_nodes_ptr;
 extern unsigned char g_gtmain_active_event_kind;
-void record_distance_checkpoint();
-void record_lap();
-void race_ctrl_record_split_time();
-void race_ctrl_record_lap_time();
-void race_ctrl_record_target_time();
+void record_distance_checkpoint(int player, int index, int value);
+void record_lap(int car, int lap, int race_time, int lap_time);
+void race_ctrl_record_split_time(unsigned int time);
+void race_ctrl_record_lap_time(unsigned int time);
+void race_ctrl_record_target_time(int lap, int time);
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 void race_on_lap_split_noop();
 #endif

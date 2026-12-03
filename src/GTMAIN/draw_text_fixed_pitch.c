@@ -1,19 +1,19 @@
+#include "gtmain_internal.h"
+
 extern const char glyph_text[];
-int font_string_width(int, char *);
-extern int font_print_string();
-void draw_text_fixed_pitch(int a0, int a1, int a2, char *a3, int a4, int a5)
+void draw_text_fixed_pitch(int ot, int x, int y, char *str, int pitch, int font)
 {
     char *buf = (char *)glyph_text;
     while (1) {
-        char c = *a3;
+        char c = *str;
         int w;
         if (c == 0) {
             break;
         }
         *buf = c;
-        a3++;
-        w = font_string_width(a5, buf);
-        font_print_string(a0, a1 + ((a4 - w) >> 1), a2, buf);
-        a1 += a4;
+        str++;
+        w = font_string_width(font, buf);
+        font_print_string(ot, x + ((pitch - w) >> 1), y, (int)buf);
+        x += pitch;
     }
 }

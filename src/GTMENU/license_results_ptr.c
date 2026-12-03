@@ -1,10 +1,17 @@
+#include "gtmenu_internal.h"
+
 struct LicenseResultsPlayerState {
     char pad[11156];
     char a[8];
     char b[8];
     char c[8];
 };
-extern struct LicenseResultsPlayerState g_gtmenu_gtos_player_state;
+
+enum {
+    LIC_RES_CLASS_B = 1,
+    LIC_RES_CLASS_A = 2,
+    LIC_RES_CLASS_IA = 3
+};
 
 char *license_get_results(int idx)
 {
@@ -12,13 +19,13 @@ char *license_get_results(int idx)
     char *res = 0;
 
     switch (idx) {
-    case 1:
+    case LIC_RES_CLASS_B:
         res = p->a;
         break;
-    case 2:
+    case LIC_RES_CLASS_A:
         res = p->b;
         break;
-    case 3:
+    case LIC_RES_CLASS_IA:
         res = p->c;
         break;
     }

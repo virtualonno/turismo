@@ -1,29 +1,12 @@
 #include "scroll_menu.h"
-
-typedef struct {
-    short scroll_off;
-    signed char idx[24];
-    signed char alpha[24];
-    short x[24];
-    short y[24];
-} MenuLayout;
+#include "screen_rect.h"
+#include "gtos_internal.h"
 
 typedef struct {
     char pad[8];
     unsigned short w;
 } SprHeader;
 
-typedef struct {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4))) MenuRect;
-
-static __inline__ MenuRect menu_make_rect(short x0, short y0, short x1, short y1)
-{
-    MenuRect t = { x0, y0, x1, y1 };
-    return t;
-}
-
-extern signed char blink_on;
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 #ifndef GTMAIN_JP_CUP_LABELS
@@ -33,12 +16,9 @@ const char g_gtos_cup_pad[4] = "";
 #endif
 int menu_palette_color();
 int pack_gray_rgb();
-int menu_pulse_rgb();
 int menu_pulse_channel();
 int draw_sprite();
 void draw_sprite_scaled();
-void draw_arrow_up();
-void draw_arrow_down();
 void *add_draw_mode();
 void *add_rect_f4();
 void bmp_font_select();
@@ -49,7 +29,7 @@ int bmp_font_draw_string();
 
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, int layout)
 {
-    MenuRect rect;
+    ScreenRect rect;
     short draw_y;
     int start;
     int vis_or_scroll;
@@ -129,7 +109,7 @@ void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int 
         SprHeader *spr;
 
         if (record_layout) {
-            ((MenuLayout *)layout)->idx[count] = start;
+            ((ScrollMenuLayout *)layout)->idx[count] = start;
         }
         b = bright;
         if (it->flags & 0x40) {
@@ -148,7 +128,7 @@ void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int 
         case 10:
         case 11:
             if ((start == cur) & (no_hl == 0)) {
-                b = menu_pulse_channel(0, b);
+                b = menu_pulse_channel(PULSE_CH_R, b);
             }
             break;
         default:
@@ -204,7 +184,7 @@ void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int 
         case 14: {
             char *str = (char *)it->data;
             int w = font_string_width_gtos(2, str);
-            MenuRect *rp;
+            ScreenRect *rp;
             goto draw_bar;
         case 13:
             draw_y += extra_y;
@@ -213,9 +193,9 @@ void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int 
             str = (char *)it->data;
         draw_bar:
             rp = &rect;
-            rect = menu_make_rect(draw_x, draw_y + 17, draw_x + w - 1, draw_y + 17);
+            rect = screen_rect_init(draw_x, draw_y + 17, draw_x + w - 1, draw_y + 17);
             add_rect_f4(ot + 4, rp, menu_palette_color(it->param, b) | 0x02000000);
-            rect = menu_make_rect(draw_x - 20, draw_y + 3, draw_x - 10, draw_y + 13);
+            rect = screen_rect_init(draw_x - 20, draw_y + 3, draw_x - 10, draw_y + 13);
             add_rect_f4(ot + 4, rp, menu_palette_color(it->param, b));
             bmp_font_select(2);
             switch (align) {
@@ -265,9 +245,9 @@ void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int 
         }
 
         if (record_layout) {
-            ((MenuLayout *)layout)->alpha[count] = b >> 1;
-            ((MenuLayout *)layout)->x[count] = draw_x;
-            ((MenuLayout *)layout)->y[count] = draw_y;
+            ((ScrollMenuLayout *)layout)->alpha[count] = b >> 1;
+            ((ScrollMenuLayout *)layout)->x[count] = draw_x;
+            ((ScrollMenuLayout *)layout)->y[count] = draw_y;
         }
         draw_y += step;
     }
@@ -284,7 +264,7 @@ void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int 
         add_draw_mode(ot, 0x220);
     }
     if (record_layout) {
-        ((MenuLayout *)layout)->scroll_off = vis_or_scroll;
-        ((MenuLayout *)layout)->idx[count] = -1;
+        ((ScrollMenuLayout *)layout)->scroll_off = vis_or_scroll;
+        ((ScrollMenuLayout *)layout)->idx[count] = -1;
     }
 }

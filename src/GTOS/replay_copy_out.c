@@ -1,8 +1,9 @@
 /* Copies the held replays end to end into a save buffer. */
 #include "game_mode.h"
 #include "replay.h"
+#include "gt_crt.h"
+#include "gtos_internal.h"
 
-void *crt_memcpy();
 
 void replay_copy_out(char *buf)
 {

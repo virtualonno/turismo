@@ -1,5 +1,5 @@
-int crt_getenv();
-int crt_getenv();
+#include "gt_crt.h"
+#include "gtos_internal.h"
 
 int env_get_sound_file(void)
 {

@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 #include "save_load_state.h"
 
@@ -38,7 +40,8 @@ int nocard_boxes[4] = { 13500562, 21233970, 13500752, 21234160 };
 int format_boxes[4] = { 12058768, 19792184, 12058960, 19792368 };
 int loading_box[2] = { 0x01250122, 0x01700167 };
 struct PulseState;
-extern int g_gtmenu_saveload_pulse_state;
+struct SaveLoadPulseState;
+extern struct SaveLoadPulseState g_gtmenu_saveload_pulse_state;
 
 void menu_font_select(int);
 void menu_font_set_color(int);
@@ -48,33 +51,48 @@ void save_load_darken_other(int, int, int);
 int save_load_hide_other(int, int, int);
 int save_load_draw_checking(int);
 
+enum {
+    SL_JP_FONT_MAIN = 0
+};
+
+enum {
+    SL_JP_PAGE_SELECT_SLOT = 0,
+    SL_JP_PAGE_CONFIRM = 1,
+    SL_JP_PAGE_OVERWRITE = 2,
+    SL_JP_PAGE_ACCESSING = 3,
+    SL_JP_PAGE_NO_CARD = 6,
+    SL_JP_PAGE_CARD_ERROR = 7,
+    SL_JP_PAGE_FORMAT = 8,
+    SL_JP_PAGE_RESULT = 9
+};
+
 void save_load_draw_page(int ot)
 {
     menu_font_set_color(0x808080);
-    menu_font_select(0);
+    menu_font_select(SL_JP_FONT_MAIN);
     switch (g_gtmenu_saveload_state.page) {
-    case 0:
+    case SL_JP_PAGE_SELECT_SLOT:
         save_load_draw_choice(ot, g_gtmenu_saveload_state.slot);
         break;
-    case 1:
+    case SL_JP_PAGE_CONFIRM:
         save_load_darken_other(ot, (int)confirm_boxes, g_gtmenu_saveload_state.slot);
         if (g_gtmenu_saveload_state.checking == 0)
             save_load_draw_choice(ot, g_gtmenu_saveload_state.cursor);
         else
             save_load_draw_checking(ot);
         break;
-    case 3:
+    case SL_JP_PAGE_ACCESSING:
         pulse_box(ot, (int)loading_box, (struct PulseState *)&g_gtmenu_saveload_pulse_state);
         break;
-    case 6:
+    case SL_JP_PAGE_NO_CARD:
         save_load_hide_other(ot, (int)nocard_boxes, g_gtmenu_saveload_state.slot);
         break;
-    case 8:
+    case SL_JP_PAGE_FORMAT:
         save_load_hide_other(ot, (int)format_boxes, g_gtmenu_saveload_state.slot);
         /* fall through */
-    case 2:
-    case 7:
-    case 9:
+    case SL_JP_PAGE_OVERWRITE:
+    case SL_JP_PAGE_CARD_ERROR:
+    case SL_JP_PAGE_RESULT:
         save_load_draw_choice(ot, g_gtmenu_saveload_state.cursor);
         break;
     }

@@ -4,9 +4,9 @@
 #include <libgpu.h>
 
 #include "disp_state.h"
+#include "boot_internal.h"
 
 extern DispState g_boot_disp;
-void ot_pool_draw();
 
 void disp_draw_ot(int back)
 {

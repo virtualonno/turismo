@@ -1,12 +1,14 @@
+#include "gtmenu_internal.h"
+
 #ifndef VERSION_US
 #include "vs_screen.h"
 
 extern int g_gtmenu_vs_prev_handler;
 extern int g_gtmenu_active_event_handler;
-void vs_screen_event(int arg0);
+void vs_screen_event(int event);
 void scroll_list_set_active_gtmenu();
 void set_pad2_enabled();
-void vs_screen_frame_eu(int arg0);
+void vs_screen_frame_eu(int event);
 
 void vs_screen_enter(void)
 {

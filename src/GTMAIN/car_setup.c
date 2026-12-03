@@ -1,26 +1,21 @@
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+#include "race_entry.h"
+#include "game_mode.h"
+
 extern unsigned short k_gtmain_car_vram_tex_slots[];
 extern unsigned short k_gtmain_car_vram_clut_coords[];
-extern signed char g_gtmain_player_car_slot_meta[];
-extern char g_gtmain_race_entries[];
-extern unsigned char g_gtmain_active_event_kind;
-void shift_opponent_grid_slots(int);
-void setup_player_race_entry(int);
-void setup_ghost_race_entry(void);
-void setup_opponent_race_entries(void);
-int get_car_file(void);
-void set_car_loader(int, unsigned short *, unsigned short *, int, unsigned short);
-int crt_memset();
 
 void setup_car_entries(void)
 {
     crt_memset((int)g_gtmain_race_entries, 0, 0x1c8);
     setup_opponent_race_entries();
     switch (g_gtmain_active_event_kind) {
-    case 2:
+    case GAME_MODE_2P_BATTLE:
         setup_player_race_entry(0);
         setup_player_race_entry(1);
         break;
-    case 1:
+    case GAME_MODE_TIME_TRIAL:
         setup_player_race_entry(0);
         setup_ghost_race_entry();
         break;

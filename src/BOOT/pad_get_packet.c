@@ -1,3 +1,5 @@
+#include "boot_internal.h"
+
 extern unsigned char g_boot_pad_poll_buf[0x80];
 
 unsigned char *pad_get_packet(unsigned int port_slot)

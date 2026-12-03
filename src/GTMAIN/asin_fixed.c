@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 extern short k_gtmain_asin_q12_table[];
 
 int asin_fixed(short x)

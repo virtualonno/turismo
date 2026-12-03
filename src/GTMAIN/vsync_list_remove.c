@@ -2,6 +2,7 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include "vsync_list.h"
+#include "gtmain_internal.h"
 
 void vsync_list_remove(struct VSyncNode *node)
 {

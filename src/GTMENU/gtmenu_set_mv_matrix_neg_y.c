@@ -1,8 +1,8 @@
 /* Loads a context's model matrix into the GTE with its Y row negated, and keeps the
  * negated matrix as the context's model matrix. */
 #include "camera_view.h"
+#include "gtmenu_internal.h"
 
-void gte_set_rot_mat_neg_y();
 void gtmenu_set_mv_matrix_neg_y(RenderCtx *ctx, short *m)
 {
     int w0;

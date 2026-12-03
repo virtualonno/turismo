@@ -1,3 +1,5 @@
+#include "gt_crt.h"
+
 void *crt_memmove(void *dst, const void *src, unsigned int n)
 {
     int ofs;

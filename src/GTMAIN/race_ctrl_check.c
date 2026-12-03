@@ -1,21 +1,23 @@
 /* License test checks: whether the car has passed, failed or is still running its test, and the
    race timing reset. */
-extern int g_gtmain_race_clock_ticks;
+#include "gtmain_internal.h"
+
+enum {
+    RC_CHK_MODE_STOP_ZONE = 1,
+    RC_CHK_MODE_GAP_POINT = 2,
+    RC_CHK_MODE_LAPS = 3,
+    RC_CHK_MODE_SECTORS = 4
+};
+
 extern int g_gtmain_gap_sector_times[8][6];
 extern int g_gtmain_gap_sector_lap_prio[8];
-extern int g_gtmain_gap_sector_write_cnt[8];
-extern int g_gtmain_gap_sector_read_idx[8];
 
 #include "car_physics.h"
 #include "race_ctrl.h"
 
 struct OfftrackWheelCar;
-extern int frame_rate_mode;
 
-int car_count_offtrack_wheels(struct OfftrackWheelCar *);
 void car_corner_course_span(CarPhys *car, int *out_min, int *out_max);
-void race_ctrl_abort(int);
-void race_ctrl_finish(int);
 
 int race_ctrl_check_car(CarPhys *car)
 {
@@ -46,7 +48,7 @@ int race_ctrl_check_car(CarPhys *car)
         return 5;
     }
     switch (g_gtmain_race_ctrl_state.mode) {
-    case 1:
+    case RC_CHK_MODE_STOP_ZONE:
         car_corner_course_span(car, &rear, &front);
         if (front > g_gtmain_race_ctrl_state.limit) {
             race_ctrl_abort((int)car);
@@ -92,7 +94,7 @@ int race_ctrl_check_car(CarPhys *car)
         g_gtmain_race_ctrl_state.time = (unsigned int)(bonus + g_gtmain_race_clock_ticks) / 3 - car->lap_start_time;
 #endif
         return 1;
-    case 2:
+    case RC_CHK_MODE_GAP_POINT:
         if (g_gtmain_race_ctrl_state.state != RACE_CTRL_RUNNING) {
             g_gtmain_race_ctrl_state.state = RACE_CTRL_RUNNING;
         }
@@ -101,8 +103,8 @@ int race_ctrl_check_car(CarPhys *car)
         }
         race_ctrl_finish((int)car);
         return 1;
-    case 3:
-    case 4:
+    case RC_CHK_MODE_LAPS:
+    case RC_CHK_MODE_SECTORS:
         if (g_gtmain_race_ctrl_state.state != RACE_CTRL_RUNNING) {
             g_gtmain_race_ctrl_state.state = RACE_CTRL_RUNNING;
         }

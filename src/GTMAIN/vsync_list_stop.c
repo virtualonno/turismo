@@ -1,15 +1,18 @@
+#include <sys/types.h>
+#include <libetc.h>
+#include "gtmain_internal.h"
+
 extern int g_gtmain_vsync_mgr_initialized;
-void VSyncCallback();
 int vsync_list_stop(void)
 {
-    int v1;
+    int res;
 
     if (g_gtmain_vsync_mgr_initialized != 0) {
         g_gtmain_vsync_mgr_initialized = 0;
         VSyncCallback(0);
-        v1 = 0;
+        res = 0;
     } else {
-        v1 = -1;
+        res = -1;
     }
-    return v1;
+    return res;
 }

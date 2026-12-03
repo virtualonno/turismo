@@ -1,13 +1,9 @@
 /* Pad polling: latches the pads' receive buffers, polls every slot and counts the pad types present. */
 #include "pad_mgr.h"
+#include "gt_crt.h"
+#include "gtos_internal.h"
 
-extern char g_gtos_pad_mgr_state[];
-extern char g_gtos_pad_dma_bufs[];
-extern char g_gtos_pad_latched_bufs[];
-unsigned char *pad_raw_buffer();
-int pad_act_poll_all();
-int crt_memset();
-int crt_memcpy();
+int pad_act_poll_all(PadMgr *mgr);
 
 int gtos_pad_update(void)
 {

@@ -2,7 +2,7 @@
 #include "menu_event.h"
 #include "vs_screen.h"
 
-void vs_player_input();
+void vs_player_input(void *m, void *evt, int player);
 
 void vs_screen_handle_pad(VsState *vs, MenuEvent *event)
 {

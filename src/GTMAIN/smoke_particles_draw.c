@@ -1,4 +1,18 @@
 #include "gt_render.h"
+#include "gtmain_internal.h"
+
+#define GTE_LOAD_V0_XY_Z(xy, z) { \
+    __asm__ volatile (".set noreorder\n\tmtc2 %0, $0" : : "r"(xy)); \
+    __asm__ volatile ("mtc2 %0, $1\n\t.set reorder" : : "r"(z)); \
+}
+
+#define LINK_PRIM_TAG(ot, p) { \
+    unsigned int _ot_next; \
+    unsigned int _sh = (unsigned int)(p) << 8; \
+    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_ot_next) : "r"(ot)); \
+    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot) : "memory"); \
+    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_ot_next), "r"(p) : "memory"); \
+}
 
 struct Flare {
     unsigned int uv0, uv1, uv2;
@@ -21,21 +35,14 @@ struct FlarePrim {
     unsigned int uv3;
 };
 
-struct Camera {
+struct SmokeParticleCamera {
     char pad[0x78];
     int x, y, z;
     char before_matrix_padding[0x1c];
     int matrix[8];
 };
 
-extern int g_gtmain_flare_alloc_bitmap[4];
-extern char g_gtmain_flare_pool[];
-extern int g_gtmain_ot_cur_prio5_world;
-extern int g_gtmain_active_camera_ptr;
-extern unsigned int *g_gtmain_prim_alloc_ptr;
 void gtmain_set_rot_matrix_neg_y(int *);
-
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 void draw_smoke_particles(void)
 {
@@ -51,10 +58,10 @@ void draw_smoke_particles(void)
     unsigned int w0, w1, w2;
     unsigned int *slot;
 
-    __asm__ volatile (".set noreorder\n\tctc2 %0, $5" : : "r"(0));
+    __asm__ volatile ("ctc2 %0, $5" : : "r"(0));
     __asm__ volatile ("ctc2 %0, $6" : : "r"(0));
-    __asm__ volatile ("ctc2 %0, $7\n\t.set reorder" : : "r"(0));
-    gtmain_set_rot_matrix_neg_y(((struct Camera *)g_gtmain_active_camera_ptr)->matrix);
+    __asm__ volatile ("ctc2 %0, $7" : : "r"(0));
+    gtmain_set_rot_matrix_neg_y(((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->matrix);
     __asm__ volatile ("ctc2 %0, $28" : : "r"(0));
     f = (struct Flare *)g_gtmain_flare_pool;
     p = (struct FlarePrim *)g_gtmain_prim_alloc_ptr;
@@ -67,9 +74,9 @@ void draw_smoke_particles(void)
             dx = f->x;
             dy = f->y;
             dz = f->z;
-            dx -= ((struct Camera *)g_gtmain_active_camera_ptr)->x;
-            dy -= ((struct Camera *)g_gtmain_active_camera_ptr)->y;
-            dz -= ((struct Camera *)g_gtmain_active_camera_ptr)->z;
+            dx -= ((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->x;
+            dy -= ((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->y;
+            dz -= ((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->z;
             a = dx < 0 ? -dx : dx;
             b = dy < 0 ? -dy : dy;
             c = dz < 0 ? -dz : dz;
@@ -96,9 +103,8 @@ void draw_smoke_particles(void)
                 dz >>= shift;
             }
             __asm__ volatile ("ctc2 %0, $27" : : "r"(dqa));
-            __asm__ volatile (".set noreorder\n\tmtc2 %0, $0" : : "r"((dx & 0xffff) | (dy << 16)));
-            __asm__ volatile ("mtc2 %0, $1\n\t.set reorder" : : "r"(dz));
-            __asm__ volatile ("nop; nop; c2 0x180001");
+            GTE_LOAD_V0_XY_Z((dx & 0xffff) | (dy << 16), dz);
+            GTE_RTPS();
             w0 = f->uv0;
             w1 = f->uv1;
             w2 = f->uv2;
@@ -135,13 +141,7 @@ void draw_smoke_particles(void)
             p->y2 = sy + size;
             p->x3 = sx + size;
             p->y3 = sy + size;
-            {
-                unsigned int ot_next;
-                unsigned int sh = (unsigned int)p << 8;
-                __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(slot));
-                __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(slot) : "memory");
-                __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
-            }
+            LINK_PRIM_TAG(slot, p);
             p++;
         }
     }

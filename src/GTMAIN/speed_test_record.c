@@ -2,8 +2,9 @@
 #include "lap_times.h"
 #include "race_entry.h"
 #include "record_entry.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_car0_finish_time;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 int show_400m_result(int time, int rank, int records);
@@ -12,9 +13,6 @@ int show_speed_test_time_result(int time, int rank, int records);
 int show_speed_test_time_result(int time, int rank, int records);
 int show_1000m_result(int time, int rank, int records);
 #endif
-int show_max_speed_result(int arg0, int arg1, int arg2);
-int crt_memset();
-void *crt_memmove(void *dst, const void *src, unsigned int n);
 
 void store_speed_test_record(int kind)
 {
@@ -53,7 +51,7 @@ void store_speed_test_record(int kind)
         }
 #endif
     } else {
-        /* kept: the plain form compiles differently; cause not established */
+        /* explicit loop-break header preserves GCC 2.7.2 branch layout */
         for (;;) {
             if ((unsigned int)records[rank].time >= result) {
                 ++rank;

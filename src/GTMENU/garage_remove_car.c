@@ -1,10 +1,9 @@
 /* Remove a car from the player's garage, closing the gap in its cars and prices; -1 when the garage is empty. */
 #include "garage_save.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-int crt_memcpy();
 
-extern char g_gtmenu_gtos_player_state[];
-extern short g_gtmenu_garage_car_count;
 
 int garage_remove_car(int index)
 {

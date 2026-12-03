@@ -1,5 +1,8 @@
 /* The Western prize screen: the race's placing, the credits before and
  * gained, the new total and the prompt, each sliding in on its own frame. */
+#include "gtmain_internal.h"
+#include "race_font.h"
+
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char *g_gtmain_west_prize_rank_ptrs[];
 extern char k_gtmain_west_credit_color_ids[];
@@ -9,7 +12,6 @@ extern char g_gtmain_str_press_any_button[];
 extern char g_gtmain_str_total_credits[];
 extern char g_gtmain_str_pole_position[];
 void draw_text_slide_in();
-void draw_credit_amount();
 int menu_pulse_color();
 void font_set_face();
 void font_set_mode();
@@ -17,22 +19,6 @@ void font_set_tint();
 int font_string_width();
 int font_print_string();
 
-struct ResultState {
-    unsigned char flags;
-    char after_flags_padding;
-    signed char mode;
-    char after_mode_padding;
-    int before;
-    int after;
-    int gain;
-    short before_width;
-    short width;
-    int rate;
-    short frames;
-    char before_phase_padding[44];
-    short phase;
-    unsigned char lang;
-};
 
 int prize_result_draw_west(int ot, int x, int y, int unused, int brightness)
 {
@@ -75,7 +61,7 @@ int prize_result_draw_west(int ot, int x, int y, int unused, int brightness)
         w = font_string_width(3, s);
         draw_text_slide_in(ot, x - ((w >> 1) - cx), y + 64, s, place_color, brightness, t);
     }
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     t = r->phase - 78;
     if (t >= 0) {
         s = g_gtmain_str_total_credits;

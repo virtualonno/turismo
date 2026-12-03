@@ -1,6 +1,6 @@
 /* GTEND common block 33 (0x80059530). */
 
-asm(
-    "\t.comm\tg_gtend_global_vsync_ticks, 16\n"
-    "\t.comm\tg_gtend_pad_mgr_buf, 96\n"
-);
+#include "pad_mgr.h"
+
+int g_gtend_global_vsync_ticks[4];
+PadMgr g_gtend_pad_mgr_buf;

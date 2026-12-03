@@ -1,5 +1,5 @@
-extern char g_gtend_disp[];
-void ot_pool_draw(int);
+#include "gtend_internal.h"
+
 
 void disp_draw_ot(int alternate)
 {

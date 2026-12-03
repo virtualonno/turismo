@@ -28,9 +28,6 @@ extern signed char cd_dir_lookup_state;
 extern int cd_dir_lba;
 extern char *cd_dir_path_next;
 extern void *cd_dir_root_buf;
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern void *g_gtmenu_west_cd_root_buf_ptr;
-#endif
 extern char g_gtmenu_cd_dir_cached_path[128];
 
 void cd_dir_reset(void);

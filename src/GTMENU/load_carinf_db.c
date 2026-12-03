@@ -1,9 +1,7 @@
 /* Car database loading: read the file and point each of its tables at its strings. */
 #include "carinf_db.h"
+#include "gtmenu_internal.h"
 
-int get_carinf_filename(void);
-int get_carinf_load_size(void);
-CarinfDb *cd_load_file_retry(int, int, int, int);
 void init_carinf_subtable(CarinfTable *);
 
 CarinfDb *load_carinf_db(int buf)

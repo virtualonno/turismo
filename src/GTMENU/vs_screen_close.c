@@ -1,8 +1,7 @@
+#include "gtmenu_internal.h"
+
 extern int g_gtmenu_vs_prev_handler;
-extern int g_gtmenu_active_event_handler;
-extern unsigned short g_gtmenu_prev_page_id;
-extern unsigned short g_gtmenu_cur_page_id;
-int vs_screen_free();
+void vs_screen_free(void);
 void scroll_list_set_active_gtmenu();
 int load_menu_page();
 void set_pad2_enabled();

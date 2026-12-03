@@ -1,24 +1,22 @@
 #include "car_physics.h"
 #include "gt_phys_math.h"
 #include "input_stream.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
-extern short start_countdown_seconds;
 extern int g_gtmain_slipstream_min_drag_q12;
-extern char g_gtmain_p1_pad_state[];
 
 void decode_car_controls(void *, PlayerPad *, int, struct InputStream *);
-void car_set_pedal_levels();
-void car_set_ai_pedal_flags();
-void car_clear_pedal_flags();
-void car_update_ai();
+struct CarPedalCtrl;
+void car_set_pedal_levels(CarPhys *car, struct CarPedalCtrl *ctrl);
+void car_set_ai_pedal_flags(CarPhys *car);
+void car_clear_pedal_flags(CarPhys *car);
+void car_update_ai(CarPhys *car, int ctrl, int idx);
 int curve_eval_i32();
-void update_car_wheel_loads();
-void update_car_slip_angles();
+void update_car_wheel_loads(CarSlot *cars, int count);
 void step_car_dynamics();
 void car_update_time_step();
-void car_update_player_controls();
-void car_cache_step_deltas();
-int crt_memset();
+void car_cache_step_deltas(CarSlot *cars, int count);
 
 static __inline__ int update_slipstream(CarPhys *phys)
 {
@@ -86,7 +84,7 @@ void update_car_physics(CarSlot *cars, int count)
         CarPhys *phys;
         slot->phys.f690 = curve_eval_i32((char *)slot + 0x230, slot->phys.engine_speed);
         phys = &slot->phys;
-        phys->f694 = ({ long long _p = (long long)(int)(*(int *)((char *)slot + 0x2c0)) * (int)(slot->phys.engine_speed); if (_p < 0) _p += 4095; (int)(_p >> 12); });
+        phys->f694 = ({ long long _p = (long long)(*(int *)slot->phys.cfg.before_susp_gap) * (int)(slot->phys.engine_speed); if (_p < 0) _p += 4095; (int)(_p >> 12); });
     }
 
     update_car_wheel_loads(cars, count);

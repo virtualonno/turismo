@@ -1,6 +1,8 @@
-extern char k_gtos_title_bg_frame_ptrs_jp[];
-extern char k_gtos_title_btn_frame_ptrs_jp[];
-extern char g_gtos_title_btn_vram_rects_jp[];
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "gtos_internal.h"
+
 extern int g_gtos_title_btn_vram_rects_y_jp;
 #if defined(VERSION_US)
 extern char g_gtos_us_shared_scratch_buf[];
@@ -10,20 +12,15 @@ extern char g_gtos_eu_shared_scratch_buf[];
 extern char g_gtos_jp_shared_scratch_buf[];
 #endif
 void decode_image();
-int DrawSync();
-int StoreImage();
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-#include <sys/types.h>
-#include <libgte.h>
-#include <libgpu.h>
 
 #ifdef VERSION_US
 #define TITLE_TILES g_gtos_title_tile_map_us
 #define TITLE_RECTS g_gtos_title_btn_vram_rects_us
 #define TITLE_LANGUAGE g_gtos_us_selected_language
 #else
-#define TITLE_TILES g_gtos_title_tile_map_eu_or_exit_us
+#define TITLE_TILES g_gtos_title_tile_map_eu
 #define TITLE_RECTS g_gtos_title_btn_vram_rects_eu
 #define TITLE_LANGUAGE g_gtos_eu_selected_language
 #endif
@@ -57,7 +54,7 @@ unsigned char TITLE_TILES[4 * 2 * 6] = {
 #ifdef VERSION_US
 asm("\t.globl\tg_gtos_title_tile_map_upper_us\ng_gtos_title_tile_map_upper_us = g_gtos_title_tile_map_us + 6\n");
 #else
-asm("\t.globl\tg_gtos_title_tile_map_upper_eu\ng_gtos_title_tile_map_upper_eu = g_gtos_title_tile_map_eu_or_exit_us + 6\n");
+asm("\t.globl\tg_gtos_title_tile_map_upper_eu\ng_gtos_title_tile_map_upper_eu = g_gtos_title_tile_map_eu + 6\n");
 #endif
 extern unsigned char TITLE_LANGUAGE;
 RECT TITLE_RECTS[4] = {
@@ -135,57 +132,51 @@ void title_load_graphics(void)
         DrawSync(0);
     } while (++i < 4);
 #else
-    int v1;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
-    short local_30[4];
-    int v7;
-    int v6;
-    int v8;
-    int v9;
-    int v10;
-    int v11;
-    int v12;
-    int v14;
-    int v13;
-    int v15;
-    unsigned short v16;
-    int v17;
-    int v18;
+    int idx;
+    int tile_size;
+    int bg_frames;
+    short rect[4];
+    int btn_w;
+    int btn_rects;
+    int scratch_buf;
+    int btn_h;
+    int btn_frames;
+    int tile_rect;
+    int rect_off;
+    int slot_mul;
+    unsigned short rect_y;
 
-    v1 = 0;
-    v2 = 160;
-    v3 = (int)k_gtos_title_bg_frame_ptrs_jp;
+    idx = 0;
+    tile_size = 160;
+    bg_frames = (int)k_gtos_title_bg_frame_ptrs_jp;
     do {
-        local_30[0] = (v1 & 3) * 240;
-        local_30[1] = ((v1 >> 2) & 3) * 160;
-        local_30[2] = v2;
-        local_30[3] = v2;
-        decode_image(((int *)v3)[v1], (int)&local_30);
-    } while (++v1 < 12);
+        rect[0] = (idx & 3) * 240;
+        rect[1] = ((idx >> 2) & 3) * 160;
+        rect[2] = tile_size;
+        rect[3] = tile_size;
+        decode_image(((int *)bg_frames)[idx], (int)&rect);
+    } while (++idx < 12);
 
-    v1 = 0;
-    v9 = (int)g_gtos_title_btn_vram_rects_jp;
-    v10 = (int)g_gtos_jp_shared_scratch_buf;
-    v7 = 0xe0;
-    v11 = 0x28;
-    v12 = (int)k_gtos_title_btn_frame_ptrs_jp;
+    idx = 0;
+    btn_rects = (int)g_gtos_title_btn_vram_rects_jp;
+    scratch_buf = (int)g_gtos_jp_shared_scratch_buf;
+    btn_w = 0xe0;
+    btn_h = 0x28;
+    btn_frames = (int)k_gtos_title_btn_frame_ptrs_jp;
     do {
-        v13 = v1 * 8;
-        v14 = v13 + v9;
-        v15 = v13 - v1;
-        StoreImage(v14, ((v15 << 4) - v15 << 8) + v10);
+        rect_off = idx * 8;
+        tile_rect = rect_off + btn_rects;
+        slot_mul = rect_off - idx;
+        StoreImage((RECT *)tile_rect, (u_long *)(((slot_mul << 4) - slot_mul << 8) + scratch_buf));
         DrawSync(0);
-        local_30[0] = *(short *)((int)g_gtos_title_btn_vram_rects_jp + v13);
-        v16 = *(unsigned short *)((int)&g_gtos_title_btn_vram_rects_y_jp + v13);
-        local_30[2] = v7;
-        local_30[3] = v11;
-        local_30[1] = v16;
-        decode_image(*(int *)((v1 << 2) + v12), (int)&local_30);
-        StoreImage(v14, (v1 + 4) * 26880 + v10);
+        rect[0] = *(short *)((int)g_gtos_title_btn_vram_rects_jp + rect_off);
+        rect_y = *(unsigned short *)((int)&g_gtos_title_btn_vram_rects_y_jp + rect_off);
+        rect[2] = btn_w;
+        rect[3] = btn_h;
+        rect[1] = rect_y;
+        decode_image(*(int *)((idx << 2) + btn_frames), (int)&rect);
+        StoreImage((RECT *)tile_rect, (u_long *)((idx + 4) * 26880 + scratch_buf));
         DrawSync(0);
-    } while (++v1 < 4);
+    } while (++idx < 4);
 #endif
 }

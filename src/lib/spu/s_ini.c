@@ -9,10 +9,10 @@
 #include "spu_int.h"
 
 /* "Ps", a byte that differs by library, then five more; nothing reads them */
-#if defined(VERSION_US) || defined(VERSION_EU)
-static long spu_id[2] = { 0x21117350, 0x004247ad };
-#else
+#ifdef LIBSPU_JP_ID
 static long spu_id[2] = { 0x19117350, 0x314050c3 };
+#else
+static long spu_id[2] = { 0x21117350, 0x004247ad };
 #endif
 
 long _spu_EVdma = 0;

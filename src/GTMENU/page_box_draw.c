@@ -5,24 +5,7 @@
 #include <libgpu.h>
 #include "gt_render.h"
 #include "page_node.h"
-
-typedef struct {
-    unsigned short w;
-    unsigned short h;
-    unsigned short dy;
-    unsigned short after_dy_padding;
-    short left;
-    short right;
-} FontState;
-
-typedef struct {
-    unsigned short cur_x;
-    unsigned short cur_y;
-    unsigned char before_flags_padding[4];
-    int flags;
-    unsigned char padC[0x3C];
-    FontState font;
-} PageCursorState;
+#include "page_layout_types.h"
 
 typedef struct {
     u_long tag;
@@ -31,16 +14,7 @@ typedef struct {
     short w, h;
 } TileRect;
 
-extern PageCursorState g_gtmenu_page_cursor_state;
-extern unsigned int *g_gtmenu_pkt_ptr;
-
-#define ADD_PRIM_RAW(ot, p) { \
-    register unsigned int __t; \
-    unsigned int __tag = (unsigned int)(p) << 8; \
-    __asm__ volatile ("lwl %0, 2(%1)" : "=&r"(__t) : "r"(ot) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(__tag), "r"(ot) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(__t), "r"(p) : "memory"); \
-}
+extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
 void draw_page_box(u_long *ot, PageBox *box)
 {
@@ -66,7 +40,13 @@ void draw_page_box(u_long *ot, PageBox *box)
     g_gtmenu_page_cursor_state.cur_y += r.h + 4;
     p = (TileRect *)g_gtmenu_pkt_ptr;
     g_gtmenu_pkt_ptr = (unsigned int *)(p + 1);
-    ADD_PRIM_RAW(ot, p);
+    {
+        unsigned int ot_next;
+        unsigned int link = (unsigned int)p << 8;
+        __asm__ volatile ("lwl %0, 2(%1)" : "=&r"(ot_next) : "r"(ot) : "memory");
+        __asm__ volatile ("swl %0, 2(%1)" : : "r"(link), "r"(ot) : "memory");
+        __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
+    }
     setlen(p, 3);
     p->rgbc = color | 0x62000000;
     p->x0 = r.x;

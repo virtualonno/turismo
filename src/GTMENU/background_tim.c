@@ -1,23 +1,8 @@
+#include "gt_render.h"
+#include "gt_crt.h"
+#include "tim_block.h"
+#include "page_layout_types.h"
 /* The page background texture: uploads a TIM to VRAM and draws it as SPRT tiles. */
-typedef struct {
-    unsigned char ot_link_reserved[3];
-    unsigned char len;
-    unsigned int code;
-    short x;
-    short y;
-    unsigned char u;
-    unsigned char v;
-    unsigned short clut;
-    short w;
-    short h;
-} SprtPacket;
-
-typedef struct {
-    unsigned char ot_link_reserved[3];
-    unsigned char len;
-    unsigned int code;
-} TpagePacket;
-
 typedef struct {
     union {
         struct {
@@ -49,40 +34,26 @@ typedef struct {
     int tail_padding;
 } BackgroundTexture;
 
-typedef struct {
-    int bnum;
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} TimBlock;
-
-extern unsigned char *g_gtmenu_pkt_ptr;
 extern BackgroundTexture g_gtmenu_bg_tex_state;
 int upload_tim_block(void *, unsigned int, int);
-void crt_memset(void *, int, int);
 
 void draw_background_sprite(void *ot, int tpage, unsigned int xy, unsigned int wh)
 {
     int ty;
     int tx;
-    SprtPacket *sp;
-    TpagePacket *tp;
+    SprtPrim *sp;
+    TpagePrim *tp;
 
     ty = (tpage & 0x10) << 4;
     tx = (tpage & 0x0f) << 6;
-    sp = (SprtPacket *)g_gtmenu_pkt_ptr;
-    g_gtmenu_pkt_ptr = (unsigned char *)(sp + 1);
+    sp = (SprtPrim *)g_gtmenu_pkt_ptr;
     {
-        register unsigned int ot_next __asm__("$3");
-        __asm__ volatile (
-            "lwl %0, 2(%1)\n\t"
-            "swl %2, 2(%1)\n\t"
-            "swl %0, 2(%3)"
-            : "=&r"(ot_next)
-            : "r"(ot), "r"((unsigned int)sp << 8), "r"(sp)
-            : "memory"
-        );
+        unsigned int link = (unsigned int)sp << 8;
+        unsigned int ot_next;
+        g_gtmenu_pkt_ptr = (unsigned char *)(sp + 1);
+        LWL_OFF(ot_next, ot, 2);
+        SWL_OFF(link, ot, 2);
+        SWL_OFF(ot_next, sp, 2);
     }
     sp->len = 4;
     sp->code = 0x647f7f7fU;
@@ -94,18 +65,14 @@ void draw_background_sprite(void *ot, int tpage, unsigned int xy, unsigned int w
     sp->w = wh;
     sp->h = wh >> 16;
 
-    tp = (TpagePacket *)g_gtmenu_pkt_ptr;
-    g_gtmenu_pkt_ptr = (unsigned char *)(tp + 1);
+    tp = (TpagePrim *)g_gtmenu_pkt_ptr;
     {
-        register unsigned int ot_next __asm__("$3");
-        __asm__ volatile (
-            "lwl %0, 2(%1)\n\t"
-            "swl %2, 2(%1)\n\t"
-            "swl %0, 2(%3)"
-            : "=&r"(ot_next)
-            : "r"(ot), "r"((unsigned int)tp << 8), "r"(tp)
-            : "memory"
-        );
+        unsigned int link = (unsigned int)tp << 8;
+        unsigned int ot_next;
+        g_gtmenu_pkt_ptr = (unsigned char *)(tp + 1);
+        LWL_OFF(ot_next, ot, 2);
+        SWL_OFF(link, ot, 2);
+        SWL_OFF(ot_next, tp, 2);
     }
     tp->len = 1;
     g_gtmenu_bg_tex_state.u.bf.tx = tx >> 6;

@@ -6,24 +6,24 @@ struct TradeConfirmState {
     short b;
     char buf[4];
 };
-extern struct TradeConfirmState g_gtmenu_trade_selected_opt;
+extern short g_gtmenu_trade_selected_opt;
 void trade_close(void);
 
 static void trade_accept_start(void)
 {
-    if (g_gtmenu_trade_selected_opt.a == 0) {
-        mc_request_queue_check(g_gtmenu_trade_selected_opt.buf, 4);
-        g_gtmenu_trade_selected_opt.b = 1;
+    if (((struct TradeConfirmState *)&g_gtmenu_trade_selected_opt)->a == 0) {
+        mc_request_queue_check(((struct TradeConfirmState *)&g_gtmenu_trade_selected_opt)->buf, 4);
+        ((struct TradeConfirmState *)&g_gtmenu_trade_selected_opt)->b = 1;
     } else {
         trade_close();
     }
 }
 
-int trade_set_page();
+void trade_set_page(int state);
 
 static void trade_accept_retry(void)
 {
-    if (g_gtmenu_trade_selected_opt.a == 0) {
+    if (((struct TradeConfirmState *)&g_gtmenu_trade_selected_opt)->a == 0) {
         trade_set_page(0);
     } else {
         trade_close();
@@ -34,7 +34,7 @@ int trade_buy_car();
 
 static void trade_accept_buy(void)
 {
-    if (g_gtmenu_trade_selected_opt.a == 0) {
+    if (((struct TradeConfirmState *)&g_gtmenu_trade_selected_opt)->a == 0) {
         trade_set_page(trade_buy_car());
     } else {
         trade_set_page(3);
@@ -48,14 +48,14 @@ static void trade_cancel_buy(void)
 
 static void trade_accept_continue(void)
 {
-    if (g_gtmenu_trade_selected_opt.a == 0) {
+    if (((struct TradeConfirmState *)&g_gtmenu_trade_selected_opt)->a == 0) {
         trade_set_page(3);
     } else {
         trade_close();
     }
 }
 
-int trade_handle_any_btn();
+int trade_handle_any_btn(MenuEvent *event, int (*action)(void));
 
 int trade_event_full(int event)
 {
@@ -83,41 +83,56 @@ static void trade_cancel_buy(void);
 static void trade_accept_continue(void);
 int trade_event_full(int event);
 
+enum {
+    TRADE_ST_START = 0,
+    TRADE_ST_CHECK_CARD = 1,
+    TRADE_ST_LOADING = 2,
+    TRADE_ST_CAR_LIST = 3,
+    TRADE_ST_CONFIRM_BUY = 4,
+    TRADE_ST_BUY_DONE = 5,
+    TRADE_ST_NO_MONEY = 6,
+    TRADE_ST_GARAGE_FULL = 7,
+    TRADE_ST_UNFORMATTED = 8,
+    TRADE_ST_NO_CARD = 9,
+    TRADE_ST_CARD_IO_ERR = 10,
+    TRADE_ST_READ_ERR = 11,
+    TRADE_ST_CORRUPT = 12,
+    TRADE_ST_NO_DATA = 13,
+    TRADE_ST_NO_CARS = 14
+};
+
 void trade_update_state(MenuEvent *event)
 {
     struct MenuSelection *selection = (struct MenuSelection *)g_gtmenu_trade_input_delay;
 
     if (selection->delay == 0) {
         switch (selection->state) {
-        case 0:
+        case TRADE_ST_START:
             trade_handle_choice_pad(event, trade_move_choice, trade_accept_start, trade_close);
             break;
-        case 1:
+        case TRADE_ST_CHECK_CARD:
             trade_read_card();
             break;
-        case 2:
+        case TRADE_ST_LOADING:
             trade_check_data();
             break;
-        case 3:
+        case TRADE_ST_CAR_LIST:
             trade_list_event((MenuEvent *)event);
             break;
-        case 4:
+        case TRADE_ST_CONFIRM_BUY:
             trade_handle_choice_pad(event, trade_move_choice, trade_accept_buy, trade_cancel_buy);
             break;
-        case 5:
-        case 6:
+        case TRADE_ST_BUY_DONE:
+        case TRADE_ST_NO_MONEY:
             trade_handle_choice_pad(event, trade_move_choice, trade_accept_continue, trade_close);
             break;
-        case 7:
+        case TRADE_ST_GARAGE_FULL:
             trade_event_full((int)event);
             break;
-        case 8: {
-#if defined(VERSION_US)
-            extern void trade_adjust_stub_us(void);
-            void (*adjust)(int) = (void (*)(int))trade_adjust_stub_us;
-#elif defined(VERSION_EU)
-            extern void trade_adjust_stub_eu(void);
-            void (*adjust)(int) = (void (*)(int))trade_adjust_stub_eu;
+        case TRADE_ST_UNFORMATTED: {
+#ifdef VERSION_WEST
+            extern void trade_adjust_stub(void);
+            void (*adjust)(int) = (void (*)(int))trade_adjust_stub;
 #else
             void (*adjust)(int) = (void (*)(int))trade_choice_noop;
 #endif
@@ -125,12 +140,12 @@ void trade_update_state(MenuEvent *event)
             trade_handle_choice_pad(event, adjust, trade_close, trade_close);
             break;
         }
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
+        case TRADE_ST_NO_CARD:
+        case TRADE_ST_CARD_IO_ERR:
+        case TRADE_ST_READ_ERR:
+        case TRADE_ST_CORRUPT:
+        case TRADE_ST_NO_DATA:
+        case TRADE_ST_NO_CARS:
             trade_handle_choice_pad(event, trade_move_choice, trade_accept_retry, trade_close);
             break;
         }

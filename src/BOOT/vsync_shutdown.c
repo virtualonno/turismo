@@ -1,16 +1,19 @@
+#include <sys/types.h>
+#include <libetc.h>
+#include "boot_internal.h"
+
 extern int g_boot_vsync_inited;
-void VSyncCallback();
 
 int vsync_shutdown(void)
 {
-    int v1;
+    int ret;
 
     if (g_boot_vsync_inited != 0) {
         g_boot_vsync_inited = 0;
         VSyncCallback(0);
-        v1 = 0;
+        ret = 0;
     } else {
-        v1 = -1;
+        ret = -1;
     }
-    return v1;
+    return ret;
 }

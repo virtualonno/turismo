@@ -3,6 +3,7 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include "texture_sprite.h"
+#include "gtos_internal.h"
 
 extern const char g_mfr_car_afb7n[];
 extern const char g_mfr_car_afc7n[];
@@ -89,19 +90,10 @@ unsigned int k_gtos_car_spinner_uvcluts[] = {
 };
 #endif
 
-#ifdef VERSION_EU
-int car_code_index();
-#else
-int car_code_index();
-#endif
 
 int arcade_car_index(int maker_index, int car_slot)
 {
-#ifdef VERSION_EU
     return car_code_index(k_gtos_arcade_maker_car_codes[maker_index][car_slot]);
-#else
-    return car_code_index(k_gtos_arcade_maker_car_codes[maker_index][car_slot]);
-#endif
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -180,46 +172,43 @@ const char g_mfr_car_sipbn[8] = "sipbn";
 #endif
 
 extern signed char g_gtos_arcade_car_color_cnt[][4];
-extern signed char g_gtos_arcade_seq_playing;
-extern struct SeqBank *g_gtos_arcade_seq_bank;
-extern int g_gtos_arcade_seq_inst_bank;
 extern struct GtosSequence g_gtos_arcade_bgm_sequence;
 
-int arcade_car_color_count(int a0, int a1)
+int arcade_car_color_count(int maker_index, int car_slot)
 {
-    return g_gtos_arcade_car_color_cnt[a0][a1];
+    return g_gtos_arcade_car_color_cnt[maker_index][car_slot];
 }
 
 void arcade_midi_stop(void)
 {
-    const char *v1;
+    const char *msg;
     signed char *v2;
     int v3;
 
-    v1 = "stop midi.\n";
-    printf(v1);
+    msg = "stop midi.\n";
+    printf(msg);
     v2 = &g_gtos_arcade_seq_playing;
     v3 = *v2;
     if (v3 != 0) {
         seq_stop(&g_gtos_arcade_bgm_sequence);
     }
     *v2 = 0;
-    printf(v1);
+    printf(msg);
 }
 
-void arcade_midi_start(int a0)
+void arcade_midi_start(int track_index)
 {
     signed char *st = &g_gtos_arcade_seq_playing;
     struct GtosSequence *buf;
-    printf("start midi %d.\n", a0);
+    printf("start midi %d.\n", track_index);
     if (*st != 0) {
         seq_stop(&g_gtos_arcade_bgm_sequence);
     }
     buf = &g_gtos_arcade_bgm_sequence;
-    seq_init(buf, &g_gtos_arcade_seq_bank->entries[a0], (struct InstBank *)g_gtos_arcade_seq_inst_bank);
+    seq_init(buf, &g_gtos_arcade_seq_bank->entries[track_index], (struct InstBank *)g_gtos_arcade_seq_inst_bank);
     seq_start(buf);
     *st = 1;
-    printf("start midi %d.\n", a0);
+    printf("start midi %d.\n", track_index);
 }
 
 void arcade_cursor_anim_tick(void)

@@ -5,8 +5,8 @@
 
 void race_info_draw(int);
 void menu_play_sfx_gtmenu(int);
-void race_info_close(void);
-void race_info_command(void);
+int race_info_close(void);
+int race_info_command(void);
 
 void race_info_event(MenuEvent *event)
 {

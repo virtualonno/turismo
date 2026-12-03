@@ -1,11 +1,12 @@
+#include "gtos_internal.h"
+
 extern char *g_gtos_opt_page_titles[];
-extern int g_gtos_option_subpage_active;
-int pack_gray_rgb();
-int menu_pulse_rgb();
-int draw_text_kerned();
-int font_text_width_spaced();
-int bmp_font_select();
-void bmp_font_set_color();
+extern signed char g_gtos_option_subpage_active;
+int pack_gray_rgb(int gray);
+int draw_text_kerned(int ot, int x, int y, int text, int spacing);
+int font_text_width_spaced(int font, char *str, int spacing);
+void bmp_font_select(int font);
+void bmp_font_set_color(unsigned int rgb);
 
 void draw_pad_config_title(int mode, int screen, int x, int y, int brightness)
 {

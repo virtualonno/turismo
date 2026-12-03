@@ -1,5 +1,5 @@
 /* Skips a BASEFONT tag: its tag byte and the 16-bit value after it. */
-int read_s16_le();
+#include "gtmenu_internal.h"
 
 int parse_tag_basefont(char *p)
 {

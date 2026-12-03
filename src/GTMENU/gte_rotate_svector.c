@@ -5,12 +5,21 @@ void gte_rotate_svector(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in)
 {
     int y;
 
-    __asm__ volatile (
-        "lw $2, 0(%0); lw $3, 4(%0); ctc2 $2, $0;"
-        "lw $2, 8(%0); ctc2 $3, $1;"
-        "lw $3, 12(%0); ctc2 $2, $2;"
-        "lw $2, 16(%0); ctc2 $3, $3; ctc2 $2, $4"
-        : : "r"(matrix) : "$2", "$3");
+    {
+        const volatile unsigned int *m = (const volatile unsigned int *)matrix;
+        unsigned int m0, m1;
+
+        m0 = m[0];
+        m1 = m[1];
+        __asm__ volatile ("ctc2 %0, $0" : : "r"(m0));
+        m0 = m[2];
+        __asm__ volatile ("ctc2 %0, $1" : : "r"(m1));
+        m1 = m[3];
+        __asm__ volatile ("ctc2 %0, $2" : : "r"(m0));
+        m0 = m[4];
+        __asm__ volatile ("ctc2 %0, $3" : : "r"(m1));
+        __asm__ volatile ("ctc2 %0, $4" : : "r"(m0));
+    }
     gte_ldv0(in);
     __asm__ volatile ("nop; nop; c2 0x486012");
     __asm__ volatile ("swc2 $9, 0(%0)" : : "r"(out) : "memory");

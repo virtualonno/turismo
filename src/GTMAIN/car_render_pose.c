@@ -5,8 +5,7 @@
 #include "vector_math.h"
 #include "car_pose.h"
 #include "car_physics.h"
-
-#define FIELD_OFFSET(type, field) ((unsigned long)&((type *)0)->field)
+#include "gt_render.h"
 
 typedef struct {
     Vec3i pos;
@@ -34,71 +33,92 @@ void rotation_from_matrix(SVECTOR *, MATRIX *);
 void update_car_render_pose(Car *car)
 {
     CarPhys *phys;
+    int dx, dy, dz;
+    int px, py, pz;
+    int qx, qy, qz;
+    int z_off;
+    int m0, m1;
+    WheelPhys *wp;
+    WheelPlacement *wl;
+    int i;
 
     car->f014 = car->phys.course_sector;
     car->old_pos = car->pose[0].pos;
     physics_to_render_pose(&car->pose[0], (PhysicsPose *)&car->phys.pos);
     physics_to_render_pose(&car->pose[1], (PhysicsPose *)&car->phys.body_pos);
     rotation_from_matrix(&car->pose[0].rot, (MATRIX *)car->pose[0].m);
-    __asm__ volatile (
-        ".set noreorder
-	"
-        "addiu %1,%0,%4
-	"
-        "lw $2,%3(%0); lw $3,%2(%0); subu $2,$0,$2; lw $4,%2+4(%0)
-	"
-        "ctc2 $3,$0; lw $3,%2+8(%0); ctc2 $4,$1; lw $4,%2+12(%0)
-	"
-        "ctc2 $3,$2; lw $3,%2+16(%0); ctc2 $4,$3; ctc2 $3,$4
-	"
-        "move $14,$0; mtc2 $14,$0; mtc2 $2,$1
-	"
-        "nop; nop; c2 0x406012
-	"
-        "lw $13,%5(%0); lw $12,%5+4(%0); lw $11,%5+8(%0)
-	"
-        "mfc2 $6,$25; mfc2 $7,$26; mfc2 $8,$27
-	"
-        "sra $6,$6,8; sra $7,$7,8; sra $8,$8,8
-	"
-        "addiu $9,%0,%6; addiu $5,%0,%7; move $10,$0
-	"
-        "lw $2,%5+40(%0); lw $3,%5+44(%0); lw $4,%5+48(%0)
-	"
-        "addu $13,$13,$6; addu $12,$12,$7; addu $11,$11,$8
-	"
-        "addu $2,$2,$6; addu $3,$3,$7; addu $4,$4,$8
-	"
-        "sw $13,%5(%0); sw $12,%5+4(%0); sw $11,%5+8(%0)
-	"
-        "sw $2,%5+40(%0); sw $3,%5+44(%0); sw $4,%5+48(%0)
-	"
-        "1:
-	"
-        "lh $3,4($9); lh $2,14($9); nop; subu $2,$2,$3; sh $2,14($5)
-	"
-        "lwc2 $0,12($5); lwc2 $1,16($5); nop; nop; c2 0x406012
-	"
-        "mfc2 $6,$25; mfc2 $7,$26; mfc2 $8,$27
-	"
-        "sra $2,$6,8; addu $6,$13,$2
-	"
-        "sra $2,$7,8; addu $7,$12,$2
-	"
-        "sra $2,$8,8; addu $8,$11,$2
-	"
-        "addiu $9,$9,68; sw $6,0($5); sw $7,4($5); sw $8,8($5)
-	"
-        "addiu $10,$10,1; slti $2,$10,4; bne $2,$0,1b; addiu $5,$5,24
-	"
-        ".set reorder"
-        : "=r"(car), "=r"(phys)
-        : "i"(FIELD_OFFSET(Car, pose[0].m)), "i"(FIELD_OFFSET(Car, phys.cfg.c418)),
-          "i"(FIELD_OFFSET(Car, phys)), "i"(FIELD_OFFSET(Car, pose[0].pos)),
-          "i"(FIELD_OFFSET(Car, phys.w)), "i"(FIELD_OFFSET(Car, wheel)),
-          "0"(car)
-        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11",
-          "$12", "$13", "$14", "memory");
+
+    phys = &car->phys;
+    {
+        int *m = (volatile int *)car->pose[0].m;
+        int raw_z = car->phys.cfg.c418;
+        int m_init = m[0];
+        z_off = -raw_z;
+        /* kept: block sched2 from hoisting m[1] ahead of -c418 across the 3-cycle load-use delay */
+        __asm__ volatile ("" : "=r"(z_off) : "0"(z_off));
+        m1 = m[1];
+        __asm__ volatile ("ctc2 %0, $0" : : "r"(m_init));
+        m0 = m[2];
+        __asm__ volatile ("ctc2 %0, $1" : : "r"(m1));
+        m1 = m[3];
+        __asm__ volatile ("ctc2 %0, $2" : : "r"(m0));
+        m0 = m[4];
+        __asm__ volatile ("ctc2 %0, $3" : : "r"(m1));
+        __asm__ volatile ("ctc2 %0, $4" : : "r"(m0));
+    }
+    __asm__ volatile (".set noreorder; mtc2 %0, $0; mtc2 %1, $1; .set reorder"
+                      : : "r"(0), "r"(z_off));
+    GTE_RTV0_SF0();
+
+    px = car->pose[0].pos.x;
+    py = car->pose[0].pos.y;
+    pz = car->pose[0].pos.z;
+    GTE_MFC2(25, dx);
+    GTE_MFC2(26, dy);
+    GTE_MFC2(27, dz);
+    dx >>= 8;
+    dy >>= 8;
+    dz >>= 8;
+    wp = car->phys.w;
+    wl = car->wheel;
+    qx = car->pose[1].pos.x;
+    qy = car->pose[1].pos.y;
+    qz = car->pose[1].pos.z;
+    px += dx;
+    py += dy;
+    pz += dz;
+    qx += dx;
+    qy += dy;
+    qz += dz;
+    car->pose[0].pos.x = px;
+    car->pose[0].pos.y = py;
+    car->pose[0].pos.z = pz;
+    car->pose[1].pos.x = qx;
+    car->pose[1].pos.y = qy;
+    car->pose[1].pos.z = qz;
+
+    for (i = 0; i < 4; i++) {
+        int comp, w0e;
+
+        comp = wp->comp;
+        w0e = wp->w0e;
+        wl->offset.vy = w0e - comp;
+        __asm__ volatile (".set noreorder; lwc2 $0, %0; lwc2 $1, %1; .set reorder"
+                          : : "m"(((int *)&wl->offset)[0]), "m"(((int *)&wl->offset)[1]));
+        GTE_RTV0_SF0();
+        GTE_MFC2(25, dx);
+        GTE_MFC2(26, dy);
+        GTE_MFC2(27, dz);
+        dx = px + (dx >> 8);
+        dy = py + (dy >> 8);
+        dz = pz + (dz >> 8);
+        wp++;
+        wl->pos.x = dx;
+        wl->pos.y = dy;
+        wl->pos.z = dz;
+        wl++;
+    }
+
     vector_subtract(&car->delta.x, &car->pose[0].pos.x, &car->old_pos.x);
     car->f8ae = (phys->w[0].skid_volume + phys->w[1].skid_volume +
                  phys->w[2].skid_volume + phys->w[3].skid_volume) * 32;

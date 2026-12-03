@@ -1,39 +1,12 @@
-#include "inst_bank.h"
 #include "sequence.h"
 #include "spu_voice.h"
+#include "sequencer.h"
+#include "gtmenu_internal.h"
 
-struct Track {
-    unsigned char *ptr;
-    int delta;
-    unsigned short vol;
-    unsigned short cur_vol;
-    short pitch;
-    short after_pitch_padding;
-    unsigned char pan;
-    unsigned char prog;
-};
-struct Seq {
-    struct Seq *next;
-    unsigned short vol;
-    unsigned short cur_vol;
-    int tempo;
-    int acc;
-    int step;
-    unsigned int ticks;
-    struct InstBank *inst;
-};
-extern struct {
-    struct Seq *head;
-    unsigned short rate;
-    unsigned short vol;
-    unsigned char next_slot;
-    unsigned char pad[15];
-    struct SeqSlot slots[25];
-} g_gtmenu_seq_engine_state;
+extern struct GtosSequencer g_gtmenu_seq_engine_state;
 extern unsigned short k_gtmenu_spu_volume_table[];
 
-
-void gtmenu_seq_note_on(struct Seq *seq, struct Track *trk, int note, int vel, int dur)
+void gtmenu_seq_note_on(struct GtosSequence *seq, struct GtosSeqTrack *trk, int note, int vel, int dur)
 {
     struct InstBank *inst;
     struct Prog *prog;
@@ -52,7 +25,7 @@ void gtmenu_seq_note_on(struct Seq *seq, struct Track *trk, int note, int vel, i
         if (note >= (int)smpl->min_note && note <= (int)smpl->max_note) {
             int idx = g_gtmenu_seq_engine_state.next_slot;
             int cnt = 0;
-            struct SeqSlot *slot = &g_gtmenu_seq_engine_state.slots[idx];
+            struct GtosSeqSlot *slot = &g_gtmenu_seq_engine_state.slots[idx];
             do {
                 idx++;
                 slot++;
@@ -98,6 +71,180 @@ void gtmenu_seq_note_on(struct Seq *seq, struct Track *trk, int note, int vel, i
                     break;
                 }
             } while (cnt != 25);
+        }
+    }
+}
+
+
+
+void gtmenu_seq_play_tracks(struct GtosSequence *seq)
+{
+    int i;
+    struct GtosSeqTrack *trk;
+
+    for (i = 0, trk = seq->trk; i < 16; i++, trk++) {
+        unsigned char *p = trk->ptr;
+        if (p == 0) {
+            continue;
+        }
+        trk->delta -= seq->ticks;
+        while (trk->delta <= 0) {
+            int cmd = *p++;
+            if (cmd & 0x80) {
+                int vel = p[0];
+                int dur = p[1];
+                p += 2;
+                if (dur & 0x80) {
+                    int b;
+                    dur &= 0x7f;
+                    do {
+                        b = *p;
+                        dur = (b & 0x7f) + (dur << 7);
+                        p++;
+                    } while (b & 0x80);
+                }
+                gtmenu_seq_note_on(seq, trk, cmd & 0x7f, vel, dur + seq->ticks + trk->delta);
+            } else if (cmd & 0x40) {
+                trk->pitch = (((cmd & 0x3f) << 8) | *p++) - 8192;
+            } else if (cmd & 0x20) {
+                int sp = trk->sp + 1;
+                trk->loop_cnt[sp] = (cmd & 0x1f) + 1;
+                trk->loop_ptr[sp] = p;
+                trk->sp = sp;
+            } else {
+                switch (cmd) {
+                case 0:
+                    p = 0;
+                    goto done_trk;
+                case 1:
+                    cmd = trk->sp + 1;
+                    trk->loop_cnt[cmd] = *p++;
+                    trk->loop_ptr[cmd] = p;
+                    trk->sp = cmd;
+                    break;
+                case 2:
+                    if (trk->loop_cnt[trk->sp] != 0) {
+                        if (trk->loop_cnt[trk->sp] != 255) {
+                            trk->loop_cnt[trk->sp] = trk->loop_cnt[trk->sp] - 1;
+                        }
+                        p = trk->loop_ptr[trk->sp];
+                    } else {
+                        trk->sp--;
+                    }
+                    break;
+                case 3:
+                    trk->prog = *p++;
+                    break;
+                case 4:
+                    trk->vol = k_gtmenu_spu_volume_table[*p++];
+                    trk->cur_vol = (seq->cur_vol * trk->vol) >> 14;
+                    break;
+                case 5:
+                    trk->pan = *p++;
+                    break;
+                case 6:
+                    seq->tempo = (p[0] << 16) | (p[1] << 8) | p[2];
+                    p += 3;
+                    break;
+                }
+            }
+            cmd = *p++;
+            if (cmd & 0x80) {
+                int b;
+                cmd &= 0x7f;
+                do {
+                    b = *p;
+                    cmd = (b & 0x7f) + (cmd << 7);
+                    p++;
+                } while (b & 0x80);
+            }
+            trk->delta += cmd;
+        }
+done_trk:
+        trk->ptr = p;
+    }
+}
+
+
+static void gtmenu_seq_update_slots(void);
+void gtmenu_voice_key_off(signed char *h);
+void gtmenu_voice_release(signed char *h);
+void gtmenu_voice_set_pitch(signed char *h, unsigned short pitch);
+void gtmenu_voice_set_volume(signed char *h, struct VolPair *vp);
+
+void gtmenu_seq_tick(void)
+{
+    struct GtosSequence *s;
+
+    if (g_gtmenu_spu_driver_ready == 0 || g_gtmenu_seq_driver_ready == 0) {
+        return;
+    }
+    for (s = g_gtmenu_seq_engine_state.head; s != 0; s = s->next) {
+        s->ticks = 0;
+        while (s->acc > 0) {
+            s->ticks++;
+            s->acc -= s->tempo;
+        }
+        s->acc += s->step;
+        gtmenu_seq_play_tracks(s);
+        if (s->fade.count != 0) {
+            s->vol += gtmenu_seq_fade_step_gtmenu(&s->fade);
+            gtmenu_seq_update_volume_gtmenu(s);
+        }
+    }
+    if (g_gtmenu_seq_engine_state.fade.count != 0) {
+        g_gtmenu_seq_engine_state.vol += gtmenu_seq_fade_step_gtmenu(&g_gtmenu_seq_engine_state.fade);
+        for (s = g_gtmenu_seq_engine_state.head; s != 0; s = s->next) {
+            gtmenu_seq_update_volume_gtmenu(s);
+        }
+    }
+    gtmenu_seq_update_slots();
+}
+
+static void gtmenu_seq_update_slots(void)
+{
+    int i;
+    struct GtosSeqSlot *slot;
+
+    for (i = 0, slot = g_gtmenu_seq_engine_state.slots; i < 25; i++, slot++) {
+        if (slot->handle < 0) {
+            continue;
+        }
+        if (slot->seq == 0) {
+            gtmenu_voice_key_off(&slot->handle);
+            gtmenu_voice_release(&slot->handle);
+            continue;
+        }
+        if (slot->gate > 0) {
+            slot->gate -= slot->seq->ticks;
+            if (slot->gate <= 0) {
+                gtmenu_voice_key_off(&slot->handle);
+            }
+        }
+        if (slot->trk->pitch != slot->pitch) {
+            struct Sample *smpl = slot->smpl;
+            int range = (slot->trk->pitch > 0) ? smpl->bend_up : smpl->bend_down;
+            gtmenu_voice_set_pitch(&slot->handle, spu_note_to_pitch((slot->note << 8) + ((int)(range * slot->trk->pitch) >> 5), smpl->base_note));
+            slot->pitch = slot->trk->pitch;
+        }
+        if (slot->trk->cur_vol != slot->vol || slot->trk->pan != slot->pan) {
+            struct Prog *prog = slot->prog;
+            struct VolPair vp;
+            int v1, v2, v;
+            int pan;
+            v1 = (int)(slot->trk->cur_vol * prog->vol) >> 14;
+            v2 = (int)(k_gtmenu_spu_volume_table[slot->vel] * v1) >> 14;
+            v = (int)(slot->smpl->vol * v2) >> 14;
+            pan = slot->smpl->pan + slot->trk->pan + prog->pan - 128;
+            if (pan < 0) {
+                pan = 0;
+            } else if (pan >= 128) {
+                pan = 127;
+            }
+            spu_pan_volume(&vp, v, pan);
+            gtmenu_voice_set_volume(&slot->handle, &vp);
+            slot->vol = slot->trk->cur_vol;
+            slot->pan = slot->trk->pan;
         }
     }
 }

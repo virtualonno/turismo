@@ -1,9 +1,7 @@
 #include <sys/types.h>
 #include <libspu.h>
-extern int g_gtend_session_vsync_ticks;
-int spu_set_transfer_addr();
+#include "gtend_internal.h"
 void spu_set_transfer_mode();
-int gtos_state_checksum();
 
 #include "gtos_state.h"
 
@@ -12,11 +10,11 @@ typedef struct {
     short volumeRight;
     short other[6];
 } SpuVoiceRegisters;
-int spu_set_transfer_addr(int);
 void spu_set_transfer_mode(int);
-int gtos_state_checksum(const void *, unsigned long);
 
-void gtos_state_save(GtosSpuState *state)
+/* Original Polyphony name: gtosExit (Test Drive GTMAIN 0x8004c390:
+ * "gtosExit(%dbyte): EDC = %08X\n"). */
+void gtosExit(GtosSpuState *state)
 {
     int elapsed;
     int i;

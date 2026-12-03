@@ -1,5 +1,6 @@
 #include "lap_times.h"
 #include "time_record.h"
+#include "gtmain_internal.h"
 
 typedef struct {
     unsigned short id;
@@ -15,9 +16,6 @@ extern int g_gtmain_new_total_record_flag;
 extern char g_gtmain_arcade_time_attack_rankings[];
 extern char g_gtmain_sim_time_attack_rankings[];
 extern char g_gtmain_replay_primary_buf[];
-void update_ghost_replay(unsigned int a0);
-int show_hifi_time_attack_result();
-int show_time_attack_result();
 
 int time_attack_result(int is_hifi)
 {

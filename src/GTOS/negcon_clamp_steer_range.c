@@ -1,6 +1,6 @@
 /* NeGcon calibration: keeps the steering centre inside [lo, hi] and the dead zone and
    maximum offset within the room left on either side of it. */
-int min_int();
+#include "gtos_internal.h"
 
 void negcon_clamp_steer_range(int *center, int *dead_zone, int *max_offset, int lo, int hi)
 {

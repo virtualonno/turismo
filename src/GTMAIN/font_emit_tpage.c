@@ -1,4 +1,4 @@
-extern unsigned int *g_gtmain_prim_alloc_ptr;
+#include "gtmain_internal.h"
 
 void *font_emit_tpage(unsigned short *font, void *ot)
 {

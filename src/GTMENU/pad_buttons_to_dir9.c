@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 static unsigned char k_gtmenu_dpad_to_dir_table[16] = {
     5, 8, 2, 5, 4, 7, 1, 4, 6, 9, 3, 6, 5, 8, 2, 5
 };

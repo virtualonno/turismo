@@ -1,5 +1,7 @@
 /* Japanese memory-card titles, captions and screen descriptor; car display data. */
 #include "gtmain_memcard_data_jp.h"
+#include "gt_screen_descriptor.h"
+#include "gtos_internal.h"
 
 short car_display_pitch = -96;
 short car_display_wheel_bank = 0;
@@ -20,19 +22,6 @@ char mc_replay_title[20] = {
 
 #include "gtos_mc_strings_jp.inc"
 
-struct GTScreenDescriptor {
-    int flags;
-    char *title;
-    int (*update)();
-    int (*draw)();
-    int (*init)();
-    int (*resume)();
-    char banner_palette;
-};
-extern char k_gtmain_mc_save_game_label[];
-int mc_screen_update(void);
-int mc_screen_draw(char *, int, int, int, int);
-int mc_screen_enter_us(void);
 struct GTScreenDescriptor memcard_screen = {
     0x200, k_gtmain_mc_save_game_label, mc_screen_update, mc_screen_draw, mc_screen_enter_us, mc_screen_enter_us, 5,
 };

@@ -1,7 +1,7 @@
 #include "pause_menu.h"
 #ifdef VERSION_EU
 extern signed char g_gtmain_eu_pad1_unplug_frames, g_gtmain_eu_pad2_unplug_frames;
-extern char g_gtmain_eu_pause_selected_idx, g_gtmain_eu_pause_item_count, g_gtmain_eu_pause_active;
+extern char g_gtmain_pause_selected_idx, g_gtmain_pause_item_count, g_gtmain_eu_pause_active;
 extern unsigned char *g_gtmain_eu_pause_active_list;
 extern char *g_gtmain_eu_pause_label_table[];
 extern int crt_strlen(char *text);
@@ -19,7 +19,7 @@ void init_pause_menu(void)
     g_gtmain_eu_pause_active = 0;
     g_gtmain_eu_pad1_unplug_frames = 0;
     g_gtmain_eu_pad2_unplug_frames = 0;
-    g_gtmain_eu_pause_selected_idx = 0;
+    g_gtmain_pause_selected_idx = 0;
     count = 0;
     item = table[0];
     while (item != 0) {
@@ -33,7 +33,7 @@ void init_pause_menu(void)
     g_gtmain_eu_pause_menu_box.w = max * 9 + 4;
     g_gtmain_eu_pause_menu_box.h = count * 10 + 4;
     g_gtmain_eu_pause_menu_box.x = (320 - g_gtmain_eu_pause_menu_box.w) >> 1;
-    g_gtmain_eu_pause_item_count = count;
+    g_gtmain_pause_item_count = count;
     g_gtmain_eu_pause_menu_box.y = (240 - g_gtmain_eu_pause_menu_box.h) >> 1;
 }
 #endif

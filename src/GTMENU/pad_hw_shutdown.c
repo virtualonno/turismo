@@ -1,6 +1,8 @@
 #include <sys/types.h>
 #include <libetc.h>
+#include "gtmenu_internal.h"
 
+void PadStopCom(void);
 #if defined(VERSION_US) || defined(VERSION_EU)
 int pad_port_is_idle(int port);
 #endif

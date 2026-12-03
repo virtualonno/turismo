@@ -1,10 +1,25 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <inline_c.h>
+#include "gte_inline.h"
 
-#if defined(VERSION_US)
-#elif defined(VERSION_EU)
-#endif
+#define GTE_LOAD_IR123(x, y, z) __asm__ volatile ( \
+    ".set noreorder\n\t" \
+    "mtc2 %0, $9\n\t" \
+    "mtc2 %1, $10\n\t" \
+    "mtc2 %2, $11\n\t" \
+    ".set reorder" \
+    : : "r"(x), "r"(y), "r"(z))
+
+static inline void gte_load_dir_xz(int ir1, int ir2)
+{
+    __asm__ volatile (
+        ".set noreorder\n\t"
+        "mtc2 %0, $9\n\t"
+        "mtc2 %1, $10\n\t"
+        ".set reorder"
+        : : "r"(ir1), "r"(ir2));
+}
 
 int fixed_sqrt(int, int);
 
@@ -43,10 +58,10 @@ void rotation_from_direction(MATRIX *out, long *dir)
         sy = y << shift;
         sz = z << shift;
     }
-    __asm__ volatile (".set noreorder; mtc2 %0, $9; mtc2 %1, $10; mtc2 %2, $11; .set reorder" : : "r"(sx), "r"(sy), "r"(sz));
+    GTE_LOAD_IR123(sx, sy, sz);
     gte_nop();
     gte_nop();
-    __asm__ volatile ("c2 0xa00428");
+    GTE_SQR0_B();
     __asm__ volatile ("mfc2 %0, $25" : "=r"(xx));
     __asm__ volatile ("mfc2 %0, $26" : "=r"(yy));
     __asm__ volatile ("mfc2 %0, $27" : "=r"(zz));
@@ -72,10 +87,10 @@ void rotation_from_direction(MATRIX *out, long *dir)
         x <<= shift;
         zs = z << shift;
     }
-    __asm__ volatile (".set noreorder; mtc2 %0, $9; mtc2 %1, $10; .set reorder" : : "r"(x), "r"(zs));
+    gte_load_dir_xz(x, zs);
     gte_nop();
     gte_nop();
-    __asm__ volatile ("c2 0xa00428");
+    GTE_SQR0_B();
     __asm__ volatile ("mfc2 %0, $25" : "=r"(x2));
     __asm__ volatile ("mfc2 %0, $26" : "=r"(z2));
     sinYaw = 0;

@@ -1,11 +1,12 @@
-int heap_alloc();
-int crt_memset();
+#include "heap.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
 int alloc_page_link_rect(void)
 {
-    int v1;
+    int rect;
 
-    v1 = heap_alloc(0x30);
-    crt_memset(v1, 0, 0x30);
-    return v1;
+    rect = heap_alloc(0x30);
+    crt_memset(rect, 0, 0x30);
+    return rect;
 }

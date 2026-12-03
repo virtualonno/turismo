@@ -1,14 +1,10 @@
-extern unsigned char g_gtmain_bgm_music_setting;
-extern signed char g_gtmain_xa_music_playing;
-extern short xa_repeat;
-extern unsigned char g_gtmain_xa_track_finished_flag;
-void xa_start_track(void);
+#include "gtmain_internal.h"
 
-#ifdef VERSION_US
-int xa_resume_if_active_us(void);
-#elif defined(VERSION_EU)
-int xa_resume_if_active_eu(void);
-#else
+extern signed char g_gtmain_xa_music_playing;
+extern unsigned char g_gtmain_xa_track_finished_flag;
+
+#ifdef VERSION_WEST
+int xa_resume_if_active(void);
 #endif
 
 void restart_xa_track(void)
@@ -22,10 +18,8 @@ void restart_xa_track(void)
         if (xa_repeat == 0 && g_gtmain_xa_track_finished_flag != 0) {
             g_gtmain_xa_music_playing = 0;
         } else {
-#ifdef VERSION_US
-            xa_resume_if_active_us();
-#elif defined(VERSION_EU)
-            xa_resume_if_active_eu();
+#ifdef VERSION_WEST
+            xa_resume_if_active();
 #else
             xa_start_track();
 #endif

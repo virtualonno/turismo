@@ -1,7 +1,7 @@
 /* Update the live time in the current lap's slot. */
 #include "lap_times.h"
+#include "gtmain_internal.h"
 
-extern int replay_mode;
 
 void set_current_lap_time(int time_ms)
 {

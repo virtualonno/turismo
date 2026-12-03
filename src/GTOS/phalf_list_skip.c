@@ -1,4 +1,6 @@
 /* Step past count length-prefixed lists of halfwords. */
+#include "gtos_internal.h"
+
 char *phalf_list_skip(char *p, int count)
 {
     while (count != 0) {

@@ -1,13 +1,13 @@
 #include "menu_command.h"
+#include "menu_list.h"
+#include "gtos_internal.h"
 
 extern char g_gtos_course_movie_ids_normal_jp[];
 extern char g_gtos_course_list_normal_jp[];
 extern char g_gtos_course_movie_ids_hifi_jp[];
 extern char g_gtos_course_list_hifi_jp[];
 extern char g_gtos_exit_screen[];
-extern int g_gtos_menu_cmd_mode;
 extern int g_gtos_menu_cmd_course;
-extern int g_gtos_active_menu_ctx;
 void arcade_midi_stop();
 void course_movie_select();
 #ifdef VERSION_US
@@ -20,68 +20,69 @@ void course_movie_stop();
 int menu_push_screen();
 void menu_play_sfx(int);
 void course_load_preview_tim();
-int menu_list_update();
+struct MenuInput;
+int menu_list_update(struct MenuList *list, struct MenuInput *input);
 
 int course_select_update(void)
 {
-    int v1;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
-    int v6;
-    char v7;
-    int v8;
-    int v9;
-    int v10;
+    int mode;
+    struct MenuList *list;
+    int tim_base;
+    unsigned char *movie_ids;
+    int result;
+    char *ctx;
+    char active;
+    int choice;
+    int selected;
+    unsigned char *movie_ptr;
 
-    v1 = *(char *)&g_gtos_menu_cmd_mode;
-    v2 = (int)g_gtos_course_list_normal_jp;
+    mode = *(char *)&g_gtos_menu_cmd_mode;
+    list = (struct MenuList *)g_gtos_course_list_normal_jp;
 #if defined(VERSION_US) || defined(VERSION_EU)
-    v3 = 36;
+    tim_base = 36;
 #else
-    v3 = 35;
+    tim_base = 35;
 #endif
-    v4 = (int)g_gtos_course_movie_ids_normal_jp;
-    v5 = 0;
-    v6 = g_gtos_active_menu_ctx;
-    if (v1 == 6) {
-        v2 = (int)g_gtos_course_list_hifi_jp;
+    movie_ids = (unsigned char *)g_gtos_course_movie_ids_normal_jp;
+    result = 0;
+    ctx = (char *)g_gtos_active_menu_ctx;
+    if (mode == 6) {
+        list = (struct MenuList *)g_gtos_course_list_hifi_jp;
 #if defined(VERSION_US) || defined(VERSION_EU)
-        v3 = 44;
+        tim_base = 44;
 #else
-        v3 = 43;
+        tim_base = 43;
 #endif
-        v4 = (int)g_gtos_course_movie_ids_hifi_jp;
+        movie_ids = (unsigned char *)g_gtos_course_movie_ids_hifi_jp;
     }
 #ifdef VERSION_US
     movie_tick_us();
 #else
     course_movie_update();
 #endif
-    v7 = *(char *)v6;
-    if (v7 != 0) {
-        v8 = menu_list_update(v2, v6 + 2);
-        switch (v8) {
+    active = *ctx;
+    if (active != 0) {
+        choice = menu_list_update(list, (struct MenuInput *)(ctx + 2));
+        switch (choice) {
         case -2:
-            v5 = 1;
+            result = 1;
             course_movie_pause();
             course_movie_stop();
             menu_play_sfx(2);
             break;
         case -3:
-            v9 = *(char *)(v2 + 1);
-            course_load_preview_tim(v3 + v9);
-            v10 = v4 + v9;
+            selected = list->selected;
+            course_load_preview_tim(tim_base + selected);
+            movie_ptr = movie_ids + selected;
             course_movie_pause();
-            course_movie_select(*(unsigned char *)v10);
+            course_movie_select(*movie_ptr);
             break;
         default:
-            v5 = 3;
+            result = 3;
             course_movie_pause();
             course_movie_stop();
             menu_play_sfx(4);
-            *(char *)&g_gtos_menu_cmd_course = v8;
+            *(char *)&g_gtos_menu_cmd_course = choice;
             g_gtos_menu_cmd.command = 1;
             menu_push_screen((int)g_gtos_exit_screen);
             arcade_midi_stop();
@@ -90,5 +91,5 @@ int course_select_update(void)
             break;
         }
     }
-    return v5;
+    return result;
 }

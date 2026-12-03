@@ -1,11 +1,17 @@
 /* Entry point: starts the libraries, fills the state block gtos.exe starts
    from, shows the splash while gtos.exe loads, then hands it the state and runs it. */
-#include "cd_load.h"
 #include "gtos_state.h"
 #include "pad_bindings.h"
+#include "gt_crt.h"
 
 /* The state block gtos.exe starts from; the fields set here are named by
    their offset. */
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include <libcd.h>
+#include <libetc.h>
+#include <libspu.h>
 #if defined(VERSION_US)
 struct GtosState {
     int magic;
@@ -76,22 +82,17 @@ struct GtosState {
 
 extern struct GtosState g_boot_gtos_state;
 extern char end[];
+void cd_load_start(char *filename, void *dst, unsigned int sector_off, unsigned int max_size);
+int cd_load_poll(void);
 void init_gtos_state_tables();
 void show_boot_splash();
-void store_gtos_state();
-void start_program();
+void store_gtos_state(GtosSpuState *state);
+void start_program(char *src);
 void pad_init_direct();
 int vsync_init();
 void pad_shutdown();
 int vsync_shutdown();
-void crt_memset();
-int CdInit();
-void SpuInit();
-void SpuQuit();
-int ResetGraph();
 void InitGeom();
-int ResetCallback();
-int StopCallback();
 
 void main(void)
 {
@@ -147,10 +148,7 @@ void main(void)
     start_program(load_buf);
 }
 
-/* BOOT common order bucket */
-asm(
-    "\t.comm\tg_boot_cd_load_req, 4\n"
-    "\t.comm\tg_boot_cd_load_dst, 4\n"
-    "\t.comm\tg_boot_cd_load_sector_off_tbl, 4\n"
-    "\t.comm\tg_boot_cd_load_max_size_arr, 4\n"
-);
+char *g_boot_cd_load_req;
+void *g_boot_cd_load_dst;
+unsigned int g_boot_cd_load_sector_off_tbl;
+unsigned int g_boot_cd_load_max_size_arr;

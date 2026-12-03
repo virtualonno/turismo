@@ -2,10 +2,8 @@
  * lap and distance differences: 1.0 up to the start gap, falling to 1 less the
  * maximum slowdown at the peak gap. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_ai_lead_slowdown_peak_gap;
-extern int g_gtmain_ai_lead_slowdown_max_q12;
-extern int g_gtmain_ai_lead_slowdown_start_gap;
 
 void ai_catchup_slowdown(CarPhys *car, int lap_diff, int pos_diff)
 {

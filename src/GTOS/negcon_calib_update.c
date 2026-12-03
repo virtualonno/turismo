@@ -1,28 +1,33 @@
-typedef struct {
-    unsigned char header_padding[4];
-    unsigned short pressed_buttons;
-    unsigned short released_buttons;
-    unsigned short repeated_buttons;
-} GtosControllerInputState;
+#include "player_pad.h"
+#include "pad_config.h"
+#include "gtos_internal.h"
 
-extern char g_gtos_analog_calib_axis_mode;
-extern unsigned char *g_gtos_pad_cfg_raw_bufs[];
-extern unsigned char g_gtos_pad_cfg_dev_kind[];
-extern unsigned char g_gtos_negcon_calib_lo;
-extern unsigned char g_gtos_negcon_calib_hi;
+enum NegconCalibAxisMode {
+    NEGCON_CALIB_STEER_LO,
+    NEGCON_CALIB_STEER_HI,
+    NEGCON_CALIB_ADJUST,
+    NEGCON_CALIB_IDLE
+};
+
+enum NegconCalibRow {
+    NEGCON_ROW_STEER_CENTER,
+    NEGCON_ROW_STEER_MAX,
+    NEGCON_ROW_STEER_DEADZONE,
+    NEGCON_ROW_ACCEL_HI,
+    NEGCON_ROW_ACCEL_LO,
+    NEGCON_ROW_BRAKE_HI,
+    NEGCON_ROW_BRAKE_LO,
+    NEGCON_ROW_EXIT
+};
+
 
 void menu_play_sfx(int);
-int clamp_int(int, int, int);
-int min_int(int, int);
-int max_int(int, int);
-void negcon_clamp_steer_range(int *center, int *dead_zone, int *max_offset, int lo, int hi);
-int step_clamped_value(int, int, int, int, int);
 
-int negcon_calib_update(int sel, GtosControllerInputState *primary_input, GtosControllerInputState *secondary_input, int slot, unsigned char *profile)
+int negcon_calib_update(int sel, PadState *primary_input, PadState *secondary_input, int slot, struct PadConfig *profile)
 {
     int ret = 0;
     int set_val = 0;
-    unsigned char *cfg = profile + 10;
+    struct AnalogPadConfig *cfg = &profile->analog;
     int kind = g_gtos_pad_cfg_dev_kind[slot];
     unsigned char *buf = g_gtos_pad_cfg_raw_bufs[slot];
     int recalib = 0;
@@ -32,30 +37,30 @@ int negcon_calib_update(int sel, GtosControllerInputState *primary_input, GtosCo
     int hi;
     int axis;
 
-    if ((g_gtos_analog_calib_axis_mode == 0 || g_gtos_analog_calib_axis_mode == 1) && ((primary_input->pressed_buttons | secondary_input->pressed_buttons) & 0x9000)) {
+    if ((g_gtos_analog_calib_axis_mode == NEGCON_CALIB_STEER_LO || g_gtos_analog_calib_axis_mode == NEGCON_CALIB_STEER_HI) && ((primary_input->trig | secondary_input->trig) & 0x9000)) {
         menu_play_sfx(3);
-        g_gtos_analog_calib_axis_mode = 3;
+        g_gtos_analog_calib_axis_mode = NEGCON_CALIB_IDLE;
         return -1;
     }
 
-    btn = primary_input->pressed_buttons;
+    btn = primary_input->trig;
     if (kind != 2) {
         menu_play_sfx(6);
-        g_gtos_analog_calib_axis_mode = 3;
+        g_gtos_analog_calib_axis_mode = NEGCON_CALIB_IDLE;
         return -1;
     }
 
-    axis = cfg[2];
-    val = *(buf + axis - 12);
+    axis = cfg->bindings.button[PAD_ACTION_STEER];
+    val = (buf + axis)[-12];
     switch (g_gtos_analog_calib_axis_mode) {
-    case 0:
+    case NEGCON_CALIB_STEER_LO:
         if (btn & 0x800) {
             menu_play_sfx(5);
             g_gtos_negcon_calib_lo = val;
-            g_gtos_analog_calib_axis_mode = 1;
+            g_gtos_analog_calib_axis_mode = NEGCON_CALIB_STEER_HI;
         }
         return ret;
-    case 1:
+    case NEGCON_CALIB_STEER_HI:
         if (btn & 0x800) {
             menu_play_sfx(5);
             g_gtos_negcon_calib_hi = val;
@@ -63,7 +68,7 @@ int negcon_calib_update(int sel, GtosControllerInputState *primary_input, GtosCo
             hi = max_int(g_gtos_negcon_calib_lo, g_gtos_negcon_calib_hi);
             g_gtos_negcon_calib_lo = lo;
             g_gtos_negcon_calib_hi = hi;
-            g_gtos_analog_calib_axis_mode = 2;
+            g_gtos_analog_calib_axis_mode = NEGCON_CALIB_ADJUST;
             recalib = 1;
             break;
         }
@@ -71,18 +76,18 @@ int negcon_calib_update(int sel, GtosControllerInputState *primary_input, GtosCo
     default:
         {
             switch (sel) {
-            case 0:
-            case 1:
-            case 2:
-                axis = cfg[2];
+            case NEGCON_ROW_STEER_CENTER:
+            case NEGCON_ROW_STEER_MAX:
+            case NEGCON_ROW_STEER_DEADZONE:
+                axis = cfg->bindings.button[PAD_ACTION_STEER];
                 break;
-            case 3:
-            case 4:
-                axis = cfg[3];
+            case NEGCON_ROW_ACCEL_HI:
+            case NEGCON_ROW_ACCEL_LO:
+                axis = cfg->bindings.button[PAD_ACTION_ACCEL];
                 break;
-            case 5:
-            case 6:
-                axis = cfg[4];
+            case NEGCON_ROW_BRAKE_HI:
+            case NEGCON_ROW_BRAKE_LO:
+                axis = cfg->bindings.button[PAD_ACTION_BRAKE];
                 break;
             default:
                 axis = 0;
@@ -90,77 +95,77 @@ int negcon_calib_update(int sel, GtosControllerInputState *primary_input, GtosCo
             }
             if (axis >= 16 && (btn & 0x800)) {
                 set_val = 1;
-                val = *(buf + axis - 12);
+                val = (buf + axis)[-12];
             }
-            btn = (primary_input->pressed_buttons | primary_input->repeated_buttons) | (secondary_input->pressed_buttons | secondary_input->repeated_buttons);
+            btn = (primary_input->trig | primary_input->rep) | (secondary_input->trig | secondary_input->rep);
             switch (sel) {
-            case 0:
+            case NEGCON_ROW_STEER_CENTER:
                 lo = max_int(64, g_gtos_negcon_calib_lo);
                 hi = min_int(192, g_gtos_negcon_calib_hi);
-                cfg[9] = step_clamped_value(cfg[9], lo, hi, btn & 0x80, btn & 0x20);
+                cfg->calib.steer_center = step_clamped_value(cfg->calib.steer_center, lo, hi, btn & 0x80, btn & 0x20);
                 if (set_val) {
                     menu_play_sfx(5);
-                    cfg[9] = clamp_int(val, lo, hi);
+                    cfg->calib.steer_center = clamp_int(val, lo, hi);
                 }
                 recalib = 1;
                 break;
-            case 1:
-                cfg[11] = step_clamped_value(cfg[11], cfg[10], 127, btn & 0x80, btn & 0x20);
+            case NEGCON_ROW_STEER_MAX:
+                cfg->calib.steer_max_offset = step_clamped_value(cfg->calib.steer_max_offset, cfg->calib.steer_dead_zone, 127, btn & 0x80, btn & 0x20);
                 if (set_val) {
                     menu_play_sfx(5);
-                    val -= cfg[9];
+                    val -= cfg->calib.steer_center;
                     if (val < 0) {
                         val = -val;
                     }
-                    cfg[11] = clamp_int(val, cfg[10], 127);
+                    cfg->calib.steer_max_offset = clamp_int(val, cfg->calib.steer_dead_zone, 127);
                 }
                 recalib = 1;
                 break;
-            case 2:
-                cfg[10] = step_clamped_value(cfg[10], 0, cfg[11], btn & 0x80, btn & 0x20);
+            case NEGCON_ROW_STEER_DEADZONE:
+                cfg->calib.steer_dead_zone = step_clamped_value(cfg->calib.steer_dead_zone, 0, cfg->calib.steer_max_offset, btn & 0x80, btn & 0x20);
                 if (set_val) {
                     menu_play_sfx(5);
-                    val -= cfg[9];
+                    val -= cfg->calib.steer_center;
                     if (val < 0) {
                         val = -val;
                     }
-                    cfg[10] = clamp_int(val, 0, cfg[11]);
+                    cfg->calib.steer_dead_zone = clamp_int(val, 0, cfg->calib.steer_max_offset);
                 }
                 recalib = 1;
                 break;
-            case 4:
-                cfg[12] = step_clamped_value(cfg[12], 1, cfg[13] - 1, btn & 0x80, btn & 0x20);
+            case NEGCON_ROW_ACCEL_LO:
+                cfg->calib.accel_lo = step_clamped_value(cfg->calib.accel_lo, 1, cfg->calib.accel_hi - 1, btn & 0x80, btn & 0x20);
                 if (set_val) {
                     menu_play_sfx(5);
-                    cfg[12] = clamp_int(val, 1, cfg[13] - 1);
+                    cfg->calib.accel_lo = clamp_int(val, 1, cfg->calib.accel_hi - 1);
                 }
                 break;
-            case 3:
-                cfg[13] = step_clamped_value(cfg[13], cfg[12] + 1, 255, btn & 0x80, btn & 0x20);
+            case NEGCON_ROW_ACCEL_HI:
+                cfg->calib.accel_hi = step_clamped_value(cfg->calib.accel_hi, cfg->calib.accel_lo + 1, 255, btn & 0x80, btn & 0x20);
                 if (set_val) {
                     menu_play_sfx(5);
-                    cfg[13] = clamp_int(val, cfg[12] + 1, 255);
+                    cfg->calib.accel_hi = clamp_int(val, cfg->calib.accel_lo + 1, 255);
                 }
                 break;
-            case 6:
-                cfg[14] = step_clamped_value(cfg[14], 1, cfg[15] - 1, btn & 0x80, btn & 0x20);
+            case NEGCON_ROW_BRAKE_LO:
+                cfg->calib.brake_lo = step_clamped_value(cfg->calib.brake_lo, 1, cfg->calib.brake_hi - 1, btn & 0x80, btn & 0x20);
                 if (set_val) {
                     menu_play_sfx(5);
-                    cfg[14] = clamp_int(val, 1, cfg[15] - 1);
+                    cfg->calib.brake_lo = clamp_int(val, 1, cfg->calib.brake_hi - 1);
                 }
                 break;
-            case 5:
-                cfg[15] = step_clamped_value(cfg[15], cfg[14] + 1, 255, btn & 0x80, btn & 0x20);
+            case NEGCON_ROW_BRAKE_HI:
+                cfg->calib.brake_hi = step_clamped_value(cfg->calib.brake_hi, cfg->calib.brake_lo + 1, 255, btn & 0x80, btn & 0x20);
                 if (set_val) {
                     menu_play_sfx(5);
-                    cfg[15] = clamp_int(val, cfg[14] + 1, 255);
+                    cfg->calib.brake_hi = clamp_int(val, cfg->calib.brake_lo + 1, 255);
                 }
                 break;
-            case 7:
-                if ((primary_input->pressed_buttons | secondary_input->pressed_buttons) & 0x6000) {
+            case NEGCON_ROW_EXIT:
+                if ((primary_input->trig | secondary_input->trig) & 0x6000) {
                     menu_play_sfx(5);
                     ret = -1;
-                    g_gtos_analog_calib_axis_mode = 3;
+                    g_gtos_analog_calib_axis_mode = NEGCON_CALIB_IDLE;
                 }
                 break;
             }
@@ -169,13 +174,13 @@ int negcon_calib_update(int sel, GtosControllerInputState *primary_input, GtosCo
     }
 
     if (recalib) {
-        int c = cfg[9];
-        int dz = cfg[10];
-        int mx = cfg[11];
+        int c = cfg->calib.steer_center;
+        int dz = cfg->calib.steer_dead_zone;
+        int mx = cfg->calib.steer_max_offset;
         negcon_clamp_steer_range(&c, &dz, &mx, g_gtos_negcon_calib_lo, g_gtos_negcon_calib_hi);
-        cfg[9] = c;
-        cfg[10] = dz;
-        cfg[11] = mx;
+        cfg->calib.steer_center = c;
+        cfg->calib.steer_dead_zone = dz;
+        cfg->calib.steer_max_offset = mx;
     }
 
     return ret;

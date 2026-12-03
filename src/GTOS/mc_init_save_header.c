@@ -1,60 +1,77 @@
-extern char g_gtos_mc_save_area[];
-extern char g_gtos_mc_op_ctx[];
+#include "memory_card_state.h"
+#include "gt_crt.h"
+#include "gtos_internal.h"
+
+typedef struct {
+    unsigned char hi;
+    unsigned char lo;
+} SjisPair;
+
+typedef struct {
+    short magic;
+    unsigned char icon_flag;
+    unsigned char blocks;
+    SjisPair title[32];
+    unsigned char reserved[28];
+    unsigned char icon_data[416];
+} McSaveHeader;
+
 extern unsigned char k_gtos_mc_icon_game_save_lzss[];
 extern unsigned char k_gtos_mc_icon_replay_save_lzss[];
 extern unsigned char k_gtos_mc_icon_setting_save_lzss[];
 
-void crt_memset();
-int game_data_pack(int);
 void *lz77_decompress(unsigned char *, unsigned char *, int);
-unsigned short jis_to_sjis_gtos(unsigned short);
 
-extern char g_gtos_gpu_pkt_pool0[];
-#define SAVE_DATA (g_gtos_gpu_pkt_pool0 + 2 * 0x10000)
+#define SAVE_HEADER ((McSaveHeader *)g_gtos_gpu_pkt_pool0[2])
+
+enum {
+    MC_HDR_MODE_GAME = 0,
+    MC_HDR_MODE_REPLAY = 1,
+    MC_HDR_MODE_SETTING = 2
+};
 
 void mc_init_save_header(void)
 {
-    char *save = SAVE_DATA;
-    char *desc = g_gtos_mc_op_ctx;
+    McSaveHeader *save = SAVE_HEADER;
+    struct MemoryCardState *mc = &g_gtos_mc_op_ctx;
     unsigned char *title;
-    char *out;
+    int i;
     unsigned int ch;
 
-    crt_memset((int)save, 0, 0x1f000);
-    title = (unsigned char *)desc + 16;
-    if (g_gtos_mc_op_ctx[9] == 0) {
-        ch = ((unsigned char *)desc)[16];
-        *(short *)save = 0x4353;
+    crt_memset(save, 0, 0x1f000);
+    title = (unsigned char *)mc->title;
+    if (mc->is_load == 0) {
+        ch = (unsigned char)mc->title[0];
+        save->magic = 0x4353;
 #if defined(VERSION_US) || defined(VERSION_EU)
-        SAVE_DATA[2] = 0x11;
+        SAVE_HEADER->icon_flag = 0x11;
 #else
-        SAVE_DATA[2] = 0x13;
+        SAVE_HEADER->icon_flag = 0x13;
 #endif
-        SAVE_DATA[3] = *(int *)(g_gtos_mc_op_ctx + 4);
+        SAVE_HEADER->blocks = mc->blocks;
         if (ch != 0) {
-            out = save;
-        next_char:
-            ch = (ch << 8) | title[1];
-            title += 2;
-            ch = jis_to_sjis_gtos(ch & 0x7f7f);
-            out[4] = ch >> 8;
-            out[5] = ch;
-            ch = *title;
-            out += 2;
-            if (ch != 0)
-                goto next_char;
+            i = 0;
+            do {
+                ch = (ch << 8) | title[1];
+                title += 2;
+                ch = jis_to_sjis_gtos(ch & 0x7f7f);
+                save->title[i].hi = ch >> 8;
+                save->title[i].lo = ch;
+                ch = *title;
+                i++;
+            } while (ch != 0);
         }
-        switch (desc[8]) {
-        case 2:
-            lz77_decompress((unsigned char *)save + 96, k_gtos_mc_icon_setting_save_lzss, 416);
+        switch (mc->mode) {
+        case MC_HDR_MODE_SETTING:
+            lz77_decompress(save->icon_data, k_gtos_mc_icon_setting_save_lzss, 416);
             break;
-        case 1:
-            lz77_decompress((unsigned char *)save + 96, k_gtos_mc_icon_replay_save_lzss, 416);
+        case MC_HDR_MODE_REPLAY:
+            lz77_decompress(save->icon_data, k_gtos_mc_icon_replay_save_lzss, 416);
             break;
-        case 0:
+        case MC_HDR_MODE_GAME:
         default:
-            lz77_decompress((unsigned char *)save + 96, k_gtos_mc_icon_game_save_lzss, 416);
-            game_data_pack(*(int *)desc + 512);
+            lz77_decompress(save->icon_data, k_gtos_mc_icon_game_save_lzss, 416);
+            game_data_pack(mc->buf + 512);
             break;
         }
     }

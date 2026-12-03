@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 #if defined(VERSION_US) || defined(VERSION_EU)
 
 #if defined(VERSION_US)
@@ -7,10 +9,9 @@ extern char g_gtos_eu_shared_scratch_buf[];
 #endif
 extern char g_gtos_exec_launch_kind;
 
-int cd_load_file_retry();
-int replay_archive_load_by_name();
+int cd_load_file_retry(int path, int buf, int size, int out_len);
+int replay_archive_load_by_name(int replay, char *name, int output);
 int crt_sprintf_gtos_alias(char *, const char *, ...);
-int exec_program();
 
 void start_demo(void)
 {

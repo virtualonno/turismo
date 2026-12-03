@@ -1,13 +1,12 @@
 /* Loads instrument bank index of the sound archive through buf, keeps its header at dst
    and uploads its samples to SPU RAM at spu_addr. */
 #include "inst_bank.h"
+#include "gt_crt.h"
+#include "gtos_internal.h"
 
 void *arc_load_index(char *path, int *out_lba, void *buf, unsigned int size);
-int env_get_sound_file();
 struct ArchiveHeader;
 void *arc_load_entry(char *, struct ArchiveHeader *, int, int, void *, unsigned int);
-void spu_dma_upload();
-int crt_memcpy();
 
 void gtos_inst_bank_load(struct InstBank *dst, unsigned int spu_addr, void *buf, int size, int index)
 {

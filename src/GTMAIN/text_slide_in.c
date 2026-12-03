@@ -1,21 +1,22 @@
+#include "gtmain_internal.h"
+#include "race_font.h"
+
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char g_jp_str_80092F50[];
-extern char g_jp_str_80092F54[];
-extern char g_jp_str_80092F58[];
-extern char g_jp_str_80092F5C[];
-extern char g_jp_str_80092F60[];
-extern char g_jp_str_80092F64[];
-extern char g_jp_str_80092F68[];
+extern char k_gtmain_str_ordinal_1st[];
+extern char k_gtmain_str_ordinal_2nd[];
+extern char k_gtmain_str_ordinal_3rd[];
+extern char k_gtmain_str_ordinal_4th[];
+extern char k_gtmain_str_ordinal_5th[];
+extern char k_gtmain_str_ordinal_6th[];
+extern char k_gtmain_str_ordinal_7th[];
 char *g_gtmain_jp_prize_rank_ptrs[] = {
-    g_jp_str_80092F50, g_jp_str_80092F54, g_jp_str_80092F58, g_jp_str_80092F5C,
-    g_jp_str_80092F60, g_jp_str_80092F64, g_jp_str_80092F68,
+    k_gtmain_str_ordinal_1st, k_gtmain_str_ordinal_2nd, k_gtmain_str_ordinal_3rd, k_gtmain_str_ordinal_4th,
+    k_gtmain_str_ordinal_5th, k_gtmain_str_ordinal_6th, k_gtmain_str_ordinal_7th,
 };
 #endif
 
-extern char credit_amount_colors[];
 extern unsigned char g_gtmain_prize_credit_color_index;
 int menu_palette_color_gtmain();
-void draw_fixed_number_text();
 void font_set_tint();
 int font_print_string();
 
@@ -57,7 +58,7 @@ void draw_text_slide_in(int ctx, int x, int y, char *text, int color, int bright
     slid_x = x + remaining * 18;
     if (color < 0) {
         font_set_tint(menu_palette_color_gtmain(credit_amount_colors[g_gtmain_prize_credit_color_index], level));
-        draw_fixed_number_text(ctx, slid_x, y, text, 3);
+        draw_fixed_number_text(ctx, slid_x, y, text, RACE_FONT_24);
     } else {
         font_set_tint(menu_palette_color_gtmain(color, level));
         font_print_string(ctx, slid_x, y, text);

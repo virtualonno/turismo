@@ -1,7 +1,7 @@
 #include <sys/types.h>
 #include <libgte.h>
+#include "gtos_internal.h"
 
-int fixed_sqrt(int, int);
 
 int vec2_normalize(DVECTOR *dst, DVECTOR *src)
 {

@@ -5,7 +5,7 @@ typedef struct {
     unsigned char order[1];
 } Shuffle;
 
-void fill_random_order();
+void fill_random_order(unsigned char *order, int count);
 
 unsigned char shuffle_next(Shuffle *shuffle)
 {

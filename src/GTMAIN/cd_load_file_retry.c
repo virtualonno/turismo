@@ -1,7 +1,7 @@
 /* Reads a file from the CD, retrying until the read succeeds or fails for want of memory. */
-extern int errno;
-int cd_read_file();
-void cd_load_retry_hook();
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 
 int cd_load_file_retry(int path, int buf, int size, int lz_size)
 {

@@ -1,4 +1,4 @@
-extern int g_gtmenu_return_entry_mode;
+#include "gtmenu_internal.h"
 
 void gtmenu_set_return_mode(int return_mode)
 {

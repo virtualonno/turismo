@@ -8,4 +8,62 @@ struct FontGlyph {
     unsigned int wh;
 };
 
+/* Byte-addressed glyph metrics entry used for proportional string width measurement. */
+typedef struct {
+    unsigned char metrics_prefix[6];
+    unsigned char adv;
+    unsigned char tail_padding;
+} GlyphInfo;
+
+/* Word-packed view of PlayStation SDK SPRT (20 bytes, 4-byte aligned). */
+typedef struct {
+    unsigned int tag;
+    unsigned int color;
+    short x, y;
+    unsigned short uv, tpage;
+    unsigned short w, h;
+} GlyphPacket;
+
+/* Word-packed glyph metrics: w0 = u0|v0|width|height, w1 = x_bearing|y_bearing|advance. */
+typedef struct {
+    unsigned int w0;
+    unsigned int w1;
+} GlyphPair;
+
+/* Shared bitmap-font renderer state across GTEND, GTMAIN, and GTOS. */
+typedef struct BitmapFontState {
+    GlyphPair *glyphs;
+    unsigned int **kerns;
+    unsigned short base_clut;
+    unsigned short base_tpage;
+    unsigned int color;
+    int origin_xy;
+    void *ot;
+    unsigned short clut;
+    short font_id;
+    short cursor_x;
+    short pitch;
+} BitmapFontState;
+
+/* Bitfield-packed font atlas header initialized when uploading a 64x256 sheet. */
+typedef struct {
+    int glyphs_reserved;
+    int kerns_reserved;
+    unsigned short clut;
+    unsigned int tp_id : 5;
+    unsigned int abr : 2;
+    unsigned int tp : 2;
+    unsigned int pad_tp : 7;
+    unsigned char r, g, b, code;
+    int cursor_state_reserved[4];
+} BitmapFontAtlas;
+
+/* Menu font IDs passed to menu_font_select() in GTMENU. */
+typedef enum MenuFontId {
+    MENU_FONT_16 = 0,
+    MENU_FONT_24 = 1,
+    MENU_FONT_20 = 2,
+    MENU_FONT_20_ALT = 3
+} MenuFontId;
+
 #endif

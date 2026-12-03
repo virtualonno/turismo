@@ -1,6 +1,5 @@
 /* Sound's per-frame callback: steps the voices, then the sequencer. */
-void gtos_voice_tick();
-void seq_tick();
+#include "gtos_internal.h"
 
 void sound_vsync(void)
 {

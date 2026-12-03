@@ -1,9 +1,6 @@
 # Turismo
 
-A matching decompilation of **Gran Turismo** (Polyphony Digital / Sony Computer Entertainment, 1997–1998, Sony
-PlayStation) in C and MIPS assembly. One shared source tree builds all fifteen retail executables across the
-game's five-program chain and three regional releases — Japan (`SCPS-10045`), North America (`SCUS-94194`),
-and Europe (`SCES-00984`) — alongside decompiled modules of Sony's Runtime Library in `src/lib/`.
+A matching decompilation of **Gran Turismo** (Polys Entertainment / Sony Computer Entertainment, 1997–1998, PlayStation) in C and MIPS assembly. One shared source tree targets the three authenticated retail releases — Japan (`SCPS-10045`), North America (`SCUS-94194`), and Europe (`SCES-00984`), five chain-loaded PlayStation executables each (`BOOT`, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND`) — with every linked Sony PsyQ Runtime Library module decompiled in `src/lib/`.
 
 ![Matching progress](https://github.com/virtualonno/turismo/blob/pages/assets/progress.png?raw=true)
 
@@ -11,11 +8,9 @@ and Europe (`SCES-00984`) — alongside decompiled modules of Sony's Runtime Lib
 
 ## Builds
 
-Each regional release ships on one MODE2/2352 disc (`GRAN_TURISMO`) carrying the boot executable (`SCPS_100.45`,
-`SCUS_941.94`, or `SCES_009.84`) plus `GTOS.EXE`, `GTMENU.EXE`, `GTMAIN.EXE`, and `GTEND.EXE`. Every executable
-is stored packed on disc with `PSLZ` and matched in its unpacked PS-X EXE form at `0x80010000`.
+The three authenticated retail builds targeted here each ship on one MODE2/2352 disc (`GRAN_TURISMO`) carrying a boot executable (`SCPS_100.45`, `SCUS_941.94`, or `SCES_009.84`) plus `GTOS.EXE`, `GTMENU.EXE`, `GTMAIN.EXE`, and `GTEND.EXE`. Every executable is stored on disc packed with `PSLZ` and matched in its unpacked PS-X EXE form at load address `0x80010000`. For a quick disc-identity check before reading further, an unpacked Japanese `GTMAIN.EXE` must be `636,928` bytes with SHA-256 `8a7f3a90fa13d1afb4a040d5fdb3c2e49dfb54a507189e17b2f0f6e0d4800c8c` (distinct from the `348,160`-byte packed disc file).
 
-| Program | Role | Routines (JP / US / EU)* | Unpacked size (JP / US / EU) |
+| Program | Role | Routines (JP / US / EU) | Size (JP / US / EU) |
 | --- | --- | ---: | ---: |
 | `BOOT` | Hardware init, splashes, initial handoff to `GTOS` | 380 / 390 / 390 | 142 / 162 / 164 KiB |
 | `GTOS` | Shell, Arcade/Sim hub, memory card, movies | 1,059 / 1,089 / 1,090 | 510 / 408 / 410 KiB |
@@ -23,97 +18,71 @@ is stored packed on disc with `PSLZ` and matched in its unpacked PS-X EXE form a
 | `GTMAIN` | Race engine, 3D rendering, physics, AI, replays | 1,702 / 1,717 / 1,717 | 622 / 658 / 656 KiB |
 | `GTEND` | Ending sequence, credits, return to `GTOS` | 561 / 531 / 531 | 136 / 204 / 204 KiB |
 
-*\*Routine counts include linked Sony Runtime Library modules alongside game code.*
-
-Complete SHA-256 digests for all three retail discs, fifteen packed and unpacked executables, and linked Sony
-Runtime Library archives are recorded in [docs/build-identities.md](docs/build-identities.md).
+Complete SHA-256 digests for all three retail discs, all fifteen packed and unpacked executables, and linked Runtime Library baseline archives are recorded in [docs/build-identities.md](docs/build-identities.md) and [config/gt/builds.tsv](config/gt/builds.tsv); pinned kit header hashes are recorded in [config/gt/headers.sha256](config/gt/headers.sha256).
 
 ## State
 
-- **All fifteen executables relink byte for byte.** `BOOT`, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND` across
-  Japan, North America, and Europe reproduce their unpacked retail images with zero differing bytes; `BOOT` and `GTEND` across all three
-  regions also pass bounded headless PlayStation runtime comparisons against the retail discs
-  ([docs/building.md](docs/building.md#headless-playstation-runtime-verification)).
-- **Sony's Runtime Library is decompiled in `src/lib/`.** Linked modules across releases `3.7`, `3.7-unix`,
-  `4.1`, `4.2`, and `4.2-patches` (including Japan's pre-4.2 `LIBPAD` and the custom 4-entry `LIBGPU:SYS`) are
-  reconstructed from source alongside the game's own code and mini-CRT.
-- **Non-source inputs and packing.** Embedded splash, credits, and font blobs in executable `.data` are
-  extracted from the reader's own authenticated executables ([docs/building.md](docs/building.md#extracted-binary-content)).
-  All fifteen retail executables round-trip byte for byte through the `PSLZ` unpacker and packer
-  ([docs/formats.md](docs/formats.md#self-extracting-executable-wrapper-pslz)).
-- **What matching means here.** A routine or executable matches when the original tools turn this source into
-  the retail bytes. That is a claim about the output, not the text: where the compiler does not uniquely decide
-  a construct, the source is a reconstruction, and descriptive names are chosen here ([docs/names.md](docs/names.md)).
-- **Only the executables are rebuilt.** Disc data containers (`CAR.DAT`, `COURSE.DAT`, `MENU_IMG.ARC`,
-  `MUSIC.DAT`, `STREAM.DAT`, and related archives) remain on the retail discs and are described in
-  [docs/formats.md](docs/formats.md).
+- **Reproduction.** All fifteen unpacked PS-X executables (`4,927` JP + `4,977` US + `4,978` EU = `14,882` routine instances across the five programs) relink byte for byte (`0` differing bytes) from this tree. Fourteen deterministic headless PlayStation runtime scenarios compare rebuilt executables side by side against the retail discs across all five programs — `BOOT` (JP/US/EU, with EU PAL completing its warning screen and handoff at frame 376 of 420), rebuilt `GTOS` (JP Simulation select plus US/EU boot and auto-load entry), `GTMENU` (JP tokenized browser navigation), `GTMAIN` (JP 3D Arcade race with `482,752` GP0 polygons and driven player physics), and cold plus SPU-seeded warm `GTEND` (JP/US/EU movie decode, credits scroll, and return) — alongside a relocated `BOOT` `splash_update` shiftability proof; Western `GTOS` progression past auto-load remains gated on BIOS `_card_info(0)` `SwCARD` event delivery in the headless machine ([docs/building.md](docs/building.md#headless-playstation-runtime-verification)).
+- **Source composition.** Game logic, the Polyphony mini-CRT, and the in-house SGI IDO sound driver are decompiled to C (`2,347` non-library `.c` units — `2,393` including `src/lib/`: `76` `BOOT`, `518` `GTOS`, `632` `GTMENU`, `927` `GTMAIN`, `172` `GTEND`, `17` `src/common/`, `4` `src/crt/`, and `src/crt_start.c` — with zero compiled-C `.s` units remaining). Thirty-five handwritten MIPS assembly units (2 GTE lens-flare renderers, 24 CPU-side SPU voice-driver units exporting 26 routine entries, 4 mini-CRT string routines, 3 `matrix_shift_left` negative-shift fallthrough entries, `src/start.s`, and `src/crt/_exit.s`) and 5 mixed prebuilt `libgcc.a` + mini-CRT exit carriers remain in assembly ([docs/assembly.md](docs/assembly.md)), alongside hardware-operation headers (`include/gte_inline.h`, `include/psx_hw.h`, `include/gt_render.h`).
+- **Vendor / runtime libraries.** Every linked Sony PsyQ Runtime Library module (`46` `.c` + `60` `.s` units across releases `3.7`, `3.7-unix`, `4.1`, `4.2`, and `4.2-patches`, plus Japan's pre-4.2 `LIBPAD` and custom 4-entry `LIBGPU:SYS`) is decompiled in `src/lib/` and linked from source ([docs/building.md](docs/building.md#sony-runtime-library-mix)).
+- **Non-source inputs.** Forty-nine embedded graphics, credits, texture, and bitmap-font blobs declared in [config/gt/assets.tsv](config/gt/assets.tsv) (`11` `.data`-only `.s` wrappers plus `4` C includes) are extracted from the reader's own authenticated retail executables; none are committed ([docs/building.md](docs/building.md#extracted-binary-content)).
+- **What matching means here.** A routine or executable matches when the pinned period tools turn this source into the retail bytes. That is a claim about output bytes, not original source text: where the compiler does not uniquely decide a construct, the source is a reconstruction, and descriptive names are chosen here ([docs/names.md](docs/names.md), [docs/kept-constructs.md](docs/kept-constructs.md)).
+- **Scope.** Only the fifteen executables are rebuilt; external disc archives (`CAR.DAT`, `COURSE.DAT`, `MENU_IMG.ARC`, `MUSIC.DAT`, `STREAM.DAT`, and related containers) remain on the retail media and are described in [docs/formats.md](docs/formats.md).
 
 ## Architectural Highlights
 
-Full matching decompilation across all three regions reveals how Polyphony Digital engineered Gran Turismo inside 2 MiB of main RAM:
+Gran Turismo fits a multi-mode racing simulator, a binary-HTML menu engine, and a custom 24-voice sound driver into 2 MiB of PlayStation RAM by splitting execution across five self-replacing executables. Three concrete reading routes through the matched source:
 
-- **Five standalone executables chained through SPU audio RAM:** No resident kernel remains in main RAM across mode switches; each program DMAs its `0xB3C0`-byte checksummed `GtosSpuState` block into SPU RAM at `0x2000` and overwrites `0x80010000` via a 256-byte stack-copied BIOS `Exec` trampoline ([docs/program-map.md](docs/program-map.md)).
-- **Four C compilers inside one linked image:** GNU C 2.7.2 compiles the game and mini-CRT, SGI IDO C 7.1 compiles the 100-unit in-house 24-voice SPU sound driver, and Sony's NEWS-OS `cc 2.11`, GNU C 2.6.0, and Cygnus GCC 2.7.2 compile the multi-release Runtime Library mix ([docs/findings.md](docs/findings.md#hybrid-compiler--assembler-mix-across-15-executables)).
-- **A 652-page binary HTML browser for Simulation Mode:** Dealerships, tuning shops, garage, and memory-card UIs are authored as HTML pages compiled into a 23-opcode bytecode with `<MAP>`/`<AREA>` hotspots and per-field interlaced cursor compositing ([docs/systems/menus-and-garage.md](docs/systems/menus-and-garage.md)).
-- **Pure fixed-point vehicle physics with time-warp rubber-banding:** Every car simulates sequential twin-turbo lag, 6-regime dampers, quadratic anti-roll bars, built-in ABS/TCS, and 75%-drag slipstreams in `Q12`/`Q16` integer math multiplexed across the 1 KiB Scratchpad RAM — and Western Arcade Mode runs its physics clock `1.25×` faster than Japan ([docs/systems/vehicle-dynamics.md](docs/systems/vehicle-dynamics.md), [docs/systems/race-flow-and-replay.md](docs/systems/race-flow-and-replay.md)).
-- **Direct COP2 / GTE repurposing:** Inline COP2 assembly drives real-time car reflection mapping through the Light Matrix, 4-plane frustum culling through the Light and Color matrices, 6-sided additive headlight flares via `OFX`/`OFY` hijacking, and `LZCS`/`LZCR` bitstream decoding for `GTEND` video ([docs/systems/mesh-rendering.md](docs/systems/mesh-rendering.md), [docs/systems/ending-and-video.md](docs/systems/ending-and-video.md)).
-- **Custom 24-voice SPU engine & drift-free regional timing:** An SGI-built `"SEQG"`/`"INST"` audio stack powers equal-power RPM crossfading and 3D Doppler shift, while NTSC builds tick the race clock in `1/3 ms` (`3000 Hz`) units to eliminate 60 Hz rounding drift compared to PAL's exact `1 ms` (`1000 Hz`) clock ([docs/systems/engine-sound.md](docs/systems/engine-sound.md), [docs/history.md](docs/history.md)).
+- **How a mode change survives overwriting RAM:** No game loader stays resident across mode switches; each program DMAs a checksummed `0xB3C0`-byte `GtosSpuState` block into SPU RAM at `0x2000`, stages the next `PSLZ`-packed executable, and overwrites `0x80010000` via a 256-byte stack-copied BIOS `A(0x43)` `Exec` trampoline (`src/BOOT/store_state.c`, [docs/systems/boot-and-chainload.md](docs/systems/boot-and-chainload.md)).
+- **How a page name becomes a menu:** `GTMENU` resolves page filenames against `MENU_RAW.ARC`'s newline catalog (`1,045` JP / `1,043` US / `1,043` EU distinct retail names; `651` named dispatch rows plus terminator in `g_gtmenu_html_page_table`), unpacks binary HTML bytecode — 23 explicit non-text tag cases (including skip-byte `0x34`), plus inline text `0x42` and a default 1-byte node path — and hit-tests `<MAP>`/`<AREA>` hotspots under an interlaced VRAM cursor (`src/GTMENU/load_menu_page.c`, [docs/systems/menus-and-garage.md](docs/systems/menus-and-garage.md)).
+- **From a wheel contact to the next tick:** `GTMAIN` runs an array-of-cars multi-pass `Q12`/`Q16` fixed-point physics loop over Scratchpad RAM (`0x1F800000`) — combining two axle half-steps with a mid-step force update, parabolic twin-turbo lag, swept corner wall probes, and a drift-free `1/3 ms` NTSC (`1 ms` PAL) race clock (`step_car_dynamics` in `src/GTMAIN/car_update_tire_wear.c`, [docs/systems/vehicle-dynamics.md](docs/systems/vehicle-dynamics.md)).
+- **Direct COP2/GTE rendering & 24-voice IDO 7.1 sound driver:** Road blocks, clipped meshes, mirrors, and cars emit ordering-table packets directly through COP2/GTE commands ([docs/systems/mesh-rendering.md](docs/systems/mesh-rendering.md)), while `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND` link an in-house 24-voice SPU driver built from `59` SGI IDO C 7.1 units and `24` handwritten MIPS assembly voice-driver units (`26` exported entries) alongside Japan's NEWS-OS MIPS v2.11 `3.7-unix` ECOFF libraries ([docs/systems/sound-driver.md](docs/systems/sound-driver.md), [docs/findings.md](docs/findings.md)).
 
 ## The build
 
-No original game files, Sony SDK archives, or third-party compilers are in this repository. The fifteen
-executables use a hybrid Unix/MIPS toolchain — GNU C 2.7.2 and GNU `as` 2.8.1 for game code and the mini-CRT,
-SGI IDO C 7.1 for the sound driver, Sony NEWS-OS 2.11 and GNU C for Runtime Library modules, `ASMPSX` 2.42 for
-data/assembly units, and a 4-byte-aligned MIPS ECOFF GNU `ld` layout — documented with per-unit recipes and
-SHA-256 digests in [docs/building.md](docs/building.md) and [docs/build-identities.md](docs/build-identities.md).
+No original program files, vendor SDK archives, or third-party compilers are in this repository. The reconstruction combines GNU C 2.7.2 and GNU `as` 2.8.1 (game and mini-CRT C/assembly), SGI IDO C 7.1 (in-house sound driver), GNU C 2.6.0 / 2.7.2 and Sony NEWS-OS MIPS compiler/assembler tools v2.11 staged under NEWS-OS 4.2.1R (Sony Runtime Library modules), `ASMPSX` 2.42 (binary asset wrappers and SDK assembly), and a 4-byte-aligned MIPS ECOFF GNU `ld` 2.9.1 layout hypothesis. Build inputs, per-unit compiler recipes, link command files, and expected digests are stated under `config/gt/` and explained in [docs/building.md](docs/building.md) and [docs/build-identities.md](docs/build-identities.md).
 
-Because this four-compiler hybrid mixes big-endian MIPS IRIX IDO 7.1 binaries, Sony NEWS-OS 2.11 tools, and
-PsyQ `ASMPSX` objects with GNU `ld`, the repository does not ship a standalone POSIX `build.sh` script.
-Instead, `.github/workflows/verify.yml` runs on push to `main` to publish the three committed regional `objdiff`
-match reports under `config/gt/reports/` (one per release, covering all five executables each) exported from
-verified local builds (and runs nothing on forks).
+### Verifying with `build.sh`
+
+With the pinned period tools, runners (`WIN32_RUNNER` on non-Windows hosts, `CC_RUNNER` for SGI IDO C 7.1, and external library tool commands where required), and your own authenticated retail executables:
+
+```sh
+sh build.sh --help
+```
+
+`sh build.sh --help` lists every kit variable, external tool variable, runner, and program selector (`[PROGRAM...]`). A run that reproduces all fifteen executables ends with `Verified 15 executable(s) cleanly.` (or `Verified <N> executable(s) cleanly.` when verifying a subset); any input or output whose SHA-256 differs stops the script with an error.
+
+`.github/workflows/verify.yml` runs on pushes to `main`/`master` and manual dispatch (skipping on forks) to stage and upload the three committed regional `objdiff` match reports under `config/gt/reports/` (`SCPS_100.45.json`, `SCUS_941.94.json`, `SCES_009.84.json`) exported from verified local builds; it does not compile or relink in CI. The kits and the retail executables are not in this repository; a fork without them builds nothing.
 
 ## Layout
 
 | Path | Holds |
 | --- | --- |
-| `src/start.c` | Shared entry point at `0x80010000` (register save, section bounds, `.bss` clear, `main`). |
-| `src/<PROGRAM>/` | Each program's own C and assembly units (`BOOT`, `GTOS`, `GTMENU`, `GTMAIN`, `GTEND`), with program-local headers beside them. |
-| `src/crt/` | Polyphony's custom mini-CRT (`exit`, constructors/destructors, CRT heap buffer). |
-| `src/lib/<library>/` | Decompiled Sony Runtime Library modules with each library's `<LIB>.LST` archive order. |
-| `include/` | Shared game headers and internal Runtime Library / hardware headers. |
-| `config/gt/` | Build tables, linker command files (`*.LNK`), extracted content recipes, runtime scenarios, and committed `objdiff` reports under `reports/`. |
-| `.github/workflows/verify.yml` | Publishes the three committed regional `objdiff` match reports (covering all fifteen executables) from verified local builds on push to `main`. |
-| `docs/` | The documents below. |
-| `assets/` | Reduced regional box-art thumbnails; progress and naming images live on the `pages` branch. |
+| `src/` | Shared startup (`start.s`, `crt_start.c`), Polyphony mini-CRT (`src/crt/`, `4` `.c` + `5` `.s`), shared cross-program C units (`src/common/`, `17` `.c` files including the `6` shared `heap_*.c` units), and per-program C/assembly units plus internal headers under `src/BOOT/` (`76` `.c`, `boot_internal.h`), `src/GTOS/` (`518` `.c`, `gtos_internal.h`), `src/GTMENU/` (`632` `.c`, `gtmenu_internal.h`), `src/GTMAIN/` (`927` `.c`, `gtmain_internal.h`), and `src/GTEND/` (`172` `.c`, `gtend_internal.h`). |
+| `src/lib/` | Decompiled Sony PsyQ Runtime Library modules (`46` `.c` + `60` `.s` units). |
+| `include/` | Shared program headers (`gt_crt.h`, `heap.h`, `region.h`, `gtos_state.h`, `gte_inline.h`, `psx_hw.h`, `gt_render.h`, `gt_phys_math.h`), `18` shared implementation bodies (`include/common_*.inl`, included by `src/common/` and per-program carrier `.c` units), and internal library headers. |
+| `config/gt/` | Linker command files (`*.LNK`), build/tool/library/asset tables, header hashes, and committed match reports under `reports/`. |
+| `build.sh` | Standalone POSIX verification driver generated from `config/gt/` tables. |
+| `docs/` | The reader documents indexed below. |
+| `assets/` | Reduced regional box-art thumbnails; live progress and naming images live on the `pages` branch. |
 
-Where the three releases differ, the source uses `#ifdef VERSION_US` (North America) and `#ifdef VERSION_EU`
-(Europe); Japan is the unconditioned baseline.
+Where the regional builds differ, the source uses `#ifdef VERSION_US` (North America), `#ifdef VERSION_EU` / `#ifdef REGION_PAL` (Europe / PAL 50 Hz), and `#ifdef VERSION_WEST` (shared North America & Europe); Japan (`SCPS-10045`) is the unguarded baseline. Under `src/lib/`, SDK release differences are gated by per-archive `SDK_RELEASE` (`370`, `410`, `420`, `421`) alongside Japan's two build-level library defines `LIBPAD_PRE42` and `LIBSPU_JP_ID` ([docs/building.md](docs/building.md#build-pipeline-overview), [docs/history.md](docs/history.md)).
 
 ## Documents
 
-- [docs/building.md](docs/building.md): toolchain, per-unit recipes, Runtime Library mix, extracted assets, and
-  headless runtime verification.
-- [docs/build-identities.md](docs/build-identities.md): complete SHA-256 registry for all discs, packed and
-  unpacked executables, and library archives.
-- [docs/program-map.md](docs/program-map.md): the five-program chain, per-build memory maps, regional guards,
-  and the index of all subsystem guides.
-- [docs/formats.md](docs/formats.md): `PSLZ` wrapper, disc containers, compression formats, and `GtosSpuState`.
-- [docs/names.md](docs/names.md): naming authority, library provenance, and descriptive naming conventions.
-- [docs/history.md](docs/history.md): release differences across Japan, North America, and Europe.
-- [docs/kept-constructs.md](docs/kept-constructs.md): the constructs the source keeps in an unusual form
-  because the original's bytes need it, by file.
-- [docs/findings.md](docs/findings.md): measured binary and toolchain findings anchored to evidence.
-- [docs/systems/](docs/systems/): thirteen subsystem documents covering runtime, race engine, shell, and ending
-  code, indexed in [docs/program-map.md](docs/program-map.md#systems).
+- [docs/building.md](docs/building.md): toolchain, per-unit compiler recipes, Runtime Library mix, non-source inputs, and verification.
+- [docs/build-identities.md](docs/build-identities.md): complete SHA-256 registry for retail discs, packed and unpacked executables, and Sony library baseline archives.
+- [docs/program-map.md](docs/program-map.md): five-program chain, per-build memory maps, and the index of all thirteen subsystem guides.
+- [docs/formats.md](docs/formats.md): `PSLZ`, `@(#)GT-ZIP`, `@(#)GT-ARC`, `GtosSpuState`, `CARINF.DAT`, save files, and retail disc containers.
+- [docs/names.md](docs/names.md): proven original names, library provenance, comparative demo vocabulary, and descriptive naming conventions.
+- [docs/history.md](docs/history.md): verified code, timing, economy, and toolchain differences across Japan, North America, and Europe.
+- [docs/kept-constructs.md](docs/kept-constructs.md): C constructs retained because the original's bytes require them.
+- [docs/assembly.md](docs/assembly.md): complete inventory and provenance of every assembly unit and hardware-operation header.
+- [docs/findings.md](docs/findings.md): measured binary, toolchain, rendering, audio, and gameplay findings.
+- [docs/systems/](docs/systems/): thirteen subsystem guides covering the game's architecture, indexed in [docs/program-map.md](docs/program-map.md).
 
 ## Licence
 
-Original game: **Gran Turismo** © 1997 Sony Computer Entertainment, developed by Polys Entertainment (Polyphony
-Digital). No original game files or Sony SDK files are distributed in this repository; the covers in `assets/`
-are reduced box-art thumbnails.
+Original software: **Gran Turismo** © 1997 Sony Computer Entertainment, developed by Polys Entertainment (later Polyphony Digital). No retail disc images, executables, Sony SDK archives, or compiler binaries are in this repository; the covers in `assets/` are reduced box-art thumbnails.
 
-The material authored here — reconstructed source text, names, comments, documentation and build
-configuration — is licensed under both the Viral Public License ([LICENSE-VPL](LICENSE-VPL)) and the Source
-Seppuku License ([LICENSE-SSL](LICENSE-SSL)). That grant covers only what is authored here; the original game
-and Sony's PlayStation SDK remain their respective owners'.
+The material authored here — reconstructed source text, names, comments, documentation, and build configuration — is licensed under both the Viral Public License ([LICENSE-VPL](LICENSE-VPL)) and the Source Seppuku License ([LICENSE-SSL](LICENSE-SSL)). That grant covers only what is authored here; the original software and Sony's PlayStation SDK remain their respective owners'.

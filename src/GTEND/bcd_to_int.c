@@ -1,4 +1,6 @@
 /* Converts eight packed BCD digits to binary. */
+#include "gtend_internal.h"
+
 int bcd_to_int(unsigned int bcd)
 {
     int shift = 32;

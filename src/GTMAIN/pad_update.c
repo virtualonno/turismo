@@ -1,14 +1,12 @@
-extern char g_gtmain_pad_driver_state[];
-extern char g_gtmain_pad_dma_buf[];
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+#include "pad_mgr.h"
+
 extern unsigned char g_gtmain_pad_snapshot_buf[];
-unsigned char *pad_raw_buffer();
-int pad_poll_ports();
-int crt_memset();
-int crt_memcpy();
 
 int pad_update(void)
 {
-    char *state;
+    PadMgr *state;
     unsigned int connected;
     int slot;
     int previous;
@@ -16,20 +14,20 @@ int pad_update(void)
     unsigned char id;
 
     crt_memcpy((int)g_gtmain_pad_snapshot_buf, (int)g_gtmain_pad_dma_buf, 0x80);
-    state = g_gtmain_pad_driver_state;
-    crt_memset((int)(state + 0x50), 0, 0x10);
+    state = (PadMgr *)g_gtmain_pad_driver_state;
+    crt_memset((int)state->type_count, 0, sizeof(state->type_count));
     connected = pad_poll_ports(state);
-    previous = *(int *)state;
-    *(int *)state = connected;
+    previous = state->present;
+    state->present = connected;
     changed = previous ^ connected;
-    *(int *)(state + 4) = changed;
+    state->changed = changed;
     for (slot = 0; slot < 8; slot++) {
         id = 0;
         if ((1 << slot) & connected) {
             id = pad_raw_buffer(slot)[1];
-            *(state + (id >> 4) + 0x50) += 1;
+            state->type_count[id >> 4] += 1;
         }
-        *(state + slot + 8) = id;
+        state->type[slot] = id;
     }
     return changed;
 }

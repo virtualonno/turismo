@@ -1,10 +1,9 @@
 /* A rotation matrix's angles (4096 to a turn): X from its arcsine, Y and Z by arctangent. */
 #include <sys/types.h>
 #include <libgte.h>
+#include "gtmenu_internal.h"
 
 extern short k_gtmenu_cos_from_sin_table[];
-int fixed_asin();
-int fixed_atan2();
 
 void matrix_to_euler_yxz(SVECTOR *ang, MATRIX *m)
 {

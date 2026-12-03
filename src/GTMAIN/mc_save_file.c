@@ -1,8 +1,6 @@
 /* Memory card file save: writes whole 8 KB blocks, creating the file at that size if it cannot be opened. */
-void mc_select_port();
-int mc_wait();
-int mc_start_write();
-int mc_create_file();
+#include "gtmain_internal.h"
+
 static int mc_save_file(int port, char *name, void *buf, int blocks)
 {
     int sectors;

@@ -1,10 +1,9 @@
 /* Matrix library: rotation angles (4096 = one turn) recovered from a rotation matrix. */
 #include <sys/types.h>
 #include <libgte.h>
+#include "gtos_internal.h"
 
 extern short k_gtos_sqrt_one_minus_sq_tbl[];
-int fixed_asin(short);
-int fixed_atan2(int, int);
 
 void matrix_to_rot(SVECTOR *rot, MATRIX *mat)
 {

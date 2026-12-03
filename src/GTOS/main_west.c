@@ -1,6 +1,15 @@
 /* Entry point, and the routine applying the music and effects volume options. */
+#include "heap.h"
+
 #if defined(VERSION_US) || defined(VERSION_EU)
+#include <sys/types.h>
 #include <stdio.h>
+#include <libapi.h>
+#include <libcd.h>
+#include <libetc.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include <libpress.h>
 
 #include "callback.h"
 #include "gtos_state.h"
@@ -10,45 +19,38 @@ extern unsigned char g_gtos_sfx_volume_level;
 extern int sample_volume;
 extern short cd_audio_volume;
 extern unsigned int g_crt_heap_cur;
-extern void *g_crt_heap_end;
+extern HeapBlock *g_crt_heap_end;
 extern CbNode sound_node;
 extern GtosSpuState gtos_state;
 extern char g_gtos_exec_launch_kind;
 extern signed char g_gtos_exec_arcade_mode;
 extern char g_gtos_sysdat_buf[];
 
+struct PadConfig;
 void seq_set_master_volume(unsigned short vol);
 void spu_set_cd_volume(int shift);
 void sound_vsync();
 void fade_to_black();
 void play_opening_movie();
-void load_sfx_bank();
+void load_sfx_bank(int index);
 void gtos_main_loop();
-void spu_state_load();
-void pad_config_init_default();
-int system_data_load();
+void gtosInit(GtosSpuState *state);
+void pad_config_init_default(struct PadConfig *cfg);
+int system_data_load(char *path, void *buf, int size);
 void stream_file_locate();
 void music_file_init();
 void pad_sys_init();
-int vsync_list_init();
+int vsync_list_init(int mode);
 void mc_events_open();
-void vsync_cb_register();
-void spu_set_cd_enable_us();
+void vsync_cb_register(CbNode *node);
+void spu_set_cd_enable(int en);
 void gtos_sound_init();
-void gtos_sound_set_rate();
+void gtos_sound_set_rate(int rate);
 void seq_sys_init();
-void seq_set_rate();
-int spu_set_reverb_mode();
-void spu_set_reverb_enable();
-void spu_set_reverb_depth();
-void InitCARD();
-long StartCARD(void);
-void _bu_init();
-int ResetCallback(void);
-int CdInit();
-int ResetGraph();
-void DecDCTReset();
-void InitGeom();
+void seq_set_rate(int rate);
+int spu_set_reverb_mode(int mode, ...);
+void spu_set_reverb_enable(int on);
+void spu_set_reverb_depth(int l, int r);
 
 static const char s_system_dat[] = "system.dat";
 
@@ -88,7 +90,7 @@ int main(void)
     InitGeom();
     vsync_list_init(1);
     mc_events_open();
-    spu_state_load(&gtos_state);
+    gtosInit(&gtos_state);
     {
         void (**cb)(void) = &sound_node.fn;
         cb[0] = sound_vsync;
@@ -114,7 +116,7 @@ int main(void)
     stream_file_locate();
     load_sfx_bank(0);
     music_file_init();
-    spu_set_cd_enable_us(1);
+    spu_set_cd_enable(1);
     if (((unsigned char *)stateBase)[-27576] == 0) {
         ((unsigned char *)stateBase)[-27576] = 1;
         fade_to_black();

@@ -24,7 +24,7 @@ extern char k_gtmain_str_get_a_license[];
 extern char k_gtmain_str_get_ia_license[];
 extern char k_gtmain_str_championship[];
 extern char k_gtmain_empty_label_str[];
-extern char g_jp_str_80092B40[];
+extern char k_gtmain_str_0_400m_challenge[];
 int menu_screen_noop();
 int quick_menu_update();
 int quick_menu_draw();
@@ -125,7 +125,7 @@ struct ScrollMenuItem g_gtmain_qm_challenge_items[5] = {
 char k_gtmain_qm_challenge_actions[] = { 2, 3, 8, 4, 0, 0, 0, 0 };
 struct ScrollMenu g_gtmain_qm_challenge_menu = { 5, 0, 5, 7, g_gtmain_qm_challenge_items, 1, 15, 2, 1, 0 };
 struct GTScreenDescriptor g_gtmain_qm_challenge_screen = {
-    0x200, g_jp_str_80092B40, quick_menu_update, quick_menu_draw, quick_menu_challenge_init, menu_screen_noop, 22,
+    0x200, k_gtmain_str_0_400m_challenge, quick_menu_update, quick_menu_draw, quick_menu_challenge_init, menu_screen_noop, 22,
 };
 struct GTScreenDescriptor g_gtmain_challenge_records_screen = {
     0x200, k_gtmain_str_records, challenge_records_update, challenge_records_draw, challenge_records_init, menu_screen_noop, 14,

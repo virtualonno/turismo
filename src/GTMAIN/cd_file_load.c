@@ -1,31 +1,20 @@
 /* Disc files by path: looks one up in the ISO 9660 directory and loads it,
    allocating the buffer when none is given. */
+#include <stdio.h>
 #include <sys/types.h>
 #include <libcd.h>
 #include "iso9660.h"
+#include "psx_hw.h"
+#include "gt_crt.h"
+#include "heap.h"
+#include "gtmain_internal.h"
 
-extern int errno;
-extern unsigned char g_gtmain_cd_disc_type;
-extern int g_gtmain_iso_root_dir_buf;
-extern unsigned char g_gtmain_iso_sector_buf[];
 int cd_file_query_gtend(char *name, CdlFILE *file);
-int cd_read_sectors_sync();
-int cd_read_lz_sync();
-int heap_free();
-int heap_alloc();
+int cd_read_sectors_sync(void *buf, int lba, unsigned int size);
 int cd_poll_disc_ready();
-int iso_dir_cache_reset();
+void iso_dir_cache_reset(void);
 void cd_dir_load_start();
-int iso_dir_cache_lookup();
-void *iso_find_dir_entry();
 int cd_read_is_idle();
-void crt_strlcpy();
-int crt_strcpy();
-char *path_resolve();
-int crt_strrchr();
-#if defined(VERSION_US) || defined(VERSION_EU)
-int printf();
-#endif
 
 int cd_read_file(char *path, int buf, unsigned int size, unsigned int lz_size)
 {
@@ -83,7 +72,7 @@ int cd_file_query_gtend(char *name, CdlFILE *file)
     DirRec *rec;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-    __asm__ volatile("move %0, $31" : "=r"(caller));
+    PSX_GET_RETURN_ADDRESS(caller);
 #endif
     errno = 5;
     if (cd_poll_disc_ready() != 0) {
@@ -118,9 +107,9 @@ int cd_file_query_gtend(char *name, CdlFILE *file)
     }
     CdIntToPos(rec->lba, &file->pos);
     {
-        int sz = rec->size;
-        __asm__ volatile("" : "=r"(sz) : "0"(sz));
-        file->size = sz;
+        int size;
+        PSX_LOAD_UNALIGNED32_OFF(size, rec, 13, 10);
+        file->size = size;
     }
     crt_strlcpy(file->name, rec->name, 16);
     errno = 0;

@@ -1,4 +1,7 @@
-extern int printf();
+#include "psx_hw.h"
+#include "gtmenu_internal.h"
+
+extern int printf(const char *fmt, ...);
 long long __negdi2(long long);
 unsigned long long __udivmoddi4(unsigned long long, unsigned long long, unsigned long long *);
 long long __divdi3(long long u, long long v)
@@ -11,7 +14,7 @@ long long __divdi3(long long u, long long v)
 
     c = 0;
     if (v == 0) {
-        __asm__ volatile ("move %0,$31" : "=r" (ra));
+        PSX_GET_RETURN_ADDRESS(ra);
         printf("Division by Zero, called by %08X\n", ra);
         return 0;
     }

@@ -1,4 +1,5 @@
-int crt_getenv();
+#include "gt_crt.h"
+#include "gtend_internal.h"
 
 int get_sound_archive_path(void)
 {

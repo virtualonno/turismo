@@ -1,19 +1,24 @@
-extern char setting_name_keyboard[16];
-int keyboard_input_update();
+#include "gtos_internal.h"
+
+enum {
+    SETTING_NAME_JP_KB_CANCEL = -2,
+    SETTING_NAME_JP_KB_ACTIVE = -1,
+    SETTING_NAME_JP_KB_DONE = 0
+};
 
 int setting_name_input(int input_bits)
 {
     int result;
     int status;
 
-    result = -1;
+    result = SETTING_NAME_JP_KB_ACTIVE;
     status = keyboard_input_update(setting_name_keyboard, input_bits);
     switch (status) {
-    case -2:
-        result = -2;
+    case SETTING_NAME_JP_KB_CANCEL:
+        result = SETTING_NAME_JP_KB_CANCEL;
         break;
-    case 0:
-        result = 0;
+    case SETTING_NAME_JP_KB_DONE:
+        result = SETTING_NAME_JP_KB_DONE;
         break;
     }
     return result;

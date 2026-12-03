@@ -108,7 +108,7 @@ long long __negdi2(long long u)
 
     return w.ll;
 }
-asm("\t.text\n__negdi2_pad:\n\tnop\n");
+asm("\t.align 4\n");
 
 unsigned long long __udivmoddi4(unsigned long long n, unsigned long long d, unsigned long long *rp)
 {
@@ -228,4 +228,4 @@ unsigned long long __udivmoddi4(unsigned long long n, unsigned long long d, unsi
     ww.s.high = q1;
     return ww.ll;
 }
-asm("\t.text\n__udivmoddi4_pad:\n\tnop\n\tnop\n");
+asm("\t.align 4\n");

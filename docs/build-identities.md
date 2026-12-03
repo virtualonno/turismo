@@ -1,12 +1,16 @@
 # Build Identities
 
-Gran Turismo ships as three regional PlayStation releases — Japan (`SCPS-10045`), North America (`SCUS-94194`), and Europe (`SCES-00984`) — each carrying five executables (`BOOT`, `GTOS`, `GTMENU`, `GTMAIN`, `GTEND`) on a single MODE2/2352 CD-ROM data track with ISO 9660 volume ID `GRAN_TURISMO`.
+Gran Turismo's three authenticated retail builds targeted by this repository are Japan (`SCPS-10045`), North America (`SCUS-94194`), and Europe (`SCES-00984`), each carrying five executables (`BOOT`, `GTOS`, `GTMENU`, `GTMAIN`, `GTEND`) on a single MODE2/2352 CD-ROM data track with ISO 9660 volume ID `GRAN_TURISMO`.
 
 Every executable on disc is wrapped in the self-extracting `PSLZ` backward LZ77 packer ([formats.md](formats.md#self-extracting-executable-wrapper-pslz)) and matched in its unpacked PS-X EXE form at load address `0x80010000`. All checksums below are SHA-256.
 
+*Identity boundary:* The Japanese serial (`SCPS-10045`) and November 1997 ISO timestamps identify the pinned retail input only together with the disc SHA-256 below; no second authenticated Japanese retail revision is staged or matched here. Gameplay or data differences between retail pressings (`v1.0` vs `v1.1`) are never assigned from serials, filenames, or pre-release demo discs.
+
 ## Retail Disc Images (MODE2/2352)
 
-| Build | Region | Serial | Display | ISO Files | `.bin` Size | `.bin` SHA-256 | `.cue` SHA-256 |
+The `.cue` SHA-256 column hashes the exact bytes of each staged cue sheet file; it is not a necessary condition on semantically equivalent cue-sheet text.
+
+| Build | Region | Serial | Display | ISO Files | `.bin` Size | `.bin` SHA-256 | Staged `.cue` SHA-256 |
 | --- | --- | --- | --- | ---: | ---: | --- | --- |
 | `japan` | NTSC-J | `SCPS-10045` | NTSC 60 Hz | 22 | `544,495,056` B | `65aad165c52762d12e7747dfb0905d8005a85ac67fb468847d6ca6d8b4ee3f1c` | `cf64c6297b330cbb628890d60e8bbd13e8f87affc022a16cd8b157b7726de7d4` |
 | `usa` | NTSC-U/C | `SCUS-94194` | NTSC 60 Hz | 26 | `693,668,304` B | `816beabc9e8f694510fb3bbb6ea80a68546dc1273fc5d9f3da6f7600d66c2206` | `5819dc053bd61fa3b6e79026955ff91e58509599cab0197515de55f2c71dc63b` |
@@ -14,7 +18,7 @@ Every executable on disc is wrapped in the self-extracting `PSLZ` backward LZ77 
 
 ## Unpacked Executables (Matched & Relinked Images)
 
-Unpacked file sizes include the 2,048-byte (`0x800`) PS-X EXE header. Every executable enters at `0x80010000` (`src/start.c`).
+Unpacked file sizes include the 2,048-byte (`0x800`) PS-X EXE header. Every unpacked executable loads at and enters `0x80010000` (`src/start.s`, jumping to `_crt_start` in `src/crt_start.c`), with zero stack fields in the unpacked header itself (initial `$sp = 0x801FFF00` is supplied by `SYSTEM.CNF` or the outgoing program's launcher).
 
 | Build | Program | Disc File | Unpacked Size | Unpacked SHA-256 |
 | --- | --- | --- | ---: | --- |
@@ -36,7 +40,7 @@ Unpacked file sizes include the 2,048-byte (`0x800`) PS-X EXE header. Every exec
 
 ## Packed Executables on Disc (`PSLZ`)
 
-Each packed file below unpacks to the matching image above, and repacks to the identical SHA-256 below using the verified `PSLZ` encoder parameters ([findings.md](findings.md#self-extracting-pslz-executable-packer)).
+Each packed file below decodes to the matching unpacked image above, and the encoder configuration documented in [findings.md](findings.md#self-extracting-pslz-executable-packer) reproduces all fifteen packed disc SHA-256 digests byte for byte.
 
 | Build | Program | Disc File | Packed Size | Packed SHA-256 |
 | --- | --- | --- | ---: | --- |
@@ -56,25 +60,27 @@ Each packed file below unpacks to the matching image above, and repacks to the i
 | `europe` | `GTMAIN_EU` | `GTMAIN.EXE` | `346,112` B | `13bb7a7313b2b9e97969944bef1c08dc3044505743685e7b3204dc5dbf31a1ad` |
 | `europe` | `GTEND_EU` | `GTEND.EXE` | `108,544` B | `ffae02a66a2675cdf019795ce70164329bb91f6e6dc5ed8170c27dd50d21df11` |
 
-## Runtime Library Archives
+## Runtime Library Archives (Linked-Module Baselines)
 
-| Archive | Release | Used By | SHA-256 |
+These archives identify the Sony Runtime Library releases whose linked modules are reconstructed in `src/lib/` (other reference or candidate archives declared in build configuration, such as stock 4.2 `LIBPAD`, are not linked into these executables and need not ship).
+
+| Archive | Release / Embedded Stamp | Used By | SHA-256 |
 | --- | --- | --- | --- |
 | `LIBAPI.LIB` | `4.1` | `japan` | `1b4bd32150318374aac66b3e4f91b86e446d80d1e96faa2314c2a8740da8b177` |
 | `LIBAPI.LIB` | `4.2` | `usa`, `europe` | `88294cd8eb6f0b623e8847628e375250411da5b36d67bca178b0d274d76928c5` |
 | `LIBC.LIB` | `3.7` | `japan` | `e6d55abe3c18e9d8ff370de441c84f33ecf5561d0295c80cab2f9b35a69e50b6` |
 | `LIBC.LIB` | `4.2` | `usa`, `europe` | `3bd3df2540c680f3d77c60d0776be4823b6cc5900b86f738cac3356db76d99ee` |
-| `LIBCARD.A` | `3.7-unix` (NEWS ECOFF) | `japan` | `346ab99e8ee3d8edfed1fc87f23723419fdf5f97f9b07a651ba8ac49b182e033` |
+| `LIBCARD.A` | `3.7-unix` (NEWS-OS ECOFF) | `japan` | `346ab99e8ee3d8edfed1fc87f23723419fdf5f97f9b07a651ba8ac49b182e033` |
 | `LIBCARD.LIB` | `4.2` | `usa`, `europe` | `586bfe57469f7ee4c6e797e5354f7476c5b8064ad4c55d06efeb94b3d9b917a8` |
-| `LIBCD.A` | `3.7-unix` (NEWS ECOFF) | `japan` | `bf610269cc0492230d596815a312d6d4f3583cf19909816610ea2c01515a2490` |
-| `LIBCD.LIB` | `4.2` | `usa`, `europe` | `0d0c3383803020424fc3e93117dca78394f2ec7e64df9612dc0c98e681cfe19c` |
-| `LIBETC.A` | `3.7-unix` (NEWS ECOFF) | `japan` | `dd7cee27a9482003c7349a5fd2fdf43521878711b358c950ba6175621434521e` |
-| `LIBETC.LIB` | `4.2` | `usa`, `europe` | `20831ac772600989a7b8449529743bfb96dcffc0d15a7c43ce4071b97c8670b1` |
+| `LIBCD.A` | `3.7-unix` (NEWS-OS ECOFF; `bios.c,v 1.81`, `0x0c047350 / 0x003799da`) | `japan` | `bf610269cc0492230d596815a312d6d4f3583cf19909816610ea2c01515a2490` |
+| `LIBCD.LIB` | `4.2` (`bios.c,v 1.86`, `0x21047350 / 0x004237ad`) | `usa`, `europe` | `0d0c3383803020424fc3e93117dca78394f2ec7e64df9612dc0c98e681cfe19c` |
+| `LIBETC.A` | `3.7-unix` (NEWS-OS ECOFF; `intr.c,v 1.74`) | `japan` | `dd7cee27a9482003c7349a5fd2fdf43521878711b358c950ba6175621434521e` |
+| `LIBETC.LIB` | `4.2` (`intr.c,v 1.76`) | `usa`, `europe` | `20831ac772600989a7b8449529743bfb96dcffc0d15a7c43ce4071b97c8670b1` |
 | `LIBGPU.LIB` | `4.2` (`P00`/`P01`) | `japan` (except `GTEND`), `usa`, `europe` | `fa3bcaa78424be2b736be440f9ac26f5aa7dfc5344e7c0087ae5f5ff5c6a6eff` |
 | `LIBGTE.LIB` | `3.7` | `japan` | `9b7f5910c475a5af1ef03e4a2cd2daa4f241955f0c8ad961841530c9f518e461` |
 | `LIBGTE.LIB` | `4.2` | `usa`, `europe` | `b5e381e3eb8c5367ae527783e1cdb277eed39fc3bde8ee0a6f7fbcdd0500e53b` |
 | `LIBPAD.LIB` | `4.2-patches` | `usa`, `europe` | `eb41454b3678fdeee1065ff2c892882cdeadd1d04c9d8ad0c7a7c8ba41012fc4` |
-| `LIBPRESS.A` | `3.7-unix` (NEWS ECOFF) | `japan` | `cf06c00d2d3ac4819de7bdf799489da940b56e8bdcfbad273b41aa559be54ff8` |
+| `LIBPRESS.A` | `3.7-unix` (NEWS-OS ECOFF) | `japan` | `cf06c00d2d3ac4819de7bdf799489da940b56e8bdcfbad273b41aa559be54ff8` |
 | `LIBPRESS.LIB` | `4.2` | `usa`, `europe` | `318ecc3ce69cebdc934434335f7ad77f1763999b00270b8c1ea9f1f7dec792b4` |
 | `LIBSND.LIB` | `3.7` (`VM_VIB` only) | `GTEND` (all 3 builds) | `b3d8794a9bdad6af423032bbaeded4d32a919b9141cae264ed4506af60ea521b` |
 | `LIBSPU.LIB` | `4.2` | `japan`, `usa`, `europe` | `e5d0cbaf1de8b21850a1952ec5f8506617c64ff9552a09deee48567981fd9dbb` |

@@ -31,4 +31,43 @@ extern signed char g_gtos_carcade_read_state;
 void carcade_read_index(void);
 void carcade_read_entry(int entry, int buf);
 
+struct ArcadeDualMenuItem {
+    unsigned int flags;
+    void *a;
+    void *b;
+};
+
+struct ArcadeSimpleMenuItem {
+    unsigned int flags;
+    void *ptr;
+};
+
+struct ListHdr {
+    unsigned int a;
+    unsigned int b;
+    void *c;
+    unsigned int d;
+};
+
+struct MenuHdr {
+    unsigned int a;
+    void *b;
+    unsigned int c;
+    unsigned int d;
+};
+
+struct CarcadeSlot {
+    int f0;
+    int f4;
+    int f8;
+    int f12;
+    signed char f16;
+    char pad[3];
+};
+
+struct CarcadeTexHdr {
+    char pad[14];
+    short count;
+};
+
 #endif

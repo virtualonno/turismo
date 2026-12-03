@@ -1,9 +1,8 @@
 /* Hook the sound driver's per-frame step into the VSync list. */
 #include "vsync_list.h"
+#include "gtmenu_internal.h"
 
 extern struct VSyncNode sound_vsync_node;
-void gtmenu_sound_vsync();
-void vsync_cb_register();
 
 void sound_vsync_install(void)
 {

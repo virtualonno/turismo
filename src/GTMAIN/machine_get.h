@@ -16,7 +16,7 @@ extern MachineGetState *machine_get_state;
 extern struct GTScreenDescriptor machine_get_screen;
 
 void machine_get_setup(MachineGetState *state, int stop_music,
-                       struct GTScreenDescriptor *next_screen, int unk_18,
+                       struct GTScreenDescriptor *next_screen, int screen_mode_id,
                        int bonus_item);
 int machine_get_update(void);
 int machine_get_draw(int x, int y, int z, int unused, int time);

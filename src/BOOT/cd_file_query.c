@@ -1,27 +1,12 @@
 /* Looks up a disc file by path in the ISO 9660 directory and fills in its CdlFILE. */
 #include <sys/types.h>
 #include <libcd.h>
-
-/* ISO 9660 directory record; multi-byte fields are little-endian, then big-endian. */
-typedef struct {
-    unsigned char len;
-    unsigned char ext_len;
-    int lba;
-    int lba_be;
-    int size;
-    int size_be;
-    unsigned char date[7];
-    unsigned char flags;
-    unsigned char unit_size;
-    unsigned char gap_size;
-    unsigned char vol_seq[4];
-    unsigned char name_len;
-    char name[16];
-} __attribute__((packed)) DirRec;
+#include "psx_hw.h"
+#include "gt_crt.h"
+#include "iso9660.h"
 
 extern unsigned char g_boot_cd_disc_type;
 extern void *g_boot_cd_root_dir_buf;
-extern int errno;
 extern unsigned char g_boot_cd_sector_buf[];
 int cd_is_idle();
 int cd_toc_step_boot();
@@ -29,10 +14,7 @@ void iso_dir_reset();
 void iso_dir_start();
 int iso_dir_cache_lookup();
 void *iso_dir_find_entry(char *name, int is_dir, unsigned char *dir);
-char *crt_strcpy();
-char *path_resolve();
-char *crt_strrchr();
-void crt_strlcpy();
+char *path_resolve(char *dst, const char *src);
 #if defined(VERSION_US) || defined(VERSION_EU)
 int printf();
 #endif
@@ -49,7 +31,7 @@ int cd_file_query_gtend(char *name, CdlFILE *file)
     DirRec *rec;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-    __asm__ volatile("move %0, $31" : "=r"(caller));
+    PSX_GET_RETURN_ADDRESS(caller);
 #endif
     errno = 5;
     if (cd_toc_step_boot() != 0) {
@@ -83,9 +65,8 @@ int cd_file_query_gtend(char *name, CdlFILE *file)
     }
     CdIntToPos(rec->lba, &file->pos);
     {
-        int size = rec->size;
-        /* kept: the plain form compiles differently; cause not established */
-        __asm__ volatile("" : "=r"(size) : "0"(size));
+        int size;
+        PSX_LOAD_UNALIGNED32_OFF(size, rec, 13, 10);
         file->size = size;
     }
     crt_strlcpy(file->name, rec->name, 16);

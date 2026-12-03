@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 typedef struct {
     unsigned short cur_x;
     unsigned short cur_y;

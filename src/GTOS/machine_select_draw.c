@@ -1,29 +1,17 @@
 #include "menu_list.h"
 #include "texture_sprite.h"
+#include "gtos_internal.h"
 
 typedef struct Choice Choice;
 
 extern TextureSprite g_gtos_arcade_maker_logo_sprites[];
 extern char g_gtos_arcade_car_spec_table[];
-extern signed char blink_on;
-extern char g_gtos_handling_choice_p1[];
-extern char g_gtos_gear_choice_p1[];
-extern signed char g_gtos_menu_cmd_maker_p1;
-extern signed char g_gtos_car_sel_color_idx[];
-extern short g_gtos_car_sel_rot_angle;
-extern signed char g_gtos_car_sel_color_count;
-extern char g_gtos_car_sel_p1_stats[];
-extern signed char g_gtos_car_sel_step_p1;
 
-void draw_player_car(int, int, int, int, int, int, int, int);
 int menu_palette_color(int, int);
 int pack_gray_rgb(int);
-void draw_machine_card_overlay(int, struct Info *, int, int, int, int, int, int, int, int, int, int, int, int);
-int draw_sprite();
-void draw_arrow_up(int, int, int, int);
-void draw_arrow_down(int, int, int, int);
+/* Keep int shade here: unsigned char parameter adds andi 0xff at both call sites. */
+void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
 int draw_text_kerned(int, int, int, int, int);
-void menu_list_draw(struct Info *, int, struct MenuList *, int, int, int, int);
 void choice_draw(unsigned int *, Choice *, int, int, int, int, int, int);
 void bmp_font_select(int);
 void font_set_code(int);
@@ -39,6 +27,12 @@ extern char g_gtos_eu_change_color_label[];
 #define CHANGE_COLOR_TEXT "Change Color"
 #endif
 
+enum {
+    CAR_SEL_STEP_MODEL = 1,
+    CAR_SEL_STEP_HANDLING = 2,
+    CAR_SEL_STEP_TRANSMISSION = 3
+};
+
 int machine_select_draw(int ot, int x, int y, int unused, int alpha)
 {
     struct Info draw;
@@ -50,14 +44,14 @@ int machine_select_draw(int ot, int x, int y, int unused, int alpha)
     int mode = g_gtos_car_sel_step_p1;
 
     switch (mode) {
-    case 1:
+    case CAR_SEL_STEP_MODEL:
         menu_list_draw(&draw, ot, &g_gtos_machine_select_list, x + 160, y + 94, alpha, mode);
         break;
-    case 2:
+    case CAR_SEL_STEP_HANDLING:
         menu_list_draw(&draw, ot, &g_gtos_machine_select_list, x + 160, y + 94, alpha, 0);
         choice_draw((unsigned int *)ot, (Choice *)g_gtos_handling_choice_p1, x + 160, y + 200, alpha, 1, 0, 0);
         break;
-    case 3:
+    case CAR_SEL_STEP_TRANSMISSION:
     default:
         menu_list_draw(&draw, ot, &g_gtos_machine_select_list, x + 160, y + 94, alpha, 0);
         choice_draw((unsigned int *)ot, (Choice *)g_gtos_gear_choice_p1, x + 160, y + 200, alpha, 0, 0, 0);
@@ -68,12 +62,12 @@ int machine_select_draw(int ot, int x, int y, int unused, int alpha)
     if (draw.previous >= 0) {
         opacity = draw.prev_alpha >> 1;
         spr = &g_gtos_arcade_maker_logo_sprites[g_gtos_arcade_car_spec_table[g_gtos_menu_cmd_maker_p1 * 40 + draw.previous * 10]];
-        draw_sprite((int)spr, ot, draw.prev_x - (spr->w >> 1), y + 46, opacity);
+        draw_sprite(spr, (unsigned int *)ot, draw.prev_x - (spr->w >> 1), y + 46, opacity);
     }
     opacity = draw.alpha >> 1;
     spr = &g_gtos_arcade_maker_logo_sprites[g_gtos_arcade_car_spec_table[g_gtos_menu_cmd_maker_p1 * 40 + draw.current * 10]];
-    draw_sprite((int)spr, ot, draw.x - (spr->w >> 1), y + 46, opacity);
-    if (g_gtos_car_sel_step_p1 == 1) {
+    draw_sprite(spr, (unsigned int *)ot, draw.x - (spr->w >> 1), y + 46, opacity);
+    if (g_gtos_car_sel_step_p1 == CAR_SEL_STEP_MODEL) {
         color = menu_palette_color(0, alpha);
         if (g_gtos_car_sel_color_count >= 2) {
             if (blink_on != 0) {

@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 #ifdef VERSION_US
 const char *k_gtos_bgm_track_names[26] = {
     "gar", "ash", "gar", "high", "aut", "oxy", "oxy", "skel",
@@ -21,7 +23,6 @@ const char *k_gtos_bgm_track_names[26] = {
 };
 #endif
 
-int music_track_index();
 
 int music_track_from_id(int track_id)
 {

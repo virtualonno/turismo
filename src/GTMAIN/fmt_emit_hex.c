@@ -1,4 +1,4 @@
-int fmt_emit_number(int (*putc_fn)(int), int flags, int width, int prec, int sign, const char *digits, int ndigits, int base);
+#include "gtmain_internal.h"
 
 int fmt_emit_hex(int (*putc_fn)(int), int flags, int width, int prec, unsigned long long val, int spec)
 {

@@ -1,8 +1,8 @@
 /* Course surface queries for the wheel positions in scratchpad RAM. */
 #include "wheel_contact.h"
+#include "gtmain_internal.h"
 
 struct SurfaceQuery;
-void query_course_surface(struct SurfaceQuery *);
 
 void probe_wheel_surfaces(CarSlot *cars, int count)
 {

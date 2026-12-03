@@ -1,8 +1,8 @@
 /* Reuse the cached directory sector or remember a new path. */
 #include <string.h>
 #include "cd_directory.h"
+#include "gt_crt.h"
 
-void crt_strcpy();
 
 int cd_dir_cache_lookup(char *path)
 {

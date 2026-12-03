@@ -1,15 +1,8 @@
 #include <sys/types.h>
 #include <libetc.h>
 #include "player_pad.h"
-
-struct OtNode {
-    struct OtNode *prev;
-    struct OtNode *next;
-    int prio;
-    int len;
-    int *ot[2];
-    int *cur;
-};
+#include "ordering_table.h"
+#include "gt_crt.h"
 
 extern int g_gtos_title_cursor_blink_frame;
 extern int g_gtos_title_cursor_index;
@@ -19,7 +12,7 @@ extern KeyRepeat g_gtos_key_repeat_default;
 extern struct OtNode g_gtos_title_ot_node;
 extern char g_gtos_title_next_action;
 extern char g_gtos_ot_double_buf[];
-extern char g_gtos_gpu_pkt_pool0[];
+extern unsigned char g_gtos_gpu_pkt_pool0[3][0x10000];
 extern char g_gtos_gpu_pkt_pool1[];
 
 void start_demo(void);
@@ -33,12 +26,11 @@ void title_screen_update(void);
 int title_screen_done(void);
 void ot_init_and_clear();
 void prim_buf_init();
-void disp_init_mode();
-void disp_set_vsync();
-int ot_pool_insert();
+void disp_init_mode(int flags);
+void disp_set_vsync(int vsync);
+int ot_pool_insert(struct OtNode *node);
 int frame_loop_exec();
 void disp_set_mask(int);
-int crt_memset();
 
 void title_screen_run(void)
 {

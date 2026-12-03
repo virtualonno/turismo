@@ -1,4 +1,4 @@
-extern int g_gtos_option_xa_active;
+#include "gtos_internal.h"
 
 static void shell_xa_mark_playing(void)
 {

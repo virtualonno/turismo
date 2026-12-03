@@ -1,26 +1,22 @@
 /* Tune setup screen draw (Japan): the car's name, the setting list, the selected setup page,
    its help line, and the blinking R / R1 button hint. */
+#include "menu_context.h"
 #include "player_pad.h"
 #include "race_font.h"
+#include "texture_sprite.h"
 
 /* One frontend icon: its texture page and its sprite's size and texture position. */
-typedef struct {
-    unsigned char before_tpage_padding;
-    unsigned char tpage;
-    unsigned char before_wh_padding[6];
-    unsigned int wh;
-    unsigned int uv;
-} IconInfo;
 
 extern char blink_on;
 extern char k_gtmain_jp_hint_switch_to_setup[];
-extern char g_gtmain_btn_label_r[16];
+extern char g_gtmain_btn_label_r[];
 extern IconInfo k_gtos_frontend_icon_table[];
 extern int g_gtmain_setup_selected_category;
 extern void *setup_help_pages[3];
 extern int g_gtmain_tune_submenu_state;
 extern short g_gtmain_player_car_ids[];
-extern char *g_gtmain_menu_runner_ptr;
+struct PadInput;
+extern struct PadInput *g_gtmain_menu_runner_ptr;
 int menu_palette_color_gtmain();
 int menu_gray_color();
 int draw_spaced_text();
@@ -60,7 +56,7 @@ int tune_screen_draw(int ot, int x, int y, int state, int shade)
     char *page;
     int in_page;
 
-    runner = g_gtmain_menu_runner_ptr;
+    runner = (char *)g_gtmain_menu_runner_ptr;
     font_set_face(RACE_FONT_8);
     font_set_mode(0);
     half = shade >> 1;
@@ -76,7 +72,7 @@ int tune_screen_draw(int ot, int x, int y, int state, int shade)
     font_set_tint(list_color);
     font_set_face(RACE_FONT_12);
     font_set_mode(2);
-    packet = *(unsigned char **)(runner + 0x98);
+    packet = ((struct MenuContext *)runner)->pad_raw[0];
     label = k_gtmain_btn_label_r1;
     if ((packet[1] & 0xf0) == PAD_TYPE_NEGCON) {
         label = g_gtmain_btn_label_r;

@@ -1,11 +1,18 @@
-/* Loads an archive's instrument bank as the sound-effect bank at SPU 0x1010. */
 #include "inst_bank.h"
+#include "gtos_internal.h"
+/* Loads an archive's instrument bank as the sound-effect bank at SPU 0x1010. */
 
 extern struct InstBank g_gtos_sfx_inst_bank;
-extern char g_gtos_mdec_still_rl_buf[];
-void gtos_inst_bank_load();
 
 void load_sfx_bank(int index)
 {
     gtos_inst_bank_load(&g_gtos_sfx_inst_bank, 0x1010, g_gtos_mdec_still_rl_buf, 0x800, index);
+}
+
+/* Loads instrument bank 2 of an archive, the music sequences' bank, at SPU 0x2C800. */
+
+
+void load_seq_bank(struct InstBank *bank, char *buf, int size)
+{
+    gtos_inst_bank_load(bank, 0x2c800, buf, size, 2);
 }

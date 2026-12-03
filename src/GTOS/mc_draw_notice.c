@@ -1,4 +1,4 @@
-int kanji_string_width(int);
+int kanji_string_width(unsigned char *text);
 void draw_kanji_string(void *, int, int, unsigned char *);
 
 void mc_draw_notice(void *ot, int x, int y, unsigned char *text)

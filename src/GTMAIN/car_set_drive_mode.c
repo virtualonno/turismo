@@ -1,10 +1,13 @@
 /* A car's drive mode: entering one moves the car to the line that mode drives. */
 #include "car_physics.h"
 #include "course_line.h"
+#include "gtmain_internal.h"
 
-extern short g_gtmain_active_car_count;
-void course_line_sync_waypoint(int car_addr);
-void car_collision_clear_car(int idx, int count);
+enum {
+    DRIVE_CAR_STATE_PLAYER = 0
+};
+
+void course_line_sync_waypoint(void *car);
 
 int car_set_drive_mode(CarPhys *car, int mode)
 {
@@ -39,7 +42,7 @@ int car_set_drive_mode(CarPhys *car, int mode)
         rejoin:
             line = course_line_pick(6);
             car_set_line((int)car, line);
-        } else if (car->state == 0 &&
+        } else if (car->state == DRIVE_CAR_STATE_PLAYER &&
                    car->drive_mode == DRIVE_RACE) {
             course_line_sync_waypoint((int)car);
         }

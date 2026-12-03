@@ -1,23 +1,14 @@
+#include "gtmenu_internal.h"
+
 #if defined(VERSION_US) || defined(VERSION_EU)
 #define setup_racing_mod_preview setup_racing_mod_preview_west
 #endif
-
-typedef union {
-    struct { short x, y; } coords;
-    int word;
-} MenuPoint;
 
 struct CarPreviewViewportRect {
     MenuPoint p0;
     MenuPoint p1;
 };
 
-struct MenuCarRequest {
-    char prefix[9];
-    char mode;
-    unsigned short index;
-    char *entry;
-};
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 struct MenuCarEntry { char name[424]; };
@@ -32,16 +23,13 @@ extern char g_gtmenu_tune_preview_visible;
 extern char g_gtmenu_part_preview_car_visible;
 #define SHOW_CAR_FLAG g_gtmenu_part_preview_car_visible
 #endif
-extern int g_gtmenu_part_unavailable;
-extern signed char g_gtmenu_part_preview_livery_idx;
 extern struct MenuCarRequest g_gtmenu_tune_car_preview_req;
-extern unsigned short g_gtmenu_cur_page_sub_id;
 void *garage_get_car(int index);
 int garage_get_current_car(void);
 int car_db_get_table(int index);
-void car_preview_set_color_gtmenu(int arg0, int arg1);
-void car_preview_open_gtmenu(int arg0, struct CarPreviewViewportRect rect, int option, int arg3);
-void car_preview_set_dirt(int arg0);
+void car_preview_set_color_gtmenu(int car_slot, int color_idx);
+void car_preview_open_gtmenu(int request, struct CarPreviewViewportRect rect, int racing_mod, int load_flags);
+void car_preview_set_dirt(int dirt_level);
 
 void setup_racing_mod_preview(short page_id)
 {

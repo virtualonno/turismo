@@ -1,20 +1,21 @@
+#include "gtmain_internal.h"
+
 extern int g_gtmain_oval_frame_origin[3];
 extern unsigned short g_gtmain_oval_frame_axis_x[4];
 extern unsigned short g_gtmain_oval_frame_axis_y[4];
 
-void oval_track_frame_set(int *a0, unsigned short *a1, unsigned short *a2)
+void oval_track_frame_set(int *origin, unsigned short *axis_x, unsigned short *axis_y)
 {
     int i;
     for (i = 0; i < 3; i++) {
-        g_gtmain_oval_frame_origin[i] = a0[i];
-        g_gtmain_oval_frame_axis_x[i] = a1[i];
-        g_gtmain_oval_frame_axis_y[i] = a2[i];
+        g_gtmain_oval_frame_origin[i] = origin[i];
+        g_gtmain_oval_frame_axis_x[i] = axis_x[i];
+        g_gtmain_oval_frame_axis_y[i] = axis_y[i];
     }
 }
 
-int atan2_long(int, int);
 
-int oval_track_distance(int *a0)
+int oval_track_distance(int *pos)
 {
     int diff[3];
     int i;
@@ -22,7 +23,7 @@ int oval_track_distance(int *a0)
     long long tx, ty;
 
     for (i = 0; i < 3; i++)
-        diff[i] = a0[i] - g_gtmain_oval_frame_origin[i];
+        diff[i] = pos[i] - g_gtmain_oval_frame_origin[i];
     y = 0;
     x = 0;
     for (i = 0; i < 3; i++) {

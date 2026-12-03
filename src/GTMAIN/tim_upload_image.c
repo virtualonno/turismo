@@ -3,23 +3,23 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <inline_c.h>
+#include "gtmain_internal.h"
 
-extern int tim_upload_block();
+extern int tim_upload_block(void *block, int xy, int wh);
 void tim_upload_image(int *tim, int clut_xy, int clut_wh, int pixel_xy, int pixel_wh, int pixels_first)
 {
-    register int pos __asm__("$18") = pixel_xy;
-
     if (!(tim[1] & 8)) {
-        tim_upload_block((char *)tim + 8, pos, -1);
+        tim_upload_block((char *)tim + 8, pixel_xy, -1);
     } else {
-        register int len __asm__("$2") = tim[2];
-        register char *clut __asm__("$17") = (char *)tim + 8;
-        register char *px __asm__("$16") = clut + len;
+        char *px = (char *)tim + 8;
+        int len = tim[2];
+        char *clut = px;
+        px = px + len;
         if (pixels_first == 0) {
             tim_upload_block(clut, clut_xy, clut_wh);
-            tim_upload_block(px, pos, pixel_wh);
+            tim_upload_block(px, pixel_xy, pixel_wh);
         } else {
-            tim_upload_block(px, pos, pixel_wh);
+            tim_upload_block(px, pixel_xy, pixel_wh);
             tim_upload_block(clut, clut_xy, clut_wh);
         }
     }

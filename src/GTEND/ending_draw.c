@@ -1,16 +1,17 @@
 /* The ending's draw pass: the credit text, the ready movie frame as a quad that fades in
    and out with the roll, the credit rectangles; sets the done flag when the fade-out ends. */
 #include "ot_layer.h"
+#include "gtend_internal.h"
 
 extern OtLayer g_gtend_ending_ot_layer;
 extern unsigned int g_gtend_movie_frame_count;
 extern int g_gtend_ending_done;
 extern int credits_fade;
-void credits_draw_text();
-int ending_movie_ready_frame(void);
-int credits_remaining_scroll(void);
-void add_textured_rect();
-void credits_roll();
+void credits_draw_text(OtLayer *layer);
+/* Keep packed word params: passing UvSize/CVECTOR by value spills to the stack here (+40 B). */
+void add_textured_rect(void *ot, unsigned int xy, unsigned int wh, unsigned int uv0,
+                       unsigned int duv, unsigned int tpage, unsigned int clut, unsigned int color);
+void credits_roll(OtLayer *layer);
 
 void ending_draw(void)
 {

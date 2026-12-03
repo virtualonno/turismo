@@ -1,13 +1,12 @@
+#include "gtos_internal.h"
+#include "menu_list.h"
+#include "texture_sprite.h"
+#include "time_record_def.h"
+
 typedef union {
     struct { short x0, y0, x1, y1; } s;
     int words[2];
 } RecordLine;
-
-struct TimeRecord {
-    char driver[4];
-    unsigned int time;
-    unsigned short car;
-};
 
 int menu_palette_color(int, int);
 int pack_gray_rgb(int);
@@ -52,9 +51,7 @@ void course_draw_record_row(int screen, int x, int y, int brightness, struct Tim
         draw_time(screen, x - 40, y, time);
         bmp_font_set_color(pack_gray_rgb(brightness));
         row = y + 10;
-#if defined(VERSION_US)
-        car = machine_name(record->car);
-#elif defined(VERSION_EU)
+#ifdef VERSION_WEST
         car = machine_name(record->car);
 #else
         car = car_display_name(record->car);
@@ -81,4 +78,157 @@ void course_draw_record_row(int screen, int x, int y, int brightness, struct Tim
             add_rect_outline(screen, &line, color);
         }
     }
+}
+
+extern char *g_gtos_course_title_ptrs_normal[];
+extern char *g_gtos_course_title_ptrs_hifi[];
+extern unsigned char g_gtos_course_select_theme_color;
+extern char k_gtos_jp_record_total_label[];
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+extern char k_gtos_jp_record_fastest_lap_label[];
+#endif
+extern char g_gtmain_arcade_records_bss[];
+extern char g_gtos_arcade_tt_records[];
+extern char g_gtos_arcade_hifi_records[];
+
+struct TimeRecord;
+
+void *add_draw_mode(unsigned int *, unsigned short);
+void bmp_font_select(int);
+void font_set_code(int);
+int font_string_width_gtos(int, char *);
+int bmp_font_draw_string(int, int, int, int);
+
+void course_draw_card(int ot, int x, int y, int fade, int idx, int drawFlag, int yOff, int parity)
+{
+    char *base;
+    char *total_record;
+    char *rec;
+    int color;
+    char *title;
+
+    switch (g_gtos_menu_cmd_mode) {
+    case 6:
+        base = g_gtos_arcade_hifi_records + idx * 180;
+        total_record = base + 20;
+        rec = base;
+        break;
+    case 1:
+        base = g_gtos_arcade_tt_records + idx * 180;
+        total_record = base + 20;
+        rec = base;
+        break;
+    default:
+        base = g_gtmain_arcade_records_bss + idx * 40;
+        total_record = base + 20;
+        rec = base;
+        break;
+    }
+
+    color = menu_palette_color(g_gtos_course_select_theme_color, fade);
+    bmp_font_set_color(menu_palette_color(7, fade));
+    bmp_font_select(1);
+    font_set_code(0);
+
+    if (g_gtos_menu_cmd_mode != 2) {
+        int lx = x - 144;
+        int y1 = y + 176;
+        int y2 = y + 200;
+#if defined(VERSION_US) || defined(VERSION_EU)
+        char *lbl = k_gtos_jp_record_total_label;
+        draw_text_kerned(ot, lx, y1, (int)lbl, 0);
+        draw_text_kerned(ot, lx, y2, (int)(lbl + 14), 0);
+#else
+        draw_text_kerned(ot, lx, y1, (int)k_gtos_jp_record_total_label, 0);
+        draw_text_kerned(ot, lx, y2, (int)k_gtos_jp_record_fastest_lap_label, 0);
+#endif
+        course_draw_record_row(ot, x, y1, fade, (struct TimeRecord *)total_record, color);
+        course_draw_record_row(ot, x, y2, fade, (struct TimeRecord *)rec, color);
+    }
+
+    bmp_font_select(2);
+    bmp_font_set_color(pack_gray_rgb(fade));
+    if (g_gtos_menu_cmd_mode == 6) {
+        title = g_gtos_course_title_ptrs_hifi[idx];
+    } else {
+        title = g_gtos_course_title_ptrs_normal[idx];
+    }
+    bmp_font_draw_string(ot, x - (font_string_width_gtos(2, title) >> 1), y + 68, (int)title);
+
+    if (drawFlag != 0) {
+        int b = fade & 0xff;
+        int col = b | (b << 8) | (b << 16) | 0x01000000;
+        int dy = yOff + 88;
+        int xy = ((x - 16) & 0xffff) | ((y + dy) << 16);
+        unsigned sum = (unsigned)parity + idx;
+        int p;
+        p = (int)((unsigned)sum << 31) < 0;
+        add_sprt(
+            (unsigned int *)(ot + 8),
+            xy,
+            ((p * 5) << 12) | ((((p * 16 + 896) >> 4) | 0x7dc0) << 16),
+            0x005000a0,
+            col);
+        add_draw_mode((unsigned int *)(ot + 8), 570);
+    }
+}
+
+/* Arcade course select: draws the course list and the selected course's card and picture,
+   with the course movie's frame when one is showing. */
+
+struct ListHdr;
+extern struct ListHdr g_gtos_course_list_normal_jp;
+extern struct ListHdr g_gtos_course_list_hifi_jp;
+void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, unsigned char shade);
+
+int course_select_draw(int ot, int x, int y, int fb_y, int fade)
+{
+    int y_off;
+    struct MenuList *list;
+    TextureSprite *sprites;
+    int parity;
+    int mode;
+    struct Info info;
+    int alpha;
+    int shown;
+    int card_ot;
+
+    y_off = 0;
+    list = (struct MenuList *)&g_gtos_course_list_normal_jp;
+    sprites = (TextureSprite *)g_gtos_arcade_course_sprs;
+#if defined(VERSION_US) || defined(VERSION_EU)
+    parity = 36;
+#else
+    parity = 35;
+#endif
+    mode = g_gtos_menu_cmd_mode;
+    if (mode != 2) {
+        if (mode == 6) {
+            list = (struct MenuList *)&g_gtos_course_list_hifi_jp;
+            sprites = (TextureSprite *)g_gtos_arcade_bonus_course_sprs;
+#if defined(VERSION_US) || defined(VERSION_EU)
+            parity = 44;
+#else
+            parity = 43;
+#endif
+        }
+    } else {
+        y_off = 16;
+    }
+    menu_list_draw(&info, ot, list, x + 160, y + 62, fade, 1);
+    if (info.previous >= 0) {
+        alpha = info.prev_alpha >> 1;
+        course_draw_card(ot, info.prev_x, y, alpha, info.previous, 0, y_off, parity);
+        draw_sprite(&sprites[info.previous], ot, info.prev_x - 144, y + 84 + y_off, alpha);
+    }
+    alpha = info.alpha >> 1;
+    shown = course_movie_shown_buf();
+    card_ot = ot + 4;
+    course_draw_card(card_ot, info.x, y, alpha, info.current, shown < 0, y_off, parity);
+    draw_sprite(&sprites[info.current], card_ot, info.x - 144, y + 84 + y_off, alpha);
+    if (shown >= 0) {
+        add_sprt(card_ot, (info.x - 16) & 0xffff | (y + 88 + y_off) << 16, shown << 15 & 0x8000 | 0x3ff00000, 0x5000a0, 0);
+        add_draw_mode(card_ot, 0x327);
+    }
+    return 0;
 }

@@ -1,35 +1,15 @@
-void pulse_box();
-void car_preview_set_viewport();
-int car_preview_draw();
+#include "screen_rect.h"
+
+struct PulseState;
+void pulse_box(int ot, int box, struct PulseState *state);
+void car_preview_set_viewport(unsigned short *viewport);
+int car_preview_draw(int preview_slot);
 void draw_logo();
-
-typedef union MenuPoint {
-    struct {
-        short x;
-        short y;
-    } s;
-    int word;
-} MenuPoint;
-
-typedef struct MenuBox {
-    MenuPoint p0;
-    MenuPoint p1;
-} MenuBox;
-
-typedef union MenuRect {
-    struct {
-        short x0;
-        short y0;
-        short x1;
-        short y1;
-    } s;
-    int words[2];
-} MenuRect;
 
 void carinfo_more_draw(int ot)
 {
-    MenuBox rect1 = { (MenuPoint){{50, 32}}, (MenuPoint){{589, 190}} };
-    MenuBox rect2, values;
+    PackedScreenBox rect1 = { (PackedScreenPoint){{50, 32}}, (PackedScreenPoint){{589, 190}} };
+    PackedScreenBox rect2, values;
 
     values.p0.s.x = 546;
     values.p0.s.y = 217;

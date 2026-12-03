@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 #ifndef VERSION_EU
 extern int g_gtmenu_disp_vsync_mode;
 

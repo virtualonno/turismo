@@ -1,9 +1,7 @@
-/* Sets the XA stream's first and last sector and its interleave mask. */
 #include <sys/types.h>
 #include <libapi.h>
-extern int g_gtos_xa_interleave_mask;
-extern int k_gtmain_footer_backdrop_rect;
-extern int g_gtos_xa_track_end_lba;
+#include "gtos_internal.h"
+/* Sets the XA stream's first and last sector and its interleave mask. */
 
 void xa_stream_set_range(int start, int end, int mask)
 {
@@ -12,4 +10,13 @@ void xa_stream_set_range(int start, int end, int mask)
     g_gtos_xa_track_end_lba = end;
     g_gtos_xa_interleave_mask = mask;
     ExitCriticalSection();
+}
+
+int xa_set_sector_cb(int callback)
+{
+    int prev_cb;
+
+    prev_cb = g_gtos_cd_sector_callback_2;
+    g_gtos_cd_sector_callback_2 = callback;
+    return prev_cb;
 }

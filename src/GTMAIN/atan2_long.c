@@ -1,4 +1,6 @@
-int atan2_short(int, int);
+#include <inline_c.h>
+#include "gtmain_internal.h"
+
 
 int atan2_long(int x, int y)
 {
@@ -7,16 +9,10 @@ int atan2_long(int x, int y)
     s = y ^ (y >> 31);
     s |= x ^ (x >> 31);
 
-    __asm__ volatile (
-        ".set noreorder\n\t"
-        "mtc2 %1, $30\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        "mfc2 %0, $31\n\t"
-        ".set reorder"
-        : "=r"(s)
-        : "r"(s)
-    );
+    gte_ldlzc(s);
+    gte_nop();
+    gte_nop();
+    __asm__ volatile ("mfc2 %0, $31" : "=r"(s));
     s = 18 - s;
     if (s > 0) {
         y >>= s;

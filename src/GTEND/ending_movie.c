@@ -1,26 +1,27 @@
 /* The ending movie: set up the movie player, open the ending's stream and
    tell the display which of the two frame areas holds a finished frame. */
 #include "movie.h"
+#include <sys/types.h>
+#include <libetc.h>
 
-int g_gtend_movie_frame_count = 1;
+unsigned int g_gtend_movie_frame_count = 1;
 extern int g_gtend_movie_display_buf;
 extern int movie_area;
 extern char g_gtend_movie_show_delay;
 extern void *g_gtend_movie_ring_bufs[4];
 extern Movie g_gtend_movie_work;
-extern int g_gtend_movie_slice_buf;
-extern int g_gtend_movie_rl_buf;
+extern char *g_gtend_movie_slice_buf;
+extern void *g_gtend_movie_rl_buf;
 extern char g_gtend_movie_frame_ready;
 extern int g_gtend_movie_vsync;
 extern char g_gtend_movie_play[];
 extern Movie *g_gtend_active_movie_ctx_buf;
-void stream_dat_select_movie();
-void movie_init();
-void movie_set_ring();
-void movie_set_rl_buffers();
-void movie_set_slice_buffers();
+void stream_dat_select_movie(int movie);
+void movie_init(Movie *movie, int is24);
+void movie_set_ring(int capacity, u_long **frames);
+void movie_set_rl_buffers(u_long *buf0, u_long *buf1);
+void movie_set_slice_buffers(int buf0, int buf1);
 void movie_start(void);
-int VSync();
 
 static void ending_movie_frame_ready(void)
 {

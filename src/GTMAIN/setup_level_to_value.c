@@ -1,11 +1,13 @@
-int setup_level_to_value(int a0, int a1, int a2, int a3)
+#include "gtmain_internal.h"
+
+int setup_level_to_value(int min_val, int max_val, int level, int levels)
 {
-    int v = a0 + (a2 * (a1 - a0)) / (a3 - 1);
-    if (v < a0) {
-        v = a0;
+    int v = min_val + (level * (max_val - min_val)) / (levels - 1);
+    if (v < min_val) {
+        v = min_val;
     }
-    if (v > a1) {
-        v = a1;
+    if (v > max_val) {
+        v = max_val;
     }
     return v;
 }

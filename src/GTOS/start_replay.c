@@ -1,8 +1,8 @@
 /* Starts gtmain.exe on the loaded replay. */
 #include "start_kind.h"
+#include "gtos_internal.h"
 
 extern char g_gtos_exec_launch_kind;
-int exec_program(int);
 
 void start_replay(void)
 {

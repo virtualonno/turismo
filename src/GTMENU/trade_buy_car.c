@@ -1,3 +1,6 @@
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 typedef struct {
     unsigned char before_count_padding[90];
     short count;
@@ -16,14 +19,7 @@ typedef struct {
     } u50;
 } TradeShopSelection;
 
-extern short g_gtmenu_garage_car_count;
-extern TradeGarageState g_gtmenu_gtos_player_state;
 extern TradeShopSelection g_gtmenu_trade_selected_car;
-int credits_get(void);
-long long __divdi3(long long, long long);
-void credits_set(int);
-void crt_memcpy(void *, void *, int);
-void parts_mark_traded_owned(void *);
 
 #ifdef VERSION_US
 int get_player_credits_us(void);

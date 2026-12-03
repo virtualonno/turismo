@@ -1,11 +1,11 @@
 /* Rotor count of a car from the first four letters of its code; 0 for a piston engine. */
 #include "rotary_car.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
 extern RotaryCar g_gtmenu_rotary_car_table[];
-void crt_strcpy(char *, char *);
-int strcmp(char *, char *);
 
-int rotor_count(char *a0)
+int rotor_count(char *car_code)
 {
     char buf[8];
     int ret;
@@ -13,10 +13,10 @@ int rotor_count(char *a0)
 
     ret = 0;
     e = g_gtmenu_rotary_car_table;
-    if (a0 == 0) {
+    if (car_code == 0) {
         return 0;
     }
-    crt_strcpy(buf, a0);
+    crt_strcpy(buf, car_code);
     buf[4] = 0;
     while (e->code != 0 && ret == 0) {
         if (strcmp(buf, e->code) == 0) {

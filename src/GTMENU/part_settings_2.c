@@ -1,68 +1,91 @@
-static int scale_setting_step(int a0, int a1, int a2, int a3)
+#include "car_setup.h"
+#include "gt_crt.h"
+
+
+static int scale_setting_step(int min_val, int max_val, int value, int steps)
 {
-    a1 -= a0;
-    a2 -= a0;
-    if (a1 == 0) {
+    max_val -= min_val;
+    value -= min_val;
+    if (max_val == 0) {
         return 0;
     }
-    a2 = (a2 * (a3 - 1)) / a1;
-    if (a2 < 0) {
-        a2 = 0;
+    value = (value * (steps - 1)) / max_val;
+    if (value < 0) {
+        value = 0;
     }
-    if (a2 >= a3) {
-        a2 = a3 - 1;
+    if (value >= steps) {
+        value = steps - 1;
     }
-    return a2;
+    return value;
 }
 
 /* Copies a fitted part's setting values from its table row into a car's settings,
    with the step each value takes between the row's lower and upper bounds. */
-static int scale_setting_step();
-int crt_memcpy();
-void set_part_settings(char *settings, int table, unsigned char *data)
+void set_part_settings(TuneCar *settings, int table, void *data)
 {
     switch (table) {
-    case 0x11:
-        settings[0x40] = data[0];
-        settings[0x4a] = scale_setting_step(data[2], data[3], data[0], data[4]);
-        settings[0x4d] = data[1];
-        settings[0x57] = scale_setting_step(data[5], data[6], data[1], data[7]);
+    case PART_TABLE_BRAKE_CTRL:
+        {
+            BrakePart *part = (BrakePart *)data;
+            settings->brake_f = part->brake_f;
+            settings->brake_f_level = scale_setting_step(part->brake_f_range.min, part->brake_f_range.max, part->brake_f, part->brake_f_levels);
+            settings->brake_r = part->brake_r;
+            settings->brake_r_level = scale_setting_step(part->brake_r_range.min, part->brake_r_range.max, part->brake_r, part->brake_r_levels);
+        }
         break;
-    case 0x17:
-        crt_memcpy(settings + 0x2e, data + 2, 0x10);
+    case PART_TABLE_GEARBOX:
+        {
+            GearPart *part = (GearPart *)data;
+            crt_memcpy(settings->gear_ratio, part->gear_ratio, sizeof(settings->gear_ratio));
+        }
         break;
-    case 0x1e:
-        settings[0x41] = data[8];
-        settings[0x4e] = data[9];
+    case PART_TABLE_RACING_MOD:
+        {
+            AeroPart *part = (AeroPart *)data;
+            settings->downforce_f = part->downforce_f;
+            settings->downforce_r = part->downforce_r;
+        }
         break;
-    case 0x1f:
-        settings[0x42] = data[0];
-        settings[0x4b] = scale_setting_step(data[2], data[3], data[0], data[1]);
+    case PART_TABLE_STABILIZER_F:
+        {
+            StabilizerPart *part = (StabilizerPart *)data;
+            settings->stabilizer_f = part->stabilizer;
+            settings->stabilizer_f_level = scale_setting_step(part->range.min, part->range.max, part->stabilizer, part->levels);
+        }
         break;
-    case 0x20:
-        settings[0x4f] = data[0];
-        settings[0x58] = scale_setting_step(data[2], data[3], data[0], data[1]);
+    case PART_TABLE_STABILIZER_R:
+        {
+            StabilizerPart *part = (StabilizerPart *)data;
+            settings->stabilizer_r = part->stabilizer;
+            settings->stabilizer_r_level = scale_setting_step(part->range.min, part->range.max, part->stabilizer, part->levels);
+        }
         break;
-    case 0x21:
-        settings[0x44] = data[0xb];
-        settings[0x45] = data[0xc];
-        settings[0x43] = data[0xa];
-        settings[0x46] = data[0xd];
-        settings[0x47] = data[0xe];
-        settings[0x48] = data[0xf];
-        settings[0x49] = data[0x10];
-        settings[0x4c] = scale_setting_step(data[0x1e], data[0x1f], data[0xd], data[0x26]);
-        settings[0x51] = data[0x12];
-        settings[0x52] = data[0x13];
-        settings[0x50] = data[0x11];
-        settings[0x53] = data[0x14];
-        settings[0x54] = data[0x15];
-        settings[0x55] = data[0x16];
-        settings[0x56] = data[0x17];
-        settings[0x59] = scale_setting_step(data[0x2d], data[0x2e], data[0x14], data[0x35]);
+    case PART_TABLE_SUSPENSION:
+        {
+            SuspensionPart *part = (SuspensionPart *)data;
+            settings->ride_height_f = part->ride_height_f;
+            settings->spring_f = part->spring_f;
+            settings->camber_f = part->camber_f;
+            settings->damper_f.f1_bump = part->damper_f.f1_bump;
+            settings->damper_f.f1_rev = part->damper_f.f1_rev;
+            settings->damper_f.f2_bump = part->damper_f.f2_bump;
+            settings->damper_f.f2_rev = part->damper_f.f2_rev;
+            settings->damper_f_level = scale_setting_step(part->damper_f_range[0].min, part->damper_f_range[0].max, part->damper_f.f1_bump, part->damper_f_levels);
+            settings->ride_height_r = part->ride_height_r;
+            settings->spring_r = part->spring_r;
+            settings->camber_r = part->camber_r;
+            settings->damper_r.f1_bump = part->damper_r.f1_bump;
+            settings->damper_r.f1_rev = part->damper_r.f1_rev;
+            settings->damper_r.f2_bump = part->damper_r.f2_bump;
+            settings->damper_r.f2_rev = part->damper_r.f2_rev;
+            settings->damper_r_level = scale_setting_step(part->damper_r_range[0].min, part->damper_r_range[0].max, part->damper_r.f1_bump, part->damper_r_levels);
+        }
         break;
-    case 0x23:
-        settings[0x3f] = data[0x10];
+    case PART_TABLE_TURBO:
+        {
+            TurboPart *part = (TurboPart *)data;
+            settings->wastegate = part->wastegate;
+        }
         break;
     }
 }

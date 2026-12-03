@@ -1,6 +1,7 @@
 /* Car database: find a car by its code; a code whose fifth letter is 'r' falls back to the 'n' car. */
-int find_car_db_entry();
-int crt_strcpy();
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 
 int lookup_car_db_entry(int name, int data, int group)
 {

@@ -1,7 +1,7 @@
 /* Car database loading: point a table at the string table that follows its entries. */
 #include "carinf_db.h"
+#include "gtmenu_internal.h"
 
-void init_string_table_ptrs(int *);
 
 void init_carinf_subtable(CarinfTable *table)
 {

@@ -1,6 +1,7 @@
 /* Opens a BIOS event and enables it, with interrupts held off between the two. */
 #include <sys/types.h>
 #include <libapi.h>
+#include "gtmenu_internal.h"
 
 int open_and_enable_event(int desc, int spec, int mode, int func)
 {

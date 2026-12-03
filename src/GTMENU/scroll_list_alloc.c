@@ -1,13 +1,15 @@
-int heap_alloc();
-int crt_memset();
+#include "heap.h"
+#include "scroll_list.h"
+#include "gt_crt.h"
 
-int scroll_list_alloc_gtmenu(void)
+
+struct ScrollListObject *scroll_list_alloc_gtmenu(void)
 {
-    int v1;
+    struct ScrollListObject *list;
 
-    v1 = heap_alloc(0x18);
-    if (v1 != 0) {
-        crt_memset(v1, 0, 0x18);
+    list = heap_alloc(sizeof(*list));
+    if (list != 0) {
+        crt_memset(list, 0, sizeof(*list));
     }
-    return v1;
+    return list;
 }

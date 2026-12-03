@@ -1,8 +1,10 @@
 /* What the active race camera shows: the view from the front bumper, and
    whether it follows a given car. */
+#include <stdio.h>
 #include "race_camera.h"
+#include "psx_hw.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_active_camera_ptr;
 
 int camera_is_forward_bumper(void)
 {
@@ -32,7 +34,6 @@ int camera_follows_car(CarSlot *car)
     return 0;
 }
 
-int printf(const char *, ...);
 long long __negdi2(long long);
 unsigned long long __udivmoddi4(unsigned long long, unsigned long long, unsigned long long *);
 
@@ -42,12 +43,12 @@ long long __divdi3(long long u, long long v)
     long long uu;
     long long vv;
     long long w;
-    unsigned int ra;
+    unsigned int caller;
 
     c = 0;
     if (v == 0) {
-        __asm__ volatile ("move %0,$31" : "=r" (ra));
-        printf("Division by Zero, called by %08X\n", ra);
+        PSX_GET_RETURN_ADDRESS(caller);
+        printf("Division by Zero, called by %08X\n", caller);
         return 0;
     }
     uu = u;

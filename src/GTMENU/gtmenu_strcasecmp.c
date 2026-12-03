@@ -1,10 +1,10 @@
-int gtmenu_strcasecmp(char *s1, char *s2)
+int gtmenu_strcasecmp(char *str1, char *str2)
 {
     char c1, c2;
 
     do {
-        c1 = *s1++;
-        c2 = *s2++;
+        c1 = *str1++;
+        c2 = *str2++;
         if (c1 >= 'a' && c1 <= 'z')
             c1 -= 32;
         if (c2 >= 'a' && c2 <= 'z')

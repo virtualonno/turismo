@@ -1,4 +1,6 @@
 /* Starts the ordering-table pool empty, over two tables of len entries each. */
+#include "boot_internal.h"
+
 struct OtNode;
 
 struct OtPool {

@@ -1,22 +1,12 @@
 /* Places a car on the course: position, heading, ground contact and suspension at rest. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
-struct SurfaceQuery {
-    union {
-        unsigned int word;
-        unsigned char bytes[4];
-    } surface;
-    unsigned short sector;
-    int pos[3];
-    int height;
+enum {
+    CAR_PLACE_STATE_PARKED = 4
 };
 
-int probe_course_surface(int, int, int, void *);
-int atan2_long(int, int);
-int course_distance(int, int *);
-void build_euler_basis(void *, void *, void *, int, int, int);
-void oval_track_frame_set(void *, void *, void *);
-void query_course_surface(struct SurfaceQuery *);
+
 void car_update_corners(void *);
 void car_copy_corners(void *);
 void car_update_body_pose(void *);
@@ -46,7 +36,7 @@ int car_place(CarPhys *car, int sector, int x, int z, int sin, int cos)
 
     build_euler_basis(car->axis_x, car->axis_y, car->axis_z, car->pitch, car->roll, car->yaw);
     cfg = &car->cfg;
-    if (car->state == 4) {
+    if (car->state == CAR_PLACE_STATE_PARKED) {
         oval_track_frame_set(car->pos, car->axis_x, car->axis_y);
     }
     update_wheel_offsets(car);

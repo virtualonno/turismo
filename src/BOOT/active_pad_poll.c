@@ -1,13 +1,11 @@
 /* Reads the active pad for the frame, resetting its state when the pad changes port;
    returns null while no pad is found. */
 #include "player_pad.h"
+#include "boot_internal.h"
 
-extern int g_boot_active_pad_port;
 extern PadState g_boot_pad_input_state;
-int active_pad_find();
-void pad_state_reset();
-unsigned char *pad_get_packet();
-void pad_decode_packet();
+void pad_state_reset(PadState *pad);
+void pad_decode_packet(PadState *pad, PadPacket *packet);
 
 static PadState *active_pad_poll(void)
 {
@@ -28,7 +26,4 @@ static PadState *active_pad_poll(void)
     return ret;
 }
 
-/* BOOT common order bucket */
-asm(
-    "\t.comm\tg_boot_frame_vsync_wait, 4\n"
-);
+int g_boot_frame_vsync_wait;

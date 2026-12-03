@@ -2,6 +2,8 @@
    holds it, and its width in 4-bit texels. */
 
 /* MenuGlyphCache's layout, with the VRAM area at 0x10 and the texture page bits of texture. */
+#include "gtmenu_internal.h"
+
 struct GlyphCacheArea {
     char lead_padding[16];
     short uBase, vBase, area_w, area_h;

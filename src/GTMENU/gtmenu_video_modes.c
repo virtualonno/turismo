@@ -1,8 +1,4 @@
-typedef struct MenuVideoMode {
-    unsigned short mode;
-    short width, height, second_x, second_y;
-    short unused_columns[5];
-} MenuVideoMode;
+#include "gtmenu_internal.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 MenuVideoMode k_gtmenu_video_modes[8] = {

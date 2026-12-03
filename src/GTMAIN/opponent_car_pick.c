@@ -1,13 +1,13 @@
 #include "car_color.h"
-extern int car_paint_count(int);
-extern int random_next(int *);
-extern int car_color_table(int);
-extern int color_code(int, struct CarColorTable *);
-extern int car_color_group(int);
 
-extern int ptr_list_length(int *);
-extern void *car_code_by_index(int);
-extern int find_car_index_by_code(int);
+
+/* Bounded random draw matching Test Drive GTMAIN's inlined CarPickupRandom
+ * ("CarPickupRandom: max = 0" at 0x80014fc8 / 0x8001523c). */
+#include "gtmain_internal.h"
+static __inline__ unsigned int CarPickupRandom(void *rng, int max)
+{
+    return (unsigned int)random_next(rng) % max;
+}
 
 void pick_opponent_cars(int *out, char **list, int count, void *rng, int excluded, char ***lists)
 {
@@ -39,7 +39,7 @@ void pick_opponent_cars(int *out, char **list, int count, void *rng, int exclude
         random_next(rng);
         j = 0;
         do {
-            index = (unsigned int)random_next(rng) % size;
+            index = CarPickupRandom(rng, size);
             ch = *list[index];
             value = find_car_index_by_code((int)list[index]);
             if (value < 0) {
@@ -62,7 +62,7 @@ void pick_opponent_cars(int *out, char **list, int count, void *rng, int exclude
     if (i < count) {
         j = 5;
         do {
-            out[i] = out[(unsigned int)random_next(rng) % j];
+            out[i] = out[CarPickupRandom(rng, j)];
         } while (++i < count);
     }
     for (i = 0; i < n; i++) {
@@ -99,7 +99,7 @@ void pick_opponent_car_colors(int *out, int *in, int count, void *rng, int exclu
         do {
             int raw;
             int j;
-            index = (unsigned int)random_next(rng) % size;
+            index = CarPickupRandom(rng, size);
             raw = color_code(index, first);
             ch = car_color_group(raw);
             if (single)

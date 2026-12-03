@@ -1,71 +1,10 @@
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-} __attribute__((aligned(4))) PageCursorPoint;
-
-typedef struct {
-    union {
-        struct {
-            unsigned int clut_x : 6;
-            unsigned int clut_y : 9;
-            unsigned int clut_pad : 1;
-            unsigned int tp_x : 4;
-            unsigned int tp_y : 1;
-            unsigned int abr : 2;
-            unsigned int tp : 2;
-            unsigned int tp_pad : 7;
-        } b;
-        struct {
-            unsigned short clut;
-            unsigned short tpage;
-        } r;
-    } u;
-    short tu;
-    short tv;
-} TexInfo;
-
-typedef struct {
-    int lead_padding[2];
-    PageCursorPoint cur;
-    PageCursorPoint saved;
-    int flags;
-    unsigned char after_flags_padding[0x3C];
-    short font_w;
-    unsigned short font_h;
-    unsigned short font_dy;
-    unsigned short before_margins_padding;
-    short left;
-    short right;
-    unsigned char pad5C[0x10];
-    void *f6C;
-    unsigned char after_link_padding[0x08];
-    unsigned short f78;
-    unsigned short f7A;
-    unsigned char pad7C[0x18];
-    TexInfo tex;
-} PageLayout;
-
-typedef struct {
-    int f0;
-    int flags;
-    short w;
-    short h;
-    char name[1];
-} ImgNode;
-
-typedef struct {
-    int len;
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} TimBlock;
+#include "heap.h"
+#include "tim_block.h"
+#include "page_layout_types.h"
 
 extern PageLayout g_gtmenu_page_layout;
 
-int menu_img_load();
 int upload_tim_block(void *block, int xy, int limit);
-void heap_free(void *buf);
 
 PageCursorPoint load_page_tim_tex(ImgNode *node, int clut_xy, int img_xy)
 {

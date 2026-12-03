@@ -1,8 +1,6 @@
-struct PackedPointerTable {
-    int count;
-    unsigned short *ptrs[1];
-};
-unsigned char *skip_packed_entries(unsigned short *, unsigned short);
+#include "gt_render.h"
+#include "gtmain_internal.h"
+
 
 void index_packed_table(struct PackedPointerTable *tab)
 {

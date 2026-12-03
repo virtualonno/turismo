@@ -12,7 +12,7 @@ extern int g_gtmenu_car_preview_flags;
 int get_car_color_count_gtmenu(void);
 void load_car_slots(void *, int, void *, void *);
 
-static void load_car_preview_slots(short a0)
+static void load_car_preview_slots(short car_index)
 {
     unsigned char buf[0xc000];
     char *ptr;
@@ -22,7 +22,7 @@ static void load_car_preview_slots(short a0)
 
     for (i = 0; i < 16; i++) {
         g_gtmenu_car_preview_slots[i].color_index = i;
-        g_gtmenu_car_preview_slots[i].car_index = a0;
+        g_gtmenu_car_preview_slots[i].car_index = car_index;
     }
     ptr = g_gtmenu_car_model_mem_buf;
     v = get_car_color_count_gtmenu();
@@ -36,6 +36,7 @@ static void load_car_preview_slots(short a0)
 
 #include <stdio.h>
 #include "car_file_config.h"
+#include "gt_crt.h"
 
 static const unsigned short k_gtmenu_car_vram_tpages[2] = { 0x001e, 0x0000 };
 static const unsigned short k_gtmenu_car_vram_cluts[16] = {
@@ -49,7 +50,13 @@ int find_carcode_index(int);
 void car_file_set_base(int);
 int car_file_path(void);
 void car_file_open(int, int);
-int crt_strcpy();
+
+struct MenuCarRequest {
+    char prefix[9];
+    char mode;
+    unsigned short index;
+    char *entry;
+};
 
 int load_car(int request, int option, int load_flags)
 {
@@ -57,7 +64,7 @@ int load_car(int request, int option, int load_flags)
     int ret;
     int idx;
 
-    crt_strcpy(code, *(char **)(request + 0xc));
+    crt_strcpy(code, ((struct MenuCarRequest *)request)->entry);
     if (option != 0) {
         code[4] = 'r';
     }

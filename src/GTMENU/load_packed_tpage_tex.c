@@ -2,6 +2,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "gt_crt.h"
 /* The head of a MenuFont (menu_font.h) with its tpage spelt as GPU bit-fields. */
 typedef struct {
     void *glyphs;
@@ -15,7 +16,6 @@ typedef struct {
     int pen_and_render_state[4];
 } MenuFontPage;
 void *pslz_decompress(void *, void *, int);
-void crt_memset(void *, int, int);
 
 void load_packed_tpage_tex(MenuFontPage *font, unsigned int page, void *src)
 {
@@ -32,15 +32,15 @@ void load_packed_tpage_tex(MenuFontPage *font, unsigned int page, void *src)
     LoadImage(&rect, pslz_decompress(buf, src, 0x8000));
     crt_memset(font, 0, 32);
     {
-        register unsigned int col __asm__("$7");
+        unsigned int col;
         font->base_clut = (tx >> 4) | (ty << 6);
         font->code = 0x64;
         font->tp_id = page;
         font->abr = 1;
         font->tp = 0;
         col = 0x80808000;
-        /* kept: the plain form compiles differently; cause not established */
-        __asm__ volatile("swl %0, 14(%1)" : : "r"(col), "r"(font) : "memory");
+        /* unaligned 24-bit store writes r/g/b while preserving sprite command byte */
+        __asm__ volatile("swl %1, %0" : "=m"(font->b) : "r"(col) : "memory");
     }
     DrawSync(0);
 }

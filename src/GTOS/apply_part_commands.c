@@ -1,10 +1,24 @@
 /* Part command lists: copies or percentage-scales database fields into a car parameter block
    (bits 0-9 dst, 10-19 src, 20-23 width, 24-31 op: 1 copies, others scale). */
 #include "part_table.h"
+#include "gt_crt.h"
+
+enum {
+    PART_CMD_COPY_U8 = 0,
+    PART_CMD_COPY_U16 = 1,
+    PART_CMD_COPY_U32 = 2,
+    PART_CMD_COPY_6B = 3,
+    PART_CMD_NOP = 4,
+    PART_CMD_COPY_12B = 5,
+    PART_CMD_COPY_13B = 6,
+    PART_CMD_COPY_17B = 7,
+    PART_CMD_COPY_19B = 8,
+    PART_CMD_SUBTABLE_36 = 9,
+    PART_CMD_SUBTABLE_37 = 10
+};
 
 extern unsigned int part_cmd_tbl36[];
 extern unsigned int part_cmd_tbl37[];
-void *crt_memcpy();
 
 void apply_part_commands(char *car, char *row, unsigned int *cmds, struct DbHdr *db)
 {
@@ -15,41 +29,41 @@ void apply_part_commands(char *car, char *row, unsigned int *cmds, struct DbHdr 
         if ((cmd >> 24) == 1) {
             int len;
             switch ((cmd >> 20) & 0xf) {
-            case 0:
+            case PART_CMD_COPY_U8:
                 *dst = *src;
                 len = 1;
                 break;
-            case 1:
+            case PART_CMD_COPY_U16:
                 *(unsigned short *)dst = *(unsigned short *)src;
                 len = 2;
                 break;
-            case 2:
+            case PART_CMD_COPY_U32:
                 *(unsigned int *)dst = *(unsigned int *)src;
                 len = 4;
                 break;
-            case 3:
+            case PART_CMD_COPY_6B:
                 len = 6;
                 break;
-            case 5:
+            case PART_CMD_COPY_12B:
                 len = 12;
                 break;
-            case 6:
+            case PART_CMD_COPY_13B:
                 len = 13;
                 break;
-            case 7:
+            case PART_CMD_COPY_17B:
                 len = 17;
                 break;
-            case 8:
+            case PART_CMD_COPY_19B:
                 len = 19;
                 break;
-            case 9:
+            case PART_CMD_SUBTABLE_36:
             {
                 int idx;
                 unsigned int *sub;
                 sub = part_cmd_tbl36;
                 idx = 36;
                 goto do_sub;
-            case 10:
+            case PART_CMD_SUBTABLE_37:
                 idx = 37;
                 sub = part_cmd_tbl37;
             do_sub:
@@ -59,7 +73,7 @@ void apply_part_commands(char *car, char *row, unsigned int *cmds, struct DbHdr 
                     apply_part_commands(car, tab->data + (*(short *)src - 1) * stride, sub, db);
                 }
             }
-            case 4:
+            case PART_CMD_NOP:
             default:
                 len = 0;
                 break;
@@ -69,7 +83,7 @@ void apply_part_commands(char *car, char *row, unsigned int *cmds, struct DbHdr 
             }
         } else {
             unsigned int mult = *(unsigned char *)src;
-            if (((cmd >> 20) & 0xf) == 0) {
+            if (((cmd >> 20) & 0xf) == PART_CMD_COPY_U8) {
                 *(unsigned char *)dst = (unsigned int)(*(unsigned char *)dst * mult) / 100;
             } else {
                 *(unsigned short *)dst = (unsigned int)(*(unsigned short *)dst * mult) / 100;
@@ -79,7 +93,7 @@ void apply_part_commands(char *car, char *row, unsigned int *cmds, struct DbHdr 
     }
 }
 
-unsigned int g_gtos_part_cmd_0[7] = { 0x01000057u, 0x01000488u, 0x01000889u, 0x01500c45u, 0x01003d18u, 0x0100407cu, 0x00000000u };
+unsigned int g_gtos_part_cmd_adjustment[7] = { 0x01000057u, 0x01000488u, 0x01000889u, 0x01500c45u, 0x01003d18u, 0x0100407cu, 0x00000000u };
 unsigned int g_gtos_part_cmd_2[4] = { 0x01000060u, 0x01000461u, 0x01000863u, 0x00000000u };
 unsigned int g_gtos_part_cmd_3[7] = { 0x0200002bu, 0x0200042cu, 0x02000864u, 0x02000c65u, 0x01001033u, 0x0100148bu, 0x00000000u };
 unsigned int g_gtos_part_cmd_4[5] = { 0x0200002bu, 0x0200042cu, 0x02000864u, 0x02000c65u, 0x00000000u };

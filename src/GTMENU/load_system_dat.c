@@ -1,93 +1,53 @@
+/* Load system.dat ("@(#)GTENV") into buf and point its table slots at the
+   packed tables that follow the header, each starting 4-byte aligned. */
+#include "system_dat_def.h"
 #include "system_dat.h"
-typedef struct {
-    int before_counts_padding[3];
-    short n0, n1, n2, n3, n4, after_counts_padding;
-    char *p18, *p1c, *p20, *p24, *p28, *p2c, *p30, *p34, *p38, *p3c, *p40, *p44;
-} SceneBuf;
-SceneBuf *cd_load_file_retry(int, int, int, int);
+#include "gtmenu_internal.h"
 
-int load_system_dat(int a0, int a1, int a2)
+
+#define ALIGN4(p) ((void *)(((unsigned int)(p) + 3) & -4))
+
+int load_system_dat(char *path, void *buf, int size)
 {
-    register SceneBuf *s __asm__("$17") = cd_load_file_retry(a0, a1, a2, 0);
-    register unsigned int p __asm__("$3");
-    int n1, n2, n3, n4;
+    SystemDat *s;
+    char *p;
+    int course_count, car_count, arcade_car_count, music_count, movie_count;
 
-    p = ((unsigned int)s + 75) & -4;
-    {
-        int n0 = s->n0;
-        s->p18 = (char *)p;
-        p = (unsigned int)skip_byte_records((char *)p, n0) + 3;
-        p &= -4;
-        s->p1c = (char *)p;
-        p = (p + n0 * 16 + 3) & -4;
-        {
-            register int record_count __asm__("$5") = n0;
-            register char *record_ptr __asm__("$4");
-            __asm__ volatile("" : "=r"(record_count) : "0"(record_count));
-            n1 = s->n1;
-            __asm__ volatile("" : "=r"(n1) : "0"(n1));
-            record_ptr = (char *)p;
-            __asm__ volatile("" : "=r"(record_ptr) : "0"(record_ptr));
-            s->p20 = (char *)p;
-            p = (unsigned int)skip_byte_records(record_ptr, record_count) + 3;
-            p &= -4;
-        }
-    }
-    {
-        int sz;
-        s->p24 = (char *)p;
-        __asm__ volatile("" : "=r"(n1) : "0"(n1));
-        sz = n1 * 6 + 32;
-        __asm__("" : "=r"(sz) : "0"(sz));
-        p = (p + sz + 3) & -4;
-        s->p28 = (char *)p;
-        p = (unsigned int)skip_pair_records((char *)p, n1) + 3;
-        p &= -4;
-        {
-            register int record_count __asm__("$5") = n1;
-            register char *record_ptr __asm__("$4");
-            __asm__ volatile("" : "=r"(record_count) : "0"(record_count));
-            n2 = s->n2;
-            __asm__ volatile("" : "=r"(n2) : "0"(n2));
-            record_ptr = (char *)p;
-            __asm__ volatile("" : "=r"(record_ptr) : "0"(record_ptr));
-            s->p2c = (char *)p;
-            p = (unsigned int)skip_byte_records(record_ptr, record_count) + 3;
-            p &= -4;
-        }
-    }
-    {
-        s->p30 = (char *)p;
-        __asm__ volatile("" : "=r"(n2) : "0"(n2));
-        p = (p + n2 * 2 + 3) & -4;
-    }
-    {
-        n3 = s->n3;
-        s->p34 = (char *)p;
-        p = (unsigned int)skip_byte_records((char *)p, n3) + 3;
-        p &= -4;
-        s->p38 = (char *)p;
-        p = (p + n3 * 8 + 3) & -4;
-        {
-            register int record_count __asm__("$5") = n3;
-            register char *record_ptr __asm__("$4");
-            __asm__ volatile("" : "=r"(record_count) : "0"(record_count));
-            n4 = s->n4;
-            __asm__ volatile("" : "=r"(n4) : "0"(n4));
-            record_ptr = (char *)p;
-            __asm__ volatile("" : "=r"(record_ptr) : "0"(record_ptr));
-            s->p3c = (char *)p;
-            p = (unsigned int)skip_byte_records(record_ptr, record_count) + 3;
-            p &= -4;
-        }
-    }
-    {
-        register int ret __asm__("$2") = 1;
-        __asm__ volatile("" : "=r"(ret) : "0"(ret));
-        s->p40 = (char *)p;
-        __asm__ volatile("" : "=r"(n4) : "0"(n4));
-        p = (p + n4 * 8 + 3) & -4;
-        s->p44 = (char *)p;
-        return ret;
-    }
+    s = cd_load_file_retry(path, buf, size, 0);
+    p = ALIGN4(s + 1);
+
+    course_count = s->course_count;
+    s->course_codes = p;
+    p = ALIGN4(skip_byte_records(p, course_count));
+    s->course_info = p;
+    p = ALIGN4(p + course_count * 16);
+    s->course_names = p;
+    car_count = s->car_count;
+    p = ALIGN4(skip_byte_records(p, course_count));
+
+    s->car_codes = p;
+    p = ALIGN4(p + (car_count * 6 + 32));
+    s->car_colors = p;
+    p = ALIGN4(skip_pair_records(p, car_count));
+    s->car_names = p;
+    arcade_car_count = s->arcade_car_count;
+    p = ALIGN4(skip_byte_records(p, car_count));
+
+    s->arcade_cars = p;
+    p = ALIGN4(p + arcade_car_count * 2);
+
+    music_count = s->music_count;
+    s->music_codes = p;
+    p = ALIGN4(skip_byte_records(p, music_count));
+    s->music_tracks = p;
+    p = ALIGN4(p + music_count * 8);
+    s->music_titles = p;
+    movie_count = s->movie_count;
+    p = ALIGN4(skip_byte_records(p, music_count));
+
+    s->movie_clips = (MovieClip *)p;
+    p = ALIGN4(p + movie_count * 8);
+    s->env_strings = p;
+
+    return 1;
 }

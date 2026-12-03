@@ -1,23 +1,9 @@
 /* Relocates a loaded model set: each model's parts, the shared tail block, then each model's CLUT. */
+#include <sys/types.h>
+#include <libgte.h>
+#include "car_model_render.h"
 #include "model.h"
-
-struct ModelEntry {
-    int id;
-    struct Model *model;
-};
-
-struct ModelSet {
-    char header[56];
-    void *tail;
-    unsigned short count;
-    unsigned short pad;
-    struct ModelEntry entries[1];
-};
-
-char *model_relocate(char *);
-void model_set_clut(struct Model *, unsigned int);
-void model_lod_square_dists(int);
-void *model_tail_relocate(char *);
+#include "gtos_internal.h"
 
 void model_set_relocate(char *base, unsigned int clut)
 {

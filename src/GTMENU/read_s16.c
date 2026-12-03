@@ -1,4 +1,6 @@
 /* Reads a 16-bit value stored low byte first from page data. */
+#include "gtmenu_internal.h"
+
 unsigned char *read_s16_le(unsigned char *p, short *value)
 {
     union {

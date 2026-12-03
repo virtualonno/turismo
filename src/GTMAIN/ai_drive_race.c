@@ -1,4 +1,7 @@
 #include "angle_delta.h"
+#include "gtmain_internal.h"
+#include "car_physics.h"
+
 typedef struct {
     int lead_padding;
     int pre_gain_padding;
@@ -103,12 +106,10 @@ int course_line_toward_2(int);
 int course_line_rejoin(int);
 void course_line_check_braking(Car *, int);
 void car_set_line(int, int);
-int car_set_drive_mode();
+int car_set_drive_mode(CarPhys *car, int mode);
 void car_apply_abs(Car *);
 void car_apply_tcs(Car *);
-int ai_clamp_control(int, int, int, int);
 int ai_sample_lookahead(Car *, int, int *, int *);
-int atan2_long(int, int);
 
 #ifdef VERSION_EU
 #define START_GRACE_TIME 2000
@@ -118,8 +119,8 @@ int atan2_long(int, int);
 
 static inline int dist_sq_fn(int *dxp, int *dyp)
 {
-    register int d __asm__("$2") = *dxp;
-    register long long p1 __asm__("$6") = (long long)d * d;
+    int d = *dxp;
+    long long p1 = (long long)d * d;
     long long p2;
     if (p1 < 0) {
         p1 += 4095;
@@ -264,18 +265,18 @@ int ai_drive_race(Car *car, int car_idx)
                     sy = gt_cos_tbl[vel_idx];
                 }
                 {
-                    int t1 = sy * dx;
-                    int t2;
-                    if (t1 < 0) {
-                        t1 += 4095;
+                    int term1 = sy * dx;
+                    int term2;
+                    if (term1 < 0) {
+                        term1 += 4095;
                     }
-                    t1 >>= 12;
-                    t2 = sx * dy;
-                    if (t2 < 0) {
-                        t2 += 4095;
+                    term1 >>= 12;
+                    term2 = sx * dy;
+                    if (term2 < 0) {
+                        term2 += 4095;
                     }
-                    t2 >>= 12;
-                    cross = t1 - t2;
+                    term2 >>= 12;
+                    cross = term1 - term2;
                 }
                 p3 = (long long)cross * spd;
                 if (p3 < 0) {
@@ -429,7 +430,7 @@ int ai_drive_race(Car *car, int car_idx)
                     int lap = car->lap;
                     if ((unsigned int)car->track_pos < half) {
                         if (lap >= max_laps + 1) {
-                            goto check_f3a;
+                            goto check_lap_pit_flag;
                         }
                         goto pit_ok;
                     } else {
@@ -437,7 +438,7 @@ int ai_drive_race(Car *car, int car_idx)
                             goto pit_ok;
                         }
                     }
-check_f3a:
+check_lap_pit_flag:
                     if ((car->f3a & 2) == 0) {
                         spd0 = car->target_spd0;
                         spd1 = car->target_spd1;
@@ -448,7 +449,7 @@ check_f3a:
             }
 pit_ok:
             if (g_gtmain_tire_temp_max != 0) {
-                if (pos < *(int *)((char *)entries + 60)) {
+                if (pos < entries[1].pos) {
                     spd0 = 0x21e54;
                     if (car->target_spd0 < spd0) {
                         spd0 = car->target_spd0;
@@ -458,8 +459,8 @@ pit_ok:
                         spd1 = car->target_spd1;
                     }
                     spd_mode = 4;
-                } else if (pos < *(int *)((char *)entries + 100) ||
-                           pos < *(int *)((char *)entries + pit_count * 40 - 100)) {
+                } else if (pos < entries[2].pos ||
+                           pos < entries[pit_count - 3].pos) {
                     spd0 = 0x1c56c;
                     spd1 = 0x1c56c;
                     spd_mode = 3;
@@ -659,4 +660,52 @@ done_lane:
         car->throttle = (abs_steer * car->throttle) / 4096;
         car->f10 = car->throttle;
     }
+}
+
+/* One frame of computer control for a car. */
+
+void car_start_throttle(CarPhys *car, int idx, int frames);
+
+/* A car's control inputs for the physics step, one per car in the
+ * scratchpad; car_drivetrain reads clutch. */
+typedef struct {
+    unsigned char f00;
+    unsigned char clutch;
+    unsigned char f02;
+    unsigned char f03;
+} ScratchCarInput;
+
+void car_update_ai(CarPhys *car, int ctrl, int idx)
+{
+    ScratchCarInput *entry;
+    CarCfg *cfg;
+
+    entry = &((ScratchCarInput *)0x1f8001fc)[idx];
+    car->shift_lock = 0;
+    entry->f00 = 0;
+    entry->f02 = car->gear;
+    if (car->flag_698 != 0) {
+        entry->clutch = 0;
+        car_start_throttle(car, idx, start_countdown_frames - g_gtmain_frame_rate_alias);
+    } else if (car->timer_0c != 0) {
+        entry->clutch = 0;
+        car_start_throttle(car, idx, car->timer_0c);
+    } else if (car->drive_mode == DRIVE_STOPPED) {
+        entry->clutch = 0;
+    } else {
+        cfg = &car->cfg;
+        if (car->clutch_state == 0) {
+            entry->clutch = 0;
+            if (car->rpm > (car->cfg.max_shift_rpm * 3) / 4) {
+                entry->clutch = 1;
+            }
+        } else {
+            entry->clutch = 1;
+            if (car->rpm < cfg->idle_rpm) {
+                entry->clutch = 0;
+            }
+        }
+        ai_drive_race(car, idx);
+    }
+    car->f69c = 0;
 }

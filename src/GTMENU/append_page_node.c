@@ -1,5 +1,6 @@
 /* Appends a node to a page node list: the list's first word is its head, its second its tail. */
 #include "page_node.h"
+#include "gtmenu_internal.h"
 
 int append_page_node(int list, int node)
 {

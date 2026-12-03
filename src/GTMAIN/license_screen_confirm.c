@@ -1,9 +1,7 @@
+#include "gtmain_internal.h"
+
 extern signed char g_gtmain_license_ui_choice;
 extern signed char g_gtmain_license_desc_scroll_max;
-extern short g_gtmain_finish_phase;
-int set_player_transmission(int);
-void start_license_test(void);
-void reset_license_scroll(void);
 
 void license_screen_confirm(void)
 {
@@ -24,4 +22,16 @@ void license_screen_confirm(void)
         return;
     }
     start_license_test();
+}
+
+void license_screen_exit(void)
+{
+    switch (g_gtmain_finish_phase) {
+    case 1:
+        *(char *)&g_gtmain_session_exit_code = 6;
+        break;
+    case 2:
+        g_gtmain_finish_phase = 1;
+        break;
+    }
 }

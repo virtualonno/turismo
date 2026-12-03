@@ -2,7 +2,7 @@
 #include "spu_voice.h"
 
 int gtmenu_voice_alloc(int prio);
-void xa_stream_sync_cb(int, struct VoiceDesc *);
+void gtmenu_voice_start(int, struct VoiceDesc *);
 
 void gtmenu_voice_play(signed char *handle, struct VoiceDesc *desc)
 {
@@ -13,6 +13,6 @@ void gtmenu_voice_play(signed char *handle, struct VoiceDesc *desc)
     if (idx >= 0) {
         g_gtmenu_spu_voice_state.voices[idx].active = 1;
         g_gtmenu_spu_voice_state.voices[idx].handle = handle;
-        xa_stream_sync_cb(idx, desc);
+        gtmenu_voice_start(idx, desc);
     }
 }

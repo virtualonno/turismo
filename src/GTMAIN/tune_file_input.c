@@ -1,6 +1,7 @@
 /* Tune file menu: Set Up, Change Parts, Save and Load Setting, and the screens they open. */
 #include "menu_scroll.h"
 #include "gt_screen_descriptor.h"
+#include "gtmain_internal.h"
 extern struct ScrollMenu tune_file_menu;
 extern struct GTScreenDescriptor memcard_screen;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -15,8 +16,6 @@ int tune_setup_input_us(void);
 int tune_setup_input(void);
 #endif
 int tune_screen_draw(int, int, int, int, int);
-int machine_status_init(void);
-int menu_screen_noop(void);
 
 struct GTScreenDescriptor tune_setup_screen = {
     0,
@@ -48,17 +47,16 @@ asm("\t.globl g_gtmain_eu_tune_setup_pages\ng_gtmain_eu_tune_setup_pages = tune_
 #endif
 #endif
 extern struct GTScreenDescriptor g_gtmain_change_parts_screen_desc;
-extern int g_gtmain_tune_mc_reload_pending;
-extern int g_gtmain_menu_runner_ptr;
-void mc_set_draw_callback();
-void tune_part_sprites_draw();
 
-void rebuild_player_car_spec(void);
-int menu_stack_push(struct GTScreenDescriptor *);
-void menu_set_fade_speed(int);
-void menu_play_sfx_gtmain(int);
-void menu_bgm_poll(void);
-void mc_prepare_setting_file(int, int);
+
+enum {
+    TUNE_FILE_ACT_CANCEL = -2,
+    TUNE_FILE_ACT_SETUP = 0,
+    TUNE_FILE_ACT_CHANGE_PARTS = 1,
+    TUNE_FILE_ACT_SAVE = 2,
+    TUNE_FILE_ACT_LOAD = 3,
+    TUNE_FILE_ACT_EXIT = 4
+};
 
 int tune_file_input(void)
 {
@@ -77,12 +75,12 @@ int tune_file_input(void)
         }
         menu_set_fade_speed(1);
         switch (scroll_menu_input(&tune_file_menu, (unsigned short *)(input + 2))) {
-        case 4:
-        case -2:
+        case TUNE_FILE_ACT_EXIT:
+        case TUNE_FILE_ACT_CANCEL:
             menu_play_sfx_gtmain(4);
             result = 1;
             break;
-        case 2:
+        case TUNE_FILE_ACT_SAVE:
             menu_play_sfx_gtmain(4);
             mc_prepare_setting_file((int)menu_bgm_poll, 0);
             mc_set_draw_callback(tune_part_sprites_draw);
@@ -90,7 +88,7 @@ int tune_file_input(void)
             menu_stack_push(screen);
             result = 3;
             break;
-        case 3:
+        case TUNE_FILE_ACT_LOAD:
             *(char *)&g_gtmain_tune_mc_reload_pending = 1;
             menu_play_sfx_gtmain(4);
             mc_prepare_setting_file((int)menu_bgm_poll, 1);
@@ -99,13 +97,13 @@ int tune_file_input(void)
             menu_stack_push(screen);
             result = 3;
             break;
-        case 0:
+        case TUNE_FILE_ACT_SETUP:
             menu_play_sfx_gtmain(4);
             screen = &tune_setup_screen;
             menu_stack_push(screen);
             result = 3;
             break;
-        case 1:
+        case TUNE_FILE_ACT_CHANGE_PARTS:
             menu_play_sfx_gtmain(4);
             screen = &g_gtmain_change_parts_screen_desc;
             menu_stack_push(screen);

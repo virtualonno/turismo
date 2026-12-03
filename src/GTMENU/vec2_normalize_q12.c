@@ -1,5 +1,3 @@
-int fixed_sqrt();
-
 #include <sys/types.h>
 #include <libgte.h>
 int fixed_sqrt(int, int);

@@ -2,15 +2,13 @@
 #include "championship_stage.h"
 #include "race_font.h"
 #include "race_labels.h"
+#include "gtmain_internal.h"
 
 extern struct RaceResultLabel g_gtmain_caption_test_run_entry[];
 extern struct RaceResultLabel g_gtmain_caption_qualify_entry[];
 extern struct RaceResultLabel g_gtmain_caption_course_name_entry[];
-extern short start_countdown_seconds;
-void draw_start_countdown();
 int font_set_face();
 int font_set_tint();
-int font_print_string();
 void draw_championship_start_caption(int ot, int y, int stage, int second_line)
 {
     if (start_countdown_seconds != 0) {

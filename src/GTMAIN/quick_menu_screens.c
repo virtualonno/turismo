@@ -3,6 +3,7 @@
 #include "menu_scroll.h"
 #include "gt_screen_descriptor.h"
 #include "quick_menu.h"
+#include "gtmain_internal.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #include "gtmain_race_menu_data_west.inc"
@@ -10,7 +11,6 @@
 #include "gtmain_race_menu_data_jp.inc"
 #endif
 
-void menu_bgm_play(int);
 
 static int quick_menu_hifi_init(void)
 {

@@ -8,14 +8,32 @@ enum {
     PAD_KIND_ANALOG
 };
 
+/* Action indices inside PadBindings.button[]. */
+enum {
+    PAD_ACTION_STEER = 2,
+    PAD_ACTION_ACCEL = 3,
+    PAD_ACTION_BRAKE = 4
+};
+
 /* The button code bound to each of the nine driving actions. */
 struct PadBindings {
-    char button[9];
+    unsigned char button[9];
+};
+
+/* Steering center/dead-zone/lock and accel/brake pedal endpoints for the neGcon. */
+struct NegconAxisCalib {
+    unsigned char steer_center;
+    unsigned char steer_dead_zone;
+    unsigned char steer_max_offset;
+    unsigned char accel_lo;
+    unsigned char accel_hi;
+    unsigned char brake_lo;
+    unsigned char brake_hi;
 };
 
 struct AnalogPadConfig {
     struct PadBindings bindings;
-    char axis[7];
+    struct NegconAxisCalib calib;
 };
 
 struct NegconConfig {

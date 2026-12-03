@@ -1,8 +1,7 @@
 /* Starts filling primitive buffer idx from its base. */
-extern int g_boot_prim_buf_size;
-extern int g_boot_prim_buf_cur;
+#include "boot_internal.h"
+
 extern int g_boot_prim_buf_end;
-extern int g_boot_prim_buf_base[2];
 extern int g_boot_prim_buf_idx;
 
 void prim_buf_reset(int idx)

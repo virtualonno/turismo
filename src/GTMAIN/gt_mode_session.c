@@ -1,6 +1,19 @@
+#include <stdio.h>
+#include "game_mode.h"
+
+typedef struct {
+    unsigned char screen_mode;
+    unsigned char game_mode;
+    unsigned char sub_mode;
+    unsigned char reserved;
+    unsigned char event_index;
+    unsigned char car_slot;
+    unsigned short car_id;
+} SessionSettings;
+
 extern int replay_mode;
 extern int frame_rate_mode;
-extern int g_gtmain_race_lap_limit;
+extern short g_gtmain_race_lap_limit;
 extern int g_gtmain_pit_menu_variant;
 extern unsigned char g_gtmain_configured_car_count;
 extern unsigned char current_course;
@@ -17,10 +30,13 @@ extern char g_gtmain_car_param_db_buf[];
 extern unsigned char g_gtmain_selectable_lap_counts[];
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern const char *g_gtmain_jp_pause_race_items[];
-/* The pointer table lives with the other pause lists. Expose its low half to as. */
-#define SET_PAUSE_CHOICES() {     const char **choices;     __asm__("lui %0, %%hi(g_gtmain_jp_pause_race_items)" : "=r"(choices));     __asm__("addiu %0, %0, %%lo(g_gtmain_jp_pause_race_items)" : "=r"(choices) : "0"(choices));     set_pause_menu_items(choices); }
+asm("\t.extern\tg_gtmain_jp_pause_race_items, 16\n");
 #endif
 #if defined(VERSION_US) || defined(VERSION_EU)
+extern unsigned char g_gtmain_eu_pause_race_ids[];
+extern unsigned char g_gtmain_eu_pause_ghost_ids[];
+asm("\t.extern\tg_gtmain_eu_pause_race_ids, 4\n"
+    "\t.extern\tg_gtmain_eu_pause_ghost_ids, 5\n");
 /* Course keys precede the dispatch jump table in Western builds. */
 extern const char course_n_00n[8];
 extern const char course_t_rdn[8];
@@ -95,31 +111,35 @@ char *k_gtmain_arcade_course_name_table[] = {
 #endif
 
 void init_race_car_specs(char *, int, int, int);
-int garage_add_car();
+int garage_add_car(char *);
 void clear_opponent_lineup(void);
-void validate_ghost_replay();
+void validate_ghost_replay(void);
 void init_ghost_car_spec(int);
-int load_race_car_models();
+int load_race_car_models(void);
 void build_car_tinted_palettes(int);
-void load_trophy_models();
+void load_trophy_models(void);
 void load_free_run_records(int);
-void store_free_run_record();
+void store_free_run_record(int);
 void set_speed_test_title(int);
 void load_speed_test_best(int);
 void store_speed_test_record(int);
 void reset_loaded_course(void);
 void load_course(int);
 void clear_battle_times(void);
-int battle_result();
+int battle_result(void);
 int race_and_replay(void);
 void select_2p_course(void);
 void update_car_dirt_level(void);
-void run_championship_session();
+void run_championship_session(void);
 void init_license_test(void);
 int license_store_result(void);
 int run_race_loop(void);
+#if defined(VERSION_US) || defined(VERSION_EU)
+void set_pause_menu_items(char **table);
+#else
 void set_pause_menu_items(char **);
-void set_race_result_headings();
+#endif
+void set_race_result_headings(int);
 void load_race_sfx_bank(int);
 int quick_menu_gt_hifi(int);
 int quick_menu_time_trial(int);
@@ -129,18 +149,9 @@ int quick_menu_400m(int);
 int quick_menu_1000m(int);
 int max_speed_menu(int);
 int license_result_menu(int, int, int);
-int find_course_by_name(int);
-void printf(char *, ...);
+int find_course_by_name(char *);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-/* The pause lists precede the race dispatcher's course tables. */
-#define SET_WEST_PAUSE_CHOICES(symbol) { \
-    unsigned char *choices; \
-    __asm__("lui %0, %%hi(" #symbol ")" : "=r"(choices)); \
-    __asm__("addiu %0, %0, %%lo(" #symbol ")" : "=r"(choices) : "0"(choices)); \
-    set_pause_menu_items(choices); \
-}
-#else
+#if !defined(VERSION_US) && !defined(VERSION_EU)
 char g_gtmain_default_steer_axis_cal[4] = { 0x80, 0x25, 0x78, 0 };
 char g_gtmain_default_pedal_axis_cal[4] = { 0, 0xff, 0, 0 };
 unsigned char g_gtmain_license_ui_phase = 0;
@@ -156,156 +167,157 @@ asm("\t.globl\tg_gtmain_license_ui_choice_count\ng_gtmain_license_ui_choice_coun
     "\t.globl\tg_gtmain_license_test_outcome\ng_gtmain_license_test_outcome = license_result\n"
     "\t.globl\tg_gtmain_license_test_trophy\ng_gtmain_license_test_trophy = license_result_medal\n");
 #endif
-int garage_add_car_west(char *);
-void set_pause_menu_items();
+
+#define SESSION ((SessionSettings *)g_gtmain_session_settings)
 
 void run_gt_mode_session(void)
 {
     int mode;
-    int s0;
-    int s1;
-    int s2;
+    int flags;
+    int submode;
+    int menu_arg;
     int r;
 
-    mode = (unsigned char)g_gtmain_session_settings[1];
+    mode = SESSION->game_mode;
     *(char *)&g_gtmain_pit_menu_variant = 2;
-    if (mode != 4) {
+    if (mode != GAME_MODE_LICENSE) {
         load_race_sfx_bank(0);
     }
 
     switch (mode) {
-    case 4:
+    case GAME_MODE_LICENSE:
         load_race_sfx_bank(1);
         load_trophy_models();
         clear_opponent_lineup();
-    L_arcade_course:
+    license_next_test:
         init_license_test();
-    L_arcade_retry:
-        s1 = -1;
-        s0 = 0;
+    license_retry:
+        submode = -1;
+        flags = 0;
 #if defined(VERSION_US) || defined(VERSION_EU)
         g_gtmain_race_finished_flag = 0;
 #endif
         replay_mode = 0;
         g_gtmain_game_day_counter++;
-        s2 = -1;
+        menu_arg = -1;
         r = run_race_loop();
         if (r != 4 && r != 6) {
-            s1 = license_store_result();
-            s2 = s1 >> 24;
-            s0 = (s1 >> 16) & 0xff;
-            s1 &= 0xffff;
+            submode = license_store_result();
+            menu_arg = submode >> 24;
+            flags = (submode >> 16) & 0xff;
+            submode &= 0xffff;
         }
-        if ((s0 & 2) != 0) {
-            if (
-#if defined(VERSION_US) || defined(VERSION_EU)
-                garage_add_car_west((char *)g_gtmain_special_demo_car_codes[(unsigned char)g_gtmain_session_settings[4]])
-#else
-                garage_add_car(g_gtmain_special_demo_car_codes[(unsigned char)g_gtmain_session_settings[4]])
-#endif
-                != 0) {
-                s0 |= 4;
+        if ((flags & 2) != 0) {
+            if (garage_add_car((char *)g_gtmain_special_demo_car_codes[SESSION->event_index]) != 0) {
+                flags |= 4;
             }
         }
-    L_arcade_menu:
-        switch (license_result_menu(s1, s2, s0)) {
-        case 1:
-            goto L_arcade_retry;
-        case 2:
-            goto L_arcade_course;
-        case 0:
-            replay_mode = 1;
-            s1 = -1;
-            run_race_loop();
-            s0 = 0;
-            s2 = -1;
-            goto L_arcade_menu;
+    license_menu:
+        {
+            enum {
+                LIC_MENU_REPLAY = 0,
+                LIC_MENU_RETRY = 1,
+                LIC_MENU_NEXT = 2
+            };
+            switch (license_result_menu(submode, menu_arg, flags)) {
+            case LIC_MENU_RETRY:
+                goto license_retry;
+            case LIC_MENU_NEXT:
+                goto license_next_test;
+            case LIC_MENU_REPLAY:
+                replay_mode = 1;
+                submode = -1;
+                run_race_loop();
+                flags = 0;
+                menu_arg = -1;
+                goto license_menu;
+            }
         }
         break;
 
-    case 5:
-        s1 = (unsigned char)g_gtmain_session_settings[2];
-        switch (s1) {
+    case GAME_MODE_SPECIAL_EVENT:
+        submode = SESSION->sub_mode;
+        switch (submode) {
         case 0:
         case 1:
             g_gtmain_configured_car_count = 1;
-            *(short *)&g_gtmain_race_lap_limit = 1;
-            current_course = find_course_by_name((int)TRACK_COURSE_LICENSE);
+            g_gtmain_race_lap_limit = 1;
+            current_course = find_course_by_name((char *)TRACK_COURSE_LICENSE);
             clear_opponent_lineup();
             init_race_car_specs(g_gtmain_car_param_db_buf, 2, 5, 3);
-            *(short *)&g_gtmain_session_settings[6] = (unsigned short)g_gtmain_player_car_ids[0];
-            set_speed_test_title((unsigned char)g_gtmain_session_settings[2]);
+            SESSION->car_id = (unsigned short)g_gtmain_player_car_ids[0];
+            set_speed_test_title(SESSION->sub_mode);
 #if defined(VERSION_US) || defined(VERSION_EU)
-            SET_WEST_PAUSE_CHOICES(g_gtmain_eu_pause_race_ids);
+            set_pause_menu_items(g_gtmain_eu_pause_race_ids);
 #else
-            SET_PAUSE_CHOICES();
+            set_pause_menu_items((char **)g_gtmain_jp_pause_race_items);
 #endif
-        L_tc_retry:
+        speed_test_retry:
             g_gtmain_player_car_slot_meta[0] = 0;
-            load_speed_test_best(s1);
+            load_speed_test_best(submode);
 #if defined(VERSION_US) || defined(VERSION_EU)
             g_gtmain_race_finished_flag = 0;
 #endif
             replay_mode = 0;
-            s2 = 1;
-            s0 = run_race_loop();
+            menu_arg = 1;
+            flags = run_race_loop();
             update_car_dirt_level();
-            if (s0 != 4) {
-                store_speed_test_record(s1);
+            if (flags != 4) {
+                store_speed_test_record(submode);
             }
-        L_tc_menu:
-            if (s1 == 0) {
-                r = quick_menu_400m(s2);
+        speed_test_menu:
+            if (submode == 0) {
+                r = quick_menu_400m(menu_arg);
             } else {
-                r = quick_menu_1000m(s2);
+                r = quick_menu_1000m(menu_arg);
             }
             if (r == -1) {
                 break;
             }
             if (r != 0) {
-                goto L_tc_retry;
+                goto speed_test_retry;
             }
             replay_mode = 1;
             run_race_loop();
-            goto L_tc_menu;
+            goto speed_test_menu;
 
         case 2:
             g_gtmain_configured_car_count = 1;
-            *(short *)&g_gtmain_race_lap_limit = 1;
-            current_course = find_course_by_name((int)TRACK_MAX_SPEED);
+            g_gtmain_race_lap_limit = 1;
+            current_course = find_course_by_name((char *)TRACK_MAX_SPEED);
             clear_opponent_lineup();
             init_race_car_specs(g_gtmain_car_param_db_buf, 2, 5, 3);
-            *(short *)&g_gtmain_session_settings[6] = (unsigned short)g_gtmain_player_car_ids[0];
+            SESSION->car_id = (unsigned short)g_gtmain_player_car_ids[0];
             set_speed_test_title(2);
 #if defined(VERSION_US) || defined(VERSION_EU)
-            SET_WEST_PAUSE_CHOICES(g_gtmain_eu_pause_race_ids);
+            set_pause_menu_items(g_gtmain_eu_pause_race_ids);
 #else
-            SET_PAUSE_CHOICES();
+            set_pause_menu_items((char **)g_gtmain_jp_pause_race_items);
 #endif
-        L_ms_retry:
+        max_speed_retry:
             g_gtmain_player_car_slot_meta[0] = 0;
             load_speed_test_best(2);
 #if defined(VERSION_US) || defined(VERSION_EU)
             g_gtmain_race_finished_flag = 0;
 #endif
             replay_mode = 0;
-            s1 = 1;
-            s0 = run_race_loop();
+            submode = 1;
+            flags = run_race_loop();
             update_car_dirt_level();
-            if (s0 != 4) {
+            if (flags != 4) {
                 store_speed_test_record(2);
             }
-        L_ms_menu:
-            r = max_speed_menu(s1);
+        max_speed_menu:
+            r = max_speed_menu(submode);
             if (r == -1) {
                 break;
             }
             if (r != 0) {
-                goto L_ms_retry;
+                goto max_speed_retry;
             }
             replay_mode = 1;
             run_race_loop();
-            goto L_ms_menu;
+            goto max_speed_menu;
 
         case 3:
         case 4:
@@ -314,8 +326,8 @@ void run_gt_mode_session(void)
         case 7:
         case 8:
         case 9:
-            g_gtmain_session_settings[1] = 3;
-            g_gtmain_session_settings[4] = s1 + 12;
+            SESSION->game_mode = GAME_MODE_CHAMPIONSHIP;
+            SESSION->event_index = submode + 12;
             run_championship_session();
             break;
 
@@ -324,14 +336,14 @@ void run_gt_mode_session(void)
         }
         break;
 
-    case 3:
+    case GAME_MODE_CHAMPIONSHIP:
         run_championship_session();
         break;
 
-    case 1:
-        g_gtmain_course_ranking_idx = (unsigned char)g_gtmain_session_settings[2];
-        current_course = find_course_by_name(((int *)k_gtmain_course_name_table)[g_gtmain_course_ranking_idx]);
-        *(short *)&g_gtmain_race_lap_limit = 2;
+    case GAME_MODE_TIME_TRIAL:
+        g_gtmain_course_ranking_idx = SESSION->sub_mode;
+        current_course = find_course_by_name((char *)k_gtmain_course_name_table[g_gtmain_course_ranking_idx]);
+        g_gtmain_race_lap_limit = 2;
         g_gtmain_configured_car_count = 1;
         validate_ghost_replay();
         clear_opponent_lineup();
@@ -346,91 +358,91 @@ void run_gt_mode_session(void)
         }
         init_ghost_car_spec(2);
 #if defined(VERSION_US) || defined(VERSION_EU)
-        SET_WEST_PAUSE_CHOICES(g_gtmain_eu_pause_ghost_ids);
+        set_pause_menu_items(g_gtmain_eu_pause_ghost_ids);
 #else
-        SET_PAUSE_CHOICES();
+        set_pause_menu_items((char **)g_gtmain_jp_pause_race_items);
 #endif
-    L_tt_retry:
+    time_trial_retry:
         g_gtmain_player_car_slot_meta[0] = 0;
         load_free_run_records(0);
-        s0 = 1;
+        flags = 1;
         if (race_and_replay() != 4) {
             store_free_run_record(0);
         }
-    L_tt_menu:
-        r = quick_menu_time_trial(s0);
+    time_trial_menu:
+        r = quick_menu_time_trial(flags);
         if (r == -1) {
             break;
         }
         if (r == 0) {
             replay_mode = 1;
             run_race_loop();
-            goto L_tt_menu;
+            goto time_trial_menu;
         }
         init_ghost_car_spec(2);
-        goto L_tt_retry;
+        goto time_trial_retry;
 
-    case 2:
-        g_gtmain_course_ranking_idx = (unsigned char)g_gtmain_session_settings[4];
+    case GAME_MODE_2P_BATTLE:
+        g_gtmain_course_ranking_idx = SESSION->event_index;
         g_gtmain_player_car_slot_meta[0] = 0;
         g_gtmain_player_car_slot_meta[3] = 1;
-        current_course = find_course_by_name(k_gtmain_arcade_course_name_table[g_gtmain_course_ranking_idx]);
+        current_course = find_course_by_name((char *)k_gtmain_arcade_course_name_table[g_gtmain_course_ranking_idx]);
         printf("Battle course = %d\n", g_gtmain_course_ranking_idx);
         select_2p_course();
         g_gtmain_configured_car_count = 2;
-        *(short *)&g_gtmain_race_lap_limit = g_gtmain_selectable_lap_counts[g_gtmain_sim_2p_lap_index];
+        g_gtmain_race_lap_limit = g_gtmain_selectable_lap_counts[g_gtmain_sim_2p_lap_index];
         clear_opponent_lineup();
         init_race_car_specs(g_gtmain_car_param_db_buf, 2, 2, 3);
         reset_loaded_course();
         set_race_result_headings(0);
-    L_bat_retry:
+    battle_retry:
         clear_battle_times();
-        s0 = 1;
+        flags = 1;
         if (race_and_replay() != 4) {
             battle_result();
         }
-    L_bat_menu:
-        r = quick_menu_2p_battle(s0);
+    battle_menu:
+        r = quick_menu_2p_battle(flags);
         if (r == -1) {
             break;
         }
         if (r != 0) {
-            goto L_bat_retry;
+            goto battle_retry;
         }
         replay_mode = 1;
         run_race_loop();
-        goto L_bat_menu;
+        goto battle_menu;
 
-    case 6:
-        g_gtmain_course_ranking_idx = (unsigned char)g_gtmain_session_settings[2];
-        g_gtmain_session_settings[1] = 1;
+    case GAME_MODE_HIFI:
+        g_gtmain_course_ranking_idx = SESSION->sub_mode;
+        SESSION->game_mode = GAME_MODE_TIME_TRIAL;
         frame_rate_mode = 1;
-        current_course = find_course_by_name(((int *)k_gtmain_hifi_course_name_table)[g_gtmain_course_ranking_idx]);
-        *(short *)&g_gtmain_race_lap_limit = 2;
+        current_course = find_course_by_name((char *)k_gtmain_hifi_course_name_table[g_gtmain_course_ranking_idx]);
+        g_gtmain_race_lap_limit = 2;
         validate_ghost_replay();
         g_gtmain_configured_car_count = 1;
         clear_opponent_lineup();
         reset_loaded_course();
         init_race_car_specs(g_gtmain_car_param_db_buf, 2, 1, 3);
         set_race_result_headings(0);
-    L_spot_retry:
+    hifi_retry:
         g_gtmain_player_car_slot_meta[0] = 0;
         load_free_run_records(1);
-        s0 = 1;
+        flags = 1;
         if (race_and_replay() != 4) {
             store_free_run_record(1);
         }
-    L_spot_menu:
-        r = quick_menu_gt_hifi(s0);
+    hifi_menu:
+        r = quick_menu_gt_hifi(flags);
         if (r == -1) {
             break;
         }
         if (r != 0) {
-            goto L_spot_retry;
+            goto hifi_retry;
         }
         replay_mode = 1;
         run_race_loop();
-        goto L_spot_menu;
+        goto hifi_menu;
     }
 }
 

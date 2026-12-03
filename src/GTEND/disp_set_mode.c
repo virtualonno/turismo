@@ -5,19 +5,16 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-/* A row of the mode table: only its first five columns are read. */
-typedef struct {
-    unsigned short flag, w, h, x2, y2, unused_columns[5];
-} ModeInfo;
 #include "disp_state.h"
-extern ModeInfo k_gtend_display_mode_table[];
+#include "video_mode_info.h"
+extern VideoModeInfo k_gtend_display_mode_table[];
 extern DispState g_gtend_disp;
 
 void disp_set_mode(int flags)
 {
     int mode = flags & 7;
     DispState *ds = &g_gtend_disp;
-    ModeInfo *m = &k_gtend_display_mode_table[mode];
+    VideoModeInfo *m = &k_gtend_display_mode_table[mode];
     int i;
     int mode_flag;
 

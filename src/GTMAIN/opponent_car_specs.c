@@ -1,13 +1,146 @@
-extern unsigned short g_gtmain_ai_car_packed_base[];
-extern char g_gtmain_car_specs[];
-void *find_car_spec_record(int, char *, int);
-void build_car_spec_from_parts(char *, void *, char *);
+#include "car_setup.h"
+#include "engine_curve.h"
+#include "part_table.h"
+#include "gtmain_internal.h"
+#include "game_mode.h"
+#include "record_store.h"
+#include "start_kind.h"
+#include "gt_crt.h"
 
-void build_opponent_car_specs(char *a0, int a1)
+void build_car_spec_from_parts(CarSpec *, TuneCar *, struct DbHdr *);
+
+void build_opponent_car_specs(char *db, int section)
 {
     int i;
     for (i = 1; i < 6; i++) {
-        void *p = find_car_spec_record(g_gtmain_ai_car_packed_base[i] & 0x1ff, a0, a1);
-        build_car_spec_from_parts(g_gtmain_car_specs + i * 386, p, a0);
+        void *p = find_car_spec_record(g_gtmain_ai_car_packed_base[i] & 0x1ff, db, section);
+        build_car_spec_from_parts((CarSpec *)(g_gtmain_car_specs + i * 386), (TuneCar *)p, (struct DbHdr *)db);
     }
 }
+
+/* Race car specs: builds each car's runtime spec from the car and part database, and reads
+   that database's tables and part names. */
+
+asm("\t.extern\tg_gtmain_car_param_db_buf, 0x1060\n");
+extern char g_gtmain_car_param_db_buf[0x1060];
+
+extern char g_gtmain_replay_primary_spec_param;
+extern char g_gtmain_p2_car_entry[];
+
+void init_race_car_specs(char *buf, int start_kind, int game_mode, int opponent_table)
+{
+    int n;
+    int i;
+
+    g_gtmain_replay_primary_spec_param = opponent_table;
+    load_carinf_db((int)buf);
+    build_opponent_car_specs(buf, opponent_table);
+    n = 1;
+    switch (game_mode) {
+    case GAME_MODE_2P_BATTLE:
+        switch (start_kind) {
+        case START_GTOS:
+            load_arcade_player_car_gtmain(0, buf);
+            load_arcade_player_car_gtmain(1, buf);
+            break;
+        case START_GTMENU:
+            load_player_car_record(0, (int)&g_gtmain_player_car_entry, (int)buf);
+            load_player_car_record(1, (int)g_gtmain_p2_car_entry, (int)buf);
+            break;
+        }
+        n = 2;
+        break;
+    case GAME_MODE_TIME_TRIAL:
+        load_player_car_record(1, (int)g_gtmain_replay_ghost_car_spec, (int)buf);
+        n = 2;
+    default:
+        switch (start_kind) {
+        case START_GTOS:
+            load_arcade_player_car_gtmain(0, buf);
+            break;
+        case START_GTMENU:
+            load_garage_player_car(0, g_gtmain_garage_record_store.current, (int)buf);
+            break;
+        }
+        break;
+    }
+    for (i = 0; i < n; i++) {
+        build_car_spec_from_parts((CarSpec *)(g_gtmain_car_specs + i * 386), (TuneCar *)(g_gtmain_player_car_records + i * 96), (struct DbHdr *)buf);
+    }
+}
+
+void rebuild_player_car_spec(void)
+{
+    build_car_spec_from_parts((CarSpec *)g_gtmain_car_specs, (TuneCar *)g_gtmain_player_car_records, (struct DbHdr *)g_gtmain_car_param_db_buf);
+}
+
+
+static int car_db_lookup_name_by_index(int id)
+{
+    char *rows = (char *)car_db_section_ptr(13);
+#if defined(VERSION_US) || defined(VERSION_EU)
+    return car_name_by_index(find_car_index_by_code((int)(rows + (id * 424 - 424))));
+#else
+    return car_name_by_index(find_car_index_by_code((int)(rows + (id * 448 - 448))));
+#endif
+}
+
+int car_db_section_ptr(int table)
+{
+    struct DbHdr *db = (struct DbHdr *)g_gtmain_car_param_db_buf;
+
+    return (int)((struct Tab *)((char *)db + db->ents[table].off))->data;
+}
+
+int car_db_section_count(int table)
+{
+    struct DbHdr *db = (struct DbHdr *)g_gtmain_car_param_db_buf;
+
+    return ((struct Tab *)((char *)db + db->ents[table].off))->count;
+}
+
+/* Copies a part's name into name: the texts its row refers to, each reference a group in
+   the high half and an entry in the low half. */
+void format_car_part_name(int table, int id, char *name)
+{
+    struct DbHdr *db = (struct DbHdr *)g_gtmain_car_param_db_buf;
+    struct Tab *tab;
+    unsigned int *refs;
+    unsigned int ref;
+
+    tab = (struct Tab *)((char *)db + db->ents[table].off);
+    refs = (unsigned int *)part_info_ptr(table, id, (int)db);
+    ref = refs[0];
+    crt_strcpy(name, skip_packed_entries(tab->text->groups[ref >> 16], ref & 0xffff) + 1);
+    ref = refs[1];
+    crt_strcat(name, skip_packed_entries(tab->text->groups[ref >> 16], ref & 0xffff) + 1);
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+    switch (table) {
+    case 15:
+    case 17:
+    case 21:
+    case 28:
+        return;
+    }
+    ref = refs[2];
+    crt_strcat(name, skip_packed_entries(tab->text->groups[ref >> 16], ref & 0xffff) + 1);
+#endif
+}
+
+void refresh_player_car_spec(void)
+{
+    build_car_spec_from_parts((CarSpec *)g_gtmain_car_specs, (TuneCar *)g_gtmain_player_car_records, (struct DbHdr *)g_gtmain_car_param_db_buf);
+}
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+asm("\t.globl\tget_part_name\nget_part_name = format_car_part_name\n");
+#endif
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+asm("\t.globl\tget_part_count\nget_part_count = car_db_section_count\n");
+#endif
+asm("\t.globl\tget_car_name_stub\nget_car_name_stub = car_db_lookup_name_by_index\n");
+#ifdef VERSION_US
+asm("\t.globl\tpart_count_stub_us\npart_count_stub_us = car_db_section_count\n");
+#endif
+#ifdef VERSION_EU
+asm("\t.globl\tpart_count_stub_eu\npart_count_stub_eu = car_db_section_count\n");
+#endif

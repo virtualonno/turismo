@@ -1,8 +1,9 @@
-/* Init of the Records screen showing course rankings: the course grid and its empty scroll rows. */
 #include "arcade_unlock.h"
 #include "menu_scroll.h"
 #include "scroll_menu.h"
 #include "quick_menu.h"
+#include "gtmain_internal.h"
+/* Init of the Records screen showing course rankings: the course grid and its empty scroll rows. */
 
 struct RecordsMenuItem {
     volatile unsigned char flags;
@@ -24,10 +25,7 @@ struct RecordsMenu {
 };
 
 extern char g_gtmain_menu_work_area[];
-extern char g_gtmain_records_course_grid_state[];
-extern char g_gtos_frontend_scroll_state[];
 extern char k_gtmain_empty_label_str[];
-void tab_bar_reset(int);
 
 int ranking_records_init(void)
 {
@@ -55,7 +53,7 @@ int ranking_records_init(void)
         }
         row_count = 8;
     }
-    tab_bar_reset((int)menu);
+    tab_bar_reset((struct MenuState *)menu);
     menu->items = work->items;
     menu->count = item_count;
     menu->selected = state->course;
@@ -71,4 +69,25 @@ int ranking_records_init(void)
     list->items = work->rows + 1;
     scroll_menu_reset_gtmain(list);
     return 0;
+}
+
+/* Update of the challenge Records screen: scrolls its list and leaves on cancel or a choice. */
+
+int challenge_records_update(void)
+{
+    char *pad = g_gtmain_menu_runner_ptr;
+    int ret = 0;
+    menu_bgm_poll();
+    if (pad[0] != 0) {
+        int r = scroll_menu_input((struct ScrollMenu *)g_gtos_frontend_scroll_state, pad + 2);
+        scroll_menu_clamp_window(g_gtos_frontend_scroll_state);
+        if (r == -2) {
+            menu_play_sfx_gtmain(2);
+            ret = 1;
+        } else if (r != -1) {
+            menu_play_sfx_gtmain(4);
+            ret = 1;
+        }
+    }
+    return ret;
 }

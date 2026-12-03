@@ -1,12 +1,8 @@
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-} __attribute__((aligned(4))) TextExtent;
+#include "page_layout_types.h"
 
 extern short g_gtmenu_page_font_width;
-extern unsigned short g_gtmenu_page_font_vmetrics[];
 
-TextExtent measure_text_span(TextExtent a0, char *a1)
+PageCursorPoint measure_text_span(PageCursorPoint extent, char *text)
 {
     int i;
     int w;
@@ -15,8 +11,8 @@ TextExtent measure_text_span(TextExtent a0, char *a1)
     i = 0;
     cw = g_gtmenu_page_font_width;
     w = 0;
-    while (a1[i] != 0) {
-        if ((unsigned char)a1[i] & 0x80) {
+    while (text[i] != 0) {
+        if ((unsigned char)text[i] & 0x80) {
             w += cw;
             i += 2;
         } else {
@@ -24,7 +20,7 @@ TextExtent measure_text_span(TextExtent a0, char *a1)
             i++;
         }
     }
-    a0.x += w;
-    a0.y += g_gtmenu_page_font_vmetrics[0] + g_gtmenu_page_font_vmetrics[1];
-    return a0;
+    extent.x += w;
+    extent.y += g_gtmenu_page_font_vmetrics[0] + g_gtmenu_page_font_vmetrics[1];
+    return extent;
 }

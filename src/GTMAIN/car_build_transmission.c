@@ -1,58 +1,8 @@
-typedef struct {
-    unsigned char pad_00[0x18];
-    short gear_ratios[8];
-    short final_drive;
-    unsigned char num_gears;
-    unsigned char flywheel_inertia;
-    unsigned char pad_2c[5];
-    unsigned char shift_rpm_hi;
-    unsigned char pad_32[0x1f];
-    unsigned char awd_type;
-    unsigned char pad_52[0x0b];
-    unsigned char shift_rpm_lo;
-    unsigned char pad_5e[6];
-    unsigned char wheel_inertia_raw[2];
-    unsigned char rim_inch[2];
-    unsigned char tire_width[2];
-    unsigned char tire_aspect[2];
-    unsigned char pad_6c[0x1e];
-    unsigned char drivetrain;
-    unsigned char drivetrain_drag_torque;
-    unsigned char pad_8c[0x8d];
-    unsigned char front_torque_split;
-} CarSpec;
-typedef struct {
-    unsigned char drive_type;
-    unsigned char pad_01;
-    unsigned char num_gears;
-    unsigned char rear_drive;
-    int torque_split;
-    unsigned short shift_down_base;
-    unsigned short max_shift_rpm;
-    unsigned short gear_shift_up[6];
-    unsigned short gear_shift_down[6];
-    int total_ratio[8];
-    int speed_factor[8];
-    short tire_radius[2];
-    short inv_tire_radius[2];
-    short tire_width_m[2];
-    int inv_flywheel_inertia;
-    short drivetrain_torque_scale;
-    short peak_torque_limit;
-    short wheel_inertia[2];
-    int inv_inertia[8];
-    short wheel_eff_mass[2];
-} Transmission;
-typedef struct {
-    short count;
-    unsigned char pad_02[10];
-    int xs[16];
-    int ys[16];
-    unsigned short max_rpm;
-    unsigned short min_rpm;
-} EngineCurve;
+#include "gt_render.h"
+#include "engine_curve.h"
+
 int curve_eval_i32(EngineCurve *, int);
-void car_build_transmission(CarSpec *car, Transmission *trans, EngineCurve *eng, int unused)
+void car_build_transmission(TransmissionCarSpec *car, Transmission *trans, EngineCurve *eng, int unused)
 {
     int i;
     int j;

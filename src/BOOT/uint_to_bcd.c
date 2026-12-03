@@ -1,6 +1,8 @@
 /* Converts an unsigned integer to packed BCD, two digits per byte, a byte at a time. */
 
 /* Entry n is n as two BCD digits. */
+#include "boot_internal.h"
+
 static unsigned char bcd_table[100] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09,
     0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19,
@@ -20,12 +22,10 @@ unsigned int uint_to_bcd(unsigned int value)
     unsigned int res = 0;
 
     while (value != 0 && shift < 32) {
-        unsigned int pair = value % 100;
-        register unsigned int bcd __asm__("$2") = bcd_table[pair];
-        register unsigned int bits __asm__("$5");
+        int pair = value % 100;
         value /= 100;
-        bits = bcd << shift;
-        res |= bits;
+        pair = bcd_table[pair] << shift;
+        res |= pair;
         shift += 8;
     }
     return res;

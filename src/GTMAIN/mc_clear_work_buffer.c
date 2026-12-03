@@ -1,5 +1,6 @@
+#include "gt_crt.h"
+
 extern char g_gtmain_menu_work_area[];
-int crt_memset();
 
 static void mc_clear_work_buffer(void)
 {

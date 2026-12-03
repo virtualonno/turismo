@@ -1,5 +1,6 @@
 /* The GTENV setting naming the music file. */
-int crt_getenv();
+#include "gt_crt.h"
+#include "gtos_internal.h"
 
 int env_get_music_file(void)
 {

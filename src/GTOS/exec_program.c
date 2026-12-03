@@ -1,5 +1,10 @@
 /* Launch: saves the state block to SPU RAM, shuts the system down and enters the next exe. */
 #include "gtos_state.h"
+#include "heap.h"
+#include <sys/types.h>
+#include <libetc.h>
+#include <libapi.h>
+#include "gtos_internal.h"
 
 const char *exe_names[] = {
     "gtmain.exe",
@@ -10,7 +15,6 @@ const char *exe_names[] = {
     "gtos.exe",
 #endif
 };
-extern int g_gtos_session_vsync_ticks;
 extern GtosSpuState gtos_state;
 #if defined(VERSION_US)
 extern char g_gtos_us_shared_scratch_buf[];
@@ -19,16 +23,7 @@ extern char g_gtos_eu_shared_scratch_buf[];
 #else
 extern char g_gtos_jp_shared_scratch_buf[];
 #endif
-int cd_load_file_retry();
-void spu_state_save();
-int exec_boot_image();
-void mc_events_close();
-void pad_sys_stop_jp();
-int vsync_list_stop();
-void gtos_sound_quit();
-long StopCARD();
-void heap_init();
-int StopCallback();
+void gtosExit(GtosSpuState *state);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 void stop_system();
@@ -47,7 +42,7 @@ int exec_program(int program)
     image = cd_load_file_retry((int)exe_names[program], (int)g_gtos_jp_shared_scratch_buf, 0, 0);
 #endif
     g_gtos_session_vsync_ticks = 0;
-    spu_state_save(&gtos_state);
+    gtosExit(&gtos_state);
 #if defined(VERSION_US) || defined(VERSION_EU)
     stop_system();
 #else

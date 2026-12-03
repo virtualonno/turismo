@@ -1,30 +1,9 @@
-int car_db_get_table();
+/* Sums the shop prices of all tuning parts fitted to a garage car. */
+#include "carinf_db.h"
+#include "garage_car.h"
+#include "part_type.h"
 
-typedef struct {
-    unsigned short car_code;
-    unsigned short after_code_reserved;
-    unsigned short part_04;
-    unsigned short part_06;
-    unsigned short part_08;
-    unsigned short part_0a;
-    unsigned short after_clutch_reserved;
-    unsigned short part_0e;
-    unsigned short part_10;
-    unsigned short part_12;
-    unsigned short part_14;
-    unsigned short part_16;
-    unsigned short part_18;
-    unsigned short part_1a;
-    unsigned short part_1c;
-    unsigned short part_1e;
-    unsigned short part_20;
-    unsigned short part_22;
-    unsigned short part_24;
-    unsigned short part_26;
-    unsigned short part_28;
-    unsigned short part_2a;
-    unsigned short part_2c;
-} CarParts;
+int car_db_get_table(int idx);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #define PART_TAIL_VAR int tail[2]
@@ -32,130 +11,125 @@ typedef struct {
 #define PART_TAIL_VAR int tail[3]
 #endif
 
-typedef struct { int pad[4]; int price; int tail[3]; } Part1E;
-typedef struct { int pad[5]; int price; int tail[2]; } Part0F;
-typedef struct { int pad[2]; int price; int tail[3]; } BrakePartRecord;
-typedef struct { int pad[4]; int price; int tail[2]; } BrakeControllerPartRecord;
-typedef struct { int pad[3]; int price; PART_TAIL_VAR; } ClutchPartRecord;
-typedef struct { int pad[5]; int price; PART_TAIL_VAR; } ComputerPartRecord;
-typedef struct { int pad[5]; int price; int tail[2]; } DisplacementPartRecord;
-typedef struct { int pad[2]; int price; PART_TAIL_VAR; } FlywheelPartRecord;
-typedef struct { int pad[14]; int price; PART_TAIL_VAR; } TransmissionPartRecord;
-typedef struct { int pad[5]; int price; PART_TAIL_VAR; } IntercoolerPartRecord;
-typedef struct { int pad[1]; int price; int tail[3]; } WeightReductionPartRecord;
-typedef struct { int pad[6]; int price; PART_TAIL_VAR; } Part1A;
-typedef struct { int pad[5]; int price; int tail[3]; } Part1B;
-typedef struct { int pad[5]; int price; int tail[2]; } Part1C;
-typedef struct { int pad[2]; int price; PART_TAIL_VAR; } Part1D;
-typedef struct { int pad[11]; int price; PART_TAIL_VAR; } TurboPartRecord;
-typedef struct { int pad[2]; int price; PART_TAIL_VAR; } Part1F;
-typedef struct { int pad[2]; int price; PART_TAIL_VAR; } RearStabilizerPartRecord;
-typedef struct { int pad[15]; int price; PART_TAIL_VAR; } SuspensionPartRecord;
-typedef struct { int pad[2]; int price; PART_TAIL_VAR; } TirePartRecord;
+typedef struct { int before_price[4]; int price; int tail[3]; } RacingModPartRow;
+typedef struct { int before_price[5]; int price; int tail[2]; } EngineStepPartRow;
+typedef struct { int before_price[2]; int price; int tail[3]; } BrakePartRow;
+typedef struct { int before_price[4]; int price; int tail[2]; } BrakeControllerPartRow;
+typedef struct { int before_price[3]; int price; PART_TAIL_VAR; } ClutchPartRow;
+typedef struct { int before_price[5]; int price; PART_TAIL_VAR; } EngineAuxPartRow;
+typedef struct { int before_price[2]; int price; PART_TAIL_VAR; } CompactPartRow;
+typedef struct { int before_price[14]; int price; PART_TAIL_VAR; } TransmissionPartRow;
+typedef struct { int before_price[1]; int price; int tail[3]; } WeightReductionPartRow;
+typedef struct { int before_price[6]; int price; PART_TAIL_VAR; } MufflerPartRow;
+typedef struct { int before_price[5]; int price; int tail[3]; } NaTuningPartRow;
+typedef struct { int before_price[11]; int price; PART_TAIL_VAR; } TurbinePartRow;
+typedef struct { int before_price[15]; int price; PART_TAIL_VAR; } SuspensionPartRow;
 
-int car_fitted_parts_value(CarParts *car)
+#define PART_TABLE_ROWS(type, table_id) ((const type *)((CarinfTable *)car_db_get_table(table_id) + 1))
+
+int car_fitted_parts_value(GarageCar *car)
 {
     int total;
 
     total = 0;
-    if (car->part_22 != 0) {
-        Part1E *p = (Part1E *)((char *)car_db_get_table(0x1e) + 0x18);
-        p += car->part_22 - 1;
+    if (car->racing_modification != 0) {
+        const RacingModPartRow *p = PART_TABLE_ROWS(RacingModPartRow, PART_RACING_MODIFICATION);
+        p += car->racing_modification - 1;
         total += p->price;
     }
-    if (car->part_04 != 0) {
-        Part0F *p = (Part0F *)((char *)car_db_get_table(0x0f) + 0x18);
-        p += car->part_04 - 1;
+    if (car->engine_balance != 0) {
+        const EngineStepPartRow *p = PART_TABLE_ROWS(EngineStepPartRow, PART_ENGINE_BALANCE);
+        p += car->engine_balance - 1;
         total += p->price;
     }
-    if (car->part_06 != 0) {
-        BrakePartRecord *p = (BrakePartRecord *)((char *)car_db_get_table(0x10) + 0x18);
-        p += car->part_06 - 1;
+    if (car->brakes != 0) {
+        const BrakePartRow *p = PART_TABLE_ROWS(BrakePartRow, PART_BRAKES);
+        p += car->brakes - 1;
         total += p->price;
     }
-    if (car->part_08 != 0) {
-        BrakeControllerPartRecord *p = (BrakeControllerPartRecord *)((char *)car_db_get_table(0x11) + 0x18);
-        p += car->part_08 - 1;
+    if (car->brake_controller != 0) {
+        const BrakeControllerPartRow *p = PART_TABLE_ROWS(BrakeControllerPartRow, PART_BRAKE_CONTROLLER);
+        p += car->brake_controller - 1;
         total += p->price;
     }
-    if (car->part_0a != 0) {
-        ClutchPartRecord *p = (ClutchPartRecord *)((char *)car_db_get_table(0x12) + 0x18);
-        p += car->part_0a - 1;
+    if (car->clutch != 0) {
+        const ClutchPartRow *p = PART_TABLE_ROWS(ClutchPartRow, PART_CLUTCH);
+        p += car->clutch - 1;
         total += p->price;
     }
-    if (car->part_0e != 0) {
-        ComputerPartRecord *p = (ComputerPartRecord *)((char *)car_db_get_table(0x14) + 0x18);
-        p += car->part_0e - 1;
+    if (car->rom_tuning != 0) {
+        const EngineAuxPartRow *p = PART_TABLE_ROWS(EngineAuxPartRow, PART_ROM_TUNING);
+        p += car->rom_tuning - 1;
         total += p->price;
     }
-    if (car->part_10 != 0) {
-        DisplacementPartRecord *p = (DisplacementPartRecord *)((char *)car_db_get_table(0x15) + 0x18);
-        p += car->part_10 - 1;
+    if (car->displacement_increase != 0) {
+        const EngineStepPartRow *p = PART_TABLE_ROWS(EngineStepPartRow, PART_DISPLACEMENT_INCREASE);
+        p += car->displacement_increase - 1;
         total += p->price;
     }
-    if (car->part_12 != 0) {
-        FlywheelPartRecord *p = (FlywheelPartRecord *)((char *)car_db_get_table(0x16) + 0x18);
-        p += car->part_12 - 1;
+    if (car->flywheel != 0) {
+        const CompactPartRow *p = PART_TABLE_ROWS(CompactPartRow, PART_FLYWHEEL);
+        p += car->flywheel - 1;
         total += p->price;
     }
-    if (car->part_14 != 0) {
-        TransmissionPartRecord *p = (TransmissionPartRecord *)((char *)car_db_get_table(0x17) + 0x18);
-        p += car->part_14 - 1;
+    if (car->transmission != 0) {
+        const TransmissionPartRow *p = PART_TABLE_ROWS(TransmissionPartRow, PART_TRANSMISSION);
+        p += car->transmission - 1;
         total += p->price;
     }
-    if (car->part_16 != 0) {
-        IntercoolerPartRecord *p = (IntercoolerPartRecord *)((char *)car_db_get_table(0x18) + 0x18);
-        p += car->part_16 - 1;
+    if (car->intercooler != 0) {
+        const EngineAuxPartRow *p = PART_TABLE_ROWS(EngineAuxPartRow, PART_INTERCOOLER);
+        p += car->intercooler - 1;
         total += p->price;
     }
-    if (car->part_18 != 0) {
-        WeightReductionPartRecord *p = (WeightReductionPartRecord *)((char *)car_db_get_table(0x19) + 0x18);
-        p += car->part_18 - 1;
+    if (car->weight_reduction != 0) {
+        const WeightReductionPartRow *p = PART_TABLE_ROWS(WeightReductionPartRow, PART_WEIGHT_REDUCTION);
+        p += car->weight_reduction - 1;
         total += p->price;
     }
-    if (car->part_1a != 0) {
-        Part1A *p = (Part1A *)((char *)car_db_get_table(0x1a) + 0x18);
-        p += car->part_1a - 1;
+    if (car->muffler != 0) {
+        const MufflerPartRow *p = PART_TABLE_ROWS(MufflerPartRow, PART_MUFFLER);
+        p += car->muffler - 1;
         total += p->price;
     }
-    if (car->part_1c != 0) {
-        Part1B *p = (Part1B *)((char *)car_db_get_table(0x1b) + 0x18);
-        p += car->part_1c - 1;
+    if (car->na_tuning != 0) {
+        const NaTuningPartRow *p = PART_TABLE_ROWS(NaTuningPartRow, PART_NA_TUNING);
+        p += car->na_tuning - 1;
         total += p->price;
     }
-    if (car->part_1e != 0) {
-        Part1C *p = (Part1C *)((char *)car_db_get_table(0x1c) + 0x18);
-        p += car->part_1e - 1;
+    if (car->port_polish != 0) {
+        const EngineStepPartRow *p = PART_TABLE_ROWS(EngineStepPartRow, PART_PORT_POLISH);
+        p += car->port_polish - 1;
         total += p->price;
     }
-    if (car->part_20 != 0) {
-        Part1D *p = (Part1D *)((char *)car_db_get_table(0x1d) + 0x18);
-        p += car->part_20 - 1;
+    if (car->drive_shaft != 0) {
+        const CompactPartRow *p = PART_TABLE_ROWS(CompactPartRow, PART_DRIVE_SHAFT);
+        p += car->drive_shaft - 1;
         total += p->price;
     }
-    if (car->part_2c != 0) {
-        TurboPartRecord *p = (TurboPartRecord *)((char *)car_db_get_table(0x23) + 0x18);
-        p += car->part_2c - 1;
+    if (car->turbine != 0) {
+        const TurbinePartRow *p = PART_TABLE_ROWS(TurbinePartRow, PART_TURBINE);
+        p += car->turbine - 1;
         total += p->price;
     }
-    if (car->part_24 != 0) {
-        Part1F *p = (Part1F *)((char *)car_db_get_table(0x1f) + 0x18);
-        p += car->part_24 - 1;
+    if (car->front_stabilizer != 0) {
+        const CompactPartRow *p = PART_TABLE_ROWS(CompactPartRow, PART_FRONT_STABILIZER);
+        p += car->front_stabilizer - 1;
         total += p->price;
     }
-    if (car->part_26 != 0) {
-        RearStabilizerPartRecord *p = (RearStabilizerPartRecord *)((char *)car_db_get_table(0x20) + 0x18);
-        p += car->part_26 - 1;
+    if (car->rear_stabilizer != 0) {
+        const CompactPartRow *p = PART_TABLE_ROWS(CompactPartRow, PART_REAR_STABILIZER);
+        p += car->rear_stabilizer - 1;
         total += p->price;
     }
-    if (car->part_28 != 0) {
-        SuspensionPartRecord *p = (SuspensionPartRecord *)((char *)car_db_get_table(0x21) + 0x18);
-        p += car->part_28 - 1;
+    if (car->suspension != 0) {
+        const SuspensionPartRow *p = PART_TABLE_ROWS(SuspensionPartRow, PART_SUSPENSION);
+        p += car->suspension - 1;
         total += p->price;
     }
-    if (car->part_2a != 0) {
-        TirePartRecord *p = (TirePartRecord *)((char *)car_db_get_table(0x22) + 0x18);
-        p += car->part_2a - 1;
+    if (car->tires != 0) {
+        const CompactPartRow *p = PART_TABLE_ROWS(CompactPartRow, PART_TIRES);
+        p += car->tires - 1;
         total += p->price;
     }
     return total;

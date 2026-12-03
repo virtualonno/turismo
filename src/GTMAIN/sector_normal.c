@@ -1,7 +1,7 @@
 /* A course sector's plane normal, as x, z and y. */
 #include "track_node.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_track_nodes_ptr;
 
 static void course_sector_normal(int sector, int *x, int *z, int *y)
 {

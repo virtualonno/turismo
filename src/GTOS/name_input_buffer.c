@@ -1,4 +1,4 @@
-extern char g_gtos_replay_title_buf[];
+#include "gtos_internal.h"
 
 int name_input_buffer(void)
 {

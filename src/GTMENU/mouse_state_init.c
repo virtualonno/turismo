@@ -1,8 +1,10 @@
 /* Clears the menu mouse state and sets its starting values. */
 #include "player_pad.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
 /* Its first words are a PadState's edge fields. */
-typedef struct {
+typedef struct MouseState {
     unsigned short edge_mask;
     unsigned short held;
     unsigned short trig;
@@ -15,17 +17,14 @@ typedef struct {
 } MouseState;
 
 void pad_clear_edges(PadState *);
-int crt_memset();
 
-void mouse_state_init(int state)
+void mouse_state_init(MouseState *state)
 {
-    MouseState *mouse = (MouseState *)state;
-
-    crt_memset(mouse, 0, sizeof(MouseState));
-    pad_clear_edges((PadState *)mouse);
-    mouse->repeat_delay = 15;
-    mouse->sensitivity_levels[0] = 50;
-    mouse->sensitivity_levels[1] = 50;
-    mouse->sensitivity_levels[2] = 50;
-    mouse->active_flag = 1;
+    crt_memset(state, 0, sizeof(MouseState));
+    pad_clear_edges((PadState *)state);
+    state->repeat_delay = 15;
+    state->sensitivity_levels[0] = 50;
+    state->sensitivity_levels[1] = 50;
+    state->sensitivity_levels[2] = 50;
+    state->active_flag = 1;
 }

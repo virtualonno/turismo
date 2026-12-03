@@ -3,6 +3,8 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include "gt_render.h"
+#include "gtos_internal.h"
+#include "camera_view.h"
 #if defined(VERSION_US) || defined(VERSION_EU)
 #ifndef GTMAIN_CAR_DISPLAY
 #include "texture_sprite.h"
@@ -34,43 +36,18 @@ extern short car_display_wheel_bank;
 extern unsigned int car_display_bg_rect[];
 #endif
 
-extern unsigned int *g_gtos_gpu_pkt_ptr;
-extern char identity_matrix[];
-extern short gt_sin_tbl[];
 extern short gt_cos_tbl[];
 
 void *add_draw_mode(unsigned int *, unsigned short);
 void *add_rect_f4(unsigned int *, unsigned int *, unsigned int);
 void camera_build_frustum(void *);
-void transform_init(int);
-void rotation_from_yxz(short *, int, int, int);
-void rotate_vector_long(int *, int *, int *);
-void camera_build_view_rotation(char *, char *);
-void set_camera(int, int);
-void set_depth_cue(int, int, int, int);
+void camera_build_view_rotation(CameraPose *cam, char *basis);
+void set_camera(RenderCtx *ctx, CameraPose *cam);
+void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb);
 int car_body_render(void *, void *, int);
 void car_wheels_render(void *, void *, int, int, int);
 void car_shadow_render(void *, void *);
-void matrix_neg_y(unsigned int *, unsigned int *);
 void set_rot_matrix_neg_y(unsigned int *);
-
-typedef struct {
-    short x0;
-    short y0;
-    short x1;
-    short y1;
-    short cx;
-    short cy;
-    short dist;
-    short margin_x;
-    short margin_y;
-    short before_pos_padding[51];
-    int pos[3];
-    int before_rot_padding[2];
-    short rot[10];
-    unsigned int cam_mat[5];
-    int tail_padding;
-} CamCfg;
 
 /* The head of a car model: its wheels (as car_wheels_render reads them), its shadow mesh
  * and the body's level-of-detail table. */
@@ -84,33 +61,6 @@ typedef struct {
     void *shadow;
     int body;
 } CarModel;
-
-typedef struct {
-    int lead_padding[6];
-    int ofx;
-    int ofy;
-    unsigned short dist;
-    short after_proj_padding;
-    char before_obj_padding[828];
-    int obj_x;
-    int obj_y;
-    int obj_z;
-    int pad36c[2];
-    unsigned int obj_mat[5];
-    unsigned int uv_clut_base;
-    short flip_cull;
-    short env_shift;
-    unsigned int env_mask;
-    unsigned int env_clut_tp;
-    short gte_off_x;
-    short gte_off_y;
-    short env_fade;
-    short pad39e;
-    void *ot;
-    void *pkt;
-    unsigned short clut;
-    unsigned short tpage;
-} ScratchCtx;
 
 void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage, unsigned short clut, int env_tpage, unsigned short env_clut, int dist, int flags)
 {
@@ -148,8 +98,8 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
         int ofy;
         __asm__ volatile ("ctc2 %0, $26" : : "r"(h));
         ofy = sp->ofy;
-        __asm__ volatile (".set noreorder\n\tctc2 %0, $24" : : "r"(ofx));
-        __asm__ volatile ("ctc2 %0, $25\n\t.set reorder" : : "r"(ofy));
+        __asm__ volatile (".set push\n\t.set noreorder\n\tctc2 %0, $24\n\t.set pop" : : "r"(ofx));
+        __asm__ volatile (".set push\n\t.set noreorder\n\tctc2 %0, $25\n\t.set pop" : : "r"(ofy));
     }
 
     sp->env_clut_tp = ((env_tpage | 0x20) << 16) | env_clut;
@@ -208,9 +158,6 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
         nx = -nx;
         ny = -ny;
         nz = -nz;
-        __asm__ ("" : "=r"(nx) : "0"(nx));
-        __asm__ ("" : "=r"(ny) : "0"(ny));
-        __asm__ ("" : "=r"(nz) : "0"(nz));
         ot_disc = (unsigned int *)(ot + 4096);
         ax = nx < 0 ? -nx : nx;
         ay = ny < 0 ? -ny : ny;
@@ -270,7 +217,8 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
             "c2 0x180001\n\t"
             ".set reorder"
             : : "r"(0));
-        nx = gt_cos_tbl[-1024] >> shift;
+        /* Address sin(0) relative to gt_cos_tbl (gt_sin_tbl + 1024) so GCC does not CSE &gt_sin_tbl with the loop below. */
+        nx = (gt_cos_tbl - 1024)[0] >> shift;
         nz = gt_cos_tbl[0] >> shift;
         nx &= 0xffff;
         GTE_MFC2(14, centre_sxy);
@@ -284,7 +232,7 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
             ".set reorder"
             : : "r"(nx), "r"(nz));
         pkt = g_gtos_gpu_pkt_ptr;
-        nx = gt_cos_tbl[-960] >> shift;
+        nx = (gt_cos_tbl - 960)[0] >> shift;
         nz = gt_cos_tbl[64] >> shift;
         nx &= 0xffff;
         GTE_MFC2(14, prev_sxy);
@@ -318,9 +266,9 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
             pkt[5] = 0;
             pkt[6] = prev_sxy;
             sh = (unsigned int)pkt << 8;
-            __asm__ volatile ("lwl %0, %1" : "=r"(ot_next) : "m"(*((char *)ot_disc + 2)));
+            __asm__ volatile ("lwl %0, %1" : "=r"(ot_next) : "m"(((char *)ot_disc)[2]));
             __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot_disc) : "memory");
-            __asm__ volatile ("swl %0, %1" : : "r"(ot_next), "m"(*((char *)pkt + 2)) : "memory");
+            __asm__ volatile ("swl %0, %1" : : "r"(ot_next), "m"(((char *)pkt)[2]) : "memory");
             pkt += 7;
         }
         g_gtos_gpu_pkt_ptr = pkt;

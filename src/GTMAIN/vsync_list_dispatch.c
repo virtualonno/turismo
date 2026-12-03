@@ -1,7 +1,6 @@
 #include "vsync_list.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_vsync_tick_count;
-extern int g_gtmain_vsync_aux_counter;
 
 void vsync_list_dispatch_gtend(void)
 {

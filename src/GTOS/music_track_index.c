@@ -1,7 +1,7 @@
 /* Music: the index of the track whose key is name; -1 when none has it. */
-int music_track_count();
-int music_track_key();
-int strcmp();
+#include "gt_crt.h"
+#include "gtos_internal.h"
+
 
 int music_track_index(char *name)
 {

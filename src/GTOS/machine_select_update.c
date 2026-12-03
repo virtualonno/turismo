@@ -1,33 +1,22 @@
+#include "menu_input.h"
 #include "menu_list.h"
+#include "gtos_internal.h"
 
-extern char *g_gtos_active_menu_ctx;
-extern signed char g_gtos_menu_cmd_maker_p1;
-extern signed char g_gtos_menu_cmd_model_p1;
 extern signed char g_gtos_menu_cmd_model_p2;
-extern unsigned char g_gtos_menu_cmd_color_p1;
-extern signed char g_gtos_menu_cmd_setting_p1;
 extern signed char g_gtos_menu_cmd_setting_p2;
-extern signed char g_gtos_menu_cmd_gear_p1;
 extern signed char g_gtos_menu_cmd_gear_p2;
-extern signed char g_gtos_car_sel_color_idx[];
-extern short g_gtos_car_sel_rot_angle;
-extern signed char g_gtos_car_sel_color_count;
-extern signed char g_gtos_car_sel_img_slot;
-extern char g_gtos_car_sel_p1_stats[];
-extern signed char g_gtos_car_sel_step_p1;
-extern char g_gtos_course_select_screen[];
-extern char machine_select_items[];
-extern char g_gtos_handling_choice_p1[];
-extern char g_gtos_gear_choice_p1[];
 void arcade_cursor_anim_tick(void);
 void carcade_poll_player_load(int);
 void carcade_upload_car_step(int, int, int);
-int menu_list_update(char *, char *);
+struct MenuInput;
+struct MenuList;
+int menu_list_update(struct MenuList *list, struct MenuInput *input);
 void menu_play_sfx(int);
 void carcade_cancel_all_loads(void);
 void carcade_cancel_player_load(int);
 void machine_load_image(int, int, int);
-void machine_bind_banner_slot(char *, char *, int, int);
+struct BannerSlot;
+void machine_bind_banner_slot(struct BannerSlot *slots, char *flags, int slot, int banner);
 void carcade_select_car_slot(int, int);
 int arcade_car_color_count(int, int);
 int machine_default_color(int, int, int);
@@ -62,12 +51,12 @@ int machine_select_update(void)
                 break;
             case -1:
             {
-                unsigned short btn = *(unsigned short *)(p + 6);
-                register int c __asm__("$17") = g_gtos_car_sel_color_idx[0];
+                unsigned short btn = ((struct InputState *)p)->pressed;
+                int c = g_gtos_car_sel_color_idx[0];
                 if (btn & 0x10) {
                     c--;
                     if (c < 0) {
-                        { register int lim __asm__("$2") = g_gtos_car_sel_color_count; __asm__("" : "=r"(lim) : "0"(lim)); c = lim - 1; }
+                        c = g_gtos_car_sel_color_count - 1;
                     }
                 }
                 if (btn & 0x40) {
@@ -90,7 +79,6 @@ int machine_select_update(void)
                 register signed char *p_tr __asm__("$16") = &g_gtos_car_sel_img_slot;
                 int car;
                 int c0;
-                __asm__("" : "=r"(p_tr) : "0"(p_tr));
                 car = *p_cur;
                 __asm__("" : "=r"(car) : "0"(car));
                 c0 = *p_car;

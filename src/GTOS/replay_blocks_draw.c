@@ -3,16 +3,16 @@ extern signed char blink_on;
 extern char g_gtos_replay_selected_blocks_eu[];
 extern signed char g_gtmain_eu_mc_replay_max_blocks;
 extern char g_gtmain_eu_mc_replay_blocks_hdr[];
-int menu_palette_color();
-int pack_gray_rgb();
-void mc_dialog_draw_two_lines_us();
-int draw_arrow_right();
-void draw_arrow_left();
-void bmp_font_select();
-void font_set_code();
-void bmp_font_set_color();
-int font_string_width_gtos();
-int bmp_font_draw_string();
+int menu_palette_color(int index, int level);
+int pack_gray_rgb(int gray);
+void mc_dialog_draw_two_lines_us(int ot, int x, int y, int first, int second, int fade);
+int draw_arrow_right(int ot, int x, int y, int color);
+void draw_arrow_left(int ot, int x, int y, int color);
+void bmp_font_select(int font);
+void font_set_code(int code);
+void bmp_font_set_color(unsigned int rgb);
+int font_string_width_gtos(int font, char *s);
+int bmp_font_draw_string(int ot, int x, int y, int str);
 
 void mc_draw_replay_blocks(int ot, int x, int y, int fb_y, int fade)
 {

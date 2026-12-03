@@ -4,13 +4,9 @@
 #include "setting.h"
 #include "scroll_menu.h"
 #include "menu_input.h"
+#include "gtos_internal.h"
 
 struct ScrollMenu g_gtos_setting_list_menu_state = { 0, 0, 0, 4, 0, 0, 26, 4, 1, 0, 0, 0 };
-extern struct SettingEntry *g_gtos_setting_records_ptr;
-extern struct ScrollMenuItem *g_gtos_setting_menu_entries;
-extern signed char *g_gtos_setting_entry_flags;
-extern char g_gtos_setting_delete_mode;
-extern signed char g_gtos_setting_delete_anim;
 void menu_play_sfx(int);
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 void scroll_menu_set_selected();
@@ -115,22 +111,14 @@ int setting_load_list_input(struct MenuInput *input)
 }
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-struct MenuLayout {
-    short scroll_off;
-    signed char idx[24];
-    unsigned char alpha[24];
-    short x[24];
-    short y[24];
-};
-
 void scroll_menu_draw();
-void setting_list_draw_status();
-void setting_list_draw_row();
+void setting_list_draw_status(int ot, int x, int y, int status);
+void setting_list_draw_row(int ot, int x, int y, int brightness, int slot, int dim, int highlight, int alternate);
 void font_set_code();
 
 void setting_load_list_draw(int ot, int x, int y, int state, int bright)
 {
-    struct MenuLayout layout;
+    ScrollMenuLayout layout;
     int row;
     signed char *idx;
 

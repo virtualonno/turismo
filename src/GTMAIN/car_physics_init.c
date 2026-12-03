@@ -1,33 +1,48 @@
-struct CarDriveModeState {
-    unsigned char lead_padding[404];
-    unsigned char param[0x699 - 404];
-    signed char f699;
-};
-void car_set_physics_mode(void *, int);
-void car_set_control_mode(struct CarDriveModeState *, int);
-void car_set_transmission_mode(struct CarDriveModeState *, int);
+#include "car_physics.h"
+#include "gt_phys_math.h"
+#include "gtmain_internal.h"
 
-void car_set_drive_modes(struct CarDriveModeState *a0, int a1, int a2, int a3)
+void car_set_physics_mode(CarCfg *, int);
+void car_set_control_mode(CarPhys *, int);
+void car_set_transmission_mode(CarPhys *, int);
+
+enum {
+    PHYS_INIT_MODE_UNCHANGED = -1,
+    PHYS_INIT_CAR_STATE_PARKED = 4
+};
+
+void car_set_drive_modes(CarPhys *car, int physics_mode, int control_mode, int trans_mode)
 {
-    void *p = a0->param;
-    if (a1 != -1) {
-        car_set_physics_mode(p, a1);
+    CarCfg *cfg = &car->cfg;
+    if (physics_mode != -1) {
+        car_set_physics_mode(cfg, physics_mode);
     }
-    if (a2 != -1) {
-        int cur = a0->f699;
-        if (a2 != cur && cur != 4 && a2 != 4) {
-            car_set_control_mode(a0, a2);
+    if (control_mode != PHYS_INIT_MODE_UNCHANGED) {
+        int cur = car->state;
+        if (control_mode != cur && cur != PHYS_INIT_CAR_STATE_PARKED && control_mode != PHYS_INIT_CAR_STATE_PARKED) {
+            car_set_control_mode(car, control_mode);
         }
     }
-    if (a3 != -1) {
-        car_set_transmission_mode(a0, a3);
+    if (trans_mode != -1) {
+        car_set_transmission_mode(car, trans_mode);
     }
 }
 
-#include "car_physics.h"
-#include "gt_phys_math.h"
-
 #define FMUL_I(a, b) ({ long long _p = (long long)(int)(a) * (int)(b); if (_p < 0) _p += 4095; (int)(_p >> 12); })
+
+
+typedef struct {
+    CurveSamples hdr;
+    short xs[12];
+    short ys[12];
+    short drive_peak_slip;
+    short brake_peak_slip;
+} CarPhysLongSlipCurve;
+
+typedef struct {
+    CurveSamples hdr;
+    short ys[12];
+} CarPhysLatScaleCurve;
 
 typedef struct {
     short count;
@@ -70,9 +85,9 @@ typedef struct {
 } CarPhysIntQuadCurve;
 
 typedef struct {
-    int f000;
-    int f004;
-    short f008;
+    int front_len;
+    int rear_len;
+    short width;
     short f00a;
     short f00c;
     short f00e;
@@ -94,7 +109,7 @@ typedef struct {
     short f034;
     short f036;
     CarPhysSteerCurve steer_curve;
-    short f05c;
+    short peak_slip_angle;
     short f05e;
     int f060;
     int f064;
@@ -107,9 +122,14 @@ typedef struct {
     unsigned char pad1bc[4];
     CarPhysShortOctCurve front_slip_angle_curve;
     CarPhysShortOctCurve rear_slip_angle_curve;
-    unsigned char tire_tables[272];
-    int f328;
-    int f32c;
+    CarPhysLongSlipCurve front_long_slip_curve;
+    CarPhysLongSlipCurve rear_long_slip_curve;
+    CarPhysLatScaleCurve front_lat_z_curve;
+    CarPhysLatScaleCurve rear_lat_z_curve;
+    CarPhysLatScaleCurve front_lat_w_curve;
+    CarPhysLatScaleCurve rear_lat_w_curve;
+    int peak_grip_accel;
+    int peak_lat_grip_accel;
     CarPhysShortOctCurve front_lateral_force_curve;
     CarPhysShortOctCurve rear_lateral_force_curve;
     CarPhysIntQuadCurve front_load_grip_curve;
@@ -120,8 +140,8 @@ typedef struct {
     short f41c;
     short f41e;
     unsigned char gear[100];
-    short f484;
-    short f486;
+    short front_tire_radius;
+    short rear_tire_radius;
     unsigned char before_brake_padding[56];
     int front_brake_torque;
     int rear_brake_torque;
@@ -259,7 +279,7 @@ typedef struct {
     unsigned char before_grip_mult_gap[8];
     unsigned char f17e;
     unsigned char f17f;
-} CarSpec;
+} CarPhysicsSpec;
 
 extern unsigned char g_gtmain_front_tire_grip_mult[];
 static unsigned char g_gtmain_rear_tire_grip_mult[12] = { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
@@ -275,20 +295,20 @@ asm("\t.globl g_gtmain_ai_rubberband_mode\ng_gtmain_ai_rubberband_mode = g_gtmai
 extern int g_gtmain_air_density_q12;
 void engine_build_torque_curve(void *, void *, void *);
 void car_build_transmission(void *, void *, void *, int);
-int car_find_peak_slip_angle(void *);
-void car_build_tire_curves(void *, void *, void *, void *, int, void *, void *, void *, void *, int, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-unsigned int fixed_sqrt(int, int);
-void car_init_speed_limit(void *, int);
+int car_find_peak_slip_angle(CarCfg *);
+void car_build_tire_curves(unsigned char *, unsigned char *, unsigned char *, unsigned char *, int, unsigned char *, unsigned char *, unsigned char *, unsigned char *, int, CurveSamples *, CurveSamples *, CurveSamples *, short *, short *, short *, short *, short *, short *);
+int fixed_sqrt(unsigned int, int);
+void car_init_speed_limit(CarCfg *, int);
 
 static inline int percent_to_fixed(int x) { return (x << 12) / 100; }
 static inline int fiftieths_to_fixed(int x) { return (x << 12) / 50; }
 static inline int per_six_hundred_to_fixed(int x) { return (x << 12) / 600; }
 
-void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int a3, int a4)
+void car_build_physics_params(CarParam *p, CarPhysicsSpec *s, int mode, int update_speed_limit, int physics_mode)
 {
     int i;
-    int t1;
-    int t2;
+    int front_grip;
+    int rear_grip;
     int w;
     int u;
     int area;
@@ -296,33 +316,33 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int a3, int a4)
     int sprung;
     int ratio;
 
-    car_set_physics_mode(p, a4);
+    car_set_physics_mode((CarCfg *)p, physics_mode);
 
     if (mode != 4) {
-        p->f000 = (s->f008 << 12) / 1000;
-        p->f004 = (s->f00a << 12) / 1000;
+        p->front_len = (s->f008 << 12) / 1000;
+        p->rear_len = (s->f00a << 12) / 1000;
         p->f010 = (s->f010 << 12) / 1000;
         p->f00e = (p->f010 * s->f012) / 100;
         p->f00c = p->f010 - p->f00e;
         p->f016 = (s->f012 << 12) / 100;
         p->f014 = 4096 - p->f016;
         p->f418 = (p->f00e - p->f00c) / 2;
-        p->f000 -= p->f418;
-        p->f004 += p->f418;
-        p->f008 = (s->f00c << 12) / 1000;
+        p->front_len -= p->f418;
+        p->rear_len += p->f418;
+        p->width = (s->f00c << 12) / 1000;
         p->f018 = (s->f014 << 12) / 2000;
         p->f01a = (s->f016 << 12) / 2000;
         p->f012 = p->f018 + p->f01a;
         p->f00a = (s->f00e << 12) / 1000;
     } else {
-        p->f000 = 40960;
-        p->f004 = 40960;
+        p->front_len = 40960;
+        p->rear_len = 40960;
         p->f010 = 16384;
         p->f00e = p->f010 / 2;
         p->f00c = p->f010 / 2;
         p->f016 = 2048;
         p->f014 = 4096 - p->f016;
-        p->f008 = 14745;
+        p->width = 14745;
         p->f018 = 7372;
         p->f01a = 7372;
         p->f012 = p->f018 + p->f01a;
@@ -330,8 +350,8 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int a3, int a4)
         p->f00a = 8192;
     }
 
-    engine_build_torque_curve(s, p->eng, (void *)a3);
-    car_build_transmission(s, p->gear, p->eng, a3);
+    engine_build_torque_curve(s, p->eng, (void *)update_speed_limit);
+    car_build_transmission(s, p->gear, p->eng, update_speed_limit);
 
     s->f08f[0] = 0;
     s->f097[0] = 0;
@@ -357,24 +377,24 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int a3, int a4)
     p->rear_slip_angle_curve.x_ptr = p->rear_slip_angle_curve.xs;
     p->rear_slip_angle_curve.y_ptr = p->rear_slip_angle_curve.ys;
 
-    p->f05c = car_find_peak_slip_angle(p);
-    if (p->f05c > 341) {
-        p->f05c = 341;
+    p->peak_slip_angle = car_find_peak_slip_angle((CarCfg *)p);
+    if (p->peak_slip_angle > 341) {
+        p->peak_slip_angle = 341;
     }
 
     car_build_tire_curves(
         s->front_drive_slip_x, s->front_drive_grip_y, s->f0bd, s->f15e, s->front_drive_slip_count,
         s->front_brake_slip_x, s->f0ca, s->front_brake_slip_z, s->f164, s->front_brake_slip_count,
-        (char *)p + 536, (char *)p + 664, (char *)p + 736,
-        (char *)p + 548, (char *)p + 572, (char *)p + 676,
-        (char *)p + 748, (char *)p + 596, (char *)p + 598
+        &p->front_long_slip_curve.hdr, &p->front_lat_z_curve.hdr, &p->front_lat_w_curve.hdr,
+        p->front_long_slip_curve.xs, p->front_long_slip_curve.ys, p->front_lat_z_curve.ys,
+        p->front_lat_w_curve.ys, &p->front_long_slip_curve.drive_peak_slip, &p->front_long_slip_curve.brake_peak_slip
     );
     car_build_tire_curves(
         s->rear_drive_slip_x, s->f0dd, s->rear_drive_slip_z, s->f16a, s->rear_drive_slip_count,
         s->f0ea, s->rear_brake_grip_y, s->rear_brake_slip_z, s->f170, s->rear_brake_slip_count,
-        (char *)p + 600, (char *)p + 700, (char *)p + 772,
-        (char *)p + 612, (char *)p + 636, (char *)p + 712,
-        (char *)p + 784, (char *)p + 660, (char *)p + 662
+        &p->rear_long_slip_curve.hdr, &p->rear_lat_z_curve.hdr, &p->rear_lat_w_curve.hdr,
+        p->rear_long_slip_curve.xs, p->rear_long_slip_curve.ys, p->rear_lat_z_curve.ys,
+        p->rear_lat_w_curve.ys, &p->rear_long_slip_curve.drive_peak_slip, &p->rear_long_slip_curve.brake_peak_slip
     );
 
     s->f0fd[0] = 0;
@@ -409,10 +429,10 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int a3, int a4)
     p->rear_lateral_force_curve.x_ptr = p->rear_lateral_force_curve.xs;
     p->rear_lateral_force_curve.y_ptr = p->rear_lateral_force_curve.ys;
 
-    t1 = s->f086;
-    t2 = s->f087;
-    t1 = percent_to_fixed(t1);
-    t2 = percent_to_fixed(t2);
+    front_grip = s->f086;
+    rear_grip = s->f087;
+    front_grip = percent_to_fixed(front_grip);
+    rear_grip = percent_to_fixed(rear_grip);
 
     if (s->f086 < 175) {
         w = s->f086 - 175;
@@ -447,18 +467,18 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int a3, int a4)
         int m2 = s->f17f;
         if (m1 == 0) m1 = 100;
         if (m2 == 0) m2 = 100;
-        t1 = (t1 * m1) / 100;
-        t2 = (t2 * m2) / 100;
+        front_grip = (front_grip * m1) / 100;
+        rear_grip = (rear_grip * m2) / 100;
     }
     if (mode == 2) {
-        t1 = (t1 * g_gtmain_front_tire_grip_mult[s->f08a]) / 100;
-        t2 = (t2 * g_gtmain_rear_tire_grip_mult[s->f08a]) / 100;
+        front_grip = (front_grip * g_gtmain_front_tire_grip_mult[s->f08a]) / 100;
+        rear_grip = (rear_grip * g_gtmain_rear_tire_grip_mult[s->f08a]) / 100;
     }
 
-    u = (t1 + t2) / 2;
-    p->f328 = FMUL_I(u, 40141);
+    u = (front_grip + rear_grip) / 2;
+    p->peak_grip_accel = FMUL_I(u, 40141);
     u = s->f08c + s->f08d;
-    p->f32c = FMUL_I(per_six_hundred_to_fixed(u), 40141);
+    p->peak_lat_grip_accel = FMUL_I(per_six_hundred_to_fixed(u), 40141);
 
     s->f11b[0] = 0;
     for (i = 0; i < s->f11a; i++) {
@@ -466,7 +486,7 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int a3, int a4)
         int y;
         x = (x * 1605640) / 4096;
         p->front_load_grip_curve.xs[i] = x;
-        y = FMUL_I(t1, x);
+        y = FMUL_I(front_grip, x);
         p->front_load_grip_curve.ys[i] = FMUL_I((s->f11f[i] << 12) / 200, y);
     }
     p->front_load_grip_curve.count = s->f11a;
@@ -481,7 +501,7 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int a3, int a4)
         int y;
         x = (x * 1605640) / 4096;
         p->rear_load_grip_curve.xs[i] = x;
-        y = FMUL_I(t2, x);
+        y = FMUL_I(rear_grip, x);
         p->rear_load_grip_curve.ys[i] = FMUL_I((s->f128[i] << 12) / 200, y);
     }
     p->rear_load_grip_curve.count = s->f123;
@@ -512,7 +532,7 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int a3, int a4)
     p->rear_camber_grip_curve.x_ptr = p->rear_camber_grip_curve.xs;
     p->rear_camber_grip_curve.y_ptr = p->rear_camber_grip_curve.ys;
 
-    area = FMUL(p->f008, p->f00a);
+    area = FMUL(p->width, p->f00a);
     p->drag_k = FMUL_I(area, FMUL_I(g_gtmain_air_density_q12 / 2, (s->f062 << 12) / 100));
     p->downforce_k_f = FMUL_I(area, FMUL_I(g_gtmain_air_density_q12 / 2, (s->f088 << 12) / 100));
     p->downforce_k_r = FMUL_I(area, FMUL_I(g_gtmain_air_density_q12 / 2, (s->f089 << 12) / 100));
@@ -648,12 +668,12 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int a3, int a4)
         p->rear.static_comp = -(((long long)(disc - k1) << 12) / (k2 * 2));
     }
 
-    p->front.ride_offset = p->f484 - p->f024 + p->front.static_comp;
-    p->rear.ride_offset = p->f486 - p->f026 + p->rear.static_comp;
-    p->front.min_comp = p->front.ride_offset - p->f484;
-    p->rear.min_comp = p->rear.ride_offset - p->f486;
+    p->front.ride_offset = p->front_tire_radius - p->f024 + p->front.static_comp;
+    p->rear.ride_offset = p->rear_tire_radius - p->f026 + p->rear.static_comp;
+    p->front.min_comp = p->front.ride_offset - p->front_tire_radius;
+    p->rear.min_comp = p->rear.ride_offset - p->rear_tire_radius;
     p->front.max_comp = ((long long)p->front.preload << 12) / p->front.k_spring;
     p->rear.max_comp = ((long long)p->rear.preload << 12) / p->rear.k_spring;
 
-    car_init_speed_limit(p, a3);
+    car_init_speed_limit((CarCfg *)p, update_speed_limit);
 }

@@ -3,16 +3,10 @@
 
 /* VS results screen update: turns the car, steps the timed reveal and, once it
    is shown, leaves for the next screen on a button press. */
+#include "gtmain_internal.h"
 extern char g_gtmain_menu_exit_screen_desc[];
-extern int g_gtmain_menu_runner_ptr;
-void result_spin_car(void);
-void result_animate(void);
-int menu_stack_push(int);
-void menu_play_sfx_gtmain(int);
-void menu_bgm_poll(void);
-void scroll_menu_clamp_window(struct ScrollMenu *);
 
-asm("\t.comm\tg_gtmain_menu_work_area, 0x1f000\n");
+asm("\t.extern\tg_gtmain_menu_work_area, 0x1f000\n");
 extern char g_gtmain_menu_work_area[0x1f000];
 
 int vs_result_update(void)

@@ -1,16 +1,16 @@
 /* Draw list: insert a layer by priority and share out the tables again;
    0 when its entries would not fit. */
 #include "ot_layer.h"
+#include "gtend_internal.h"
 
 extern OtPool g_gtend_ot_pool_state;
-void ot_pool_assign_buffers();
 
 int ot_layer_add(OtLayer *layer)
 {
     int added;
     OtLayer *prev;
     OtLayer *next;
-    /* kept: the plain form compiles differently; cause not established */
+    /* pointer walk keeps used and limit addressed off one base register */
     unsigned int *p = &g_gtend_ot_pool_state.used;
     unsigned int total = *p + layer->ot_len;
 

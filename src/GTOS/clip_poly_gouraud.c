@@ -1,927 +1,1011 @@
-/* Hand-scheduled GTE polygon clipping and Gouraud packet emission. */
-int clip_poly_g(void *polygon)
-{
-    register void *arg __asm__("$4") = polygon;
-    register int result __asm__("$2");
+/* View-frustum polygon clipping and Gouraud / Gouraud-textured GPU packet emission. */
+#include "gt_render.h"
 
-    __asm__ volatile (
-        ".set noreorder\n"
-        ".set noat\n"
-        /* Project vertices and accumulate clipping outcodes. */
-        "\taddu $8, %1, $0\n"
-        "\tlwc2 $0, 324($8)\n"
-        "\tlwc2 $1, 328($8)\n"
-        "\taddu $11, $0, $0\n"
-        "\taddiu $10, $0, -1\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x180001\n"
-        "\tlw $2, 116($8)\n"
-        "\tlw $3, 120($8)\n"
-        "\tctc2 $2, $8\n"
-        "\tlw $2, 124($8)\n"
-        "\tctc2 $3, $9\n"
-        "\tlw $3, 128($8)\n"
-        "\tctc2 $2, $10\n"
-        "\tlw $2, 132($8)\n"
-        "\tctc2 $3, $11\n"
-        "\tctc2 $2, $12\n"
-        "\tlw $2, 136($8)\n"
-        "\tlw $3, 140($8)\n"
-        "\tctc2 $2, $16\n"
-        "\tlw $2, 144($8)\n"
-        "\tctc2 $3, $17\n"
-        "\tlw $3, 148($8)\n"
-        "\tctc2 $2, $18\n"
-        "\tlw $2, 152($8)\n"
-        "\tctc2 $3, $19\n"
-        "\tctc2 $2, $20\n"
-        "\taddiu $2, $8, 204\n"
-        "\taddu $9, $2, $0\n"
-        "\tlh $7, 184($8)\n"
-        "\tlw $3, 172($8)\n"
-        "\tlhu $12, 8($8)\n"
-        "\taddiu $5, $8, 324\n"
-        "\tsw $2, 192($8)\n"
-        "\taddiu $2, $8, 264\n"
-        "\tsw $2, 196($8)\n"
-        "\tsll $2, $7, 0x5\n"
-        "\taddiu $2, $2, 324\n"
-        "\taddu $2, $8, $2\n"
-        "\tsw $2, 200($8)\n"
-        "\tsw $3, 176($8)\n"
-        "\tbeq $7, $0, .Lclip_g_check_polygon\n"
-        "\tsw $3, 180($8)\n"
-        ".Lclip_g_project_vertex:\n"
-        "\tmfc2 $3, $9\n"
-        "\tmfc2 $4, $10\n"
-        "\tmfc2 $2, $11\n"
-        "\tswc2 $14, 8($5)\n"
-        "\tsw $5, 0($9)\n"
-        "\taddiu $9, $9, 4\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4be012\n"
-        "\tsh $3, 0($5)\n"
-        "\tsh $4, 2($5)\n"
-        "\tsh $2, 4($5)\n"
-        "\tlwc2 $0, 0($5)\n"
-        "\tlwc2 $1, 4($5)\n"
-        "\tmfc2 $3, $9\n"
-        "\tmfc2 $6, $10\n"
-        "\tsubu $2, $2, $12\n"
-        "\taddu $25, $0, $0\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4c6012\n"
-        "\tsrl $4, $2, 0x1f\n"
-        "\tsh $2, 20($5)\n"
-        "\tbgez $3, .Lclip_g_check_plane_2\n"
-        "\tsh $3, 22($5)\n"
-        "\tori $4, $4, 0x2\n"
-        ".Lclip_g_check_plane_2:\n"
-        "\tbgez $6, .Lclip_g_project_next\n"
-        "\tsh $6, 24($5)\n"
-        "\tori $4, $4, 0x4\n"
-        ".Lclip_g_project_next:\n"
-        "\tmfc2 $2, $9\n"
-        "\tmfc2 $3, $10\n"
-        "\tlwc2 $0, 32($5)\n"
-        "\tlwc2 $1, 36($5)\n"
-        "\taddiu $7, $7, -1\n"
-        "\taddiu $5, $5, 32\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x180001\n"
-        "\tbgez $2, .Lclip_g_check_plane_4\n"
-        "\tsh $2, -6($5)\n"
-        "\tori $4, $4, 0x8\n"
-        ".Lclip_g_check_plane_4:\n"
-        "\tbgez $3, .Lclip_g_save_outcode\n"
-        "\tsh $3, -4($5)\n"
-        "\tori $4, $4, 0x10\n"
-        ".Lclip_g_save_outcode:\n"
-        "\tsh $4, -2($5)\n"
-        "\tor $11, $11, $4\n"
-        "\tbne $7, $0, .Lclip_g_project_vertex\n"
-        "\tand $10, $10, $4\n"
-        ".Lclip_g_check_polygon:\n"
-        "\tbeq $10, $0, .Lclip_g_begin_clipping\n"
-        "\tsh $11, 186($8)\n"
-        "\tj .Lclip_g_return\n"
-        "\taddu $2, $0, $0\n"
-        ".Lclip_g_begin_clipping:\n"
-        /* Use the identity rotation for edge intersections. */
-        "\taddiu $25, $0, 1\n"
-        "\tctc2 $25, $27\n"
-        "\tctc2 $0, $28\n"
-        "\tctc2 $0, $5\n"
-        "\tctc2 $0, $6\n"
-        "\tctc2 $0, $7\n"
-        "\taddiu $1, $0, 4096\n"
-        "\tctc2 $1, $0\n"
-        "\tctc2 $0, $1\n"
-        "\tctc2 $1, $2\n"
-        "\tctc2 $0, $3\n"
-        "\tctc2 $1, $4\n"
-        "\tlhu $24, 186($8)\n"
-        "\taddu $14, $0, $0\n"
-        "\taddiu $4, $0, 1\n"
-        ".Lclip_g_check_remaining_planes:\n"
-        "\tbeq $24, $0, .Lclip_g_begin_packets\n"
-        "\tsllv $4, $4, $14\n"
-        "\tand $2, $24, $4\n"
-        "\tbeq $2, $0, .Lclip_g_next_plane\n"
-        "\tsubu $24, $24, $2\n"
-        /* Swap clipping lists and append the first vertex to close the input loop. */
-        "\tlw $12, 192($8)\n"
-        "\tlw $10, 196($8)\n"
-        "\tlh $11, 184($8)\n"
-        "\taddu $13, $10, $0\n"
-        "\tsll $2, $11, 0x2\n"
-        "\tsw $10, 192($8)\n"
-        "\tsw $12, 196($8)\n"
-        "\tlw $3, 0($12)\n"
-        "\taddu $2, $2, $12\n"
-        "\tsw $3, 0($2)\n"
-        "\taddiu $2, $0, 2\n"
-        "\tbeq $11, $0, .Lclip_g_finish_plane\n"
-        "\tsh $2, 188($8)\n"
-        "\tsll $15, $14, 0x1\n"
-        ".Lclip_g_clip_edge:\n"
-        "\tlw $7, 0($12)\n"
-        "\tlw $9, 4($12)\n"
-        "\tlhu $2, 30($7)\n"
-        "\tlhu $3, 30($9)\n"
-        "\tand $2, $2, $4\n"
-        "\tbne $2, $0, .Lclip_g_check_crossing\n"
-        "\tand $3, $3, $4\n"
-        "\tsw $7, 0($10)\n"
-        "\taddiu $10, $10, 4\n"
-        ".Lclip_g_check_crossing:\n"
-        "\tbeq $2, $3, .Lclip_g_next_edge\n"
-        "\taddiu $11, $11, -1\n"
-        "\tbeq $2, $0, .Lclip_g_intersect_edge\n"
-        "\taddu $6, $7, $0\n"
-        "\taddu $7, $9, $0\n"
-        "\taddu $9, $6, $0\n"
-        ".Lclip_g_intersect_edge:\n"
-        /* Interpolate the position at the crossing. */
-        "\tlh $3, 188($8)\n"
-        "\taddiu $2, $0, -1\n"
-        "\taddiu $3, $3, -1\n"
-        "\tbeq $3, $2, .Lclip_g_next_edge\n"
-        "\taddu $2, $15, $7\n"
-        "\tsh $3, 188($8)\n"
-        "\tlh $3, 20($2)\n"
-        "\taddu $2, $15, $9\n"
-        "\tlh $5, 20($2)\n"
-        "\tbeq $3, $0, .Lclip_g_next_edge\n"
-        "\tsubu $2, $3, $5\n"
-        "\tctc2 $3, $26\n"
-        "\tctc2 $2, $4\n"
-        "\taddu $25, $0, $0\n"
-        "\tmtc2 $25, $0\n"
-        "\taddiu $25, $0, 4096\n"
-        "\tmtc2 $25, $1\n"
-        "\tlw $3, 0($7)\n"
-        "\tlw $4, 0($9)\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x180001\n"
-        "\tctc2 $3, $8\n"
-        "\tctc2 $4, $10\n"
-        "\tlui $2, 0xffff\n"
-        "\tand $3, $3, $2\n"
-        "\tandi $4, $4, 0xffff\n"
-        "\tor $3, $3, $4\n"
-        "\tctc2 $3, $9\n"
-        "\tlw $3, 4($7)\n"
-        "\tlw $4, 4($9)\n"
-        "\tctc2 $3, $11\n"
-        "\tctc2 $4, $12\n"
-        "\tlhu $2, 32($8)\n"
-        "\tmfc2 $4, $24\n"
-        "\tctc2 $2, $26\n"
-        "\tsra $4, $4, 0x4\n"
-        "\taddiu $2, $0, 4096\n"
-        "\tsubu $2, $2, $4\n"
-        "\tandi $2, $2, 0xffff\n"
-        "\taddu $3, $4, $0\n"
-        "\tmtc2 $2, $2\n"
-        "\tmtc2 $3, $3\n"
-        "\tlw $6, 200($8)\n"
-        "\taddiu $10, $10, 4\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4ae012\n"
-        "\taddiu $2, $6, 32\n"
-        "\tsw $2, 200($8)\n"
-        "\tmfc2 $3, $9\n"
-        "\tmfc2 $5, $10\n"
-        "\tmfc2 $2, $11\n"
-        "\tmtc2 $4, $8\n"
-        "\tbne $14, $0, .Lclip_g_project_intersection\n"
-        "\tsh $3, 0($6)\n"
-        "\tlhu $2, 8($8)\n"
-        "\taddiu $25, $0, 4096\n"
-        ".Lclip_g_project_intersection:\n"
-        /* Project the clipped vertex and test the remaining planes. */
-        "\tsh $5, 2($6)\n"
-        "\tsh $2, 4($6)\n"
-        "\tctc2 $25, $4\n"
-        "\tlwc2 $0, 0($6)\n"
-        "\tlwc2 $1, 4($6)\n"
-        "\tlw $4, 136($8)\n"
-        "\tlw $5, 140($8)\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x180001\n"
-        "\tlw $2, 116($8)\n"
-        "\tlw $3, 120($8)\n"
-        "\tctc2 $2, $8\n"
-        "\tlw $2, 124($8)\n"
-        "\tctc2 $3, $9\n"
-        "\tlw $3, 128($8)\n"
-        "\tctc2 $2, $10\n"
-        "\tlw $2, 132($8)\n"
-        "\tctc2 $3, $11\n"
-        "\tctc2 $2, $12\n"
-        "\tctc2 $4, $16\n"
-        "\tswc2 $14, 8($6)\n"
-        "\tctc2 $5, $17\n"
-        "\tlw $4, 144($8)\n"
-        "\tlw $5, 148($8)\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4a6012\n"
-        "\tctc2 $4, $18\n"
-        "\tlw $4, 152($8)\n"
-        "\tctc2 $5, $19\n"
-        "\tctc2 $4, $20\n"
-        "\tmfc2 $4, $9\n"
-        "\tmfc2 $5, $10\n"
-        "\tlw $13, 192($8)\n"
-        "\tsw $6, -4($10)\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4c6012\n"
-        "\tlwc2 $6, 16($9)\n"
-        "\tlbu $3, 16($7)\n"
-        "\tlbu $2, 17($7)\n"
-        "\tsll $3, $3, 0x4\n"
-        "\tctc2 $3, $21\n"
-        "\tsll $2, $2, 0x4\n"
-        "\tlbu $3, 18($7)\n"
-        "\tctc2 $2, $22\n"
-        "\tsll $3, $3, 0x4\n"
-        "\tctc2 $3, $23\n"
-        "\tmfc2 $3, $9\n"
-        "\tmfc2 $7, $10\n"
-        "\tsra $2, $4, 0x1f\n"
-        "\tandi $2, $2, 0x2\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x780010\n"
-        "\tsh $4, 22($6)\n"
-        "\tbgez $5, .Lclip_g_check_intersection_plane_3\n"
-        "\tsh $5, 24($6)\n"
-        "\tori $2, $2, 0x4\n"
-        ".Lclip_g_check_intersection_plane_3:\n"
-        "\tbgez $3, .Lclip_g_check_intersection_plane_4\n"
-        "\tsh $3, 26($6)\n"
-        "\tori $2, $2, 0x8\n"
-        ".Lclip_g_check_intersection_plane_4:\n"
-        "\tbgez $7, .Lclip_g_save_intersection_outcode\n"
-        "\tsh $7, 28($6)\n"
-        "\tori $2, $2, 0x10\n"
-        ".Lclip_g_save_intersection_outcode:\n"
-        "\tsh $2, 30($6)\n"
-        "\tswc2 $22, 16($6)\n"
-        "\taddiu $4, $0, 1\n"
-        "\tsllv $4, $4, $14\n"
-        ".Lclip_g_next_edge:\n"
-        "\tbne $11, $0, .Lclip_g_clip_edge\n"
-        "\taddiu $12, $12, 4\n"
-        ".Lclip_g_finish_plane:\n"
-        "\tsubu $11, $10, $13\n"
-        "\tsra $11, $11, 0x2\n"
-        "\tsh $11, 184($8)\n"
-        "\tslti $2, $11, 3\n"
-        "\tbne $2, $0, .Lclip_g_restore_gte\n"
-        "\taddu $4, $0, $0\n"
-        ".Lclip_g_next_plane:\n"
-        "\taddiu $14, $14, 1\n"
-        "\tslti $2, $14, 5\n"
-        "\tbne $2, $0, .Lclip_g_check_remaining_planes\n"
-        "\taddiu $4, $0, 1\n"
-        ".Lclip_g_begin_packets:\n"
-        /* Emit Gouraud quads, followed by a triangle if needed. */
-        "\tlbu $11, 159($8)\n"
-        "\tlw $5, 172($8)\n"
-        "\tlh $2, 184($8)\n"
-        "\tori $11, $11, 0x8\n"
-        "\tlw $9, 192($8)\n"
-        "\tsll $2, $2, 0x2\n"
-        "\taddu $6, $9, $2\n"
-        "\taddiu $6, $6, -4\n"
-        "\tlw $7, 0($9)\n"
-        "\taddiu $9, $9, 4\n"
-        "\tlw $10, 0($6)\n"
-        "\taddiu $6, $6, -4\n"
-        "\tsltu $2, $9, $6\n"
-        "\tbeq $2, $0, .Lclip_g_check_triangle\n"
-        "\taddu $12, $0, $0\n"
-        "\taddiu $13, $0, 8\n"
-        ".Lclip_g_emit_quad:\n"
-        "\taddiu $4, $5, 36\n"
-        "\tsll $2, $4, 0x8\n"
-        "\tswl $2, 2($5)\n"
-        "\tsb $13, 3($5)\n"
-        "\tlw $2, 16($7)\n"
-        "\tlw $3, 8($7)\n"
-        "\tsw $2, 4($5)\n"
-        "\tsw $3, 8($5)\n"
-        "\tlw $2, 16($10)\n"
-        "\tlw $3, 8($10)\n"
-        "\tsw $2, 20($5)\n"
-        "\tsw $3, 24($5)\n"
-        "\tlw $7, 0($9)\n"
-        "\taddiu $9, $9, 4\n"
-        "\tlw $10, 0($6)\n"
-        "\taddiu $6, $6, -4\n"
-        "\tlw $2, 16($7)\n"
-        "\tlw $3, 8($7)\n"
-        "\tsw $2, 12($5)\n"
-        "\tsw $3, 16($5)\n"
-        "\tlw $2, 16($10)\n"
-        "\tlw $3, 8($10)\n"
-        "\taddu $12, $5, $0\n"
-        "\tsw $2, 28($5)\n"
-        "\tsltu $2, $9, $6\n"
-        "\tsb $11, 7($5)\n"
-        "\tsw $3, 32($5)\n"
-        "\tbne $2, $0, .Lclip_g_emit_quad\n"
-        "\taddu $5, $4, $0\n"
-        ".Lclip_g_check_triangle:\n"
-        "\tbne $9, $6, .Lclip_g_link_packets\n"
-        "\tsw $5, 180($8)\n"
-        "\tandi $11, $11, 0xfff7\n"
-        "\tlw $2, 16($7)\n"
-        "\tlw $3, 8($7)\n"
-        "\tsw $2, 4($5)\n"
-        "\tsw $3, 8($5)\n"
-        "\tlw $2, 16($10)\n"
-        "\tlw $3, 8($10)\n"
-        "\tsw $2, 20($5)\n"
-        "\tsw $3, 24($5)\n"
-        "\tlw $7, 0($9)\n"
-        "\tlui $2, 0x600\n"
-        "\tsw $2, 0($5)\n"
-        "\tsb $11, 7($5)\n"
-        "\tlw $2, 16($7)\n"
-        "\tlw $3, 8($7)\n"
-        "\taddu $12, $5, $0\n"
-        "\tsw $2, 12($5)\n"
-        "\taddiu $2, $12, 28\n"
-        "\tsw $3, 16($5)\n"
-        "\tsw $2, 180($8)\n"
-        ".Lclip_g_link_packets:\n"
-        /* Splice the packet list into the ordering table. */
-        "\tlw $2, 172($8)\n"
-        "\tlw $3, 168($8)\n"
-        "\tsll $2, $2, 0x8\n"
-        "\tlwl $4, 2($3)\n"
-        "\tswl $2, 2($3)\n"
-        "\tswl $4, 2($12)\n"
-        "\taddiu $4, $0, 1\n"
-        ".Lclip_g_restore_gte:\n"
-        "\tlhu $2, 34($8)\n"
-        "\tlw $3, 36($8)\n"
-        "\tctc2 $2, $27\n"
-        "\tctc2 $3, $28\n"
-        "\tlw $3, 12($8)\n"
-        "\tlw $2, 16($8)\n"
-        "\tctc2 $3, $21\n"
-        "\tlw $3, 20($8)\n"
-        "\tctc2 $2, $22\n"
-        "\tctc2 $3, $23\n"
-        "\tlw $3, 84($8)\n"
-        "\tlw $2, 88($8)\n"
-        "\tctc2 $3, $5\n"
-        "\tlw $3, 92($8)\n"
-        "\tctc2 $2, $6\n"
-        "\tctc2 $3, $7\n"
-        "\tlw $2, 96($8)\n"
-        "\tlw $3, 100($8)\n"
-        "\tctc2 $2, $0\n"
-        "\tlw $2, 104($8)\n"
-        "\tctc2 $3, $1\n"
-        "\tlw $3, 108($8)\n"
-        "\tctc2 $2, $2\n"
-        "\tlw $2, 112($8)\n"
-        "\tctc2 $3, $3\n"
-        "\tctc2 $2, $4\n"
-        "\taddu $2, $4, $0\n"
-        ".Lclip_g_return:\n"
-        ".set at\n"
-        ".set reorder\n"
-        : "=r"(result), "=r"(arg)
-        : "1"(arg)
-        : "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12",
-          "$13", "$14", "$15", "$24", "$25", "memory"
-    );
-    return result;
+#define GTE_CTC2(reg, val) __asm__ volatile ("ctc2 %0, $" #reg : : "r"(val))
+#define GTE_CTC2_MEM(reg, val) __asm__ volatile ("ctc2 %0, $" #reg : : "r"(val) : "memory")
+#define GTE_MTC2(reg, val) \
+    __asm__ volatile (".set noreorder; mtc2 %0, $" #reg "; .set reorder" : : "r"(val))
+#define GTE_MFC2_NR(reg, dst) \
+    __asm__ volatile (".set noreorder; mfc2 %0, $" #reg "; .set reorder" : "=r"(dst))
+#define GTE_SWC2_NR(reg, mem) \
+    __asm__ volatile (".set noreorder; swc2 $" #reg ", %0; .set reorder" : "=m"(mem))
+
+#define GTE_LOAD_MAT5(arr, c0, c1, c2, c3, c4) { \
+    int _mat0 = *(volatile int *)&(arr)[0]; \
+    int _mat1 = *(volatile int *)&(arr)[1]; \
+    GTE_CTC2(c0, _mat0); \
+    _mat0 = *(volatile int *)&(arr)[2]; \
+    GTE_CTC2(c1, _mat1); \
+    _mat1 = *(volatile int *)&(arr)[3]; \
+    GTE_CTC2(c2, _mat0); \
+    _mat0 = *(volatile int *)&(arr)[4]; \
+    GTE_CTC2(c3, _mat1); \
+    GTE_CTC2(c4, _mat0); \
 }
 
-/* Hand-scheduled GTE polygon clipping and Gouraud-textured packet emission. */
-int clip_poly_gt(void *polygon)
-{
-    register void *arg __asm__("$4") = polygon;
-    register int result __asm__("$2");
+#define GTE_LOAD_VEC3(arr, c0, c1, c2) { \
+    int _vec0 = *(volatile int *)&(arr)[0]; \
+    int _vec1 = *(volatile int *)&(arr)[1]; \
+    GTE_CTC2(c0, _vec0); \
+    _vec0 = *(volatile int *)&(arr)[2]; \
+    GTE_CTC2(c1, _vec1); \
+    GTE_CTC2(c2, _vec0); \
+}
 
-    __asm__ volatile (
-        ".set noreorder\n"
-        ".set noat\n"
-        /* Project vertices and accumulate clipping outcodes. */
-        "\taddu $8, %1, $0\n"
-        "\tlwc2 $0, 324($8)\n"
-        "\tlwc2 $1, 328($8)\n"
-        "\taddu $11, $0, $0\n"
-        "\taddiu $10, $0, -1\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x180001\n"
-        "\tlw $2, 116($8)\n"
-        "\tlw $3, 120($8)\n"
-        "\tctc2 $2, $8\n"
-        "\tlw $2, 124($8)\n"
-        "\tctc2 $3, $9\n"
-        "\tlw $3, 128($8)\n"
-        "\tctc2 $2, $10\n"
-        "\tlw $2, 132($8)\n"
-        "\tctc2 $3, $11\n"
-        "\tctc2 $2, $12\n"
-        "\tlw $2, 136($8)\n"
-        "\tlw $3, 140($8)\n"
-        "\tctc2 $2, $16\n"
-        "\tlw $2, 144($8)\n"
-        "\tctc2 $3, $17\n"
-        "\tlw $3, 148($8)\n"
-        "\tctc2 $2, $18\n"
-        "\tlw $2, 152($8)\n"
-        "\tctc2 $3, $19\n"
-        "\tctc2 $2, $20\n"
-        "\taddiu $2, $8, 204\n"
-        "\taddu $9, $2, $0\n"
-        "\tlh $7, 184($8)\n"
-        "\tlw $3, 172($8)\n"
-        "\tlhu $12, 8($8)\n"
-        "\taddiu $5, $8, 324\n"
-        "\tsw $2, 192($8)\n"
-        "\taddiu $2, $8, 264\n"
-        "\tsw $2, 196($8)\n"
-        "\tsll $2, $7, 0x5\n"
-        "\taddiu $2, $2, 324\n"
-        "\taddu $2, $8, $2\n"
-        "\tsw $2, 200($8)\n"
-        "\tsw $3, 176($8)\n"
-        "\tbeq $7, $0, .Lclip_gt_check_polygon\n"
-        "\tsw $3, 180($8)\n"
-        ".Lclip_gt_project_vertex:\n"
-        "\tmfc2 $3, $9\n"
-        "\tmfc2 $4, $10\n"
-        "\tmfc2 $2, $11\n"
-        "\tswc2 $14, 8($5)\n"
-        "\tsw $5, 0($9)\n"
-        "\taddiu $9, $9, 4\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4be012\n"
-        "\tsh $3, 0($5)\n"
-        "\tsh $4, 2($5)\n"
-        "\tsh $2, 4($5)\n"
-        "\tlwc2 $0, 0($5)\n"
-        "\tlwc2 $1, 4($5)\n"
-        "\tmfc2 $3, $9\n"
-        "\tmfc2 $6, $10\n"
-        "\tsubu $2, $2, $12\n"
-        "\taddu $25, $0, $0\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4c6012\n"
-        "\tsrl $4, $2, 0x1f\n"
-        "\tsh $2, 20($5)\n"
-        "\tbgez $3, .Lclip_gt_check_plane_2\n"
-        "\tsh $3, 22($5)\n"
-        "\tori $4, $4, 0x2\n"
-        ".Lclip_gt_check_plane_2:\n"
-        "\tbgez $6, .Lclip_gt_project_next\n"
-        "\tsh $6, 24($5)\n"
-        "\tori $4, $4, 0x4\n"
-        ".Lclip_gt_project_next:\n"
-        "\tmfc2 $2, $9\n"
-        "\tmfc2 $3, $10\n"
-        "\tlwc2 $0, 32($5)\n"
-        "\tlwc2 $1, 36($5)\n"
-        "\taddiu $7, $7, -1\n"
-        "\taddiu $5, $5, 32\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x180001\n"
-        "\tbgez $2, .Lclip_gt_check_plane_4\n"
-        "\tsh $2, -6($5)\n"
-        "\tori $4, $4, 0x8\n"
-        ".Lclip_gt_check_plane_4:\n"
-        "\tbgez $3, .Lclip_gt_save_outcode\n"
-        "\tsh $3, -4($5)\n"
-        "\tori $4, $4, 0x10\n"
-        ".Lclip_gt_save_outcode:\n"
-        "\tsh $4, -2($5)\n"
-        "\tor $11, $11, $4\n"
-        "\tbne $7, $0, .Lclip_gt_project_vertex\n"
-        "\tand $10, $10, $4\n"
-        ".Lclip_gt_check_polygon:\n"
-        "\tbeq $10, $0, .Lclip_gt_begin_clipping\n"
-        "\tsh $11, 186($8)\n"
-        "\tj .Lclip_gt_return\n"
-        "\taddu $2, $0, $0\n"
-        ".Lclip_gt_begin_clipping:\n"
-        /* Use the identity rotation for edge intersections. */
-        "\taddiu $25, $0, 1\n"
-        "\tctc2 $25, $27\n"
-        "\tctc2 $0, $28\n"
-        "\tctc2 $0, $5\n"
-        "\tctc2 $0, $6\n"
-        "\tctc2 $0, $7\n"
-        "\taddiu $1, $0, 4096\n"
-        "\tctc2 $1, $0\n"
-        "\tctc2 $0, $1\n"
-        "\tctc2 $1, $2\n"
-        "\tctc2 $0, $3\n"
-        "\tctc2 $1, $4\n"
-        "\tlhu $24, 186($8)\n"
-        "\taddu $14, $0, $0\n"
-        "\taddiu $4, $0, 1\n"
-        ".Lclip_gt_check_remaining_planes:\n"
-        "\tbeq $24, $0, .Lclip_gt_begin_packets\n"
-        "\tsllv $4, $4, $14\n"
-        "\tand $2, $24, $4\n"
-        "\tbeq $2, $0, .Lclip_gt_next_plane\n"
-        "\tsubu $24, $24, $2\n"
-        /* Swap clipping lists and append the first vertex to close the input loop. */
-        "\tlw $12, 192($8)\n"
-        "\tlw $10, 196($8)\n"
-        "\tlh $11, 184($8)\n"
-        "\taddu $13, $10, $0\n"
-        "\tsll $2, $11, 0x2\n"
-        "\tsw $10, 192($8)\n"
-        "\tsw $12, 196($8)\n"
-        "\tlw $3, 0($12)\n"
-        "\taddu $2, $2, $12\n"
-        "\tsw $3, 0($2)\n"
-        "\taddiu $2, $0, 2\n"
-        "\tbeq $11, $0, .Lclip_gt_finish_plane\n"
-        "\tsh $2, 188($8)\n"
-        "\tsll $15, $14, 0x1\n"
-        ".Lclip_gt_clip_edge:\n"
-        "\tlw $7, 0($12)\n"
-        "\tlw $9, 4($12)\n"
-        "\tlhu $2, 30($7)\n"
-        "\tlhu $3, 30($9)\n"
-        "\tand $2, $2, $4\n"
-        "\tbne $2, $0, .Lclip_gt_check_crossing\n"
-        "\tand $3, $3, $4\n"
-        "\tsw $7, 0($10)\n"
-        "\taddiu $10, $10, 4\n"
-        ".Lclip_gt_check_crossing:\n"
-        "\tbeq $2, $3, .Lclip_gt_next_edge\n"
-        "\taddiu $11, $11, -1\n"
-        "\tbeq $2, $0, .Lclip_gt_intersect_edge\n"
-        "\taddu $6, $7, $0\n"
-        "\taddu $7, $9, $0\n"
-        "\taddu $9, $6, $0\n"
-        ".Lclip_gt_intersect_edge:\n"
-        /* Interpolate the position and texture coordinates at the crossing. */
-        "\tlh $3, 188($8)\n"
-        "\taddiu $2, $0, -1\n"
-        "\taddiu $3, $3, -1\n"
-        "\tbeq $3, $2, .Lclip_gt_next_edge\n"
-        "\taddu $2, $15, $7\n"
-        "\tsh $3, 188($8)\n"
-        "\tlh $3, 20($2)\n"
-        "\taddu $2, $15, $9\n"
-        "\tlh $5, 20($2)\n"
-        "\tbeq $3, $0, .Lclip_gt_next_edge\n"
-        "\tsubu $2, $3, $5\n"
-        "\tctc2 $3, $26\n"
-        "\tctc2 $2, $4\n"
-        "\taddu $25, $0, $0\n"
-        "\tmtc2 $25, $0\n"
-        "\taddiu $25, $0, 4096\n"
-        "\tmtc2 $25, $1\n"
-        "\tlw $3, 0($7)\n"
-        "\tlw $4, 0($9)\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x180001\n"
-        "\tctc2 $3, $8\n"
-        "\tctc2 $4, $10\n"
-        "\tlui $2, 0xffff\n"
-        "\tand $3, $3, $2\n"
-        "\tandi $4, $4, 0xffff\n"
-        "\tor $3, $3, $4\n"
-        "\tctc2 $3, $9\n"
-        "\tlw $3, 4($7)\n"
-        "\tlw $4, 4($9)\n"
-        "\tctc2 $3, $11\n"
-        "\tctc2 $4, $12\n"
-        "\tlhu $2, 32($8)\n"
-        "\tmfc2 $4, $24\n"
-        "\tctc2 $2, $26\n"
-        "\tsra $4, $4, 0x4\n"
-        "\taddiu $2, $0, 4096\n"
-        "\tsubu $2, $2, $4\n"
-        "\tandi $2, $2, 0xffff\n"
-        "\taddu $3, $4, $0\n"
-        "\tmtc2 $2, $2\n"
-        "\tmtc2 $3, $3\n"
-        "\tlw $6, 200($8)\n"
-        "\taddiu $10, $10, 4\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4ae012\n"
-        "\taddiu $2, $6, 32\n"
-        "\tsw $2, 200($8)\n"
-        "\tlhu $2, 12($7)\n"
-        "\tlhu $3, 14($7)\n"
-        "\tctc2 $2, $16\n"
-        "\tlhu $2, 12($9)\n"
-        "\tctc2 $3, $19\n"
-        "\tlhu $3, 14($9)\n"
-        "\tctc2 $2, $17\n"
-        "\tctc2 $3, $20\n"
-        "\tmfc2 $3, $9\n"
-        "\tmfc2 $5, $10\n"
-        "\tmfc2 $2, $11\n"
-        "\tmtc2 $4, $8\n"
-        "\tbne $14, $0, .Lclip_gt_project_intersection\n"
-        "\tsh $3, 0($6)\n"
-        "\tlhu $2, 8($8)\n"
-        ".Lclip_gt_project_intersection:\n"
-        /* Project the clipped vertex and test the remaining planes. */
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4ce012\n"
-        "\taddiu $25, $0, 4096\n"
-        "\tsh $5, 2($6)\n"
-        "\tsh $2, 4($6)\n"
-        "\tctc2 $25, $4\n"
-        "\tlwc2 $0, 0($6)\n"
-        "\tlwc2 $1, 4($6)\n"
-        "\tmfc2 $2, $9\n"
-        "\tmfc2 $3, $11\n"
-        "\tsh $2, 12($6)\n"
-        "\tsh $3, 14($6)\n"
-        "\tlw $4, 136($8)\n"
-        "\tlw $5, 140($8)\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x180001\n"
-        "\tlw $2, 116($8)\n"
-        "\tlw $3, 120($8)\n"
-        "\tctc2 $2, $8\n"
-        "\tlw $2, 124($8)\n"
-        "\tctc2 $3, $9\n"
-        "\tlw $3, 128($8)\n"
-        "\tctc2 $2, $10\n"
-        "\tlw $2, 132($8)\n"
-        "\tctc2 $3, $11\n"
-        "\tctc2 $2, $12\n"
-        "\tctc2 $4, $16\n"
-        "\tswc2 $14, 8($6)\n"
-        "\tctc2 $5, $17\n"
-        "\tlw $4, 144($8)\n"
-        "\tlw $5, 148($8)\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4a6012\n"
-        "\tctc2 $4, $18\n"
-        "\tlw $4, 152($8)\n"
-        "\tctc2 $5, $19\n"
-        "\tctc2 $4, $20\n"
-        "\tmfc2 $4, $9\n"
-        "\tmfc2 $5, $10\n"
-        "\tlw $13, 192($8)\n"
-        "\tsw $6, -4($10)\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x4c6012\n"
-        "\tlwc2 $6, 16($9)\n"
-        "\tlbu $3, 16($7)\n"
-        "\tlbu $2, 17($7)\n"
-        "\tsll $3, $3, 0x4\n"
-        "\tctc2 $3, $21\n"
-        "\tsll $2, $2, 0x4\n"
-        "\tlbu $3, 18($7)\n"
-        "\tctc2 $2, $22\n"
-        "\tsll $3, $3, 0x4\n"
-        "\tctc2 $3, $23\n"
-        "\tmfc2 $3, $9\n"
-        "\tmfc2 $7, $10\n"
-        "\tsra $2, $4, 0x1f\n"
-        "\tandi $2, $2, 0x2\n"
-        "\tnop\n"
-        "\tnop\n"
-        "\tc2 0x780010\n"
-        "\tsh $4, 22($6)\n"
-        "\tbgez $5, .Lclip_gt_check_intersection_plane_3\n"
-        "\tsh $5, 24($6)\n"
-        "\tori $2, $2, 0x4\n"
-        ".Lclip_gt_check_intersection_plane_3:\n"
-        "\tbgez $3, .Lclip_gt_check_intersection_plane_4\n"
-        "\tsh $3, 26($6)\n"
-        "\tori $2, $2, 0x8\n"
-        ".Lclip_gt_check_intersection_plane_4:\n"
-        "\tbgez $7, .Lclip_gt_save_intersection_outcode\n"
-        "\tsh $7, 28($6)\n"
-        "\tori $2, $2, 0x10\n"
-        ".Lclip_gt_save_intersection_outcode:\n"
-        "\tsh $2, 30($6)\n"
-        "\tswc2 $22, 16($6)\n"
-        "\taddiu $4, $0, 1\n"
-        "\tsllv $4, $4, $14\n"
-        ".Lclip_gt_next_edge:\n"
-        "\tbne $11, $0, .Lclip_gt_clip_edge\n"
-        "\taddiu $12, $12, 4\n"
-        ".Lclip_gt_finish_plane:\n"
-        "\tsubu $11, $10, $13\n"
-        "\tsra $11, $11, 0x2\n"
-        "\tsh $11, 184($8)\n"
-        "\tslti $2, $11, 3\n"
-        "\tbne $2, $0, .Lclip_gt_restore_gte\n"
-        "\taddu $4, $0, $0\n"
-        ".Lclip_gt_next_plane:\n"
-        "\taddiu $14, $14, 1\n"
-        "\tslti $2, $14, 5\n"
-        "\tbne $2, $0, .Lclip_gt_check_remaining_planes\n"
-        "\taddiu $4, $0, 1\n"
-        ".Lclip_gt_begin_packets:\n"
-        /* Emit Gouraud-textured quads, followed by a triangle if needed. */
-        "\tlbu $12, 159($8)\n"
-        "\tlw $5, 172($8)\n"
-        "\tlhu $14, 164($8)\n"
-        "\tlhu $13, 166($8)\n"
-        "\tlh $2, 184($8)\n"
-        "\tori $12, $12, 0x8\n"
-        "\tlw $10, 192($8)\n"
-        "\tsll $2, $2, 0x2\n"
-        "\taddu $9, $10, $2\n"
-        "\taddiu $9, $9, -4\n"
-        "\tlw $6, 0($10)\n"
-        "\taddiu $10, $10, 4\n"
-        "\tlw $7, 0($9)\n"
-        "\taddiu $9, $9, -4\n"
-        "\tsltu $2, $10, $9\n"
-        "\tbeq $2, $0, .Lclip_gt_check_triangle\n"
-        "\taddu $11, $0, $0\n"
-        "\taddiu $15, $0, 12\n"
-        ".Lclip_gt_emit_quad:\n"
-        "\taddiu $3, $5, 52\n"
-        "\tsll $2, $3, 0x8\n"
-        "\tswl $2, 2($5)\n"
-        "\tsb $15, 3($5)\n"
-        "\tlw $4, 16($6)\n"
-        "\tlw $2, 8($6)\n"
-        "\tsw $4, 4($5)\n"
-        "\tlw $4, 12($6)\n"
-        "\tsw $2, 8($5)\n"
-        "\tsrl $4, $4, 0x7\n"
-        "\tsb $4, 12($5)\n"
-        "\tsrl $4, $4, 0x10\n"
-        "\tsb $4, 13($5)\n"
-        "\tlw $4, 16($7)\n"
-        "\tlw $2, 8($7)\n"
-        "\tsw $4, 28($5)\n"
-        "\tlw $4, 12($7)\n"
-        "\tsw $2, 32($5)\n"
-        "\tsrl $4, $4, 0x7\n"
-        "\tsb $4, 36($5)\n"
-        "\tsrl $4, $4, 0x10\n"
-        "\tsb $4, 37($5)\n"
-        "\tlw $6, 0($10)\n"
-        "\taddiu $10, $10, 4\n"
-        "\tlw $7, 0($9)\n"
-        "\taddiu $9, $9, -4\n"
-        "\tlw $4, 16($6)\n"
-        "\tlw $2, 8($6)\n"
-        "\tsw $4, 16($5)\n"
-        "\tlw $4, 12($6)\n"
-        "\tsw $2, 20($5)\n"
-        "\tsrl $4, $4, 0x7\n"
-        "\tsb $4, 24($5)\n"
-        "\tsrl $4, $4, 0x10\n"
-        "\tsb $4, 25($5)\n"
-        "\tlw $4, 16($7)\n"
-        "\tlw $2, 8($7)\n"
-        "\tsw $4, 40($5)\n"
-        "\tlw $4, 12($7)\n"
-        "\tsw $2, 44($5)\n"
-        "\tsrl $4, $4, 0x7\n"
-        "\tsb $4, 48($5)\n"
-        "\tsrl $4, $4, 0x10\n"
-        "\taddu $11, $5, $0\n"
-        "\tsb $4, 49($5)\n"
-        "\tsb $12, 7($5)\n"
-        "\tsh $14, 14($5)\n"
-        "\tsh $13, 26($5)\n"
-        "\tsltu $2, $10, $9\n"
-        "\tbne $2, $0, .Lclip_gt_emit_quad\n"
-        "\taddu $5, $3, $0\n"
-        ".Lclip_gt_check_triangle:\n"
-        "\tbne $10, $9, .Lclip_gt_link_packets\n"
-        "\tsw $5, 180($8)\n"
-        "\tandi $12, $12, 0xfff7\n"
-        "\tlw $3, 16($6)\n"
-        "\tlw $2, 8($6)\n"
-        "\tsw $3, 4($5)\n"
-        "\tlw $3, 12($6)\n"
-        "\tsw $2, 8($5)\n"
-        "\tsrl $3, $3, 0x7\n"
-        "\tsb $3, 12($5)\n"
-        "\tsrl $3, $3, 0x10\n"
-        "\tsb $3, 13($5)\n"
-        "\tlw $3, 16($7)\n"
-        "\tlw $2, 8($7)\n"
-        "\tsw $3, 28($5)\n"
-        "\tlw $3, 12($7)\n"
-        "\tsw $2, 32($5)\n"
-        "\tsrl $3, $3, 0x7\n"
-        "\tsb $3, 36($5)\n"
-        "\tsrl $3, $3, 0x10\n"
-        "\tsb $3, 37($5)\n"
-        "\tlw $6, 0($10)\n"
-        "\tlui $2, 0x900\n"
-        "\tsw $2, 0($5)\n"
-        "\tsb $12, 7($5)\n"
-        "\tsh $14, 14($5)\n"
-        "\tsh $13, 26($5)\n"
-        "\tlw $3, 16($6)\n"
-        "\tlw $2, 8($6)\n"
-        "\tsw $3, 16($5)\n"
-        "\tlw $3, 12($6)\n"
-        "\tsw $2, 20($5)\n"
-        "\tsrl $3, $3, 0x7\n"
-        "\tsb $3, 24($5)\n"
-        "\tsrl $3, $3, 0x10\n"
-        "\taddu $11, $5, $0\n"
-        "\taddiu $2, $11, 40\n"
-        "\tsb $3, 25($5)\n"
-        "\tsw $2, 180($8)\n"
-        ".Lclip_gt_link_packets:\n"
-        /* Splice the packet list into the ordering table. */
-        "\tlw $2, 172($8)\n"
-        "\tlw $3, 168($8)\n"
-        "\tsll $2, $2, 0x8\n"
-        "\tlwl $4, 2($3)\n"
-        "\tswl $2, 2($3)\n"
-        "\tswl $4, 2($11)\n"
-        "\taddiu $4, $0, 1\n"
-        ".Lclip_gt_restore_gte:\n"
-        "\tlhu $2, 34($8)\n"
-        "\tlw $3, 36($8)\n"
-        "\tctc2 $2, $27\n"
-        "\tctc2 $3, $28\n"
-        "\tlw $3, 12($8)\n"
-        "\tlw $2, 16($8)\n"
-        "\tctc2 $3, $21\n"
-        "\tlw $3, 20($8)\n"
-        "\tctc2 $2, $22\n"
-        "\tctc2 $3, $23\n"
-        "\tlw $3, 84($8)\n"
-        "\tlw $2, 88($8)\n"
-        "\tctc2 $3, $5\n"
-        "\tlw $3, 92($8)\n"
-        "\tctc2 $2, $6\n"
-        "\tctc2 $3, $7\n"
-        "\tlw $2, 96($8)\n"
-        "\tlw $3, 100($8)\n"
-        "\tctc2 $2, $0\n"
-        "\tlw $2, 104($8)\n"
-        "\tctc2 $3, $1\n"
-        "\tlw $3, 108($8)\n"
-        "\tctc2 $2, $2\n"
-        "\tlw $2, 112($8)\n"
-        "\tctc2 $3, $3\n"
-        "\tctc2 $2, $4\n"
-        "\taddu $2, $4, $0\n"
-        ".Lclip_gt_return:\n"
-        ".set at\n"
-        ".set reorder\n"
-        : "=r"(result), "=r"(arg)
-        : "1"(arg)
-        : "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12",
-          "$13", "$14", "$15", "$24", "$25", "memory"
-    );
-    return result;
+
+typedef struct {
+    union {
+        struct {
+            short x;
+            short y;
+            short z;
+            short pad;
+        } s;
+        unsigned int w[2];
+    } pos;
+    unsigned int sxy;
+    union {
+        struct {
+            unsigned short u;
+            unsigned short v;
+        } s;
+        unsigned int w;
+    } uv;
+    union {
+        unsigned int w;
+        struct {
+            unsigned char r;
+            unsigned char g;
+            unsigned char b;
+            unsigned char code;
+        } c;
+    } rgb;
+    short dist[5];
+    unsigned short outcode;
+} ClipVert;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int sxy0;
+    unsigned int rgb1;
+    unsigned int sxy1;
+    unsigned int rgb2;
+    unsigned int sxy2;
+    unsigned int rgb3;
+    unsigned int sxy3;
+} ClipPolyG4;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int sxy0;
+    unsigned int rgb1;
+    unsigned int sxy1;
+    unsigned int rgb2;
+    unsigned int sxy2;
+} ClipPolyG3;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int sxy0;
+    unsigned char u0, v0;
+    unsigned short clut;
+    unsigned int rgb1;
+    unsigned int sxy1;
+    unsigned char u1, v1;
+    unsigned short tpage;
+    unsigned int rgb2;
+    unsigned int sxy2;
+    unsigned char u2, v2;
+    unsigned short uv2_pad;
+    unsigned int rgb3;
+    unsigned int sxy3;
+    unsigned char u3, v3;
+    unsigned short uv3_pad;
+} ClipPolyGT4;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int sxy0;
+    unsigned char u0, v0;
+    unsigned short clut;
+    unsigned int rgb1;
+    unsigned int sxy1;
+    unsigned char u1, v1;
+    unsigned short tpage;
+    unsigned int rgb2;
+    unsigned int sxy2;
+    unsigned char u2, v2;
+    unsigned short uv2_pad;
+} ClipPolyGT3;
+
+typedef struct {
+    int before_near_z_padding[2];
+    unsigned short near_z;
+    unsigned short after_near_z_padding;
+    int far_color[3];
+    int before_geom_screen_padding[2];
+    unsigned short geom_screen;
+    unsigned short dqa;
+    int dqb;
+    int before_mv_tr_padding[11];
+    int mv_tr[3];
+    int mv_mat[5];
+    int light_mat[5];
+    int color_mat[5];
+    unsigned char r;
+    unsigned char g;
+    unsigned char b;
+    unsigned char code;
+    int pad_a0;
+    unsigned short clut;
+    unsigned short tpage;
+    void *ot;
+    unsigned char *pkt_start;
+    unsigned char *pkt_head;
+    unsigned char *pkt_end;
+    short vert_count;
+    unsigned short clip_or;
+    short cross_budget;
+    short pad_be;
+    ClipVert **list_in;
+    ClipVert **list_out;
+    ClipVert *vert_pool;
+    ClipVert *buf_a[15];
+    ClipVert *buf_b[15];
+    ClipVert verts[1];
+} ClipPolyCtx;
+
+int clip_poly_g(ClipPolyCtx *ctx)
+{
+    int sh_n_code;
+    void *sh_v1_head;
+    int sh_dr_tail;
+    int sh_code_cm0;
+    int ret;
+    int count;
+    int clip_and;
+    unsigned int clip_or;
+    unsigned int near_z;
+    ClipVert *vp;
+    ClipVert **list_ptr;
+    unsigned char *pkt;
+    unsigned int rem_or;
+    int plane;
+    unsigned int mask;
+
+    __asm__ volatile (".set noreorder; lwc2 $0, 324(%0); lwc2 $1, 328(%0); .set reorder" : : "r"(ctx));
+    clip_or = 0;
+    clip_and = -1;
+    GTE_RTPS();
+
+    GTE_LOAD_MAT5(ctx->light_mat, 8, 9, 10, 11, 12);
+    GTE_LOAD_MAT5(ctx->color_mat, 16, 17, 18, 19, 20);
+
+    ctx->list_in = ctx->buf_a;
+    list_ptr = ctx->list_in;
+    count = ctx->vert_count;
+    {
+        unsigned char *p = ctx->pkt_start;
+        near_z = ctx->near_z;
+        vp = ctx->verts;
+        ctx->list_out = ctx->buf_b;
+        ctx->vert_pool = &ctx->verts[count];
+        ctx->pkt_head = p;
+        ctx->pkt_end = p;
+    }
+
+    while (count != 0) {
+        int vx, vy, vz;
+        int dl, dt, db;
+
+        GTE_MFC2(9, vx);
+        GTE_MFC2(10, vy);
+        GTE_MFC2(11, vz);
+        GTE_SWC2_V(14, vp->sxy);
+        *list_ptr++ = vp;
+        GTE_LLIR();
+
+        vp->pos.s.x = vx;
+        vp->pos.s.y = vy;
+        vp->pos.s.z = vz;
+        GTE_LOAD_V0(vp);
+        GTE_MFC2(9, dl);
+        GTE_MFC2(10, sh_dr_tail);
+        vz -= near_z;
+        /* kept: unused zero input triggers the dead move $25, $0 emitted before LCV0 */
+        __asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));
+
+        sh_code_cm0 = (unsigned int)vz >> 31;
+        vp->dist[0] = vz;
+        vp->dist[1] = dl;
+        if (dl < 0)
+            sh_code_cm0 |= 2;
+        vp->dist[2] = sh_dr_tail;
+        if (sh_dr_tail < 0)
+            sh_code_cm0 |= 4;
+
+        GTE_MFC2(9, dt);
+        GTE_MFC2(10, db);
+        __asm__ volatile (".set noreorder; lwc2 $0, %0; lwc2 $1, %1; .set reorder"
+                          : : "m"(vp[1].pos.w[0]), "m"(vp[1].pos.w[1]));
+        count--;
+        vp++;
+        GTE_RTPS();
+
+        vp[-1].dist[3] = dt;
+        if (dt < 0)
+            sh_code_cm0 |= 8;
+        vp[-1].dist[4] = db;
+        if (db < 0)
+            sh_code_cm0 |= 0x10;
+        vp[-1].outcode = sh_code_cm0;
+        clip_or |= sh_code_cm0;
+        clip_and &= sh_code_cm0;
+    }
+
+    ctx->clip_or = clip_or;
+    if (clip_and != 0)
+        return 0;
+
+    GTE_SET_IDENTITY_ROT();
+
+    rem_or = ctx->clip_or;
+    plane = 0;
+    mask = 1;
+    do {
+        unsigned int hit;
+        ClipVert **in_p;
+        ClipVert **out_p;
+        ClipVert **out_base;
+
+        mask <<= plane;
+        if (rem_or == 0)
+            break;
+        hit = rem_or & mask;
+        rem_or -= hit;
+        if (hit != 0) {
+            in_p = ctx->list_in;
+            out_p = ctx->list_out;
+            sh_n_code = ctx->vert_count;
+            out_base = out_p;
+            /* kept: balance global-alloc priority so out_base beats plane ($13 vs $14) */
+            __asm__ ("" : : "r"(out_base), "r"(out_base), "r"(out_base));
+            ctx->list_in = out_p;
+            ctx->list_out = in_p;
+            in_p[sh_n_code] = in_p[0];
+            ctx->cross_budget = 2;
+
+            while (sh_n_code != 0) {
+                ClipVert *v0 = in_p[0];
+                unsigned int o0;
+                unsigned int o1;
+                sh_v1_head = in_p[1];
+                o0 = v0->outcode;
+                o1 = ((ClipVert *)sh_v1_head)->outcode;
+                o0 &= mask;
+                o1 &= mask;
+
+                if (o0 == 0)
+                    *out_p++ = v0;
+                sh_n_code--;
+                if (o0 != o1) {
+                    ClipVert *new_v;
+                    int d0;
+                    if (o0 != 0) {
+                        new_v = v0;
+                        v0 = (ClipVert *)sh_v1_head;
+                        sh_v1_head = new_v;
+                    }
+                    d0 = ctx->cross_budget;
+                    if (--d0 != -1) {
+                        int diff;
+                        ctx->cross_budget = d0;
+                        d0 = v0->dist[plane];
+                        vp = (ClipVert *)(int)((ClipVert *)sh_v1_head)->dist[plane];
+                        diff = d0 - (int)vp;
+                        if (d0 != 0) {
+                            int w0;
+                            int h, nz;
+                            int db;
+                            unsigned int ncode;
+
+                            GTE_CTC2(26, d0);
+                            GTE_CTC2(4, diff);
+                            GTE_MTC2(0, 0);
+                            GTE_MTC2(1, 4096);
+                            w0 = v0->pos.w[0];
+                            sh_code_cm0 = ((ClipVert *)sh_v1_head)->pos.w[0];
+                            GTE_RTPS();
+
+                            GTE_CTC2(8, w0);
+                            GTE_CTC2(10, sh_code_cm0);
+                            w0 &= 0xffff0000;
+                            sh_code_cm0 &= 0xffff;
+                            w0 |= sh_code_cm0;
+                            GTE_CTC2(9, w0);
+                            w0 = v0->pos.w[1];
+                            sh_code_cm0 = ((ClipVert *)sh_v1_head)->pos.w[1];
+                            GTE_CTC2_MEM(11, w0);
+                            GTE_CTC2(12, sh_code_cm0);
+
+                            h = ctx->geom_screen;
+                            GTE_MFC2(24, sh_code_cm0);
+                            GTE_CTC2(26, h);
+                            sh_code_cm0 >>= 4;
+                            {
+                                int vxy1 = (4096 - sh_code_cm0) & 0xffff;
+                                w0 = sh_code_cm0;
+                                __asm__ volatile (".set noreorder; mtc2 %1, $2; mtc2 %0, $3; .set reorder"
+                                                  : "=r"(w0) : "r"(vxy1), "0"(w0));
+                            }
+                            new_v = ctx->vert_pool;
+                            /* kept: anchor vert_pool load ahead of out_p++ in backward sched2 */
+                            __asm__ ("" : "=r"(out_p) : "0"(out_p), "r"(new_v));
+                            out_p++;
+                            GTE_LLV1();
+
+                            ctx->vert_pool = new_v + 1;
+                            GTE_MFC2(9, w0);
+                            GTE_MFC2(10, vp);
+                            GTE_MFC2(11, nz);
+                            GTE_MTC2(8, sh_code_cm0);
+                            new_v->pos.s.x = w0;
+                            if (plane == 0)
+                                nz = ctx->near_z;
+                            new_v->pos.s.y = (int)vp;
+                            new_v->pos.s.z = nz;
+                            GTE_CTC2(4, 4096);
+                            GTE_LOAD_V0(new_v);
+                            sh_code_cm0 = ctx->color_mat[0];
+                            vp = (ClipVert *)ctx->color_mat[1];
+                            GTE_RTPS();
+
+                            GTE_LOAD_MAT5(ctx->light_mat, 8, 9, 10, 11, 12);
+
+                            GTE_CTC2(16, sh_code_cm0);
+                            GTE_SWC2_NR(14, new_v->sxy);
+                            GTE_CTC2(17, vp);
+                            sh_code_cm0 = ctx->color_mat[2];
+                            vp = (ClipVert *)ctx->color_mat[3];
+                            GTE_LLV0();
+
+                            GTE_CTC2_MEM(18, sh_code_cm0);
+                            sh_code_cm0 = ctx->color_mat[4];
+                            GTE_CTC2(19, vp);
+                            GTE_CTC2(20, sh_code_cm0);
+                            GTE_MFC2_NR(9, sh_code_cm0);
+                            GTE_MFC2(10, vp);
+                            out_base = ctx->list_in;
+                            out_p[-1] = new_v;
+                            GTE_LCV0();
+
+                            GTE_LWC2(6, ((ClipVert *)sh_v1_head)->rgb.w);
+                            {
+                                int r = v0->rgb.c.r;
+                                int g = v0->rgb.c.g;
+                                GTE_CTC2(21, r << 4);
+                                g <<= 4;
+                                r = v0->rgb.c.b;
+                                GTE_CTC2(22, g);
+                                r <<= 4;
+                                GTE_CTC2(23, r);
+                            }
+                            GTE_MFC2_NR(9, w0);
+                            GTE_MFC2(10, db);
+                            ncode = (sh_code_cm0 < 0) ? 2 : 0;
+                            GTE_DPCS();
+
+                            new_v->dist[1] = sh_code_cm0;
+                            new_v->dist[2] = (int)vp;
+                            if ((int)vp < 0)
+                                ncode |= 4;
+                            new_v->dist[3] = w0;
+                            if (w0 < 0)
+                                ncode |= 8;
+                            new_v->dist[4] = db;
+                            if (db < 0)
+                                ncode |= 0x10;
+                            new_v->outcode = ncode;
+                            GTE_SWC2_V(22, new_v->rgb.w);
+                            mask = 1;
+                            mask <<= plane;
+                        }
+                    }
+                }
+                in_p++;
+            }
+
+            sh_n_code = out_p - out_base;
+            ctx->vert_count = sh_n_code;
+            ret = 0;
+            if (sh_n_code < 3)
+                goto restore;
+        }
+        plane++;
+        mask = 1;
+    } while (plane < 5);
+
+    {
+        int n;
+        ClipVert *va;
+        ClipVert *vb;
+        unsigned char *last_pkt;
+        unsigned int p0_sh;
+        unsigned char *ot;
+        unsigned int ot_next;
+
+        sh_n_code = ctx->code;
+        pkt = ctx->pkt_start;
+        n = ctx->vert_count;
+        sh_n_code |= 8;
+        /* kept: prevent backward sched2 from hoisting list_in load above vert_count */
+        __asm__ volatile ("");
+        sh_v1_head = ctx->list_in;
+        last_pkt = 0;
+        sh_dr_tail = (int)((ClipVert **)sh_v1_head + n - 1);
+        va = *(ClipVert **)sh_v1_head;
+        sh_v1_head = (ClipVert **)sh_v1_head + 1;
+        vb = *(ClipVert **)sh_dr_tail;
+        sh_dr_tail = (int)((ClipVert **)sh_dr_tail - 1);
+        if ((ClipVert **)sh_v1_head < (ClipVert **)sh_dr_tail) {
+            int more;
+            do {
+                ClipPolyG4 *q = (ClipPolyG4 *)pkt;
+                unsigned char *next_pkt = pkt + sizeof(ClipPolyG4);
+                SWL_OFF((unsigned int)next_pkt << 8, pkt, 2);
+                pkt[3] = 8;
+                {
+                    unsigned int c = va->rgb.w;
+                    unsigned int s = va->sxy;
+                    q->rgb0 = c;
+                    q->sxy0 = s;
+                }
+                {
+                    unsigned int c = vb->rgb.w;
+                    unsigned int s = vb->sxy;
+                    q->rgb2 = c;
+                    q->sxy2 = s;
+                }
+                va = *(ClipVert **)sh_v1_head;
+                sh_v1_head = (ClipVert **)sh_v1_head + 1;
+                vb = *(ClipVert **)sh_dr_tail;
+                sh_dr_tail = (int)((ClipVert **)sh_dr_tail - 1);
+                /* kept: prevent backward sched2 from sinking head++/tail-- below va loads */
+                __asm__ volatile ("");
+                {
+                    unsigned int c = *(volatile unsigned int *)&va->rgb.w;
+                    unsigned int s = *(volatile unsigned int *)&va->sxy;
+                    q->rgb1 = c;
+                    q->sxy1 = s;
+                }
+                {
+                    unsigned int c = vb->rgb.w;
+                    unsigned int s = vb->sxy;
+                    *(volatile unsigned int *)&q->rgb3 = c;
+                    more = ((ClipVert **)sh_v1_head < (ClipVert **)sh_dr_tail);
+                    *(volatile unsigned char *)&pkt[7] = sh_n_code;
+                    q->sxy3 = s;
+                }
+                last_pkt = pkt;
+                pkt = next_pkt;
+            } while (more);
+        }
+        ctx->pkt_end = pkt;
+        if ((ClipVert **)sh_v1_head == (ClipVert **)sh_dr_tail) {
+            ClipPolyG3 *tri = (ClipPolyG3 *)pkt;
+            sh_n_code &= 0xfff7;
+            /* kept: keep andi ahead of triangle vertex loads in backward sched2 */
+            __asm__ volatile ("");
+            {
+                unsigned int c = va->rgb.w;
+                unsigned int s = va->sxy;
+                tri->rgb0 = c;
+                tri->sxy0 = s;
+            }
+            {
+                unsigned int c = vb->rgb.w;
+                unsigned int s = vb->sxy;
+                tri->rgb2 = c;
+                tri->sxy2 = s;
+            }
+            va = *(ClipVert **)sh_v1_head;
+            tri->tag = 0x06000000;
+            pkt[7] = sh_n_code;
+            {
+                unsigned int c = va->rgb.w;
+                unsigned int s = va->sxy;
+                tri->rgb1 = c;
+                tri->sxy1 = s;
+            }
+            last_pkt = pkt;
+            ctx->pkt_end = last_pkt + sizeof(ClipPolyG3);
+        }
+        p0_sh = (unsigned int)ctx->pkt_start << 8;
+        ot = ctx->ot;
+        LWL_OFF(ot_next, ot, 2);
+        SWL_OFF(p0_sh, ot, 2);
+        SWL_OFF(ot_next, last_pkt, 2);
+        ret = 1;
+    }
+
+restore:
+    {
+        int d0 = ctx->dqa;
+        int d1 = ctx->dqb;
+        int tr0, tr1;
+        GTE_CTC2_MEM(27, d0);
+        GTE_CTC2(28, d1);
+        GTE_LOAD_VEC3(ctx->far_color, 21, 22, 23);
+        tr0 = ctx->mv_tr[0];
+        tr1 = ctx->mv_tr[1];
+        GTE_CTC2_MEM(5, tr0);
+        tr0 = ctx->mv_tr[2];
+        GTE_CTC2(6, tr1);
+        GTE_CTC2(7, tr0);
+        GTE_LOAD_MAT5(ctx->mv_mat, 0, 1, 2, 3, 4);
+    }
+    return ret;
+}
+
+int clip_poly_gt(ClipPolyCtx *ctx)
+{
+    int sh_code_cm0;
+    int ret;
+    int count;
+    int clip_and;
+    unsigned int clip_or;
+    unsigned int near_z;
+    ClipVert *vp;
+    ClipVert **list_ptr;
+    unsigned char *pkt;
+    unsigned int rem_or;
+    int plane;
+    unsigned int mask;
+
+    __asm__ volatile (".set noreorder; lwc2 $0, 324(%0); lwc2 $1, 328(%0); .set reorder" : : "r"(ctx));
+    clip_or = 0;
+    clip_and = -1;
+    GTE_RTPS();
+
+    GTE_LOAD_MAT5(ctx->light_mat, 8, 9, 10, 11, 12);
+    GTE_LOAD_MAT5(ctx->color_mat, 16, 17, 18, 19, 20);
+
+    ctx->list_in = ctx->buf_a;
+    list_ptr = ctx->list_in;
+    count = ctx->vert_count;
+    {
+        unsigned char *p = ctx->pkt_start;
+        near_z = ctx->near_z;
+        vp = ctx->verts;
+        ctx->list_out = ctx->buf_b;
+        ctx->vert_pool = &ctx->verts[count];
+        ctx->pkt_head = p;
+        ctx->pkt_end = p;
+    }
+
+    while (count != 0) {
+        int vx, vy, vz;
+        int dl, dr, dt, db;
+
+        GTE_MFC2(9, vx);
+        GTE_MFC2(10, vy);
+        GTE_MFC2(11, vz);
+        GTE_SWC2_V(14, vp->sxy);
+        *list_ptr++ = vp;
+        GTE_LLIR();
+
+        vp->pos.s.x = vx;
+        vp->pos.s.y = vy;
+        vp->pos.s.z = vz;
+        GTE_LOAD_V0(vp);
+        GTE_MFC2(9, dl);
+        GTE_MFC2(10, dr);
+        vz -= near_z;
+        /* kept: unused zero input triggers the dead move $25, $0 emitted before LCV0 */
+        __asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));
+
+        sh_code_cm0 = (unsigned int)vz >> 31;
+        vp->dist[0] = vz;
+        vp->dist[1] = dl;
+        if (dl < 0)
+            sh_code_cm0 |= 2;
+        vp->dist[2] = dr;
+        if (dr < 0)
+            sh_code_cm0 |= 4;
+
+        GTE_MFC2(9, dt);
+        GTE_MFC2(10, db);
+        __asm__ volatile (".set noreorder; lwc2 $0, %0; lwc2 $1, %1; .set reorder"
+                          : : "m"(vp[1].pos.w[0]), "m"(vp[1].pos.w[1]));
+        count--;
+        vp++;
+        GTE_RTPS();
+
+        vp[-1].dist[3] = dt;
+        if (dt < 0)
+            sh_code_cm0 |= 8;
+        vp[-1].dist[4] = db;
+        if (db < 0)
+            sh_code_cm0 |= 0x10;
+        vp[-1].outcode = sh_code_cm0;
+        clip_or |= sh_code_cm0;
+        clip_and &= sh_code_cm0;
+    }
+
+    ctx->clip_or = clip_or;
+    if (clip_and != 0)
+        return 0;
+
+    GTE_SET_IDENTITY_ROT();
+
+    rem_or = ctx->clip_or;
+    plane = 0;
+    mask = 1;
+    do {
+        unsigned int hit;
+        ClipVert **in_p;
+        ClipVert **out_p;
+        ClipVert **out_base;
+        int n;
+
+        mask <<= plane;
+        if (rem_or == 0)
+            break;
+        hit = rem_or & mask;
+        rem_or -= hit;
+        if (hit != 0) {
+            in_p = ctx->list_in;
+            out_p = ctx->list_out;
+            n = ctx->vert_count;
+            out_base = out_p;
+            /* kept: balance global-alloc priority so out_base beats plane ($13 vs $14) */
+            __asm__ ("" : : "r"(out_base), "r"(out_base));
+            ctx->list_in = out_p;
+            ctx->list_out = in_p;
+            in_p[n] = in_p[0];
+            ctx->cross_budget = 2;
+
+            while (n != 0) {
+                ClipVert *v0 = in_p[0];
+                ClipVert *v1 = in_p[1];
+                unsigned int o0 = v0->outcode;
+                unsigned int o1 = v1->outcode;
+                o0 &= mask;
+                o1 &= mask;
+
+                if (o0 == 0)
+                    *out_p++ = v0;
+                n--;
+                if (o0 != o1) {
+                    ClipVert *new_v;
+                    int d0;
+                    if (o0 != 0) {
+                        new_v = v0;
+                        v0 = v1;
+                        v1 = new_v;
+                    }
+                    d0 = ctx->cross_budget;
+                    if (--d0 != -1) {
+                        int diff;
+                        ctx->cross_budget = d0;
+                        d0 = v0->dist[plane];
+                        vp = (ClipVert *)(int)v1->dist[plane];
+                        diff = d0 - (int)vp;
+                        if (d0 != 0) {
+                            int w0;
+                            int h, nz;
+                            int db;
+                            unsigned int ncode;
+
+                            GTE_CTC2(26, d0);
+                            GTE_CTC2(4, diff);
+                            GTE_MTC2(0, 0);
+                            GTE_MTC2(1, 4096);
+                            w0 = v0->pos.w[0];
+                            sh_code_cm0 = v1->pos.w[0];
+                            GTE_RTPS();
+
+                            GTE_CTC2(8, w0);
+                            GTE_CTC2(10, sh_code_cm0);
+                            w0 &= 0xffff0000;
+                            sh_code_cm0 &= 0xffff;
+                            w0 |= sh_code_cm0;
+                            GTE_CTC2(9, w0);
+                            w0 = v0->pos.w[1];
+                            sh_code_cm0 = v1->pos.w[1];
+                            GTE_CTC2_MEM(11, w0);
+                            GTE_CTC2(12, sh_code_cm0);
+
+                            h = ctx->geom_screen;
+                            GTE_MFC2(24, sh_code_cm0);
+                            GTE_CTC2(26, h);
+                            sh_code_cm0 >>= 4;
+                            {
+                                int vxy1 = (4096 - sh_code_cm0) & 0xffff;
+                                w0 = sh_code_cm0;
+                                __asm__ volatile (".set noreorder; mtc2 %1, $2; mtc2 %0, $3; .set reorder"
+                                                  : "=r"(w0) : "r"(vxy1), "0"(w0));
+                            }
+                            new_v = ctx->vert_pool;
+                            /* kept: anchor vert_pool load ahead of out_p++ in backward sched2 */
+                            __asm__ ("" : "=r"(out_p) : "0"(out_p), "r"(new_v));
+                            out_p++;
+                            GTE_LLV1();
+
+                            ctx->vert_pool = new_v + 1;
+                            {
+                                unsigned int u0 = v0->uv.s.u;
+                                unsigned int vv0 = v0->uv.s.v;
+                                GTE_CTC2(16, u0);
+                                u0 = v1->uv.s.u;
+                                GTE_CTC2(19, vv0);
+                                vv0 = v1->uv.s.v;
+                                GTE_CTC2(17, u0);
+                                GTE_CTC2(20, vv0);
+                            }
+                            GTE_MFC2_NR(9, w0);
+                            GTE_MFC2(10, vp);
+                            GTE_MFC2(11, nz);
+                            GTE_MTC2(8, sh_code_cm0);
+                            new_v->pos.s.x = w0;
+                            if (plane == 0)
+                                nz = ctx->near_z;
+                            GTE_LCV1();
+                            new_v->pos.s.y = (int)vp;
+                            new_v->pos.s.z = nz;
+                            GTE_CTC2(4, 4096);
+                            GTE_LOAD_V0(new_v);
+                            {
+                                int nu, nv;
+                                GTE_MFC2(9, nu);
+                                GTE_MFC2(11, nv);
+                                new_v->uv.s.u = nu;
+                                new_v->uv.s.v = nv;
+                            }
+                            sh_code_cm0 = ctx->color_mat[0];
+                            vp = (ClipVert *)ctx->color_mat[1];
+                            GTE_RTPS();
+
+                            GTE_LOAD_MAT5(ctx->light_mat, 8, 9, 10, 11, 12);
+
+                            GTE_CTC2(16, sh_code_cm0);
+                            GTE_SWC2_NR(14, new_v->sxy);
+                            GTE_CTC2(17, vp);
+                            sh_code_cm0 = ctx->color_mat[2];
+                            vp = (ClipVert *)ctx->color_mat[3];
+                            GTE_LLV0();
+
+                            GTE_CTC2_MEM(18, sh_code_cm0);
+                            sh_code_cm0 = ctx->color_mat[4];
+                            GTE_CTC2(19, vp);
+                            GTE_CTC2(20, sh_code_cm0);
+                            GTE_MFC2_NR(9, sh_code_cm0);
+                            GTE_MFC2(10, vp);
+                            out_base = ctx->list_in;
+                            out_p[-1] = new_v;
+                            GTE_LCV0();
+
+                            GTE_LWC2(6, v1->rgb.w);
+                            {
+                                int r = v0->rgb.c.r;
+                                int g = v0->rgb.c.g;
+                                r <<= 4;
+                                GTE_CTC2(21, r);
+                                g <<= 4;
+                                r = v0->rgb.c.b;
+                                GTE_CTC2(22, g);
+                                r <<= 4;
+                                GTE_CTC2(23, r);
+                            }
+                            GTE_MFC2_NR(9, w0);
+                            GTE_MFC2(10, db);
+                            ncode = (sh_code_cm0 < 0) ? 2 : 0;
+                            GTE_DPCS();
+
+                            new_v->dist[1] = sh_code_cm0;
+                            new_v->dist[2] = (int)vp;
+                            if ((int)vp < 0)
+                                ncode |= 4;
+                            new_v->dist[3] = w0;
+                            if (w0 < 0)
+                                ncode |= 8;
+                            new_v->dist[4] = db;
+                            if (db < 0)
+                                ncode |= 0x10;
+                            new_v->outcode = ncode;
+                            GTE_SWC2_V(22, new_v->rgb.w);
+                            mask = 1;
+                            mask <<= plane;
+                        }
+                    }
+                }
+                in_p++;
+            }
+
+            n = out_p - out_base;
+            ctx->vert_count = n;
+            ret = 0;
+            if (n < 3)
+                goto restore;
+        }
+        plane++;
+        mask = 1;
+    } while (plane < 5);
+
+    {
+        unsigned int poly_code;
+        unsigned short tpage;
+        unsigned short clut;
+        int n;
+        ClipVert **head;
+        ClipVert **tail;
+        ClipVert *va;
+        ClipVert *vb;
+        unsigned char *last_pkt;
+        unsigned int p0_sh;
+        unsigned char *ot;
+        unsigned int ot_next;
+
+        poly_code = ctx->code;
+        pkt = ctx->pkt_start;
+        clut = ctx->clut;
+        tpage = ctx->tpage;
+        n = ctx->vert_count;
+        poly_code |= 8;
+        /* kept: prevent backward sched2 from hoisting list_in load above vert_count */
+        __asm__ volatile ("");
+        head = ctx->list_in;
+        last_pkt = 0;
+        tail = head + n - 1;
+        va = *head++;
+        vb = *tail--;
+        if (head < tail) {
+            do {
+                ClipPolyGT4 *q = (ClipPolyGT4 *)pkt;
+                unsigned char *next_pkt = pkt + sizeof(ClipPolyGT4);
+                unsigned int c;
+                SWL_OFF((unsigned int)next_pkt << 8, pkt, 2);
+                pkt[3] = 12;
+                {
+                    unsigned int s;
+                    c = va->rgb.w;
+                    s = va->sxy;
+                    q->rgb0 = c;
+                    c = va->uv.w;
+                    q->sxy0 = s;
+                    c >>= 7;
+                    q->u0 = c;
+                    c >>= 16;
+                    q->v0 = c;
+                }
+                {
+                    unsigned int s;
+                    c = vb->rgb.w;
+                    s = vb->sxy;
+                    q->rgb2 = c;
+                    c = vb->uv.w;
+                    q->sxy2 = s;
+                    c >>= 7;
+                    q->u2 = c;
+                    c >>= 16;
+                    q->v2 = c;
+                }
+                va = *head++;
+                vb = *tail--;
+                {
+                    unsigned int s;
+                    c = va->rgb.w;
+                    /* kept: keep rgb1 load ahead of sxy1 in backward sched2 */
+                    __asm__ volatile ("");
+                    s = va->sxy;
+                    q->rgb1 = c;
+                    c = va->uv.w;
+                    q->sxy1 = s;
+                    c >>= 7;
+                    q->u1 = c;
+                    c >>= 16;
+                    q->v1 = c;
+                }
+                {
+                    unsigned int s;
+                    c = vb->rgb.w;
+                    s = vb->sxy;
+                    q->rgb3 = c;
+                    c = vb->uv.w;
+                    q->sxy3 = s;
+                    c >>= 7;
+                    q->u3 = c;
+                    c >>= 16;
+                    /* kept: keep last_pkt = pkt and code/clut/tpage stores after uv shift */
+                    __asm__ volatile ("");
+                    q->v3 = c;
+                }
+                pkt[7] = poly_code;
+                q->clut = clut;
+                q->tpage = tpage;
+                last_pkt = pkt;
+                pkt = next_pkt;
+            } while (head < tail);
+        }
+        ctx->pkt_end = pkt;
+        if (head == tail) {
+            ClipPolyGT3 *tri = (ClipPolyGT3 *)pkt;
+            unsigned int c;
+            poly_code &= 0xfff7;
+            /* kept: keep andi ahead of triangle vertex loads in backward sched2 */
+            __asm__ volatile ("");
+            {
+                unsigned int s;
+                c = va->rgb.w;
+                s = va->sxy;
+                tri->rgb0 = c;
+                c = va->uv.w;
+                tri->sxy0 = s;
+                c >>= 7;
+                tri->u0 = c;
+                c >>= 16;
+                tri->v0 = c;
+            }
+            {
+                unsigned int s;
+                c = vb->rgb.w;
+                s = vb->sxy;
+                tri->rgb2 = c;
+                c = vb->uv.w;
+                tri->sxy2 = s;
+                c >>= 7;
+                tri->u2 = c;
+                c >>= 16;
+                tri->v2 = c;
+            }
+            va = *head;
+            tri->tag = 0x09000000;
+            pkt[7] = poly_code;
+            tri->clut = clut;
+            tri->tpage = tpage;
+            {
+                unsigned int s;
+                c = va->rgb.w;
+                s = va->sxy;
+                tri->rgb1 = c;
+                c = va->uv.w;
+                tri->sxy1 = s;
+                c >>= 7;
+                tri->u1 = c;
+                c >>= 16;
+                __asm__ volatile ("");
+                tri->v1 = c;
+            }
+            last_pkt = pkt;
+            ctx->pkt_end = last_pkt + sizeof(ClipPolyGT3);
+        }
+        p0_sh = (unsigned int)ctx->pkt_start << 8;
+        ot = ctx->ot;
+        LWL_OFF(ot_next, ot, 2);
+        SWL_OFF(p0_sh, ot, 2);
+        SWL_OFF(ot_next, last_pkt, 2);
+        ret = 1;
+    }
+
+restore:
+    {
+        int d0 = ctx->dqa;
+        int d1 = ctx->dqb;
+        int tr0, tr1;
+        GTE_CTC2_MEM(27, d0);
+        GTE_CTC2(28, d1);
+        GTE_LOAD_VEC3(ctx->far_color, 21, 22, 23);
+        tr0 = ctx->mv_tr[0];
+        tr1 = ctx->mv_tr[1];
+        GTE_CTC2_MEM(5, tr0);
+        tr0 = ctx->mv_tr[2];
+        GTE_CTC2(6, tr1);
+        GTE_CTC2(7, tr0);
+        GTE_LOAD_MAT5(ctx->mv_mat, 0, 1, 2, 3, 4);
+    }
+    return ret;
 }

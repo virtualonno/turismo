@@ -1,7 +1,7 @@
-extern char g_boot_gtos_state[];
-void init_default_records();
+#include "boot_internal.h"
+
 #if defined(VERSION_US) || defined(VERSION_EU)
-void init_shuffle();
+void init_shuffle(unsigned char *shuffle, int count);
 
 void init_gtos_state_tables(void)
 {
@@ -18,7 +18,4 @@ void init_gtos_state_tables(void)
 }
 #endif
 
-/* BOOT common order bucket */
-asm(
-    "\t.comm\tg_boot_ot_buf, 256\n"
-);
+char g_boot_ot_buf[0x100];

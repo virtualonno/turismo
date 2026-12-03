@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 extern int g_gtmain_sysdat_course_info;
 
 int course_info_by_index(int course_idx)

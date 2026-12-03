@@ -1,5 +1,4 @@
-int course_line_sample();
-int course_line_sample_open();
+#include "gtmain_internal.h"
 
 typedef struct {
     char lead_padding[0x3c];
@@ -18,10 +17,10 @@ int ai_sample_lookahead(Car *car, int ahead, int *dx_out, int *dy_out)
     int line = car->line_mode, partial_line = 4;
     int step = 0x10000;
     int hint = car->line_hint;
-    /* kept: the plain form compiles differently; cause not established */
+    /* kept: global-alloc priority puts ay/min in $a0/$a1 before dx/dy without pins */
     register int dx __asm__("$5");
     register int dy __asm__("$4");
-    register int ax __asm__("$3");
+    int ax;
     int ay, min;
 
     for (;;) {

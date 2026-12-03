@@ -1,6 +1,7 @@
 /* Closing the input streams of the cars players drive. */
 #include "car_physics.h"
 #include "input_stream.h"
+#include "gtmain_internal.h"
 
 extern short g_gtmain_active_car_count;
 extern char g_gtmain_car_slots[];

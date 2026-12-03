@@ -1,4 +1,6 @@
 /* The car table index of a car code string, or -1. */
+#include "gtos_internal.h"
+
 #ifdef VERSION_EU
 int course_table_count();
 void *car_code_string(int);

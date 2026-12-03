@@ -1,9 +1,5 @@
-struct CarPreviewViewportRect {
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} __attribute__((aligned(4)));
+#include "rotary_car.h"
+#include "gtmenu_internal.h"
 
 short g_gtmenu_showroom_color_idx = 0;
 unsigned short g_gtmenu_showroom_car_yaw = 0;
@@ -11,10 +7,6 @@ short g_gtmenu_showroom_cam_pitch = -96;
 short g_gtmenu_showroom_cam_zoom = 0;
 
 extern int loaded_car_index;
-extern char g_gtmenu_showroom_render_active;
-extern unsigned short g_gtmenu_car_preview_viewport[4];
-extern int g_gtmenu_car_preview_flags;
-int get_car_color_count_gtmenu();
 int load_car(int, int, int);
 
 void car_preview_rotate_yaw(int yaw_delta)
@@ -67,42 +59,42 @@ int car_preview_get_distance_gtmenu(void)
 
 int car_preview_prev_color_gtmenu(void)
 {
-    int v1;
+    int color_count;
     int v2;
 
-    v1 = get_car_color_count_gtmenu(loaded_car_index);
+    color_count = get_car_color_count_gtmenu(loaded_car_index);
     v2 = *(unsigned short *)&g_gtmenu_showroom_color_idx - 0x1;
     *(short *)&g_gtmenu_showroom_color_idx = v2;
     if (v2 << 0x10 < 0) {
-        *(short *)&g_gtmenu_showroom_color_idx = v1;
+        *(short *)&g_gtmenu_showroom_color_idx = color_count;
     }
-    return v1;
+    return color_count;
 }
 
 void car_preview_next_color_gtmenu(void)
 {
-    int v1;
+    int color_count;
     int v2;
 
-    v1 = get_car_color_count_gtmenu(loaded_car_index);
+    color_count = get_car_color_count_gtmenu(loaded_car_index);
     v2 = *(unsigned short *)&g_gtmenu_showroom_color_idx + 1;
     *(short *)&g_gtmenu_showroom_color_idx = v2;
-    if ((unsigned char)(v2 << 0x10 >> 0x10 < v1) == 0) {
+    if ((unsigned char)(v2 << 0x10 >> 0x10 < color_count) == 0) {
         *(short *)&g_gtmenu_showroom_color_idx = 0;
     }
 }
 
-void car_preview_open_gtmenu(int request, struct CarPreviewViewportRect r, int racing_mod, int load_flags)
+int car_preview_open_gtmenu(int request, struct CarPreviewViewportRect r, int racing_mod, int load_flags)
 {
-    register char one __asm__("$3");
+    int ret;
 
     if (r.x & 1) {
         r.x++;
     }
     *(struct CarPreviewViewportRect *)g_gtmenu_car_preview_viewport = r;
-    load_car(request, racing_mod, load_flags);
-    one = 1;
-    g_gtmenu_showroom_render_active = one;
+    ret = load_car(request, racing_mod, load_flags);
+    g_gtmenu_showroom_render_active = 1;
+    return ret;
 }
 
 void car_preview_set_pitch_gtmenu(int pitch)

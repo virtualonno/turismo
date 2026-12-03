@@ -1,10 +1,9 @@
 /* GPU packet buffers: set the two frame buffers' packet areas and their size. */
-extern int g_gtend_gpu_pkt_buf_size;
-extern int g_gtend_gpu_pkt_bufs_buf[];
+#include "gtend_internal.h"
 
 void prim_buf_init(int buf0, int buf1, int size)
 {
-    /* kept: the plain form compiles differently; cause not established */
+    /* post-increment pointer keeps both buffer stores on one base register */
     int *p = g_gtend_gpu_pkt_bufs_buf;
 
     *p++ = buf0;

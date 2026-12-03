@@ -3,8 +3,8 @@
 #include <sys/types.h>
 #include <libcd.h>
 #include "cd_read_async.h"
+#include "gtmenu_internal.h"
 
-void cd_on_lid_open(void);
 
 void cd_idle_sync_cb(unsigned char intr, int *result)
 {

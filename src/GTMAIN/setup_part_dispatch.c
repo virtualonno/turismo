@@ -1,28 +1,18 @@
+#include <stdio.h>
+#include "gtmain_internal.h"
+
 struct SetupPartSyncEntry {
-    short f0;
+    short part_id;
     short pad;
-    void *f4;
-    void *f8;
+    void *load;
+    void *apply;
 };
 
-extern int setup_load_suspension();
-extern int setup_apply_suspension();
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern int setup_load_front_stabilizer_west();
+extern int setup_load_front_stabilizer_west(void);
 #else
-extern int setup_load_front_stabilizer();
+extern int setup_load_front_stabilizer(void);
 #endif
-extern int setup_load_rear_stabilizer();
-extern int setup_apply_front_stabilizer();
-extern int setup_apply_rear_stabilizer();
-extern int setup_load_brake();
-extern int setup_apply_brake();
-extern int setup_load_turbo();
-extern int setup_apply_turbo();
-extern int setup_load_gear_ratios();
-extern int setup_apply_gear_ratios();
-extern int setup_load_aero();
-extern int setup_apply_aero();
 struct SetupPartSyncEntry k_gtmain_setup_part_sync_table[8] = {
     { 33, 0, (void *)&setup_load_suspension, (void *)&setup_apply_suspension },
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -38,37 +28,32 @@ struct SetupPartSyncEntry k_gtmain_setup_part_sync_table[8] = {
     { 30, 0, (void *)&setup_load_aero, (void *)&setup_apply_aero },
     { -1, 0, (void *)&setup_load_aero, (void *)&setup_apply_aero },
 };
-extern short g_gtmain_tune_active_part_id;
-void setup_invoke_handler(void *);
 
 void setup_load_all_pages(void)
 {
     struct SetupPartSyncEntry *p = k_gtmain_setup_part_sync_table;
     for (;;) {
-        int id = p->f0;
+        int id = p->part_id;
         if (id < 0) {
             break;
         }
         g_gtmain_tune_active_part_id = id;
-        setup_invoke_handler(p->f4);
+        setup_invoke_handler((void (*)(void))p->load);
         p++;
     }
 }
 
-extern struct SetupPartSyncEntry k_gtmain_setup_part_sync_table[];
-void printf(char *);
-
-void setup_apply_part_defaults(int a0)
+void setup_apply_part_defaults(int part_id)
 {
     struct SetupPartSyncEntry *p = k_gtmain_setup_part_sync_table;
     for (;;) {
-        int id = p->f0;
+        int id = p->part_id;
         if (id < 0) {
             break;
         }
-        g_gtmain_tune_active_part_id = a0;
-        if (a0 == id) {
-            setup_invoke_handler(p->f8);
+        g_gtmain_tune_active_part_id = part_id;
+        if (part_id == id) {
+            setup_invoke_handler((void (*)(void))p->apply);
         }
         p++;
     }

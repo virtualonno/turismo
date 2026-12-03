@@ -1,10 +1,8 @@
 #include <sys/types.h>
 #include <stdio.h>
+#include "gtos_internal.h"
 extern signed char g_gtos_2p_car_selected_p1;
 extern signed char g_gtos_2p_car_selected_p2;
-void carcade_select_car_slot();
-void carcade_queue_player_load();
-void carcade_cancel_all_loads();
 
 int battle_2p_return(void)
 {

@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 int random_next(int *seed)
 {
     int prev;

@@ -2,10 +2,12 @@
    suspension, tyres and engine, with the row labels on the left. */
 #include "car_db.h"
 #include "menu_box.h"
+#include "gt_crt.h"
 
 /* The tuned car's spec record (build_tuned_car_spec, 0x182 bytes): lengths in mm, mass in kg.
    A tyre is shown as width/aspect rim, width = tire_width * 10 + 5 mm and aspect =
    tire_aspect * 5; [0] is the front, [1] the rear. */
+#include "gtmenu_internal.h"
 typedef struct {
     unsigned char before_width_padding[12];
     short width;
@@ -23,17 +25,13 @@ typedef struct {
     unsigned char pad6C[278];
 } TunedCarSpec;
 
-extern char car_spec_mode;
-extern int g_gtmenu_car_spec_record;
-extern int car_spec_power; /* unsigned short[4]: power, its rpm, torque, its rpm */
 
 void menu_font_select(int);
 void menu_font_set_color(int);
-int menu_font_draw_text();
+void menu_font_draw_text(int ot, int x, int y, char *str_in);
 int get_front_ot(void);
 int rotor_count(char *);
 void *draw_rect_outline(void *, const void *, unsigned int);
-void crt_sprintf_gtos_alias();
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char *k_gtmenu_aspiration_names[];
@@ -132,7 +130,7 @@ void car_spec_draw_specs(unsigned short *car_record, struct CarDbEntry *car)
     }
 
     menu_font_set_color(0x7f7f7f);
-    menu_font_select(0);
+    menu_font_select(MENU_FONT_16);
 
     x = 100;
     y = 60;
@@ -249,7 +247,7 @@ void car_spec_draw_specs(unsigned short *car_record, struct CarDbEntry *car)
     }
 
     menu_font_set_color(0x7f7f7f);
-    menu_font_select(0);
+    menu_font_select(MENU_FONT_16);
 
     x = 100;
     y = 60;

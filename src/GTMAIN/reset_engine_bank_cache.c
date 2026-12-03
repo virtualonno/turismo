@@ -1,4 +1,4 @@
-extern short g_gtmain_car_engine_loaded_ids[];
+#include "gtmain_internal.h"
 
 static void reset_engine_bank_cache(void)
 {

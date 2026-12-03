@@ -1,4 +1,5 @@
 #include "font_glyph.h"
+#include "tune_setting.h"
 static char k_gtmain_tune_font_glyph_metrics[1176] = {
     0x00, 0x00, 0x02, 0x00, 0x02, 0x00, 0x01, 0x00, 0x02, 0x00, 0x09, 0x00, 0x0a, 0x00, 0x0c, 0x00,
     0x0c, 0x00, 0x0a, 0x00, 0x0a, 0x00, 0x12, 0x00, 0x16, 0x00, 0x0a, 0x00, 0x0a, 0x00, 0x12, 0x00,
@@ -77,9 +78,6 @@ static char k_gtmain_tune_font_glyph_metrics[1176] = {
 };
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 /* JP tuning page tiles and the viewport's cursor order. */
-struct TuneSpriteEntry {
-    int f0, f4, f8, fc;
-};
 struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[30] = {
     { 6400, 0, 4194512, 0 },
     { 6400, 64, 5767376, 0 },
@@ -113,77 +111,60 @@ struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[30] = {
     { 6822150, 168, 1048592, 0 },
 };
 
-typedef struct {
-    signed char used;
-    signed char page;
-    short u;
-    short v;
-    short w;
-    short h;
-    short pad;
-    int uvclut;
-} PitSprite;
 extern PitSprite g_gtos_tune_tab_icon_sprs[];
 unsigned char tune_page_order[12] = { 0, 1, 0x20, 2, 3, 0x20, 4, 5, 0x20 };
-struct TuneViewportCursor {
-    unsigned char count, rows, column, phase;
-    unsigned char *order;
-    void *tiles;
-    int step;
-    int selection;
-} tune_viewport_cursor = { 3, 3, 0, 0, tune_page_order, g_gtos_tune_tab_icon_sprs, 0x20, 0 };
+struct TuneViewportCursor tune_viewport_cursor = { 3, 3, 0, 0, tune_page_order, g_gtos_tune_tab_icon_sprs, 0x20, 0 };
 asm("\t.globl g_gtmain_setup_category_cursor\ng_gtmain_setup_category_cursor = tune_viewport_cursor\n"
     "\t.globl g_gtmain_setup_selected_category\ng_gtmain_setup_selected_category = tune_viewport_cursor + 13\n");
 #endif
 
 int add_tpage_prim();
-void add_sprite_prim();
+void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 void draw_bitmap_font_text(int ot, int text, int x, int y, unsigned short clut, int shade)
 {
-    int v1;
-    
-    unsigned short v4;
-    int v5;
-    int v6;
-    int v7;
-    int v8;
-    int v9;
-    int v10;
-    int v11;
+    int ch;
+    unsigned short clut_val;
+    int y_hi;
+    struct FontGlyph *glyph_tbl;
+    int clut_hi;
+    int gray;
+    int rgb;
+    struct FontGlyph *glyph;
+    int adv;
 
-    v1 = *(unsigned char *)text;
+    ch = *(unsigned char *)text;
     text = text + 1;
     shade >>= 1;
-    v4 = clut;
-    if (v1 != 0) {
-        v5 = y << 0x10;
-        v6 = (int)k_gtmain_tune_font_glyph_metrics;
-        v7 = v4 << 0x10;
-        v8 = shade & 0xff;
-        v9 = v8 | v8 << 8 | v8 << 0x10 | 0x1000000;
+    clut_val = clut;
+    if (ch != 0) {
+        y_hi = y << 0x10;
+        glyph_tbl = (struct FontGlyph *)k_gtmain_tune_font_glyph_metrics;
+        clut_hi = clut_val << 0x10;
+        gray = shade & 0xff;
+        rgb = gray | gray << 8 | gray << 0x10 | 0x1000000;
         do {
             int low = x & 0xffff;
-            v10 = (v1 << 3) + v6;
-            add_sprite_prim(ot, low | v5, *(unsigned short *)v10 | v7, *(int *)(v10 + 4), v9);
-            v1 = *(unsigned char *)text;
-            v11 = *(short *)(v10 + 2);
+            glyph = (struct FontGlyph *)((ch << 3) + (int)glyph_tbl);
+            add_sprite_prim(ot, low | y_hi, glyph->uv | clut_hi, glyph->wh, rgb);
+            ch = *(unsigned char *)text;
+            adv = glyph->adv;
             ++text;
-            x += v11;
-        } while (v1 != 0);
+            x += adv;
+        } while (ch != 0);
     }
-    add_tpage_prim(ot, 0x229, v1);
+    add_tpage_prim(ot, 0x229, ch);
 }
 
-int bitmap_font_text_width(unsigned char *a0)
+int bitmap_font_text_width(unsigned char *text)
 {
     int w = 0;
-    unsigned char c = *a0++;
+    unsigned char c = *text++;
     if (c != 0) {
         struct FontGlyph *tbl = k_gtmain_tune_font_glyph_metrics;
         do {
             w += tbl[c].adv;
-            c = *a0++;
+            c = *text++;
         } while (c != 0);
     }
     return w;

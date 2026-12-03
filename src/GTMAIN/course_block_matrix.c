@@ -1,5 +1,19 @@
 #include <sys/types.h>
 #include <libgte.h>
+#include "gte_inline.h"
+
+#define COURSE_CELL_LOW_MASK 0xfffff /* low 20 bits: position within a course cell */
+
+#define GTE_SET_V0_XY_Z(xy, z) { \
+    __asm__ volatile ("mtc2 %0, $0" : : "r"(xy)); \
+    __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(z)); \
+}
+
+#define GTE_CTC2_SYNC(reg, val) __asm__ volatile ( \
+    ".set noreorder\n\t" \
+    "ctc2 %0, $" #reg "\n\t" \
+    ".set reorder" \
+    : : "r"(val))
 
 typedef struct {
     char lead_padding[0x28];
@@ -24,21 +38,20 @@ void setup_course_block_matrix(Camera *c, Target *t)
 {
     int tx, ty, tz;
     int cx, cy, cz;
+    int fz, fy, fx;
     int dx, dy, dz;
     unsigned long long d;
     long long sx, sy, sz, sw;
     unsigned long long lim;
     int n, s;
-    int fz, fy, fx;
     MATRIX *lm;
     volatile long *lt;
-    volatile long *lv;
+    long *lv;
     long *tr;
     SVECTOR *org;
     MATRIX *m;
     MATRIX *sm;
     volatile int *p;
-    int rot_mat_odd, rot_mat_even;
     int light_mat_even, light_mat_odd;
     int view_mat_even, view_mat_odd;
     int b0, b1, b2;
@@ -46,7 +59,7 @@ void setup_course_block_matrix(Camera *c, Target *t)
     int l0, l1, l2;
     int q0, q1, q2;
     int k2, k3, k4, k5, k7, k8;
-    int ox, oy, oz;
+    int origin_x, origin_y, origin_z;
     int u0, u1, u2;
 
 
@@ -90,7 +103,6 @@ void setup_course_block_matrix(Camera *c, Target *t)
     k4 = lm->m[1][1] >> n;
     k3 = lm->m[1][0] >> n;
     sm->m[1][0] = k3;
-    p = (volatile int *)sm;
     k5 = lm->m[1][2] >> n;
     /* kept: same backward sched2 priority inversion on row 1 */
     __asm__ ("" : "=r"(k4) : "0"(k4), "r"(k5));
@@ -99,42 +111,41 @@ void setup_course_block_matrix(Camera *c, Target *t)
     q2 = lm->m[2][0] >> n;
     /* kept: origin mask has priority 1 vs q2 shift priority 6 in backward sched2 */
     __asm__ volatile ("");
-    ox = (cx - (tx & ~0xfffff)) >> s;
-    oy = (cz - (tz & ~0xfffff)) >> s;
-    oz = ty & ~0xfffff;
-    fx = (tx & 0xfffff) >> 8;
-    fy = (ty & 0xfffff) >> 8;
-    fz = (tz & 0xfffff) >> 8;
-    oz = (cy - oz) >> s;
+    /* Split target position into cell-origin offset and in-cell sub-coordinate (>> 8). */
+    origin_x = (cx - (tx & ~COURSE_CELL_LOW_MASK)) >> s;
+    origin_y = (cz - (tz & ~COURSE_CELL_LOW_MASK)) >> s;
+    origin_z = ty & ~COURSE_CELL_LOW_MASK;
+    origin_z = (cy - origin_z) >> s;
+    fx = (tx & COURSE_CELL_LOW_MASK) >> 8;
+    fy = (ty & COURSE_CELL_LOW_MASK) >> 8;
+    fz = (tz & COURSE_CELL_LOW_MASK) >> 8;
     k7 = lm->m[2][1] >> n;
     sm->m[2][0] = q2;
     k8 = lm->m[2][2] >> n;
     sm->m[2][1] = k7;
     sm->m[2][2] = k8;
-    org->vx = ox;
-    org->vy = oy;
-    org->vz = oz;
-    __asm__ volatile (
-        "lw %1, 0(%2)\n\t"
-        "lw %0, 4(%2)\n\t"
-        "ctc2 %1, $0\n\t"
-        "lw %1, 8(%2)\n\t"
-        "ctc2 %0, $1\n\t"
-        "lw %0, 12(%2)\n\t"
-        "ctc2 %1, $2\n\t"
-        "lw %1, 16(%2)\n\t"
-        "ctc2 %0, $3\n\t"
-        ".set noreorder\n\t"
-        "ctc2 %1, $4\n\t"
-        ".set reorder"
-        : "=&r"(rot_mat_odd), "=&r"(rot_mat_even) : "r"(p)
-    );
-    __asm__ volatile ("mtc2 %0, $0" : : "r"((fx & 0xffff) | (fz << 16)));
-    __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(fy));
+    org->vx = origin_x;
+    org->vy = origin_y;
+    org->vz = origin_z;
+    {
+        volatile int *rm = (volatile int *)sm;
+        int w0, w1;
+        w0 = rm[0];
+        w1 = rm[1];
+        __asm__ volatile ("ctc2 %0, $0" : : "r"(w0));
+        w0 = rm[2];
+        __asm__ volatile ("ctc2 %0, $1" : : "r"(w1));
+        w1 = rm[3];
+        __asm__ volatile ("ctc2 %0, $2" : : "r"(w0));
+        w0 = rm[4];
+        __asm__ volatile ("ctc2 %0, $3" : : "r"(w1));
+        __asm__ volatile ("ctc2 %0, $4" : : "r"(w0));
+    }
+    GTE_SET_V0_XY_Z((fx & 0xffff) | (fz << 16), fy);
     u0 = lt[0];
     u1 = lt[1];
     p = (volatile int *)lm;
-    __asm__ volatile ("nop; nop; c2 0x486012");
+    GTE_RTV0();
     dx = (tx - u0) >> 20;
     dy = (ty - u1) >> 20;
     u2 = lt[2];
@@ -148,14 +159,14 @@ void setup_course_block_matrix(Camera *c, Target *t)
     __asm__ volatile ("ctc2 %0, $10" : : "r"(light_mat_even));
     light_mat_even = p[4];
     __asm__ volatile ("ctc2 %0, $11" : : "r"(light_mat_odd));
-    __asm__ volatile (".set noreorder\n\tctc2 %0, $12\n\t.set reorder" : : "r"(light_mat_even));
-    __asm__ volatile (".set noreorder\n\tmfc2 %0, $25\n\t.set reorder" : "=r"(e0));
+    GTE_CTC2_SYNC(12, light_mat_even);
+    __asm__ volatile ("mfc2 %0, $25" : "=r"(e0));
     __asm__ volatile ("mfc2 %0, $26" : "=r"(e1));
     __asm__ volatile ("mfc2 %0, $27" : "=r"(e2));
     p = (volatile int *)m;
     l0 = lv[0];
     l1 = lv[1];
-    __asm__ volatile ("nop; nop; c2 0x4a6012");
+    GTE_LLV0();
     view_mat_even = p[0];
     l2 = lv[2];
     view_mat_odd = p[1];
@@ -166,17 +177,16 @@ void setup_course_block_matrix(Camera *c, Target *t)
     __asm__ volatile ("ctc2 %0, $18" : : "r"(view_mat_even));
     view_mat_even = p[4];
     __asm__ volatile ("ctc2 %0, $19" : : "r"(view_mat_odd));
-    __asm__ volatile (".set noreorder\n\tctc2 %0, $20\n\t.set reorder" : : "r"(view_mat_even));
-    __asm__ volatile (".set noreorder\n\tmfc2 %0, $25\n\t.set reorder" : "=r"(b0));
+    GTE_CTC2_SYNC(20, view_mat_even);
+    __asm__ volatile ("mfc2 %0, $25" : "=r"(b0));
     __asm__ volatile ("mfc2 %0, $26" : "=r"(b1));
     __asm__ volatile ("mfc2 %0, $27" : "=r"(b2));
-    __asm__ volatile ("mtc2 %0, $0" : : "r"((dx & 0xffff) | (dy << 16)));
-    __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(dz));
+    GTE_SET_V0_XY_Z((dx & 0xffff) | (dy << 16), dz);
     /* kept: balance local-alloc qty_compare_1 weights for b0/b1/l0/l1/l2/b2 */
     __asm__ ("" : : "r"(b0), "r"(b1));
     b0 >>= n;
     b1 >>= n;
-    __asm__ volatile ("nop; nop; c2 0x446012");
+    GTE_LCV0_SF0();
     b2 >>= n;
     fx = b0 - e0;
     fy = b1 - e1;
@@ -188,8 +198,8 @@ void setup_course_block_matrix(Camera *c, Target *t)
     l1 = fy - l1;
     l2 = ((dz - l2) >> n) + fz;
     __asm__ volatile ("ctc2 %0, $5" : : "r"(l0));
-    __asm__ volatile (".set noreorder\n\tctc2 %0, $6\n\t.set reorder" : : "r"(l1));
-    __asm__ volatile (".set noreorder\n\tctc2 %0, $7\n\t.set reorder" : : "r"(l2));
+    __asm__ volatile ("ctc2 %0, $6" : : "r"(l1));
+    __asm__ volatile ("ctc2 %0, $7" : : "r"(l2));
     /* kept: balance local-alloc qty_compare_1 weights for l0/l1 vs l2/b2 */
     __asm__ ("" : : "r"(l0), "r"(l1), "r"(l1), "r"(l1));
     tr[0] = l0;

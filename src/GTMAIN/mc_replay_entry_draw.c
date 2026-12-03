@@ -1,3 +1,10 @@
+#include "gt_crt.h"
+#include "replay_file.h"
+#include "scroll_menu.h"
+#include "screen_rect.h"
+#include "gtmain_internal.h"
+#include "race_font.h"
+
 #ifdef VERSION_US
 extern const char ellipsis_text[4];
 extern const char replay_sector_format[8];
@@ -14,43 +21,6 @@ extern const char replay_missing_car[4];
 #define replay_sector_format "%d"
 #endif
 
-struct ListItem {
-    signed char f0;
-    unsigned char f1;
-    char pad[6];
-};
-typedef union {
-    struct {
-        short x0;
-        short y0;
-        short x1;
-        short y1;
-    } e;
-    int w[2];
-} ReplayEntryBox;
-
-typedef struct {
-    char name[34];
-    unsigned short sectors;
-    unsigned short car_id;
-    unsigned char f26;
-    unsigned char f27;
-    unsigned char f28;
-    unsigned char f29;
-    unsigned short pad2a;
-    int time;
-    int tail_padding;
-} McReplayEntry;
-
-typedef struct {
-    unsigned char hdr[8];
-    McReplayEntry items[1];
-} McReplayList;
-
-extern signed char g_gtmain_replay_list_delete_active;
-extern struct ListItem *g_gtmain_replay_list_items_ptr;
-extern char g_tune_empty[];
-#if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_mc_act_0[];
 extern char g_mc_act_1[];
 extern char g_mc_act_2[];
@@ -60,17 +30,6 @@ extern char g_mc_act_5[];
 extern char g_mc_act_6[];
 extern char g_mc_act_7[];
 extern char g_mc_act_8[];
-#else
-extern char g_mc_act_0[];
-extern char g_mc_act_1[];
-extern char g_mc_act_2[];
-extern char g_mc_act_3[];
-extern char g_mc_act_4[];
-extern char g_mc_act_5[];
-extern char g_mc_act_6[];
-extern char g_mc_act_7[];
-extern char g_mc_act_8[];
-#endif
 static char *k_gtmain_replay_list_action_prompts[6][5] = {
     { (char *)g_mc_act_0, (char *)g_mc_act_1, (char *)g_mc_act_2, (char *)g_mc_act_3, (char *)g_mc_act_3 },
     { (char *)g_mc_act_4, (char *)g_mc_act_1, (char *)g_mc_act_2, g_tune_empty, (char *)g_mc_act_5 },
@@ -79,10 +38,6 @@ static char *k_gtmain_replay_list_action_prompts[6][5] = {
     { (char *)g_mc_act_7, (char *)g_mc_act_7, (char *)g_mc_act_7, (char *)g_mc_act_7, (char *)g_mc_act_7 },
     { (char *)g_mc_act_8, (char *)g_mc_act_8, (char *)g_mc_act_8, g_tune_empty, g_tune_empty },
 };
-extern char g_gtmain_replay_list_delete_timer[];
-extern char *g_gtmain_mc_replay_header_ptr;
-extern int g_gtmain_replay_list_dim_slots;
-extern int g_gtmain_replay_list_delete_pulse;
 extern char k_gtmain_replay_list_str_new_file[];
 extern char k_gtmain_replay_list_str_exit[];
 extern char k_gtmain_replay_list_str_ok[];
@@ -104,12 +59,10 @@ extern char *k_gtmain_cup_event_name_table[];
 #define FRONTEND_LABELS k_gtmain_cup_event_name_table
 #endif
 extern char *k_gtmain_replay_event_type_ptrs[];
-int kanji_string_width_gtmain(char *);
+int kanji_string_width_gtmain(int str);
 void draw_kanji_string_gtmain(int, int, int, char *);
 int font_string_width();
 int car_name_by_index();
-char *crt_strcpy();
-int crt_sprintf_gtos_alias();
 int course_name_by_index();
 int format_race_time();
 int menu_pulse_channel_gtmain();
@@ -122,23 +75,20 @@ int font_print_string();
 int menu_palette_color_gtmain();
 int draw_spaced_text();
 char *strip_arcade_course_prefix();
-int crt_strlen();
 int font_text_width_spaced_gtos_us();
-int crt_strcat();
-void draw_time_narrow();
 int draw_rect_poly();
 int add_tpage_prim();
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 int west_label_width(int);
 void draw_west_label_if_enabled(int, int, int, int);
-void gtmain_string_truncate_ellipsis();
+void gtmain_string_truncate_ellipsis(char *str, int width);
 #else
 #endif
 
 void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int flags, int style, int show_size)
 {
-    ReplayEntryBox entry_box;
+    PackedScreenRect entry_box;
     char car_name[256];
     char lic_buf[256];
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -146,13 +96,13 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
 #endif
     char time_buf[16];
     char sec_buf[32];
-    ReplayEntryBox box;
+    PackedScreenRect box;
     int has_detail = 0;
     int sectors = 0;
 #if !defined(VERSION_US) && !defined(VERSION_EU)
     int truncated = 0;
 #endif
-    McReplayList *list = (McReplayList *)g_gtmain_mc_replay_header_ptr;
+    ReplayDir *list = (ReplayDir *)g_gtmain_mc_replay_header_ptr;
     int alpha_bg;
     unsigned int type;
     char *title;
@@ -167,7 +117,7 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
         alpha -= (alpha * d) / 16;
     }
 
-    type = g_gtmain_replay_list_items_ptr[index].f1;
+    type = g_gtmain_replay_list_items_ptr[index].param;
     alpha_bg = alpha;
     if (*(signed char *)&g_gtmain_replay_list_dim_slots != 0) {
         if (type == 2 || type == 3) {
@@ -211,12 +161,12 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
     {
         int f26, f28, f29;
         unsigned int f27;
-            title = list->items[index].name;
-            crt_strcpy(car_name, (char *)car_name_by_index(list->items[index].car_id));
-            f29 = list->items[index].f29;
-            f26 = list->items[index].f26;
-            f28 = list->items[index].f28;
-            f27 = list->items[index].f27;
+            title = list->entries[index].name;
+            crt_strcpy(car_name, (char *)car_name_by_index(list->entries[index].car_id));
+            f29 = list->entries[index].course;
+            f26 = list->entries[index].exec_mode;
+            f28 = list->entries[index].run_mode;
+            f27 = list->entries[index].mode_detail;
             switch (f28) {
             case 4:
                 {
@@ -267,8 +217,8 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
                 str1 = (char *)course_name_by_index(f29);
                 break;
             }
-            sectors = list->items[index].sectors;
-            format_race_time(time_buf, list->items[index].time);
+            sectors = list->entries[index].blocks;
+            format_race_time(time_buf, list->entries[index].time);
             time_buf[5] = 0;
             text_x = x - 136;
             text_y = y;
@@ -277,14 +227,14 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
 after_type:
 
     if (*(unsigned char *)g_gtmain_replay_list_delete_timer == 0 && (flags & 1)) {
-        int pulse = menu_pulse_channel_gtmain(0, alpha);
+        int pulse = menu_pulse_channel_gtmain(PULSE_CH_R, alpha);
         unsigned int col;
         {
             short bx0 = x - 144, by0 = y - 1, bx1 = x + 143, by1 = y + 38;
-            box.e.x0 = bx0;
-            box.e.y0 = by0;
-            box.e.x1 = bx1;
-            box.e.y1 = by1;
+            box.s.x0 = bx0;
+            box.s.y0 = by0;
+            box.s.x1 = bx1;
+            box.s.y1 = by1;
             entry_box = box;
         }
         if (*(signed char *)&g_gtmain_replay_list_delete_pulse != 0) {
@@ -299,12 +249,12 @@ after_type:
 
     font_set_mode(0);
     font_set_tint(menu_gray_color(alpha));
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     font_print_string(ctx, text_x, text_y, title);
 
     if (has_detail) {
         font_set_tint(menu_palette_color_gtmain(7, alpha));
-        font_set_face(1);
+        font_set_face(RACE_FONT_8);
 #if defined(VERSION_US) || defined(VERSION_EU)
         crt_strcpy(trunc_buf, str2);
         gtmain_string_truncate_ellipsis(trunc_buf, 112);
@@ -342,10 +292,10 @@ after_type:
         unsigned int col;
         {
             short bx0 = x - 144, bx1 = x + 143, by1 = y + 37, by0 = y;
-            box.e.x0 = bx0;
-            box.e.x1 = bx1;
-            box.e.y1 = by1;
-            box.e.y0 = by0;
+            box.s.x0 = bx0;
+            box.s.x1 = bx1;
+            box.s.y1 = by1;
+            box.s.y0 = by0;
             entry_box = box;
         }
         if (style < 5) {
@@ -362,16 +312,16 @@ after_type:
     add_tpage_prim(ctx, 544);
 }
 
-void mc_replay_action_draw(int a0, int a1, int a2, int a3, int a4)
+void mc_replay_action_draw(int ot, int x, int y, int index, int mode)
 {
     char *str;
-    if ((a4 == 0) & (g_gtmain_replay_list_delete_active != 0)) {
-        a4 = 1;
+    if ((mode == 0) & (g_gtmain_replay_list_delete_active != 0)) {
+        mode = 1;
     }
-    str = k_gtmain_replay_list_action_prompts[g_gtmain_replay_list_items_ptr[a3].f1][a4];
+    str = k_gtmain_replay_list_action_prompts[g_gtmain_replay_list_items_ptr[index].param][mode];
 #if defined(VERSION_US) || defined(VERSION_EU)
-    draw_west_label_if_enabled(a0, a1 - (west_label_width((int)str) >> 1), a2, (int)str);
+    draw_west_label_if_enabled(ot, x - (west_label_width((int)str) >> 1), y, (int)str);
 #else
-    draw_kanji_string_gtmain(a0, a1 - (kanji_string_width_gtmain(str) >> 1), a2, str);
+    draw_kanji_string_gtmain(ot, x - (kanji_string_width_gtmain(str) >> 1), y, str);
 #endif
 }

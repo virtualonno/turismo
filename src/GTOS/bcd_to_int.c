@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 int bcd_to_int(unsigned int bcd)
 {
     int sh = 32;

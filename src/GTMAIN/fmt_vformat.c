@@ -1,8 +1,11 @@
-int fmt_emit_string(int (*putc_fn)(int), int flags, int width, int prec, const char *s);
-int fmt_emit_decimal(int (*putc_fn)(int), int flags, int width, int prec, unsigned long long val, int sign, int is_fixed);
-int fmt_emit_octal(int (*putc_fn)(int), int flags, int width, int prec, unsigned long long val, int sign);
-int fmt_emit_hex(int (*putc_fn)(int), int flags, int width, int prec, unsigned long long val, int spec);
-int fmt_parse_uint(char **pp);
+#include "gtmain_internal.h"
+
+enum {
+    FMT_LEN_DEFAULT = 0,
+    FMT_LEN_SHORT = 1,
+    FMT_LEN_LONG = 2,
+    FMT_LEN_LONGLONG = 3
+};
 
 int fmt_vformat(int (*putc_fn)(int), char *fmt, char *ap)
 {
@@ -68,10 +71,10 @@ int fmt_vformat(int (*putc_fn)(int), char *fmt, char *ap)
             }
         }
         switch (*fmt++) {
-        case 'h': len_mod = 1; break;
-        case 'l': len_mod = 2; break;
-        case 'L': len_mod = 3; break;
-        default: fmt--; len_mod = 0; break;
+        case 'h': len_mod = FMT_LEN_SHORT; break;
+        case 'l': len_mod = FMT_LEN_LONG; break;
+        case 'L': len_mod = FMT_LEN_LONGLONG; break;
+        default: fmt--; len_mod = FMT_LEN_DEFAULT; break;
         }
         c = *fmt++;
         switch (c) {
@@ -89,12 +92,12 @@ int fmt_vformat(int (*putc_fn)(int), char *fmt, char *ap)
             int n;
 
             switch (len_mod) {
-            case 1:
+            case FMT_LEN_SHORT:
                 sval = *(short *)ap;
                 ap += 4;
                 uval = sval & 0xffffULL;
                 break;
-            case 3:
+            case FMT_LEN_LONGLONG:
                 sval = *(long long *)ap;
                 ap += 8;
                 uval = sval;

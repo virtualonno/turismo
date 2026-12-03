@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 extern int _spu_tsa;
 
 int spu_set_transfer_addr(int addr)

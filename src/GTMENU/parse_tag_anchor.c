@@ -1,9 +1,8 @@
-void append_page_tag_node(int, unsigned char);
-unsigned char *read_page_string(unsigned char *, char *, int *);
-void append_page_anchor(int, int, char *, char *);
-void heap_free(void *);
+#include "heap.h"
+#include "gtmenu_internal.h"
 
-unsigned char *parse_tag_anchor(int a0, unsigned char *a1)
+
+unsigned char *parse_tag_anchor(int doc, unsigned char *p)
 {
     char b1[64];
     char b2[64];
@@ -11,20 +10,20 @@ unsigned char *parse_tag_anchor(int a0, unsigned char *a1)
     unsigned char c;
     unsigned char flags;
 
-    c = *a1++;
+    c = *p++;
     if ((c & 0x80) != 0) {
-        append_page_tag_node(a0, c);
-        return a1;
+        append_page_tag_node(doc, c);
+        return p;
     }
-    flags = *a1++;
+    flags = *p++;
     if ((flags & 1) != 0) {
-        a1 = read_page_string(a1, b2, &len);
+        p = read_page_string(p, b2, &len);
     }
     if ((flags & 2) != 0) {
-        a1 = read_page_string(a1, b1, &len);
+        p = read_page_string(p, b1, &len);
     }
-    append_page_anchor(a0, 0, b1, b2);
+    append_page_anchor(doc, 0, b1, b2);
     heap_free(b1);
     heap_free(b2);
-    return a1;
+    return p;
 }

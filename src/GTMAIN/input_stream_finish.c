@@ -1,5 +1,5 @@
-/* Close a recorded input stream, writing its pending run. */
 #include "input_stream.h"
+/* Close a recorded input stream, writing its pending run. */
 
 void input_stream_finish(struct InputStream *stream)
 {
@@ -14,4 +14,11 @@ void input_stream_finish(struct InputStream *stream)
             input_stream_put_run(stream);
         }
     }
+}
+
+/* End-of-stream query for replay playback. */
+
+int input_stream_ended(const struct InputStream *stream)
+{
+    return stream != 0 ? stream->ended : 1;
 }

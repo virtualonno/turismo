@@ -1,13 +1,10 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
 #include "menu_font.h"
+#include "gtmenu_internal.h"
 
-extern MenuFont g_gtmenu_ascii_font_state;
-extern int g_gtmenu_ascii_font_pen_x;
 extern short g_gtmenu_ascii_font_id, g_gtmenu_ascii_font_cursor_x;
-extern unsigned int *g_gtmenu_pkt_ptr;
 
 int menu_font_draw_amount_char(char ch)
 {
@@ -75,4 +72,61 @@ int menu_font_draw_amount_char(char ch)
     }
     font->cursor = cursor + advance;
     return 0;
+}
+
+extern MenuFont g_gtmenu_kanji_font_state;
+extern unsigned short g_gtmenu_ascii_font_base_clut;
+extern unsigned char k_gtmenu_font2_kern_rows[];
+
+void menu_font_select(int id)
+{
+    int clut;
+    MenuFont *f20;
+    MenuFont *f00;
+    MenuFont *f;
+    void *glyphs;
+    void *kerning;
+    short height;
+
+    clut = g_gtmenu_ascii_font_base_clut;
+    f20 = &g_gtmenu_ascii_font_state;
+    f00 = &g_gtmenu_kanji_font_state;
+    switch (id) {
+    case MENU_FONT_24:
+        f = f20;
+        clut += 64;
+        glyphs = menuFont24Data;
+        kerning = k_gtmenu_font1_kern_rows;
+        height = 24;
+        break;
+    case MENU_FONT_16:
+        f = f20;
+        glyphs = k_gtmenu_font0_glyphs;
+        kerning = k_gtmenu_font0_kern_rows;
+        height = 16;
+        break;
+    case MENU_FONT_20:
+        f00->color = f20->color;
+        f = f00;
+        glyphs = k_gtmenu_font2_glyphs;
+        kerning = k_gtmenu_font2_kern_rows;
+        clut = f->base_clut;
+        height = 20;
+        break;
+    case MENU_FONT_20_ALT:
+        f00->color = f20->color;
+        f = f00;
+        glyphs = k_gtmenu_font3_glyphs;
+        kerning = k_gtmenu_font3_kern_rows;
+        clut = f->base_clut + 64;
+        height = 20;
+        break;
+    default:
+        return;
+    }
+    f->id = id;
+    f->glyphs = glyphs;
+    f->kerning = kerning;
+    f->height = height;
+    f->clut = clut;
 }

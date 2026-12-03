@@ -1,4 +1,6 @@
 /* Matrix library: loads the GTE rotation matrix from a packed MATRIX with its second row negated. */
+#include "gtos_internal.h"
+
 void gte_set_rot_neg_y(unsigned int *m)
 {
     unsigned int mask = 0xffff0000;

@@ -1,4 +1,6 @@
 /* End of a two-player battle in the Western builds: an 8-second finish instead of Japan's 7. */
+#include "gtmain_internal.h"
+
 extern short g_gtmain_finish_phase;
 extern short g_gtmain_finish_phase_timer;
 extern int frame_rate;

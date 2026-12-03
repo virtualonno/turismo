@@ -1,4 +1,6 @@
-void *course_skip_wall_edges(int *a0)
+#include "gtmain_internal.h"
+
+void *course_skip_wall_edges(int *edges)
 {
-    return (char *)a0 + ((*a0 << 3) + 4);
+    return (char *)edges + ((*edges << 3) + 4);
 }

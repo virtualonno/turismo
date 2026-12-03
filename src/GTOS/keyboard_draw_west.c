@@ -1,17 +1,7 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
-typedef union {
-    struct { short x0, y0, x1, y1; } s;
-    unsigned int w[2];
-} EditRect;
-
-struct Edit {
-    signed char pos;
-    char pad[3];
-    char *str;
-    unsigned short width, count;
-    unsigned char column;
-    signed char row;
-};
+#include "keyboard.h"
+#include "screen_rect.h"
+#include "menu_pulse.h"
 
 #ifdef VERSION_EU
 extern char g_gtos_keyboard_grid_chars_eu[];
@@ -29,8 +19,8 @@ extern char g_gtos_us_osk_end_key_str[];
 int pack_gray_rgb(int);
 int menu_pulse_channel(int, int);
 int keyboard_grid_char(signed char, signed char);
-void keyboard_draw_field_var(int, struct Edit *, int, int, int);
-void keyboard_draw_field_fixed(int, struct Edit *, int, int, int);
+void keyboard_draw_field_var(int, KbState *, int, int, int);
+void keyboard_draw_field_fixed(int, KbState *, int, int, int);
 void *add_draw_mode(unsigned int *, unsigned short);
 void *add_rect_f4(unsigned int *, unsigned int *, unsigned int);
 void bmp_font_select(int);
@@ -39,10 +29,10 @@ void bmp_font_set_color(unsigned int);
 int font_string_width_gtos(int, char *);
 int bmp_font_draw_string(int, int, int, int);
 
-void drawEdit(int ot, struct Edit *edit, int x, int y, int shade)
+void drawEdit(int ot, KbState *edit, int x, int y, int shade)
 {
-    EditRect rect;
-    EditRect bounds;
+    PackedScreenRect rect;
+    PackedScreenRect bounds;
     int width;
     short y1;
     short endX, endY;
@@ -76,16 +66,16 @@ void drawEdit(int ot, struct Edit *edit, int x, int y, int shade)
     } else {
         int left;
         rowOffset = row * 17 + 36;
-        left = (int)((unsigned int)edit->column << 24) >> 20;
+        left = (int)((unsigned int)(unsigned char)edit->col << 24) >> 20;
         cy = y + rowOffset;
         bounds.s.x0 = x + left - 4;
         bounds.s.y0 = cy;
-        left = (int)((unsigned int)edit->column << 24) >> 20;
+        left = (int)((unsigned int)(unsigned char)edit->col << 24) >> 20;
         bounds.s.x1 = x + left + 14;
         bounds.s.y1 = cy + 18;
     }
     rect = bounds;
-    add_rect_f4((unsigned int *)ot, rect.w, (menu_pulse_channel(2, shade) & 0xff) | 0x3000000);
+    add_rect_f4((unsigned int *)ot, rect.w, (menu_pulse_channel(PULSE_CH_B, shade) & 0xff) | 0x3000000);
     add_draw_mode((unsigned int *)ot, 544);
     bmp_font_select(2);
     for (row = 0; row < 6; row++) {

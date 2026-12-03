@@ -3,7 +3,7 @@
 
 /* A picture the MDEC decodes one 16-pixel column (slice) at a time.  x, y,
    w, h are the RECT each slice is loaded to, in VRAM halfwords. */
-typedef struct {
+typedef struct MdecSlice {
     unsigned short x;
     unsigned short y;
     unsigned short w;

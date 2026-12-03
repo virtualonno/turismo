@@ -1,3 +1,5 @@
+#include "race_font.h"
+
 #ifdef VERSION_EU
 extern char g_gtmain_eu_tune_category_cursor[];
 extern void *setup_help_pages[3];
@@ -25,7 +27,7 @@ int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)
     int selection;
     char *page;
 
-    font_set_face(1);
+    font_set_face(RACE_FONT_8);
     font_set_mode(0);
     half = shade >> 1;
     font_set_tint(menu_palette_color_gtmain(7, half));
@@ -34,7 +36,7 @@ int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)
     entry = g_gtmain_eu_tune_category_cursor + 13;
     selection = *entry;
     font_set_tint(menu_gray_color(half));
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     font_set_mode(2);
     tune_icon_menu_draw(ot, entry - 13, x + 0x20, list_y, fb_y, shade, !g_gtmain_eu_tune_sub_active[0]);
     page = (char *)tune_setup_page(selection);

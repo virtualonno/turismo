@@ -1,18 +1,18 @@
 /* The vertical-blank routine list: started empty with the tick counters cleared,
    and kept in ascending prio as routines are added. */
+#include <sys/types.h>
+#include <libapi.h>
+#include <libetc.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "vsync_list.h"
+#include "gtend_internal.h"
 
 CbNode *g_gtend_vsync_cb_list_head = 0;
 int g_gtend_vsync_cb_initialized = 0;
-extern int g_gtend_session_vsync_ticks;
-extern int g_gtend_global_vsync_ticks;
 void vsync_list_dispatch_gtend(void);
-void ResetGraph(void);
-void VSyncCallback(void (*)(void));
-void EnterCriticalSection(void);
-void ExitCriticalSection(void);
 
-int vsync_list_init(void)
+int vsync_list_init(int mode)
 {
     if (g_gtend_vsync_cb_initialized != 0) {
         return -1;
@@ -20,7 +20,7 @@ int vsync_list_init(void)
     g_gtend_vsync_cb_initialized = 1;
     g_gtend_session_vsync_ticks = 0;
     g_gtend_global_vsync_ticks = 0;
-    ResetGraph();
+    ResetGraph(mode);
     g_gtend_vsync_cb_list_head = 0;
     VSyncCallback(vsync_list_dispatch_gtend);
     return 0;

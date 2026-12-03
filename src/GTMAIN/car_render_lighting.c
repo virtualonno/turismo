@@ -1,4 +1,6 @@
 /* Resets the car render output's fixed lighting values before the cars are drawn. */
+#include "gtmain_internal.h"
+
 struct CarRenderOutput {
     char lead_padding[0x38e];
     short f38e;

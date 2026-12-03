@@ -1,10 +1,8 @@
-struct Obj {
-    short rx, ry, rz, pad;
-    int x, y, z;
-};
-void car_preview_draw(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, unsigned short, int, unsigned short, int, int, int);
+#include "gt_render.h"
+#include "gtos_internal.h"
 
-static void car_preview_draw_pose(struct Obj *obj, int a1, int a2, int a3, int a4, int a5, int a6, unsigned short a7, int a8, unsigned short a9, int a10, int a11, int a12)
+
+static void car_preview_draw_pose(struct Obj *obj, int ot, int cx, int cy, int y_offset, int car, int uv_tpage, unsigned short uv_clut, int env_tpage, unsigned short env_clut, int depth, int gte_x, int gte_y)
 {
-    car_preview_draw(a1, a2, a3, 0, 0, 0, obj->rx, obj->ry, obj->rz, obj->x, obj->y, obj->z, a4, a5, a6, a7, a8, a9, a10, a11, a12);
+    car_preview_draw(ot, cx, cy, 0, 0, 0, obj->rx, obj->ry, obj->rz, obj->x, obj->y, obj->z, y_offset, car, uv_tpage, uv_clut, env_tpage, env_clut, depth, gte_x, gte_y);
 }

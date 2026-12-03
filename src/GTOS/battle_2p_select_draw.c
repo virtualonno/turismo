@@ -1,9 +1,6 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
 #include "menu_list.h"
-
-typedef struct {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4))) Rect;
+#include "screen_rect.h"
 
 extern char g_gtos_2p_maker_menu_p1[];
 extern char g_gtos_2p_maker_menu_p2[];
@@ -38,7 +35,7 @@ void bmp_font_draw_string(int, int, int, char *);
 int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade)
 {
     short info[8];
-    Rect rect;
+    ScreenRect rect;
     int w;
 
     w = font_string_width_gtos(2, g_gtos_us_versus_player_labels[1]);
@@ -106,7 +103,7 @@ int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade)
         short y0 = y;
         short x1 = x + 319;
         short y1 = y + 239;
-        Rect t = { x0, y0, x1, y1 };
+        ScreenRect t = { x0, y0, x1, y1 };
         rect = t;
     }
     add_rect_f4((unsigned int *)(ot + 0x1000), (unsigned int *)&rect, 0x02000000);

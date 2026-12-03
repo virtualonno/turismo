@@ -1,6 +1,4 @@
-void reset_loaded_sky();
-void reset_loaded_cars();
-int reset_loaded_course();
+#include "gtmain_internal.h"
 
 static void reset_loaded_race_assets(void)
 {

@@ -1,3 +1,6 @@
+#include "heap.h"
+#include "gtmenu_internal.h"
+
 typedef struct {
     short x;
     short y;
@@ -71,25 +74,21 @@ asm("\t.globl\tg_gtmenu_pulse_sprite_clut_x\ng_gtmenu_pulse_sprite_clut_x = g_gt
     "\t.globl\tk_gtmenu_pulse_icon_width\nk_gtmenu_pulse_icon_width = k_gtmenu_sys_icon_sizes + 0x40\n"
     "\t.globl\tk_gtmenu_pulse_icon_height\nk_gtmenu_pulse_icon_height = k_gtmenu_sys_icon_sizes + 0x42\n");
 #endif
-int menu_img_load();
-void upload_tim_image();
-void heap_free();
 
 void load_menu_icons(void)
 {
-    char *p = (char *)menu_img_load("system.tim");
+    char *p;
     char *buf;
     int i;
 
-    __asm__ ("" : : "r"(p));
-    buf = p;
+    buf = p = (char *)menu_img_load("system.tim");
 #if defined(VERSION_US) || defined(VERSION_EU)
     for (i = 0; i < 27; i++) {
 #else
     for (i = 0; i < 25; i++) {
 #endif
         char *cur = p;
-        int sz = *(int *)(p + 8);
+        int sz = ((int *)p)[2];
         MenuIconCoord pt1 = g_gtmenu_sys_icon_clut_coords[i];
         MenuIconCoord pt2 = g_gtmenu_sys_icon_tex_coords[i];
 
@@ -105,8 +104,6 @@ extern int g_gtmenu_sys_icon_brightness;
 extern MenuIconCoord g_gtmenu_sys_icon_clut_coords[];
 extern MenuIconCoord g_gtmenu_sys_icon_tex_coords[];
 extern MenuIconCoord k_gtmenu_sys_icon_sizes[];
-void *emit_tpage_prim();
-void *emit_sprt_prim();
 
 void draw_menu_icon(int ot, int x, int y, int icon)
 {

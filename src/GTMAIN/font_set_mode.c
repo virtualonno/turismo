@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 extern int g_gtmain_font_gpu_code;
 
 void font_set_mode(int mode)

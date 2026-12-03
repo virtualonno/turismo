@@ -1,4 +1,5 @@
-int car_set_drive_mode();
+#include "car_physics.h"
+int car_set_drive_mode(void *car, int mode);
 
 typedef struct {
     unsigned char pad_000[0x6a0];
@@ -14,13 +15,13 @@ void car_mark_finished(Car *car)
     if (car->finished == 0) {
         unsigned char state = car->state;
         car->finished = 1;
-        if (state == 2 || state == 3) {
+        if (state == DRIVE_PIT_IN || state == DRIVE_PIT_STOP) {
             return;
         }
-        if (car->state == 4) {
+        if (car->state == DRIVE_PIT_OUT) {
             return;
         }
     }
-    car_set_drive_mode(car, 1);
+    car_set_drive_mode(car, DRIVE_FINISHED);
     car->ai_corner_grip_scale /= 2;
 }

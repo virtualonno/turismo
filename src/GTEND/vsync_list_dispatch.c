@@ -2,10 +2,9 @@
    the frame. */
 
 #include "vsync_list.h"
+#include "gtend_internal.h"
 
 extern CbNode *g_gtend_vsync_cb_list_head;
-extern int g_gtend_session_vsync_ticks;
-extern int g_gtend_global_vsync_ticks;
 
 void vsync_list_dispatch_gtend(void)
 {

@@ -1,5 +1,6 @@
 /* Archive: unpacks one entry of an archive held in memory. */
 #include "carcade.h"
+#include "gtos_internal.h"
 
 void *lz77_decompress();
 

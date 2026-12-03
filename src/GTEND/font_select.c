@@ -1,16 +1,15 @@
 #include "font.h"
+#include "gtend_internal.h"
+#include "gt_crt.h"
 
-extern char font0_glyphs[];
-extern char font0_kerns[];
-extern char font1_glyphs[];
-extern char font1_kerns[];
-extern char font2_glyphs[];
-extern char font2_kerns[];
-extern char font3_glyphs[];
-extern char font3_kerns[];
 extern unsigned short g_gtend_font_base_clut;
 
-extern FontState g_gtend_font;
+enum {
+    GTEND_FONT_6PX = 0,
+    GTEND_FONT_8PX = 1,
+    GTEND_FONT_12PX = 2,
+    GTEND_FONT_24PX = 3
+};
 
 void font_select(int font)
 {
@@ -21,24 +20,24 @@ void font_select(int font)
     int w;
 
     switch (font) {
-    case 0:
+    case GTEND_FONT_6PX:
         glyphs = font0_glyphs;
         kerns = font0_kerns;
         w = 6;
         break;
-    case 1:
+    case GTEND_FONT_8PX:
         glyphs = font1_glyphs;
         kerns = font1_kerns;
         clut += 0x40;
         w = 8;
         break;
-    case 2:
+    case GTEND_FONT_12PX:
         glyphs = font2_glyphs;
         kerns = font2_kerns;
         clut += 0x80;
         w = 12;
         break;
-    case 3:
+    case GTEND_FONT_24PX:
         glyphs = font3_glyphs;
         kerns = font3_kerns;
         clut += 0xc0;
@@ -52,4 +51,45 @@ void font_select(int font)
     fs->kerns = kerns;
     fs->width = w;
     fs->font_clut = clut;
+}
+
+/* Sets the GPU code of the font's glyph sprites: a textured sprite (0x64)
+   plus the flags (2 semi-transparent, 1 raw texture). */
+
+
+void font_set_prim_flags(int flags)
+{
+    g_gtend_font_color[3] = flags | 0x64;
+}
+
+/* Sets the glyph sprite's r, g, b (0xBBGGRR) without touching its GPU code byte. */
+
+void font_set_color(unsigned int rgb)
+{
+    __asm__ volatile ("swl %0, 0(%1)" : : "r"(rgb << 8), "r"(g_gtend_font_color + 2) : "memory");
+}
+
+/* Width of str in the fixed-pitch cell of font 0-3; 0 for any other font. */
+
+static int font_measure_mono(int font, char *str)
+{
+    int mult;
+
+    switch (font) {
+    case GTEND_FONT_6PX:
+        mult = 6;
+        break;
+    case GTEND_FONT_8PX:
+        mult = 8;
+        break;
+    case GTEND_FONT_12PX:
+        mult = 12;
+        break;
+    case GTEND_FONT_24PX:
+        mult = 24;
+        break;
+    default:
+        return 0;
+    }
+    return crt_strlen(str) * mult;
 }

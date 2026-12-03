@@ -1,13 +1,11 @@
-typedef struct {
-    unsigned short x, y, w, h;
-} CursorNavRect;
+#include "nav_rect.h"
 
 extern int g_gtmenu_cursor_gliding;
 extern int g_gtmenu_cursor_target_y;
 extern int g_gtmenu_cursor_cur_x;
 extern int g_gtmenu_cursor_cur_y;
 extern int g_gtmenu_cursor_focused_idx;
-extern CursorNavRect *g_gtmenu_nav_rects;
+extern NavRect *g_gtmenu_nav_rects;
 extern int g_gtmenu_cursor_target_x;
 
 void cursor_snap_to_rect(int idx)

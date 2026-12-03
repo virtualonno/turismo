@@ -1,11 +1,8 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-extern char g_gtos_intro_dispenvs[][20];
-extern short g_gtos_intro_disp_idx;
-extern short g_gtos_intro_flip_pending;
+#include "gtos_internal.h"
 extern short g_gtos_intro_vsync_ticks;
-void disp_set_mask(int);
 
 void opening_movie_flip_disp(void)
 {

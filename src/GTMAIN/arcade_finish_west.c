@@ -1,9 +1,9 @@
+#include "gtmain_internal.h"
+
 extern int replay_mode;
 extern int g_gtmain_us_finish_phase;
 extern int g_gtmain_us_finish_phase_timer;
 extern int frame_rate;
-void sort_race_standings();
-void record_player_positions();
 
 void arcade_finish(void)
 {

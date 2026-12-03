@@ -1,7 +1,7 @@
-extern char kanji_enabled;
-extern char g_gtmain_kanji_glyph_cache[];
-int jis_to_sjis();
-int glyph_cache_draw_kanji();
+#include "gtmain_internal.h"
+
+unsigned short jis_to_sjis(unsigned short jis);
+int glyph_cache_draw_kanji(void *cache, unsigned short code, void *ot, unsigned int xy, unsigned int size);
 
 void draw_kanji_string_gtmain(int ot, int x, int y, unsigned char *str)
 {

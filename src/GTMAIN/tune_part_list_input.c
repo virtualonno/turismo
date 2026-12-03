@@ -1,23 +1,13 @@
 /* Tune part list screen: input, measuring one more listed part's dyno curve each frame. */
 #include "menu_scroll.h"
 #include "tune_part_list.h"
+#include "gtmain_internal.h"
 struct CarParts {
     unsigned char data[96];
 };
-struct PartRow {
-    unsigned short part;
-    unsigned char row_tail_padding[6];
-};
-struct PadInput {
-    signed char valid;
-    unsigned char after_valid_padding;
-    unsigned short pad[8];
-};
-extern struct PadInput *g_gtmain_menu_runner_ptr;
 extern struct TunePartList g_gtmain_menu_work_area;
 extern struct CarParts *g_gtmain_tune_car_record_ptr;
 extern unsigned char g_gtmain_tune_part_category_id;
-extern struct PartRow g_gtmain_tune_part_rows[];
 extern unsigned char g_gtmain_car_specs[];
 struct TunePartListMenu;
 extern struct TunePartListMenu g_gtmain_tune_part_list_menu;
@@ -25,7 +15,7 @@ void menu_bgm_poll(void);
 void set_car_part(int, int);
 void setup_apply_part_defaults(int);
 void rebuild_player_car_spec(void);
-void car_measure_dyno(void *, void *, void *);
+int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve);
 void dyno_bounds_update(void *, void *, void *);
 void menu_set_fade_speed(int);
 void menu_play_sfx_gtmain(int);
@@ -68,7 +58,7 @@ int tune_part_list_input(void)
     if (input->valid != 0) {
         int sel;
         menu_set_fade_speed(1);
-        sel = scroll_menu_input((struct ScrollMenu *)&g_gtmain_tune_part_list_menu, input->pad);
+        sel = scroll_menu_input((struct ScrollMenu *)&g_gtmain_tune_part_list_menu, input->pad + 1);
         if (sel == -2) {
             menu_play_sfx_gtmain(2);
             ret = 1;

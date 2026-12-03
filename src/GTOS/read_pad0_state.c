@@ -1,14 +1,15 @@
-extern char g_gtos_title_pad_state[];
-int pad_raw_buffer();
-void player_pad_update();
+#include "player_pad.h"
+#include "gtos_internal.h"
+
+void player_pad_update(PadState *pad, unsigned char *buf);
 
 int read_pad0_state(void)
 {
-    int v1;
+    int raw_buf;
     int v2;
 
-    v1 = pad_raw_buffer(0);
+    raw_buf = pad_raw_buffer(0);
     v2 = (int)g_gtos_title_pad_state;
-    player_pad_update(v2, v1);
+    player_pad_update((PadState *)v2, (unsigned char *)raw_buf);
     return v2;
 }

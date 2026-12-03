@@ -1,11 +1,24 @@
+#include "gtos_internal.h"
+
 void replay_list_draw(int, int, int, int, int, int, int);
 void draw_menu_background(int, int, int, int, int, int);
 
-int demo_replay_draw(int a0, int a1, int a2, int a3, int a4)
+int demo_replay_draw(int ot, int x, int y, int state, int shade)
 {
     int h;
-    replay_list_draw(a0, a1, a2, a3, a4, 3, 0);
-    h = a4 >> 1;
-    draw_menu_background(a0 + 8000, a1, a2, h, h, h);
+    replay_list_draw(ot, x, y, state, shade, 3, 0);
+    h = shade >> 1;
+    draw_menu_background(ot + 8000, x, y, h, h, h);
+    return 0;
+}
+
+
+enum {
+    DEMO_REPLAY_LIST_MODE = 3
+};
+
+int demo_replay_enter(void)
+{
+    replay_list_build((int)g_gtos_arcade_archive_buf, 0, DEMO_REPLAY_LIST_MODE, 0, 0, 0);
     return 0;
 }

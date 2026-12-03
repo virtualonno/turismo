@@ -1,6 +1,7 @@
 #include <sys/types.h>
 #include <libetc.h>
 #include "video.h"
+#include "gtmain_internal.h"
 
 void video_wait_vsync(void)
 {

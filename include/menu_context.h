@@ -2,6 +2,7 @@
 #define MENU_CONTEXT_H
 
 #include "player_pad.h"
+#include "ordering_table.h"
 #include "gt_screen_descriptor.h"
 
 /*
@@ -12,7 +13,7 @@ struct MenuContext {
     char active[2];             /* pads 1 and 2 take input */
     PadState pad[2];
     unsigned char *pad_raw[2];  /* pad_raw_buffer() of ports 0 and 4 */
-    char ot_pool_node[0x1c];
+    struct OtNode ot_node;
     struct GTScreenDescriptor *leaving;     /* the screen a slide carries out */
     struct GTScreenDescriptor *screens[16];
     signed char depth;          /* index of the top screen */
@@ -32,6 +33,16 @@ enum {
     MENU_SCREEN_SLIDE_LEFT,     /* x: the new screen enters from the right */
     MENU_SCREEN_SLIDE_DOWN,     /* y: the new screen enters from the top */
     MENU_SCREEN_SLIDE_UP        /* y: the new screen enters from the bottom */
+};
+
+enum {
+    MENU_ACTION_STAY = 0,
+    MENU_ACTION_POP = 1,
+    MENU_ACTION_POP_TWO = 2,
+    MENU_ACTION_PUSH = 3,
+    MENU_ACTION_SLIDE_RIGHT = 5,
+    MENU_ACTION_SLIDE_LEFT = 6,
+    MENU_ACTION_ESCAPE = 7
 };
 
 #endif

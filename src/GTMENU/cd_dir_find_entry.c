@@ -1,4 +1,5 @@
-extern unsigned char g_gtmenu_cd_dir_sector_buf[];
+#include "gtmenu_internal.h"
+
 int strncmp();
 
 void *cd_dir_find_entry(char *name, int is_dir, unsigned char *dir)

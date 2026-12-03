@@ -7,4 +7,11 @@ typedef struct {
     int rotors;
 } RotaryCar;
 
+struct CarPreviewViewportRect {
+    unsigned short x;
+    unsigned short y;
+    unsigned short w;
+    unsigned short h;
+} __attribute__((aligned(4)));
+
 #endif

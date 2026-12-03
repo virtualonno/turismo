@@ -1,17 +1,19 @@
 /* Waits one second: 60 vblanks, 50 in Europe. */
-int VSync();
+#include <sys/types.h>
+#include <libetc.h>
+#include "gtend_internal.h"
 
-void vsync_wait_50_frames_eu(void)
+void wait_one_second(void)
 {
-    int v1;
+    int frame;
 
-    v1 = 0;
+    frame = 0;
     do {
         VSync(0);
-        ++v1;
+        ++frame;
 #if defined(VERSION_EU)
-    } while ((unsigned char)(v1 < 0x32) != 0);
+    } while ((unsigned char)(frame < 0x32) != 0);
 #else
-    } while ((unsigned char)(v1 < 0x3c) != 0);
+    } while ((unsigned char)(frame < 0x3c) != 0);
 #endif
 }

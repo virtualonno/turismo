@@ -1,8 +1,3 @@
-/* Recomputes a camera's screen scale and its view-volume edges from its window. */
-void camera_set_frustum();
-void camera_build_window_slopes();
-void camera_build_frustum(int cam)
-{
-    camera_set_frustum(cam);
-    camera_build_window_slopes(cam);
-}
+void common_camera_set_frustum() __asm__("camera_set_frustum");
+void common_camera_update_viewport_bounds() __asm__("camera_build_window_slopes");
+#include "common_camera_build_frustum.inl"

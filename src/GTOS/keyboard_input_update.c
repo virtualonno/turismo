@@ -1,10 +1,9 @@
 #include "keyboard.h"
+#include "gtos_internal.h"
 
 char g_gtmain_kb_measure_char_buf[4] = " ";
-int menu_step_value();
 void menu_play_sfx(int);
-int keyboard_grid_char();
-int font_string_width_gtos();
+int font_string_width_gtos(int font, char *s);
 
 int keyboard_input_update(char *kb_arg, int pad_arg)
 {
@@ -22,16 +21,16 @@ int keyboard_input_update(char *kb_arg, int pad_arg)
         ((KbState *)kb_arg)->pos = menu_step_value(buttons, ((KbState *)kb_arg)->pos, ((KbState *)kb_arg)->len + 1, 0x400, 0x800, 0, 0);
     }
     switch (((KbState *)kb_arg)->row) {
-    case 6:
+    case KEYBOARD_DONE_ROW:
         break;
-    case 5:
+    case KEYBOARD_LAST_CHAR_ROW:
         i = 15;
     default:
         ((KbState *)kb_arg)->col = menu_step_value(buttons, ((KbState *)kb_arg)->col, i, 0x80, 0x20, 0, 1);
         break;
     }
-    ((KbState *)kb_arg)->row = menu_step_value(buttons, ((KbState *)kb_arg)->row, 7, 0x10, 0x40, 0, 1);
-    if (((KbState *)kb_arg)->col == 15 && ((KbState *)kb_arg)->row == 5) {
+    ((KbState *)kb_arg)->row = menu_step_value(buttons, ((KbState *)kb_arg)->row, KEYBOARD_ROW_COUNT, 0x10, 0x40, 0, 1);
+    if (((KbState *)kb_arg)->col == 15 && ((KbState *)kb_arg)->row == KEYBOARD_LAST_CHAR_ROW) {
         ((KbState *)kb_arg)->col = 14;
     }
     buttons = ((unsigned short *)pad_arg)[2];

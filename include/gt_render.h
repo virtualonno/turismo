@@ -1,21 +1,15 @@
 #ifndef GT_RENDER_H
 #define GT_RENDER_H
 
-#define UNPACK_V0(dst, verts, w0) do { \
-    register unsigned int _o __asm__("$2") = ((w0) & 0x1ff) << 3; \
-    (dst) = (SVECTOR *)((char *)(verts) + _o); \
-} while (0)
+#include "gte_inline.h"
 
-#define UNPACK_V1(dst, verts, w0) do { \
-    register unsigned int _o __asm__("$2") = ((w0) >> 6) & 0xff8; \
-    (dst) = (SVECTOR *)((char *)(verts) + _o); \
-} while (0)
+#define GT_RENDER_STR_(x)  #x
+#define GT_RENDER_XSTR_(x) GT_RENDER_STR_(x)
 
-#define UNPACK_V2(dst, verts, w0) do { \
-    register unsigned int _o __asm__("$2") = ((w0) >> 15) & 0xff8; \
-    (dst) = (SVECTOR *)((char *)(verts) + _o); \
-} while (0)
-
+/* Links primitive p into ordering-table entry ot through the low 24 bits of
+ * both aligned PS1 tag words, preserving each tag's length byte. Three
+ * separate statements let GCC interleave adjacent packet setup with the load.
+ * Both ot and p must be stable, word-aligned pointers (p is evaluated twice). */
 #define ADD_PRIM(ot, p) do { \
     unsigned int _tmp; \
     unsigned int _sh = (unsigned int)(p) << 8; \
@@ -24,10 +18,10 @@
     __asm__ volatile ("swl %0, 2(%1)" : : "r"(_tmp), "r"(p) : "memory"); \
 } while (0)
 
-#define GTE_SWC2(reg, mem) __asm__ ("swc2 $" #reg ", %0" : "=m"(mem))
-#define GTE_SWC2_V(reg, mem) __asm__ volatile ("swc2 $" #reg ", %0" : "=m"(mem))
-#define GTE_LWC2(reg, mem) __asm__ volatile ("lwc2 $" #reg ", %0" : : "m"(mem))
-#define GTE_MFC2(reg, dst) __asm__ volatile ("mfc2 %0, $" #reg : "=r"(dst))
+#define GTE_SWC2(reg, mem) __asm__ ("swc2 $" GT_RENDER_XSTR_(reg) ", %0" : "=m"(mem))
+#define GTE_SWC2_V(reg, mem) __asm__ volatile ("swc2 $" GT_RENDER_XSTR_(reg) ", %0" : "=m"(mem))
+#define GTE_LWC2(reg, mem) __asm__ volatile ("lwc2 $" GT_RENDER_XSTR_(reg) ", %0" : : "m"(mem))
+#define GTE_MFC2(reg, dst) __asm__ volatile ("mfc2 %0, $" GT_RENDER_XSTR_(reg) : "=r"(dst))
 
 #define GTE_MTC2_6(a, b, c, d, e, f) __asm__ volatile ( \
     ".set noreorder\n\t" \
@@ -79,120 +73,141 @@
     ".set reorder" \
     : : "r"(v))
 
-#define GTE_RTPT() __asm__ volatile ("nop; nop; c2 0x280030")
-#define GTE_RTPS() __asm__ volatile ("nop; nop; c2 0x180001")
-#define GTE_NCLIP() __asm__ volatile ("nop; nop; c2 0x1400006")
-#define GTE_ENV0() __asm__ volatile ("nop; nop; c2 0x4a2012")
-#define GTE_ENV1() __asm__ volatile ("nop; nop; c2 0x4aa012")
-#define GTE_ENV2() __asm__ volatile ("nop; nop; c2 0x4b2012")
+/* Split unaligned word load/store primitives used by polygon packet builders.
+ * LWL_OFF / LWR_NEW start a register value (output-only); LWR_OFF merges the
+ * low bytes into an existing register value produced by LWL_OFF. */
+#define SWL_OFF(val, base, off) \
+    __asm__ volatile ("swl %0, " GT_RENDER_XSTR_(off) "(%1)" : : "r"(val), "r"(base) : "memory")
+#define LWL_OFF(dst, base, off) \
+    __asm__ volatile ("lwl %0, " GT_RENDER_XSTR_(off) "(%1)" : "=r"(dst) : "r"(base))
+#define LWR_OFF(dst, base, off) \
+    __asm__ volatile ("lwr %0, " GT_RENDER_XSTR_(off) "(%1)" : "=r"(dst) : "r"(base), "0"(dst))
+#define LWR_NEW(dst, base, off) \
+    __asm__ volatile ("lwr %0, " GT_RENDER_XSTR_(off) "(%1)" : "=r"(dst) : "r"(base))
 
-#define SWL_OFF(val, base, off) __asm__ volatile ("swl %0, " #off "(%1)" : : "r"(val), "r"(base) : "memory")
-#define LWL_OFF(dst, base, off) __asm__ volatile ("lwl %0, " #off "(%1)" : "=r"(dst) : "r"(base))
-#define LWR_OFF(dst, base, off) __asm__ volatile ("lwr %0, " #off "(%1)" : "=r"(dst) : "r"(base), "0"(dst))
-#define LWR_NEW(dst, base, off) __asm__ volatile ("lwr %0, " #off "(%1)" : "=r"(dst) : "r"(base))
+struct GpuRgba {
+    unsigned char c[4];
+};
 
-#define EMIT_ENV_TRI(ctx, pkt, ot_e, w1, w2, tag_val) do { \
-    register SVECTOR *_norms __asm__("$3"); \
-    register unsigned int _no __asm__("$2"); \
-    register SVECTOR *_np __asm__("$2"); \
-    unsigned int _rgb, _ct, _sh, _tmp; \
-    int _u, _v; \
-    GTE_SWC2_V(12, *(unsigned int *)((pkt) + 24)); \
-    GTE_SWC2_V(13, *(unsigned int *)((pkt) + 16)); \
-    GTE_SWC2_V(14, *(unsigned int *)((pkt) + 8)); \
-    _no = ((w1) >> 6) & 0x1ff8; \
-    _norms = (ctx)->normals; \
-    _np = (SVECTOR *)((char *)_norms + _no); \
-    GTE_LOAD_V0(_np); \
-    _no = ((w1) >> 16) & 0x1ff8; \
-    _np = (SVECTOR *)((char *)_norms + _no); \
-    GTE_ENV0(); \
-    _rgb = (ctx)->env_rgb3; \
-    GTE_LOAD_V1(_np); \
-    GTE_MFC2(9, _u); \
-    GTE_MFC2(10, _v); \
-    (pkt)[12] = _u; \
-    (pkt)[13] = _v; \
-    GTE_ENV1(); \
-    _no = ((w2) & 0x3ff) << 3; \
-    _norms = (SVECTOR *)((char *)_norms + _no); \
-    GTE_LOAD_V2(_norms); \
-    GTE_MFC2(9, _u); \
-    GTE_MFC2(10, _v); \
-    (pkt)[20] = _u; \
-    (pkt)[21] = _v; \
-    GTE_ENV2(); \
-    _ct = (ctx)->env_clut_tp; \
-    *(unsigned int *)(pkt) = (tag_val); \
-    *(unsigned short *)((pkt) + 14) = _ct; \
-    *(unsigned int *)((pkt) + 4) = _rgb; \
-    *(unsigned short *)((pkt) + 22) = _ct >> 16; \
-    GTE_MFC2(9, _u); \
-    GTE_MFC2(10, _v); \
-    (pkt)[28] = _u; \
-    _sh = (unsigned int)(pkt) << 8; \
-    (pkt)[29] = _v; \
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_tmp) : "r"(ot_e)); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot_e) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_tmp), "r"(pkt) : "memory"); \
-    (pkt) += 32; \
-} while (0)
+typedef struct {
+    unsigned char addr[3];
+    unsigned char len;
+    unsigned int color;
+    short x0, y0;
+    short x1, y1;
+} GpuLineF2;
 
-#define EMIT_ENV_QUAD(ctx, pkt, ot_e, w1, w2) do { \
-    register SVECTOR *_norms __asm__("$3"); \
-    register unsigned int _no __asm__("$2"); \
-    register SVECTOR *_np __asm__("$2"); \
-    unsigned int _sxy1 = (ctx)->sub_verts[1].sxy; \
-    unsigned int _rgb, _ct, _sh, _tmp; \
-    int _u, _v; \
-    GTE_SWC2_V(12, *(unsigned int *)((pkt) + 32)); \
-    GTE_SWC2_V(13, *(unsigned int *)((pkt) + 8)); \
-    GTE_SWC2_V(14, *(unsigned int *)((pkt) + 24)); \
-    *(unsigned int *)((pkt) + 16) = _sxy1; \
-    _no = ((w1) >> 6) & 0x1ff8; \
-    _norms = (ctx)->normals; \
-    _np = (SVECTOR *)((char *)_norms + _no); \
-    GTE_LOAD_V0(_np); \
-    _no = ((w1) >> 16) & 0x1ff8; \
-    _np = (SVECTOR *)((char *)_norms + _no); \
-    GTE_ENV0(); \
-    _rgb = (ctx)->env_rgb4; \
-    GTE_LOAD_V1(_np); \
-    GTE_MFC2(9, _u); \
-    GTE_MFC2(10, _v); \
-    (pkt)[12] = _u; \
-    (pkt)[13] = _v; \
-    GTE_ENV1(); \
-    _no = ((w2) & 0x3ff) << 3; \
-    _np = (SVECTOR *)((char *)_norms + _no); \
-    GTE_LOAD_V2(_np); \
-    GTE_MFC2(9, _u); \
-    GTE_MFC2(10, _v); \
-    (pkt)[20] = _u; \
-    (pkt)[21] = _v; \
-    GTE_ENV2(); \
-    _no = ((w2) >> 7) & 0x1ff8; \
-    _norms = (SVECTOR *)((char *)_norms + _no); \
-    GTE_LOAD_V0(_norms); \
-    GTE_MFC2(9, _u); \
-    GTE_MFC2(10, _v); \
-    (pkt)[36] = _u; \
-    (pkt)[37] = _v; \
-    GTE_ENV0(); \
-    _ct = (ctx)->env_clut_tp; \
-    *(unsigned int *)(pkt) = 0x09000000; \
-    *(unsigned short *)((pkt) + 14) = _ct; \
-    *(unsigned int *)((pkt) + 4) = _rgb; \
-    *(unsigned short *)((pkt) + 22) = _ct >> 16; \
-    GTE_MFC2(9, _u); \
-    GTE_MFC2(10, _v); \
-    (pkt)[28] = _u; \
-    _sh = (unsigned int)(pkt) << 8; \
-    (pkt)[29] = _v; \
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_tmp) : "r"(ot_e)); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot_e) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_tmp), "r"(pkt) : "memory"); \
-    (pkt) += 40; \
-} while (0)
+struct E52 {
+    char pad[40];
+    unsigned short next;
+    char tail_padding[10];
+};
 
-#endif
+struct Obj {
+    short rx, ry, rz, pad;
+    int x, y, z;
+};
+
+typedef struct {
+    int pos[3];
+    int pad[2];
+    short mat[10];
+} ObjXform;
+
+typedef struct {
+    short x0;
+    short y0;
+    short x1;
+    short y1;
+    short cx;
+    short cy;
+    short dist;
+    short margin_x;
+    short margin_y;
+    short before_pos_padding[51];
+    int pos[3];
+    int before_rot_padding[2];
+    short rot[10];
+    unsigned int cam_mat[5];
+    int tail_padding;
+} CamCfg;
+
+typedef struct {
+    int lead_padding[6];
+    int ofx;
+    int ofy;
+    unsigned short dist;
+    short after_proj_padding;
+    char before_obj_padding[828];
+    int obj_x;
+    int obj_y;
+    int obj_z;
+    int pad36c[2];
+    unsigned int obj_mat[5];
+    unsigned int uv_clut_base;
+    short flip_cull;
+    short env_shift;
+    unsigned int env_mask;
+    unsigned int env_clut_tp;
+    short gte_off_x;
+    short gte_off_y;
+    short env_fade;
+    short pad39e;
+    void *ot;
+    void *pkt;
+    unsigned short clut;
+    unsigned short tpage;
+} ScratchCtx;
+
+struct PackedPointerTable {
+    int count;
+    unsigned short *ptrs[1];
+};
+
+struct PolyF4 {
+    unsigned int tag;
+    unsigned int rgb0;
+    short x0, y0;
+    short x1, y1;
+    short x2, y2;
+    short x3, y3;
+};
+
+struct Sprt {
+    unsigned int tag;
+    unsigned int rgb0;          /* colour; high byte the GPU code */
+    unsigned int xy0;
+    unsigned int uv0;
+    unsigned int wh;
+};
+
+struct Sub {
+    struct E52 items[64];
+    char pad[8];
+    short tbl[1024];
+};
+
+typedef struct {
+    unsigned char drive_type;
+    unsigned char pad_01;
+    unsigned char num_gears;
+    unsigned char rear_drive;
+    int torque_split;
+    unsigned short shift_down_base;
+    unsigned short max_shift_rpm;
+    unsigned short gear_shift_up[6];
+    unsigned short gear_shift_down[6];
+    int total_ratio[8];
+    int speed_factor[8];
+    short tire_radius[2];
+    short inv_tire_radius[2];
+    short tire_width_m[2];
+    int inv_flywheel_inertia;
+    short drivetrain_torque_scale;
+    short peak_torque_limit;
+    short wheel_inertia[2];
+    int inv_inertia[8];
+    short wheel_eff_mass[2];
+} Transmission;
+
+#endif /* GT_RENDER_H */

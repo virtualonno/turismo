@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 typedef struct {
     unsigned char lead_padding[0x38];
     short lap;
@@ -6,7 +8,6 @@ typedef struct {
     int progress;
 } CarRaceState;
 
-extern int *g_gtmain_track_nodes_ptr;
 
 void car_progress_diff(CarRaceState *car0, CarRaceState *car1, int *lap_diff, int *progress_diff)
 {

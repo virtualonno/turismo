@@ -1,4 +1,6 @@
-void *course_skip_vis_list(unsigned short *a0)
+#include "gtmain_internal.h"
+
+void *course_skip_vis_list(unsigned short *list)
 {
-    return (char *)a0 + (((*a0 | 1) << 1) + 2);
+    return (char *)list + (((*list | 1) << 1) + 2);
 }

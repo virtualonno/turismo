@@ -3,6 +3,7 @@
 #define GTMAIN_CAR_PHYSICS_H
 
 #include "camera_path.h"
+#include "sound_driver.h"
 
 typedef struct {
     unsigned char grounded;
@@ -62,13 +63,8 @@ typedef struct {
 } SuspSpec;
 
 /* A piecewise-linear curve of count points, read by curve_eval_i32. */
-typedef struct {
-    unsigned short count;
-    char extrap_lo;
-    char extrap_hi;
-    int *xs;
-    int *ys;
-} EngineCurve;
+#include "linear_curve.h"
+typedef LinearCurve EngineCurve;
 
 typedef struct {
     /* the body's footprint: lengths ahead of and behind pos, full width */
@@ -120,7 +116,9 @@ typedef struct {
     /* tyre curves per axle: lateral force against side speed, and its
      * scale against wheel slip */
     unsigned char lat_scale_curve_f[0x304 - 0x2e0];
-    unsigned char lat_scale_curve_r[0x330 - 0x304];
+    unsigned char lat_scale_curve_r[0x328 - 0x304];
+    int peak_grip_accel;        /* average front/rear tire grip * g (q12) */
+    int peak_lat_grip_accel;    /* lateral grip coefficient * g (q12) */
     unsigned char lat_curve_f[0x35c - 0x330];
     unsigned char lat_curve_r[0x388 - 0x35c];
     char after_lat_curves_gap[0x418 - 0x388];
@@ -184,6 +182,13 @@ enum DriveMode {
     DRIVE_STOPPED
 };
 
+/* g_gtmain_ai_rubberband_mode: how AI catch-up adjusts speed or pace scale. */
+enum AiRubberbandMode {
+    AI_RUBBERBAND_GRIP,
+    AI_RUBBERBAND_SPEED_SCALE,
+    AI_RUBBERBAND_SPEED_OFFSET
+};
+
 typedef struct {
     unsigned char idx;
     signed char hit_response;
@@ -195,7 +200,10 @@ typedef struct {
     short throttle_pedal;
     short throttle;             /* throttle_pedal after traction control */
     short f14;
-    char before_gear_gap[0x20 - 0x16];
+    short brake_front;          /* front brake force after ABS (0..4096) */
+    short brake_rear;           /* rear brake force after ABS (0..4096) */
+    short steer_vel;            /* steering input velocity (car_apply_player_input) */
+    int unused_input_word;      /* cleared in car_reset; nothing reads it */
     unsigned char gear;
     unsigned char track_hit;
     short timer_22;
@@ -204,7 +212,10 @@ typedef struct {
     short f28;
     short impact;
     int lap_start_time;
-    char before_lap_gap[8];
+    unsigned short spool_peak;  /* higher of the two turbo spools */
+    short blowoff_state;        /* turbo blow-off trigger (-1 ready, 0 armed, >0 boost) */
+    short steer_limit_left;     /* dynamic negative steering clamp */
+    short steer_limit_right;    /* dynamic positive steering clamp */
     short lap;
     unsigned char flags_3a;
     unsigned char next_gap_point;
@@ -246,7 +257,7 @@ typedef struct {
     short mass;
     short ai_speed_catchup;
     unsigned char hit_edge;
-    char pad6ab;
+    unsigned char start_rev_on; /* grid rev-hold hysteresis flag in car_start_throttle */
     char *f6ac;
     int vel[3];
     int fwd_speed;
@@ -273,14 +284,15 @@ typedef struct {
     int pitch_vel;
     int roll_vel;
     int course_dist;
-    char before_slipstream_gap[0x71c - 0x710];
+    int lane_blocked;           /* nonzero when AI should consider changing racing line */
+    signed char lane_clear[8];  /* per-sector obstacle flags checked by AI lane logic */
     short slipstream_in;
     short slipstream;
     CarEdgePoint edge[2][4];
     int engine_speed;           /* revolutions a second, 1/4096 */
     int course_sector;
     short drag_force;
-    char pad76a[2];
+    short brake_grip_ratio;     /* tire grip vs brake decel ratio (q12, max 4096) */
     short f76c;
     short f76e;
     int downforce_f;
@@ -296,7 +308,9 @@ typedef struct {
     int f794;
     int f798;
     int f79c;
-    char before_finished_gap[8];
+    short boost_ratio;          /* turbo boost ratio (q12) */
+    short boost;                /* current turbo boost output */
+    short spool[2];             /* per-turbine spool rpm */
     unsigned char finished;
     unsigned char edge_side;
     unsigned char f7aa;
@@ -306,8 +320,8 @@ typedef struct {
     unsigned char f7ae;
     char pad7af;
     unsigned int travel;        /* speed and dust levels over time, saturating; nothing reads it */
-    short hit_nz;
-    short hit_nx;
+    short hit_normal[2];        /* [0] = z (nz), [1] = x (nx) */
+    int external_force[2];      /* world-space external force integrated in car_integrate_world_velocity */
 } CarPhys;
 
 /* What drives a car: its own pad's input, recorded into the slot's input
@@ -336,12 +350,11 @@ typedef struct CarSlot {
     unsigned short race_place;  /* 0 for the winner */
     unsigned short champ_points;
     CarPhys phys;
-    char pad_phys[0x7e8 - 40 - sizeof(CarPhys)];
     struct {
         Vec3i pos;              /* the wheel's world position */
         char pad0c[12];
     } wheel_place[4];
-    char before_camera_dist_gap[0x898 - 0x848];
+    struct EngineInitState engine[2]; /* 0x848, 0x870 (two 0x28-byte engine sound states) */
     unsigned int camera_dist;  /* approximate distance from the active camera */
     int camera_scale;          /* 0x80000 (0x18000 for the computer's and the ghost's cars outside
                                   replays) over camera_dist / 0x10000 + 1, at most 0x4000 */
@@ -361,16 +374,16 @@ typedef struct CarSlot {
 #define SCRATCH_STEP_TIME (*(int *)0x1f800000)
 
 typedef struct {
-    int f00;
-    int f04;
-    int f08;
-    int f0c;
-    int f10;
-    signed char f14;
-    signed char f15;
+    int wheel_speed;
+    int drive;
+    int brake;
+    int drive_force;
+    int brake_force;
+    signed char dir;
+    signed char sign;
     short after_sign_align;
-    short f18;
-    short f1a;
+    short slip;
+    short grip_coeff;
 } CarScratchAxle;
 
 /* A car's working values in the scratchpad during a physics step. */
@@ -386,11 +399,19 @@ typedef struct {
     int f50;
 } CarScratch;
 
+/* Per-car shift and clutch control bytes in the scratchpad. */
+typedef struct {
+    signed char reverse_cmd;    /* nonzero asks for reverse (gear 0) */
+    unsigned char clutch_cmd;   /* 1 engages clutch in car_calc_drivetrain */
+    signed char shift_cmd;      /* manual shift input: >0 up, <0 down */
+    unsigned char reserved;
+} CarCtrlScratch;
+
 /* The scratchpad (0x1f800000) during a physics step. */
 typedef struct {
     int step_time;
     CarScratch car[6];
-    int ctrl[6];                /* each car's control bytes for car_select_gear */
+    CarCtrlScratch ctrl[6];     /* each car's control bytes for car_select_gear / car_calc_drivetrain */
 } PhysScratch;
 
 #define PHYS_SCRATCH ((PhysScratch *)0x1f800000)

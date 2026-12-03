@@ -12,8 +12,8 @@ extern unsigned char g_gtos_course_movie_ids_hifi_west[];
 extern struct MenuList g_gtos_course_list_hifi_west;
 extern int g_gtos_main_menu_dest_id;
 void course_movie_init(void);
-void course_movie_select(int arg0);
-void course_load_preview_tim(int arg0);
+void course_movie_select(int clip_id);
+void course_load_preview_tim(int entry);
 void menu_list_reset(struct MenuList *list);
 
 int course_select_enter(void)

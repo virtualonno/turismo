@@ -1,14 +1,9 @@
+#include "spu_voice.h"
 #include "voice.h"
+#include "gt_crt.h"
 
-typedef unsigned short U16;
-struct SpuRegs {
-    U16 pad[0xc0];
-    U16 mvol_l;
-    U16 mvol_r;
-};
 void SpuInit(void);
 void spu_set_transfer_mode(int mode);
-void *crt_memset(void *dst, int val, int n);
 void gtos_sound_set_rate(int rate);
 
 void gtos_sound_init(void)

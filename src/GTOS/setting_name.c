@@ -1,7 +1,6 @@
 #include "keyboard_state.h"
+#include "gtos_internal.h"
 
-extern char setting_name_keyboard[];
-extern char g_gtos_setting_name_buf[];
 
 void setting_name_open(char *buf, int slot)
 {
@@ -17,25 +16,31 @@ char setting_name_keyboard[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17, 0, 0, 0, 0,
 void keyboard_draw_eu();
 void setting_name_draw_eu(int ot, int x, int y, int state, int shade)
 {
-    int v1;
+    int draw_x;
 
-    v1 = x + 0x20;
-    keyboard_draw_eu(ot, (int)setting_name_keyboard, v1, y + 0x30, shade);
+    draw_x = x + 0x20;
+    keyboard_draw_eu(ot, (int)setting_name_keyboard, draw_x, y + 0x30, shade);
 }
 #endif
 
 #ifdef VERSION_EU
-int keyboard_input_update();
+enum {
+    SETTING_NAME_EU_KB_CANCEL = -2,
+    SETTING_NAME_EU_KB_ACTIVE = -1,
+    SETTING_NAME_EU_KB_DONE = 0
+};
+
+int keyboard_input_update(char *kb_arg, int pad_arg);
 int setting_name_input(int buttons)
 {
-    int status = -1;
+    int status = SETTING_NAME_EU_KB_ACTIVE;
 
     switch (keyboard_input_update(setting_name_keyboard, buttons)) {
-    case -2:
-        status = -2;
+    case SETTING_NAME_EU_KB_CANCEL:
+        status = SETTING_NAME_EU_KB_CANCEL;
         break;
-    case 0:
-        status = 0;
+    case SETTING_NAME_EU_KB_DONE:
+        status = SETTING_NAME_EU_KB_DONE;
         break;
     }
     return status;

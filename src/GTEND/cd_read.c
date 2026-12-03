@@ -1,7 +1,30 @@
+#include <sys/types.h>
+#include <libcd.h>
+#include <libapi.h>
+
+enum {
+    GTEND_CD_READ_IDLE = 0,
+    GTEND_CD_READ_FINISH_IDLE = 1,
+    GTEND_CD_READ_SEEK = 2,
+    GTEND_CD_READ_SET_MODE = 3,
+    GTEND_CD_READ_START = 4,
+    GTEND_CD_READ_WAIT_ACK = 5,
+    GTEND_CD_READ_READING = 6,
+    GTEND_CD_READ_PAUSE_SEEK = 7,
+    GTEND_CD_READ_PAUSE_STOP = 8
+};
+
+enum {
+    GTEND_CD_REQ_NONE = 0,
+    GTEND_CD_REQ_RESEEK = 1,
+    GTEND_CD_REQ_STOP = 2
+};
+
 extern unsigned char cd_intr;
 extern unsigned char g_gtend_cd_pending_req;
 extern unsigned char g_gtend_cd_error_code;
 extern unsigned char g_gtend_cd_cmd_state;
+/* Array view matches original address materialization in cd_read_sync_callback. */
 extern unsigned char g_gtend_cd_mode_param[];
 extern int (*g_gtend_cd_sector_callback)(void);
 extern int g_gtend_cd_last_result;
@@ -10,18 +33,11 @@ extern int g_gtend_cd_read_lba;
 extern char *g_gtend_cd_read_dst_ptr;
 int cd_probe_poll(void);
 int cd_read_finish_idle();
-int cd_read_disk_error();
+int cd_read_disk_error(int intr, int status);
 int cd_read_seek();
 int cd_read_stop_to_idle();
 int cd_read_stop_to_reseek();
 static void cd_read_ready_callback(unsigned char, int *);
-void CdSyncCallback();
-void CdReadyCallback();
-void CdControlF();
-void CdGetSector();
-int CdPosToInt();
-void EnterCriticalSection(void);
-void ExitCriticalSection(void);
 
 static void cd_read_sync_callback(unsigned char intr, int *result)
 {
@@ -32,73 +48,73 @@ static void cd_read_sync_callback(unsigned char intr, int *result)
     cd_intr = intr;
     status = *result;
     g_gtend_cd_last_result = status;
-    if (intr != 2) {
+    if (intr != CdlComplete) {
         cd_read_disk_error(intr, status);
         return;
     }
     state = g_gtend_cd_cmd_state;
     req = g_gtend_cd_pending_req;
-    if (state != 5) {
-        g_gtend_cd_pending_req = 0;
+    if (state != GTEND_CD_READ_WAIT_ACK) {
+        g_gtend_cd_pending_req = GTEND_CD_REQ_NONE;
         switch (req) {
-        case 1:
-            if (state == 6) {
-                state = 7;
+        case GTEND_CD_REQ_RESEEK:
+            if (state == GTEND_CD_READ_READING) {
+                state = GTEND_CD_READ_PAUSE_SEEK;
             } else {
-                state = 2;
+                state = GTEND_CD_READ_SEEK;
             }
             break;
-        case 2:
-            if (state == 6) {
-                state = 8;
+        case GTEND_CD_REQ_STOP:
+            if (state == GTEND_CD_READ_READING) {
+                state = GTEND_CD_READ_PAUSE_STOP;
             } else {
-                state = 1;
+                state = GTEND_CD_READ_FINISH_IDLE;
             }
             break;
         }
     }
     switch (state) {
-    case 1: state = cd_read_finish_idle(); break;
-    case 2: state = cd_read_seek(); break;
-    case 3:
-        g_gtend_cd_mode_param[0] = 0xa0;
-        CdControlF(0xe, g_gtend_cd_mode_param);
-        state = 4;
+    case GTEND_CD_READ_FINISH_IDLE: state = cd_read_finish_idle(); break;
+    case GTEND_CD_READ_SEEK: state = cd_read_seek(); break;
+    case GTEND_CD_READ_SET_MODE:
+        g_gtend_cd_mode_param[0] = CdlModeSpeed | CdlModeSize1;
+        CdControlF(CdlSetmode, g_gtend_cd_mode_param);
+        state = GTEND_CD_READ_START;
         break;
-    case 4:
-        CdReadyCallback(cd_read_ready_callback);
-        CdControlF(6, 0);
-        state = 5;
+    case GTEND_CD_READ_START:
+        CdReadyCallback((CdlCB)cd_read_ready_callback);
+        CdControlF(CdlReadN, 0);
+        state = GTEND_CD_READ_WAIT_ACK;
         break;
-    case 5: state = 6; break;
-    case 7: state = cd_read_stop_to_reseek(); break;
-    case 8: state = cd_read_stop_to_idle(); break;
+    case GTEND_CD_READ_WAIT_ACK: state = GTEND_CD_READ_READING; break;
+    case GTEND_CD_READ_PAUSE_SEEK: state = cd_read_stop_to_reseek(); break;
+    case GTEND_CD_READ_PAUSE_STOP: state = cd_read_stop_to_idle(); break;
     }
     g_gtend_cd_cmd_state = state;
 }
 
-static void cd_read_ready_callback(unsigned char a0, int *a1)
+static void cd_read_ready_callback(unsigned char intr, int *result)
 {
     int buf[32];
     int status;
     int req;
     int pos;
 
-    cd_intr = a0;
-    status = *a1;
+    cd_intr = intr;
+    status = *result;
     req = g_gtend_cd_pending_req;
     g_gtend_cd_last_result = status;
-    if (a0 != 1) {
-        cd_read_disk_error(a0, status);
+    if (intr != CdlDataReady) {
+        cd_read_disk_error(intr, status);
         return;
     }
     switch (req) {
-    case 1: cd_read_stop_to_reseek(); return;
-    case 2: cd_read_stop_to_idle(); return;
+    case GTEND_CD_REQ_RESEEK: cd_read_stop_to_reseek(); return;
+    case GTEND_CD_REQ_STOP: cd_read_stop_to_idle(); return;
     }
     CdGetSector(buf, 3);
     pos = g_gtend_cd_read_lba;
-    if (pos != CdPosToInt(buf)) {
+    if (pos != CdPosToInt((CdlLOC *)buf)) {
         g_gtend_cd_error_code = 3;
         cd_read_stop_to_reseek();
         return;
@@ -129,14 +145,14 @@ int cd_read_default_sector_cb(void)
 
 int cd_read_can_start(int cmd_state)
 {
-    int v1;
+    int can_start;
 
     if (cmd_state == 0 || (unsigned char)((unsigned int)(cmd_state - 0x1) < 8) != 0) {
-        v1 = 1;
+        can_start = 1;
     } else {
-        v1 = 0;
+        can_start = 0;
     }
-    return v1;
+    return can_start;
 }
 
 void cd_read_start(int lba)

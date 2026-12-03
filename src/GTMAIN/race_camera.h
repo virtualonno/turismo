@@ -6,6 +6,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include "camera_path.h"
+#include "camera_view.h"
 #include "car_physics.h"
 #include "player_pad.h"
 
@@ -18,7 +19,7 @@ enum CameraMode {
 
 /* A race camera: where it looks from and the car it follows. */
 typedef struct RaceCamera {
-    unsigned char lead_state_padding[0x78];
+    CameraView view;
     Vec3i pos;
     unsigned char after_pos_gap[8];
     MATRIX mat;
@@ -41,7 +42,10 @@ typedef struct RaceCamera {
     short chase_view;     /* the chase view the pad selects; 0 is from the car */
     short chase_view_cur; /* the chase view shown, stepping toward chase_view */
     short proj_dist;      /* camera_set_projection's distance */
-    unsigned char tail_reserved[0x114 - 0x108];
+    short orbit_yaw;
+    short orbit_pitch;
+    int orbit_dist;
+    int orbit_proj_dist;
 } RaceCamera;
 
 /* CameraEvent.type: how the course camera is placed while the event is current. */

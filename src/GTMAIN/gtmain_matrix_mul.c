@@ -1,73 +1,69 @@
-void gtmain_matrix_mul(short *a0, int *a1, int *a2)
-{
-    register int m __asm__("$5") = (int)a1;
-    register int n __asm__("$6") = (int)a2;
+/* Matrix library: dst = lhs * rhs on the GTE, one rhs column per MVMVA; dst may be rhs. */
+#include "gt_render.h"
 
-    __asm__ volatile (
-        ".set noreorder\n\t"
-        "lw $2, 0(%0)\n\t"
-        "lw $3, 4(%0)\n\t"
-        "ctc2 $2, $0\n\t"
-        "lw $2, 8(%0)\n\t"
-        "ctc2 $3, $1\n\t"
-        "lw $3, 12(%0)\n\t"
-        "ctc2 $2, $2\n\t"
-        "lw $2, 16(%0)\n\t"
-        "ctc2 $3, $3\n\t"
-        "ctc2 $2, $4\n\t"
-        "lui $8, 0xffff\n\t"
-        "lw $12, 0(%1)\n\t"
-        "lw %0, 12(%1)\n\t"
-        "lw $7, 4(%1)\n\t"
-        "andi $3, $12, 0xffff\n\t"
-        "and $2, $7, $8\n\t"
-        "or $3, $3, $2\n\t"
-        "mtc2 $3, $0\n\t"
-        "mtc2 %0, $1\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a486012\n\t"
-        "srl $12, $12, 16\n\t"
-        "lw $3, 8(%1)\n\t"
-        "srl %0, %0, 16\n\t"
-        "sll $2, $3, 16\n\t"
-        "or $12, $12, $2\n\t"
-        "mfc2 $9, $9\n\t"
-        "mfc2 $10, $10\n\t"
-        "mfc2 $11, $11\n\t"
-        "mtc2 $12, $0\n\t"
-        "mtc2 %0, $1\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a486012\n\t"
-        "andi $12, $7, 0xffff\n\t"
-        "and $3, $3, $8\n\t"
-        "or $12, $12, $3\n\t"
-        "lw $2, 16(%1)\n\t"
-        "mfc2 $3, $9\n\t"
-        "mfc2 %0, $10\n\t"
-        "mfc2 %1, $11\n\t"
-        "mtc2 $12, $0\n\t"
-        "mtc2 $2, $1\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4a486012\n\t"
-        "sh $9, 0(%4)\n\t"
-        "sh $10, 6(%4)\n\t"
-        "sh $11, 12(%4)\n\t"
-        "sh $3, 2(%4)\n\t"
-        "sh %0, 8(%4)\n\t"
-        "sh %1, 14(%4)\n\t"
-        "mfc2 $2, $9\n\t"
-        "mfc2 $3, $10\n\t"
-        "mfc2 %0, $11\n\t"
-        "sh $2, 4(%4)\n\t"
-        "sh $3, 10(%4)\n\t"
-        ".set reorder"
-        : "=r"(m), "=r"(n)
-        : "0"(m), "1"(n), "r"(a0)
-        : "$2", "$3", "$7", "$8", "$9", "$10", "$11", "$12", "memory"
-    );
-    a0[8] = m;
+void gtmain_matrix_mul(short *dst, int *lhs, int *rhs)
+{
+    unsigned int w0, w1, w2, w3, w4;
+    int c0x, c0y, c0z;
+    int c1x, c1y, c1z;
+    int c2x, c2y, c2z;
+
+    {
+        volatile unsigned int *m = (volatile unsigned int *)lhs;
+        unsigned int m0, m1;
+
+        m0 = m[0];
+        m1 = m[1];
+        __asm__ volatile ("ctc2 %0, $0" : : "r"(m0));
+        m0 = m[2];
+        __asm__ volatile ("ctc2 %0, $1" : : "r"(m1));
+        m1 = m[3];
+        __asm__ volatile ("ctc2 %0, $2" : : "r"(m0));
+        m0 = m[4];
+        __asm__ volatile ("ctc2 %0, $3" : : "r"(m1));
+        __asm__ volatile ("ctc2 %0, $4" : : "r"(m0));
+    }
+
+    w0 = rhs[0];
+    w3 = rhs[3];
+    w1 = rhs[1];
+    __asm__ volatile (".set noreorder; mtc2 %0, $0; mtc2 %1, $1; .set reorder"
+                      : : "r"((w0 & 0xffff) | (w1 & 0xffff0000)), "r"(w3));
+    GTE_RTV0();
+
+    w0 >>= 16;
+    w2 = rhs[2];
+    w3 >>= 16;
+    w0 |= w2 << 16;
+    GTE_MFC2(9, c0x);
+    GTE_MFC2(10, c0y);
+    GTE_MFC2(11, c0z);
+    __asm__ volatile (".set noreorder; mtc2 %0, $0; mtc2 %1, $1; .set reorder"
+                      : : "r"(w0), "r"(w3));
+    GTE_RTV0();
+
+    w0 = w1 & 0xffff;
+    w0 |= w2 & 0xffff0000;
+    w4 = rhs[4];
+    GTE_MFC2(9, c1x);
+    GTE_MFC2(10, c1y);
+    GTE_MFC2(11, c1z);
+    __asm__ volatile (".set noreorder; mtc2 %0, $0; mtc2 %1, $1; .set reorder"
+                      : : "r"(w0), "r"(w4));
+    GTE_RTV0();
+
+    dst[0] = c0x;
+    dst[3] = c0y;
+    dst[6] = c0z;
+    dst[1] = c1x;
+    dst[4] = c1y;
+    dst[7] = c1z;
+
+    GTE_MFC2(9, c2x);
+    GTE_MFC2(10, c2y);
+    GTE_MFC2(11, c2z);
+    dst[2] = c2x;
+    dst[5] = c2y;
+    dst[8] = c2z;
 }
 asm("\t.globl\tmatrix_mul\nmatrix_mul = gtmain_matrix_mul\n");

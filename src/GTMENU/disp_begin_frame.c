@@ -1,5 +1,5 @@
-void disp_reset_ot();
-void prim_buf_select_disp();
+#include "gtmenu_internal.h"
+
 void disp_begin_frame(int buffer_select)
 {
     disp_reset_ot(buffer_select);

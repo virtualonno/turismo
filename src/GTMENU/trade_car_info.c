@@ -1,20 +1,7 @@
 #include "menu_box.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-struct TradeCosts {
-    long long parts;
-    long long car;
-};
-
-struct TradeState {
-    short delay;
-    short option;
-    short page;
-    char before_name_padding[26];
-    char name[64];
-    struct TradeCosts costs;
-};
-
-extern int g_gtmenu_trade_page_state;
 extern char g_gtmenu_trade_price_info[];
 void menu_font_select(int);
 void menu_font_set_color(int);
@@ -22,7 +9,6 @@ int menu_font_measure_text(int, char *);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
 int insert_commas(char *, char *);
 int draw_filled_rect();
-int crt_sprintf_gtos_alias(char *buf, const char *fmt, ...);
 
 #ifdef VERSION_US
 #define PRICE_Y 205
@@ -55,13 +41,13 @@ void trade_draw_car_info(int ot)
     width = menu_font_measure_text(0, name);
     y = 158;
     x = (640 - width) / 2;
-    if (trade->page == 4)
+    if (trade->state == 4)
         y = 172;
 #ifdef VERSION_EU
     y += 16;
 #endif
     menu_font_set_color(0x7f7f7f);
-    menu_font_select(0);
+    menu_font_select(MENU_FONT_16);
     menu_font_draw_text(ot, x, y, name);
     {
         short bottom = y + 23;
@@ -78,7 +64,7 @@ void trade_draw_car_info(int ot)
 #endif
         crt_sprintf_gtos_alias(digits, "%Ld", total);
         insert_commas(formatted, digits);
-        menu_font_select(1);
+        menu_font_select(MENU_FONT_24);
         menu_font_draw_text(ot, 320, PRICE_Y, formatted);
         priceBox.left = 314;
         priceBox.top = PRICE_Y - 10;

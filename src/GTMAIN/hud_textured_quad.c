@@ -1,3 +1,5 @@
+#include "gt_render.h"
+
 struct TexturedQuad {
     unsigned int tag;
     unsigned int rgb_code;
@@ -19,6 +21,7 @@ static struct TexturedQuad *emit_hud_textured_quad(unsigned int *ot, struct Text
 {
     int u1, v2;
     unsigned int p8;
+    unsigned int ot_next;
     poly->tag = 0x09000000;
     poly->rgb_code = 0x2c808080;
     poly->x0 = x;
@@ -42,15 +45,8 @@ static struct TexturedQuad *emit_hud_textured_quad(unsigned int *ot, struct Text
     poly->u2 = u;
     poly->v2 = v2;
     poly->v3 = v2;
-    {
-        register unsigned int ot_next __asm__("$3");
-        __asm__ volatile (
-            "lwl %0, 2(%1)\n\t"
-            "swl %2, 2(%1)\n\t"
-            "swl %0, 2(%3)"
-            : "=&r"(ot_next)
-            : "r"(ot), "r"(p8), "r"(poly)
-            : "memory");
-    }
+    LWL_OFF(ot_next, ot, 2);
+    SWL_OFF(p8, ot, 2);
+    SWL_OFF(ot_next, poly, 2);
     return poly + 1;
 }

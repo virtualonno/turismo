@@ -1,22 +1,19 @@
 /* Memory card: draws the replay-save prompt with the chosen block count and
    left/right arrows while more or fewer blocks can be chosen. */
+#include "gtos_internal.h"
+
 extern char k_gtos_replay_blocks_text_zero_init[];
 asm("\t.rdata\n\t.align\t2\n\t.globl\tk_gtos_replay_blocks_text_zero_init\nk_gtos_replay_blocks_text_zero_init:\n\t.word\t0\n\t.text\n");
-extern signed char blink_on;
 extern char k_gtos_jp_replay_create_prompt[];
 extern char k_gtos_jp_replay_select_blocks_prompt[];
-extern signed char g_gtos_replay_alloc_blocks;
-extern signed char g_gtos_replay_max_blocks;
-int menu_palette_color();
-int pack_gray_rgb();
-int draw_arrow_right();
-void draw_arrow_left();
-void mc_draw_two_line_notice();
-int bmp_font_select();
-void font_set_code();
-void bmp_font_set_color();
-int font_string_width_gtos();
-int bmp_font_draw_string();
+int menu_palette_color(int index, int level);
+int pack_gray_rgb(int gray);
+void mc_draw_two_line_notice(void *ot, int x, int y, unsigned char *first, unsigned char *second);
+void bmp_font_select(int font);
+void font_set_code(int code);
+void bmp_font_set_color(unsigned int rgb);
+int font_string_width_gtos(int font, char *s);
+int bmp_font_draw_string(int ot, int x, int y, int str);
 
 void mc_draw_replay_blocks_jp(int ot, int x, int y, int screen_state, int fade)
 {
@@ -26,7 +23,7 @@ void mc_draw_replay_blocks_jp(int ot, int x, int y, int screen_state, int fade)
     int color;
 
     text = *(const struct Four *)k_gtos_replay_blocks_text_zero_init;
-    mc_draw_two_line_notice(ot, x, y, k_gtos_jp_replay_create_prompt, k_gtos_jp_replay_select_blocks_prompt);
+    mc_draw_two_line_notice((void *)ot, x, y, (unsigned char *)k_gtos_jp_replay_create_prompt, (unsigned char *)k_gtos_jp_replay_select_blocks_prompt);
     blocks = g_gtos_replay_alloc_blocks;
     if (blocks >= 10) {
         text.text[0] = '1';
@@ -38,7 +35,7 @@ void mc_draw_replay_blocks_jp(int ot, int x, int y, int screen_state, int fade)
     bmp_font_set_color(pack_gray_rgb(fade >> 1));
     bmp_font_select(2);
     offset = (font_string_width_gtos(2, text.text) >> 1) - 160;
-    bmp_font_draw_string(ot, x - offset, y + 150, text.text);
+    bmp_font_draw_string(ot, x - offset, y + 150, (int)text.text);
     if (blink_on) {
         signed char *chosen;
 

@@ -1,6 +1,6 @@
-extern char g_gtos_carcade_stream_owner;
+extern int g_gtos_carcade_stream_owner;
 extern char g_gtos_carcade_bank_status[];
-extern char g_gtos_menu_cmd_maker_p1[];
+extern signed char g_gtos_menu_cmd_maker_p1;
 int carcade_begin_read(void);
 int carcade_read_maker_step(int, int);
 
@@ -9,9 +9,9 @@ int carcade_poll_player_load(int player)
     char *p = &g_gtos_carcade_bank_status[player];
 
     if (*p == 1) {
-        char *q = &g_gtos_carcade_stream_owner;
+        char *q = (char *)&g_gtos_carcade_stream_owner;
         if (*q == player + 1) {
-            if (carcade_read_maker_step(g_gtos_menu_cmd_maker_p1[player], player) == 1) {
+            if (carcade_read_maker_step((&g_gtos_menu_cmd_maker_p1)[player], player) == 1) {
                 *q = 0;
                 *p = 2;
                 return 1;
@@ -28,14 +28,14 @@ void carcade_abort_read();
 
 void carcade_cancel_player_load(int player)
 {
-    int v1;
+    int owner_ptr;
     int v2;
 
-    v1 = (int)(char *)&g_gtos_carcade_stream_owner;
-    v2 = *(char *)v1;
+    owner_ptr = (int)(char *)&g_gtos_carcade_stream_owner;
+    v2 = *(char *)owner_ptr;
     if (v2 == player + 1) {
         carcade_abort_read();
-        *(char *)v1 = 0;
+        *(char *)owner_ptr = 0;
     }
     *(char *)((int)&g_gtos_carcade_bank_status + player) = 0;
 }

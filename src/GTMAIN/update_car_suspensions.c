@@ -1,6 +1,8 @@
 #include "angle_delta.h"
 #include "gt_phys_math.h"
 #include "car_physics.h"
+#include "course_line.h"
+#include "gtmain_internal.h"
 
 typedef struct {
     int inv_scale;   /* +4 */
@@ -17,21 +19,8 @@ typedef struct {
 
 #define SPAD ((SpadSusp *)0x1f800000)
 
-typedef struct {
-    int count;
-} LineHdr;
-
-typedef struct {
-    int pad[2];
-    LineHdr *lines[8];
-} CourseLineTbl;
-
 extern CourseLineTbl *g_gtmain_course_line_tbl_ptr;
 
-int pit_jack_lift_height(int, int *);
-void build_euler_basis(short *, short *, short *, int, int, int);
-int atan2_long(int, int);
-int dot_long_short(int *, short *);
 
 
 void update_car_suspensions(CarSlot *cars, int count)
@@ -151,7 +140,7 @@ void update_car_suspensions(CarSlot *cars, int count)
                 if (car_apply_body_height_floor(car, h) != 0) {
                     if (mode == 2) {
                         int off = car->f69f * 40;
-                        int target = *(int *)((char *)g_gtmain_course_line_tbl_ptr->lines[4] + off + 40);
+                        int target = ((int *)((char *)g_gtmain_course_line_tbl_ptr->lines[4] + off))[10];
                         int dy = angle_delta(target, car->yaw);
                         if (dy != 0) {
                             int step = (SPAD->dt * 341) / 65536;
@@ -266,7 +255,7 @@ void update_car_suspensions(CarSlot *cars, int count)
             if (car->state != 4 && car->ground_mask != 0) {
                 CarCfg *c2 = &car->cfg;
                 int xf, xr, yf, yr;
-                int t1, t2, t3, t4;
+                int xf_scaled, xr_scaled, yf_scaled, yr_scaled;
                 int inv_s;
                 unsigned char mask;
                 int bit;
@@ -274,10 +263,10 @@ void update_car_suspensions(CarSlot *cars, int count)
                 int pz;
                 int dot1, dot2, vz_lim;
 
-                t1 = car->axis_x[2]; t1 *= c2->c0c; if (t1 < 0) t1 += 4095; xf = t1 >> 12;
-                t2 = car->axis_x[2]; t2 *= c2->c0e; if (t2 < 0) t2 += 4095; xr = t2 >> 12;
-                t3 = car->axis_y[2]; t3 *= c2->c18; if (t3 < 0) t3 += 4095; yf = t3 >> 12;
-                t4 = car->axis_y[2]; t4 *= c2->c1a; if (t4 < 0) t4 += 4095; yr = t4 >> 12;
+                xf_scaled = car->axis_x[2]; xf_scaled *= c2->c0c; if (xf_scaled < 0) xf_scaled += 4095; xf = xf_scaled >> 12;
+                xr_scaled = car->axis_x[2]; xr_scaled *= c2->c0e; if (xr_scaled < 0) xr_scaled += 4095; xr = xr_scaled >> 12;
+                yf_scaled = car->axis_y[2]; yf_scaled *= c2->c18; if (yf_scaled < 0) yf_scaled += 4095; yf = yf_scaled >> 12;
+                yr_scaled = car->axis_y[2]; yr_scaled *= c2->c1a; if (yr_scaled < 0) yr_scaled += 4095; yr = yr_scaled >> 12;
 
                 car->w[0].offset_z = xf - yf;
                 car->w[1].offset_z = yf + xf;

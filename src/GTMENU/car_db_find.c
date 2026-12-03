@@ -1,6 +1,6 @@
 #include "car_db.h"
+#include "gt_crt.h"
 
-int strcmp(char *, char *);
 
 unsigned short car_db_find_by_code(char *name)
 {

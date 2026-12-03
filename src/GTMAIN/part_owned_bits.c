@@ -1,4 +1,6 @@
 /* Owned parts: one bitmap per part category from 15 on, bit part - 1 set when that part is owned. */
+#include "gtmain_internal.h"
+
 static unsigned short k_gtmain_part_bitmap_offsets[22];
 
 /* The bitmap of category in the owned-parts block at owned. */

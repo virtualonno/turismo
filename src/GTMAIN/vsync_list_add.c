@@ -1,8 +1,9 @@
 /* VSync callback list: inserts a node before the first one with a greater prio, so lower prio runs first. */
 #include "vsync_list.h"
+#include <sys/types.h>
+#include <libapi.h>
+#include "gtmain_internal.h"
 
-void EnterCriticalSection();
-void ExitCriticalSection();
 
 void vsync_list_add(struct VSyncNode *node)
 {

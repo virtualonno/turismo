@@ -1,33 +1,10 @@
-typedef struct {
-    unsigned char data[32];
-} CarAssetTexBlock;
-
-typedef struct {
-    unsigned short id;
-    unsigned char color;
-    unsigned char color_align_padding;
-    unsigned short pal_idx;
-    unsigned short tex_idx;
-    void *model_ptr;
-    CarAssetTexBlock blk0;
-    CarAssetTexBlock blk1;
-} CarModelLoadEntry;
-
-typedef struct {
-    unsigned char lead_padding[32];
-    CarAssetTexBlock blk0;
-    CarAssetTexBlock blk1;
-} CarLoadedTexArchive;
+#include "heap.h"
+#include "car_model_load.h"
+#include "gtmain_internal.h"
 
 extern int g_gtmain_car_tex_file_id_base;
-extern unsigned short *g_gtmain_car_loader_tex_slots;
-extern unsigned short *g_gtmain_car_loader_pal_slots;
 
 int car_assign_asset_slots(CarModelLoadEntry *, int, int *, int *, int *, int *);
-CarLoadedTexArchive *car_archive_load_entry(int, void *, int);
-void car_upload_texture(CarLoadedTexArchive *, int);
-void car_upload_clut(CarLoadedTexArchive *, int, unsigned char);
-void heap_free(void *);
 void model_set_relocate(void *, int);
 
 int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *tex_stage_buf)
@@ -66,7 +43,7 @@ int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *te
         for (i = 0; i < uniq_cnt; i++) {
             int id = sorted[i];
             int file_id = id + g_gtmain_car_tex_file_id_base;
-            CarLoadedTexArchive *loaded = car_archive_load_entry(file_id * 2, tex_stage_buf, 0);
+            CarTexFile *loaded = car_archive_load_entry(file_id * 2, tex_stage_buf, 0);
             int tex_slot = -1;
             void *dst_buf;
 

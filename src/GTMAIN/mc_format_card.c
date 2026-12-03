@@ -1,7 +1,6 @@
 /* Memory card format on the given port, when its check status is 1 or 5. */
-void mc_select_port();
-int mc_wait();
-int mc_start_format();
+#include "gtmain_internal.h"
+
 static int mc_format_card_gtmain(int port)
 {
     int status;

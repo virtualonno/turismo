@@ -1,4 +1,4 @@
-int random_next(int *);
+#include "gtmain_internal.h"
 
 void shuffle_fill_order(unsigned char *order, int count)
 {

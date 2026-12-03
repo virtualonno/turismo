@@ -1,8 +1,7 @@
 #include "sequence.h"
+#include "gt_crt.h"
+#include "gtos_internal.h"
 
-extern int g_gtos_seq_initialized;
-
-void *crt_memset(void *dst, int val, int n);
 void seq_set_rate(int rate);
 
 void seq_sys_init(void)
@@ -22,4 +21,11 @@ void seq_sys_init(void)
         seq_set_rate(60);
         g_gtos_seq_initialized = 1;
     }
+}
+
+extern int g_gtos_sequencer_rate;
+
+void seq_set_rate(int rate)
+{
+    *(short *)&g_gtos_sequencer_rate = rate;
 }

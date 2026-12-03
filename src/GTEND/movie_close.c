@@ -1,6 +1,5 @@
 /* Detaches the movie's CD and MDEC callbacks and waits for the CD to go idle. */
-void movie_detach_callbacks();
-int xa_poll_state();
+#include "gtend_internal.h"
 
 void movie_close(void)
 {

@@ -2,6 +2,12 @@
 
 /* A mesh's 80-byte header; its two tables of 8-byte entries and eight primitive lists follow it.
    Lists 4..7 hold textured primitives. */
+#include <sys/types.h>
+#include <libgte.h>
+#include "car_model_render.h"
+#include "gtmenu_internal.h"
+#include "model_lod.h"
+
 typedef struct {
     void *table0;
     void *table1;
@@ -35,8 +41,8 @@ char *car_model_relocate_mesh(char *p)
     mesh->table1 = p;
     p = (char *)mesh->table1 + count1 * 8;
     for (i = 0; i < 8; i++) {
-        /* kept: mesh->prims[i] compiles with the addu operands swapped */
-        *(char **)((char *)mesh + (i << 2) + 8) = p;
+        /* base-plus-shift addressing preserves addu operand order into mesh->prims */
+        ((CarModelMesh *)((char *)mesh + (i << 2)))->prims[0] = p;
         p += mesh->prim_counts[i] * k_gtmenu_model_prim_strides[i];
     }
     return p;
@@ -52,8 +58,8 @@ void car_model_patch_tpage(CarModelMesh *mesh, int page)
 
     for (i = 0; i < 8; i++) {
         if ((i & 4) != 0) {
-            /* kept: mesh->prims[i] compiles with the addu operands swapped */
-            p = *(char **)((char *)mesh + (i << 2) + 8);
+            /* base-plus-shift addressing preserves addu operand order into mesh->prims */
+            p = ((CarModelMesh *)((char *)mesh + (i << 2)))->prims[0];
             count = mesh->prim_counts[i];
             stride = k_gtmenu_model_prim_strides[i];
             for (j = 0; j < count; j++) {
@@ -61,5 +67,25 @@ void car_model_patch_tpage(CarModelMesh *mesh, int page)
                 p += stride;
             }
         }
+    }
+}
+
+void model_square_lod_dists(ModelLodTable *table);
+void car_model_relocate_gtmenu(void *base, int clut)
+{
+    struct ModelSet *set = (struct ModelSet *)base;
+    int i;
+    int count = set->count;
+    char *p = (char *)base + (64 + count * 8);
+
+    for (i = 0; i < count; i++) {
+        set->entries[i].model = p;
+        p = car_model_relocate_mesh(p);
+    }
+    model_square_lod_dists((int)&set->count);
+    set->tail = p;
+    model_relocate_wheel_data(p);
+    for (i = 0; i < count; i++) {
+        car_model_patch_tpage(set->entries[i].model, clut);
     }
 }

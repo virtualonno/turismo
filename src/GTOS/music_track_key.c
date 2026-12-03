@@ -1,5 +1,6 @@
+#include "gtos_internal.h"
+
 extern int g_gtos_sysdat_bgm_codes;
-int pstr_skip();
 
 int music_track_key(int track_idx)
 {

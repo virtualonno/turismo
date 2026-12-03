@@ -1,61 +1,14 @@
-struct SpuVoiceReg {
-    unsigned short vol_l;
-    unsigned short vol_r;
-    unsigned short pitch;
-    unsigned short ssa;
-    unsigned short adsr1;
-    unsigned short adsr2;
-    unsigned short envx;
-    unsigned short rpt;
-};
-struct SpuRegs {
-    struct SpuVoiceReg v[24];
-    unsigned short mvol_l;
-    unsigned short mvol_r;
-    unsigned short rvol_l;
-    unsigned short rvol_r;
-    unsigned short kon_lo;
-    unsigned short kon_hi;
-    unsigned short koff_lo;
-    unsigned short koff_hi;
-    unsigned short pmon_lo;
-    unsigned short pmon_hi;
-    unsigned short non_lo;
-    unsigned short non_hi;
-    unsigned short eon_lo;
-    unsigned short eon_hi;
-};
-struct Voice {
-    unsigned char active;
-    unsigned char playing;
-    unsigned char keyon;
-    unsigned char prio;
-    unsigned char lock;
-    unsigned char dirty;
-    unsigned char trig;
-    unsigned char stop;
-    short vol_l;
-    short vol_r;
-    unsigned short pitch;
-    unsigned short ssa;
-    unsigned short adsr1;
-    unsigned short adsr2;
-    signed char *handle;
-    unsigned int age;
-    unsigned int timer;
-    unsigned int elapsed;
-    unsigned char rev;
-    unsigned char pad[3];
-};
-extern int g_gtend_spu_driver_ready;
+#include <spu_voice.h>
+#include "gtend_internal.h"
+
 extern int g_gtend_spu_tick_count;
 extern struct Voice g_gtend_spu_voices[24];
-extern struct { unsigned char nv; unsigned char ro; unsigned char rd; } g_gtend_spu_voice_mgr;
+extern struct SpuVoiceState g_gtend_spu_voice_mgr;
 extern unsigned char g_gtend_spu_reverb_dirty;
 
 void sound_driver_update_gtend(void);
 
-void sound_driver_vsync_tick_us(void)
+void sound_driver_vsync_tick(void)
 {
     if (g_gtend_spu_driver_ready != 0) {
         sound_driver_update_gtend();
@@ -138,17 +91,17 @@ void sound_driver_update_gtend(void)
                     sv->pitch = v->pitch;
                 }
                 if (d & 2) {
-                    int vl = v->vol_l & 0x7fff;
-                    int vr = v->vol_r & 0x7fff;
+                    int vl = v->vol.channels.l & 0x7fff;
+                    int vr = v->vol.channels.r & 0x7fff;
                     sv->vol_l = vl;
                     sv->vol_r = vr;
                 }
                 if (d & 4) {
-                    unsigned short a1 = v->adsr1;
-                    unsigned short a2 = v->adsr2;
+                    unsigned short adsr1 = v->adsr1;
+                    unsigned short adsr2 = v->adsr2;
                     unsigned short ssa = v->ssa;
-                    sv->adsr1 = a1;
-                    sv->adsr2 = a2;
+                    sv->adsr1 = adsr1;
+                    sv->adsr2 = adsr2;
                     sv->ssa = ssa;
                 }
             }
@@ -161,7 +114,7 @@ void sound_driver_update_gtend(void)
         spu->kon_lo = kon_mask;
         spu->kon_hi = kon_mask >> 16;
     }
-    if (g_gtend_spu_voice_mgr.rd != 0) {
+    if (g_gtend_spu_voice_mgr.dirty_rev != 0) {
         unsigned int rev_mask = 0;
         v = g_gtend_spu_voices;
         bit = 1;

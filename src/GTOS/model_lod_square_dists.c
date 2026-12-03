@@ -1,5 +1,6 @@
 /* Model set: squares each level of detail's switch distance, after dropping its low 14 bits. */
 #include "model_lod.h"
+#include "gtos_internal.h"
 
 void model_lod_square_dists(int table)
 {

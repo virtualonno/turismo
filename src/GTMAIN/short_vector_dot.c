@@ -1,20 +1,26 @@
-int short_vector_dot(int *a0, int *a1)
+#include "gtmain_internal.h"
+
+int short_vector_dot(int *vec_a, int *vec_b)
 {
-    int v0;
+    volatile int *va = vec_a;
+    int w0;
+    int w1;
+    int dot;
+
+    w0 = va[0];
+    w1 = va[1];
+    __asm__ volatile ("ctc2 %0, $16" : : "r"(w0));
+    __asm__ volatile ("ctc2 %0, $17" : : "r"(w1));
     __asm__ volatile (
-        "lw $2, 0(%1)\n\t"
-        "lw $3, 4(%1)\n\t"
-        "ctc2 $2, $16\n\t"
-        "ctc2 $3, $17\n\t"
-        "lwc2 $4, 0(%2)\n\t"
-        "lwc2 $5, 4(%2)\n\t"
+        ".set noreorder\n\t"
+        "lwc2 $4, 0(%0)\n\t"
+        "lwc2 $5, 4(%0)\n\t"
         "nop\n\t"
         "nop\n\t"
-        ".word 0x4a4d6012\n\t"
-        "mfc2 %0, $9"
-        : "=r"(v0)
-        : "r"(a0), "r"(a1)
-        : "$2", "$3"
+        "c2 0x4d6012\n\t"
+        ".set reorder"
+        : : "r"(vec_b)
     );
-    return v0;
+    __asm__ volatile ("mfc2 %0, $9" : "=r"(dot));
+    return dot;
 }

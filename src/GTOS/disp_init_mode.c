@@ -2,6 +2,7 @@
 #include <libetc.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "gtos_internal.h"
 
 typedef struct {
     u_short flag, w, h, x1, y1;

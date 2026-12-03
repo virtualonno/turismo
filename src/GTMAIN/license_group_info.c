@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 struct LicenseProgress {
     unsigned char rank[24];
     unsigned char entry[3][8][8][28];
@@ -6,7 +8,6 @@ struct LicenseProgress {
 };
 
 extern struct LicenseProgress g_gtmain_license_progress;
-extern unsigned char g_gtmain_active_round_or_license_test;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char *g_gtmain_lic_desc_ptrs[];

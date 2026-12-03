@@ -1,26 +1,22 @@
 #include <sys/types.h>
-#include <kernel.h>
-int exec_psx_buffer(u_long *src, u_long stack)
-{
-    struct XF_HDR head;
-    u_long *p;
-    u_long *q;
-    int n;
-    register int (*bios)() __asm__("$10");
+#include <libapi.h>
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
-    p = src;
-    q = (u_long *)&head;
-    for (n = sizeof(head); n > 0; n -= 4) {
-        *q++ = *p++;
-    }
-    q = (u_long *)head.exec.t_addr;
-    p = src + 0x800 / sizeof(u_long);
-    for (n = head.exec.t_size; n > 0; n -= 4) {
-        *q++ = *p++;
-    }
-    bios = (int (*)())0xA0;
-    head.exec.s_addr = stack;
-    head.exec.s_size = 0;
-    __asm__ volatile ("li $9,0x43" : : : "$9");
-    return bios(&head.exec, 1, 0);
+int exec_image(u_long *src, u_long stack) __asm__("exec_psx_buffer");
+#include "common_exec_image.inl"
+
+/* Runs the PS-X EXE image at exe: copies exec_psx_buffer onto the stack, so the
+   copy survives the image loading over this program, and calls the copy. */
+extern int k_gtmain_exec_stack_top;
+int exec_psx_buffer();
+
+int exec_overlay_from_stack(int exe)
+{
+    int code[64];
+
+    EnterCriticalSection();
+    FlushCache();
+    crt_memcpy((int)code, (int)exec_psx_buffer, 0x100);
+    return ((int (*)())code)(exe, k_gtmain_exec_stack_top);
 }

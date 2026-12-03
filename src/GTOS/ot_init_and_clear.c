@@ -3,9 +3,9 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "display.h"
+#include "gtos_internal.h"
 
 void ot_pool_init(u_long *ot0, u_long *ot1, unsigned int limit);
-void disp_clear_ot(int which);
 
 void ot_init_and_clear(u_long *ot0, u_long *ot1, unsigned int limit)
 {

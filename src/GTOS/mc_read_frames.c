@@ -1,7 +1,5 @@
 /* Memory card file read: reads whole 128-byte frames of a file and waits for the card. */
-void mc_select_slot();
-int mc_io_wait();
-int mc_io_read_start();
+#include "gtos_internal.h"
 
 int mc_read_frames(int port, char *name, void *buf, int frame, int count)
 {
@@ -10,4 +8,17 @@ int mc_read_frames(int port, char *name, void *buf, int frame, int count)
         return 0;
     }
     return mc_io_wait() == 1;
+}
+
+/* Memory card: erases a file on the card in the given slot; 1 when it is gone. */
+
+int mc_delete_file(int slot, int name)
+{
+    mc_select_slot(slot);
+    if (mc_io_wait() == 1) {
+        mc_io_erase_start(name);
+        return mc_io_wait() == 1;
+    } else {
+        return 0;
+    }
 }

@@ -3,6 +3,7 @@
 #include "menu_input.h"
 #include "car_preview.h"
 #include "gt_screen_descriptor.h"
+#include "gtmain_internal.h"
 
 /* The license menu's view of g_gtmain_quick_menu_state. */
 struct LicenseMenuState {
@@ -14,18 +15,11 @@ struct LicenseMenuState {
 };
 
 extern struct ScrollMenu g_gtmain_license_session_menu;
-extern int g_gtmain_menu_runner_ptr;
 extern struct LicenseMenuState g_gtmain_quick_menu_state;
-extern int g_gtmain_active_series_or_license_class;
-extern char g_gtmain_license_records_screen[];
-extern char g_gtmain_menu_exit_screen_desc[];
+extern struct GTScreenDescriptor g_gtmain_license_records_screen;
+extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 extern struct GTScreenDescriptor memcard_screen;
-int menu_stack_push();
-void menu_play_sfx_gtmain();
-void kanji_enable();
 void license_menu_car_preview(int ot, int x, int y);
-void menu_bgm_poll();
-void mc_prepare_current_replay_save();
 
 asm("\t.extern\tg_gtmain_license_records_screen, 28\n");
 
@@ -57,7 +51,7 @@ int license_menu_update(void)
             menu_play_sfx_gtmain(4);
         cancel:
             st->result = -1;
-            menu_stack_push(g_gtmain_menu_exit_screen_desc);
+            menu_stack_push(&g_gtmain_menu_exit_screen_desc);
             ret = 3;
             break;
         case SCROLL_MENU_NONE:
@@ -82,7 +76,7 @@ int license_menu_update(void)
             break;
         case 4:
             menu_play_sfx_gtmain(4);
-            menu_stack_push(g_gtmain_license_records_screen);
+            menu_stack_push(&g_gtmain_license_records_screen);
             ret = 3;
             break;
         default:
@@ -94,7 +88,7 @@ int license_menu_update(void)
                     st->result = 1;
                 p[-1] = st->session;
             }
-            menu_stack_push(g_gtmain_menu_exit_screen_desc);
+            menu_stack_push(&g_gtmain_menu_exit_screen_desc);
             ret = 3;
             break;
         }

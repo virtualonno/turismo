@@ -1,6 +1,6 @@
 #include "mc_dir_frame.h"
+#include "gt_crt.h"
 
-int strcmp();
 
 int heap_largest_free(McDirFrame *dir, char *name)
 {

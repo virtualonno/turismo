@@ -1,10 +1,8 @@
 #include "archive.h"
 #include "resource_name_index.h"
+#include "gtmenu_internal.h"
 
-extern int g_gtmenu_img_arc_toc_ptr;
-extern int g_gtmenu_img_arc_base_lba;
 extern ResourceNameIndex g_gtmenu_img_name_index;
-extern int g_gtmenu_raw_arc_base;
 int cd_open_archive_header();
 
 extern int g_gtmenu_img_arc_header;
@@ -18,7 +16,7 @@ void menu_img_open(
 #endif
 )
 {
-    int v1;
+    int arc_val;
 #if defined(VERSION_US) || defined(VERSION_EU)
     ArchiveHeader *arc;
     char *base;
@@ -30,12 +28,12 @@ void menu_img_open(
     g_gtmenu_img_arc_base_lba = (arc->entries[index].offset >> 11) + lba;
     loaded = cd_open_archive_header(0, (int)&g_gtmenu_img_arc_base_lba, 0, 0);
     base = (char *)g_gtmenu_raw_arc_base;
-    v1 = *(int *)(base + 0x1c);
+    arc_val = ((ArchiveHeader *)base)->entries[1].offset;
     g_gtmenu_img_arc_toc_ptr = loaded;
-    build_resource_name_index(&g_gtmenu_img_name_index, base + v1);
+    build_resource_name_index(&g_gtmenu_img_name_index, base + arc_val);
 #else
-    v1 = g_gtmenu_raw_arc_base;
-    build_resource_name_index(&g_gtmenu_img_name_index, (char *)(v1 + *(int *)(v1 + 0x1c)));
+    arc_val = g_gtmenu_raw_arc_base;
+    build_resource_name_index(&g_gtmenu_img_name_index, (char *)(arc_val + ((ArchiveHeader *)arc_val)->entries[1].offset));
     g_gtmenu_img_arc_toc_ptr = cd_open_archive_header((int)g_menu_img_arc, (int)&g_gtmenu_img_arc_base_lba, 0, 0);
 #endif
 }

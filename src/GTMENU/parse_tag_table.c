@@ -1,10 +1,8 @@
 #include "page_table.h"
+#include "gtmenu_internal.h"
 
 extern char g_gtmenu_page_table_defaults[];
-extern char g_gtmenu_page_parse_flags[];
 extern char g_gtmenu_page_active_table_node[];
-int append_page_node();
-int read_s16_le();
 
 struct MenuDefaults {
     unsigned short x;
@@ -13,7 +11,7 @@ struct MenuDefaults {
 
 struct MenuEntry {
     char pad[28];
-    short field_1c;
+    short rows;
 };
 
 struct MenuLink {
@@ -40,10 +38,9 @@ char *parse_tag_table(int doc, char *data)
     struct MenuState *state;
     unsigned short *def;
     unsigned short dx, dy, dz;
-    char *s1;
+    char *active_table;
 
     def = (unsigned short *)g_gtmenu_page_table_defaults;
-    __asm__("" : "=r"(def) : "0"(def));
     dx = def[0];
     dy = def[1];
     dz = def[2];
@@ -51,14 +48,13 @@ char *parse_tag_table(int doc, char *data)
     values.defaults.x = dx;
     values.defaults.y = dy;
     values.defaults.z = dz;
-    s1 = g_gtmenu_page_active_table_node;
-    __asm__("" : "=r"(s1) : "0"(s1) : "memory");
+    active_table = g_gtmenu_page_active_table_node;
     command = *data++;
-    link = *(struct MenuLink **)s1;
+    link = *(struct MenuLink **)active_table;
     if (command & 0x80) {
-        link->entry->field_1c = *(unsigned short *)(s1 + 18);
+        link->entry->rows = ((struct MenuState *)(active_table - 144))->field_a0.halves[1];
         append_page_node(doc, link);
-        ((struct MenuState *)(s1 - 144))->flags &= ~0x200;
+        ((struct MenuState *)(active_table - 144))->flags &= ~0x200;
     } else {
         flags = *data++;
         if (flags & 1) {
@@ -78,7 +74,6 @@ char *parse_tag_table(int doc, char *data)
         }
         begin_page_table((short)values.defaults.x, values.defaults.y, values.defaults.z, values.w);
         state = (struct MenuState *)g_gtmenu_page_parse_flags;
-        __asm__("" : "=r"(state) : "0"(state));
         state->flags |= 0x200;
         state->field_a0.word = 0;
     }

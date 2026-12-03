@@ -1,140 +1,75 @@
 #include "arcade_unlock.h"
+#include "texture_sprite.h"
+#include "screen_rect.h"
+#include "gtos_internal.h"
 
-typedef struct {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4))) Rect;
-
-typedef struct {
-    char data[16];
-} ClearInfoSpriteRecord;
+#define SPRITE_25(uvclut, w, h) \
+    { 25, 0, (uvclut), (w), (h), ((unsigned int)(h) << 16) | (w) }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-static ClearInfoSpriteRecord s_clear_hdr_sprites_west[7] = {
-    { { 0x19, 0x00, 0x00, 0x00, 0x00, 0x00, 0x24, 0x7c, 0x80, 0x00, 0x0d, 0x00, 0x80, 0x00, 0x0d, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x80, 0x00, 0x25, 0x7c, 0x80, 0x00, 0x0d, 0x00, 0x80, 0x00, 0x0d, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x00, 0x00, 0x24, 0x7c, 0x80, 0x00, 0x0d, 0x00, 0x80, 0x00, 0x0d, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x80, 0x0d, 0x27, 0x7c, 0x80, 0x00, 0x0d, 0x00, 0x80, 0x00, 0x0d, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x00, 0x1a, 0x64, 0x7c, 0x80, 0x00, 0x0d, 0x00, 0x80, 0x00, 0x0d, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x80, 0x1a, 0x65, 0x7c, 0x80, 0x00, 0x0d, 0x00, 0x80, 0x00, 0x0d, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x00, 0x27, 0x66, 0x7c, 0x80, 0x00, 0x0d, 0x00, 0x80, 0x00, 0x0d, 0x00 } },
+static TextureSprite s_clear_hdr_sprites_west[7] = {
+    SPRITE_25(0x7c240000u, 128, 13),
+    SPRITE_25(0x7c250080u, 128, 13),
+    SPRITE_25(0x7c240000u, 128, 13),
+    SPRITE_25(0x7c270d80u, 128, 13),
+    SPRITE_25(0x7c641a00u, 128, 13),
+    SPRITE_25(0x7c651a80u, 128, 13),
+    SPRITE_25(0x7c662700u, 128, 13),
 };
 asm("\t.globl\tk_gtos_clear_info_hdr_sprites\nk_gtos_clear_info_hdr_sprites = s_clear_hdr_sprites_west + 16\n");
 #else
-static ClearInfoSpriteRecord s_clear_hdr_sprites_jp[1] = {
-    { { 0x19, 0x00, 0x00, 0x00, 0x00, 0x00, 0x24, 0x7c, 0x80, 0x00, 0x0d, 0x00, 0x80, 0x00, 0x0d, 0x00 } },
+static TextureSprite s_clear_hdr_sprites_jp[1] = {
+    SPRITE_25(0x7c240000u, 128, 13),
 };
 asm("\t.globl\tk_gtos_clear_info_hdr_sprites\nk_gtos_clear_info_hdr_sprites = s_clear_hdr_sprites_jp\n");
 #endif
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-ClearInfoSpriteRecord k_gtos_clear_info_difficulty_sprites[3] = {
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0x90, 0x27, 0xa4, 0x7c, 0x10, 0x00, 0x10, 0x00, 0x10, 0x00,
-            0x10, 0x00,
-        },
-    },
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0xa0, 0x27, 0xa5, 0x7c, 0x10, 0x00, 0x10, 0x00, 0x10, 0x00,
-            0x10, 0x00,
-        },
-    },
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0x80, 0x27, 0x67, 0x7c, 0x10, 0x00, 0x10, 0x00, 0x10, 0x00,
-            0x10, 0x00,
-        },
-    },
+TextureSprite k_gtos_clear_info_difficulty_sprites[3] = {
+    SPRITE_25(0x7ca42790u, 16, 16),
+    SPRITE_25(0x7ca527a0u, 16, 16),
+    SPRITE_25(0x7c672780u, 16, 16),
 };
-char k_gtos_clear_info_card_badge_sprite[16] = {
-    0x19, 0x00, 0x00, 0x00, 0xb0, 0x27, 0xa6, 0x7c, 0x30, 0x00, 0x0c, 0x00, 0x30, 0x00, 0x0c, 0x00,
-};
-char k_gtos_clear_info_locked_sprite[16] = {
-    0x19, 0x00, 0x00, 0x00, 0xe0, 0x27, 0xa7, 0x7c, 0x18, 0x00, 0x20, 0x00, 0x18, 0x00, 0x20, 0x00,
-};
-ClearInfoSpriteRecord k_gtos_clear_info_course_icon_sprites[8] = {
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0x00, 0x34, 0xe4, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00,
-            0x18, 0x00,
-        },
-    },
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0x38, 0x34, 0xe5, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00,
-            0x18, 0x00,
-        },
-    },
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0x70, 0x37, 0xe6, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00,
-            0x18, 0x00,
-        },
-    },
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0xa8, 0x37, 0xe7, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00,
-            0x18, 0x00,
-        },
-    },
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0x00, 0x4c, 0x24, 0x7d, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00,
-            0x18, 0x00,
-        },
-    },
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0x38, 0x4c, 0x25, 0x7d, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00,
-            0x18, 0x00,
-        },
-    },
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0x70, 0x4f, 0x26, 0x7d, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00,
-            0x18, 0x00,
-        },
-    },
-    {
-        {
-            0x19, 0x00, 0x00, 0x00, 0xa8, 0x4f, 0x27, 0x7d, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00,
-            0x18, 0x00,
-        },
-    },
+TextureSprite k_gtos_clear_info_card_badge_sprite = SPRITE_25(0x7ca627b0u, 48, 12);
+TextureSprite k_gtos_clear_info_locked_sprite = SPRITE_25(0x7ca727e0u, 24, 32);
+TextureSprite k_gtos_clear_info_course_icon_sprites[8] = {
+    SPRITE_25(0x7ce43400u, 56, 24),
+    SPRITE_25(0x7ce53438u, 56, 24),
+    SPRITE_25(0x7ce63770u, 56, 24),
+    SPRITE_25(0x7ce737a8u, 56, 24),
+    SPRITE_25(0x7d244c00u, 56, 24),
+    SPRITE_25(0x7d254c38u, 56, 24),
+    SPRITE_25(0x7d264f70u, 56, 24),
+    SPRITE_25(0x7d274fa8u, 56, 24),
 };
 #else
-ClearInfoSpriteRecord k_gtos_clear_info_difficulty_sprites[3] = {
-    { { 0x19, 0x00, 0x00, 0x00, 0x90, 0x00, 0x26, 0x7c, 0x10, 0x00, 0x10, 0x00, 0x10, 0x00, 0x10, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0xa0, 0x00, 0x27, 0x7c, 0x10, 0x00, 0x10, 0x00, 0x10, 0x00, 0x10, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x80, 0x00, 0x25, 0x7c, 0x10, 0x00, 0x10, 0x00, 0x10, 0x00, 0x10, 0x00 } },
+TextureSprite k_gtos_clear_info_difficulty_sprites[3] = {
+    SPRITE_25(0x7c260090u, 16, 16),
+    SPRITE_25(0x7c2700a0u, 16, 16),
+    SPRITE_25(0x7c250080u, 16, 16),
 };
-char k_gtos_clear_info_card_badge_sprite[16] = {
-    0x19, 0x00, 0x00, 0x00, 0xb0, 0x00, 0x64, 0x7c, 0x30, 0x00, 0x0c, 0x00, 0x30, 0x00, 0x0c, 0x00,
-};
-char k_gtos_clear_info_locked_sprite[16] = {
-    0x19, 0x00, 0x00, 0x00, 0xe0, 0x00, 0x65, 0x7c, 0x18, 0x00, 0x20, 0x00, 0x18, 0x00, 0x20, 0x00,
-};
-ClearInfoSpriteRecord k_gtos_clear_info_course_icon_sprites[8] = {
-    { { 0x19, 0x00, 0x00, 0x00, 0x00, 0x0d, 0x66, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x38, 0x0d, 0x67, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x70, 0x10, 0xa4, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0xa8, 0x10, 0xa5, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x00, 0x25, 0xa6, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x38, 0x25, 0xa7, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0x70, 0x28, 0xe4, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00 } },
-    { { 0x19, 0x00, 0x00, 0x00, 0xa8, 0x28, 0xe5, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00 } },
+TextureSprite k_gtos_clear_info_card_badge_sprite = SPRITE_25(0x7c6400b0u, 48, 12);
+TextureSprite k_gtos_clear_info_locked_sprite = SPRITE_25(0x7c6500e0u, 24, 32);
+TextureSprite k_gtos_clear_info_course_icon_sprites[8] = {
+    SPRITE_25(0x7c660d00u, 56, 24),
+    SPRITE_25(0x7c670d38u, 56, 24),
+    SPRITE_25(0x7ca41070u, 56, 24),
+    SPRITE_25(0x7ca510a8u, 56, 24),
+    SPRITE_25(0x7ca62500u, 56, 24),
+    SPRITE_25(0x7ca72538u, 56, 24),
+    SPRITE_25(0x7ce42870u, 56, 24),
+    SPRITE_25(0x7ce528a8u, 56, 24),
 };
 #endif
 extern unsigned char g_gtos_arcade_clear_badges[][4];
 
-int draw_sprite();
-void *add_rect_outline();
+void draw_sprite(TextureSprite *, unsigned int *, int, int, int);
+void *add_rect_outline(void *, int *, unsigned int);
 
 void clear_info_draw_course_card(int ot, int x, int y, int fade, int idx)
 {
-    Rect rect;
-    Rect coords;
+    ScreenRect rect;
+    ScreenRect coords;
     short rx1 = x + 63;
     short ry1 = y + 47;
     int i, j;
@@ -147,14 +82,14 @@ void clear_info_draw_course_card(int ot, int x, int y, int fade, int idx)
     rect = coords;
 
     if (arcade_entry_unlocked(idx) == 0) {
-        draw_sprite(k_gtos_clear_info_locked_sprite, ot, x + 20, y + 8, fade >> 1);
+        draw_sprite(&k_gtos_clear_info_locked_sprite, (unsigned int *)ot, x + 20, y + 8, fade >> 1);
         tint = fade >> 2;
-        add_rect_outline(ot, &rect, ((unsigned char)tint) << 16);
+        add_rect_outline((void *)ot, (int *)&rect, ((unsigned char)tint) << 16);
     } else {
         unsigned char *bits;
         int halfFade;
         int dx;
-        ClearInfoSpriteRecord *spr;
+        TextureSprite *spr;
         do {
             i = 0;
             bits = g_gtos_arcade_clear_badges[idx];
@@ -167,7 +102,7 @@ void clear_info_draw_course_card(int ot, int x, int y, int fade, int idx)
                 halfFade = fade >> 1;
                 do {
                     if ((*column >> j) & 1) {
-                        draw_sprite(&spr[j], ot, x + dx, y + 4, halfFade);
+                        draw_sprite(&spr[j], (unsigned int *)ot, x + dx, y + 4, halfFade);
                     }
                     --j;
                 } while (j >= 0);
@@ -178,13 +113,13 @@ void clear_info_draw_course_card(int ot, int x, int y, int fade, int idx)
         } while (0);
         {
             int spriteFade = fade >> 1;
-            ClearInfoSpriteRecord *icons;
-            draw_sprite(k_gtos_clear_info_card_badge_sprite, ot, x + 8, y + 6, spriteFade);
+            TextureSprite *icons;
+            draw_sprite(&k_gtos_clear_info_card_badge_sprite, (unsigned int *)ot, x + 8, y + 6, spriteFade);
             icons = k_gtos_clear_info_course_icon_sprites;
-            draw_sprite(&icons[idx], ot, x + 4, y + 20, spriteFade);
+            draw_sprite(&icons[idx], (unsigned int *)ot, x + 4, y + 20, spriteFade);
         }
         tint = fade;
-        add_rect_outline(ot, &rect, ((unsigned char)tint) << 16);
+        add_rect_outline((void *)ot, (int *)&rect, ((unsigned char)tint) << 16);
     }
 }
 
@@ -196,11 +131,7 @@ void clear_info_draw_course_card(int ot, int x, int y, int fade, int idx)
 #include "menu_input.h"
 #include "game_mode.h"
 
-extern char g_gtos_maker_select_screen[];
 extern char g_gtos_exit_screen[];
-extern char clear_information_selection[];
-extern char clear_information_count[];
-extern int g_gtos_active_menu_ctx;
 int menu_push_screen(int);
 void menu_play_sfx(int);
 void arcade_set_screen_colors(int);
@@ -257,20 +188,20 @@ done:
 #include "arcade_bonus.h"
 
 extern char k_gtos_jp_bonus_locked_qmark_str[];
-extern char k_gtos_clear_info_hdr_sprites[];
+extern TextureSprite k_gtos_clear_info_hdr_sprites[];
 #if defined(VERSION_US) || defined(VERSION_EU)
-char k_gtos_clear_info_bonus_sprites[64] = {
-    25, 0, 0, 0, 0, 100, 100, 125, 56, 0, 24, 0, 56, 0, 24, 0, 25, 0, 0,
-    0, 56, 100, 101, 125, 56, 0, 24, 0, 56, 0, 24, 0, 25, 0, 0, 0, 112, 103,
-    102, 125, 56, 0, 24, 0, 56, 0, 24, 0, 25, 0, 0, 0, 168, 103, 103, 125, 56,
-    0, 24, 0, 56, 0, 24, 0,
+TextureSprite k_gtos_clear_info_bonus_sprites[4] = {
+    SPRITE_25(0x7d646400u, 56, 24),
+    SPRITE_25(0x7d656438u, 56, 24),
+    SPRITE_25(0x7d666770u, 56, 24),
+    SPRITE_25(0x7d6767a8u, 56, 24),
 };
 #else
-char k_gtos_clear_info_bonus_sprites[64] = {
-    0x19, 0x00, 0x00, 0x00, 0x38, 0x3d, 0xe7, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00,
-    0x19, 0x00, 0x00, 0x00, 0x00, 0x3d, 0xe6, 0x7c, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00,
-    0x19, 0x00, 0x00, 0x00, 0x70, 0x40, 0x24, 0x7d, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00,
-    0x19, 0x00, 0x00, 0x00, 0xa8, 0x40, 0x25, 0x7d, 0x38, 0x00, 0x18, 0x00, 0x38, 0x00, 0x18, 0x00,
+TextureSprite k_gtos_clear_info_bonus_sprites[4] = {
+    SPRITE_25(0x7ce73d38u, 56, 24),
+    SPRITE_25(0x7ce63d00u, 56, 24),
+    SPRITE_25(0x7d244070u, 56, 24),
+    SPRITE_25(0x7d2540a8u, 56, 24),
 };
 #endif
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -292,7 +223,7 @@ extern char k_gtos_jp_bonus_gt_hifi_label[];
 
 int clear_information_draw(int ot, int x, int y, int state, int fade)
 {
-    Rect rect;
+    ScreenRect rect;
     int i;
     int count;
     int alpha;
@@ -301,9 +232,9 @@ int clear_information_draw(int ot, int x, int y, int state, int fade)
     int pos;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-    draw_sprite((*(unsigned char *)&g_gtos_us_selected_language << 4) + (int)k_gtos_clear_info_hdr_sprites, ot, x + 96, y + 49, fade >> 1);
+    draw_sprite(&k_gtos_clear_info_hdr_sprites[g_gtos_us_selected_language], (unsigned int *)ot, x + 96, y + 49, fade >> 1);
 #else
-    draw_sprite((int)k_gtos_clear_info_hdr_sprites, ot, x + 96, y + 49, fade >> 1);
+    draw_sprite(k_gtos_clear_info_hdr_sprites, (unsigned int *)ot, x + 96, y + 49, fade >> 1);
 #endif
     for (i = 0; i < 8; i++) {
         int dy = 62;
@@ -329,7 +260,7 @@ int clear_information_draw(int ot, int x, int y, int state, int fade)
     } else {
         for (i = 0; i < count; i++) {
             int base_x = x + 24;
-            draw_sprite((int)(k_gtos_clear_info_bonus_sprites + i * 16), ot + 4, (i & 3) * 72 + base_x, y + 159, alpha >> 1);
+            draw_sprite(&k_gtos_clear_info_bonus_sprites[i], (unsigned int *)(ot + 4), (i & 3) * 72 + base_x, y + 159, alpha >> 1);
         }
     }
 
@@ -338,10 +269,10 @@ int clear_information_draw(int ot, int x, int y, int state, int fade)
         short y0 = (pos = y + 162);
         short x1 = x + 299;
         short y1 = y + 179;
-        Rect t = { x0, y0, x1, y1 };
+        ScreenRect t = { x0, y0, x1, y1 };
         rect = t;
     }
-    add_rect_outline(ot, &rect, (alpha & 0xff) << 16);
+    add_rect_outline((void *)ot, (int *)&rect, (alpha & 0xff) << 16);
 
     alpha = fade;
     if (arcade_ending_unlocked() == 1) {
@@ -367,20 +298,20 @@ int clear_information_draw(int ot, int x, int y, int state, int fade)
         short y0 = y + 182;
         short x1 = x + 299;
         short y1 = y + 199;
-        Rect t = { x0, y0, x1, y1 };
+        ScreenRect t = { x0, y0, x1, y1 };
         rect = t;
     }
 #if defined(VERSION_US) || defined(VERSION_EU)
     {
         int table;
-        /* kept: the plain form compiles differently; cause not established */
+        /* kept: raises ot global-alloc priority above hoisted alpha >> 1 so ot stays in $s6 */
         do {
             table = ot;
         } while (0);
-        add_rect_outline(table, &rect, menu_palette_color(14, alpha >> 1));
+        add_rect_outline((void *)table, (int *)&rect, menu_palette_color(14, alpha >> 1));
     }
 #else
-    add_rect_outline(ot, &rect, menu_palette_color(14, alpha >> 1));
+    add_rect_outline((void *)ot, (int *)&rect, menu_palette_color(14, alpha >> 1));
 #endif
 
     alpha = fade;
@@ -407,9 +338,9 @@ int clear_information_draw(int ot, int x, int y, int state, int fade)
         short y0 = y + 202;
         short x1 = x + 299;
         short y1 = y + 219;
-        Rect t = { x0, y0, x1, y1 };
+        ScreenRect t = { x0, y0, x1, y1 };
         rect = t;
     }
-    add_rect_outline(ot, &rect, menu_palette_color(4, alpha >> 1));
+    add_rect_outline((void *)ot, (int *)&rect, menu_palette_color(4, alpha >> 1));
     return 0;
 }

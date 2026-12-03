@@ -1,14 +1,9 @@
 /* Course indices for the ranking tables and arcade course variants. */
 #include "course_indices.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
-extern const char *k_gtmain_ranking_course_names[];
-extern const char *k_gtmain_ranking_hifi_course_names[];
-char *course_code_by_index(int);
-int find_course_by_name(int);
-int crt_strcpy();
-char *crt_strcat();
 int strncmp(char *, char *, int);
-int string_list_index(const char **, const char *);
 
 int arcade_course_ranking_index(int course_idx)
 {

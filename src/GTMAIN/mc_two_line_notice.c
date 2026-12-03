@@ -1,5 +1,5 @@
-extern void draw_kanji_string();
-extern int kanji_string_width();
+extern void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
+extern int kanji_string_width(int str);
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern void mc_set_text_style_west(int);
 #endif

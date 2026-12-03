@@ -1,40 +1,18 @@
 /* Load a course's sky model from sky.file: the table entry for the index names an image
    section and a model section. */
+#include "gtmain_internal.h"
+#include "sky_model.h"
 
 extern int loaded_sky;
 extern char g_gtmain_jp_sky_resource_buf[];
-extern char g_gtmain_race_prim_pool_0[];
-int find_sky_or_music_file(void);
-void init_sky_model();
-void tex_table_init();
-int tex_table_byte_size();
-void tex_table_load_tims();
+void init_sky_model(SkyModel *data);
 int archive_read_header();
 int archive_load_entry();
 
-typedef struct {
-    int words[4];
-} SkyHeader;
 
-typedef struct {
-    int words[3];
-} SkySection;
 
-typedef struct {
-    SkySection first;
-    SkySection second;
-} SkyEntry;
 
-typedef struct {
-    SkyHeader header;
-    SkyEntry entries[1];
-} SkyTable;
 
-typedef struct {
-    SkyHeader header;
-    SkySection second;
-    SkySection first;
-} SkyLoad;
 
 void load_sky(int index)
 {

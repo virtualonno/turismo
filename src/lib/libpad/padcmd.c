@@ -305,7 +305,7 @@ static int recvMainMode(PadState *pad)
         pad->configStep = 254;
     } else {
         (*_padFuncClrInfo)(pad);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#ifdef LIBPAD_PRE42
         pad->configStep = 0;
 #endif
     }

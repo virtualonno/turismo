@@ -11,8 +11,5 @@ static void active_pad_reset(void)
     g_boot_active_pad_port = -1;
 }
 
-/* BOOT common order bucket */
-asm(
-    "\t.comm\tg_boot_cd_load_state_state, 4\n"
-    "\t.comm\tg_boot_frame_vblank_cb, 4\n"
-);
+int g_boot_cd_load_state_state;
+void (*g_boot_frame_vblank_cb)(void);

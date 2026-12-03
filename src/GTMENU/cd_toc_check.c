@@ -1,7 +1,8 @@
-struct Toc {
-    unsigned char first;
-    unsigned char last;
-};
+#include <sys/types.h>
+#include <libcd.h>
+#include <libapi.h>
+#include "cd_toc.h"
+#include "gtmenu_internal.h"
 
 extern unsigned char g_gtmenu_cd_last_intr_status;
 extern unsigned char g_gtmenu_cd_error_state;
@@ -14,14 +15,7 @@ int g_gtmenu_cd_seek_loc_arg = 0x200;
 char k_gtmenu_carinf_filename[12] = "carinf.file";
 extern int g_gtmenu_cd_last_status_word;
 extern struct Toc g_gtmenu_cd_toc_entries[104];
-void cd_on_lid_open();
-int bcd_to_uint();
-int uint_to_bcd();
-void cd_send_cmd_async();
-void CdSyncCallback();
-void CdReadyCallback();
-void EnterCriticalSection();
-void ExitCriticalSection();
+void cd_send_cmd_async(int com, u_char *param);
 
 static void cd_toc_sync_cb(unsigned char status, unsigned char *res)
 {

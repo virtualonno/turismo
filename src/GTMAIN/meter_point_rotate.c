@@ -1,5 +1,4 @@
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
+#include "gtmain_internal.h"
 
 int rotate_meter_point(short *point, int angle, int x0, int y0)
 {

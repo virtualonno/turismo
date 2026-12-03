@@ -2,7 +2,7 @@
 
 /* Steps the menu runner's slide: phases 1-2 slide one offset down and 3-4 the
  * other, each by its own speed, until it passes zero. */
-extern char *g_gtmain_menu_runner_ptr;
+#include "gtmain_internal.h"
 
 void menu_step_slide_transition(void)
 {

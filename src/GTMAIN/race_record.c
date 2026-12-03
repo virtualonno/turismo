@@ -2,6 +2,7 @@
 #include "lap_times.h"
 #include "race_entry.h"
 #include "record_entry.h"
+#include "gtmain_internal.h"
 
 extern short g_gtmain_race_lap_limit;
 extern char g_gtmain_player_finish_rank;
@@ -10,8 +11,7 @@ extern int g_gtmain_best_total_record_ms;
 extern int g_gtmain_new_best_lap_flag;
 extern int g_gtmain_new_total_record_flag;
 extern char g_gtmain_replay_primary_buf[];
-int current_gt_event_record();
-void show_championship_race_result();
+void show_championship_race_result(int new_record, int rank, int unused, int final, RecordEntry *record, int laps, int lap_count, int total, int give_machine);
 
 void store_race_record(int final)
 {

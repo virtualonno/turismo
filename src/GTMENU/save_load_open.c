@@ -1,14 +1,10 @@
 #include "mc_request.h"
 #include "save_load_state.h"
+#include "gt_crt.h"
+#include "heap.h"
+#include "gtmenu_internal.h"
 
-extern void *g_gtmenu_saveload_buf_ptr;
-extern unsigned short g_gtmenu_prev_page_id;
-extern unsigned short g_gtmenu_cur_page_id;
 
-void crt_memset(void *, int, int);
-void upload_kanji_vram(void);
-int save_load_set_page_gtmenu(int);
-void *heap_alloc(int);
 
 void save_load_open(int mode)
 {

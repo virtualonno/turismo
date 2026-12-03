@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 extern int g_gtmain_us_finish_phase;
 extern int g_gtmain_us_finish_phase_timer;
 extern int frame_rate;

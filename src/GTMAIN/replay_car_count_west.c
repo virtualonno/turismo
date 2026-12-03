@@ -1,14 +1,15 @@
-extern int replay_mode;
+#include "gtmain_internal.h"
+
 extern int g_gtmain_eu_cfg_car_count;
 extern int g_gtmain_eu_active_car_count;
 extern int g_gtmain_eu_active_event_kind;
 
 void sync_replay_car_count_west(void)
 {
-    unsigned char v1;
+    unsigned char event_kind;
 
-    v1 = *(unsigned char *)&g_gtmain_eu_active_event_kind;
-    if (v1 == 1 && replay_mode == v1) {
+    event_kind = *(unsigned char *)&g_gtmain_eu_active_event_kind;
+    if (event_kind == 1 && replay_mode == event_kind) {
         *(short *)&g_gtmain_eu_active_car_count = (short)*(unsigned char *)&g_gtmain_eu_cfg_car_count;
     }
 }

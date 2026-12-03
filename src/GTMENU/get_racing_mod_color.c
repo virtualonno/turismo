@@ -1,21 +1,9 @@
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern int g_gtmenu_pad1_input_enabled;
+#include "gtmenu_internal.h"
 
 int get_racing_mod_color(void)
 {
-    int v1;
+    int color_idx;
 
-    v1 = *(char *)&g_gtmenu_pad1_input_enabled;
-    return v1;
+    color_idx = *(char *)&g_gtmenu_part_preview_livery_idx;
+    return color_idx;
 }
-#else
-extern int g_gtmenu_part_preview_livery_idx;
-
-int get_racing_mod_color(void)
-{
-    int v1;
-
-    v1 = *(char *)&g_gtmenu_part_preview_livery_idx;
-    return v1;
-}
-#endif

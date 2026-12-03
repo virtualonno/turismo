@@ -1,5 +1,6 @@
 /* Restores one pad type's default bindings, leaving its axis settings. */
 #include "pad_config.h"
+#include "gtos_internal.h"
 
 void pad_reset_default_bindings(struct PadConfig *cfg, int kind)
 {

@@ -1,8 +1,10 @@
-int min_int(int a0, int a1)
+#include "gtos_internal.h"
+
+int min_int(int lhs, int rhs)
 {
-    int v = a0;
-    if (v < a1) {
+    int v = lhs;
+    if (v < rhs) {
         return v;
     }
-    return a1;
+    return rhs;
 }

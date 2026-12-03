@@ -1,4 +1,4 @@
-extern int g_gtmenu_hovered_widget;
+#include "gtmenu_internal.h"
 
 int page_widget_get_active(void)
 {

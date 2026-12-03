@@ -1,10 +1,10 @@
 /* Championship qualifying: computer cars' times spread in random pairs behind a base time. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
 extern int g_gtmain_race_rng_seed;
 extern short g_gtmain_total_entrant_slots;
 extern char g_gtmain_car_slots[];
-int random_next(int *);
 
 void generate_qualifying_times(int base_time)
 {

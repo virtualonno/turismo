@@ -4,9 +4,8 @@
 #include <libgpu.h>
 
 #include "disp_state.h"
+#include "gtmenu_internal.h"
 
-extern DispState g_gtmenu_disp_state;
-void gtmenu_ot_draw(int);
 
 void disp_draw_ot(int back)
 {

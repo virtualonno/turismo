@@ -1,3 +1,5 @@
+#include "gt_crt.h"
+
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 typedef struct {
     const char *name;
@@ -114,12 +116,9 @@ int g_gtmenu_car_logo_active_idx = -1;
 int g_gtmenu_car_logo_brightness = 7;
 short g_gtmenu_carinfo_more_return_page = 0;
 short g_gtmenu_carinfo_more_option = 0;
-int g_gtmenu_carinfo_more_car = 0;
+const unsigned short *g_gtmenu_carinfo_more_car = 0;
 extern char g_gtmenu_jp_loaded_logo_name[];
 
-int strcmp(const char *, const char *);
-char *crt_strcpy(char *, const char *);
-char *crt_strcat(char *, const char *);
 void menu_img_load_tim(int, int, int, int, int, int);
 
 int car_logo_load(const char *name)

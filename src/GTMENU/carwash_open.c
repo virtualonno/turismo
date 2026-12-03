@@ -1,5 +1,6 @@
 #include "garage_car.h"
 #include "menu_event.h"
+#include "gtmenu_internal.h"
 
 extern volatile short carwash_spin;
 extern volatile short carwash_frames;
@@ -11,8 +12,6 @@ asm("\t.globl\tg_gtmenu_us_carwash_active_flag\ng_gtmenu_us_carwash_active_flag 
 #elif defined(VERSION_EU)
 asm("\t.globl\tg_gtmenu_eu_carwash_active_flag\ng_gtmenu_eu_carwash_active_flag = g_gtmenu_carwash_active_flag\n");
 #endif
-extern int g_gtmenu_carwash_prev_handler;
-extern int g_gtmenu_active_event_handler;
 int garage_get_car(int);
 int garage_get_current_car(void);
 void car_preview_set_dirt(int);

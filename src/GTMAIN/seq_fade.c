@@ -1,26 +1,9 @@
-struct Fade {
-    unsigned short count;
-    short step;
-    short dir;
-    short err_dec;
-    short err_inc;
-    short err;
-};
-struct Seq {
-    struct Seq *next;
-    unsigned short vol;
-    unsigned short pad[11];
-    struct Fade fade;
-};
-extern struct {
-    void *head;
-    unsigned short rate;
-    unsigned short vol;
-    int unk8;
-    struct Fade fade;
-} g_gtmain_seq_engine_state;
+#include "sequencer.h"
+#include "gtmain_internal.h"
 
-void seq_fade_start(struct Fade *f, int from, int to, int ms)
+extern struct GtosSequencer g_gtmain_seq_engine_state;
+
+void seq_fade_start(struct GtosSeqFade *f, int from, int to, int ms)
 {
     int diff = to - from;
     int neg;
@@ -64,7 +47,7 @@ void seq_fade_start(struct Fade *f, int from, int to, int ms)
     f->count = ticks;
 }
 
-int seq_fade_tick(struct Fade *f)
+int seq_fade_tick(struct GtosSeqFade *f)
 {
     int delta;
 
@@ -84,7 +67,7 @@ int seq_fade_tick(struct Fade *f)
     return delta;
 }
 
-void seq_set_volume_fade(struct Seq *seq, unsigned short to, int time)
+void seq_set_volume_fade(struct GtosSequence *seq, unsigned short to, int time)
 {
     seq->fade.count = 0;
     seq_fade_start(&seq->fade, seq->vol, to, time);

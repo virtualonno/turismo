@@ -1,19 +1,10 @@
 #include <sys/types.h>
 #include "carcade.h"
 
-struct Slot {
-    int f0;
-    int f4;
-    int f8;
-    int f12;
-    signed char f16;
-    char pad[3];
-};
-
 extern signed char k_gtos_carcade_maker_base_entries[];
 extern char g_gtos_car_preview_selected[];
 extern int g_gtos_car_preview_stage;
-extern struct Slot g_gtos_carcade_slots[][4];
+extern struct CarcadeSlot g_gtos_carcade_slots[][4];
 extern int g_gtos_carcade_p2_stage_buf;
 extern int g_gtos_carcade_p1_stage_buf;
 
@@ -40,7 +31,7 @@ void carcade_prepare_maker_slots(int selection, int bank)
     index = first;
     offset = bank * sizeof(g_gtos_carcade_slots[0]);
     do {
-        struct Slot *slot = (struct Slot *)(offset + (int)slotBase);
+        struct CarcadeSlot *slot = (struct CarcadeSlot *)(offset + (int)slotBase);
         slot->f0 = buffer;
         archive = *archiveBase;
         slot->f4 = archive->entries[index].f8;

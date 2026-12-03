@@ -1,13 +1,9 @@
-extern unsigned char g_gtos_cd_read_error_flag;
-extern unsigned char cd_pending_cmd;
-extern short g_gtos_xa_loop_enabled;
-extern int k_gtmain_footer_choice_right_rect;
-extern int g_gtos_xa_interleave_mask;
-extern int k_gtmain_footer_backdrop_rect;
-extern int g_gtos_xa_track_end_lba;
+#include <sys/types.h>
+#include <libcd.h>
+#include "gtos_internal.h"
+
 int xa_pause_stop(void);
 int xa_pause_loop(void);
-int CdPosToInt();
 
 int xa_check_end(void *loc)
 {

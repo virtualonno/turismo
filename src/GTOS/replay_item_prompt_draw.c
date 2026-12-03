@@ -1,30 +1,26 @@
-struct ListItem {
-    signed char f0;
-    unsigned char f1;
-    char pad[6];
-};
-extern signed char g_gtos_replay_delete_chord;
-extern struct ListItem *g_gtos_replay_list_items;
+#include "scroll_menu.h"
+#include "gtos_internal.h"
+
 extern char *k_gtos_replay_mc_action_table[][5];
 #if defined(VERSION_US) || defined(VERSION_EU)
 int kanji_string_width_west(int);
 void draw_kanji_string_west(int, int, int, int);
 #else
 int kanji_string_width(char *);
-void draw_kanji_string(int, int, int, char *);
+void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
 #endif
 
-void replay_item_prompt_draw(int a0, int a1, int a2, int a3, int a4)
+void replay_item_prompt_draw(int ot, int x, int y, int item_idx, int mode)
 {
     char *str;
-    if ((a4 == 0) & (g_gtos_replay_delete_chord != 0)) {
-        a4 = 1;
+    if ((mode == 0) & (g_gtos_replay_delete_chord != 0)) {
+        mode = 1;
     }
-    str = k_gtos_replay_mc_action_table[g_gtos_replay_list_items[a3].f1][a4];
+    str = k_gtos_replay_mc_action_table[g_gtos_replay_list_items[item_idx].param][mode];
 #if defined(VERSION_US) || defined(VERSION_EU)
-    draw_kanji_string_west(a0, a1 - (kanji_string_width_west((int)str) >> 1), a2, (int)str);
+    draw_kanji_string_west(ot, x - (kanji_string_width_west((int)str) >> 1), y, (int)str);
 #else
-    draw_kanji_string(a0, a1 - (kanji_string_width(str) >> 1), a2, str);
+    draw_kanji_string(ot, x - (kanji_string_width(str) >> 1), y, str);
 #endif
 }
 

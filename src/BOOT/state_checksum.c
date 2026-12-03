@@ -1,4 +1,6 @@
 /* The game state's check word: a byte sum in the high half, a CRC (polynomial 0x11021) in the low. */
+#include "boot_internal.h"
+
 unsigned int state_checksum(unsigned char *data, unsigned int size)
 {
     unsigned int sum = 0xaaaa;

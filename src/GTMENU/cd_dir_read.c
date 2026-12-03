@@ -4,6 +4,7 @@
 #include <string.h>
 #include "cd_directory.h"
 #include "cd_read_async.h"
+#include "gtmenu_internal.h"
 
 enum {
     ISO_FIRST_VOLUME_SECTOR = 16,
@@ -18,7 +19,6 @@ struct CdVolumeDescriptor {
     struct CdDirectoryRecord root;
 } __attribute__((packed));
 
-extern unsigned char g_gtmenu_cd_dir_sector_buf[];
 int cd_dir_lba = -1;
 char *cd_dir_path_next = g_gtmenu_cd_dir_cached_path;
 void *cd_dir_root_buf = 0;
@@ -31,9 +31,10 @@ signed char cd_dir_lookup_state = CD_DIR_IDLE;
 static int cd_dir_sector_cb(void)
 {
     char name[128];
-    register void *buf __asm__("$16");
+    void *buf;
     int ret;
     int state;
+    struct CdDirectoryRecord *ent;
 
     buf = cd_dir_read_buf;
     cd_dir_lba = g_gtmenu_cd_cur_sector_lba - 1;
@@ -43,24 +44,22 @@ static int cd_dir_sector_cb(void)
     switch (state) {
     case CD_DIR_SCAN_VOLUME:
         {
-            register struct CdVolumeDescriptor *p __asm__("$16") = (struct CdVolumeDescriptor *)g_gtmenu_cd_dir_sector_buf;
-            register int type __asm__("$17") = p->type;
+            struct CdVolumeDescriptor *p = (struct CdVolumeDescriptor *)g_gtmenu_cd_dir_sector_buf;
+            int type = p->type;
             if (type == ISO_VOLUME_TERMINATOR || strncmp(p->id, "CD001", 5) != 0) {
                 cd_dir_reset();
                 state = CD_DIR_IDLE;
                 ret = 1;
             } else {
-                register int primary __asm__("$2") = ISO_VOLUME_PRIMARY;
-                __asm__("" : "=r"(primary) : "0"(primary));
-                if (type == primary) {
-                    register int lba __asm__("$2") = p->root.lba;
-                    register void *root_buf __asm__("$3") = cd_dir_root_buf;
+                if (type == ISO_VOLUME_PRIMARY) {
+                    int lba = p->root.lba;
+                    ent = cd_dir_root_buf;
                     g_gtmenu_cd_cur_sector_lba = lba;
-                    __asm__ volatile("" : "=r"(root_buf) : "0"(root_buf));
+                    __asm__ volatile("" : : : "memory");
                     cd_dir_path_next = g_gtmenu_cd_dir_cached_path;
                     state = CD_DIR_WALK_PATH;
-                    if (root_buf != 0) {
-                        cd_dir_read_buf = root_buf;
+                    if (ent != 0) {
+                        cd_dir_read_buf = ent;
                     }
                 }
             }
@@ -69,10 +68,7 @@ static int cd_dir_sector_cb(void)
     case CD_DIR_WALK_PATH:
         {
             char *src = cd_dir_path_next;
-            if (*src == 0) {
-                state = CD_DIR_IDLE;
-                ret = 1;
-            } else {
+            if (*src != 0) {
                 char *dst = name;
                 char c;
                 while ((c = *src) != 0) {
@@ -84,21 +80,15 @@ static int cd_dir_sector_cb(void)
                 }
                 cd_dir_path_next = src;
                 *dst = 0;
-                {
-                    register struct CdDirectoryRecord *ent __asm__("$3") = cd_dir_find_entry(name, 1, buf);
-                    if (ent == 0) {
-                        state = CD_DIR_IDLE;
-                        ret = 1;
-                    } else {
-                        register int lba __asm__("$2") = ent->lba;
-                        __asm__ volatile("" : "=r"(lba) : "0"(lba));
-                        g_gtmenu_cd_cur_sector_lba = lba;
-                        cd_dir_read_buf = g_gtmenu_cd_dir_sector_buf;
-                    }
+                ent = cd_dir_find_entry(name, 1, buf);
+                if (ent != 0) {
+                    g_gtmenu_cd_cur_sector_lba = ent->lba;
+                    __asm__ volatile("" : : : "memory");
+                    cd_dir_read_buf = g_gtmenu_cd_dir_sector_buf;
+                    break;
                 }
             }
         }
-        break;
     default:
         state = CD_DIR_IDLE;
         ret = 1;

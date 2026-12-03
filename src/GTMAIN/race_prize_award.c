@@ -1,10 +1,11 @@
-extern char g_gtmain_champ_event_table[];
+struct S24;
+extern struct S24 g_gtmain_champ_event_table[];
 extern int g_gtmain_champ_overall_place;
 extern int next_exe;
 extern int g_gtmain_player_credits;
 extern int g_gtmain_active_series_or_license_class;
-int garage_add_car();
-void prize_result_menu();
+int garage_add_car(char *name);
+void prize_result_menu(int prize_kind, int finish_place, int credit_amount, int total_credits, int prize_flags);
 
 typedef struct {
     int credits;
@@ -27,9 +28,8 @@ typedef struct {
 static inline int award_prize(int *prizes)
 {
     int count;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifdef VERSION_WEST
     unsigned int timer_seed_west(void);
-    int garage_add_car_west(char *);
 #endif
 
     if (prizes == 0)
@@ -38,8 +38,8 @@ static inline int award_prize(int *prizes)
         ;
     if (count == 0)
         return 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    return garage_add_car_west((char *)prizes[timer_seed_west() % count]);
+#ifdef VERSION_WEST
+    return garage_add_car((char *)prizes[timer_seed_west() % count]);
 #else
     return garage_add_car(prizes[*(volatile unsigned short *)0x1f801120 % count]);
 #endif

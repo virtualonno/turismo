@@ -1,4 +1,6 @@
 /* GTMAIN mode header strings (.rdata) and post-font display/pad/CD tables (.data). */
+#include "pad_mgr.h"
+#include "video_mode_info.h"
 
 const char g_gtmain_mode_hdr_gt[16] = "GRAN TURISMO";
 const char g_gtmain_mode_hdr_arcade[8] = "ARCADE";
@@ -8,12 +10,8 @@ const char g_gtmain_mode_s_2[12] = "2P BATTLE";
 const char g_gtmain_mode_s_1[12] = "TIME TRIAL";
 const char g_gtmain_mode_s_0[12] = "SINGLE RACE";
 
-typedef struct {
-    unsigned short interlace_flag, w, h, x2, y2, pad[5];
-} ModeInfo;
-
 #if defined(VERSION_US) || defined(VERSION_EU)
-ModeInfo k_gtmain_video_mode_table[8] = {
+VideoModeInfo k_gtmain_video_mode_table[8] = {
     { 0x0000, 0x0100, 0x00f0, 0x0100, 0x0000, { 0x00f0, 0x0200, 0x0010, 0x00ff, 0x0000 } },
     { 0x0000, 0x0140, 0x00f0, 0x0000, 0x00f0, { 0x01e0, 0x0140, 0x0020, 0x001f, 0x001f } },
     { 0x0000, 0x0170, 0x00f0, 0x0180, 0x0000, { 0x00f0, 0x0300, 0x0010, 0x0fff, 0x0000 } },
@@ -24,7 +22,7 @@ ModeInfo k_gtmain_video_mode_table[8] = {
     { 0x0001, 0x0280, 0x0200, 0x0000, 0x0000, { 0x0000, 0x0000, 0x0000, 0x03ff, 0x03ff } },
 };
 #else
-ModeInfo k_gtmain_video_mode_table[7] = {
+VideoModeInfo k_gtmain_video_mode_table[7] = {
     { 0x0000, 0x0100, 0x00f0, 0x0100, 0x0000, { 0x00f0, 0x0200, 0x0010, 0x00ff, 0x0000 } },
     { 0x0000, 0x0140, 0x00f0, 0x0000, 0x00f0, { 0x01e0, 0x0140, 0x0020, 0x001f, 0x001f } },
     { 0x0000, 0x0170, 0x00f0, 0x0180, 0x0000, { 0x00f0, 0x0300, 0x0010, 0x0fff, 0x0000 } },
@@ -35,17 +33,8 @@ ModeInfo k_gtmain_video_mode_table[7] = {
 };
 #endif
 
-struct DigitalControllerBindings {
-    char b[9];
-};
 
-struct NegconControllerBindings {
-    char b[16];
-};
 
-struct AnalogControllerBindings {
-    char b[15];
-};
 
 struct DigitalControllerBindings k_gtmain_default_digital_pad_cfg = {
     { 0x0a, 0x0b, 0x07, 0x0e, 0x0f, 0x0c, 0x09, 0x08, 0x0d },

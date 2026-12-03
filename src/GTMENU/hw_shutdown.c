@@ -1,9 +1,8 @@
-void gtmenu_sound_quit();
-void mc_events_close();
-void pad_hw_shutdown();
-int vsync_mgr_shutdown();
-void StopCARD();
-void StopCallback();
+#include <sys/types.h>
+#include <libetc.h>
+#include <libapi.h>
+#include "gtmenu_internal.h"
+
 
 void gtmenu_hw_shutdown(void)
 {

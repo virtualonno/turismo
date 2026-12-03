@@ -1,9 +1,7 @@
-extern int next_exe;
+#include "gtmain_internal.h"
+
 extern char g_gtmain_car_param_db_buf[];
 
-void gtmain_shutdown(void);
-int cd_load_file_retry(int, int, int, int);
-int exec_overlay_from_stack(int);
 
 extern char g_gtmain_replay_ghost_header_tail[];
 

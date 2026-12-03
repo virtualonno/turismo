@@ -1,6 +1,6 @@
 /* Draws one splash stage at level and the next at 0x80 - level, or black
    when there is no stage. */
-int splash_fill_black();
+#include "boot_internal.h"
 
 void splash_crossfade(int (*stage)(), int (*next)(), int level)
 {
@@ -22,7 +22,4 @@ void splash_crossfade(int (*stage)(), int (*next)(), int level)
     }
 }
 
-/* BOOT common order bucket */
-asm(
-    "\t.comm\tg_boot_disp_vsync_mode, 4\n"
-);
+int g_boot_disp_vsync_mode;

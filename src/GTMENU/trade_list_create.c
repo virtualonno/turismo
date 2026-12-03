@@ -1,5 +1,7 @@
-/* Trade screen: create the page's car list widget from the primary item list. */
 #include "scroll_list.h"
+#include "garage_save.h"
+#include "gtmenu_internal.h"
+/* Trade screen: create the page's car list widget from the primary item list. */
 
 typedef struct {
     ScrollList *list;
@@ -7,9 +9,11 @@ typedef struct {
 
 extern int g_gtmenu_trade_list_rect_lo;
 extern int g_gtmenu_trade_list_rect_hi;
-ItemList *item_list_primary(void);
-ScrollList *scroll_list_create_gtmenu(void *box, ItemList *items, int price_mode);
-void scroll_list_set_slot_gtmenu(ScrollList *list, int secondary);
+int item_list_primary(void);
+struct ScrollListObject;
+struct ScrollListRect;
+struct ScrollListObject *scroll_list_create_gtmenu(struct ScrollListRect *r, int list_ptr, char price_mode);
+void scroll_list_set_slot_gtmenu(int widget_ptr, int slot_index);
 
 WidgetResult trade_list_create(int *box, int keep)
 {
@@ -26,4 +30,17 @@ WidgetResult trade_list_create(int *box, int keep)
     scroll_list_set_slot_gtmenu(list, 0);
     res.list = list;
     return res;
+}
+
+void trade_list_draw(int ot, struct PageWidget *element)
+{
+    trade_draw_list_widget(ot, element);
+}
+
+/* Trade screen: the number of cars in the garage read from the other memory card. */
+
+
+int trade_garage_count(void)
+{
+    return ((GarageSave *)(g_gtmenu_trade_save_buf_ptr + 0x200))->count;
 }

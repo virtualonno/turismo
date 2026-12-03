@@ -1,22 +1,24 @@
 /* Option screen: the first page, 2 Player Battle (laps, tire damage, handicap), Sound and Analog Controller. */
 #include "options.h"
-extern char *g_gtos_opt_on_off_labels[];
+#include "gtos_internal.h"
 extern char *g_gtos_opt_tire_damage_labels[];
 extern char *g_gtos_opt_handicap_labels[];
 extern char *g_gtos_opt_2p_laps_labels[];
-extern char g_gtos_options_ptr[];
-int menu_palette_color();
-int pack_gray_rgb();
-int option_draw_choice_row();
-int draw_text_kerned();
-int bmp_font_select();
-void bmp_font_set_color();
+int menu_palette_color(int index, int level);
+int pack_gray_rgb(int gray);
+#if defined(VERSION_US) || defined(VERSION_EU)
+int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness, int selected);
+#else
+int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness);
+#endif
+int draw_text_kerned(int ot, int x, int y, int text, int spacing);
+void bmp_font_select(int font);
+void bmp_font_set_color(unsigned int rgb);
 
-extern char k_gtos_str_2p_battle_jp[];
 extern char k_gtos_jp_opt_sound_label[];
 extern char k_gtos_jp_opt_analog_ctrl_label[];
 #if defined(VERSION_US) || defined(VERSION_EU)
-void options_meter_bar_draw();
+void options_meter_bar_draw(unsigned int *ot, int x, int y, int brightness, int value);
 #endif
 
 #if defined(VERSION_US) || defined(VERSION_EU)

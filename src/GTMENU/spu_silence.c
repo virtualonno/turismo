@@ -1,8 +1,7 @@
 /* Silence the SPU voice pool and release its handles. */
 #include "spu_voice.h"
+#include "gtmenu_internal.h"
 
-extern int g_gtmenu_spu_driver_ready;
-void spu_update_voices_gtmenu(void);
 
 void spu_silence_if_initialized(void)
 {

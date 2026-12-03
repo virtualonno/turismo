@@ -4,7 +4,7 @@
 
 /* VS results screen drawing: car and course names, the result banner, the
    total time and the winner's turning car. */
-extern char g_gtmain_str_total_time[];
+#include "gtmain_internal.h"
 void font_set_face(int);
 void font_set_mode(int);
 void result_draw_names(int, int, int, int);
@@ -19,7 +19,7 @@ int vs_result_draw(int ot, int x, int y, int state, int brightness)
     font_set_face(RACE_FONT_8);
     font_set_mode(0);
     result_draw_names(ot, x + 160, y + 48, brightness);
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     font_set_tint(menu_gray_color(brightness >> 1));
     if (RESULT_MENU.timer >= 100) {
         draw_text_slide_in_fast(ot, x + 32, y + 80, g_gtmain_str_total_time, brightness, RESULT_MENU.timer - 100, 3);

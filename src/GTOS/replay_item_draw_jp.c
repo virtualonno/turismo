@@ -2,43 +2,12 @@
    car, best time, size in sectors) or the New File, Exit or Ok entry. */
 #include <stdio.h>
 #include <string.h>
+#include "gt_crt.h"
+#include "replay_file.h"
+#include "scroll_menu.h"
+#include "screen_rect.h"
+#include "gtos_internal.h"
 
-#ifndef GTOS_REPLAY_JOINED
-typedef struct {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4))) Rect;
-#endif
-
-struct ReplayRecord {
-    char name[34];
-    unsigned short blocks;
-    unsigned short car_id;
-    unsigned char execMode;
-    unsigned char submode;
-    unsigned char runMode;
-    unsigned char course;
-    char alignment_gap[2];
-    int best_time;
-    int edc;
-};
-
-struct ReplayHeader {
-    unsigned char count;
-    char pad;
-    unsigned short used;
-    unsigned short capacity;
-    char before_records_padding[2];
-    struct ReplayRecord records[1];
-};
-
-struct ListItem {
-    signed char f0;
-    unsigned char f1;
-    char pad[6];
-};
-
-extern char k_gtmain_eu_mc_new_file_label[];
-extern char k_gtmain_eu_mc_exit_label[];
 extern char k_gtos_jp_replay_ok_label[];
 extern char k_gtos_jp_replay_time_attack_label[];
 extern char k_gtos_jp_replay_accel_400m_label[];
@@ -52,11 +21,6 @@ extern char k_gtos_jp_replay_license_ia_fmt[];
 extern char k_gtos_jp_mc_sector_unit_str[];
 extern char *k_gtos_jp_gt_cup_name_table[];
 extern char *k_gtos_replay_run_mode_table[];
-extern struct ListItem *g_gtos_replay_list_items;
-extern int g_gtos_replay_delete_tint;
-extern int g_gtos_replay_delete_filter;
-extern char g_gtos_replay_delete_anim[];
-extern char *g_gtos_replay_header_ptr;
 
 char *strip_arcade_prefix();
 int menu_palette_color();
@@ -77,15 +41,10 @@ int bmp_font_draw_string();
 #endif
 char *format_lap_time(char *, unsigned int);
 void *add_rect_outline();
-int get_course_name(int);
-int crt_strcpy();
-int crt_strcat();
-int crt_sprintf_gtos_alias(char *, const char *, ...);
-int crt_strlen(const char *);
 
 void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors)
 {
-    Rect rect;
+    ScreenRect rect;
     char car_name[256];
     char license_buf[256];
     char time_buf[16];
@@ -100,7 +59,7 @@ void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected
     int truncated = 0;
     int kind;
     int bg_alpha;
-    struct ReplayHeader *header = (struct ReplayHeader *)g_gtos_replay_header_ptr;
+    ReplayDir *header = (ReplayDir *)g_gtos_replay_header_ptr;
 
     if (*(unsigned char *)g_gtos_replay_delete_anim != 0 && (selected & 1)) {
         int steps = 16 - *(unsigned char *)g_gtos_replay_delete_anim;
@@ -108,7 +67,7 @@ void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected
         alpha -= (alpha * steps) / 16;
     }
 
-    kind = g_gtos_replay_list_items[item].f1;
+    kind = g_gtos_replay_list_items[item].param;
     bg_alpha = alpha;
     if (*(signed char *)&g_gtos_replay_delete_filter != 0) {
         if (kind == 2 || kind == 3) {
@@ -146,20 +105,20 @@ void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected
         {
             unsigned int submode;
             int execMode, runMode;
-            register int course __asm__("$6");
+            int number;
 
-            title = header->records[item].name;
-            crt_strcpy(car_name, (char *)car_display_name(header->records[item].car_id));
-            course = header->records[item].course;
-            execMode = header->records[item].execMode;
-            runMode = header->records[item].runMode;
-            submode = header->records[item].submode;
+            title = header->entries[item].name;
+            crt_strcpy(car_name, (char *)car_display_name(header->entries[item].car_id));
+            number = header->entries[item].course;
+            execMode = header->entries[item].exec_mode;
+            runMode = header->entries[item].run_mode;
+            submode = header->entries[item].mode_detail;
 
             switch (runMode) {
             case 4:
                 {
-                    int test_num = submode & 0xf;
                     char *fmt;
+                    number = submode & 15;
                     switch (submode >> 4) {
                     case 0:
                         fmt = k_gtos_jp_replay_license_b_fmt;
@@ -171,7 +130,7 @@ void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected
                         fmt = k_gtos_jp_replay_license_ia_fmt;
                         break;
                     }
-                    crt_sprintf_gtos_alias(license_buf, fmt, test_num + 1);
+                    crt_sprintf_gtos_alias(license_buf, fmt, number + 1);
                     mode_str = k_gtos_jp_replay_license_label;
                     course_str = license_buf;
                 }
@@ -192,22 +151,22 @@ void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected
                 break;
             case 3:
                 mode_str = k_gtos_jp_gt_cup_name_table[submode];
-                course_str = (char *)get_course_name(course);
+                course_str = (char *)get_course_name(number);
                 break;
             case 1:
                 if (execMode == 1) {
                     mode_str = k_gtos_jp_replay_time_attack_label;
-                    course_str = (char *)get_course_name(course);
+                    course_str = (char *)get_course_name(number);
                     break;
                 }
             default:
                 mode_str = k_gtos_replay_run_mode_table[runMode];
-                course_str = (char *)get_course_name(course);
+                course_str = (char *)get_course_name(number);
                 break;
             }
 
-            sectors = header->records[item].blocks;
-            format_lap_time(time_buf, header->records[item].best_time);
+            sectors = header->entries[item].blocks;
+            format_lap_time(time_buf, header->entries[item].time);
             draw_x = x - 136;
             draw_y = y;
             is_entry = 1;
@@ -217,14 +176,14 @@ void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected
     }
 
     if (*(unsigned char *)g_gtos_replay_delete_anim == 0 && (selected & 1)) {
-        int pulse = menu_pulse_channel(0, alpha);
+        int pulse = menu_pulse_channel(PULSE_CH_R, alpha);
         int color;
         {
             short x0 = x - 144;
             short y0 = y - 1;
             short x1 = x + 143;
             short y1 = y + 38;
-            Rect t;
+            ScreenRect t;
             t.x0 = x0;
             t.y0 = y0;
             t.x1 = x1;
@@ -282,7 +241,7 @@ void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected
         short y0 = y;
         short x1 = x + 143;
         short y1 = y + 37;
-        Rect t;
+        ScreenRect t;
         t.x0 = x0;
         t.y0 = y0;
         t.x1 = x1;

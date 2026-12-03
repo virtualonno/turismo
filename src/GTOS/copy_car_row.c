@@ -1,7 +1,9 @@
-/* Copies a car's 0x182-byte database row into its parameter block. */
-int crt_memcpy();
+/* Copies a car's database row into its parameter block. */
+#include "engine_curve.h"
+#include "gt_crt.h"
 
-int copy_car_row(int car, int row)
+
+void *copy_car_row(CarSpec *car, const void *row)
 {
-    return crt_memcpy(car, row, 0x182);
+    return crt_memcpy(car, row, sizeof(CarSpec));
 }

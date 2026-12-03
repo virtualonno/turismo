@@ -1,4 +1,5 @@
 #include "texture_sprite.h"
+#include "race_font.h"
 struct TabBarDrawItem {
     unsigned char kind;
     char pad[3];
@@ -12,46 +13,52 @@ void font_set_tint(int);
 void font_set_face(int);
 void font_set_mode(int);
 int font_string_width(int, char *);
-void font_print_string(int, int, int, char *);
+int font_print_string(int ot, int x, int y, int text);
 
-static void draw_tab_bar_item(int a0, struct TabBarDrawItem *a1, int a2, int a3, int a4)
+enum {
+    TAB_ITEM_SCALED_SPRITE = 0,
+    TAB_ITEM_SPRITE = 1,
+    TAB_ITEM_TEXT_LABEL = 2
+};
+
+static void draw_tab_bar_item(int ot, struct TabBarDrawItem *item, int cx, int cy, int alpha)
 {
-    switch (a1->kind & 0x3f) {
-    case 0: {
-        TextureSprite *img = a1->img;
-        int scale = a1->arg;
+    switch (item->kind & 0x3f) {
+    case TAB_ITEM_SCALED_SPRITE: {
+        TextureSprite *img = item->img;
+        int scale = item->arg;
         draw_sprite_scaled(
             img,
-            a0,
-            a2 - ((scale * (img->w >> 1)) >> 7),
-            a3 - ((scale * (img->h >> 1)) >> 7),
-            a4,
+            ot,
+            cx - ((scale * (img->w >> 1)) >> 7),
+            cy - ((scale * (img->h >> 1)) >> 7),
+            alpha,
             scale
         );
         break;
     }
-    case 1: {
-        TextureSprite *img = a1->img;
-        draw_sprite(img, a0, a2 - (img->w >> 1), a3 - (img->h >> 1), a4);
+    case TAB_ITEM_SPRITE: {
+        TextureSprite *img = item->img;
+        draw_sprite(img, ot, cx - (img->w >> 1), cy - (img->h >> 1), alpha);
         break;
     }
-    case 2: {
+    case TAB_ITEM_TEXT_LABEL: {
         char *str;
         TextureSprite *img;
         int w;
         int x, y;
         int ih;
-        font_set_tint(menu_gray_color(a4));
-        font_set_face(2);
+        font_set_tint(menu_gray_color(alpha));
+        font_set_face(RACE_FONT_12);
         font_set_mode(2);
-        str = (char *)a1->arg;
-        img = a1->img;
+        str = (char *)item->arg;
+        img = item->img;
         w = font_string_width(2, str);
-        x = a2 - ((w + img->w) >> 1);
+        x = cx - ((w + img->w) >> 1);
         ih = img->h;
-        y = a3 - (ih >> 1);
-        font_print_string(a0, x + img->w, y, str);
-        draw_sprite(img, a0, x, y, a4);
+        y = cy - (ih >> 1);
+        font_print_string(ot, x + img->w, y, str);
+        draw_sprite(img, ot, x, y, alpha);
         break;
     }
     }

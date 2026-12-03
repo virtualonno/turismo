@@ -1,9 +1,6 @@
-extern int dir_lba;
-extern char *dir_path_next;
-extern void *dir_root_buf;
-extern char g_gtend_iso_cached_path[];
-int strcmp(char *, char *);
-void crt_strcpy(char *, char *);
+#include "gt_crt.h"
+#include "gtend_internal.h"
+
 
 int dir_cached_lba(char *path)
 {

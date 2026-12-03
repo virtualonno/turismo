@@ -1,3 +1,7 @@
+#include "car_list.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 typedef struct {
     unsigned short packed_car_id;
     unsigned short after_id_reserved;
@@ -31,15 +35,6 @@ typedef struct {
     unsigned char pad_10[8];
 } PartTableHeader;
 
-typedef struct {
-    unsigned char pad_00[8];
-    unsigned char is_active;
-    unsigned char part_type;
-    short found_idx;
-    void *entry;
-    int pad_10[2];
-} ShopPreview;
-
 #if defined(VERSION_US) || defined(VERSION_EU)
 #define PART_TAIL_VAR int tail[2]
 #else
@@ -68,100 +63,131 @@ typedef struct { unsigned char pad[4]; unsigned short car_id; unsigned char stag
 typedef struct { unsigned char pad[26]; unsigned short car_id; unsigned char after_car_id_padding[15]; unsigned char stage; int price; PART_TAIL_VAR; } TurboPartRecord;
 
 signed char g_gtmenu_part_already_owned = 0;
-extern int g_gtmenu_part_unavailable;
-extern int g_gtmenu_part_buy_blocked;
-extern char g_gtmenu_part_preview_car_visible;
+signed char g_gtmenu_part_unavailable = 0;
+signed char g_gtmenu_part_buy_blocked = 0;
+char g_gtmenu_part_preview_car_visible = 0;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmenu_us_loc_str_buf[];
-extern char k_gtmenu_unknown_spec_str[];
-asm(
-    "\t.data\n"
-    "\t.globl\tg_gtmenu_part_unavailable\ng_gtmenu_part_unavailable = g_gtmenu_part_already_owned + 1\n"
-    "\t.globl\tg_gtmenu_part_buy_blocked\ng_gtmenu_part_buy_blocked = g_gtmenu_part_already_owned + 2\n"
-    "\t.globl\tg_gtmenu_part_preview_car_visible\ng_gtmenu_part_preview_car_visible = g_gtmenu_part_already_owned + 3\n"
-    "\t.space\t3\n"
-    "\t.globl\tg_gtmenu_tune_preview_visible\ng_gtmenu_tune_preview_visible:\n"
-    "\t.byte\t0, 0\n"
-    "\t.globl\tg_gtmenu_tune_preview_rot_step\ng_gtmenu_tune_preview_rot_step:\n"
-    "\t.half\t5\n"
-    "\t.globl\tg_gtmenu_part_preview_livery_idx\ng_gtmenu_part_preview_livery_idx:\n"
+extern const char k_gtmenu_unknown_spec_str[];
+short g_gtmenu_tune_preview_visible = 0;
+short g_gtmenu_tune_preview_rot_step = 5;
+signed char g_gtmenu_part_preview_livery_idx = 0;
 #ifdef VERSION_US
-    "\t.globl\tg_gtmenu_us_tune_car_ready\ng_gtmenu_us_tune_car_ready = g_gtmenu_part_preview_livery_idx\n"
+asm("\t.globl\tg_gtmenu_us_tune_car_ready\ng_gtmenu_us_tune_car_ready = g_gtmenu_part_preview_livery_idx\n");
 #endif
-    "\t.word\t0\n"
-    "\t.globl\tk_gtmenu_aspiration_names\nk_gtmenu_aspiration_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x5c4, g_gtmenu_us_loc_str_buf + 0x5cc, g_gtmenu_us_loc_str_buf + 0x5d2\n"
-    "\t.globl\tk_gtmenu_engine_layout_names\nk_gtmenu_engine_layout_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x5f5, g_gtmenu_us_loc_str_buf + 0x5f8, g_gtmenu_us_loc_str_buf + 0x5eb, g_gtmenu_us_loc_str_buf + 0x5ee\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x5f1, g_gtmenu_us_loc_str_buf + 0x5fb, g_gtmenu_us_loc_str_buf + 0x604, g_gtmenu_us_loc_str_buf + 0x60b\n"
-    "\t.globl\tk_gtmenu_valvetrain_names\nk_gtmenu_valvetrain_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x612, g_gtmenu_us_loc_str_buf + 0x617, g_gtmenu_us_loc_str_buf + 0x61c, g_gtmenu_us_loc_str_buf + 0x620\n"
-    "\t.globl\tk_gtmenu_suspension_names\nk_gtmenu_suspension_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x508, g_gtmenu_us_loc_str_buf + 0x51b, g_gtmenu_us_loc_str_buf + 0x532, g_gtmenu_us_loc_str_buf + 0x548\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x559, g_gtmenu_us_loc_str_buf + 0x571, g_gtmenu_us_loc_str_buf + 0x588, g_gtmenu_us_loc_str_buf + 0x59c\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x5b2, k_gtmenu_unknown_spec_str, g_gtmenu_us_loc_str_buf + 0x631\n"
-    "\t.globl\tk_gtmenu_part_clutch_names\nk_gtmenu_part_clutch_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x6a4, g_gtmenu_us_loc_str_buf + 0x6ac, g_gtmenu_us_loc_str_buf + 0x6b4, g_gtmenu_us_loc_str_buf + 0x75d\n"
-    "\t.globl\tk_gtmenu_part_flywheel_names\nk_gtmenu_part_flywheel_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x63e, g_gtmenu_us_loc_str_buf + 0x658, g_gtmenu_us_loc_str_buf + 0x67a\n"
-    "\t.globl\tk_gtmenu_part_gearkit_names\nk_gtmenu_part_gearkit_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x85d, g_gtmenu_us_loc_str_buf + 0x869, g_gtmenu_us_loc_str_buf + 0x87b\n"
-    "\t.globl\tk_gtmenu_part_intercooler_names\nk_gtmenu_part_intercooler_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x726, g_gtmenu_us_loc_str_buf + 0x73f\n"
-    "\t.globl\tk_gtmenu_part_weight_red_names\nk_gtmenu_part_weight_red_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x7fd, g_gtmenu_us_loc_str_buf + 0x818, g_gtmenu_us_loc_str_buf + 0x833\n"
-    "\t.globl\tk_gtmenu_part_muffler_names\nk_gtmenu_part_muffler_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x6ee, g_gtmenu_us_loc_str_buf + 0x6f8, g_gtmenu_us_loc_str_buf + 0x705\n"
-    "\t.globl\tk_gtmenu_part_na_tune_names\nk_gtmenu_part_na_tune_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x7ba, g_gtmenu_us_loc_str_buf + 0x7c2, g_gtmenu_us_loc_str_buf + 0x7cb\n"
-    "\t.globl\tk_gtmenu_part_propshaft_names\nk_gtmenu_part_propshaft_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x6ce\n"
-    "\t.globl\tk_gtmenu_part_racemod_names\nk_gtmenu_part_racemod_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x88a\n"
-    "\t.globl\tk_gtmenu_part_stabilizer_names\nk_gtmenu_part_stabilizer_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x797, g_gtmenu_us_loc_str_buf + 0x79f, g_gtmenu_us_loc_str_buf + 0x7a6\n"
-    "\t.globl\tk_gtmenu_part_suspension_names\nk_gtmenu_part_suspension_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x6ee, g_gtmenu_us_loc_str_buf + 0x6f8, g_gtmenu_us_loc_str_buf + 0x631\n"
-    "\t.globl\tk_gtmenu_part_turbine_names\nk_gtmenu_part_turbine_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x7d5, g_gtmenu_us_loc_str_buf + 0x7df, g_gtmenu_us_loc_str_buf + 0x7e9, g_gtmenu_us_loc_str_buf + 0x7f3\n"
-    "\t.globl\tk_gtmenu_part_tire_names\nk_gtmenu_part_tire_names:\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x8b6, g_gtmenu_us_loc_str_buf + 0x8c8, g_gtmenu_us_loc_str_buf + 0x8da, g_gtmenu_us_loc_str_buf + 0x8ec\n"
-    "\t.word\tg_gtmenu_us_loc_str_buf + 0x8fe, g_gtmenu_us_loc_str_buf + 0x90e, g_gtmenu_us_loc_str_buf + 0x91e, g_gtmenu_us_loc_str_buf + 0x92e\n"
-    "\t.text\n");
+char *k_gtmenu_aspiration_names[3] = {
+    g_gtmenu_us_loc_str_buf + 0x5c4,
+    g_gtmenu_us_loc_str_buf + 0x5cc,
+    g_gtmenu_us_loc_str_buf + 0x5d2,
+};
+char *k_gtmenu_engine_layout_names[8] = {
+    g_gtmenu_us_loc_str_buf + 0x5f5,
+    g_gtmenu_us_loc_str_buf + 0x5f8,
+    g_gtmenu_us_loc_str_buf + 0x5eb,
+    g_gtmenu_us_loc_str_buf + 0x5ee,
+    g_gtmenu_us_loc_str_buf + 0x5f1,
+    g_gtmenu_us_loc_str_buf + 0x5fb,
+    g_gtmenu_us_loc_str_buf + 0x604,
+    g_gtmenu_us_loc_str_buf + 0x60b,
+};
+char *k_gtmenu_valvetrain_names[4] = {
+    g_gtmenu_us_loc_str_buf + 0x612,
+    g_gtmenu_us_loc_str_buf + 0x617,
+    g_gtmenu_us_loc_str_buf + 0x61c,
+    g_gtmenu_us_loc_str_buf + 0x620,
+};
+char *k_gtmenu_suspension_names[11] = {
+    g_gtmenu_us_loc_str_buf + 0x508,
+    g_gtmenu_us_loc_str_buf + 0x51b,
+    g_gtmenu_us_loc_str_buf + 0x532,
+    g_gtmenu_us_loc_str_buf + 0x548,
+    g_gtmenu_us_loc_str_buf + 0x559,
+    g_gtmenu_us_loc_str_buf + 0x571,
+    g_gtmenu_us_loc_str_buf + 0x588,
+    g_gtmenu_us_loc_str_buf + 0x59c,
+    g_gtmenu_us_loc_str_buf + 0x5b2,
+    (char *)k_gtmenu_unknown_spec_str,
+    g_gtmenu_us_loc_str_buf + 0x631,
+};
+char *k_gtmenu_part_clutch_names[4] = {
+    g_gtmenu_us_loc_str_buf + 0x6a4,
+    g_gtmenu_us_loc_str_buf + 0x6ac,
+    g_gtmenu_us_loc_str_buf + 0x6b4,
+    g_gtmenu_us_loc_str_buf + 0x75d,
+};
+char *k_gtmenu_part_flywheel_names[3] = {
+    g_gtmenu_us_loc_str_buf + 0x63e,
+    g_gtmenu_us_loc_str_buf + 0x658,
+    g_gtmenu_us_loc_str_buf + 0x67a,
+};
+char *k_gtmenu_part_gearkit_names[3] = {
+    g_gtmenu_us_loc_str_buf + 0x85d,
+    g_gtmenu_us_loc_str_buf + 0x869,
+    g_gtmenu_us_loc_str_buf + 0x87b,
+};
+char *k_gtmenu_part_intercooler_names[2] = {
+    g_gtmenu_us_loc_str_buf + 0x726,
+    g_gtmenu_us_loc_str_buf + 0x73f,
+};
+char *k_gtmenu_part_weight_red_names[3] = {
+    g_gtmenu_us_loc_str_buf + 0x7fd,
+    g_gtmenu_us_loc_str_buf + 0x818,
+    g_gtmenu_us_loc_str_buf + 0x833,
+};
+char *k_gtmenu_part_muffler_names[3] = {
+    g_gtmenu_us_loc_str_buf + 0x6ee,
+    g_gtmenu_us_loc_str_buf + 0x6f8,
+    g_gtmenu_us_loc_str_buf + 0x705,
+};
+char *k_gtmenu_part_na_tune_names[3] = {
+    g_gtmenu_us_loc_str_buf + 0x7ba,
+    g_gtmenu_us_loc_str_buf + 0x7c2,
+    g_gtmenu_us_loc_str_buf + 0x7cb,
+};
+char *k_gtmenu_part_propshaft_names[1] = {
+    g_gtmenu_us_loc_str_buf + 0x6ce,
+};
+char *k_gtmenu_part_racemod_names[1] = {
+    g_gtmenu_us_loc_str_buf + 0x88a,
+};
+char *k_gtmenu_part_stabilizer_names[3] = {
+    g_gtmenu_us_loc_str_buf + 0x797,
+    g_gtmenu_us_loc_str_buf + 0x79f,
+    g_gtmenu_us_loc_str_buf + 0x7a6,
+};
+char *k_gtmenu_part_suspension_names[3] = {
+    g_gtmenu_us_loc_str_buf + 0x6ee,
+    g_gtmenu_us_loc_str_buf + 0x6f8,
+    g_gtmenu_us_loc_str_buf + 0x631,
+};
+char *k_gtmenu_part_turbine_names[4] = {
+    g_gtmenu_us_loc_str_buf + 0x7d5,
+    g_gtmenu_us_loc_str_buf + 0x7df,
+    g_gtmenu_us_loc_str_buf + 0x7e9,
+    g_gtmenu_us_loc_str_buf + 0x7f3,
+};
+char *k_gtmenu_part_tire_names[8] = {
+    g_gtmenu_us_loc_str_buf + 0x8b6,
+    g_gtmenu_us_loc_str_buf + 0x8c8,
+    g_gtmenu_us_loc_str_buf + 0x8da,
+    g_gtmenu_us_loc_str_buf + 0x8ec,
+    g_gtmenu_us_loc_str_buf + 0x8fe,
+    g_gtmenu_us_loc_str_buf + 0x90e,
+    g_gtmenu_us_loc_str_buf + 0x91e,
+    g_gtmenu_us_loc_str_buf + 0x92e,
+};
 #else
-asm(
-    "\t.data\n"
-    "\t.globl\tg_gtmenu_part_unavailable\ng_gtmenu_part_unavailable = g_gtmenu_part_already_owned + 1\n"
-    "\t.globl\tg_gtmenu_part_buy_blocked\ng_gtmenu_part_buy_blocked = g_gtmenu_part_already_owned + 2\n"
-    "\t.globl\tg_gtmenu_part_preview_car_visible\ng_gtmenu_part_preview_car_visible = g_gtmenu_part_already_owned + 3\n"
-    "\t.space\t3\n"
-    "\t.globl\tg_gtmenu_part_preview_car_spin\ng_gtmenu_part_preview_car_spin:\n"
-    "\t.half\t5\n"
-    "\t.globl\tg_gtmenu_part_preview_livery_idx\ng_gtmenu_part_preview_livery_idx:\n"
-    "\t.half\t0\n"
-    "\t.text\n");
+short g_gtmenu_part_preview_car_spin = 5;
+signed char g_gtmenu_part_preview_livery_idx = 0;
+static signed char s_gtmenu_part_preview_livery_pad = 0;
 #endif
-extern ShopPreview g_gtmenu_tune_part_preview;
-extern char g_gtmenu_tune_spec_before[];
+extern CarListItem g_gtmenu_tune_part_preview;
 extern char g_gtmenu_tune_spec_after[];
-extern int g_gtmenu_tune_stats_before;
-extern int g_gtmenu_tune_stats_after;
-extern int g_gtmenu_tune_selected_part_ptr;
-extern char g_gtmenu_owned_parts_bitfield[];
-extern short g_gtmenu_cur_maker_id;
-extern short g_gtmenu_cur_page_sub_id;
 
-void *garage_get_car();
-int garage_get_current_car();
-int car_db_get_table();
-int car_db_get_base();
-int car_matches_maker();
-unsigned short compute_car_dyno_and_gears();
+void *garage_get_car(int slot_index);
+unsigned short compute_car_dyno_and_gears(void *spec, void *gear_chart, unsigned short *dyno);
 void build_tuned_car_spec();
-void set_part_settings();
-int car_part_slot_ptr();
-int crt_memset();
-int crt_memcpy();
+void set_part_settings(void *settings, int table, void *data);
 
 int prepare_shop_part_preview(void)
 {
@@ -273,14 +299,14 @@ int prepare_shop_part_preview(void)
     crt_memset(&g_gtmenu_tune_part_preview, 0, 0x18);
     i = 0;
     found = -1;
-    g_gtmenu_tune_part_preview.is_active = 1;
-    g_gtmenu_tune_part_preview.part_type = part_type;
+    g_gtmenu_tune_part_preview.kind = 1;
+    g_gtmenu_tune_part_preview.list_type = part_type;
     for (; found < 0 && i < table->count; i++) {
         switch (part_type) {
         case 0x1a: {
             Part1A *p = &((Part1A *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_1a = part_entry_id; }
                 found = i;
             }
@@ -289,7 +315,7 @@ int prepare_shop_part_preview(void)
         case 0x10: {
             BrakePartRecord *p = &((BrakePartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_06 = part_entry_id; }
                 found = i;
             }
@@ -298,7 +324,7 @@ int prepare_shop_part_preview(void)
         case 0x11: {
             BrakeControllerPartRecord *p = &((BrakeControllerPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->flag != 0xff && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_08 = part_entry_id; }
                 found = i;
             }
@@ -307,7 +333,7 @@ int prepare_shop_part_preview(void)
         case 0x14: {
             ComputerPartRecord *p = &((ComputerPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->flag != 0xff && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_0e = part_entry_id; }
                 found = i;
             }
@@ -316,7 +342,7 @@ int prepare_shop_part_preview(void)
         case 0x1c: {
             Part1C *p = &((Part1C *)entries)[i];
             if (p->car_id == (int)car_id && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_1e = part_entry_id; }
                 found = i;
                 if (cur_car->part_1e != 0) {
@@ -329,7 +355,7 @@ int prepare_shop_part_preview(void)
         case 0x0f: {
             Part0F *p = &((Part0F *)entries)[i];
             if (p->car_id == (int)car_id && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_04 = part_entry_id; }
                 found = i;
                 if (cur_car->part_04 != 0) {
@@ -342,7 +368,7 @@ int prepare_shop_part_preview(void)
         case 0x1b: {
             Part1B *p = &((Part1B *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_1c = part_entry_id; }
                 car_after.part_2c = 0;
                 found = i;
@@ -352,7 +378,7 @@ int prepare_shop_part_preview(void)
         case 0x15: {
             DisplacementPartRecord *p = &((DisplacementPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_10 = part_entry_id; }
                 found = i;
                 if (cur_car->part_10 != 0) {
@@ -365,7 +391,7 @@ int prepare_shop_part_preview(void)
         case 0x17: {
             TransmissionPartRecord *p = &((TransmissionPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_14 = part_entry_id; }
                 found = i;
             }
@@ -374,7 +400,7 @@ int prepare_shop_part_preview(void)
         case 0x12: {
             ClutchPartRecord *p = &((ClutchPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_0a = part_entry_id; }
                 found = i;
             }
@@ -383,7 +409,7 @@ int prepare_shop_part_preview(void)
         case 0x16: {
             FlywheelPartRecord *p = &((FlywheelPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_12 = part_entry_id; }
                 found = i;
             }
@@ -392,7 +418,7 @@ int prepare_shop_part_preview(void)
         case 0x1d: {
             Part1D *p = &((Part1D *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_20 = part_entry_id; }
                 found = i;
             }
@@ -401,7 +427,7 @@ int prepare_shop_part_preview(void)
         case 0x18: {
             IntercoolerPartRecord *p = &((IntercoolerPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_16 = part_entry_id; }
                 found = i;
             }
@@ -410,7 +436,7 @@ int prepare_shop_part_preview(void)
         case 0x23: {
             TurboPartRecord *p = &((TurboPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_2c = part_entry_id; }
                 car_after.part_1c = 0;
                 found = i;
@@ -420,7 +446,7 @@ int prepare_shop_part_preview(void)
         case 0x21: {
             SuspensionPartRecord *p = &((SuspensionPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_28 = part_entry_id; }
                 found = i;
             }
@@ -429,7 +455,7 @@ int prepare_shop_part_preview(void)
         case 0x1f: {
             Part1F *p = &((Part1F *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_24 = part_entry_id; }
                 found = i;
             }
@@ -438,7 +464,7 @@ int prepare_shop_part_preview(void)
         case 0x20: {
             RearStabilizerPartRecord *p = &((RearStabilizerPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_26 = part_entry_id; }
                 found = i;
             }
@@ -447,7 +473,7 @@ int prepare_shop_part_preview(void)
         case 0x22: {
             TirePartRecord *p = &((TirePartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_2a = part_entry_id; }
                 found = i;
             }
@@ -456,7 +482,7 @@ int prepare_shop_part_preview(void)
         case 0x1e: {
             Part1E *p = &((Part1E *)entries)[i];
             if (p->car_id == (int)car_id && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_22 = part_entry_id; }
                 found = i;
                 if (cur_car->part_22 != 0) {
@@ -469,7 +495,7 @@ int prepare_shop_part_preview(void)
         case 0x19: {
             WeightReductionPartRecord *p = &((WeightReductionPartRecord *)entries)[i];
             if (p->car_id == (int)car_id && p->stage == stage && p->price != 0) {
-                g_gtmenu_tune_part_preview.entry = p;
+                g_gtmenu_tune_part_preview.entry.part = (unsigned char *)p;
                 { short part_entry_id = i + 1; car_after.part_18 = part_entry_id; }
                 found = i;
                 if (cur_car->part_18 != 0) {
@@ -492,8 +518,8 @@ int prepare_shop_part_preview(void)
         *(char *)&g_gtmenu_part_unavailable = 1;
         return 0;
     }
-    g_gtmenu_tune_part_preview.found_idx = found;
-    set_part_settings(&car_after, part_type, g_gtmenu_tune_part_preview.entry);
+    g_gtmenu_tune_part_preview.index = found;
+    set_part_settings(&car_after, part_type, g_gtmenu_tune_part_preview.entry.part);
     build_tuned_car_spec(&g_gtmenu_tune_spec_after, &car_after, db_arg);
     compute_car_dyno_and_gears(&g_gtmenu_tune_spec_after, buf2, &g_gtmenu_tune_stats_after);
     if (((((unsigned char *)car_part_slot_ptr(g_gtmenu_owned_parts_bitfield, part_type))[found >> 3] >> (found & 7)) & 1) != 0
@@ -502,11 +528,12 @@ int prepare_shop_part_preview(void)
     } else {
         g_gtmenu_part_already_owned = 0;
     }
-    g_gtmenu_tune_selected_part_ptr = (int)&g_gtmenu_tune_part_preview;
+    g_gtmenu_tune_selected_part_ptr = &g_gtmenu_tune_part_preview;
     return 1;
 }
 #if defined(VERSION_US) || defined(VERSION_EU)
-asm("\t.rdata\n\t.align\t2\n\t.word\t0\n\t.globl\tk_gtmenu_unknown_spec_str\nk_gtmenu_unknown_spec_str:\n\t.asciiz\t\"???\"\n\t.text\n");
+static const int s_gtmenu_unknown_spec_pad = 0;
+const char k_gtmenu_unknown_spec_str[] = "???";
 #endif
 #ifdef VERSION_EU
 asm("\t.globl\tg_gtmenu_eu_tune_car_ready\ng_gtmenu_eu_tune_car_ready = g_gtmenu_part_preview_livery_idx\n");

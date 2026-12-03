@@ -1,10 +1,7 @@
 /* Sets the race session's globals to their starting values. */
-extern char k_gtmain_view_identity_matrix[];
-extern signed char g_gtmain_pit_menu_stage_flag;
-extern int frame_rate_mode;
+#include "gtmain_internal.h"
+
 extern int g_gtmain_default_grid_size;
-extern char g_gtmain_race_bgm_track_id;
-extern char g_gtmain_camera_view_basis[];
 extern int g_gtmain_session_camera_setting;
 
 void init_session_state(void)

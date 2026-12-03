@@ -1,7 +1,7 @@
 /* Counts the link areas of every link area group. */
 #include "link_area.h"
+#include "gtmenu_internal.h"
 
-extern struct LinkAreaGroup *g_gtmenu_link_group_list;
 
 int count_link_areas(void)
 {

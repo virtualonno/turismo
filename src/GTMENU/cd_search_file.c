@@ -1,20 +1,14 @@
 /* Look up a disc file by path in the ISO 9660 directory and fill in its CdlFILE. */
+#include <stdio.h>
 #include <sys/types.h>
 #include <libcd.h>
 #include "cd_directory.h"
+#include "psx_hw.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
 extern unsigned char g_gtmenu_cd_disc_ready_state;
-extern int errno;
-extern unsigned char g_gtmenu_cd_dir_sector_buf[];
-int cd_check_disc_ready(void);
-int cd_is_idle_gtmenu(void);
-int crt_strcpy();
-void crt_strlcpy();
-int path_resolve();
-int crt_strrchr();
-#if defined(VERSION_US) || defined(VERSION_EU)
-int printf();
-#endif
+char *path_resolve(char *dst, const char *src);
 
 int cd_search_file(char *name, CdlFILE *file)
 {
@@ -28,7 +22,7 @@ int cd_search_file(char *name, CdlFILE *file)
     struct CdDirectoryRecord *rec;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-    __asm__ volatile("move %0, $31" : "=r"(caller));
+    PSX_GET_RETURN_ADDRESS(caller);
 #endif
     errno = 5;
     if (cd_check_disc_ready() != 0) {
@@ -62,10 +56,9 @@ int cd_search_file(char *name, CdlFILE *file)
     }
     CdIntToPos(rec->lba, &file->pos);
     {
-        int size = rec->size;
+        int size;
 
-        /* kept: the plain form compiles differently; cause not established */
-        __asm__ volatile("" : "=r"(size) : "0"(size));
+        PSX_LOAD_UNALIGNED32_OFF(size, rec, 13, 10);
         file->size = size;
     }
     crt_strlcpy(file->name, rec->name, 16);

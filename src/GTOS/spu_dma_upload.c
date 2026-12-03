@@ -1,7 +1,8 @@
-extern long SpuIsTransferCompleted();
-extern unsigned long SpuWrite();
+#include "gtos_internal.h"
 
-int spu_set_transfer_addr(int addr);
+extern long SpuIsTransferCompleted(long flag);
+extern unsigned long SpuWrite(unsigned char *addr, unsigned long size);
+
 void spu_set_transfer_mode(int mode);
 
 void spu_dma_upload(int addr, unsigned char *data, unsigned long size)

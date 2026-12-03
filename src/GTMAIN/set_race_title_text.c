@@ -1,5 +1,7 @@
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 extern int g_gtmain_result_course_heading_ptr;
-int crt_strcpy();
 
 int set_race_title_text(int title)
 {

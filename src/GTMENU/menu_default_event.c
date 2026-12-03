@@ -1,13 +1,11 @@
 #include "page_draw.h"
 
 #include "menu_event.h"
+#include "gtmenu_internal.h"
 
-extern int g_gtmenu_cur_page_sub_id;
 int menu_play_sfx_gtmenu();
-int scroll_list_activate_gtmenu();
-int scroll_list_has_items_gtmenu();
+void scroll_list_activate_gtmenu(int input_mode);
 int load_menu_page();
-int on_menu_page_enter();
 int dispatch_menu_command();
 char *get_back_page();
 int title_timeout();

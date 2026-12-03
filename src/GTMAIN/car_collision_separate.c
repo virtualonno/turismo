@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 struct CollisionCarBounds {
     int front;
     int rear;
@@ -26,11 +28,14 @@ struct CollisionCarEntry {
     unsigned char pad_after_phys[3380 - 40 - sizeof(struct CollisionCarPhys)];
 };
 
-extern int g_gtmain_coll_buf_idx;
-extern unsigned char g_gtmain_coll_corner_valid[2][6][5][4];
-extern int g_gtmain_coll_local_corners[2][6][5][4][2];
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
+
+enum {
+    COLL_SIDE_NONE = -1,
+    COLL_SIDE_FRONT = 0,
+    COLL_SIDE_REAR = 1,
+    COLL_SIDE_LEFT = 2,
+    COLL_SIDE_RIGHT = 3
+};
 
 void car_collision_separate(struct CollisionCarEntry *cars, int count)
 {
@@ -89,7 +94,7 @@ void car_collision_separate(struct CollisionCarEntry *cars, int count)
                             int abs_rz = (rz < 0) ? -rz : rz;
 
                             max_pen = 0;
-                            side = -1;
+                            side = COLL_SIDE_NONE;
                             if (abs_rz < abs_rx) {
                                 int n;
                                 for (n = 0; n < 4; n++) {
@@ -98,7 +103,7 @@ void car_collision_separate(struct CollisionCarEntry *cars, int count)
                                         int pen = (d << 12) / (half_w * 2);
                                         if (pen > max_pen) {
                                             max_pen = pen;
-                                            side = (rx > 0) ? 3 : 2;
+                                            side = (rx > 0) ? COLL_SIDE_RIGHT : COLL_SIDE_LEFT;
                                         }
                                     }
                                 }
@@ -111,7 +116,7 @@ void car_collision_separate(struct CollisionCarEntry *cars, int count)
                                         else pen = ((rear + cz[n]) << 12) / (front + rear);
                                         if (pen > max_pen) {
                                             max_pen = pen;
-                                            side = (rz > 0) ? 0 : 1;
+                                            side = (rz > 0) ? COLL_SIDE_FRONT : COLL_SIDE_REAR;
                                         }
                                     }
                                 }
@@ -121,19 +126,19 @@ void car_collision_separate(struct CollisionCarEntry *cars, int count)
                                 int force;
                                 int a;
                                 switch (side) {
-                                case 0:
+                                case COLL_SIDE_FRONT:
                                     norm[0] = -sin_y;
                                     norm[1] = cos_y;
                                     break;
-                                case 1:
+                                case COLL_SIDE_REAR:
                                     norm[0] = sin_y;
                                     norm[1] = -cos_y;
                                     break;
-                                case 3:
+                                case COLL_SIDE_RIGHT:
                                     norm[0] = cos_y;
                                     norm[1] = sin_y;
                                     break;
-                                case 2:
+                                case COLL_SIDE_LEFT:
                                     norm[0] = -cos_y;
                                     norm[1] = -sin_y;
                                     break;

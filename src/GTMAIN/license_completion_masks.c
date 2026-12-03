@@ -1,4 +1,4 @@
-int license_group_ranks();
+#include "gtmain_internal.h"
 
 int license_group_completion_masks(void)
 {

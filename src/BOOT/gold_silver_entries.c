@@ -1,10 +1,10 @@
 /* Default records: names the two top entries of a record table "G.T.GOLD" and "G.T.SILVER". */
 #include "records.h"
+#include "gt_crt.h"
 
 static const char s_silver[] = "G.T.SILVER";
 static const char s_gold[] = "G.T.GOLD";
 static char *k_boot_default_rank_names[2] = { (char *)s_gold, (char *)s_silver };
-void crt_strcpy();
 
 void init_gold_silver_entries(RecordEntry *entries, int *times)
 {
@@ -16,7 +16,4 @@ void init_gold_silver_entries(RecordEntry *entries, int *times)
     }
 }
 
-/* BOOT common order bucket */
-asm(
-    "\t.comm\tg_boot_prim_buf_1, 32768\n"
-);
+char g_boot_prim_buf_1[0x8000];

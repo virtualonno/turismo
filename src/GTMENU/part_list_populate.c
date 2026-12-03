@@ -1,144 +1,222 @@
 /* Fills the car list with the parts of one parts-database table that fit the
    current garage car. */
 #include "car_list.h"
+#include "carinf_db.h"
+#include "garage_car.h"
 #include "part_type.h"
 
 extern char g_gtmenu_car_list_primary[];
-void item_list_append();
+void item_list_append(void *, struct CarListItem *);
 struct CarListItem *item_list_alloc_node(void);
-void *garage_get_car(int);
+GarageCar *garage_get_car(int);
 int garage_get_current_car(void);
 
-typedef struct {
-    unsigned char before_count_padding[0xe];
-    unsigned short count;
-    unsigned char after_count_padding[0x8];
-} PartTableHdr;
-
-/* Record size of each parts-database table. */
 #if defined(VERSION_US) || defined(VERSION_EU)
-#define PART_SIZE_SUSPENSION 72
-#define PART_SIZE_TRANSMISSION 68
-#define PART_SIZE_CLUTCH 24
-#define PART_SIZE_MUFFLER 36
-#define PART_SIZE_ROM_TUNING 32
-#define PART_SIZE_INTERCOOLER 32
-#define PART_SIZE_TURBINE 56
-#define PART_SIZE_FLYWHEEL 20
+#define PART_VAR_TAIL_EXTRA 0
 #else
-#define PART_SIZE_SUSPENSION 76
-#define PART_SIZE_TRANSMISSION 72
-#define PART_SIZE_CLUTCH 28
-#define PART_SIZE_MUFFLER 40
-#define PART_SIZE_ROM_TUNING 36
-#define PART_SIZE_INTERCOOLER 36
-#define PART_SIZE_TURBINE 60
-#define PART_SIZE_FLYWHEEL 24
+#define PART_VAR_TAIL_EXTRA 4
 #endif
-#define PART_SIZE_RACING_MODIFICATION 32
-#define PART_SIZE_BRAKES 24
-#define PART_SIZE_PORT_POLISH 32
-#define PART_SIZE_ENGINE_BALANCE 32
-#define PART_SIZE_NA_TUNING 36
-#define PART_SIZE_WEIGHT_REDUCTION 20
-#define PART_SIZE_DISPLACEMENT_INCREASE 32
 
-static __inline__ int part_fits_car(int part_type, unsigned char *base, int i, short car_id)
+typedef struct {
+    unsigned char before_car_id[14];
+    unsigned short car_id;
+    unsigned char tail[16];
+} PartRowRacingMod;
+
+typedef struct {
+    unsigned char before_stage[3];
+    unsigned char stage;
+    unsigned short car_id;
+    unsigned char tail[18];
+} PartRowBrakes;
+
+typedef struct {
+    unsigned char before_car_id[54];
+    unsigned short car_id;
+    unsigned char stage;
+    unsigned char tail[15 + PART_VAR_TAIL_EXTRA];
+} PartRowSuspension;
+
+typedef struct {
+    unsigned char lead;
+    unsigned char stage;
+    unsigned char between_stage_and_car_id[48];
+    unsigned short car_id;
+    unsigned char tail[16 + PART_VAR_TAIL_EXTRA];
+} PartRowTransmission;
+
+typedef struct {
+    unsigned char before_car_id[6];
+    unsigned short car_id;
+    unsigned char stage;
+    unsigned char tail[15 + PART_VAR_TAIL_EXTRA];
+} PartRowClutch;
+
+typedef struct {
+    unsigned char before_car_id[16];
+    unsigned short car_id;
+    unsigned char stage;
+    unsigned char tail[17 + PART_VAR_TAIL_EXTRA];
+} PartRowMuffler;
+
+typedef struct {
+    unsigned char before_car_id[16];
+    unsigned short car_id;
+    unsigned char stage;
+    unsigned char tail[13 + PART_VAR_TAIL_EXTRA];
+} PartRowEngineAux;
+
+typedef struct {
+    unsigned char before_car_id[16];
+    unsigned short car_id;
+    unsigned char tail[14];
+} PartRowEngineStep;
+
+typedef struct {
+    unsigned char before_car_id[16];
+    unsigned short car_id;
+    unsigned char after_car_id;
+    unsigned char stage;
+    unsigned char tail[16];
+} PartRowNaTuning;
+
+typedef struct {
+    unsigned char before_car_id[26];
+    unsigned short car_id;
+    unsigned char between_car_id_and_stage[15];
+    unsigned char stage;
+    unsigned char tail[12 + PART_VAR_TAIL_EXTRA];
+} PartRowTurbine;
+
+typedef struct {
+    unsigned char before_car_id[2];
+    unsigned short car_id;
+    unsigned char tail[16];
+} PartRowWeightRed;
+
+typedef struct {
+    unsigned char before_car_id[4];
+    unsigned short car_id;
+    unsigned char stage;
+    unsigned char tail[13 + PART_VAR_TAIL_EXTRA];
+} PartRowCompact;
+
+static __inline__ int part_fits_car(int part_type, void *base, int i, short car_id)
 {
     char match = 0;
 
     switch (part_type) {
-    case PART_RACING_MODIFICATION:
-        if (*(unsigned short *)(base + i * PART_SIZE_RACING_MODIFICATION + 14) == car_id) {
+    case PART_RACING_MODIFICATION: {
+        PartRowRacingMod *rows = base;
+        if (rows[i].car_id == car_id) {
             match = 1;
         }
         break;
-    case PART_BRAKES:
-        if (*(unsigned short *)(base + i * PART_SIZE_BRAKES + 4) == car_id &&
-            *(unsigned char *)(base + i * PART_SIZE_BRAKES + 3) != 0xff) {
+    }
+    case PART_BRAKES: {
+        PartRowBrakes *rows = base;
+        if (rows[i].car_id == car_id && rows[i].stage != 0xff) {
             match = 1;
         }
         break;
-    case PART_SUSPENSION:
-        if (*(unsigned short *)(base + i * PART_SIZE_SUSPENSION + 54) == car_id &&
-            *(unsigned char *)(base + i * PART_SIZE_SUSPENSION + 56) != 0xff) {
+    }
+    case PART_SUSPENSION: {
+        PartRowSuspension *rows = base;
+        if (rows[i].car_id == car_id && rows[i].stage != 0xff) {
             match = 1;
         }
         break;
-    case PART_TRANSMISSION:
-        if (*(unsigned short *)(base + i * PART_SIZE_TRANSMISSION + 50) == car_id &&
-            *(unsigned char *)(base + i * PART_SIZE_TRANSMISSION + 1) != 0xff) {
+    }
+    case PART_TRANSMISSION: {
+        PartRowTransmission *rows = base;
+        if (rows[i].car_id == car_id && rows[i].stage != 0xff) {
             match = 1;
         }
         break;
-    case PART_CLUTCH:
-        if (*(unsigned short *)(base + i * PART_SIZE_CLUTCH + 6) == car_id &&
-            *(unsigned char *)(base + i * PART_SIZE_CLUTCH + 8) != 0xff) {
+    }
+    case PART_CLUTCH: {
+        PartRowClutch *rows = base;
+        if (rows[i].car_id == car_id && rows[i].stage != 0xff) {
             match = 1;
         }
         break;
-    case PART_MUFFLER:
-        if (*(unsigned short *)(base + i * PART_SIZE_MUFFLER + 16) == car_id &&
-            *(unsigned char *)(base + i * PART_SIZE_MUFFLER + 18) != 0xff) {
+    }
+    case PART_MUFFLER: {
+        PartRowMuffler *rows = base;
+        if (rows[i].car_id == car_id && rows[i].stage != 0xff) {
             match = 1;
         }
         break;
-    case PART_ROM_TUNING:
-        if (*(unsigned short *)(base + i * PART_SIZE_ROM_TUNING + 16) == car_id &&
-            *(unsigned char *)(base + i * PART_SIZE_ROM_TUNING + 18) != 0xff) {
+    }
+    case PART_ROM_TUNING: {
+        PartRowEngineAux *rows = base;
+        if (rows[i].car_id == car_id && rows[i].stage != 0xff) {
             match = 1;
         }
         break;
-    case PART_PORT_POLISH:
-        if (*(unsigned short *)(base + i * PART_SIZE_PORT_POLISH + 16) == car_id) {
+    }
+    case PART_PORT_POLISH: {
+        PartRowEngineStep *rows = base;
+        if (rows[i].car_id == car_id) {
             match = 1;
         }
         break;
-    case PART_INTERCOOLER:
-        if (*(unsigned short *)(base + i * PART_SIZE_INTERCOOLER + 16) == car_id &&
-            *(unsigned char *)(base + i * PART_SIZE_INTERCOOLER + 18) != 0xff) {
+    }
+    case PART_INTERCOOLER: {
+        PartRowEngineAux *rows = base;
+        if (rows[i].car_id == car_id && rows[i].stage != 0xff) {
             match = 1;
         }
         break;
-    case PART_ENGINE_BALANCE:
-        if (*(unsigned short *)(base + i * PART_SIZE_ENGINE_BALANCE + 16) == car_id) {
+    }
+    case PART_ENGINE_BALANCE: {
+        PartRowEngineStep *rows = base;
+        if (rows[i].car_id == car_id) {
             match = 1;
         }
         break;
-    case PART_NA_TUNING:
-        if (*(unsigned short *)(base + i * PART_SIZE_NA_TUNING + 16) == car_id &&
-            *(unsigned char *)(base + i * PART_SIZE_NA_TUNING + 19) != 0xff) {
+    }
+    case PART_NA_TUNING: {
+        PartRowNaTuning *rows = base;
+        if (rows[i].car_id == car_id && rows[i].stage != 0xff) {
             match = 1;
         }
         break;
-    case PART_TURBINE:
-        if (*(unsigned short *)(base + i * PART_SIZE_TURBINE + 26) == car_id &&
-            *(unsigned char *)(base + i * PART_SIZE_TURBINE + 43) != 0xff) {
+    }
+    case PART_TURBINE: {
+        PartRowTurbine *rows = base;
+        if (rows[i].car_id == car_id && rows[i].stage != 0xff) {
             match = 1;
         }
         break;
-    case PART_WEIGHT_REDUCTION:
-        if (*(unsigned short *)(base + i * PART_SIZE_WEIGHT_REDUCTION + 2) == car_id) {
+    }
+    case PART_WEIGHT_REDUCTION: {
+        PartRowWeightRed *rows = base;
+        if (rows[i].car_id == car_id) {
             match = 1;
         }
         break;
-    case PART_DISPLACEMENT_INCREASE:
-        if (*(unsigned short *)(base + i * PART_SIZE_DISPLACEMENT_INCREASE + 16) == car_id) {
+    }
+    case PART_DISPLACEMENT_INCREASE: {
+        PartRowEngineStep *rows = base;
+        if (rows[i].car_id == car_id) {
             match = 1;
         }
         break;
+    }
     case PART_FLYWHEEL:
     case PART_DRIVE_SHAFT:
     case PART_FRONT_STABILIZER:
     case PART_REAR_STABILIZER:
-    case PART_TIRES:
-        if (*(unsigned short *)(base + i * PART_SIZE_FLYWHEEL + 4) == car_id &&
-            *(unsigned char *)(base + i * PART_SIZE_FLYWHEEL + 6) != 0xff) {
+    case PART_TIRES: {
+        PartRowCompact *rows = base;
+        if (rows[i].car_id == car_id && rows[i].stage != 0xff) {
             match = 1;
         }
         break;
+    }
     case PART_BRAKE_CONTROLLER:
-    case 0x13:
+    case PART_COMPRESSION:
         break;
     }
     return match;
@@ -146,18 +224,18 @@ static __inline__ int part_fits_car(int part_type, unsigned char *base, int i, s
 
 void part_list_populate(signed char unused0, signed char unused1, int part_type)
 {
-    PartTableHdr *hdr;
-    unsigned char *base;
+    CarinfTable *hdr;
+    void *base;
     short car_id;
     int i;
 
-    hdr = (PartTableHdr *)car_db_get_table(part_type);
-    base = (unsigned char *)hdr + 0x18;
+    hdr = (CarinfTable *)car_db_get_table(part_type);
+    base = hdr + 1;
     if (garage_get_current_car() < 0) {
         return;
     }
 
-    car_id = (*(unsigned short *)garage_get_car(garage_get_current_car()) & 0xfff) + 1;
+    car_id = (garage_get_car(garage_get_current_car())->code & 0xfff) + 1;
     for (i = 0; i < hdr->count; i++) {
         if (part_fits_car(part_type, base, i, car_id) != 0) {
             struct CarListItem *item = item_list_alloc_node();
@@ -165,56 +243,56 @@ void part_list_populate(signed char unused0, signed char unused1, int part_type)
             item->list_type = part_type;
             switch (part_type) {
             case PART_RACING_MODIFICATION:
-                item->entry.part = base + i * PART_SIZE_RACING_MODIFICATION;
+                item->entry.part = (unsigned char *)((PartRowRacingMod *)base + i);
                 break;
             case PART_BRAKES:
-                item->entry.part = base + i * PART_SIZE_BRAKES;
+                item->entry.part = (unsigned char *)((PartRowBrakes *)base + i);
                 break;
             case PART_SUSPENSION:
-                item->entry.part = base + i * PART_SIZE_SUSPENSION;
+                item->entry.part = (unsigned char *)((PartRowSuspension *)base + i);
                 break;
             case PART_TRANSMISSION:
-                item->entry.part = base + i * PART_SIZE_TRANSMISSION;
+                item->entry.part = (unsigned char *)((PartRowTransmission *)base + i);
                 break;
             case PART_CLUTCH:
-                item->entry.part = base + i * PART_SIZE_CLUTCH;
+                item->entry.part = (unsigned char *)((PartRowClutch *)base + i);
                 break;
             case PART_MUFFLER:
-                item->entry.part = base + i * PART_SIZE_MUFFLER;
+                item->entry.part = (unsigned char *)((PartRowMuffler *)base + i);
                 break;
             case PART_ROM_TUNING:
-                item->entry.part = base + i * PART_SIZE_ROM_TUNING;
+                item->entry.part = (unsigned char *)((PartRowEngineAux *)base + i);
                 break;
             case PART_PORT_POLISH:
-                item->entry.part = base + i * PART_SIZE_PORT_POLISH;
+                item->entry.part = (unsigned char *)((PartRowEngineStep *)base + i);
                 break;
             case PART_INTERCOOLER:
-                item->entry.part = base + i * PART_SIZE_INTERCOOLER;
+                item->entry.part = (unsigned char *)((PartRowEngineAux *)base + i);
                 break;
             case PART_ENGINE_BALANCE:
-                item->entry.part = base + i * PART_SIZE_ENGINE_BALANCE;
+                item->entry.part = (unsigned char *)((PartRowEngineStep *)base + i);
                 break;
             case PART_NA_TUNING:
-                item->entry.part = base + i * PART_SIZE_NA_TUNING;
+                item->entry.part = (unsigned char *)((PartRowNaTuning *)base + i);
                 break;
             case PART_TURBINE:
-                item->entry.part = base + i * PART_SIZE_TURBINE;
+                item->entry.part = (unsigned char *)((PartRowTurbine *)base + i);
                 break;
             case PART_WEIGHT_REDUCTION:
-                item->entry.part = base + i * PART_SIZE_WEIGHT_REDUCTION;
+                item->entry.part = (unsigned char *)((PartRowWeightRed *)base + i);
                 break;
             case PART_DISPLACEMENT_INCREASE:
-                item->entry.part = base + i * PART_SIZE_DISPLACEMENT_INCREASE;
+                item->entry.part = (unsigned char *)((PartRowEngineStep *)base + i);
                 break;
             case PART_FLYWHEEL:
             case PART_DRIVE_SHAFT:
             case PART_FRONT_STABILIZER:
             case PART_REAR_STABILIZER:
             case PART_TIRES:
-                item->entry.part = base + i * PART_SIZE_FLYWHEEL;
+                item->entry.part = (unsigned char *)((PartRowCompact *)base + i);
                 break;
             case PART_BRAKE_CONTROLLER:
-            case 0x13:
+            case PART_COMPRESSION:
                 break;
             }
             item->index = i;

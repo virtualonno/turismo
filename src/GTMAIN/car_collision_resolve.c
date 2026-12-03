@@ -1,5 +1,6 @@
 #include "car_physics.h"
 #include "gt_phys_math.h"
+#include "gtmain_internal.h"
 
 typedef struct {
     int vec[3];
@@ -18,10 +19,17 @@ typedef struct {
 
 #define SPAD ((ScratchPad *)0x1f800000)
 
-extern short g_gtmain_coll_toi_frac[6][5];
-extern unsigned char g_gtmain_coll_contact_edge[6][5];
-extern unsigned char g_gtmain_coll_contact_face[6][5];
-extern int g_gtmain_phys_dt_fixed;
+
+enum {
+    COLL_FACE_POS_X = 0,
+    COLL_FACE_NEG_X = 1,
+    COLL_FACE_NEG_Y = 2,
+    COLL_FACE_POS_Y = 3
+};
+
+enum {
+    COLL_CAR_STATE_FIXED = 4
+};
 
 void car_collision_resolve(CarSlot *cars, int count)
 {
@@ -33,24 +41,24 @@ void car_collision_resolve(CarSlot *cars, int count)
 
     for (i = 0; i < count; i++) {
         for (j = 0; j < i; j++) {
-            short t1 = g_gtmain_coll_toi_frac[i][j];
-            short t2 = g_gtmain_coll_toi_frac[j][i - 1];
+            short toi_ij = g_gtmain_coll_toi_frac[i][j];
+            short toi_ji = g_gtmain_coll_toi_frac[j][i - 1];
             short t;
             int edge;
             int face;
             int imp_mag;
             short wA, wB;
 
-            if (t1 == 4096 && t2 == 4096) {
+            if (toi_ij == 4096 && toi_ji == 4096) {
                 continue;
             }
-            t = t2;
-            if (t1 <= t2) {
+            t = toi_ji;
+            if (toi_ij <= toi_ji) {
                 carA = &cars[i].phys;
                 carB = &cars[j].phys;
                 edge = (signed char)g_gtmain_coll_contact_edge[i][j];
                 face = (signed char)g_gtmain_coll_contact_face[i][j];
-                t = t1;
+                t = toi_ij;
             } else {
                 carA = &cars[j].phys;
                 carB = &cars[i].phys;
@@ -61,22 +69,22 @@ void car_collision_resolve(CarSlot *cars, int count)
                 short pen = 4096 - t;
 
                 switch (face) {
-                case 0:
+                case COLL_FACE_POS_X:
                     for (k = 0; k < 3; k++) {
                         work.norm[k] = carA->axis_x[k];
                     }
                     break;
-                case 1:
+                case COLL_FACE_NEG_X:
                     for (k = 0; k < 3; k++) {
                         work.norm[k] = -carA->axis_x[k];
                     }
                     break;
-                case 2:
+                case COLL_FACE_NEG_Y:
                     for (k = 0; k < 3; k++) {
                         work.norm[k] = -carA->axis_y[k];
                     }
                     break;
-                case 3:
+                case COLL_FACE_POS_Y:
                     for (k = 0; k < 3; k++) {
                         work.norm[k] = carA->axis_y[k];
                     }
@@ -97,7 +105,7 @@ void car_collision_resolve(CarSlot *cars, int count)
                 }
                 {
                     int dmg;
-                    if (carA->state != 4 && carB->state != 4) {
+                    if (carA->state != COLL_CAR_STATE_FIXED && carB->state != COLL_CAR_STATE_FIXED) {
                         dmg = imp_mag * 164;
                     } else {
                         dmg = imp_mag * 41;
@@ -109,9 +117,9 @@ void car_collision_resolve(CarSlot *cars, int count)
 
                 wA = 4096;
                 wB = 4096;
-                if (carA->state == 4) {
-                    carB->hit_nz = work.norm[1];
-                    carB->hit_nx = -work.norm[0];
+                if (carA->state == COLL_CAR_STATE_FIXED) {
+                    carB->hit_normal[0] = work.norm[1];
+                    carB->hit_normal[1] = -work.norm[0];
                     carB->hit_edge = edge;
                     carB->hit_response = 0;
                     car_wall_hit_response(carB);
@@ -119,7 +127,7 @@ void car_collision_resolve(CarSlot *cars, int count)
                     wA = 0;
                     carA->collision_flags |= 2;
                     carB->collision_flags |= 1;
-                } else if (carB->state == 4) {
+                } else if (carB->state == COLL_CAR_STATE_FIXED) {
                     wA = wB + wA;
                     wB = 0;
                     carA->collision_flags |= 1;
@@ -129,7 +137,7 @@ void car_collision_resolve(CarSlot *cars, int count)
                     carB->collision_flags |= 2;
                 }
 
-                if (carA->state == 4 || carB->state == 4) {
+                if (carA->state == COLL_CAR_STATE_FIXED || carB->state == COLL_CAR_STATE_FIXED) {
                     for (k = 0; k < 3; k++) {
                         carA->vel[k] -= FMUL(wA, work.vec[k]);
                         carB->vel[k] += FMUL(wB, work.vec[k]);
@@ -208,11 +216,6 @@ void car_collision_resolve(CarSlot *cars, int count)
     }
 }
 
-extern int g_gtmain_coll_buf_idx;
-extern int g_gtmain_coll_local_corners[2][6][5][4][2];
-extern unsigned char g_gtmain_coll_corner_valid[2][6][5][4];
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
 
 typedef struct {
     char before_pos_padding[60];
@@ -239,7 +242,7 @@ typedef struct {
     char pad_end[3380 - (40 + sizeof(CollisionReprojectState))];
 } CollisionReprojectCar;
 
-void car_update_corners(int);
+void car_update_corners(CarPhys *car);
 
 static inline void car_reproject_other_corners(CollisionReprojectCar *cars, int i, int count)
 {

@@ -1,3 +1,6 @@
+#include "gtmain_internal.h"
+#include "race_font.h"
+
 typedef struct {
     char before_speed_padding[76];
     short speed;
@@ -16,7 +19,6 @@ typedef struct {
     NeedleVertex vertices[4];
 } NeedleQuad;
 
-extern unsigned int *g_gtmain_prim_alloc_ptr;
 #if defined(VERSION_US)
 extern unsigned char g_gtmain_us_speed_unit_flag;
 #define speedUnit g_gtmain_us_speed_unit_flag
@@ -78,9 +80,9 @@ void draw_meter(int ctx, int x, int y, char *car)
     if (speed < 0)
         speed = -speed;
     font_set_tint(0x4080);
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     font_printf(ctx, x + 26, y + 48, "%3d", speed);
-    font_set_face(1);
+    font_set_face(RACE_FONT_8);
 #if defined(VERSION_US) || defined(VERSION_EU)
     font_print_string(ctx, x + 42, y + 66, (int)(!speedUnit ? "km/h" : "mph"));
 #else

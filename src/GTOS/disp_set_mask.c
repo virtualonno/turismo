@@ -1,11 +1,9 @@
-/* Display: shows or masks the display and records which. */
-#include <sys/types.h>
-#include <libgte.h>
-#include <libgpu.h>
+#include "gtos_internal.h"
+
+#include "common_disp_set_mask.inl"
 #include "display.h"
 
 void disp_set_mask(int on)
 {
-    g_gtos_disp_state.disp_mask = on;
-    SetDispMask(on != 0);
+    common_disp_set_mask_body(&g_gtos_disp_state.disp_mask, on);
 }

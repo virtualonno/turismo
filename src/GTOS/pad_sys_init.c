@@ -1,8 +1,8 @@
-extern char g_gtos_pad_mgr_state[];
-extern char g_gtos_pad_dma_bufs[];
+#include "gt_crt.h"
+#include "gtos_internal.h"
+
 void PadInitDirect();
 void PadStartCom();
-void crt_memset();
 
 void pad_sys_init(void)
 {

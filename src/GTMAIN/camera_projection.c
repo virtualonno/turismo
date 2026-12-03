@@ -2,6 +2,7 @@
  * (OFX, OFY) and distance (H) into the GTE. */
 #include "camera_view.h"
 #include "camera_setup.h"
+#include "gtmain_internal.h"
 
 int camera_set_projection(int camera, int dist)
 {
@@ -14,10 +15,8 @@ int camera_set_projection(int camera, int dist)
     ofs = cam->cx;
     ofs <<= 16;
     __asm__ volatile ("ctc2 %0, $24" : : "r"(ofs));
-    do {
-        ofs = cam->cy;
-        ofs <<= 16;
-        __asm__ volatile ("ctc2 %0, $25" : : "r"(ofs));
-        __asm__ volatile ("ctc2 %0, $26" : : "r"((unsigned short)cam->dist));
-    } while (0);
+    ofs = cam->cy;
+    ofs <<= 16;
+    __asm__ volatile ("ctc2 %0, $25" : : "r"(ofs));
+    __asm__ volatile ("ctc2 %0, $26" : : "r"((unsigned short)cam->dist));
 }

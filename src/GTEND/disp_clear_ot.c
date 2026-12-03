@@ -3,8 +3,13 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "disp_state.h"
-extern DispState g_gtend_disp;
-void ot_pool_clear(int);
+#include "gtend_internal.h"
+
+enum {
+    GTEND_OT_BUF_FRONT = 0,
+    GTEND_OT_BUF_BACK = 1,
+    GTEND_OT_BUF_BOTH = 2
+};
 
 void disp_clear_ot(int which)
 {
@@ -12,13 +17,13 @@ void disp_clear_ot(int which)
     int i;
 
     switch (which) {
-    case 0:
+    case GTEND_OT_BUF_FRONT:
         ot_pool_clear(ds->front);
         break;
-    case 1:
+    case GTEND_OT_BUF_BACK:
         ot_pool_clear(ds->back);
         break;
-    case 2:
+    case GTEND_OT_BUF_BOTH:
         for (i = 0; i < 2; i++) {
             ot_pool_clear(i);
         }

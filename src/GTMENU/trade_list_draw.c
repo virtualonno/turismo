@@ -1,11 +1,6 @@
-struct TradePageBox {
-    int a;
-    int b;
-};
-struct TradePageEntry {
-    char *name;
-    struct TradePageBox *pairs;
-};
+#include "page_widget.h"
+#include "trade_state.h"
+
 #ifdef VERSION_EU
 struct TradePageBox g_trade_pair_0[2] = { { 0x012e008b, 0x01970105 }, { 0x012a0165, 0x019801eb } };
 struct TradePageBox g_trade_pair_1[2] = { { 0x01300101, 0x01940171 }, { 0x01300101, 0x01940171 } };
@@ -44,22 +39,22 @@ struct TradePageEntry g_gtmenu_trade_page_table[15] = {
     { (char *)g_trade_htm_12, g_trade_pair_0 },
     { (char *)g_trade_htm_13, g_trade_pair_0 },
 };
-struct TradeTail13ADC {
+struct PulseState {
     unsigned char a;
     unsigned char b;
     short c;
 };
-struct TradeTail13ADC g_gtmenu_trade_pulse_state = { 5, 100, -1 };
+struct PulseState g_gtmenu_trade_pulse_state = { 5, 100, -1 };
 asm("\t.globl\tg_gtmenu_trade_pulse_phase\ng_gtmenu_trade_pulse_phase = g_gtmenu_trade_pulse_state + 1\n");
 int scroll_list_render_gtmenu();
 
-void trade_draw_list_widget(int ot, int element)
+void trade_draw_list_widget(int ot, PageWidget *element)
 {
-    int v1;
+    ScrollList *list_handle;
 
-    v1 = *(int *)(element + 8);
-    if (v1 != 0) {
-        scroll_list_render_gtmenu(ot, v1);
+    list_handle = element->list;
+    if (list_handle != 0) {
+        scroll_list_render_gtmenu(ot, list_handle);
     }
 }
 

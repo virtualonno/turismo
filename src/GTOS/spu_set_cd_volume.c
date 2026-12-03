@@ -18,13 +18,9 @@ extern short cd_audio_volume;
 
 void spu_set_cd_volume(int shift)
 {
-    register int x __asm__("$2") = cd_audio_volume;
-    register short *spu __asm__("$3");
-    int v;
-    __asm__ volatile("" : "=r"(x) : "0"(x));
-    spu = (short *)0x1f801c00;
-    __asm__ volatile("" : "=r"(spu) : "0"(spu));
-    v = x >> shift;
+    short *spu;
+    int v = cd_audio_volume >> shift;
+    __asm__ volatile("" : "=r"(spu) : "0"((short *)0x1f801c00));
     spu[216] = v;
     spu[217] = v;
 }

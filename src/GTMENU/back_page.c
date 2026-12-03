@@ -1,7 +1,9 @@
 /* The back page: the page a "BP" href names, for the pad handler to load. */
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 extern char back_page_set;
 extern char g_gtmenu_back_page_name[];
-int crt_strcpy();
 
 void set_back_page(char *href)
 {

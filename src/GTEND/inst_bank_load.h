@@ -3,6 +3,6 @@
 
 #include "inst_bank.h"
 
-void gtend_load_inst_bank(struct InstBank *bank, unsigned int spu_addr, void *buf, int arg3, int index);
+void gtend_load_inst_bank(struct InstBank *bank, unsigned int spu_addr, void *buf, int header_size, int index);
 
 #endif

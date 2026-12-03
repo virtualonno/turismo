@@ -1,28 +1,26 @@
 #include "heap.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-extern void *heap_alloc(unsigned int size);
-extern void *crt_memcpy(void *dst, const void *src, unsigned int n);
-extern void heap_merge_next(HeapBlk *blk);
-extern void heap_split_block(HeapBlk *blk, unsigned int size);
 
 void *gtmenu_realloc(void *ptr, unsigned int size)
 {
-    HeapBlk *blk;
+    HeapBlock *blk;
     unsigned int old_size;
     unsigned int aligned;
-    HeapBlk *next;
+    HeapBlock *next;
 
     if (ptr == 0)
         return heap_alloc(size);
 
     aligned = size + 15;
     aligned &= ~15U;
-    blk = (HeapBlk *)ptr - 1;
+    blk = (HeapBlock *)ptr - 1;
     old_size = blk->size;
     if (old_size != aligned) {
         if (aligned >= old_size) {
             next = blk->next;
-            if (next == 0 || (next->flags & 1) || old_size + next->size + sizeof(*blk) < aligned) {
+            if (next == 0 || (next->flag & 1) || old_size + next->size + sizeof(*blk) < aligned) {
                 ptr = heap_alloc(aligned);
                 if (ptr == 0)
                     return 0;

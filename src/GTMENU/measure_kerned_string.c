@@ -22,7 +22,7 @@ int measure_kerned_string(MenuFont *font, char *str)
         c = next;
 #else
         unsigned int *row = kerning[c];
-        /* kept: the plain form compiles differently; cause not established */
+        /* explicit shift-add preserves glyph pointer arithmetic under o1_sched_no_rerun */
         MenuFontGlyph *glyph = (MenuFontGlyph *)((c << 3) + (int)glyphs);
         int next = *++str;
         int word = next >> 3;

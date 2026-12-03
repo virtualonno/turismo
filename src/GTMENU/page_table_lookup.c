@@ -1,4 +1,6 @@
 /* GTMENU HTML page table (identical across Japan, North America, and Europe). */
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
 struct MenuPageEntry {
     char *name;
@@ -698,12 +700,7 @@ int arcade_set_screen_colors(int id)
 }
 
 extern char g_gtmenu_nameentry_page_name[];
-extern short g_gtmenu_prev_page_id;
-extern short g_gtmenu_cur_maker_id;
-extern short g_gtmenu_cur_page_id;
-extern short g_gtmenu_cur_page_sub_id;
 int gtmenu_strcasecmp(char *, char *);
-int strcmp(char *, char *);
 void load_menu_page(char *);
 
 int page_resolve_name(char *name)
@@ -759,40 +756,94 @@ int page_resolve_name(char *name)
     return res;
 }
 
+enum {
+    CARINFO_PAGE_TOYOTA_HUB = 50,
+    CARINFO_PAGE_TOYOTA_NEW = 51,
+    CARINFO_PAGE_TOYOTA_NEW2 = 52,
+    CARINFO_PAGE_TOYOTA_SPECIAL = 53,
+    CARINFO_PAGE_NISSAN_HUB = 54,
+    CARINFO_PAGE_NISSAN_NEW = 55,
+    CARINFO_PAGE_NISSAN_NEW2 = 56,
+    CARINFO_PAGE_NISSAN_SPECIAL = 57,
+    CARINFO_PAGE_HONDA_HUB = 58,
+    CARINFO_PAGE_HONDA_NEW = 59,
+    CARINFO_PAGE_HONDA_NEW2 = 60,
+    CARINFO_PAGE_HONDA_SPECIAL = 61,
+    CARINFO_PAGE_SUBARU_HUB = 62,
+    CARINFO_PAGE_SUBARU_NEW = 63,
+    CARINFO_PAGE_SUBARU_NEW2 = 64,
+    CARINFO_PAGE_SUBARU_SPECIAL = 65,
+    CARINFO_PAGE_MAZDA_HUB = 66,
+    CARINFO_PAGE_MAZDA_NEW = 67,
+    CARINFO_PAGE_MAZDA_NEW2 = 68,
+    CARINFO_PAGE_MAZDA_SPECIAL = 69,
+    CARINFO_PAGE_MITSUBISHI_HUB = 70,
+    CARINFO_PAGE_MITSUBISHI_NEW = 71,
+    CARINFO_PAGE_MITSUBISHI_NEW2 = 72,
+    CARINFO_PAGE_MITSUBISHI_SPECIAL = 73,
+    CARINFO_PAGE_ASTON_HUB = 74,
+    CARINFO_PAGE_ASTON_NEW = 75,
+    CARINFO_PAGE_ASTON_NEW2 = 76,
+    CARINFO_PAGE_ASTON_SPECIAL = 77,
+    CARINFO_PAGE_TVR_HUB = 78,
+    CARINFO_PAGE_TVR_NEW = 79,
+    CARINFO_PAGE_TVR_NEW2 = 80,
+    CARINFO_PAGE_TVR_SPECIAL = 81,
+    CARINFO_PAGE_CHRYSLER_HUB = 82,
+    CARINFO_PAGE_CHRYSLER_NEW = 83,
+    CARINFO_PAGE_CHRYSLER_NEW2 = 84,
+    CARINFO_PAGE_CHRYSLER_SPECIAL = 85,
+    CARINFO_PAGE_CHEVROLET_HUB = 86,
+    CARINFO_PAGE_CHEVROLET_NEW = 87,
+    CARINFO_PAGE_CHEVROLET_NEW2 = 88,
+    CARINFO_PAGE_CHEVROLET_SPECIAL = 89,
+    CARINFO_PAGE_TOYOTA_USED = 90,
+    CARINFO_PAGE_NISSAN_USED = 91,
+    CARINFO_PAGE_HONDA_USED = 92,
+    CARINFO_PAGE_SUBARU_USED = 93,
+    CARINFO_PAGE_MAZDA_USED = 94,
+    CARINFO_PAGE_MITSUBISHI_USED = 95,
+    CARINFO_PAGE_ASTON_USED = 96,
+    CARINFO_PAGE_TVR_USED = 97,
+    CARINFO_PAGE_CHRYSLER_USED = 98,
+    CARINFO_PAGE_CHEVROLET_USED = 99,
+    CARINFO_PAGE_GARAGE = 110
+};
+
 void page_open_carinfo(int page_id)
 {
     switch (page_id) {
-    case 51: case 52: load_menu_page("TOYOTA-NEW-INFO.HTM"); break;
-    case 50: case 53: load_menu_page("TOYOTA-SPECIAL.HTM"); break;
-    case 90: load_menu_page("TOYOTA-USED-INFO.HTM"); break;
-    case 55: case 56: load_menu_page("NISSAN-NEW-INFO.HTM"); break;
-    case 54: case 57: load_menu_page("NISSAN-SPECIAL.HTM"); break;
-    case 91: load_menu_page("NISSAN-USED-INFO.HTM"); break;
-    case 59: case 60: load_menu_page("HONDA-NEW-INFO.HTM"); break;
-    case 58: case 61: load_menu_page("HONDA-SPECIAL.HTM"); break;
-    case 92: load_menu_page("HONDA-USED-INFO.HTM"); break;
-    case 63: case 64: load_menu_page("SUBARU-NEW-INFO.HTM"); break;
-    case 62: case 65: load_menu_page("SUBARU-SPECIAL.HTM"); break;
-    case 93: load_menu_page("SUBARU-USED-INFO.HTM"); break;
-    case 67: case 68: load_menu_page("MAZDA-NEW-INFO.HTM"); break;
-    case 66: case 69: load_menu_page("MAZDA-SPECIAL.HTM"); break;
-    case 94: load_menu_page("MAZDA-USED-INFO.HTM"); break;
-    case 71: case 72: load_menu_page("MITSUBISHI-NEW-INFO.HTM"); break;
-    case 70: case 73: load_menu_page("MITSUBISHI-SPECIAL.HTM"); break;
-    case 95: load_menu_page("MITSUBISHI-USED-INFO.HTM"); break;
-    case 110: load_menu_page("GARAGE-CAR.HTM"); break;
-    case 75: case 76: load_menu_page("ASTON-NEW-INFO.HTM"); break;
-    case 74: case 77: load_menu_page("ASTON-SPECIAL.HTM"); break;
-    case 96: load_menu_page("ASTON-USED-INFO.HTM"); break;
-    case 79: case 80: load_menu_page("TVR-NEW-INFO.HTM"); break;
-    case 78: case 81: load_menu_page("TVR-SPECIAL.HTM"); break;
-    case 97: load_menu_page("TVR-USED-INFO.HTM"); break;
-    case 83: case 84: load_menu_page("CHRYSLER-NEW-INFO.HTM"); break;
-    case 82: case 85: load_menu_page("CHRYSLER-SPECIAL.HTM"); break;
-    case 98: load_menu_page("CHRYSLER-USED-INFO.HTM"); break;
-    case 87: case 88: load_menu_page("CHEVROLET-NEW-INFO.HTM"); break;
-    case 86: case 89: load_menu_page("CHEVROLET-SPECIAL.HTM"); break;
-    case 99: load_menu_page("CHEVROLET-USED-INFO.HTM"); break;
+    case CARINFO_PAGE_TOYOTA_NEW: case CARINFO_PAGE_TOYOTA_NEW2: load_menu_page("TOYOTA-NEW-INFO.HTM"); break;
+    case CARINFO_PAGE_TOYOTA_HUB: case CARINFO_PAGE_TOYOTA_SPECIAL: load_menu_page("TOYOTA-SPECIAL.HTM"); break;
+    case CARINFO_PAGE_TOYOTA_USED: load_menu_page("TOYOTA-USED-INFO.HTM"); break;
+    case CARINFO_PAGE_NISSAN_NEW: case CARINFO_PAGE_NISSAN_NEW2: load_menu_page("NISSAN-NEW-INFO.HTM"); break;
+    case CARINFO_PAGE_NISSAN_HUB: case CARINFO_PAGE_NISSAN_SPECIAL: load_menu_page("NISSAN-SPECIAL.HTM"); break;
+    case CARINFO_PAGE_NISSAN_USED: load_menu_page("NISSAN-USED-INFO.HTM"); break;
+    case CARINFO_PAGE_HONDA_NEW: case CARINFO_PAGE_HONDA_NEW2: load_menu_page("HONDA-NEW-INFO.HTM"); break;
+    case CARINFO_PAGE_HONDA_HUB: case CARINFO_PAGE_HONDA_SPECIAL: load_menu_page("HONDA-SPECIAL.HTM"); break;
+    case CARINFO_PAGE_HONDA_USED: load_menu_page("HONDA-USED-INFO.HTM"); break;
+    case CARINFO_PAGE_SUBARU_NEW: case CARINFO_PAGE_SUBARU_NEW2: load_menu_page("SUBARU-NEW-INFO.HTM"); break;
+    case CARINFO_PAGE_SUBARU_HUB: case CARINFO_PAGE_SUBARU_SPECIAL: load_menu_page("SUBARU-SPECIAL.HTM"); break;
+    case CARINFO_PAGE_SUBARU_USED: load_menu_page("SUBARU-USED-INFO.HTM"); break;
+    case CARINFO_PAGE_MAZDA_NEW: case CARINFO_PAGE_MAZDA_NEW2: load_menu_page("MAZDA-NEW-INFO.HTM"); break;
+    case CARINFO_PAGE_MAZDA_HUB: case CARINFO_PAGE_MAZDA_SPECIAL: load_menu_page("MAZDA-SPECIAL.HTM"); break;
+    case CARINFO_PAGE_MAZDA_USED: load_menu_page("MAZDA-USED-INFO.HTM"); break;
+    case CARINFO_PAGE_MITSUBISHI_NEW: case CARINFO_PAGE_MITSUBISHI_NEW2: load_menu_page("MITSUBISHI-NEW-INFO.HTM"); break;
+    case CARINFO_PAGE_MITSUBISHI_HUB: case CARINFO_PAGE_MITSUBISHI_SPECIAL: load_menu_page("MITSUBISHI-SPECIAL.HTM"); break;
+    case CARINFO_PAGE_MITSUBISHI_USED: load_menu_page("MITSUBISHI-USED-INFO.HTM"); break;
+    case CARINFO_PAGE_GARAGE: load_menu_page("GARAGE-CAR.HTM"); break;
+    case CARINFO_PAGE_ASTON_NEW: case CARINFO_PAGE_ASTON_NEW2: load_menu_page("ASTON-NEW-INFO.HTM"); break;
+    case CARINFO_PAGE_ASTON_HUB: case CARINFO_PAGE_ASTON_SPECIAL: load_menu_page("ASTON-SPECIAL.HTM"); break;
+    case CARINFO_PAGE_ASTON_USED: load_menu_page("ASTON-USED-INFO.HTM"); break;
+    case CARINFO_PAGE_TVR_NEW: case CARINFO_PAGE_TVR_NEW2: load_menu_page("TVR-NEW-INFO.HTM"); break;
+    case CARINFO_PAGE_TVR_HUB: case CARINFO_PAGE_TVR_SPECIAL: load_menu_page("TVR-SPECIAL.HTM"); break;
+    case CARINFO_PAGE_TVR_USED: load_menu_page("TVR-USED-INFO.HTM"); break;
+    case CARINFO_PAGE_CHRYSLER_NEW: case CARINFO_PAGE_CHRYSLER_NEW2: load_menu_page("CHRYSLER-NEW-INFO.HTM"); break;
+    case CARINFO_PAGE_CHRYSLER_HUB: case CARINFO_PAGE_CHRYSLER_SPECIAL: load_menu_page("CHRYSLER-SPECIAL.HTM"); break;
+    case CARINFO_PAGE_CHRYSLER_USED: load_menu_page("CHRYSLER-USED-INFO.HTM"); break;
+    case CARINFO_PAGE_CHEVROLET_NEW: case CARINFO_PAGE_CHEVROLET_NEW2: load_menu_page("CHEVROLET-NEW-INFO.HTM"); break;
+    case CARINFO_PAGE_CHEVROLET_HUB: case CARINFO_PAGE_CHEVROLET_SPECIAL: load_menu_page("CHEVROLET-SPECIAL.HTM"); break;
+    case CARINFO_PAGE_CHEVROLET_USED: load_menu_page("CHEVROLET-USED-INFO.HTM"); break;
     default: load_menu_page(page_id_to_name(page_id)); break;
     }
 }

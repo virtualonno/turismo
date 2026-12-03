@@ -19,7 +19,7 @@ enum SliderScroll {
     SLIDER_SCROLL_BACK = 4     /* to earlier rows */
 };
 
-typedef struct {
+typedef struct SettingSliderList {
     signed char count;
     signed char cursor;
     signed char after_cursor_padding[2];

@@ -1,7 +1,8 @@
-struct TimImg {
-    int size;
-    unsigned short x, y, w, h;
-};
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "tim_block.h"
+#include "gtmain_internal.h"
 
 struct TimClutBits {
     unsigned short x : 6;
@@ -17,19 +18,17 @@ struct TimClutOut {
     } clut;
 };
 
-void LoadImage(unsigned short *, void *);
-void DrawSync(int);
 
 char *tim_upload_clut(struct TimClutOut *out, char *data, int *header)
 {
     int colors;
-    struct TimImg *img;
+    TimBlock *img;
     unsigned short rect[4];
 
     if (!(header[1] & 8)) {
         out->clut.value = 0;
     } else {
-        img = (struct TimImg *)data;
+        img = (TimBlock *)data;
         switch (header[1] & 7) {
         case 0: colors = 16; break;
         case 1: colors = 256; break;
@@ -43,7 +42,7 @@ char *tim_upload_clut(struct TimClutOut *out, char *data, int *header)
             LoadImage(rect, data + 12);
             DrawSync(0);
         }
-        data += img->size;
+        data += img->bnum;
         out->clut.bits.x = img->x >> 4;
         out->clut.bits.y = img->y;
     }

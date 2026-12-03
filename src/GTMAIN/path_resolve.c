@@ -1,7 +1,6 @@
-extern int errno;
-char *crt_getcwd_default(char *buf);
-int crt_strlen(const char *s);
-int path_is_separator(int c);
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 
 char *path_resolve(char *dst, const char *src)
 {

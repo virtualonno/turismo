@@ -1,8 +1,5 @@
-typedef unsigned short U16;
-struct SpuRegs {
-    U16 pad[0xd5];
-    U16 cnt;
-};
+#include "spu_voice.h"
+#include "gtmenu_internal.h"
 
 void spu_set_reverb_enable(int on)
 {

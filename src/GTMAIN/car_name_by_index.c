@@ -1,5 +1,6 @@
+#include "gtmain_internal.h"
+
 extern int g_gtmain_sysdat_car_names;
-int packed_str_at();
 
 int car_name_by_index(int car_index)
 {

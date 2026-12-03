@@ -1,6 +1,7 @@
 /* Engine torque at the car's current rpm: turbo spool and boost, the rev limiter, then throttle against engine braking. */
 #include "gt_phys_math.h"
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
 /* A view of CarCfg: torque_curve is the curve engine_build_torque_curve fills, max_rpm its rev limit. */
 typedef struct {
@@ -15,7 +16,7 @@ typedef struct {
 } EngineCfg;
 
 /* A view of CarPhys: rpm and spool are in rpm, accel and boost_ratio in q12. */
-typedef struct {
+typedef struct EngineCar {
     unsigned char before_accel_padding[0x12];
     short accel;
     unsigned char between_accel_and_rpm_padding[0x12];
@@ -36,11 +37,11 @@ typedef struct {
     unsigned char rev_cut;
 } EngineCar;
 
-int engine_calc_boost_clamped();
+int engine_calc_boost_clamped(EngineCurve *eng, short rpm0, short rpm1);
 
-int car_engine_torque(void *arg)
+int car_engine_torque(EngineCar *arg)
 {
-    EngineCar *car = (EngineCar *)arg;
+    EngineCar *car = arg;
     EngineCfg *cfg = &car->cfg;
     int throttle;
 
@@ -70,19 +71,26 @@ int car_engine_torque(void *arg)
         throttle = (boost << 12) / engine_calc_boost_clamped(cfg->torque_curve, car->rpm, car->rpm);
         car->boost_ratio = throttle;
 
-        if (car->f32 == 0) {
-            if (car->accel < 2048) {
-                car->f32 = boost;
-                if ((short)boost <= 0) {
-                    car->f32 = 1;
+        {
+            enum {
+                TORQUE_BLOWOFF_DISARMED = -1,
+                TORQUE_BLOWOFF_ARMED = 0,
+                TORQUE_BLOWOFF_MIN_TRIGGER = 1
+            };
+            if (car->f32 == TORQUE_BLOWOFF_ARMED) {
+                if (car->accel < 2048) {
+                    car->f32 = boost;
+                    if ((short)boost <= 0) {
+                        car->f32 = TORQUE_BLOWOFF_MIN_TRIGGER;
+                    }
                 }
+            } else if (car->f32 == TORQUE_BLOWOFF_DISARMED) {
+                if (car->accel > 3072) {
+                    car->f32 = TORQUE_BLOWOFF_ARMED;
+                }
+            } else {
+                car->f32 = TORQUE_BLOWOFF_DISARMED;
             }
-        } else if (car->f32 == -1) {
-            if (car->accel > 3072) {
-                car->f32 = 0;
-            }
-        } else {
-            car->f32 = -1;
         }
 
         car->spool_peak = car->spool[0];

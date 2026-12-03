@@ -1,9 +1,12 @@
 #include <sys/types.h>
 #include <libapi.h>
+#include "gtmain_internal.h"
 extern unsigned char g_gtmain_xa_pending_request;
-extern int g_gtmain_cd_active_cmd_state;
-int cd_read_stop_async(void);
-int cd_is_read_state(int);
+enum {
+    GTMAIN_CD_CANCEL_NONE = 0,
+    GTMAIN_CD_CANCEL_STOP = 2
+};
+
 static void cd_read_cancel(void)
 {
     unsigned char state;
@@ -12,12 +15,12 @@ static void cd_read_cancel(void)
     EnterCriticalSection();
     state = *(unsigned char *)&g_gtmain_cd_active_cmd_state;
     if (cd_is_read_state(state) != 0) {
-        pending = 2;
+        pending = GTMAIN_CD_CANCEL_STOP;
         if (state == 0) {
-            pending = 0;
+            pending = GTMAIN_CD_CANCEL_NONE;
         } else if (state == 6) {
             cd_read_stop_async();
-            pending = 0;
+            pending = GTMAIN_CD_CANCEL_NONE;
         }
         g_gtmain_xa_pending_request = pending;
     }

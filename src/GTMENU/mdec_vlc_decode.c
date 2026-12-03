@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 extern unsigned int k_gtmenu_huff_decode_table[];
 
 void mdec_vlc_decode(unsigned short *src, unsigned short *dst)

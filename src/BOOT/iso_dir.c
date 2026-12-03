@@ -1,24 +1,41 @@
+#include "iso9660.h"
+#include "gt_crt.h"
+#include <sys/types.h>
+#include <libcd.h>
+#include "boot_internal.h"
+
+/* ISO 9660 volume descriptor types and PVD root directory record offset. */
+#define ISO_VD_PRIMARY          1
+#define ISO_VD_TERMINATOR       255
+#define ISO_PVD_ROOT_REC_OFFSET 156
+
+/* Directory walker callback states. */
+enum IsoDirWalkState {
+    ISO_DIR_IDLE = 0,
+    ISO_DIR_READ_PVD = 1,
+    ISO_DIR_WALK_PATH = 2
+};
+
 extern unsigned char g_boot_cd_sector_buf[0x800];
 extern char g_boot_cd_dir_path_buf[0x7c];
-extern int g_boot_cd_lba;
 static int g_boot_cd_dir_lba = -1;
 static char *g_boot_cd_dir_path_cursor = g_boot_cd_dir_path_buf;
 void *g_boot_cd_root_dir_buf = 0;
 static void *g_boot_cd_dir_read_buf = 0;
 static signed char g_boot_cd_dir_walk_state = 0;
-int cd_set_sector_handler();
-void iso_dir_reset();
-void *iso_dir_find_entry();
-void cd_read_lba();
-void CdGetSector();
-int strncmp();
+int cd_set_sector_handler(int);
+void iso_dir_reset(void);
+void *iso_dir_find_entry(char *, int, unsigned char *);
+void cd_read_lba(int);
+int strncmp(const char *, const char *, int);
 
 static int iso_dir_sector_cb(void)
 {
     char name[128];
-    register void *buf __asm__("$16");
+    void *buf;
     int ret;
     int state;
+    unsigned char *ent;
 
     buf = g_boot_cd_dir_read_buf;
     g_boot_cd_dir_lba = g_boot_cd_lba - 1;
@@ -26,38 +43,33 @@ static int iso_dir_sector_cb(void)
     ret = 0;
     state = g_boot_cd_dir_walk_state;
     switch (state) {
-    case 1:
+    case ISO_DIR_READ_PVD:
         {
-            register unsigned char *p __asm__("$16") = g_boot_cd_sector_buf;
-            register int type __asm__("$17") = p[0];
-            if (type == 255 || strncmp(p + 1, "CD001", 5) != 0) {
+            unsigned char *p = g_boot_cd_sector_buf;
+            int type = p[0];
+            if (type == ISO_VD_TERMINATOR || strncmp((const char *)(p + 1), "CD001", 5) != 0) {
                 iso_dir_reset();
-                state = 0;
+                state = ISO_DIR_IDLE;
                 ret = 1;
             } else {
-                register int one __asm__("$2") = 1;
-                __asm__("" : "=r"(one) : "0"(one));
-                if (type == one) {
-                    register int lba __asm__("$2") = (*(struct { int w; } __attribute__((packed)) *)(p + 158)).w;
-                    register void *p94 __asm__("$3") = g_boot_cd_root_dir_buf;
+                if (type == ISO_VD_PRIMARY) {
+                    int lba = ((const DirRec *)(p + ISO_PVD_ROOT_REC_OFFSET))->lba;
+                    ent = g_boot_cd_root_dir_buf;
                     g_boot_cd_lba = lba;
-                    __asm__ volatile("" : "=r"(p94) : "0"(p94));
+                    __asm__ volatile("" : : : "memory");
                     g_boot_cd_dir_path_cursor = g_boot_cd_dir_path_buf;
-                    state = 2;
-                    if (p94 != 0) {
-                        g_boot_cd_dir_read_buf = p94;
+                    state = ISO_DIR_WALK_PATH;
+                    if (ent != 0) {
+                        g_boot_cd_dir_read_buf = ent;
                     }
                 }
             }
         }
         break;
-    case 2:
+    case ISO_DIR_WALK_PATH:
         {
             char *src = g_boot_cd_dir_path_cursor;
-            if (*src == 0) {
-                state = 0;
-                ret = 1;
-            } else {
+            if (*src != 0) {
                 char *dst = name;
                 char c;
                 while ((c = *src) != 0) {
@@ -69,23 +81,18 @@ static int iso_dir_sector_cb(void)
                 }
                 g_boot_cd_dir_path_cursor = src;
                 *dst = 0;
-                {
-                    register unsigned char *ent __asm__("$3") = iso_dir_find_entry(name, 1, buf);
-                    if (ent == 0) {
-                        state = 0;
-                        ret = 1;
-                    } else {
-                        register int lba __asm__("$2") = (*(struct { int w; } __attribute__((packed)) *)(ent + 2)).w;
-                        __asm__ volatile("" : "=r"(lba) : "0"(lba));
-                        g_boot_cd_lba = lba;
-                        g_boot_cd_dir_read_buf = g_boot_cd_sector_buf;
-                    }
+                ent = iso_dir_find_entry(name, 1, buf);
+                if (ent != 0) {
+                    g_boot_cd_lba = ((const DirRec *)ent)->lba;
+                    /* kept: orders independent global stores in GCC 2.7.2 */
+                    __asm__ volatile("" : : : "memory");
+                    g_boot_cd_dir_read_buf = g_boot_cd_sector_buf;
+                    break;
                 }
             }
         }
-        break;
     default:
-        state = 0;
+        state = ISO_DIR_IDLE;
         ret = 1;
         break;
     }
@@ -95,24 +102,22 @@ static int iso_dir_sector_cb(void)
 
 void iso_dir_reset(void)
 {
-    g_boot_cd_dir_walk_state = 0;
+    g_boot_cd_dir_walk_state = ISO_DIR_IDLE;
     g_boot_cd_dir_lba = -1;
     g_boot_cd_dir_path_buf[0] = 0;
 }
 
 void iso_dir_start(void)
 {
-    g_boot_cd_dir_walk_state = 1;
+    g_boot_cd_dir_walk_state = ISO_DIR_READ_PVD;
     g_boot_cd_dir_read_buf = g_boot_cd_sector_buf;
-    cd_set_sector_handler(iso_dir_sector_cb);
+    cd_set_sector_handler((int)iso_dir_sector_cb);
     cd_read_lba(0x10);
 }
 
 extern int g_boot_cd_dir_lba;
 extern char *g_boot_cd_dir_path_cursor;
 extern char g_boot_cd_dir_path_buf[];
-int strcmp();
-void crt_strcpy();
 
 int iso_dir_cache_lookup(char *dir_path)
 {

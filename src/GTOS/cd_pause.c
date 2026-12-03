@@ -1,5 +1,4 @@
-int xa_get_status();
-int xa_stream_request_stop();
+#include "gtos_internal.h"
 
 void cd_pause(int wait)
 {

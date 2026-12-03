@@ -1,6 +1,5 @@
-extern char g_gtmain_split_screen_flag;
-extern int g_gtmain_ot_cur_prio2_hud;
-extern short g_gtmain_finish_phase;
+#include "gtmain_internal.h"
+#include "race_font.h"
 
 void font_draw_mono_string(int, int, int, char *);
 void font_set_face(int);
@@ -26,7 +25,7 @@ void draw_split_time_delta(char *text)
         oppositeSign = '+';
         break;
     }
-    font_set_face(1);
+    font_set_face(RACE_FONT_8);
     font_set_tint(color);
     if (!g_gtmain_split_screen_flag) {
         int y = g_gtmain_finish_phase ? 106 : 82;

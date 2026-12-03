@@ -1,9 +1,12 @@
 /* Pointer hit test over the page's widgets: the first widget whose box holds the point becomes the hovered one. */
 #include "page_widget.h"
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 
 extern PageWidgetList g_gtmenu_widget_list;
-static void page_widget_set_active();
-int point_in_rect();
+static void page_widget_set_active(int widget);
+int point_in_rect(RECT *rect, DVECTOR *point);
 
 int page_widgets_hit_test(int x, int y)
 {
@@ -17,7 +20,7 @@ int page_widgets_hit_test(int x, int y)
     point[0] = (x & 0xffff) | y;
     if (widget != 0) {
         do {
-            if (point_in_rect(widget, point) != 0) {
+            if (point_in_rect((RECT *)widget, (DVECTOR *)point) != 0) {
                 page_widget_set_active(widget);
                 found = 1;
             }

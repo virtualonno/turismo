@@ -1,17 +1,18 @@
+#include "gt_crt.h"
+#include "race_entry.h"
+
 struct ChampionshipCarSpecCopy {
     short data[193];
 };
 struct ChampionshipRaceEntryCopy {
     int data[19];
 };
-extern struct ChampionshipCarSpecCopy g_gtmain_car_specs[6];
-extern struct ChampionshipRaceEntryCopy g_gtmain_race_entries[6];
-extern short g_gtmain_champ_points[6];
+extern unsigned char g_gtmain_car_specs[];
+extern unsigned short g_gtmain_champ_points[6];
 extern short g_gtmain_ai_car_packed_ids[6];
 extern unsigned char g_gtmain_grid_order_map[6];
 void print_championship_ranks(char *);
 void promote_player_rank_slot(void);
-void crt_memcpy(void *, void *, int);
 void setting_save_list_input_us(char *);
 
 void reorder_championship_grid(void)
@@ -31,8 +32,8 @@ void reorder_championship_grid(void)
     setting_save_list_input_us("PrevAdj");
     for (i = 0; i < 6; i++) {
         int dst = g_gtmain_grid_order_map[i];
-        g_gtmain_car_specs[dst] = saved_car_specs[i];
-        g_gtmain_race_entries[dst] = saved_race_entries[i];
+        ((struct ChampionshipCarSpecCopy *)g_gtmain_car_specs)[dst] = saved_car_specs[i];
+        ((struct ChampionshipRaceEntryCopy *)g_gtmain_race_entries)[dst] = saved_race_entries[i];
         g_gtmain_champ_points[dst] = saved_champ_points[i];
         if (i != 0) {
             g_gtmain_ai_car_packed_ids[dst - 1] = saved_ai_car_ids[i - 1];

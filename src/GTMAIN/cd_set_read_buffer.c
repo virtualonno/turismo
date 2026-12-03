@@ -1,12 +1,11 @@
-extern int g_gtmain_cd_read_rem_bytes;
-extern int g_gtmain_cd_read_dst_ptr;
+#include "gtmain_internal.h"
 
 int cd_set_read_buffer(int dst_buf, int byte_len)
 {
-    int v1;
+    int aligned_len;
 
-    v1 = byte_len + 3 & -4;
-    g_gtmain_cd_read_rem_bytes = v1;
+    aligned_len = byte_len + 3 & -4;
+    g_gtmain_cd_read_rem_bytes = aligned_len;
     g_gtmain_cd_read_dst_ptr = dst_buf;
-    return (unsigned int)(v1 + 0x7ff) >> 0xb;
+    return (unsigned int)(aligned_len + 0x7ff) >> 0xb;
 }

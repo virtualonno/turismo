@@ -1,6 +1,6 @@
 /* Sound's per-frame callback: steps the voices, then the sequencer. */
-void spu_tick_voices();
-void gtmenu_seq_tick();
+#include "gtmenu_internal.h"
+
 void gtmenu_sound_vsync(void)
 {
     spu_tick_voices();

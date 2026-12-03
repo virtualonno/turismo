@@ -1,8 +1,7 @@
 #include "page_node.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-char *crt_strcpy(char *, const char *);
-int image_ext_flags(char *);
-int append_page_node(int, int);
 
 void append_page_image(int list, int align, char *name, char *tag)
 {

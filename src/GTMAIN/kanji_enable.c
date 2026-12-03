@@ -1,4 +1,6 @@
 /* Menu poll timing (colour pulse and blink phases) and the kanji cache's enable flag and VRAM rectangle. */
+#include "gtmain_internal.h"
+
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 char k_gtmain_podium_rank_color_table[4][4] = {
     { 2, 2, 3, 3 }, { 6, 6, 3, 3 }, { 0, 0, 3, 3 }, { 6, 6, 6, 6 },

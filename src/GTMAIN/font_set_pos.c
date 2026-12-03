@@ -1,4 +1,6 @@
 /* Moves the font's cursor to x, y and restarts the pen at the cursor. */
+#include "gtmain_internal.h"
+
 extern short g_gtmain_font_cursor_xy;
 extern short g_gtmain_font_cursor_y;
 extern short g_gtmain_font_pen_x;

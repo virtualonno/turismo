@@ -1,4 +1,4 @@
-extern char g_gtmenu_carinfo_car_spec[];
+#include "gtmenu_internal.h"
 
 static int carinfo_get_spec_buf(void)
 {

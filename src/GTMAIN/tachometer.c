@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 typedef struct {
     short x;
     short y;
@@ -17,7 +19,6 @@ typedef struct {
     TachTick ticks[1];
 } Tachometer;
 
-int rotate_meter_point(short *, int, int, int);
 
 void init_tachometer(Tachometer *tach)
 {

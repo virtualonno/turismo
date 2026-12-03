@@ -1,11 +1,8 @@
 #include "inst_bank.h"
+#include "heap.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-extern char inst_bank_buf[];
-extern int inst_bank;
-int menu_img_load();
-void spu_dma_upload();
-void heap_free(void *ptr);
-void *crt_memcpy(void *dst, const void *src, unsigned int n);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern int g_gtmenu_west_sfx_desc_offset;

@@ -1,15 +1,7 @@
 #include <sys/types.h>
 #include <libcd.h>
+#include "gtend_internal.h"
 
-extern unsigned char g_gtend_cd_transfer_done;
-extern unsigned char g_gtend_cd_cmd_state;
-extern short g_gtend_xa_loop_flag;
-extern int g_gtend_xa_current_lba;
-extern int g_gtend_xa_sector_mask;
-extern int g_gtend_xa_start_lba;
-extern int g_gtend_xa_end_lba;
-int xa_pause_to_idle(void);
-int xa_pause_to_restart(void);
 
 int xa_check_end(void *loc)
 {

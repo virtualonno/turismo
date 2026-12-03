@@ -1,50 +1,45 @@
+#include "screen_rect.h"
+
 #ifdef VERSION_US
-typedef union {
-    struct {
-        short x;
-        short y;
-    } s;
-    int raw;
-} ScreenPoint;
-
-typedef struct {
-    ScreenPoint tl;
-    ScreenPoint br;
-} ScreenBox;
-
-typedef union {
-    struct {
-        short x1;
-        short y1;
-        short x2;
-        short y2;
-    } s;
-    int raw[2];
-} ScreenRect;
-
-static inline ScreenRect make_screen_rect(short x1, short y1, short x2, short y2)
-{
-    ScreenRect rect;
-
-    rect.s.x1 = x1;
-    rect.s.y1 = y1;
-    rect.s.x2 = x2;
-    rect.s.y2 = y2;
-    return rect;
-}
-
 void car_preview_set_viewport();
 int car_preview_draw();
 void draw_logo();
 
 void carinfo_more_draw_us(int ot)
 {
-    ScreenBox box = { (ScreenPoint){ { 50, 32 } }, (ScreenPoint){ { 589, 190 } } };
-    ScreenRect rect = make_screen_rect(546, 217, 617, 255);
+    PackedScreenBox box = { (PackedScreenPoint){ { 50, 32 } }, (PackedScreenPoint){ { 589, 190 } } };
+    PackedScreenRect rect = packed_screen_rect_make(546, 217, 617, 255);
 
     draw_logo(ot, 0x50, 0x30);
     car_preview_set_viewport(&box);
     car_preview_draw(0);
 }
 asm("\t.globl\tcarinfo_more_draw_eu\ncarinfo_more_draw_eu = carinfo_more_draw_us\n");
+#endif
+
+#ifdef VERSION_EU
+void car_preview_set_viewport();
+int car_preview_draw();
+void draw_logo();
+
+void draw_logo(int, int, int);
+
+void carinfo_more_draw_eu(int ot)
+{
+    PackedScreenBox first = { (PackedScreenPoint) {{50, 32}}, (PackedScreenPoint) {{589, 190}} };
+    ScreenRect second = ({
+        ScreenRect rect;
+        rect.x0 = 546;
+        rect.y0 = 217;
+        rect.x1 = 617;
+        rect.y1 = 255;
+        rect;
+    });
+
+    second.y0 += 16;
+    first.p0.s.y += 16;
+    draw_logo(ot, 80, 64);
+    car_preview_set_viewport(&first);
+    car_preview_draw(0);
+}
 #endif

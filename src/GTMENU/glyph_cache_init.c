@@ -1,8 +1,8 @@
 /* Clears a kanji glyph cache and sets the colour and palette index its
    glyphs are drawn with. */
 #include "glyph_cache.h"
+#include "gt_crt.h"
 
-int crt_memset();
 
 void glyph_cache_init(MenuGlyphCache *cache)
 {

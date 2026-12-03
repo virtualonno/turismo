@@ -1,4 +1,5 @@
 #include "voice.h"
+#include "gtos_internal.h"
 
 /* Convert volume and pan to left and right voice volumes. */
 

@@ -7,13 +7,14 @@ short mt_boxes[8] = { 353, 253, 433, 269, 353, 438, 433, 454 };
 short at_boxes[8] = { 273, 237, 353, 253, 273, 422, 353, 438 };
 short mt_boxes[8] = { 353, 237, 433, 253, 353, 422, 433, 438 };
 #endif
+#include "vs_screen.h"
 extern char g_gtmenu_loc_trans_at_mt_labels[];
 int draw_choice_pair();
 
 void draw_transmission_choice(int obj, int idx, int ot, int steady)
 {
-    int choice = *(short *)(obj + idx * 2 + 0xc);
+    int choice = ((VsState *)(obj + idx * 2))->transmission[0];
 
-    draw_choice_pair(obj, choice, ot, (int)&at_boxes[idx * 4], (int)&mt_boxes[idx * 4], (int)g_gtmenu_loc_trans_at_mt_labels, (int)(g_gtmenu_loc_trans_at_mt_labels + 13), steady ? 0 : *(short *)(obj + 0x56b4));
+    draw_choice_pair(obj, choice, ot, (int)&at_boxes[idx * 4], (int)&mt_boxes[idx * 4], (int)g_gtmenu_loc_trans_at_mt_labels, (int)(g_gtmenu_loc_trans_at_mt_labels + 13), steady ? 0 : ((VsState *)obj)->frame);
 }
 #endif

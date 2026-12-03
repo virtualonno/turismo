@@ -1,8 +1,8 @@
 /* Memory-card prompt input: the prompt's choice, cancellable only when the
    current card operation allows it. */
 #include "choice.h"
+#include "gtmain_internal.h"
 
-extern char g_gtmain_mc_choice_allow_cancel;
 
 int mc_choice_input_gtmain(unsigned short *pad, Choice *choice)
 {

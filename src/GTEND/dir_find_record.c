@@ -1,4 +1,5 @@
-extern unsigned char g_gtend_iso_dir_sector_buf[];
+#include "gtend_internal.h"
+
 int strncmp(char *, unsigned char *, int);
 
 unsigned char *dir_find_record(char *name, int is_dir, unsigned char *buf)

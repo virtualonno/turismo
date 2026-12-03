@@ -1,7 +1,7 @@
 /* Starting a slide between two menu screens. */
 #include "menu_context.h"
+#include "gtos_internal.h"
 
-extern struct MenuContext *g_gtos_active_menu_ctx;
 
 void menu_slide_start(signed char slide)
 {

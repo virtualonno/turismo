@@ -1,12 +1,12 @@
-int keyboard_grid_char(signed char a0, signed char a1)
+#include "gtos_internal.h"
+
+int keyboard_grid_char(signed char col, signed char row)
 {
     int r;
-    if (a1 < 6) {
-        int s = a1 << 4;
+    if (row < 6) {
+        int s = row << 4;
         int t;
-        __asm__("" : "=r"(s) : "0"(s));
-        t = a0 + 32;
-        __asm__("" : "=r"(t) : "0"(t));
+        t = col + 32;
         r = s + t;
     } else {
         r = -1;

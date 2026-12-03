@@ -2,7 +2,7 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern int g_gtmenu_lang_unit_mode;
 extern char g_gtmenu_eu_loc_str_buf[];
-void *cd_open_archive_header();
+void *cd_open_archive_header(char *path, int *lba, void *buf, unsigned int size);
 void *cd_load_archive_entry();
 
 void load_notices_dat(void)

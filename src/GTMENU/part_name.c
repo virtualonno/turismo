@@ -1,3 +1,14 @@
+/* Formats a tuning part's display name, optionally prefixed with the current car's name. */
+#include "car_db.h"
+#include "car_list.h"
+#include "carinf_db.h"
+#include "garage_car.h"
+#include "part_type.h"
+#include "gt_crt.h"
+
+#define CARINF_CAR_TABLE 0x0d
+
+
 #if defined(VERSION_US) || defined(VERSION_EU)
 static const char s_part_name_fallback[8] = "????";
 extern char *k_gtmenu_part_clutch_names[];
@@ -14,8 +25,8 @@ extern char *k_gtmenu_part_suspension_names[];
 extern char *k_gtmenu_part_turbine_names[];
 extern char *k_gtmenu_part_tire_names[];
 extern char g_gtmenu_west_part_full_buf[];
-asm("\t.bss\n\t.globl\tg_gtmenu_west_part_short_buf\ng_gtmenu_west_part_short_buf:\n\t.space\t128\n\t.rdata\n");
-extern char g_gtmenu_west_part_short_buf[];
+static char g_gtmenu_west_part_short_buf[128];
+asm("\t.extern\tg_gtmenu_west_part_short_buf, 128\n");
 extern char g_gtmenu_us_loc_str_buf[];
 extern char g_gtmenu_loc_part_brake_ctrl[];
 extern char g_gtmenu_loc_part_displacement_up[];
@@ -33,116 +44,179 @@ extern char g_gtmenu_loc_part_computer[];
 extern char g_gtmenu_loc_part_front_stab[];
 extern char g_gtmenu_loc_part_rear_stab[];
 extern char g_gtmenu_loc_part_transmission[];
-void *garage_get_car();
-int garage_get_current_car();
-int car_db_get_table();
-unsigned char *string_table_nth();
-void crt_sprintf_gtos_alias();
+GarageCar *garage_get_car(int);
+int garage_get_current_car(void);
 char *crt_strcpy(char *, const char *);
 
 typedef struct {
-    unsigned char lead_padding[9];
-    unsigned char type;
-    unsigned short id;
-} PartFormatRequest;
+    unsigned char before_name[0x1c];
+    unsigned char name_idx;
+    unsigned char tail[3];
+} PartNameRowRacingMod;
 
 typedef struct {
-    unsigned char pad[0x188];
-    int make_id;
-    int model_id;
-    unsigned char tail_padding[0x1a8 - 0x190];
-} PartNameCarSpec;
+    unsigned char before_name[0x39];
+    unsigned char name_idx;
+    unsigned char tail[14];
+} PartNameRowSuspension;
 
-#define PART_IDX(tbl, id_expr, stride, off, field_type) ({ \
-    register int _off __asm__("$3") = (id_expr) * (stride); \
-    register int _ptr __asm__("$2") = (int)(tbl) + _off; \
-    *(field_type *)(_ptr + (off)); \
-})
+typedef struct {
+    unsigned char before_name[0x07];
+    unsigned char name_idx;
+    unsigned char tail[12];
+} PartNameRowCompact;
 
-int part_format_name(PartFormatRequest *part, int short_only)
+typedef struct {
+    unsigned char before_name[0x34];
+    unsigned short name_idx;
+    unsigned char tail[14];
+} PartNameRowTransmission;
+
+typedef struct {
+    unsigned char before_name[0x09];
+    unsigned char name_idx;
+    unsigned char tail[14];
+} PartNameRowClutch;
+
+typedef struct {
+    unsigned char before_name[0x16];
+    unsigned char name_idx;
+    unsigned char tail[13];
+} PartNameRowMuffler;
+
+typedef struct {
+    unsigned char before_name[0x13];
+    unsigned char name_idx;
+    unsigned char tail[12];
+} PartNameRowIntercooler;
+
+typedef struct {
+    unsigned char before_name[0x20];
+    unsigned char name_idx;
+    unsigned char tail[3];
+} PartNameRowNaTuning;
+
+typedef struct {
+    unsigned char before_name[0x1e];
+    unsigned char name_idx;
+    unsigned char tail[25];
+} PartNameRowTurbine;
+
+typedef struct {
+    unsigned char before_name[0x10];
+    unsigned char name_idx;
+    unsigned char tail[3];
+} PartNameRowWeightRed;
+
+typedef union {
+    CarinfTable header;
+    struct { CarinfTable hdr; PartNameRowRacingMod rows[1]; } racing_mod;
+    struct { CarinfTable hdr; PartNameRowSuspension rows[1]; } suspension;
+    struct { CarinfTable hdr; PartNameRowCompact rows[1]; } compact;
+    struct { CarinfTable hdr; PartNameRowTransmission rows[1]; } transmission;
+    struct { CarinfTable hdr; PartNameRowClutch rows[1]; } clutch;
+    struct { CarinfTable hdr; PartNameRowMuffler rows[1]; } muffler;
+    struct { CarinfTable hdr; PartNameRowIntercooler rows[1]; } intercooler;
+    struct { CarinfTable hdr; PartNameRowNaTuning rows[1]; } na_tuning;
+    struct { CarinfTable hdr; PartNameRowTurbine rows[1]; } turbine;
+    struct { CarinfTable hdr; PartNameRowWeightRed rows[1]; } weight_red;
+} PartNameTable;
+
+char *part_format_name(CarListItem *part, int short_only)
 {
     unsigned char type;
-    void *tbl;
-    unsigned short *car;
-    int car_db;
-    PartNameCarSpec *car_tbl;
-    int name1, name2;
-    int str1_raw, str1, str2;
+    PartNameTable *tbl;
+    GarageCar *car;
+    struct CarDb *car_db;
+    struct CarDbEntry *car_tbl;
+    unsigned int name1;
+    unsigned int name2;
+    const char *str1;
+    const char *str2;
+    PartNameTable *row;
 
-    type = part->type;
-    tbl = car_db_get_table(type);
-    car = (unsigned short *)garage_get_car(garage_get_current_car());
-    car_db = (int)car_db_get_table(0xd);
-    car_tbl = (PartNameCarSpec *)(car_db + 0x18);
-    name1 = car_tbl[*car & 0xfff].make_id;
-    str1_raw = (int)string_table_nth(*(int *)(((unsigned int)name1 >> 0x10 << 2) + *(int *)(car_db + 0x10) + 4), name1 & 0xffff);
-    name2 = car_tbl[*car & 0xfff].model_id;
-    {
-        int p2 = *(int *)(((unsigned int)name2 >> 0x10 << 2) + *(int *)(car_db + 0x10) + 4);
-        str1 = str1_raw + 1;
-        str2 = (int)string_table_nth(p2, name2 & 0xffff) + 1;
-    }
+    type = part->list_type;
+    tbl = (PartNameTable *)car_db_get_table(type);
+    car = garage_get_car(garage_get_current_car());
+    car_db = car_db_get_table(CARINF_CAR_TABLE);
+    car_tbl = car_db->entries;
+    name1 = car_tbl[car->code & 0xfff].model_name;
+    str1 = (const char *)string_table_nth(car_db->names->tab[name1 >> 16], name1 & 0xffff) + 1;
+    name2 = car_tbl[car->code & 0xfff].suffix_name;
+    str2 = (const char *)string_table_nth(car_db->names->tab[name2 >> 16], name2 & 0xffff) + 1;
 
     switch (type) {
-    case 0x1e:
-        crt_strcpy(g_gtmenu_west_part_short_buf, k_gtmenu_part_racemod_names[*(unsigned char *)((char *)tbl + (part->id << 5) + 0x34)]);
+    case PART_RACING_MODIFICATION:
+        crt_strcpy(g_gtmenu_west_part_short_buf, k_gtmenu_part_racemod_names[tbl->racing_mod.rows[part->index].name_idx]);
         break;
-    case 0x10:
+    case PART_BRAKES:
         crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_brakes, g_gtmenu_loc_part_brakes + 1475);
         break;
-    case 0x11:
+    case PART_BRAKE_CONTROLLER:
         crt_strcpy(g_gtmenu_west_part_short_buf, g_gtmenu_loc_part_brake_ctrl);
         break;
-    case 0x21:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_suspension, k_gtmenu_part_suspension_names[PART_IDX(tbl, part->id, 72, 0x51, unsigned char)]);
+    case PART_SUSPENSION:
+        row = (PartNameTable *)((PartNameRowSuspension *)tbl + part->index);
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_suspension, k_gtmenu_part_suspension_names[row->suspension.rows[0].name_idx]);
         break;
-    case 0x1f:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_front_stab, k_gtmenu_part_stabilizer_names[PART_IDX(tbl, part->id, 20, 0x1f, unsigned char)]);
+    case PART_FRONT_STABILIZER:
+        row = (PartNameTable *)((PartNameRowCompact *)tbl + part->index);
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_front_stab, k_gtmenu_part_stabilizer_names[row->compact.rows[0].name_idx]);
         break;
-    case 0x20:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_rear_stab, k_gtmenu_part_stabilizer_names[PART_IDX(tbl, part->id, 20, 0x1f, unsigned char)]);
+    case PART_REAR_STABILIZER:
+        row = (PartNameTable *)((PartNameRowCompact *)tbl + part->index);
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_rear_stab, k_gtmenu_part_stabilizer_names[row->compact.rows[0].name_idx]);
         break;
-    case 0x17:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_transmission, k_gtmenu_part_gearkit_names[PART_IDX(tbl, part->id, 68, 0x4c, unsigned short)]);
+    case PART_TRANSMISSION:
+        row = (PartNameTable *)((PartNameRowTransmission *)tbl + part->index);
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_transmission, k_gtmenu_part_gearkit_names[row->transmission.rows[0].name_idx]);
         break;
-    case 0x16:
-        crt_strcpy(g_gtmenu_west_part_short_buf, k_gtmenu_part_flywheel_names[PART_IDX(tbl, part->id, 20, 0x1f, unsigned char)]);
+    case PART_FLYWHEEL:
+        row = (PartNameTable *)((PartNameRowCompact *)tbl + part->index);
+        crt_strcpy(g_gtmenu_west_part_short_buf, k_gtmenu_part_flywheel_names[row->compact.rows[0].name_idx]);
         break;
-    case 0x12:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_clutch, k_gtmenu_part_clutch_names[PART_IDX(tbl, part->id, 24, 0x21, unsigned char)]);
+    case PART_CLUTCH:
+        row = (PartNameTable *)((PartNameRowClutch *)tbl + part->index);
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_clutch, k_gtmenu_part_clutch_names[row->clutch.rows[0].name_idx]);
         break;
-    case 0x1d:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_driveshaft, k_gtmenu_part_propshaft_names[PART_IDX(tbl, part->id, 20, 0x1f, unsigned char)]);
+    case PART_DRIVE_SHAFT:
+        row = (PartNameTable *)((PartNameRowCompact *)tbl + part->index);
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_driveshaft, k_gtmenu_part_propshaft_names[row->compact.rows[0].name_idx]);
         break;
-    case 0x1a:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_muffler, k_gtmenu_part_muffler_names[PART_IDX(tbl, part->id, 36, 0x2e, unsigned char)]);
+    case PART_MUFFLER:
+        row = (PartNameTable *)((PartNameRowMuffler *)tbl + part->index);
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_muffler, k_gtmenu_part_muffler_names[row->muffler.rows[0].name_idx]);
         break;
-    case 0x14:
+    case PART_ROM_TUNING:
         crt_strcpy(g_gtmenu_west_part_short_buf, g_gtmenu_loc_part_computer);
         break;
-    case 0x1c:
+    case PART_PORT_POLISH:
         crt_strcpy(g_gtmenu_west_part_short_buf, g_gtmenu_loc_part_port_polish);
         break;
-    case 0x18:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_intercooler, k_gtmenu_part_intercooler_names[*(unsigned char *)((char *)tbl + (part->id << 5) + 0x2b)]);
+    case PART_INTERCOOLER:
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_intercooler, k_gtmenu_part_intercooler_names[tbl->intercooler.rows[part->index].name_idx]);
         break;
-    case 0xf:
+    case PART_ENGINE_BALANCE:
         crt_strcpy(g_gtmenu_west_part_short_buf, g_gtmenu_us_loc_str_buf);
         break;
-    case 0x1b:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_na_tune, k_gtmenu_part_na_tune_names[PART_IDX(tbl, part->id, 36, 0x38, unsigned char)]);
+    case PART_NA_TUNING:
+        row = (PartNameTable *)((PartNameRowNaTuning *)tbl + part->index);
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_na_tune, k_gtmenu_part_na_tune_names[row->na_tuning.rows[0].name_idx]);
         break;
-    case 0x23:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_turbo, k_gtmenu_part_turbine_names[PART_IDX(tbl, part->id, 56, 0x36, unsigned char)]);
+    case PART_TURBINE:
+        row = (PartNameTable *)((PartNameRowTurbine *)tbl + part->index);
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_turbo, k_gtmenu_part_turbine_names[row->turbine.rows[0].name_idx]);
         break;
-    case 0x19:
-        crt_strcpy(g_gtmenu_west_part_short_buf, k_gtmenu_part_weight_red_names[PART_IDX(tbl, part->id, 20, 0x28, unsigned char)]);
+    case PART_WEIGHT_REDUCTION:
+        row = (PartNameTable *)((PartNameRowWeightRed *)tbl + part->index);
+        crt_strcpy(g_gtmenu_west_part_short_buf, k_gtmenu_part_weight_red_names[row->weight_red.rows[0].name_idx]);
         break;
-    case 0x15:
+    case PART_DISPLACEMENT_INCREASE:
         crt_strcpy(g_gtmenu_west_part_short_buf, g_gtmenu_loc_part_displacement_up);
         break;
-    case 0x22:
-        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_tires, k_gtmenu_part_tire_names[PART_IDX(tbl, part->id, 20, 0x1f, unsigned char)]);
+    case PART_TIRES:
+        row = (PartNameTable *)((PartNameRowCompact *)tbl + part->index);
+        crt_sprintf_gtos_alias(g_gtmenu_west_part_short_buf, "%s: %s", g_gtmenu_loc_part_tires, k_gtmenu_part_tire_names[row->compact.rows[0].name_idx]);
         break;
     default:
         crt_strcpy(g_gtmenu_west_part_short_buf, s_part_name_fallback);
@@ -153,75 +227,64 @@ int part_format_name(PartFormatRequest *part, int short_only)
     } else {
         crt_sprintf_gtos_alias(g_gtmenu_west_part_full_buf, "%s / %s %s", g_gtmenu_west_part_short_buf, str1, str2);
     }
-    return (int)g_gtmenu_west_part_full_buf;
+    return g_gtmenu_west_part_full_buf;
 }
 #else
 extern char g_gtmenu_jp_part_label_buf[];
-int car_db_get_base();
-int part_row_get_name_ref();
-unsigned char *string_table_nth();
+int car_db_get_base(void);
+int part_row_get_name_ref(int table, int id, int db);
 
-typedef struct {
-    unsigned char lead_padding[9];
-    unsigned char type;
-    unsigned short id;
-} PartFormatRequest;
-
-int part_format_name(PartFormatRequest *part, int short_only)
+char *part_format_name(CarListItem *part, int short_only)
 {
-    char s_f[] = "\x97" "p\x83" "G\x83\x93\x83" "W\x83\x93\x83" "p\x83\x89\x83\x93\x83" "X\x82\xc7\x82\xe8";
-    char s_11[] = "\x97" "p\x83" "u\x83\x8c\x81" "[\x83" "L\x83" "R\x83\x93\x83" "g\x83\x8d\x81" "[\x83\x89\x81" "[";
-    char s_15[] = "\x97" "p\x83" "{\x83" "A\x83" "A\x83" "b\x83" "v\x83" "L\x83" "b\x83" "g";
-    char s_1c[] = "\x97" "p\x83" "|\x81" "[\x83" "g\x83" "|\x83\x8a\x83" "b\x83" "V\x83\x85";
-    int v1;
-    int v2;
-    int v3;
-    int *v4;
-    int v5;
-    int v6;
-    int v7;
-    int v8;
-    int v9;
-    int v10;
-    int v11;
-    int v12;
+    char label_engine_balance[] = "\x97" "p\x83" "G\x83\x93\x83" "W\x83\x93\x83" "p\x83\x89\x83\x93\x83" "X\x82\xc7\x82\xe8";
+    char label_brake_ctrl[] = "\x97" "p\x83" "u\x83\x8c\x81" "[\x83" "L\x83" "R\x83\x93\x83" "g\x83\x8d\x81" "[\x83\x89\x81" "[";
+    char label_displacement[] = "\x97" "p\x83" "{\x83" "A\x83" "A\x83" "b\x83" "v\x83" "L\x83" "b\x83" "g";
+    char label_port_polish[] = "\x97" "p\x83" "|\x81" "[\x83" "g\x83" "|\x83\x8a\x83" "b\x83" "V\x83\x85";
+    int type;
+    struct CarDb *table;
+    void *db_base;
+    unsigned int *name_refs;
+    unsigned int make_key;
+    unsigned int model_key;
+    const char *make_str;
+    const char *model_str;
+    const unsigned char *part_str;
 
-    v1 = part->type;
-    v2 = car_db_get_table(v1);
-    v3 = car_db_get_base();
-    v4 = (int *)part_row_get_name_ref(v1, part->id + 1, v3);
-    v5 = v4[0];
-    v6 = (int)string_table_nth(*(int *)(((unsigned int)v5 >> 0x10 << 2) + *(int *)(v2 + 0x10) + 4), v5 & 0xffff);
-    v7 = v4[1];
-    v8 = *(int *)(((unsigned int)v7 >> 0x10 << 2) + *(int *)(v2 + 0x10) + 4);
-    v9 = v6 + 1;
-    v10 = (int)string_table_nth(v8, v7 & 0xffff) + 1;
-    switch (v1) {
-    case 0x11:
-        v11 = (int)s_11;
+    type = part->list_type;
+    table = car_db_get_table(type);
+    db_base = car_db_get_base();
+    name_refs = part_row_get_name_ref(type, part->index + 1, db_base);
+    make_key = name_refs[0];
+    make_str = (const char *)string_table_nth(table->names->tab[make_key >> 16], make_key & 0xffff) + 1;
+    model_key = name_refs[1];
+    model_str = (const char *)string_table_nth(table->names->tab[model_key >> 16], model_key & 0xffff) + 1;
+    switch (type) {
+    case PART_BRAKE_CONTROLLER:
+        part_str = (const unsigned char *)label_brake_ctrl;
         break;
-    case 0x15:
-        v11 = (int)s_15;
+    case PART_DISPLACEMENT_INCREASE:
+        part_str = (const unsigned char *)label_displacement;
         break;
-    case 0x1c:
-        v11 = (int)s_1c;
+    case PART_PORT_POLISH:
+        part_str = (const unsigned char *)label_port_polish;
         break;
-    case 0xf:
-        v11 = (int)s_f;
+    case PART_ENGINE_BALANCE:
+        part_str = (const unsigned char *)label_engine_balance;
         break;
-    default:
-        v12 = v4[2];
-        v11 = (int)string_table_nth(*(int *)(((unsigned int)v12 >> 0x10 << 2) + *(int *)(v2 + 0x10) + 4), v12 & 0xffff) + 1;
+    default: {
+        unsigned int part_key = name_refs[2];
+        part_str = string_table_nth(table->names->tab[part_key >> 16], part_key & 0xffff) + 1;
         break;
+    }
     }
     if (short_only != 0) {
-        if (*(unsigned char *)v11 == 0x97 && *(unsigned char *)(v11 + 1) == 0x70) {
-            v11 += 2;
+        if (part_str[0] == 0x97 && part_str[1] == 0x70) {
+            part_str += 2;
         }
-        crt_sprintf_gtos_alias((int)g_gtmenu_jp_part_label_buf, (int)"%s", v11);
+        crt_sprintf_gtos_alias(g_gtmenu_jp_part_label_buf, "%s", part_str);
     } else {
-        crt_sprintf_gtos_alias((int)g_gtmenu_jp_part_label_buf, (int)"%s %s%s", v9, v10, v11);
+        crt_sprintf_gtos_alias(g_gtmenu_jp_part_label_buf, "%s %s%s", make_str, model_str, part_str);
     }
-    return (int)g_gtmenu_jp_part_label_buf;
+    return g_gtmenu_jp_part_label_buf;
 }
 #endif

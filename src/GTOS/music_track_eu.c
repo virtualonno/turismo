@@ -5,10 +5,10 @@ int pstr_skip();
 
 int music_track_count(void)
 {
-    int v1;
+    int count;
 
-    v1 = *(short *)&g_gtos_sysdat_bgm_count;
-    return v1;
+    count = *(short *)&g_gtos_sysdat_bgm_count;
+    return count;
 }
 
 int music_track_title_eu(int track_index)

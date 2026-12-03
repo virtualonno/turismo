@@ -9,7 +9,7 @@ static PadState pads[2];
 
 static void clearInfo(PadState *pad);
 static void nextPort(int result);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 static void clearCommand(PadState *pad);
 static int getTxByte(PadState *pad, int tap);
 #else
@@ -36,7 +36,7 @@ void PadInitDirect(unsigned char *port1, unsigned char *port2)
     _padFuncCurrLimit = limitCurrent;
     _padFuncPtr2Port = padToPort;
     _padFuncPort2Info = portToPad;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
     _padFuncClrCmdNo = clearCommand;
 #endif
     bzero((unsigned char *)pads, sizeof(pads));
@@ -89,7 +89,7 @@ static void nextPort(int result)
 
     do {
         pad = &pads[_padSioChan];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
         if (result != -9) {
             if (result == 0)
                 _padFixResult[_padSioChan] = 0;
@@ -121,7 +121,7 @@ static void nextPort(int result)
     } while (!ready);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 static void clearCommand(PadState *pad)
 {
     unsigned char command = pad->command;
@@ -130,7 +130,7 @@ static void clearCommand(PadState *pad)
 }
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 static int getTxByte(PadState *pad, int tap)
 #else
 static int getTxByte(PadState *pad)

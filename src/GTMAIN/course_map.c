@@ -1,9 +1,9 @@
 extern char g_gtmain_car_slots[];
 extern short g_gtmain_active_car_count;
 extern int g_gtmain_hud_minimap_hide_flag;
-void *draw_rect_poly();
-void *add_tpage_prim();
-void *add_sprite_prim();
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
+void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 /* The 0xd34-byte car record as the course map reads it: x and z are the
    high halves of the world position words at 0x8b4 and 0x8bc. */

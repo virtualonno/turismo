@@ -1,4 +1,6 @@
 /* Queues VRAM-to-VRAM copies of one field's lines from x 832 to x 0, 192 wide. */
+#include "gt_render.h"
+#include "gtmenu_internal.h"
 typedef struct {
     unsigned char ot_link[3];
     unsigned char len;
@@ -11,7 +13,6 @@ typedef struct {
     short h;
 } DrMovePrim;
 
-extern DrMovePrim *g_gtmenu_pkt_ptr;
 
 static void vram_copy_interlaced_field(void *ot)
 {
@@ -24,17 +25,7 @@ static void vram_copy_interlaced_field(void *ot)
     for (y = 0; y < 256; y += 2) {
         p = g_gtmenu_pkt_ptr;
         g_gtmenu_pkt_ptr = p + 1;
-        {
-            register unsigned int prev_link __asm__("$4");
-            __asm__ volatile (
-                "lwl %0, 2(%1)\n\t"
-                "swl %2, 2(%1)\n\t"
-                "swl %0, 2(%3)"
-                : "=&r"(prev_link)
-                : "r"(ot), "r"((unsigned int)p << 8), "r"(p)
-                : "memory"
-            );
-        }
+        ADD_PRIM(ot, p);
         p->y0 = y + field;
         p->y1 = y + field;
         p->len = 4;

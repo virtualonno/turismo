@@ -1,4 +1,4 @@
-extern short g_gtmain_quick_menu_car_yaw;
+#include "gtmain_internal.h"
 
 void spin_quick_menu_car(void)
 {

@@ -1,19 +1,9 @@
 #include <sys/types.h>
 #include <libgte.h>
+#include "car_model_render.h"
+#include "gtos_internal.h"
 
-void rotation_from_yxz(short *, int, int, int);
-void wheel_apply_aspect(void *, int);
-void wheel_set_world_pos(void *, int, int, int);
 void wheel_mesh_render(void *, int, int);
-
-typedef struct {
-    int before_wheel_pos_padding[4];
-    SVECTOR pos[4];
-    short front_w;
-    short front_r;
-    short rear_w;
-    short rear_r;
-} WheelSpec;
 
 void car_wheels_render(char *ctx, WheelSpec *spec, int bank_in, int steer, int spin)
 {
@@ -52,7 +42,7 @@ void car_wheels_render(char *ctx, WheelSpec *spec, int bank_in, int steer, int s
             yaw += 1024;
         }
         rotation_from_yxz((short *)(ctx + 960), (short)yaw, (short)pitch, (short)bank);
-        wheel_apply_aspect(ctx, aspect);
+        wheel_apply_aspect((WheelTransformCtx *)ctx, aspect);
         px = wp->vx;
         py = wp->vy;
         pz = wp->vz;
@@ -61,7 +51,7 @@ void car_wheels_render(char *ctx, WheelSpec *spec, int bank_in, int steer, int s
         } else {
             px += w >> 1;
         }
-        wheel_set_world_pos(ctx, px, py, pz);
+        wheel_set_world_pos((WheelTransformCtx *)ctx, px, py, pz);
         wheel_mesh_render(ctx, r << 4, 0);
     }
 }

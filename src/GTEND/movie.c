@@ -1,53 +1,49 @@
-extern int g_gtend_active_movie_ctx_buf;
-void mdec_slice_init();
-void mdec_slice_next();
-int movie_cd_ready_hook();
-void movie_ring_init();
-int movie_ring_start();
-void xa_set_cd_mode(int);
-void xa_set_filter(int, int);
-void xa_set_loop(int);
-void xa_set_sector_range(int, int, int);
-int cd_set_ready_hook();
-int DecDCToutCallback();
+#include <sys/types.h>
+#include <libpress.h>
+#include "movie.h"
+#include "gtend_internal.h"
+#include "movie_ring.h"
+
+void mdec_slice_next(MdecSlice *m, int *stream);
+int movie_ring_start(MovieRing *ring);
 
 void movie_dct_out_callback(void)
 {
-    int rec = g_gtend_active_movie_ctx_buf;
+    Movie *movie = g_gtend_active_movie_ctx_buf;
 
-    mdec_slice_next(rec + 0x1c, rec);
+    mdec_slice_next(&movie->slice, movie);
 }
 
-void movie_init(int rec, int is24)
+void movie_init(Movie *movie, int is24)
 {
-    movie_ring_init(rec);
-    mdec_slice_init(rec + 0x1c);
-    *(char *)(rec + 0x25) = is24;
-    g_gtend_active_movie_ctx_buf = rec;
+    movie_ring_init(&movie->ring);
+    mdec_slice_init(&movie->slice);
+    movie->slice.is24 = is24;
+    g_gtend_active_movie_ctx_buf = movie;
 }
 
-void movie_set_ring(int count, int ring)
+void movie_set_ring(int capacity, u_long **frames)
 {
-    int rec = g_gtend_active_movie_ctx_buf;
+    Movie *movie = g_gtend_active_movie_ctx_buf;
 
-    *(short *)(rec + 0xa) = count;
-    *(int *)(rec + 0xc) = ring;
+    movie->ring.capacity = capacity;
+    movie->ring.frames = frames;
 }
 
-void movie_set_rl_buffers(int buf0, int buf1)
+void movie_set_rl_buffers(u_long *buf0, u_long *buf1)
 {
-    int rec = g_gtend_active_movie_ctx_buf;
+    Movie *movie = g_gtend_active_movie_ctx_buf;
 
-    *(int *)(rec + 0x38) = buf0;
-    *(int *)(rec + 0x3c) = buf1;
+    movie->rl_buf[0] = buf0;
+    movie->rl_buf[1] = buf1;
 }
 
 void movie_set_slice_buffers(int buf0, int buf1)
 {
-    int rec = g_gtend_active_movie_ctx_buf;
+    Movie *movie = g_gtend_active_movie_ctx_buf;
 
-    *(int *)(rec + 0x2c) = buf0;
-    *(int *)(rec + 0x30) = buf1;
+    movie->slice.slice_buf[0] = buf0;
+    movie->slice.slice_buf[1] = buf1;
 }
 
 void movie_set_sectors(int first, int count)
@@ -60,11 +56,33 @@ void movie_set_sectors(int first, int count)
 
 void movie_start(void)
 {
-    int *rec;
+    Movie *movie;
 
     cd_set_ready_hook(movie_cd_ready_hook);
     DecDCToutCallback(movie_dct_out_callback);
-    rec = (int *)g_gtend_active_movie_ctx_buf;
-    movie_ring_start(rec);
-    rec[0x10] = 0;
+    movie = g_gtend_active_movie_ctx_buf;
+    movie_ring_start(&movie->ring);
+    movie->rl = 0;
+}
+
+/* Movie playback state: 3 when xa_poll_state(0) is 0, 1 or 2 while the ring is empty
+   (2 once the last frame has arrived), else 1 while the MDEC is decoding. */
+
+
+int movie_poll_status(void)
+{
+    Movie *movie = g_gtend_active_movie_ctx_buf;
+    MdecSlice *slice = &movie->slice;
+
+    if (xa_poll_state(0) == 0) {
+        return 3;
+    }
+    /* explicit unsigned short cast preserves halfword load width under o1_sched */
+    if ((unsigned short)movie->ring.count == 0) {
+        if (!(movie->ring.flags & MOVIE_RING_END)) {
+            return 1;
+        }
+        return 2;
+    }
+    return slice->state == 0;
 }

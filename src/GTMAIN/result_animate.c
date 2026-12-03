@@ -1,4 +1,5 @@
 #include "result_menu.h"
+#include "gtmain_internal.h"
 
 void result_animate(void)
 {

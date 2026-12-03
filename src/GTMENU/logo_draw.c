@@ -8,8 +8,8 @@ extern CarLogoPlacementEntry g_gtmenu_car_logo_offsets_jp[];
 extern int g_gtmenu_car_logo_active_idx;
 extern int g_gtmenu_car_logo_brightness;
 void draw_menu_icon();
-void *emit_tpage_prim();
-void *emit_sprt_prim();
+void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
+void *emit_sprt_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 void draw_logo(int ot, int spriteX, int spriteY)
 {

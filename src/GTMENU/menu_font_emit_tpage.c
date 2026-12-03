@@ -1,26 +1,43 @@
+#include "gt_render.h"
+#include "gtmenu_internal.h"
+
 extern unsigned short g_gtmenu_ascii_font_tpage;
-extern unsigned int *g_gtmenu_pkt_ptr;
 
 unsigned int *menu_font_emit_tpage(unsigned int *ot)
 {
     unsigned int stat = *(volatile unsigned int *)0x1f801814;
     unsigned int cmd = g_gtmenu_ascii_font_tpage;
     unsigned int *p;
-    register unsigned int prev __asm__("$5");
+    unsigned int link;
+    unsigned int ot_next;
 
     cmd |= stat & 0x200;
     cmd |= 0xe1000000U;
     cmd &= ~0x400U;
     p = g_gtmenu_pkt_ptr;
     p[0] = 0x01000000;
+    link = (unsigned int)p << 8;
     p[1] = cmd;
-    __asm__ volatile (
-        "lwl %0, 2(%1)\n\t"
-        "swl %2, 2(%1)\n\t"
-        "swl %0, 2(%3)"
-        : "=&r"(prev)
-        : "r"(ot), "r"((unsigned int)p << 8), "r"(p)
-        : "memory");
+    LWL_OFF(ot_next, ot, 2);
+    SWL_OFF(link, ot, 2);
+    SWL_OFF(ot_next, p, 2);
     g_gtmenu_pkt_ptr = p + 2;
     return p;
+}
+
+/* Starts a run of ASCII menu-font text: emits its texture page into the
+   ordering table and sets the pen position. */
+
+extern int g_gtmenu_ascii_font_pen_y;
+extern void *g_gtmenu_ascii_font_ot_tail;
+
+static unsigned int *menu_font_begin_draw(unsigned int *ot, int x, int y)
+{
+    unsigned int *tail;
+
+    tail = menu_font_emit_tpage(ot);
+    g_gtmenu_ascii_font_ot_tail = tail;
+    *(short *)&g_gtmenu_ascii_font_pen_x = x;
+    *(short *)&g_gtmenu_ascii_font_pen_y = y;
+    return tail;
 }

@@ -1,17 +1,7 @@
-typedef struct {
-    unsigned char before_tpage_padding;
-    unsigned char tpage;
-    unsigned char before_wh_padding[6];
-    unsigned int wh;
-    unsigned int uv;
-} IconInfo;
+#include "texture_sprite.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-#ifdef GTMAIN_FRONT_ICONS
-IconInfo k_gtos_frontend_icon_table[38] = {
-#else
-IconInfo k_gtos_frontend_icon_table[50] = {
-#endif
+IconInfo k_gtos_frontend_icon_table[] = {
     { 1, 8, { 0, 0, 24, 0, 0, 0 }, 0x00100070u, 0x00000000u },
     { 1, 8, { 0, 0, 88, 0, 0, 0 }, 0x00100070u, 0x00000000u },
     { 1, 8, { 112, 0, 88, 0, 0, 0 }, 0x00100090u, 0x00000000u },

@@ -1,6 +1,5 @@
 /* Car arcade: puts a car in a preview slot, restarting the slot's upload when the car changes. */
-extern char g_gtos_car_preview_selected[];
-extern int g_gtos_car_preview_stage;
+#include "gtos_internal.h"
 
 void carcade_select_car_slot(int car, int slot)
 {

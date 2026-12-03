@@ -3,6 +3,7 @@
 
 #include "race_camera.h"
 #include "vector_math.h"
+#include "gtmain_internal.h"
 
 typedef struct ZoomCameraEvent {
     CameraEvent event;
@@ -19,13 +20,8 @@ struct CarSize {
     short size;
 };
 
-struct CarSlotData {
-    unsigned char lead_padding[0x44];
-    struct CarSize *size;
-};
 
 int camera_distance(VECTOR *dir);
-int camera_set_projection(int, int);
 int update_course_sector(int, int *);
 
 int camera_place_zoom(RaceCamera *cam)

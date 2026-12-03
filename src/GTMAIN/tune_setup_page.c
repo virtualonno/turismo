@@ -2,6 +2,8 @@
  * Tune menu page lookups: Japan's setup page by kind here; the Western builds
  * keep the tune group menus and the part summary screen in this unit instead.
  */
+#include "gtmain_internal.h"
+
 #if defined(VERSION_US) || defined(VERSION_EU)
 #include "gt_screen_descriptor.h"
 extern char g_gtmain_str_tune_change_parts_title[];

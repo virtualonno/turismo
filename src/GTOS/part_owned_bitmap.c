@@ -1,16 +1,14 @@
 /* Car parts: the owned-part bitmap of a category, and the parts tables;
    then the video mode table. */
+#include "video_mode_info.h"
+#include "gtos_internal.h"
+
 extern unsigned short k_gtos_part_owned_bitmap_offs[];
 
 int part_owned_bitmap(int owned, int category)
 {
     return owned + k_gtos_part_owned_bitmap_offs[category];
 }
-
-typedef struct {
-    unsigned short flag, w, h, x1, y1;
-    unsigned short vram_layout_params[5];
-} VideoModeInfo;
 
 unsigned char k_gtos_part_field_offset_table[136] = {
     0x18, 0x0c, 0x14, 0x10, 0x00, 0x18, 0x18, 0x0c, 0x3c, 0x18, 0x08, 0x1c, 0x18, 0x18, 0x0c, 0x14,

@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 typedef struct {
     char before_bounds_padding[404];
     int y_max;
@@ -14,12 +16,6 @@ typedef struct {
     char tail_padding[3380 - 2004];
 } RaceCarSlotRecord;
 
-extern int g_gtmain_coll_buf_idx;
-extern int g_gtmain_coll_local_corners[2][6][5][4][2];
-extern unsigned char g_gtmain_coll_corner_valid[2][6][5][4];
-extern short g_gtmain_coll_toi_frac[6][5];
-extern unsigned char g_gtmain_coll_contact_edge[6][5];
-extern unsigned char g_gtmain_coll_contact_face[6][5];
 
 #define OUTCODE_61F1C(x, y, ymax, ymin, xmin, xmax) ({ \
     int _c = 0; \

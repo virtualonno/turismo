@@ -1,10 +1,16 @@
 #include <sys/types.h>
 #include <libapi.h>
+#include "gtos_internal.h"
 
-extern unsigned char g_gtos_cd_subrequest_state;
-extern int cd_pending_cmd;
-int cd_read_pause_stop(void);
-int cd_is_read_state(int);
+enum {
+    GTOS_CD_STOP_STATE_IDLE = 0,
+    GTOS_CD_STOP_STATE_READING = 6
+};
+
+enum {
+    GTOS_CD_STOP_REQ_NONE = 0,
+    GTOS_CD_STOP_REQ_STOP = 2
+};
 
 void cd_read_stop(void)
 {
@@ -14,12 +20,12 @@ void cd_read_stop(void)
     EnterCriticalSection();
     state = *(unsigned char *)&cd_pending_cmd;
     if (cd_is_read_state(state) != 0) {
-        pending = 2;
-        if (state == 0) {
-            pending = 0;
-        } else if (state == 6) {
+        pending = GTOS_CD_STOP_REQ_STOP;
+        if (state == GTOS_CD_STOP_STATE_IDLE) {
+            pending = GTOS_CD_STOP_REQ_NONE;
+        } else if (state == GTOS_CD_STOP_STATE_READING) {
             cd_read_pause_stop();
-            pending = 0;
+            pending = GTOS_CD_STOP_REQ_NONE;
         }
         g_gtos_cd_subrequest_state = pending;
     }

@@ -4,11 +4,9 @@
 #include "race_camera.h"
 #include "camera_setup.h"
 #include "vector_math.h"
+#include "gtmain_internal.h"
 
-extern int replay_mode;
-extern char g_gtmain_camera_view_basis[];
 void camera_update_course(RaceCamera *cam);
-void camera_update_car(char *);
 
 /* RaceCamera.prev_t as one record */
 typedef struct CameraTrans {

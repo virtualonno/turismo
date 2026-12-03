@@ -1,6 +1,10 @@
 #include "link_area.h"
 
 /* origin: x in the low half, y in the high half; the coordinates are relative to it */
+enum {
+    LINK_HIT_AREA_POLY = 3
+};
+
 int link_area_hit(struct LinkArea *area, int origin, int x, int y)
 {
     unsigned int shape;
@@ -35,7 +39,7 @@ int link_area_hit(struct LinkArea *area, int origin, int x, int y)
             hit = 1;
         }
         break;
-    case 3: default:
+    case LINK_HIT_AREA_POLY: default:
         break;
     }
     return hit;

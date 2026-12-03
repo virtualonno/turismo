@@ -1,11 +1,10 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include <string.h>
+#include "gtmain_internal.h"
 
-extern char *g_gtmain_menu_runner_ptr;
 struct GTScreenDescriptor;
 extern struct GTScreenDescriptor tuning_screen;
-extern char g_gtmain_mc_replay_block_map[];
 extern char g_gtmain_mc_replay_contents_buf[];
 extern char g_gtmain_menu_work_area[];
 
@@ -32,10 +31,6 @@ struct CardContents4D {
     char blocks[1024][128];
 };
 
-#if defined(VERSION_US)
-#elif defined(VERSION_EU)
-#else
-#endif
 int demo_replay_input(void)
 {
     char *p = g_gtmain_menu_runner_ptr;
@@ -95,4 +90,24 @@ int demo_replay_input(void)
     }
     done:
     return result;
+}
+
+void mc_draw_replay_list(int, int, int, int, int, int, int);
+void draw_replay_picture(int, int, int, int, int, int);
+
+int demo_replay_draw(int ot, int x, int y, int fb_y, int alpha)
+{
+    int h;
+    mc_draw_replay_list(ot, x, y, fb_y, alpha, 3, 0);
+    h = alpha >> 1;
+    draw_replay_picture(ot + 8000, x, y, h, h, h);
+    return 0;
+}
+
+int mc_build_replay_list(char *buf, int size, int mode, int exec_mode, int course, int run_mode);
+
+int demo_replay_init(void)
+{
+    mc_build_replay_list((int)g_gtmain_mc_replay_block_map, 0, 3, 0, 0, 0);
+    return 0;
 }

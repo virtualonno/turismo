@@ -1,4 +1,4 @@
-int crt_vsprintf(char *buf, const char *fmt, char *ap);
+#include "gt_crt.h"
 
 int crt_sprintf_gtos_alias(char *buf, const char *fmt, ...)
 {

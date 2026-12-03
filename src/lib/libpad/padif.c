@@ -8,7 +8,7 @@ static int padIntCase4(PadState *info);
 
 static int s_rem_bytes = 0;
 static volatile unsigned char *s_sio0_data = (volatile unsigned char *)0x1f801040;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 static int s_send_auto_res = 0;
 #endif
 
@@ -20,7 +20,7 @@ int (*padIntFunc[5])(PadState *) = {
     padIntCase4,
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 static int padIntCase0(PadState *info)
 {
     s_send_auto_res = _padFuncSendAuto(info);

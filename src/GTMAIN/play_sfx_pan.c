@@ -2,7 +2,7 @@
  * the effect volume setting is 0. */
 extern int g_gtmain_sfx_entry_table;
 extern unsigned char g_gtmain_sfx_volume_setting;
-void sfx_play_entry();
+void sfx_play_entry(void *entry, int vol, int pan, int prio);
 
 void play_sfx_pan(int id, int vol, int pan, int prio)
 {

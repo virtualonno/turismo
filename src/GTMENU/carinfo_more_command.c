@@ -1,12 +1,12 @@
-extern char g_gtmenu_jp_carinfo_page1_htm[];
-extern char g_gtmenu_jp_carinfo_page2_htm[];
-extern char g_gtmenu_jp_carinfo_page3_htm[];
-extern char *g_gtmenu_hovered_link_cmd;
+/* Car-info page command dispatcher (URL vs info pages P1/P2/P3 and INFO_BACK).
+ * Taikenban GTMENU.EXE (0x80021018) logs "URL=%s : P1=%s : P2=%s\n" (P3 added for retail). */
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 
 void menu_play_sfx_gtmenu(int);
 void load_menu_page(char *);
 int carinfo_more_close(void);
-int strcmp(const char *, const char *);
 int gtmenu_strcasecmp(const char *, const char *);
 
 int carinfo_more_command(void)

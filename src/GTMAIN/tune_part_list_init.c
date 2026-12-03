@@ -2,6 +2,7 @@
  * car's own curve and every listed part not flagged 0x40 is queued to measure. */
 #include "scroll_menu.h"
 #include "tune_part_list.h"
+#include "gear_chart.h"
 
 #if defined(VERSION_US)
 #define g_gtmain_tune_part_category_id g_gtmain_us_tune_category_idx
@@ -24,9 +25,13 @@ extern unsigned char g_gtmain_tune_part_category_id;
 extern char g_gtmain_car_specs[];
 extern struct TunePartList g_gtmain_menu_work_area;
 void scroll_menu_reset_gtmain();
-void dyno_bounds_update();
-void dyno_bounds_reset();
-int car_measure_dyno();
+struct DynoCurve;
+struct DynoData;
+void dyno_bounds_update(struct DynoData *dyno, GearChart *chart, struct DynoCurve *curve);
+struct DynoData;
+void dyno_bounds_reset(struct DynoData *dyno);
+struct DynoCurve;
+int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve);
 int tune_part_list_init(void)
 {
     struct TunePartList *list;
@@ -39,8 +44,7 @@ int tune_part_list_init(void)
         g_gtmain_menu_work_area.count = n;
         for (i = 0; i < n; i++) {
             list->measured[i] = 0;
-            /* kept: the plain form compiles differently; cause not established */
-            if (!((*(struct ScrollMenuItem **)((char *)&g_gtmain_tune_part_list_menu + 4))[i].flags & 0x40)) {
+            if (!((*(&((struct ScrollMenu *)&g_gtmain_tune_part_list_menu)->items))[i].flags & 0x40)) {
                 list->measured[i] = 1;
             }
         }

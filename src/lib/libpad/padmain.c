@@ -15,7 +15,7 @@ struct IntrChainEntry {
     long unused;
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 /* 8 bytes no code reads (LIBPAD 4.2 patch-set stamp). */
 static unsigned long unusedWords[2] = { 0x220c7350, 0x1042998b };
 void (*_padFuncNextPort)(int result) = 0;
@@ -55,13 +55,13 @@ int _padTotalCurr = 0;
 int _padModeMtap = 0;
 int _padChanStart = 0;
 int _padChanStop = 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 int _padFixResult[2] = { -1, -1 };
 #endif
 static volatile struct IntrReg *intr = (struct IntrReg *)INTR_STAT_ADDR;
 static SerialRegisters *sio = (SerialRegisters *)SIO0_REG_BASE;
 static int vsyncSeen = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 /* 12 bytes no code reads. */
 static int unusedZeros[3] = { 0, 0, 0 };
 #else
@@ -70,7 +70,7 @@ static int s_rx;
 #endif
 static struct IntrChainEntry vsyncChainEntry;
 /* [2] and [3]: nothing reads them. */
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 static int disabledVsyncs[4];
 #else
 static int disabledVsyncs[2];
@@ -100,7 +100,7 @@ static int disabledVsyncs[2];
 static void advanceSioTransfer(PadState *pad);
 static long testVsync(void);
 static long pollPadsOnVsync(void);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#ifdef LIBPAD_PRE42
 static void padStartPoll(void);
 static int waitAckInt(void);
 #endif
@@ -154,7 +154,7 @@ static long testVsync(void)
 
 static long pollPadsOnVsync(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
     int channel;
 
     vsyncSeen = 1;
@@ -231,7 +231,7 @@ void _padStopCom(void)
     ExitCriticalSection();
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#ifdef LIBPAD_PRE42
 static void padStartPoll(void)
 {
     _padSioState = 0;
@@ -247,7 +247,7 @@ int _padInitSioMode(PadState *pad)
     sio->control = 0;
     sio->mode = SIO_MODE_8BIT_X1;
     sio->baud = SIO_STANDARD_BAUD;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
     if (pad->controllerType == 8)
         setRC2wait(80);
     else
@@ -280,7 +280,7 @@ int _padInitSioMode(PadState *pad)
         }
         intr->stat = ~INTR_MASK_PAD_MEMCARD;
     }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#ifdef LIBPAD_PRE42
     _padFuncSendAuto(pad);
 #endif
     if (pad->commandHold && pad->command)
@@ -291,7 +291,7 @@ int _padInitSioMode(PadState *pad)
 
 static void advanceSioTransfer(PadState *pad)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
     int result = padIntFunc[_padSioState++](pad);
 
     if (result >= 0) {
@@ -315,7 +315,7 @@ static void advanceSioTransfer(PadState *pad)
 #endif
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 int _padSioRW(PadState *pad, int tx)
 {
     int rx;

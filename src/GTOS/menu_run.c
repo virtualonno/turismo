@@ -1,66 +1,67 @@
 /* Menu start-up: making a menu current, giving it its first screen, and running the menu loop. */
+#include "menu_context.h"
+#include "frame_loop.h"
+#include "gtos_internal.h"
 
-extern int g_gtos_active_menu_ctx;
-int ot_pool_insert();
-void player_pad_init();
+int ot_pool_insert(struct OtNode *);
+void player_pad_init(PadState *);
+int invoke_callback(int (*)());
 
-static void menu_activate(int menu)
+static void menu_activate(struct MenuContext *menu)
 {
-    *(int *)(menu + 0xa8) = 0;
-    *(int *)(menu + 0xac) = 0x1001;
-    ot_pool_insert(menu + 0xa0);
-    player_pad_init(menu + 2);
-    player_pad_init(menu + 0x4c);
-    *(char *)(menu + 0x101) = 0;
-    *(char *)(menu + 0x103) = 0;
+    menu->ot_node.prio = 0;
+    menu->ot_node.len = 0x1001;
+    ot_pool_insert(&menu->ot_node);
+    player_pad_init(&menu->pad[0]);
+    player_pad_init(&menu->pad[1]);
+    menu->exiting = 0;
+    menu->slide = MENU_SCREEN_SLIDE_NONE;
     g_gtos_active_menu_ctx = menu;
 }
 
-int invoke_callback();
-
-void menu_first_screen(int menu, int screen)
+void menu_first_screen(int menu_addr, int screen_addr)
 {
-    invoke_callback(*(int *)(screen + 0x10));
-    *(char *)(menu + 0x112) = 1;
-    *(short *)(menu + 0x10a) = 0x140;
-    *(short *)(menu + 0x10c) = 0xf0;
-    *(short *)(menu + 0x10e) = 0x1b;
-    *(char *)(menu + 0x100) = 0;
-    *(int *)(menu + 0xc0) = screen;
-    *(short *)(menu + 0x110) = 0xc;
+    struct MenuContext *menu = (struct MenuContext *)menu_addr;
+    struct GTScreenDescriptor *screen = (struct GTScreenDescriptor *)screen_addr;
+
+    invoke_callback(screen->init);
+    menu->use_bmp_header = 1;
+    menu->width = 320;
+    menu->height = 240;
+    menu->step_x = 27;
+    menu->depth = 0;
+    menu->screens[0] = screen;
+    menu->step_y = 12;
 }
 
-extern char g_gtos_menu_stack_depth;
-extern short g_gtos_menu_viewport_w;
-extern short g_gtos_menu_viewport_h;
-extern short g_gtos_menu_grid_cols;
-extern short g_gtos_menu_grid_rows;
-extern char g_gtos_menu_bg_scroll_flag;
-
-static void menu_first_screen_compact(int menu, int screen)
-{
-    invoke_callback(*(int *)(screen + 0x10));
-    g_gtos_menu_stack_depth = 0;
-    *(int *)(menu + 0xc0) = screen;
-    g_gtos_menu_viewport_w = 0x140;
-    g_gtos_menu_viewport_h = 0xd0;
-    g_gtos_menu_grid_cols = 0x14;
-    g_gtos_menu_bg_scroll_flag = 0;
-    g_gtos_menu_grid_rows = 0xd;
-}
-
-void menu_init();
-int frame_loop_exec();
-
+extern char g_gtos_menu_stack_depth[1];
+extern short g_gtos_menu_viewport_w[1];
+extern short g_gtos_menu_viewport_h[1];
+extern short g_gtos_menu_grid_cols[1];
+extern short g_gtos_menu_grid_rows[1];
+extern char g_gtos_menu_bg_scroll_flag[1];
 extern char g_gtos_menu_xa_bgm_active;
-extern char g_gtos_menu_ctx_storage[];
+
+static void menu_first_screen_compact(struct MenuContext *menu, struct GTScreenDescriptor *screen)
+{
+    invoke_callback(screen->init);
+    g_gtos_menu_stack_depth[0] = 0;
+    menu->screens[0] = screen;
+    g_gtos_menu_viewport_w[0] = 320;
+    g_gtos_menu_viewport_h[0] = 208;
+    g_gtos_menu_grid_cols[0] = 20;
+    g_gtos_menu_bg_scroll_flag[0] = 0;
+    g_gtos_menu_grid_rows[0] = 13;
+}
+
+void menu_init(FrameLoop *);
 
 int menu_run(void)
 {
-    int loop[10];
+    FrameLoop loop;
 
     g_gtos_menu_xa_bgm_active = 0;
-    menu_init((int)loop);
-    menu_activate((int)g_gtos_menu_ctx_storage);
-    return -(frame_loop_exec((int)loop) == 2);
+    menu_init(&loop);
+    menu_activate((struct MenuContext *)g_gtos_menu_ctx_storage);
+    return -(frame_loop_exec(&loop) == 2);
 }

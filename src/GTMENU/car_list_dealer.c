@@ -1,11 +1,13 @@
 /* The dealer's car list: every car of one maker in the car database that matches the
    dealer's codes and has a car code, appended to the primary car list. */
 #include "car_list.h"
+#include "gtmenu_internal.h"
 
-extern char g_gtmenu_car_list_primary[];
 int find_carcode_index(int);
-struct CarListItem *item_list_alloc_node(void);
-void item_list_append(void *, struct CarListItem *);
+int item_list_alloc_node(void);
+struct MenuItemLinkList;
+struct MenuItemLinkNode;
+void item_list_append(struct MenuItemLinkList *list, struct MenuItemLinkNode *node);
 
 void car_list_add_dealer(char maker, int list_type, char code_letter, int flag)
 {

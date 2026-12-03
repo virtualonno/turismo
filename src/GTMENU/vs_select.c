@@ -1,14 +1,14 @@
 /* Local view of the VS screen state: its leading bytes up to the 2PBATTLE selection. */
+#include "gtmenu_internal.h"
+
 struct VsState {
     char lead_before_selection_padding[10];
     short selection;
 };
-extern char *g_gtmenu_hovered_link_cmd;
 static char *vs_selection_commands[11] = {
     "VS_C1", "VS_C2", "VS_C3", "VS_C4", "VS_C5",
     "VS_C6", "VS_C7", "VS_C8", "VS_C9", "VS_CA", "NONE",
 };
-extern struct VsState *g_gtmenu_vs_state_ptr;
 int gtmenu_strcasecmp(char *, char *);
 
 void vs_set_selection(void)

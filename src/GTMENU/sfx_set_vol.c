@@ -1,4 +1,4 @@
-extern int se_volume;
+#include "gtmenu_internal.h"
 
 static void sfx_set_volume(int volume)
 {

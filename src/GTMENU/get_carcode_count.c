@@ -1,9 +1,10 @@
 #include "system_dat.h"
+#include "gtmenu_internal.h"
 
 int get_carcode_count(void)
 {
-    int v1;
+    int count;
 
-    v1 = carcode_count;
-    return v1;
+    count = carcode_count;
+    return count;
 }

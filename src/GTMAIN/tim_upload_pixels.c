@@ -1,7 +1,9 @@
-struct TimImg {
-    int size;
-    unsigned short x, y, w, h;
-};
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "tim_block.h"
+#include "gtmain_internal.h"
+
 struct TimUploadTpageInfo {
     char pad[0x12];
     unsigned short tx : 4;
@@ -12,15 +14,13 @@ struct TimUploadTpageInfo {
     unsigned short u;
     unsigned short v;
 };
-void LoadImage(unsigned short *, void *);
-void DrawSync(int);
 
-char *tim_upload_pixels(struct TimUploadTpageInfo *a0, char *a1, int *a2)
+char *tim_upload_pixels(struct TimUploadTpageInfo *info, char *tim_data, int *tim_hdr)
 {
     int tp;
-    struct TimImg *img = (struct TimImg *)a1;
+    TimBlock *img = (TimBlock *)tim_data;
     unsigned short rect[4];
-    switch (a2[1] & 7) {
+    switch (tim_hdr[1] & 7) {
     case 0: tp = 0; break;
     case 1: tp = 1; break;
     case 2: tp = 2; break;
@@ -30,12 +30,12 @@ char *tim_upload_pixels(struct TimUploadTpageInfo *a0, char *a1, int *a2)
     rect[1] = img->y;
     rect[2] = img->w;
     rect[3] = img->h;
-    LoadImage(rect, a1 + 12);
+    LoadImage(rect, tim_data + 12);
     DrawSync(0);
-    a0->tx = img->x >> 6;
-    a0->ty = img->y >> 8;
-    a0->tp = tp;
-    a0->u = (img->x & 0x3f) << (2 - tp);
-    a0->v = img->y;
-    return a1 + img->size;
+    info->tx = img->x >> 6;
+    info->ty = img->y >> 8;
+    info->tp = tp;
+    info->u = (img->x & 0x3f) << (2 - tp);
+    info->v = img->y;
+    return tim_data + img->bnum;
 }

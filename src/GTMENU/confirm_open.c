@@ -47,16 +47,14 @@ static char *confirm_pages[26] = {
 extern unsigned short g_gtmenu_prev_page_id;
 extern unsigned short g_gtmenu_cur_page_id;
 extern unsigned short g_gtmenu_cur_page_sub_id;
-#if defined(VERSION_US)
-int car_logo_load_current_us(void);
-#elif defined(VERSION_EU)
-int car_logo_load_current_eu(void);
+#ifdef VERSION_WEST
+int car_logo_load_current_west(void);
 #else
 int car_logo_load_current(void);
 #endif
 void load_menu_page(char *);
 
-void confirm_open(int kind, int a1, short return_page, char a3)
+void confirm_open(int kind, int subject_text, short return_page, char subject_kind)
 {
     void (**handler)(MenuEvent *);
     void (*previous)(MenuEvent *);
@@ -64,8 +62,7 @@ void confirm_open(int kind, int a1, short return_page, char a3)
     unsigned short prev_page;
 
     handler = &g_gtmenu_active_event_handler;
-    __asm__("" : "=r"(handler) : "0"(handler));
-    g_gtmenu_confirm_subject_text = a1;
+    g_gtmenu_confirm_subject_text = subject_text;
     previous = *handler;
     confirm_active = 1;
     *handler = confirm_event;
@@ -73,7 +70,7 @@ void confirm_open(int kind, int a1, short return_page, char a3)
     prev_page = g_gtmenu_cur_page_id;
     g_gtmenu_cur_page_id = 658;
     confirm_return_page = return_page;
-    g_gtmenu_confirm_subject_kind = a3;
+    g_gtmenu_confirm_subject_kind = subject_kind;
     confirm_kind = kind;
     g_gtmenu_confirm_show_power_diff = 0;
     g_gtmenu_cur_page_sub_id = 0;
@@ -83,10 +80,8 @@ void confirm_open(int kind, int a1, short return_page, char a3)
     g_gtmenu_prev_page_id = prev_page;
     switch (kind) {
     case 9:
-#if defined(VERSION_US)
-        car_logo_load_current_us();
-#elif defined(VERSION_EU)
-        car_logo_load_current_eu();
+#ifdef VERSION_WEST
+        car_logo_load_current_west();
 #else
         car_logo_load_current();
 #endif

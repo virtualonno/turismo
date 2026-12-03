@@ -1,4 +1,6 @@
-int font_draw_mono_string();
+#include "race_font.h"
+
+void font_draw_mono_string(int ot, int x, int y, char *s);
 int font_set_face();
 int font_set_tint();
 int draw_rect_poly();
@@ -22,7 +24,7 @@ void draw_gear(int ctx, int x, int y, int box, unsigned char *car)
     if (flag != 1) {
         color = 0x2040;
     }
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     font_set_tint(color);
     font_draw_mono_string(ctx, x, y, text);
     draw_rect_poly(ctx, box, 0);

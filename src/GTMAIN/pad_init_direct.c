@@ -1,6 +1,6 @@
-extern char g_gtmain_pad_driver_state[];
-extern char g_gtmain_pad_dma_buf[];
-int crt_memset();
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 void PadInitDirect();
 void PadStartCom();
 

@@ -1,24 +1,17 @@
 /* Car-info screen: carry out a CARINFO_* page command. */
 #include "carinfo.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-extern char g_gtmenu_carinfo_confirm_text[];
-extern char g_gtmenu_carinfo_car_record[];
-extern char g_gtmenu_carinfo_perf_stats[];
-extern char g_gtmenu_carinfo_car_spec[];
-extern int g_gtmenu_hovered_link_cmd;
 int menu_play_sfx_gtmenu();
-int carinfo_close();
+void carinfo_close(void);
 void carinfo_leave();
 void carinfo_select_garage_car();
 int car_preview_get_color_gtmenu();
 int car_preview_color_count_gtmenu();
 void car_preview_next_color_gtmenu();
-void carinfo_more_open_jp();
-void carinfo_more_open();
-void car_spec_open();
 void confirm_open();
 int dispatch_menu_command();
-int strcmp();
 
 int carinfo_command(void)
 {

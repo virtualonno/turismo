@@ -1,8 +1,8 @@
 #include "psx_hw.h"
+#include "gtmenu_internal.h"
 
 static short saved_x[2] = {0, 0};
 static short saved_y[2] = {0, 0};
-extern unsigned short g_gtmenu_cur_page_id;
 extern int g_gtmenu_bg_redraw_flag;
 struct CursorState {
     char lead_padding[24];
@@ -10,12 +10,6 @@ struct CursorState {
     unsigned char draw_active;
 };
 extern struct CursorState g_gtmenu_cursor_render_state;
-void page_widgets_draw(int);
-int scroll_list_is_active_gtmenu(void);
-void draw_pulsing_sprite(int, int, int);
-void draw_background_tiles(int, short);
-void cursor_save_bg();
-void cursor_restore_bg();
 
 void draw_cursor(int ot, short x, short y, int save_bg, int by_field)
 {

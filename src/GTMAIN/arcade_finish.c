@@ -1,9 +1,13 @@
 extern int replay_mode;
 extern short g_gtmain_finish_phase;
-extern int g_gtmain_finish_phase_timer;
+extern short g_gtmain_finish_phase_timer;
 extern int frame_rate;
 void sort_race_standings();
 void record_player_positions();
+
+enum {
+    ARCADE_FIN_PHASE_START = 7
+};
 
 void arcade_finish(void)
 {
@@ -12,8 +16,8 @@ void arcade_finish(void)
 
     fps = frame_rate;
     v2 = replay_mode;
-    *(short *)&g_gtmain_finish_phase = 7;
-    *(short *)&g_gtmain_finish_phase_timer = (short)((fps << 3) - fps);
+    *(short *)&g_gtmain_finish_phase = ARCADE_FIN_PHASE_START;
+    g_gtmain_finish_phase_timer = (short)((fps << 3) - fps);
     if (v2 == 0) {
         sort_race_standings();
         record_player_positions();

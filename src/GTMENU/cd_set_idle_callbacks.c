@@ -1,5 +1,8 @@
 /* The CD driver's state, and the routine that returns the drive to its idle callbacks. */
 #include "cd_read_async.h"
+#include <sys/types.h>
+#include <libcd.h>
+#include "gtmenu_internal.h"
 
 struct CdDriverState g_gtmenu_cd_driver_state = {
     cd_read_default_sector_cb, 0x7fff, 0, 0, 0, 4, 0, 1, 0, 0, 0x801fff00,
@@ -16,9 +19,6 @@ asm("\t.globl\tg_gtmenu_cd_probe_fsm_state\ng_gtmenu_cd_probe_fsm_state = g_gtme
 asm("\t.globl\tg_gtmenu_cd_disc_ready_state\ng_gtmenu_cd_disc_ready_state = g_gtmenu_cd_driver_state + 12\n");
 asm("\t.globl\tg_gtmenu_cd_mode_param\ng_gtmenu_cd_mode_param = g_gtmenu_cd_driver_state + 16\n");
 asm("\t.globl\tg_gtmenu_exec_stack_top\ng_gtmenu_exec_stack_top = g_gtmenu_cd_driver_state + 20\n");
-void cd_idle_sync_cb(unsigned char intr, int *result);
-int CdSyncCallback();
-int CdReadyCallback();
 int cd_set_idle_callbacks(void)
 {
     CdSyncCallback((int)cd_idle_sync_cb);

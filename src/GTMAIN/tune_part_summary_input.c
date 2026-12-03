@@ -1,90 +1,20 @@
 #include "gt_screen_descriptor.h"
 #include "player_pad.h"
-struct CommandInput {
-    char active;
-    char pad;
-    unsigned short selection[2];
-    unsigned short pressed;
-};
+#include "gtmain_internal.h"
+#include "tune_setting.h"
+#include "part_table.h"
 struct MenuSelection {
     unsigned char value;
     char pad;
     unsigned char capped;
     int item;
 };
-struct MenuScreen {
-    int flags;
-    char *title;
-    int (*update)();
-    int (*draw)();
-    int (*init)();
-    int (*resume)();
-    int screen_id;
-};
-struct PartRow {
-    unsigned short part;
-    unsigned char row_tail_padding[6];
-};
-typedef struct {
-    char count;
-    char before_cursor_padding[0xc];
-    char cursor;
-    char prev_cursor;
-} MenuCursor;
 
 
-extern char *g_gtmain_menu_runner_ptr;
-extern int g_gtmain_tune_submenu_state;
-extern char g_gtmain_tune_part_preview_style[];
-extern int *g_gtmain_tune_part_desc_ptrs;
-extern struct PartRow g_gtmain_tune_part_rows[];
-extern unsigned char g_gtmain_tune_part_category_id;
 extern struct GTScreenDescriptor tune_setup_screen;
-struct PartLabel {
-    short part;
-    char *label;
-};
-struct PartLabelLink {
-    int item;
-    struct PartLabel *slot;
-};
 extern struct PartLabel *k_gtmain_tune_suspension_opt_tables[], *k_gtmain_tune_engine_opt_tables[], *k_gtmain_tune_drivetrain_opt_tables[], *k_gtmain_tune_aspiration_opt_tables[];
 extern unsigned char k_gtmain_tune_suspension_cat_ids[], k_gtmain_tune_engine_cat_ids[], k_gtmain_tune_drivetrain_cat_ids[], k_gtmain_tune_aspiration_cat_ids[];
 
-struct TuneSpriteEntry {
-    int f0;
-    int f4;
-    int f8;
-    int fc;
-};
-typedef struct {
-    unsigned char f0;
-    unsigned char f1;
-    unsigned char mid_padding[6];
-    int w8;
-    int wc;
-} TuneMenuSpriteInfo;
-struct TuneCursorHeader {
-    unsigned int w0;
-    unsigned char *order;
-    void *icons;
-    unsigned int wc;
-    unsigned int w10;
-};
-struct TuneGroupMenu {
-    int count;
-    void *links;
-    char *title;
-    char *front_label;
-    char *rear_label;
-    unsigned int flags;
-};
-struct TunePartListMenu {
-    unsigned char b0, b1, b2, b3;
-    void *options;
-    unsigned int w8;
-    unsigned int wc;
-};
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -99,70 +29,65 @@ extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
 extern struct PartLabelLink g_gtmain_tune_suspension_links[], g_gtmain_tune_engine_links[], g_gtmain_tune_drivetrain_links[], g_gtmain_tune_aspiration_links[];
 extern struct PartLabel g_gtmain_tune_tire_options[];
 
-extern char g_tune_txt_80076480[];
-extern char g_tune_txt_80076490[];
-extern char g_tune_txt_800764D0[];
-extern char g_tune_txt_800764DC[];
-extern char g_tune_txt_800764EC[];
-extern char g_tune_txt_800764FC[];
-extern char g_tune_txt_8007650C[];
-extern char g_tune_txt_8007651C[];
-extern char g_tune_txt_8007652C[];
-extern char g_tune_txt_80076538[];
-extern char g_tune_txt_80076544[];
-extern char g_tune_txt_80076550[];
-extern char g_tune_txt_80076560[];
-extern char g_tune_txt_80076574[];
-extern char g_tune_txt_800765B4[];
-extern char g_tune_txt_800766D0[];
-extern char g_tune_txt_800766D8[];
-extern char g_tune_txt_800766E0[];
-extern char g_tune_txt_800766E8[];
-extern char g_tune_txt_800766F4[];
-extern char g_tune_txt_80076700[];
-extern char g_tune_txt_8007670C[];
-extern char g_tune_txt_80076718[];
-extern char g_tune_txt_80076724[];
-extern char g_tune_txt_80076730[];
-extern char g_tune_txt_8007673C[];
-extern char g_tune_txt_80076744[];
-extern char g_tune_txt_80076750[];
-extern char g_tune_txt_80076760[];
-extern char g_tune_txt_8007681C[];
-extern char g_tune_txt_80076828[];
-extern char g_tune_txt_80076868[];
-extern char g_tune_txt_80076878[];
-extern char g_tune_txt_80076888[];
-extern char g_tune_txt_80076894[];
-extern char g_tune_txt_800768A0[];
-extern char g_tune_txt_800768B0[];
-extern char g_tune_txt_800768C0[];
-extern char g_tune_txt_800768CC[];
-extern char g_tune_txt_800768D4[];
-extern char g_tune_txt_800768E4[];
-extern char g_tune_txt_800768F4[];
-extern char g_tune_txt_80076914[];
-extern char g_tune_txt_80076920[];
-extern char g_tune_txt_8007692C[];
-extern char g_tune_txt_80076934[];
-extern char g_tune_txt_80076940[];
-extern char g_tune_txt_80076950[];
-extern char g_tune_txt_8007695C[];
-extern char g_tune_txt_80076964[];
-extern char g_tune_txt_80076974[];
-extern char g_tune_txt_80076984[];
-extern char g_tune_txt_80076994[];
-extern char g_tune_txt_800769A0[];
-extern char g_tune_txt_800769A8[];
-extern char g_tune_txt_800769B8[];
-extern char g_tune_txt_80076F70[];
-extern char g_tune_txt_80076F7C[];
-extern char g_tune_txt_80076F94[];
-extern char g_tune_txt_80076FA0[];
+extern char k_gt_tune_title_stabilizer[];
+extern char k_gt_tune_title_brake_balance[];
+extern char k_gt_tune_title_tires[];
+extern char k_gt_tune_title_brake_type[];
+extern char k_gt_tune_title_suspension_type[];
+extern char k_gt_tune_title_computer[];
+extern char k_gt_tune_title_turbine_type[];
+extern char k_gt_tune_title_na_tuning[];
+extern char k_gt_tune_title_gear_type[];
+extern char k_gt_tune_title_flywheel[];
+extern char k_gt_tune_title_clutch[];
+extern char k_gt_tune_title_drive_shaft[];
+extern char k_gt_tune_title_muffler[];
+extern char k_gt_tune_title_intercooler[];
+extern char k_gt_tune_desc_default_parts[];
+extern char k_gt_tune_cur_tires[];
+extern char k_gt_tune_cur_brake_type[];
+extern char k_gt_tune_cur_brake_controller[];
+extern char k_gt_tune_cur_suspension_type[];
+extern char k_gt_tune_cur_stabilizers[];
+extern char k_gt_tune_cur_computer[];
+extern char k_gt_tune_cur_turbine_type[];
+extern char k_gt_tune_cur_na_tuning[];
+extern char k_gt_tune_cur_gear_type[];
+extern char k_gt_tune_cur_flywheel[];
+extern char k_gt_tune_cur_clutch[];
+extern char k_gt_tune_cur_drive_shaft[];
+extern char k_gt_tune_cur_muffler[];
+extern char k_gt_tune_cur_intercooler[];
+extern char k_gt_tune_desc_semi_racing_tires[];
+extern char k_gt_tune_desc_racing_tires[];
+extern char k_gt_tune_desc_carbon_brake_pads[];
+extern char k_gt_tune_desc_brake_balance[];
+extern char k_gt_tune_desc_susp_street_spec[];
+extern char k_gt_tune_desc_susp_circuit_spec[];
+extern char k_gt_tune_desc_susp_full_custom[];
+extern char k_gt_tune_desc_stabilizer_roll[];
+extern char k_gt_tune_desc_sports_computer[];
+extern char k_gt_tune_desc_lightly_modified[];
+extern char k_gt_tune_desc_turbo_racing[];
+extern char k_gt_tune_desc_turbo_0_400[];
+extern char k_gt_tune_desc_turbo_max_speed[];
+extern char k_gt_tune_desc_na_light_racing[];
+extern char k_gt_tune_desc_na_heavy_racing[];
+extern char k_gt_tune_desc_gear_close_ratio[];
+extern char k_gt_tune_desc_gear_super_close[];
+extern char k_gt_tune_desc_gear_full_custom[];
+extern char k_gt_tune_desc_flywheel_response[];
+extern char k_gt_tune_desc_clutch_power[];
+extern char k_gt_tune_desc_clutch_twin_blade[];
+extern char k_gt_tune_desc_clutch_triple_blade[];
+extern char k_gt_tune_desc_carbon_prop_shaft[];
+extern char k_gt_tune_desc_muffler_sports[];
+extern char k_gt_tune_desc_muffler_competition[];
+extern char k_gt_tune_desc_muffler_racing[];
+extern char k_gt_tune_desc_intercooler_high_cap[];
 
 extern TuneMenuSpriteInfo g_gtmain_tune_part_preview_sprites[12];
 extern unsigned char g_tune_cursor_order[12];
-extern struct TuneCursorHeader g_gtmain_change_parts_group_cursor;
 extern struct TuneGroupMenu g_tune_group_0;
 extern char *g_tune_help_0[6];
 extern struct TuneGroupMenu g_tune_group_1;
@@ -171,7 +96,6 @@ extern struct TuneGroupMenu g_tune_group_2;
 extern char *g_tune_help_2[4];
 extern struct TuneGroupMenu g_tune_group_3;
 extern char *g_tune_help_3[2];
-extern char **k_gtmain_tune_group_help_tables[4];
 extern char *g_tune_desc_0[9];
 extern char *g_tune_desc_1[2];
 extern char *g_tune_desc_2[2];
@@ -195,7 +119,6 @@ extern int *k_gtmain_tune_suspension_desc_tables[6];
 extern int *k_gtmain_tune_engine_desc_tables[3];
 extern int *k_gtmain_tune_drivetrain_desc_tables[4];
 extern int *k_gtmain_tune_aspiration_desc_tables[2];
-extern struct TunePartListMenu g_gtmain_tune_part_list_menu;
 extern char *k_gtmain_tune_suspension_part_titles[6];
 extern char *k_gtmain_tune_engine_part_titles[3];
 extern char *k_gtmain_tune_drivetrain_part_titles[4];
@@ -207,14 +130,12 @@ extern unsigned char k_gtmain_tune_aspiration_icon_ids[4];
 
 extern void tune_part_groups_refresh(void), menu_bgm_poll(void);
 extern void menu_set_fade_speed(int), menu_play_sfx_gtmain(int);
-extern void menu_stack_replace(int);
-extern int menu_stack_push(int);
-extern void setup_page_reset(int);
 extern int tune_icon_menu_input(MenuCursor *, PadState *);
 struct SetupPage;
 extern int setup_page_select(struct SetupPage *, PadState *);
-extern int tune_group_menu(int);
-extern void tune_populate_part_slots();
+struct PartSlotState;
+struct PartSlot;
+extern void tune_populate_part_slots(struct PartSlotState *state, struct PartSlot *slots, int slotCount, int category);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_str_tune_change_parts_title[];
@@ -222,10 +143,6 @@ extern char g_gtmain_str_tune_change_parts_title[];
 extern char k_gtmain_jp_change_parts_title[];
 #endif
 
-int tune_part_list_input(void);
-int tune_part_list_draw(int, int, int, int, int);
-int tune_part_list_init(void);
-int menu_screen_noop(void);
 
 struct MenuScreen g_gtmain_part_list_screen_desc = {
     0x200,
@@ -247,9 +164,6 @@ extern char g_gtmain_pitmenu_locale_text_bank[], g_gtmain_str_skip_qualify_promp
 extern char k_gtmain_jp_qualify_entry_title[];
 #define DETAILS_TITLE k_gtmain_jp_qualify_entry_title
 #endif
-int tune_details_init(void);
-int tune_details_input(void);
-int tune_details_draw(int, int, int, int, int);
 static struct MenuScreen tune_details_screen = {
     0x200, DETAILS_TITLE, tune_details_input, tune_details_draw, tune_details_init, menu_screen_noop, 23,
 };
@@ -303,7 +217,7 @@ int tune_part_summary_input(void)
                 /* fall through */
             default:
                 menu_play_sfx_gtmain(5);
-                setup_page_reset(tune_group_menu(*((char *)&g_gtmain_change_parts_group_cursor + 13)));
+                setup_page_reset(tune_group_menu(((MenuCursor *)&g_gtmain_change_parts_group_cursor)->cursor));
                 *(char *)&g_gtmain_tune_submenu_state = 1;
                 break;
             }
@@ -367,7 +281,7 @@ int tune_part_summary_input(void)
                     extra = k_gtmain_tune_aspiration_cat_ids[index];
                     break;
                 }
-                tune_populate_part_slots(item, g_gtmain_tune_part_rows, value, extra);
+                tune_populate_part_slots((struct PartSlotState *)item, (struct PartSlot *)g_gtmain_tune_part_rows, value, extra);
                 g_gtmain_tune_part_category_id = extra;
                 menu->item = item;
                 menu->value = value;

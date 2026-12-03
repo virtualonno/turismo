@@ -11,7 +11,8 @@ extern int frame_rate;
 void race_finish();
 void update_total_record(int);
 void update_fastest_lap(int);
-void car_mark_finished();
+void car_mark_finished(void *car);
+/* Matches lap_time_display.c included in the same GTMAIN_US/EU translation unit. */
 int format_race_time();
 
 short g_gtmain_lap_banner_style_idx = 0;
@@ -24,7 +25,7 @@ void record_lap(int car, int lap, int race_time, int lap_time)
     int fps;
 
     entry = &((CarSlot *)g_gtmain_car_slots)[car];
-    /* kept: the plain form compiles differently; cause not established */
+    /* reusing car parameter keeps lap limit in $a0 and matches halfword load */
     car = *(short *)&g_gtmain_race_lap_limit;
     if (car == 0)
         car = 100;

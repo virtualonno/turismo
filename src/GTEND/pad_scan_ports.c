@@ -3,9 +3,9 @@
    with a pad and bit 10 + port for a multitap. */
 
 #include "pad_mgr.h"
+#include "gtend_internal.h"
 
-extern unsigned char g_gtend_pad_packets[][64];
-int pad_poll_actuator();
+int pad_poll_actuator(PadMgr *mgr, int port, int idx);
 
 int pad_scan_ports(PadMgr *mgr)
 {

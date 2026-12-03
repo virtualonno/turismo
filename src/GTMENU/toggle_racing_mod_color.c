@@ -1,5 +1,5 @@
-extern signed char g_gtmenu_part_preview_livery_idx;
-void car_preview_set_color_gtmenu(int, int);
+#include "gtmenu_internal.h"
+
 
 void toggle_racing_mod_color(void)
 {

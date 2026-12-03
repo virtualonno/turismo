@@ -1,12 +1,22 @@
 #include "font_glyph.h"
+#include "texture_sprite.h"
+#include "gtos_internal.h"
 
-typedef struct {
-    unsigned char before_tpage_padding;
-    unsigned char tpage;
-    unsigned char before_wh_padding[6];
-    unsigned int wh;
-    unsigned int uv;
-} IconInfo;
+enum {
+    MENU_HDR_ALIGN_LEFT = 0,
+    MENU_HDR_ALIGN_RIGHT = 1,
+    MENU_HDR_ALIGN_CENTER = 2,
+    MENU_HDR_ALIGN_SPLASH = 3
+};
+
+enum {
+    MENU_FOOTER_DEFAULT = 0,
+    MENU_FOOTER_SELECT = 1,
+    MENU_FOOTER_CANCEL_LEFT = 2,
+    MENU_FOOTER_CANCEL_CENTER = 3,
+    MENU_FOOTER_NONE = 4
+};
+
 
 typedef struct {
     char lead_padding[1];
@@ -53,21 +63,18 @@ extern int g_gtmain_active_draw_buf_idx;
 
 int menu_palette_color(int, int);
 #if defined(VERSION_US) || defined(VERSION_EU)
-int draw_text_kerned(int, int, int, int, int);
+int draw_text_kerned(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int, int, int);
 #else
 int font_text_width(unsigned char *);
 #endif
-void call_draw_callback(int, int, int, int, int, int);
 void *add_draw_mode(unsigned int *, unsigned short);
 void *add_rect_f4(unsigned int *, unsigned int *, unsigned int);
-void *add_sprt(unsigned int *, unsigned int, unsigned int, unsigned int, unsigned int);
 void bmp_font_select(int);
 void font_set_code(int);
 void bmp_font_set_color(unsigned int);
 int font_string_width_gtos(int, char *);
 int bmp_font_draw_string(int, int, int, int);
-void *add_draw_area(unsigned int *, unsigned int, unsigned int, unsigned int);
 
 static __inline__ void draw_box_ot(MenuDrawRect *dst, unsigned int *ot, short left, short top, short right, short bottom, unsigned int col)
 {
@@ -133,15 +140,15 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             {
                 int d;
                 switch (entry->align) {
-                    case 0:
+                    case MENU_HDR_ALIGN_LEFT:
                         x = x_off + 16;
                         y = y_off + 19;
                         break;
-                    case 2:
+                    case MENU_HDR_ALIGN_CENTER:
                         d = (w >> 1) - 160;
                         x = x_off - d;
                         goto set_y19;
-                    case 1:
+                    case MENU_HDR_ALIGN_RIGHT:
                     default:
                         d = w - 304;
                         x = x_off - d;
@@ -168,8 +175,8 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             bmp_font_set_color((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
             w = font_string_width_gtos(3, str);
             x = x_off + ((320 - w) >> 1);
-            if (entry->align != 0) {
-                if (entry->align == 3) {
+            if (entry->align != MENU_HDR_ALIGN_LEFT) {
+                if (entry->align == MENU_HDR_ALIGN_SPLASH) {
                     y = y_off + 109;
                     centered = 1;
                     goto draw_sys_text;
@@ -209,14 +216,14 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             col = 0x00808080;
             if (mode == 0) {
                 switch (ctx->u102 & 0xf) {
-                    case 0:
-                    case 1:
-                    case 4:
+                    case MENU_FOOTER_DEFAULT:
+                    case MENU_FOOTER_SELECT:
+                    case MENU_FOOTER_NONE:
                         break;
-                    case 2:
+                    case MENU_FOOTER_CANCEL_LEFT:
                         add_sprt(ot, 0x00d00070, k_gtos_frontend_icon_table[4].uv, k_gtos_frontend_icon_table[4].wh, col);
                         break;
-                    case 3:
+                    case MENU_FOOTER_CANCEL_CENTER:
                         add_sprt(ot, 0x00d00078, k_gtos_frontend_icon_table[4].uv, k_gtos_frontend_icon_table[4].wh, col);
                         break;
                 }
@@ -277,16 +284,16 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             {
                 int d;
                 switch (entry->align) {
-                    case 0:
+                    case MENU_HDR_ALIGN_LEFT:
                         x = x_off + 16;
                         y = y_off + 19;
                         break;
-                    case 2:
+                    case MENU_HDR_ALIGN_CENTER:
                         d = (w >> 1) - 160;
                         x = x_off - d;
                         y = y_off + 19;
                         break;
-                    case 1:
+                    case MENU_HDR_ALIGN_RIGHT:
                     default:
                         d = w - 304;
                         x = x_off - d;
@@ -317,8 +324,8 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             bmp_font_set_color((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
             w = font_string_width_gtos(3, str);
             x = x_off + ((320 - w) >> 1);
-            if (entry->align != 0) {
-                if (entry->align == 3) {
+            if (entry->align != MENU_HDR_ALIGN_LEFT) {
+                if (entry->align == MENU_HDR_ALIGN_SPLASH) {
                     y = y_off + 109;
                     centered = 1;
                     goto draw_sys_text;
@@ -352,25 +359,25 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             col = 0x00808080;
             if (mode == 0) {
                 switch (ctx->u102 & 0xf) {
-                    case 0:
+                    case MENU_FOOTER_DEFAULT:
                         x = 112;
                         y = 4;
                         break;
-                    case 1:
+                    case MENU_FOOTER_SELECT:
                         x = 128;
                         y = 5;
                         break;
-                    case 2:
+                    case MENU_FOOTER_CANCEL_LEFT:
                         x = 128;
                         y = 5;
                         add_sprt(ot, 0x00d00030, k_gtos_frontend_icon_table[6].uv, k_gtos_frontend_icon_table[6].wh, col);
                         break;
-                    case 3:
+                    case MENU_FOOTER_CANCEL_CENTER:
                         x = 56;
                         y = 5;
                         add_sprt(ot, 0x00d00078, k_gtos_frontend_icon_table[6].uv, k_gtos_frontend_icon_table[6].wh, col);
                         break;
-                    case 4:
+                    case MENU_FOOTER_NONE:
                         y = -1;
                         break;
                 }

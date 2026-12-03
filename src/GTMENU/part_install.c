@@ -1,61 +1,56 @@
-extern char g_gtmenu_owned_parts_bitfield[];
+#include "car_list.h"
+#include "gtmenu_internal.h"
+#include "car_setup.h"
+
 void *garage_get_car(int);
 int garage_get_current_car(void);
 int part_weight_stage(short);
 #if defined(VERSION_US)
 int get_racing_mod_color_us(void);
-#define GET_COLOR_800149B4 get_racing_mod_color_us
+#define GET_RACING_MOD_COLOR get_racing_mod_color_us
 #elif defined(VERSION_EU)
 int get_racing_mod_color_eu(void);
-#define GET_COLOR_800149B4 get_racing_mod_color_eu
+#define GET_RACING_MOD_COLOR get_racing_mod_color_eu
 #else
 int get_racing_mod_color(void);
-#define GET_COLOR_800149B4 get_racing_mod_color
+#define GET_RACING_MOD_COLOR get_racing_mod_color
 #endif
-void set_part_settings();
-int car_part_slot_ptr();
+void set_part_settings(TuneCar *settings, int table, void *data);
 
-typedef struct {
-    unsigned char lead_padding[9];
-    unsigned char type;
-    unsigned short id;
-    unsigned char *data;
-} PurchasedPartInstallDesc;
-
-int part_install_purchased(PurchasedPartInstallDesc *part)
+int part_install_purchased(CarListItem *part)
 {
     int res = 0;
     char *inv = g_gtmenu_owned_parts_bitfield;
     unsigned short *car = (unsigned short *)garage_get_car(garage_get_current_car());
 
-    switch (part->type) {
-    case 0x1c:
+    switch (part->list_type) {
+    case PART_TABLE_PORT_POLISH:
         if (car[0x0f] != 0) {
             return -1;
         }
-        car[0x0f] = part->id + 1;
-        set_part_settings(car, part->type, part->data);
+        car[0x0f] = part->index + 1;
+        set_part_settings(car, part->list_type, part->entry.part);
         res = 1;
         break;
-    case 0x15:
+    case PART_TABLE_DISPLACEMENT:
         if (car[0x08] != 0) {
             return -1;
         }
-        car[0x08] = part->id + 1;
-        set_part_settings(car, part->type, part->data);
+        car[0x08] = part->index + 1;
+        set_part_settings(car, part->list_type, part->entry.part);
         res = 1;
         break;
-    case 0x0f:
+    case PART_TABLE_ENGINE_BALANCE:
         if (car[0x02] != 0) {
             return -1;
         }
-        car[0x02] = part->id + 1;
-        set_part_settings(car, part->type, part->data);
+        car[0x02] = part->index + 1;
+        set_part_settings(car, part->list_type, part->entry.part);
         res = 1;
         break;
-    case 0x19:
+    case PART_TABLE_WEIGHT_RED:
         {
-            int stage = part->data[1];
+            int stage = part->entry.part[1];
             int cur_stage = part_weight_stage((short)(car[0x0c] - 1)) - 1;
 
             if (car[0x11] != 0) {
@@ -76,12 +71,12 @@ int part_install_purchased(PurchasedPartInstallDesc *part)
                     return -2;
                 }
             }
-            car[0x0c] = part->id + 1;
-            set_part_settings(car, part->type, part->data);
+            car[0x0c] = part->index + 1;
+            set_part_settings(car, part->list_type, part->entry.part);
             res = 1;
         }
         break;
-    case 0x1e:
+    case PART_TABLE_RACING_MOD:
         if (car[0x11] != 0) {
             return -1;
         }
@@ -90,27 +85,27 @@ int part_install_purchased(PurchasedPartInstallDesc *part)
             return -4;
         }
 #endif
-        car[0x11] = part->id + 1;
-        car[0] = (car[0] & 0xfff) | (GET_COLOR_800149B4() << 12);
+        car[0x11] = part->index + 1;
+        car[0] = (car[0] & 0xfff) | (GET_RACING_MOD_COLOR() << 12);
         res = 1;
 #if defined(VERSION_US) || defined(VERSION_EU)
         car[0x0c] = 0;
-        set_part_settings(car, part->type, part->data);
+        set_part_settings(car, part->list_type, part->entry.part);
 #else
-        set_part_settings(car, part->type, part->data);
+        set_part_settings(car, part->list_type, part->entry.part);
         car[0x0c] = 0;
 #endif
         break;
     default:
-        if (((((unsigned char *)car_part_slot_ptr(inv, part->type))[part->id >> 3] >> (part->id & 7)) & 1) != 0) {
+        if (((((unsigned char *)car_part_slot_ptr(inv, part->list_type))[part->index >> 3] >> (part->index & 7)) & 1) != 0) {
             return -1;
         }
         break;
     }
 
     {
-        unsigned char *bits = (unsigned char *)car_part_slot_ptr(inv, part->type);
-        bits[part->id >> 3] |= 1 << (part->id & 7);
+        unsigned char *bits = (unsigned char *)car_part_slot_ptr(inv, part->list_type);
+        bits[part->index >> 3] |= 1 << (part->index & 7);
     }
     return res;
 }

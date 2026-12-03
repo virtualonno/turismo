@@ -1,4 +1,5 @@
 #include "gt_phys_math.h"
+#include "gtmain_internal.h"
 
 typedef struct {
     char before_pos_padding[60];
@@ -23,11 +24,6 @@ typedef struct {
     char pad_end[3380 - (40 + sizeof(CarCollisionPhysState))];
 } CarCollisionSlot;
 
-extern int g_gtmain_coll_buf_idx;
-extern int g_gtmain_coll_local_corners[2][6][5][4][2];
-extern unsigned char g_gtmain_coll_corner_valid[2][6][5][4];
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
 
 static inline void project_opponent_corners_for_car(CarCollisionSlot *cars, int i, int count)
 {

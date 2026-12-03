@@ -1,4 +1,4 @@
-extern unsigned char g_gtos_pad_latched_bufs[][64];
+#include "gtos_internal.h"
 
 unsigned char *pad_raw_buffer(unsigned int controller_idx)
 {

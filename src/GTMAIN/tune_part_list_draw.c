@@ -1,6 +1,10 @@
 /* Tune part list screen: draws the part menu with the tire compounds or the dyno chart beside it. */
 #include "menu_scroll.h"
 #include "tune_part_list.h"
+#include "part_table.h"
+#include "tune_setting.h"
+#include "gtmain_internal.h"
+#include "race_font.h"
 
 /* What the menu draw leaves for each row it drew. */
 struct MenuRowLayout {
@@ -11,35 +15,17 @@ struct MenuRowLayout {
     char tail_padding[36];
 };
 
-typedef struct {
-    unsigned char f0;
-    unsigned char f1;
-    unsigned char mid_padding[6];
-    int w8;
-    int wc;
-} TuneMenuSpriteInfo;
 
 extern TuneMenuSpriteInfo g_gtmain_tune_part_preview_sprites[];
-struct PartLabel {
-    short part;
-    char *label;
-};
 extern struct PartLabel g_gtmain_tune_tire_options[];
 struct TunePartListMenu;
-extern struct TunePartListMenu g_gtmain_tune_part_list_menu;
-extern char g_gtmain_tune_part_preview_style[];
-extern int *g_gtmain_tune_part_desc_ptrs;
-extern unsigned char g_gtmain_tune_part_category_id;
 extern struct TunePartList g_gtmain_menu_work_area;
 
 int menu_gray_color();
 void scroll_menu_draw();
-void tune_help_text_draw();
-void tire_compound_draw();
-void dyno_chart_draw();
 void font_set_face();
 void font_set_tint();
-void *add_tpage_prim(unsigned int *ot, unsigned short arg1);
+void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
 void *add_sprite_prim();
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -80,7 +66,7 @@ int tune_part_list_draw(int ot, int x, int y, int fb_y, int shade)
     scroll_menu_draw(ot, &g_gtmain_tune_part_list_menu, list_x, list_y, fb_y, shade, 1, &rows);
     switch (g_gtmain_tune_part_category_id) {
     case 34:
-        font_set_face(2);
+        font_set_face(RACE_FONT_12);
         for (i = 0; i < 9; i++) {
             font_set_tint(menu_gray_color(rows.shade[i]));
             tire_compound_draw(ot, x + 152, rows.y[i], ((struct ScrollMenuItem *)g_gtmain_tune_tire_options)[i].param);

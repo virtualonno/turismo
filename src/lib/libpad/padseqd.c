@@ -1,6 +1,6 @@
 #include "pad_int.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 static int sendAuto(PadState *pad);
 static void recvAuto(PadState *pad);
 #else
@@ -14,12 +14,12 @@ void _padInitDirSeq(void)
 {
     _padFuncSendAuto = (int (*)(PadState *))sendAuto;
     _padFuncChkEng = checkEngaged;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
     _padFuncRecvAuto = recvAuto;
 #endif
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 static int sendAuto(PadState *pad)
 #else
 static void sendAuto(PadState *pad)
@@ -27,7 +27,7 @@ static void sendAuto(PadState *pad)
 {
     if (pad->rxBuffer[0] == 0xf3 && pad->controllerType == 0) {
         _padCmdParaMode(pad, 0);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
         return 0;
 #else
         return;
@@ -52,12 +52,12 @@ static void sendAuto(PadState *pad)
             _padSendAtLoadInfo(pad);
         break;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
     return 0;
 #endif
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
 static void recvAuto(PadState *pad)
 #else
 void _dirRecvAuto(PadState *pad)
@@ -132,14 +132,14 @@ void _dirFailAuto(PadState *pad, int result)
             ++pad->retries;
             return;
         }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
         if (pad->configState != 0)
 #endif
             _padFuncClrInfo(pad);
     }
 
     if (pad->rxBuffer[0] != 0xf3) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifndef LIBPAD_PRE42
         pad->resultBuffer[0] = 255;
 #else
         pad->resultBuffer[0] = result;

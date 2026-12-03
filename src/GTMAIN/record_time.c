@@ -1,4 +1,5 @@
 /* One record time row: a rule in the row colour, its label and the record entry's time. */
+#include "race_font.h"
 int menu_palette_color_gtmain();
 int menu_gray_color();
 int draw_spaced_text();
@@ -27,7 +28,7 @@ void draw_record_time(int layer, int x, int y, int fade, TimeEntry *entry, const
     short top, right;
     int left, half;
 
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     top = y - 2;
     right = x + 197;
     left = x - 122;

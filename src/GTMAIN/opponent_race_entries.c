@@ -1,6 +1,6 @@
 #include "race_entry.h"
+#include "gtmain_internal.h"
 
-extern unsigned short g_gtmain_ai_car_packed_base[];
 
 void setup_opponent_race_entries(void)
 {

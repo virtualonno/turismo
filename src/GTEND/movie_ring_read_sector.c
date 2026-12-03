@@ -1,3 +1,6 @@
+#include <sys/types.h>
+#include <libcd.h>
+
 typedef struct {
     int flags;
     short read_index;
@@ -19,12 +22,11 @@ typedef struct {
     unsigned int end_frame;
     unsigned int tail_reserved;
 } StrHdr;
-void CdGetSector(void *, int);
 
 int movie_ring_read_sector(StrBuf *s)
 {
     int raw[10];
-    register StrHdr *hdr __asm__("$5");
+    StrHdr *hdr;
     unsigned int m0, m1;
 
     CdGetSector(raw, 10);
@@ -38,7 +40,7 @@ int movie_ring_read_sector(StrBuf *s)
         int flags;
         int cur_chunk;
         unsigned int cur_frame;
-        register int dst __asm__("$4");
+        int dst;
         int next_dst;
         short idx;
         short count;
@@ -103,7 +105,6 @@ int movie_ring_read_sector(StrBuf *s)
         s->count = count;
         {
             int ret = flags & 4;
-            __asm__("" : "=r"(ret) : "0"(ret));
             return ret != 0;
         }
     }

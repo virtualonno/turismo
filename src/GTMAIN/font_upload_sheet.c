@@ -2,21 +2,11 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-typedef struct {
-    int glyphs_reserved;
-    int kerns_reserved;
-    unsigned short clut;
-    unsigned int tp_id : 5;
-    unsigned int abr : 2;
-    unsigned int tp : 2;
-    unsigned int pad_tp : 7;
-    unsigned char r, g, b, code;
-    int cursor_state_reserved[4];
-} TexInfo;
+#include "gt_crt.h"
+#include "font_glyph.h"
 void *lz_decompress(void *, void *, int);
-void crt_memset(void *, int, int);
 
-void font_upload_sheet(TexInfo *info, unsigned int page, void *src)
+void font_upload_sheet(BitmapFontAtlas *info, unsigned int page, void *src)
 {
     RECT rect;
     unsigned char buf[0x8000];
@@ -31,15 +21,15 @@ void font_upload_sheet(TexInfo *info, unsigned int page, void *src)
     LoadImage(&rect, lz_decompress(buf, src, 0x8000));
     crt_memset(info, 0, 32);
     {
-        register unsigned int col __asm__("$7");
+        unsigned int col;
         info->clut = (tx >> 4) | (ty << 6);
         info->code = 0x64;
         info->tp_id = page;
         info->abr = 1;
         info->tp = 0;
         col = 0x80808000;
-        /* kept: the plain form compiles differently; cause not established */
-        __asm__ volatile("swl %0, 14(%1)" : : "r"(col), "r"(info) : "memory");
+        /* unaligned 24-bit store writes r/g/b while preserving sprite command byte */
+        __asm__ volatile("swl %1, %0" : "=m"(info->b) : "r"(col) : "memory");
     }
     DrawSync(0);
 }

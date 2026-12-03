@@ -1,6 +1,6 @@
 #include "car_physics.h"
 #include "angle_delta.h"
-extern short start_countdown_seconds;
+#include "gtmain_internal.h"
 
 typedef struct {
     int dt;
@@ -53,44 +53,40 @@ typedef struct {
     BodyPoseCarState sub;
 } BodyPoseCarSlot;
 
-extern char g_gtmain_ai_steer_gain_index[];
 extern int k_gtmain_yaw_spring_stiffness_tbl[];
 extern int k_gtmain_yaw_damping_gain_tbl[];
 
-void update_car_suspensions();
-void car_update_feedback();
-int wrap_angle(int);
-void build_euler_basis(short *, short *, short *, int, int, int);
-int atan2_long(int, int);
-void car_update_local_velocities();
+void update_car_suspensions(CarSlot *cars, int count);
+void car_update_feedback(CarPhys *car);
+void car_update_local_velocities(CarSlot *cars, int count);
 
 void update_car_body_poses(BodyPoseCarSlot *cars, int count)
 {
     int i;
 
     if (start_countdown_seconds == 0) {
-        update_car_suspensions();
+        update_car_suspensions((CarSlot *)cars, count);
     }
 
     for (i = 0; i < count; i++) {
         BodyPoseCarState *sub = &cars[i].sub;
         ((BodyPoseScratch *)0x1f800000)->dt = sub->dt;
-        car_update_feedback(sub);
+        car_update_feedback((CarPhys *)sub);
     }
 
     for (i = 0; i < count; i++) {
         BodyPoseCarState *sub = &cars[i].sub;
         int idx = *(unsigned char *)g_gtmain_ai_steer_gain_index;
         int diff = angle_delta(sub->f6fe, sub->f68c);
-        int t1 = (diff * k_gtmain_yaw_spring_stiffness_tbl[idx]) / 4096;
-        int t2 = sub->f68e;
+        int spring_term = (diff * k_gtmain_yaw_spring_stiffness_tbl[idx]) / 4096;
+        int damp_term = sub->f68e;
         int a, b;
 
-        t2 *= k_gtmain_yaw_damping_gain_tbl[idx];
-        if (t2 < 0) {
-            t2 += 4095;
+        damp_term *= k_gtmain_yaw_damping_gain_tbl[idx];
+        if (damp_term < 0) {
+            damp_term += 4095;
         }
-        a = t1 - (t2 >> 12);
+        a = spring_term - (damp_term >> 12);
         a *= ((BodyPoseScratch *)0x1f800000)->dt;
         if (a < 0) {
             a += 65535;
@@ -148,5 +144,5 @@ void update_car_body_poses(BodyPoseCarSlot *cars, int count)
         }
     }
 
-    car_update_local_velocities(cars, count);
+    car_update_local_velocities((CarSlot *)cars, count);
 }

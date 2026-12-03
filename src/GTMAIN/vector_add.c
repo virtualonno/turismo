@@ -1,4 +1,6 @@
 /* out = a + b for three-component int vectors; returns out. */
+#include "gtmain_internal.h"
+
 int *vector_add(int *out, int *a, int *b)
 {
     int ax;

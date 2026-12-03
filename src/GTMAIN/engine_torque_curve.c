@@ -1,4 +1,7 @@
 /* Engine torque curve: built from the car's rpm and torque points, then sampled for the dyno chart. */
+#include "gt_phys_math.h"
+#include "gtmain_internal.h"
+#include "car_physics.h"
 
 /* The car spec bytes this unit reads; rpm bytes are in hundreds of rpm except min_rpm, in tens. */
 typedef struct {
@@ -33,10 +36,9 @@ typedef struct {
 } EnginePhys;
 
 void engine_init_turbo_curve(CarSpec *, EnginePhys *, void *);
-int engine_calc_boost_clamped(EnginePhys *, short, short);
-int engine_calc_turbo_boost(EnginePhys *, short, short);
+int engine_calc_boost_clamped(EngineCurve *eng, short rpm0, short rpm1);
 
-void engine_build_torque_curve(CarSpec *car, EnginePhys *eng, void *a2)
+void engine_build_torque_curve(CarSpec *car, EnginePhys *eng, void *ctx)
 {
     int i;
 
@@ -62,22 +64,14 @@ void engine_build_torque_curve(CarSpec *car, EnginePhys *eng, void *a2)
 
     eng->engine_brake_slope = ((long long)((car->engine_brake_torque * 160564) / 4096) << 12) / eng->xs[car->curve_points - 1];
 
-    engine_init_turbo_curve(car, eng, a2);
+    engine_init_turbo_curve(car, eng, ctx);
 
     for (i = 0; i < eng->count; i++) {
         short rpm = car->curve_rpm[i] * 100;
         int clamped = engine_calc_boost_clamped(eng, rpm, rpm);
         int boost = engine_calc_turbo_boost(eng, rpm, rpm);
         int ratio = (clamped << 12) / boost;
-        /* kept: indexing eng->ys[i] puts car and eng in each other's saved registers */
-        register int off __asm__("$3") = i << 2;
-        int *p = (int *)(off + (int)eng);
-        long long prod = (long long)ratio * (long long)p[19];
-        p += 19;
-        if (prod < 0) {
-            prod += 4095;
-        }
-        *p = prod >> 12;
+        eng->ys[i] = FMUL(ratio, eng->ys[i]);
     }
 }
 
@@ -94,7 +88,7 @@ typedef struct {
     short torque[16];
 } SignedDynoCurve;
 
-int curve_eval_i32(EnginePhys *, int);
+int curve_eval_i32(EngineCurve *c, int x);
 
 void engine_sample_dyno(EnginePhys *eng, SignedDynoCurve *out)
 {
@@ -140,30 +134,24 @@ void engine_sample_dyno(EnginePhys *eng, SignedDynoCurve *out)
         product = (long long)scaled_torque * rpm;
         if (product < 0)
             product += 4095;
-#ifdef VERSION_US
-        /* kept: the plain form compiles differently; cause not established */
-        do {
-            raw_power = product >> 12;
-            power = ((long long)raw_power << 12) / 2864;
-            power = power * 1000 / 1014; /* PS to hp */
-            if (out->rpm[i] == rpm) {
-                out->power[i] = power;
-                out->torque[i] = torque;
-                i++;
-            }
-        } while (0);
-#else
         raw_power = product >> 12;
         power = ((long long)raw_power << 12) / 2864;
-#ifdef VERSION_EU
+#ifdef VERSION_US
         power = power * 1000 / 1014; /* PS to hp */
+#elif defined(VERSION_EU)
+        {
+            /* Under o1_sched_hf (needed by US), reusing t on += power matches EU's sched1 order without a barrier. */
+            int t = power * 31;
+            t <<= 2;
+            t += power;
+            power = (t << 3) / 1014; /* PS to hp */
+        }
 #endif
         if (out->rpm[i] == rpm) {
             out->power[i] = power;
             out->torque[i] = torque;
             i++;
         }
-#endif
         if (peak_torque < torque) {
             peak_torque = torque;
             peak_torque_rpm = rpm;

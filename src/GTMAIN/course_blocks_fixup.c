@@ -67,3 +67,70 @@ int course_fixup_blocks(Model *m)
     }
     return (int)p;
 }
+
+void *course_fixup_models(unsigned int *tbl)
+{
+    unsigned int n = tbl[0];
+    unsigned int i;
+    char *p = (char *)tbl + ((n << 2) + 4);
+    for (i = 0; i < n; i++) {
+        *(char **)((char *)tbl + 4 + i * 4) = p;
+        p += (*(unsigned short *)p << 3) + 4;
+    }
+    return p;
+}
+
+struct CourseModelLodEntry {
+    int pad;
+    int idx;
+};
+struct CourseModelLodTable {
+    unsigned short count;
+    unsigned short pad;
+    struct CourseModelLodEntry items[1];
+};
+struct CourseModelLodList {
+    unsigned int count;
+    struct CourseModelLodTable *ptrs[1];
+};
+struct RefList {
+    int pad;
+    int ptrs[1];
+};
+void lod_table_square_dists(void *);
+
+void course_bind_model_meshes(struct CourseModelLodList *lods, struct RefList *meshes)
+{
+    unsigned int n = lods->count;
+    unsigned int i;
+    for (i = 0; i < n; i++) {
+        struct CourseModelLodTable *obj = lods->ptrs[i];
+        unsigned int m;
+        unsigned int j;
+        lod_table_square_dists(obj);
+        m = obj->count;
+        for (j = 0; j < m; j++) {
+            int idx = obj->items[j].idx;
+            if (idx != -1) {
+                obj->items[j].idx = meshes->ptrs[idx];
+            }
+        }
+    }
+}
+
+void *course_mesh_pool_relocate(void *);
+void *course_data_skip_entries(void *, char *);
+
+void *course_fixup_meshes(unsigned int *tbl)
+{
+    char buf[1024];
+    unsigned int n = tbl[0];
+    unsigned int i;
+    void *p = (char *)tbl + ((n << 2) + 4);
+    for (i = 0; i < n; i++) {
+        *(void **)((char *)tbl + 4 + i * 4) = p;
+        p = course_mesh_pool_relocate(p);
+        p = course_data_skip_entries(p, buf);
+    }
+    return p;
+}

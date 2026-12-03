@@ -1,3 +1,6 @@
+#include "page_draw.h"
+#include "gtmenu_internal.h"
+
 typedef struct {
     unsigned short f0;
     unsigned short f2;
@@ -32,14 +35,6 @@ typedef struct {
     int flags;
 } TagNode;
 
-typedef struct {
-    unsigned short w, h, dy, f6;
-} PageBodyFontConfig;
-
-typedef struct {
-    unsigned short left;
-    unsigned short right;
-} PageBounds;
 
 extern PageFontDimensions g_gtmenu_page_saved_font_size;
 extern PageBounds g_gtmenu_page_default_bounds;
@@ -51,7 +46,6 @@ extern PageFontDimensions g_gtmenu_page_h4_font_size;
 extern PageFontDimensions g_gtmenu_page_h5_font_size;
 extern PageCursorState g_gtmenu_page_cursor_state;
 
-void end_image_wrap(void);
 
 #define SET_FONT(src)                      \
     do {                                   \
@@ -190,7 +184,7 @@ void apply_page_tag(TagNode *node)
             g_gtmenu_page_cursor_state.flags |= 1;
             break;
         case 0x46:
-            g_gtmenu_page_cursor_state.font.left = *(short *)(g_gtmenu_page_cursor_state.f6C + 8);
+            g_gtmenu_page_cursor_state.font.left = ((FontState *)g_gtmenu_page_cursor_state.f6C)->left;
             break;
         case 0x1f:
             SET_FONT(g_gtmenu_page_h1_font_size);

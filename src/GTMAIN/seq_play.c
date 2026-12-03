@@ -1,49 +1,21 @@
 /* Sequencer: a sequence restarted at the head of the playing list with its volume reapplied to every track. */
-struct Track {
-    unsigned char *ptr;
-    int delta;
-    unsigned short vol;
-    unsigned short cur_vol;
-    short pitch;
-    short after_pitch_padding;
-    unsigned char prog;
-    unsigned char pan;
-    signed char status;
-    unsigned char pad[21];
-};
+#include "sequencer.h"
+#include "gtmain_internal.h"
 
-struct Seq {
-    struct Seq *next;
-    unsigned short vol;
-    unsigned short cur_vol;
-    int tempo;
-    int acc;
-    int step;
-    int ticks;
-    void *inst;
-    unsigned char fade[12];
-    struct Track trk[16];
-};
+extern struct GtosSequencer g_gtmain_seq_engine_state;
 
-extern struct {
-    struct Seq *head;
-    unsigned short rate;
-    unsigned short vol;
-} g_gtmain_seq_engine_state;
 
-void seq_list_remove(struct Seq *p);
-
-void seq_list_add(struct Seq *s)
+void seq_list_add(struct GtosSequence *s)
 {
     s->next = g_gtmain_seq_engine_state.head;
     g_gtmain_seq_engine_state.head = s;
 }
 
-void seq_update_volumes(struct Seq *s)
+void seq_update_volumes(struct GtosSequence *s)
 {
     int i;
     int vol;
-    struct Track *t;
+    struct GtosSeqTrack *t;
 
     vol = (g_gtmain_seq_engine_state.vol * s->vol) >> 14;
     s->cur_vol = vol;
@@ -52,7 +24,7 @@ void seq_update_volumes(struct Seq *s)
     }
 }
 
-void seq_play(struct Seq *s)
+void seq_play(struct GtosSequence *s)
 {
     seq_list_remove(s);
     seq_update_volumes(s);

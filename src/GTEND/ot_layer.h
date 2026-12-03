@@ -14,11 +14,12 @@ typedef struct OtLayer {
 
 /* The draw list: its layers, both frame buffers' tables of limit entries,
    and how many entries the layers hold. */
-typedef struct OtPool {
+typedef struct GtendOtPool {
     OtLayer *head;
     unsigned long *ot_buf[2];
     unsigned int used;
     unsigned int limit;
-} OtPool;
+} GtendOtPool;
+typedef GtendOtPool OtPool;
 
 #endif

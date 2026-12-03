@@ -2,9 +2,9 @@
 
 extern int sound_initialized;
 extern unsigned char g_gtmain_spu_reverb_active;
-extern void SpuQuit();
+extern void SpuQuit(void);
 int spu_set_reverb_mode(int mode, ...);
-int sound_stop_all();
+void sound_stop_all(void);
 
 void sound_quit(void)
 {

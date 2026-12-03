@@ -81,29 +81,30 @@ char *g_gtmenu_lightweight_eligible_cars[69] = {
     (char *)g_car_code_66, (char *)g_car_code_67, 0,
 };
 
-void draw_text_in_box(int, int, int, int);
+struct MenuBox;
+void draw_text_in_box(int ot, struct MenuBox *box, int color, char *text);
 void *draw_rect_outline(void *, const void *, unsigned int);
 int ui_pulse_wave(int);
-void draw_filled_rect(int, int, int);
+void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
 
-void draw_choice_pair(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7)
+void draw_choice_pair(int unused, int selected, int ot, int box1, int box2, int label1, int label2, int pulse_tick)
 {
     int c1;
     int c2;
 
-    draw_text_in_box(a2, a3, 0x00808080, a5);
+    draw_text_in_box(ot, box1, 0x00808080, label1);
     c2 = 0;
-    draw_text_in_box(a2, a4, 0x00808080, a6);
-    draw_rect_outline((void *)a2, (const void *)a3, 0x00808080);
-    draw_rect_outline((void *)a2, (const void *)a4, 0x00808080);
-    c1 = ui_pulse_wave(a7 << 3) & 0xff;
+    draw_text_in_box(ot, box2, 0x00808080, label2);
+    draw_rect_outline((void *)ot, (const void *)box1, 0x00808080);
+    draw_rect_outline((void *)ot, (const void *)box2, 0x00808080);
+    c1 = ui_pulse_wave(pulse_tick << 3) & 0xff;
     c1 |= c1 << 8;
-    if (a1 != 0) {
+    if (selected != 0) {
         c2 = c1;
         c1 = 0;
     }
-    draw_filled_rect(a2, a3, c1);
-    draw_filled_rect(a2, a4, c2);
+    draw_filled_rect(ot, box1, c1);
+    draw_filled_rect(ot, box2, c2);
 }
 
 static const char g_car_code_67[8] = "adlxr";

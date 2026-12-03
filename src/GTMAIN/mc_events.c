@@ -1,6 +1,7 @@
 /* Memory-card events: opens the eight HwCARD/SwCARD events with their flag handlers. */
 #include <kernel.h>
 #include "mc_events.h"
+#include "gtmain_internal.h"
 
 struct CardEventHandler {
     int desc;
@@ -17,8 +18,6 @@ static struct CardEventHandler mc_event_handlers[8] = {
     { SwCARD, EvSpTIMOUT, mc_sw_timeout },
     { SwCARD, EvSpNEW, mc_sw_new_card },
 };
-extern int g_gtmain_mc_event_handles[8];
-int open_enabled_event(int, int, int, int);
 
 void mc_open_events(void)
 {

@@ -3,8 +3,8 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "display.h"
+#include "gtos_internal.h"
 
-void ot_pool_clear_buf(int);
 
 void disp_clear_ot(int which)
 {

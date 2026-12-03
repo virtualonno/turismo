@@ -1,5 +1,6 @@
 /* Key grid and text editing for the on-screen keyboard. */
 #include "keyboard_input.h"
+#include "gtmain_internal.h"
 
 static int keyboard_grid_char_gtmain(signed char col, signed char row)
 {
@@ -7,9 +8,7 @@ static int keyboard_grid_char_gtmain(signed char col, signed char row)
     if (row < KEYBOARD_DONE_ROW) {
         int s = row << 4;
         int t;
-        __asm__("" : "=r"(s) : "0"(s));
         t = col + 32;
-        __asm__("" : "=r"(t) : "0"(t));
         r = s + t;
     } else {
         r = -1;
@@ -18,9 +17,6 @@ static int keyboard_grid_char_gtmain(signed char col, signed char row)
 }
 
 extern char g_gtmain_keyboard_char_measure_buf[];
-int menu_step_cursor();
-void menu_play_sfx_gtmain(int);
-int font_string_width(int, char *);
 
 int keyboard_input(KbState *kb, unsigned short *pad)
 {

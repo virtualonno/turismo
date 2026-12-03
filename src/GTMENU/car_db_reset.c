@@ -1,5 +1,4 @@
-extern int g_gtmenu_car_db_ptr;
-extern int g_gtmenu_used_car_lot_ptr;
+#include "gtmenu_internal.h"
 
 void car_db_reset_ptrs(void)
 {

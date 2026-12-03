@@ -1,5 +1,6 @@
 #include "part_table.h"
-unsigned int k_gtmain_part_cmd_body_spec[7] = { 0x01000057, 0x01000488, 0x01000889, 0x01500c45, 0x01003d18, 0x0100407c, 0x00000000 };
+#include "gt_crt.h"
+unsigned int k_gtmain_part_cmd_adjustment[7] = { 0x01000057, 0x01000488, 0x01000889, 0x01500c45, 0x01003d18, 0x0100407c, 0x00000000 };
 unsigned int k_gtmain_part_cmd_brakes[4] = { 0x01000060, 0x01000461, 0x01000863, 0x00000000 };
 unsigned int k_gtmain_part_cmd_clutch[7] = { 0x0200002b, 0x0200042c, 0x02000864, 0x02000c65, 0x01001033, 0x0100148b, 0x00000000 };
 unsigned int k_gtmain_part_cmd_flywheel[5] = { 0x0200002b, 0x0200042c, 0x02000864, 0x02000c65, 0x00000000 };
@@ -15,62 +16,75 @@ static unsigned int k_gtmain_part_cmd_tire_compound[21] = {
     20115818, 20121968, 0,
 };
 static unsigned int k_gtmain_part_cmd_tire_load[7] = { 16777322, 16778342, 16779368, 16780395, 16781415, 16782441, 0 };
-void crt_memcpy(void *, void *, int);
 
-void apply_part_commands(char *a0, char *a1, unsigned int *a2, struct DbHdr *a3)
+enum {
+    GTMAIN_PART_CMD_COPY_U8 = 0,
+    GTMAIN_PART_CMD_COPY_U16 = 1,
+    GTMAIN_PART_CMD_COPY_U32 = 2,
+    GTMAIN_PART_CMD_COPY_6B = 3,
+    GTMAIN_PART_CMD_COPY_NOP = 4,
+    GTMAIN_PART_CMD_COPY_12B = 5,
+    GTMAIN_PART_CMD_COPY_13B = 6,
+    GTMAIN_PART_CMD_COPY_17B = 7,
+    GTMAIN_PART_CMD_COPY_19B = 8,
+    GTMAIN_PART_CMD_TIRE_COMPOUND = 9,
+    GTMAIN_PART_CMD_TIRE_LOAD = 10
+};
+
+void apply_part_commands(char *spec, char *part_data, unsigned int *cmds, struct DbHdr *db)
 {
-    while (*a2 != 0) {
-        unsigned int cmd = *a2;
-        char *dst = a0 + (cmd & 0x3ff);
-        char *src = a1 + ((cmd >> 10) & 0x3ff);
+    while (*cmds != 0) {
+        unsigned int cmd = *cmds;
+        char *dst = spec + (cmd & 0x3ff);
+        char *src = part_data + ((cmd >> 10) & 0x3ff);
         if ((cmd >> 24) == 1) {
             int len;
             switch ((cmd >> 20) & 0xf) {
-            case 0:
+            case GTMAIN_PART_CMD_COPY_U8:
                 *dst = *src;
                 len = 1;
                 break;
-            case 1:
+            case GTMAIN_PART_CMD_COPY_U16:
                 *(unsigned short *)dst = *(unsigned short *)src;
                 len = 2;
                 break;
-            case 2:
+            case GTMAIN_PART_CMD_COPY_U32:
                 *(unsigned int *)dst = *(unsigned int *)src;
                 len = 4;
                 break;
-            case 3:
+            case GTMAIN_PART_CMD_COPY_6B:
                 len = 6;
                 break;
-            case 5:
+            case GTMAIN_PART_CMD_COPY_12B:
                 len = 12;
                 break;
-            case 6:
+            case GTMAIN_PART_CMD_COPY_13B:
                 len = 13;
                 break;
-            case 7:
+            case GTMAIN_PART_CMD_COPY_17B:
                 len = 17;
                 break;
-            case 8:
+            case GTMAIN_PART_CMD_COPY_19B:
                 len = 19;
                 break;
-            case 9:
+            case GTMAIN_PART_CMD_TIRE_COMPOUND:
             {
                 int idx;
                 unsigned int *sub;
                 sub = k_gtmain_part_cmd_tire_compound;
                 idx = 36;
                 goto do_sub;
-            case 10:
+            case GTMAIN_PART_CMD_TIRE_LOAD:
                 idx = 37;
                 sub = k_gtmain_part_cmd_tire_load;
             do_sub:
                 {
-                    struct Tab *tab = (struct Tab *)((char *)a3 + a3->ents[idx].off);
+                    struct Tab *tab = (struct Tab *)((char *)db + db->ents[idx].off);
                     int stride = tab->stride;
-                    apply_part_commands(a0, tab->data + (*(short *)src - 1) * stride, sub, a3);
+                    apply_part_commands(spec, tab->data + (*(short *)src - 1) * stride, sub, db);
                 }
             }
-            case 4:
+            case GTMAIN_PART_CMD_COPY_NOP:
             default:
                 len = 0;
                 break;
@@ -80,12 +94,12 @@ void apply_part_commands(char *a0, char *a1, unsigned int *a2, struct DbHdr *a3)
             }
         } else {
             unsigned int mult = *(unsigned char *)src;
-            if (((cmd >> 20) & 0xf) == 0) {
+            if (((cmd >> 20) & 0xf) == GTMAIN_PART_CMD_COPY_U8) {
                 *(unsigned char *)dst = (unsigned int)(*(unsigned char *)dst * mult) / 100;
             } else {
                 *(unsigned short *)dst = (unsigned int)(*(unsigned short *)dst * mult) / 100;
             }
         }
-        a2++;
+        cmds++;
     }
 }

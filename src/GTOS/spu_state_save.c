@@ -1,23 +1,20 @@
 #include <sys/types.h>
 #include <libspu.h>
 #include "gtos_state.h"
+#include "spu_voice.h"
+#include "gtos_internal.h"
 
-extern int g_gtos_session_vsync_ticks;
 int calc_edc();
 int spu_set_transfer_addr();
 void spu_set_transfer_mode();
 
-typedef struct {
-    short vol_l;
-    short vol_r;
-    short pad[6];
-} SpuVoiceReg;
-
-void spu_state_save(GtosSpuState *state)
+/* Original Polyphony name: gtosExit (Test Drive GTMAIN 0x8004c390:
+ * "gtosExit(%dbyte): EDC = %08X\n"). */
+void gtosExit(GtosSpuState *state)
 {
     int i;
 
-    *(int *)(state->data + 0x3c) += g_gtos_session_vsync_ticks / GTOS_STATE_FRAME_RATE;
+    ((int *)state->data)[GTOS_STATE_ELAPSED_SECONDS_OFFSET / 4] += g_gtos_session_vsync_ticks / GTOS_STATE_FRAME_RATE;
     state->magic = GTOS_STATE_MAGIC;
     state->checksum = calc_edc(state, (unsigned long)&((GtosSpuState *)0)->checksum);
     for (i = 0; i < 24; i++) {

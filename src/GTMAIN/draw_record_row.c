@@ -1,10 +1,13 @@
+#include "gt_crt.h"
+#include "race_font.h"
+
 struct MeterBounds {
     short x0, y0, x1, y1;
 };
 
 int menu_palette_color_gtmain();
 int draw_rect_poly();
-int add_tpage_prim();
+void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
 
 union MeterCorners {
     struct { short x0, y0, x1, y1; } xy;
@@ -76,18 +79,17 @@ static void draw_record_row_box(unsigned int *ot, int value, int maximum, int x,
     add_tpage_prim(ot, 0x220);
 }
 
-int menu_gray_color();
+int menu_gray_color(int level);
 int draw_spaced_text();
 int font_text_width_spaced_gtos_us();
-void draw_time();
-static void draw_record_row_box();
+void draw_time(int ot, int x, int y, unsigned char *str);
+static void draw_record_row_box(unsigned int *ot, int value, int maximum, int x, int y, int intensity, int fullHeight);
 int car_name_by_index(int);
 void font_set_face();
 void font_set_mode();
 void font_set_tint();
 int font_print_string();
-char *format_race_time();
-int crt_sprintf_gtos_alias();
+char *format_race_time(char *buf, unsigned int time_ms);
 extern char g_gtmain_str_no_entry[];
 extern char g_gtmain_fmt_speed_kmh[];
 
@@ -103,7 +105,7 @@ int draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity
     font_set_mode(2);
     draw_record_row_box((char *)ot + 8, rank, maximum, x, y, intensity, fullHeight);
     if (rank >= 0) {
-        font_set_face(2);
+        font_set_face(RACE_FONT_12);
         font_set_tint(menu_gray_color(intensity));
         rank++;
         maximum = x + 2;
@@ -120,7 +122,7 @@ int draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity
         digit[0] = '.';
         font_print_string(ot, maximum, y + 12, digit);
     }
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     if (speed == 0) {
         font_set_tint(menu_gray_color(intensity >> 1));
         label = g_gtmain_str_no_entry;
@@ -149,7 +151,7 @@ int draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity
         draw_spaced_text(ot, x - width, y + 12, text, 0);
     }
     if (car >= 0) {
-        font_set_face(1);
+        font_set_face(RACE_FONT_8);
         font_set_tint(menu_palette_color_gtmain(6, intensity));
         label = (char *)car_name_by_index(car);
         draw_spaced_text(ot, x + 46, y + 2, label, 0);

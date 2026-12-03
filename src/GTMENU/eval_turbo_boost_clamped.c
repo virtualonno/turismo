@@ -1,7 +1,8 @@
 /* The turbo boost multiplier (q12, 4096 = 1.0), capped at 1.0 plus the curve's boost_limit. */
 #include "engine_curve.h"
 
-int engine_calc_turbo_boost(EngineCurve *, short, short);
+struct EngineTurboBoostParams;
+int engine_calc_turbo_boost(struct EngineTurboBoostParams *p, short a, short b);
 
 int eval_turbo_boost_clamped(EngineCurve *eng, short rpm0, short rpm1)
 {

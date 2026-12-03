@@ -1,8 +1,5 @@
 #include "keyboard_input.h"
-extern char g_gtmain_replay_title_kb_state[];
-extern char g_gtmain_kb_text_buffer[];
-extern short g_gtmain_replay_list_selected_idx;
-extern char *g_gtmain_mc_replay_header_ptr;
+#include "gtmain_internal.h"
 
 void mc_replay_name_init(void)
 {

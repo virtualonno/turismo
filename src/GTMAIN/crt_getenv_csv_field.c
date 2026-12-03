@@ -1,6 +1,6 @@
-char *crt_getenv(const char *name);
-char *str_skip_token(char *s, char sep);
-char *str_copy_token(char *s, char *out, char sep);
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 
 char *crt_getenv_csv_field(const char *name, int idx, char *out)
 {

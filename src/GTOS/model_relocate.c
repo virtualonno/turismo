@@ -1,6 +1,7 @@
 /* Relocates a loaded model's header: its counts become pointers to the vertex, normal and
    primitive-group arrays that follow it; returns the end of the model. */
 #include "model.h"
+#include "gtos_internal.h"
 
 /* Size of one primitive in each of the eight groups. */
 const unsigned short k_gtos_model_poly_group_strides[8] = { 16, 16, 24, 28, 28, 28, 36, 40 };
@@ -15,13 +16,12 @@ char *model_relocate(char *p)
     vert_count = model->vert_count;
     normal_count = model->normal_count;
     model->verts = (SVECTOR *)p;
-    /* kept: the plain form compiles differently; cause not established */
-    __asm__("addu %0, %1, %2" : "=r"(p) : "r"(vert_count << 3), "0"(p));
+    p = (char *)(model->verts + vert_count);
     model->normals = (SVECTOR *)p;
-    __asm__("addu %0, %1, %2" : "=r"(p) : "r"(normal_count << 3), "0"(p));
+    p = (char *)(model->normals + normal_count);
     for (i = 0; i < 8; i++) {
-        /* kept: the plain form compiles differently; cause not established */
-        *(char **)((char *)model + (i << 2) + 8) = p;
+        /* base-plus-shift addressing preserves addu operand order into model->prims */
+        ((struct Model *)((char *)model + (i << 2)))->prims[0] = p;
         p += model->prim_count[i] * k_gtos_model_poly_group_strides[i];
     }
     return p;

@@ -1,10 +1,9 @@
 /* Wheel contact state derived from course surface queries. */
 #include "wheel_contact.h"
 #include "gt_phys_math.h"
+#include "gtmain_internal.h"
 
 extern short surface_ripple_scale[8];
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
 
 typedef struct {
     unsigned char surface;
@@ -44,7 +43,7 @@ void update_wheel_contacts(CarSlot *cars, int count)
                     int s = gt_sin_tbl[(WHEEL_QUERY(i, j)->query_x & 0x1ff0) / 2];
                     int c = gt_cos_tbl[(WHEEL_QUERY(i, j)->query_z & 0x1ff0) / 2];
                     int wave = s + c;
-                    /* kept: the plain form compiles differently; cause not established */
+                    /* keeps ripple_amp in $v0 ahead of wave /= 8 under o1_sched_no_rerun_hf */
                     register int amp __asm__("$2") = wheel->ripple_amp;
                     wave /= 8;
                     wheel->ripple_height = FMUL32(FMUL32(wave, amp), surface_ripple_scale[wheel->surface]);

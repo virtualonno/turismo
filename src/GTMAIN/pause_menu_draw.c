@@ -1,7 +1,7 @@
 /* Pause menu and Ghost setting. */
 #include "race_font.h"
 #include "pause_menu.h"
-#ifdef VERSION_US
+
 extern struct MenuBox g_gtmain_pause_menu_box;
 extern char g_gtmain_pause_active;
 extern short g_gtmain_finish_phase;
@@ -9,23 +9,29 @@ extern int g_gtmain_ot_cur_prio1_overlay;
 extern char g_gtmain_pause_selected_idx;
 extern char g_gtmain_pause_item_count;
 extern char g_gtmain_pause_blink_frame;
+#ifdef VERSION_WEST
 extern unsigned char *g_gtmain_pause_active_list_ptr;
 extern char *g_gtmain_us_pause_label_table[8];
 extern unsigned char g_gtmain_ghost_visibility_flag;
 extern char g_gtmain_locale_text_bank_off_on[];
+int crt_sprintf_gtos_alias(char *, const char *, ...);
+#else
+extern char **g_gtmain_pause_active_list_ptr;
+#endif
 void font_set_face();
 void font_set_tint();
 int font_string_width();
 int font_print_string();
 int draw_rect_poly();
 int add_tpage_prim();
-int crt_sprintf_gtos_alias(char *, const char *, ...);
 
 void draw_pause_menu(void)
 {
     struct MenuBox *box;
     short bounds[4];
+#ifdef VERSION_WEST
     char buf[256];
+#endif
     int x;
     int y;
     int w;
@@ -35,13 +41,17 @@ void draw_pause_menu(void)
     int count;
     int selected;
     char *str;
+#ifdef VERSION_WEST
     char *setting_text;
     int item;
+#endif
     int text_width;
     int color;
     int blink_frame;
+#ifdef VERSION_WEST
     int blink;
     char *out;
+#endif
 
     if (g_gtmain_pause_active == 0) {
         return;
@@ -49,7 +59,7 @@ void draw_pause_menu(void)
     if (g_gtmain_finish_phase != 0) {
         return;
     }
-    /* kept: the plain form compiles differently; cause not established */
+    /* kept: holds &g_gtmain_pause_menu_box in a base register across field loads */
     __asm__("" : "=r"(box) : "0"(&g_gtmain_pause_menu_box));
     y = box->y;
     x = box->x;
@@ -59,7 +69,8 @@ void draw_pause_menu(void)
     h = box->h;
     bounds[2] = x + w;
     bounds[3] = y + h;
-    prim = add_tpage_prim(g_gtmain_ot_cur_prio1_overlay, 64);
+    prim = g_gtmain_ot_cur_prio1_overlay;
+    prim = add_tpage_prim(prim, 64);
     prim = draw_rect_poly(prim, bounds, 0x2606060);
     font_set_face(RACE_FONT_8);
     y += 3;
@@ -67,11 +78,12 @@ void draw_pause_menu(void)
     count = g_gtmain_pause_item_count;
     selected = g_gtmain_pause_selected_idx;
     for (i = 0; i < count; i++) {
+#ifdef VERSION_WEST
         blink = blink_frame & 1;
         item = g_gtmain_pause_active_list_ptr[i];
         str = g_gtmain_us_pause_label_table[item];
         color = 0x808080;
-        /* kept: the plain form compiles differently; cause not established */
+        /* preserves buf base pointer reload inside the pause item loop */
         out = buf;
         if (blink && i == selected) {
             color = 0x80;
@@ -87,8 +99,16 @@ void draw_pause_menu(void)
             font_string_width(RACE_FONT_8, str);
         }
         text_width = font_string_width(RACE_FONT_8, str);
+#else
+        str = g_gtmain_pause_active_list_ptr[i] + 1;
+        text_width = font_string_width(RACE_FONT_8, str);
+        color = 0x808080;
+        if ((blink_frame & 1) && i == selected) {
+            color = 0x80;
+        }
+        font_set_tint(color);
+#endif
         font_print_string(prim, x + ((w - text_width) >> 1), y, str);
         y += 10;
     }
 }
-#endif

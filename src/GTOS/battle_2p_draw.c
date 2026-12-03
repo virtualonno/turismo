@@ -1,20 +1,18 @@
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 #include "menu_list.h"
+#include "screen_rect.h"
 
-typedef struct {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4))) Rect;
-
-extern char g_gtos_2p_maker_menu_p1[];
-extern char g_gtos_2p_maker_menu_p2[];
+struct ScrollMenu;
+extern struct ScrollMenu g_gtos_2p_maker_menu_p1;
+extern struct ScrollMenu g_gtos_2p_maker_menu_p2;
 extern char k_gtos_jp_select_1p_label[];
 extern char k_gtos_jp_select_2p_label[];
 extern struct MenuList g_gtos_2p_car_list_p1;
-extern char g_gtos_handling_choice_p1[];
-extern char g_gtos_gear_choice_p1[];
+extern char *g_gtos_handling_choice_p1[];
+extern char *g_gtos_gear_choice_p1[];
 extern struct MenuList g_gtos_2p_car_list_p2;
-extern char g_gtos_handling_choice_p2[];
-extern char g_gtos_gear_choice_p2[];
+extern char *g_gtos_handling_choice_p2[];
+extern char *g_gtos_gear_choice_p2[];
 extern signed char g_gtos_car_sel_color_idx[];
 extern short g_gtos_car_sel_rot_angle[];
 extern char g_gtos_car_sel_p2_stats[];
@@ -34,12 +32,12 @@ void bmp_font_select(int);
 void font_set_code(int);
 void bmp_font_set_color(unsigned int);
 int font_string_width_gtos(int, char *);
-void bmp_font_draw_string(int, int, int, char *);
+int bmp_font_draw_string(int ot, int x, int y, int str);
 
 int battle_2p_draw(int ot, int x, int y, int state, int fade)
 {
     short info[8];
-    Rect rect;
+    ScreenRect rect;
     int w;
 
     w = font_string_width_gtos(2, k_gtos_jp_select_2p_label);
@@ -54,7 +52,7 @@ int battle_2p_draw(int ot, int x, int y, int state, int fade)
 
     switch (g_gtos_car_sel_step_p1) {
     case 0:
-        scroll_menu_draw(ot, g_gtos_2p_maker_menu_p1, x + 198, y + 34, state, fade, 0, 0);
+        scroll_menu_draw(ot, &g_gtos_2p_maker_menu_p1, x + 198, y + 34, state, fade, 0, 0);
         break;
     case 1:
         menu_list_draw(info, ot, &g_gtos_2p_car_list_p1, x + 96, y + 52, fade, 1);
@@ -79,7 +77,7 @@ int battle_2p_draw(int ot, int x, int y, int state, int fade)
 
     switch (g_gtos_car_sel_step_p2) {
     case 0:
-        scroll_menu_draw(ot, g_gtos_2p_maker_menu_p2, x + 122, y + 152, state, fade, 0, 0);
+        scroll_menu_draw(ot, &g_gtos_2p_maker_menu_p2, x + 122, y + 152, state, fade, 0, 0);
         break;
     case 1:
         menu_list_draw(info, ot, &g_gtos_2p_car_list_p2, x + 224, y + 188, fade, 1);
@@ -107,7 +105,7 @@ int battle_2p_draw(int ot, int x, int y, int state, int fade)
         short y0 = y;
         short x1 = x + 319;
         short y1 = y + 239;
-        Rect t = { x0, y0, x1, y1 };
+        ScreenRect t = { x0, y0, x1, y1 };
         rect = t;
     }
     add_rect_f4((unsigned int *)(ot + 0x1000), (unsigned int *)&rect, 0x02000000);

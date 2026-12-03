@@ -1,6 +1,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include "gt_render.h"
+#include "camera_view.h"
 
 typedef struct {
     short car_index;
@@ -20,24 +21,6 @@ struct CarPreviewViewportRect {
 } __attribute__((aligned(4)));
 
 typedef struct {
-    short x0;
-    short y0;
-    short x1;
-    short y1;
-    short cx;
-    short cy;
-    short dist;
-    short margin_x;
-    short margin_y;
-    short before_pos_padding[51];
-    int pos[3];
-    int before_rot_padding[2];
-    short rot[10];
-    unsigned int cam_mat[5];
-    int tail_padding;
-} CamCfg;
-
-typedef struct {
     char lead_padding[18];
     short y_lo;
     char between_bounds_padding[30];
@@ -47,40 +30,13 @@ typedef struct {
     int body;
 } CarModel;
 
-typedef struct {
-    int lead_padding[6];
-    int ofx;
-    int ofy;
-    unsigned short dist;
-    short after_proj_padding;
-    char before_obj_padding[828];
-    int obj_x;
-    int obj_y;
-    int obj_z;
-    int pad36c[2];
-    unsigned int obj_mat[5];
-    unsigned int uv_clut_base;
-    short flip_cull;
-    short env_shift;
-    unsigned int env_mask;
-    unsigned int env_clut_tp;
-    short gte_off_x;
-    short gte_off_y;
-    short env_fade;
-    short pad39e;
-    void *ot;
-    void *pkt;
-    unsigned short clut;
-    unsigned short tpage;
-} ScratchCtx;
-
 extern short g_gtmenu_showroom_color_idx;
 extern unsigned short g_gtmenu_showroom_car_yaw;
 extern short g_gtmenu_showroom_cam_pitch;
 extern short g_gtmenu_showroom_cam_zoom;
 extern char g_gtmenu_showroom_render_active;
 extern int g_gtmenu_showroom_car_shine;
-extern char k_gtmenu_identity_rot_mat[];
+extern short k_gtmenu_identity_rot_mat[];
 extern short rsin_tbl[];
 extern short k_gtmenu_rcos_table[];
 extern CarPreviewSlot g_gtmenu_car_preview_slots[16];
@@ -95,7 +51,7 @@ void transform_init(int);
 void rotation_from_yxz(short *, int, int, int);
 void rotate_vector_long(int *, int *, int *);
 void camera_build_view_rotation(char *, char *);
-void set_camera(int, int);
+void set_camera(RenderCtx *ctx, CameraPose *cam);
 void set_depth_cue(int, int, int, int);
 int draw_car_body_3d();
 void draw_car_wheels_3d();
@@ -313,9 +269,9 @@ int car_preview_draw(int preview_slot)
             pkt[5] = 0;
             pkt[6] = prev_sxy;
             sh = (unsigned int)pkt << 8;
-            __asm__ volatile ("lwl %0, %1" : "=r"(ot_next) : "m"(*((char *)ot_disc + 2)));
+            __asm__ volatile ("lwl %0, %1" : "=r"(ot_next) : "m"(((char *)ot_disc)[2]));
             __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot_disc) : "memory");
-            __asm__ volatile ("swl %0, %1" : : "r"(ot_next), "m"(*((char *)pkt + 2)) : "memory");
+            __asm__ volatile ("swl %0, %1" : : "r"(ot_next), "m"(((char *)pkt)[2]) : "memory");
             pkt += 7;
         } while (i <= 4096);
         }

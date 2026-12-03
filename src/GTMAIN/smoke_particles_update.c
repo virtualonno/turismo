@@ -1,5 +1,4 @@
-extern char g_gtmain_flare_alloc_bitmap[];
-extern char g_gtmain_flare_pool[];
+#include "gtmain_internal.h"
 
 void update_smoke_particles(void)
 {

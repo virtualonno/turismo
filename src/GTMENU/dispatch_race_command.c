@@ -1,4 +1,15 @@
+#include "game_mode.h"
 #include "special_car_link.h"
+#include "gt_crt.h"
+
+#define LICENSE_TEST_COUNT      8
+#define LICENSE_FINAL_TEST_IDX  7
+#define LICENSE_CLASS_B         0
+#define LICENSE_CLASS_A         1
+#define LICENSE_CLASS_IA        2
+#define RETURN_MODE_LICENSE_B   8
+#define RETURN_MODE_LICENSE_A   9
+#define RETURN_MODE_LICENSE_IA  10
 
 extern int g_gtmenu_exit_flags;
 
@@ -187,57 +198,68 @@ void open_machine_test_notice(void);
 int check_nationality_event_entry(int);
 int get_pad_state(int);
 void set_game_mode(int, int, const void *, const void *, int);
-int strcmp(char *, char *);
 int gtmenu_strcasecmp(char *, char *);
+
+enum {
+    DISPATCH_LIC_B = 1,
+    DISPATCH_LIC_A = 2,
+    DISPATCH_LIC_IA = 3
+};
+
+enum {
+    DISPATCH_RET_SPECIAL2 = 1,
+    DISPATCH_RET_HIFI = 2,
+    DISPATCH_RET_MACHINE_TEST = 3
+};
 
 int dispatch_race_command(char *cmd)
 {
     int i;
-    int res;
+    int dispatch_result;
     int car_ok;
     int force;
 
     get_pad_state(0);
     force = 0;
     car_ok = garage_get_current_car();
-    res = 0;
+    dispatch_result = 0;
 
-    for (i = 0; res == 0 && i < 8; i++) {
+    for (i = 0; dispatch_result == 0 && i < LICENSE_TEST_COUNT; i++) {
         if (strcmp(cmd, g_gtmenu_license_b_cmd_table[i]) == 0) {
             int err = 0;
-            if (i == 7) {
-                err = license_all_tests_passed(1) == 0;
+            if (i == LICENSE_FINAL_TEST_IDX) {
+                err = license_all_tests_passed(DISPATCH_LIC_B) == 0;
             }
             if (err == 0 || force != 0) {
                 menu_play_sfx_gtmenu(5);
-                set_game_mode(4, 0, 0, 0, i);
-                gtmenu_set_return_mode(8);
+                set_game_mode(GAME_MODE_LICENSE, LICENSE_CLASS_B, 0, 0, i);
+                gtmenu_set_return_mode(RETURN_MODE_LICENSE_B);
                 g_gtmenu_exit_flags |= 0x80000000;
                 g_gtmenu_exit_flags |= 2;
-                res = 1;
+                dispatch_result = 1;
             } else {
                 menu_play_sfx_gtmenu(6);
                 confirm_open(8, 0, 9, 2);
-                res = -1;
+                dispatch_result = -1;
             }
         }
     }
 
-    for (i = 0; res == 0 && i < 8; i++) {
+    for (i = 0; dispatch_result == 0 && i < LICENSE_TEST_COUNT; i++) {
         if (strcmp(cmd, g_gtmenu_license_a_cmd_table[i]) == 0) {
             int err;
-            if (i == 7) {
-                err = (license_all_tests_passed(2) == 0) ? 2 : 0;
+            if (i == LICENSE_FINAL_TEST_IDX) {
+                err = (license_all_tests_passed(DISPATCH_LIC_A) == 0) ? 2 : 0;
             } else {
-                err = (license_has_tier(2) == 0) ? 1 : 0;
+                err = (license_has_tier(DISPATCH_LIC_A) == 0) ? 1 : 0;
             }
             if (err == 0 || force != 0) {
                 menu_play_sfx_gtmenu(5);
-                set_game_mode(4, 1, 0, 0, i);
-                gtmenu_set_return_mode(9);
+                set_game_mode(GAME_MODE_LICENSE, LICENSE_CLASS_A, 0, 0, i);
+                gtmenu_set_return_mode(RETURN_MODE_LICENSE_A);
                 g_gtmenu_exit_flags |= 0x80000000;
                 g_gtmenu_exit_flags |= 2;
-                res = 1;
+                dispatch_result = 1;
             } else {
                 menu_play_sfx_gtmenu(6);
                 {
@@ -247,26 +269,26 @@ int dispatch_race_command(char *cmd)
                     }
                     confirm_open(c, 0, 10, 2);
                 }
-                res = -1;
+                dispatch_result = -1;
             }
         }
     }
 
-    for (i = 0; res == 0 && i < 8; i++) {
+    for (i = 0; dispatch_result == 0 && i < LICENSE_TEST_COUNT; i++) {
         if (strcmp(cmd, g_gtmenu_license_ia_cmd_table[i]) == 0) {
             int err;
-            if (i == 7) {
-                err = (license_all_tests_passed(3) == 0) ? 2 : 0;
+            if (i == LICENSE_FINAL_TEST_IDX) {
+                err = (license_all_tests_passed(DISPATCH_LIC_IA) == 0) ? 2 : 0;
             } else {
-                err = (license_has_tier(3) == 0) ? 1 : 0;
+                err = (license_has_tier(DISPATCH_LIC_IA) == 0) ? 1 : 0;
             }
             if (err == 0 || force != 0) {
                 menu_play_sfx_gtmenu(5);
-                set_game_mode(4, 2, 0, 0, i);
-                gtmenu_set_return_mode(10);
+                set_game_mode(GAME_MODE_LICENSE, LICENSE_CLASS_IA, 0, 0, i);
+                gtmenu_set_return_mode(RETURN_MODE_LICENSE_IA);
                 g_gtmenu_exit_flags |= 0x80000000;
                 g_gtmenu_exit_flags |= 2;
-                res = 1;
+                dispatch_result = 1;
             } else {
                 menu_play_sfx_gtmenu(6);
                 {
@@ -276,32 +298,32 @@ int dispatch_race_command(char *cmd)
                     }
                     confirm_open(c, 0, 11, 2);
                 }
-                res = -1;
+                dispatch_result = -1;
             }
         }
     }
 
-    for (i = 0; res == 0 && i < 4; i++) {
+    for (i = 0; dispatch_result == 0 && i < 4; i++) {
         if (strcmp(cmd, g_gtmenu_us_eu_exit_flags[i]) == 0) {
             if (car_ok >= 0) {
                 if (check_league_entry(i) != 0 || force != 0) {
                     menu_play_sfx_gtmenu(5);
-                    set_game_mode(3, i, 0, 0, i);
+                    set_game_mode(GAME_MODE_CHAMPIONSHIP, i, 0, 0, i);
                     gtmenu_set_return_mode(7);
                     g_gtmenu_exit_flags |= 0x80000000;
                     g_gtmenu_exit_flags |= 2;
-                    res = 1;
+                    dispatch_result = 1;
                 } else {
-                    res = -1;
+                    dispatch_result = -1;
                 }
             } else {
                 open_machine_test_notice();
-                res = -1;
+                dispatch_result = -1;
             }
         }
     }
 
-    for (i = 0; res == 0 && i < 6; i++) {
+    for (i = 0; dispatch_result == 0 && i < 6; i++) {
 #if defined(VERSION_US) || defined(VERSION_EU)
         if (strcmp(cmd, g_gtmenu_special_champ_cmd_table[i].name) == 0)
 #else
@@ -311,36 +333,36 @@ int dispatch_race_command(char *cmd)
             if (car_ok >= 0) {
                 if (check_special_event_entry(i) != 0 || force != 0) {
                     menu_play_sfx_gtmenu(5);
-                    set_game_mode(3, i + 4, 0, 0, i);
+                    set_game_mode(GAME_MODE_CHAMPIONSHIP, i + 4, 0, 0, i);
                     gtmenu_set_return_mode(13);
                     g_gtmenu_exit_flags |= 0x80000000;
                     g_gtmenu_exit_flags |= 2;
-                    res = 1;
+                    dispatch_result = 1;
                 } else {
-                    res = -1;
+                    dispatch_result = -1;
                 }
             } else {
                 open_machine_test_notice();
-                res = -1;
+                dispatch_result = -1;
             }
         }
     }
 
-    for (i = 0; res == 0 && i < 12; i++) {
+    for (i = 0; dispatch_result == 0 && i < 12; i++) {
 #if defined(VERSION_US) || defined(VERSION_EU)
         if (strcmp(cmd, g_gtmenu_special_event_cmd_table[i].name) == 0) {
             if (car_ok >= 0) {
                 if (check_nationality_event_entry(i) != 0 || force != 0) {
                     menu_play_sfx_gtmenu(5);
-                    set_game_mode(5, 0, 0, 0, i);
+                    set_game_mode(GAME_MODE_SPECIAL_EVENT, 0, 0, 0, i);
                     switch (g_gtmenu_special_event_cmd_table[i].id) {
-                    case 3:
+                    case DISPATCH_RET_MACHINE_TEST:
                         gtmenu_set_return_mode(16);
                         break;
-                    case 1:
+                    case DISPATCH_RET_SPECIAL2:
                         gtmenu_set_return_mode(17);
                         break;
-                    case 2:
+                    case DISPATCH_RET_HIFI:
                         gtmenu_set_return_mode(18);
                         break;
                     default:
@@ -349,13 +371,13 @@ int dispatch_race_command(char *cmd)
                     }
                     g_gtmenu_exit_flags |= 0x80000000;
                     g_gtmenu_exit_flags |= 2;
-                    res = 1;
+                    dispatch_result = 1;
                 } else {
-                    res = -1;
+                    dispatch_result = -1;
                 }
             } else {
                 open_machine_test_notice();
-                res = -1;
+                dispatch_result = -1;
             }
         }
 #else
@@ -363,69 +385,69 @@ int dispatch_race_command(char *cmd)
             if (car_ok >= 0) {
                 if (check_nationality_event_entry(i) != 0 || force != 0) {
                     menu_play_sfx_gtmenu(5);
-                    set_game_mode(5, 0, 0, 0, i);
+                    set_game_mode(GAME_MODE_SPECIAL_EVENT, 0, 0, 0, i);
                     gtmenu_set_return_mode((i < 3) ? 16 : 13);
                     g_gtmenu_exit_flags |= 0x80000000;
                     g_gtmenu_exit_flags |= 2;
-                    res = 1;
+                    dispatch_result = 1;
                 } else {
-                    res = -1;
+                    dispatch_result = -1;
                 }
             } else {
                 open_machine_test_notice();
-                res = -1;
+                dispatch_result = -1;
             }
         }
 #endif
     }
 
-    for (i = 0; res == 0 && i < 21; i++) {
+    for (i = 0; dispatch_result == 0 && i < 21; i++) {
         if (strcmp(cmd, g_gtmenu_course_cmd_table[i]) == 0) {
             if (car_ok >= 0) {
                 menu_play_sfx_gtmenu(5);
-                set_game_mode(1, 0, 0, 0, i);
+                set_game_mode(GAME_MODE_TIME_TRIAL, 0, 0, 0, i);
                 gtmenu_set_return_mode(12);
                 g_gtmenu_exit_flags |= 0x80000000;
                 g_gtmenu_exit_flags |= 2;
-                res = 1;
+                dispatch_result = 1;
             } else {
                 open_machine_test_notice();
-                res = -1;
+                dispatch_result = -1;
             }
         }
     }
 
-    for (i = 0; res == 0 && i < 5; i++) {
+    for (i = 0; dispatch_result == 0 && i < 5; i++) {
         if (strcmp(cmd, g_gtmenu_spot_event_cmd_table[i]) == 0) {
             if (car_ok >= 0) {
                 menu_play_sfx_gtmenu(5);
-                set_game_mode(3, i + 10, 0, 0, 0);
+                set_game_mode(GAME_MODE_CHAMPIONSHIP, i + 10, 0, 0, 0);
                 gtmenu_set_return_mode(14);
                 g_gtmenu_exit_flags |= 0x80000000;
                 g_gtmenu_exit_flags |= 2;
-                res = 1;
+                dispatch_result = 1;
             } else {
                 open_machine_test_notice();
-                res = -1;
+                dispatch_result = -1;
             }
         }
     }
 
-    for (i = 0; res == 0 && i < 3; i++) {
+    for (i = 0; dispatch_result == 0 && i < 3; i++) {
         if (gtmenu_strcasecmp(cmd, g_gtmenu_hifi_course_cmd_table[i]) == 0) {
             if (car_ok >= 0) {
                 menu_play_sfx_gtmenu(5);
-                set_game_mode(6, 0, 0, 0, i);
+                set_game_mode(GAME_MODE_HIFI, 0, 0, 0, i);
                 gtmenu_set_return_mode(13);
                 g_gtmenu_exit_flags |= 0x80000000;
                 g_gtmenu_exit_flags |= 2;
-                res = 1;
+                dispatch_result = 1;
             } else {
                 open_machine_test_notice();
-                res = -1;
+                dispatch_result = -1;
             }
         }
     }
 
-    return res;
+    return dispatch_result;
 }

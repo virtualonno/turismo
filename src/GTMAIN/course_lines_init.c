@@ -1,9 +1,7 @@
 #include "gt_phys_math.h"
+#include "gtmain_internal.h"
 
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
 int update_course_sector(int, int *);
-int atan2_long(int, int);
 
 typedef struct {
     int type;
@@ -57,26 +55,26 @@ static int course_line_walk_sector(CourseSeg *segs, int idx, int sector)
         int z0 = segs[prev].z;
         int x1 = segs[idx].x;
         int z1 = segs[idx].z;
-        int cx, cz, a0, a1;
+        int cx, cz, ang0, ang1;
 
         cx = x0 - ({ long long _p = (long long)(int)(c) * (int)(radius); if (_p < 0) _p += 4095; (int)(_p >> 12); });
         cz = z0 + ({ long long _p = (long long)(int)(s) * (int)(radius); if (_p < 0) _p += 4095; (int)(_p >> 12); });
-        a0 = atan2_long(cx - x0, z0 - cz);
-        a1 = atan2_long(cx - x1, z1 - cz);
+        ang0 = atan2_long(cx - x0, z0 - cz);
+        ang1 = atan2_long(cx - x1, z1 - cz);
         if (radius > 0) {
-            if (a1 < a0) a1 += 4096;
-            steps = a1 - a0;
+            if (ang1 < ang0) ang1 += 4096;
+            steps = ang1 - ang0;
         } else {
             radius = -radius;
-            if (a0 < a1) a0 += 4096;
-            steps = a0 - a1;
+            if (ang0 < ang1) ang0 += 4096;
+            steps = ang0 - ang1;
         }
         steps /= 170;
         if (steps == 0) steps = 1;
         for (i = 1; i <= steps; i++) {
             int a, px, pz;
             t = (i << 12) / steps;
-            a = ((4096 - t) * a0) / 4096 + (t * a1) / 4096;
+            a = ((4096 - t) * ang0) / 4096 + (t * ang1) / 4096;
             px = cx - FMUL(gt_sin_tbl[a & 0xfff], radius);
             pz = cz + FMUL(gt_cos_tbl[a & 0xfff], radius);
             pos[0] = px << 4;
@@ -88,19 +86,8 @@ static int course_line_walk_sector(CourseSeg *segs, int idx, int sector)
     return sector;
 }
 
-int probe_course_surface(int, int, int, unsigned int *);
 
-struct SurfaceQuery {
-    union {
-        unsigned int word;
-        unsigned char bytes[4];
-    } surface;
-    unsigned short sector;
-    int pos[3];
-    int height;
-};
 
-void query_course_surface(struct SurfaceQuery *query);
 
 static int course_line_probe_surface(int *out_y, int *out_rx, int *out_rz, int *out_flag, int x, int z, int angle, unsigned int sector)
 {
@@ -180,11 +167,8 @@ typedef struct {
     CourseLineHeader *lines[8];
 } CourseLineTbl;
 
-extern int *g_gtmain_track_nodes_ptr;
 extern CourseLineTbl *g_gtmain_course_line_tbl_ptr;
 
-int grid_course_sector(void);
-int course_distance(int, int *);
 static int course_line_probe_surface(int *, int *, int *, int *, int, int, int, unsigned int);
 
 void course_lines_init(CourseLineTbl *tbl)

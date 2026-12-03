@@ -1,6 +1,9 @@
-void DrawSync(int);
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include <libetc.h>
+
 void gtmenu_submit_frame(void);
-void VSync(int);
 void disp_draw_ot(int);
 
 void flush_menu_frames(void)

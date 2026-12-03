@@ -1,8 +1,7 @@
-extern int g_gtos_cd_read_error_flag;
-int xa_stream_sync_cb();
-void xa_stream_ready_cb(unsigned char status, unsigned char *result);
-int CdSyncCallback();
-int CdReadyCallback();
+#include <sys/types.h>
+#include <libcd.h>
+#include "gtos_internal.h"
+
 
 void xa_install_callbacks_jp(void)
 {

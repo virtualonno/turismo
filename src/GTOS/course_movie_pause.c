@@ -1,8 +1,7 @@
-/* Course-select preview movie: stops it; the Japanese build also holds the course id tables. */
 #include <sys/types.h>
 #include <stdio.h>
-extern char g_gtos_preview_movie_active;
-void movie_abort();
+#include "gtos_internal.h"
+/* Course-select preview movie: stops it; the Japanese build also holds the course id tables. */
 
 void course_movie_pause(void)
 {
@@ -19,3 +18,8 @@ char *k_gtos_course_id_strs_hifi[4] = {
     "hifi_shortway", "hifi_highway", "hifi_outbahn", 0
 };
 #endif
+
+void course_movie_stop(void)
+{
+    movie_stop();
+}

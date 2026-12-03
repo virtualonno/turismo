@@ -1,4 +1,5 @@
-extern unsigned short g_gtmain_tuning_transition_timer[];
+#include "gtmain_internal.h"
+
 extern unsigned char g_gtmain_tuning_active_flag;
 
 int tuning_init(void)

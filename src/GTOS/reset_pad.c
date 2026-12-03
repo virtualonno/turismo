@@ -1,6 +1,8 @@
 /* Resets the pad record. */
-extern char g_gtos_title_pad_state[];
-void player_pad_init();
+#include "gtos_internal.h"
+#include "player_pad.h"
+
+void player_pad_init(PadState *pad);
 
 void reset_pad(void)
 {

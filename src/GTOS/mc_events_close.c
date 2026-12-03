@@ -1,7 +1,7 @@
-extern int g_gtos_mc_event_handles[];
-void EnterCriticalSection();
-long CloseEvent();
-void ExitCriticalSection();
+#include <sys/types.h>
+#include <libapi.h>
+#include "gtos_internal.h"
+
 
 void mc_events_close(void)
 {

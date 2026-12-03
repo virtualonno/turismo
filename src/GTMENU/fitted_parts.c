@@ -1,4 +1,6 @@
 /* Tuning-part check for race entry. A zero part index means no part is fitted. */
+#include "gtmenu_internal.h"
+
 int car_has_fitted_parts(int car)
 {
     int fitted = 1;

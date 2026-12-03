@@ -1,5 +1,6 @@
 #include "car_db.h"
 #include "menu_overlays.h"
+#include "font_glyph.h"
 
 int garage_get_current_car(void);
 void *garage_get_car(int);
@@ -19,7 +20,7 @@ void draw_current_car_name(int ot)
         unsigned int model_name;
 
         menu_font_set_color(0x808080);
-        menu_font_select(0);
+        menu_font_select(MENU_FONT_16);
         pos.s.x = 400;
         pos.s.y = 416;
 #ifdef VERSION_EU

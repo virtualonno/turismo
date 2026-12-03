@@ -1,18 +1,21 @@
 /* Clears the 640x480 display to black over four vblanks. */
-extern char k_gtend_clear_screen_rect[];
-void disp_put_draw_env();
-void ClearImage();
-int VSync();
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include <libetc.h>
+#include "gtend_internal.h"
+
+extern ClearRect k_gtend_clear_screen_rect;
 
 void clear_screen(void)
 {
-    int v1;
+    int frame;
 
     disp_put_draw_env(0);
-    v1 = 0;
+    frame = 0;
     do {
-        ClearImage((int)k_gtend_clear_screen_rect, 0, 0, 0);
+        ClearImage((RECT *)&k_gtend_clear_screen_rect, 0, 0, 0);
         VSync(0);
-        ++v1;
-    } while ((unsigned char)(v1 < 4) != 0);
+        ++frame;
+    } while ((unsigned char)(frame < 4) != 0);
 }

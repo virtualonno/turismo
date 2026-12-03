@@ -1,5 +1,6 @@
 /* Sets up a car for a race: its spec, its place on the course and its race state. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
 static char g_gtmain_drivetrain_aid_ff[24] = {
     0, 16, 0, 16, 0, 0, 0, 0, 0, 16, 85, 5, 0, 8, 41, 0, 0, 0, 10,
@@ -17,19 +18,14 @@ static char g_gtmain_drivetrain_aid_awd[24] = {
     0, 16, 0, 16, 0, 0, 0, 0, 0, 16, 85, 5, 0, 8, 41, 0, 0, 0, 10,
     0, 0, 0, 100, 0,
 };
-extern int *g_gtmain_track_nodes_ptr;
 
-struct UnkObj_8004e7cc;
-
-void car_set_control_mode(int, int);
+void car_set_control_mode(CarPhys *car, int mode);
 void car_set_transmission_mode(CarPhys *car, int mode);
-void car_build_physics_params();
+void car_build_physics_params(void *p, void *s, int mode, int update_speed_limit, int physics_mode);
 void car_reset_heading(CarPhys *);
-void car_reset(int);
-int course_line_pit_entry(int);
 int course_line_pick(unsigned int);
 void car_set_line(int, int);
-void car_update_time_step();
+void car_update_time_step(void *car);
 
 void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
                    int sin, int cos, int a7, int a8, int a9, int a10)
@@ -51,17 +47,17 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
 
     car->ai_pace_scale = a7 == 0 ? 4096 : -1;
     switch (cfg->drivetrain) {
-    case 0:
+    case DRIVETRAIN_REAR:
         car->f6ac = g_gtmain_drivetrain_aid_ff;
         break;
-    case 1:
-    case 2:
+    case DRIVETRAIN_FRONT:
+    case DRIVETRAIN_4WD_FRONT:
         car->f6ac = g_gtmain_drivetrain_aid_fr_mr;
         break;
-    case 3:
+    case DRIVETRAIN_4WD:
         car->f6ac = g_gtmain_drivetrain_aid_rr;
         break;
-    case 4:
+    case DRIVETRAIN_4WD_REAR:
         car->f6ac = g_gtmain_drivetrain_aid_awd;
         break;
     }

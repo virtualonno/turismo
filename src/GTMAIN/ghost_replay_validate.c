@@ -2,6 +2,8 @@
    current course and over the same lap limit, and never in high frame-rate mode. */
 
 /* A replay header in the session settings, laid out as the one init_replay_header fills. */
+#include "gtmain_internal.h"
+
 struct GhostReplayHead {
     char before_course_padding[0x194];
     unsigned short course;

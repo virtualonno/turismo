@@ -1,4 +1,5 @@
-int strcmp();
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
 int find_car_group_index(char ***tab, char *name)
 {

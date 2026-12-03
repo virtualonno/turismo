@@ -2,6 +2,7 @@
    room for `limit` entries. */
 
 #include "ot_layer.h"
+#include "gtend_internal.h"
 
 OtPool g_gtend_ot_pool_state;
 

@@ -1,6 +1,8 @@
 /* Thousands separators for the menus' decimal amounts. */
-int strlen(char *);
-void crt_strcpy(char *, char *);
+#include <strings.h>
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 
 int insert_commas(char *dst, char *src)
 {

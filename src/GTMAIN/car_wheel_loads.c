@@ -1,9 +1,8 @@
 /* Works out each wheel's load for the step: its force through the car's
  * front and rear load curves, scaled by the roll factor and the surface grip. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_tire_temp_max;
-extern char g_gtmain_surface_grip_scale_q12[];
 int curve_eval_i32();
 int curve_table_lookup();
 

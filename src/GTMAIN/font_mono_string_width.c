@@ -1,20 +1,21 @@
-int crt_strlen();
+#include "gt_crt.h"
+#include "race_font.h"
 
 static int font_mono_string_width(int mode, const char *str)
 {
     int mult;
 
     switch (mode) {
-    case 0:
+    case RACE_FONT_6:
         mult = 6;
         break;
-    case 1:
+    case RACE_FONT_8:
         mult = 8;
         break;
-    case 2:
+    case RACE_FONT_12:
         mult = 12;
         break;
-    case 3:
+    case RACE_FONT_24:
         mult = 24;
         break;
     default:

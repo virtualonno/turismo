@@ -1,9 +1,12 @@
-int ot_pool_tail();
-void DrawOTag();
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "gtend_internal.h"
+
 void ot_pool_draw(int pool_index)
 {
-    int v1;
+    int ot_tail;
 
-    v1 = ot_pool_tail(pool_index);
-    DrawOTag(v1);
+    ot_tail = ot_pool_tail(pool_index);
+    DrawOTag(ot_tail);
 }

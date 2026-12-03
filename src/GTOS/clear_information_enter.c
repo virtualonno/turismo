@@ -3,9 +3,8 @@
 #include "clear_information.h"
 
 #include "arcade_bonus.h"
+#include "gtos_internal.h"
 
-extern char clear_information_selection[];
-extern char clear_information_count[];
 
 int clear_information_enter(void)
 {

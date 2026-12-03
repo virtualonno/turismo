@@ -3,6 +3,32 @@
 
 /* Entry 0 holds CdlGetTN's first and last track; entry n holds track n's start
    as CdlGetTD answers it, and the entry after the last track the lead-out. BCD. */
+#include <sys/types.h>
+#include <libcd.h>
+#include <libapi.h>
+
+enum {
+    BOOT_CD_TOC_DONE = 0,
+    BOOT_CD_TOC_WAIT_MOTOR = 1,
+    BOOT_CD_TOC_GET_TN = 2,
+    BOOT_CD_TOC_GET_TD = 3,
+    BOOT_CD_TOC_SET_LOC = 4,
+    BOOT_CD_TOC_SET_MODE = 5,
+    BOOT_CD_TOC_READ_CHECK = 6,
+    BOOT_CD_TOC_PAUSE = 7
+};
+
+enum {
+    BOOT_CD_TOC_OP_IDLE = 0,
+    BOOT_CD_TOC_OP_NOP = 27,
+    BOOT_CD_TOC_OP_GET_TN = 28,
+    BOOT_CD_TOC_OP_GET_TD = 29,
+    BOOT_CD_TOC_OP_SET_LOC = 30,
+    BOOT_CD_TOC_OP_SET_MODE = 31,
+    BOOT_CD_TOC_OP_READ_N = 32,
+    BOOT_CD_TOC_OP_PAUSE = 33
+};
+
 struct CdTocEntry {
     unsigned char first;    /* entry 0: first track; else minute */
     unsigned char last;     /* entry 0: last track; else second */
@@ -18,14 +44,10 @@ int g_boot_cd_toc_mode = 0;                /* CdlSetmode parameter */
 int g_boot_cd_toc_loc = 0x200;             /* CdlSetloc parameter: 00:02:00, the first sector */
 extern int g_boot_cd_result;
 extern struct CdTocEntry g_boot_cd_toc_entries[104];
-void cd_reset_disc_state();
-int bcd_to_uint();
-int uint_to_bcd();
-void cd_issue_cmd();
-void CdSyncCallback();
-void CdReadyCallback();
-void EnterCriticalSection();
-void ExitCriticalSection();
+int cd_reset_disc_state(void);
+unsigned int bcd_to_uint(unsigned int bcd);
+unsigned int uint_to_bcd(unsigned int value);
+void cd_issue_cmd(int com, int param);
 
 static void cd_toc_sync_cb(unsigned char status, unsigned char *res)
 {
@@ -36,38 +58,38 @@ static void cd_toc_sync_cb(unsigned char status, unsigned char *res)
     g_boot_cd_intr_status = status;
     result = *(int *)res;
     cmd = g_boot_cd_io_state;
-    g_boot_cd_io_state = 0;
+    g_boot_cd_io_state = BOOT_CD_TOC_OP_IDLE;
     g_boot_cd_result = result;
-    if (result & 0x10) {
+    if (result & CdlStatShellOpen) {
         cd_reset_disc_state();
         return;
     }
-    if (cmd == 27) {
-        if (result & 2) {
-            g_boot_cd_init_phase = 2;
+    if (cmd == BOOT_CD_TOC_OP_NOP) {
+        if (result & CdlStatStandby) {
+            g_boot_cd_init_phase = BOOT_CD_TOC_GET_TN;
         }
         return;
     }
-    if (status == 2 || (status == 5 && cmd == 32)) {
+    if (status == CdlComplete || (status == CdlDiskError && cmd == BOOT_CD_TOC_OP_READ_N)) {
         switch (cmd) {
-        case 27:
-            state = 2;
+        case BOOT_CD_TOC_OP_NOP:
+            state = BOOT_CD_TOC_GET_TN;
             break;
-        case 28:
+        case BOOT_CD_TOC_OP_GET_TN:
             {
                 unsigned char first = res[1];
                 g_boot_cd_toc_entries[0].first = first;
                 g_boot_cd_toc_entries[0].last = res[2];
                 g_boot_cd_toc_track = first;
-                state = 3;
+                state = BOOT_CD_TOC_GET_TD;
             }
             break;
-        case 29:
+        case BOOT_CD_TOC_OP_GET_TD:
             {
                 int track = g_boot_cd_toc_track;
                 if (track == 0) {
                     track = bcd_to_uint(g_boot_cd_toc_entries[0].last) + 1;
-                    state = 4;
+                    state = BOOT_CD_TOC_SET_LOC;
                 } else {
                     int next;
                     track = bcd_to_uint(track);
@@ -81,25 +103,25 @@ static void cd_toc_sync_cb(unsigned char status, unsigned char *res)
                 g_boot_cd_toc_entries[track].last = res[2];
             }
             break;
-        case 30:
-            state = 5;
+        case BOOT_CD_TOC_OP_SET_LOC:
+            state = BOOT_CD_TOC_SET_MODE;
             break;
-        case 31:
-            state = 6;
+        case BOOT_CD_TOC_OP_SET_MODE:
+            state = BOOT_CD_TOC_READ_CHECK;
             break;
-        case 32:
+        case BOOT_CD_TOC_OP_READ_N:
             {
                 int type = 1;
                 if ((result & 0x4001) != 0x4001) {
                     type = 2;
                 }
                 g_boot_cd_disc_type = type;
-                state = 7;
+                state = BOOT_CD_TOC_PAUSE;
             }
             break;
-        case 33:
+        case BOOT_CD_TOC_OP_PAUSE:
             g_boot_cd_err_code = 0;
-            state = 0;
+            state = BOOT_CD_TOC_DONE;
             break;
         }
         g_boot_cd_init_phase = state;
@@ -115,48 +137,48 @@ int cd_toc_step_boot(void)
     EnterCriticalSection();
     com = g_boot_cd_io_state;
     state = g_boot_cd_init_phase;
-    if (com == 0) {
+    if (com == BOOT_CD_TOC_OP_IDLE) {
         int op;
         switch (state) {
-        case 1:
-            com = 1;
-            op = 27;
+        case BOOT_CD_TOC_WAIT_MOTOR:
+            com = CdlNop;
+            op = BOOT_CD_TOC_OP_NOP;
             break;
-        case 2:
-            com = 19;
-            op = 28;
+        case BOOT_CD_TOC_GET_TN:
+            com = CdlGetTN;
+            op = BOOT_CD_TOC_OP_GET_TN;
             break;
-        case 3:
-            com = 20;
+        case BOOT_CD_TOC_GET_TD:
+            com = CdlGetTD;
             param = &g_boot_cd_toc_track;
-            op = 29;
+            op = BOOT_CD_TOC_OP_GET_TD;
             break;
-        case 4:
-            com = 2;
+        case BOOT_CD_TOC_SET_LOC:
+            com = CdlSetloc;
             param = &g_boot_cd_toc_loc;
-            op = 30;
+            op = BOOT_CD_TOC_OP_SET_LOC;
             break;
-        case 5:
-            com = 14;
+        case BOOT_CD_TOC_SET_MODE:
+            com = CdlSetmode;
             param = &g_boot_cd_toc_mode;
-            op = 31;
+            op = BOOT_CD_TOC_OP_SET_MODE;
             break;
-        case 6:
-            com = 6;
-            op = 32;
+        case BOOT_CD_TOC_READ_CHECK:
+            com = CdlReadN;
+            op = BOOT_CD_TOC_OP_READ_N;
             break;
-        case 7:
-            com = 9;
-            op = 33;
+        case BOOT_CD_TOC_PAUSE:
+            com = CdlPause;
+            op = BOOT_CD_TOC_OP_PAUSE;
             break;
         default:
             ExitCriticalSection();
             return state;
         }
         g_boot_cd_io_state = op;
-        CdSyncCallback(cd_toc_sync_cb);
+        CdSyncCallback((CdlCB)cd_toc_sync_cb);
         CdReadyCallback(0);
-        cd_issue_cmd((unsigned char)com, param);
+        cd_issue_cmd((unsigned char)com, (int)param);
     }
 ExitCriticalSection();
     return state;

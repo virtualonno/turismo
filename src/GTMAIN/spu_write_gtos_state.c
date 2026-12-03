@@ -1,8 +1,7 @@
 #include <sys/types.h>
 #include <libspu.h>
-extern int g_gtmain_vsync_tick_count;
-int compute_edc_checksum();
-int spu_set_transfer_addr();
+#include "gtos_state.h"
+#include "gtmain_internal.h"
 void spu_set_transfer_mode();
 
 #include "psx_hw.h"
@@ -16,30 +15,18 @@ extern int g_gtmain_eu_vsync_tick_count;
 #else
 #define TICK_COUNT g_gtmain_vsync_tick_count
 #endif
-int compute_edc_checksum(const void *, unsigned int);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#define SAVE_MAGIC 0x47546f73
-#define CHECKSUM_OFFSET 0xb398
-#else
-#define SAVE_MAGIC 0x47544f53
-#define CHECKSUM_OFFSET 0xb394
-#endif
-
-#ifdef VERSION_EU
-#define TICKS_PER_SECOND 50
-#else
-#define TICKS_PER_SECOND 60
-#endif
-
-void spu_write_gtos_state(int state_buf)
+/* Original Polyphony name: gtosExit (Test Drive GTMAIN 0x8004c390:
+ * "gtosExit(%dbyte): EDC = %08X\n"). */
+void gtosExit(int state_buf)
 {
+    GtosSpuState *state = (GtosSpuState *)state_buf;
     int i;
-    int elapsed = TICK_COUNT / TICKS_PER_SECOND;
-    int total = *(int *)(state_buf + 0x40);
-    *(int *)state_buf = SAVE_MAGIC;
-    *(int *)(state_buf + 0x40) = elapsed + total;
-    *(int *)(state_buf + CHECKSUM_OFFSET) = compute_edc_checksum((void *)state_buf, CHECKSUM_OFFSET);
+    int elapsed = TICK_COUNT / GTOS_STATE_FRAME_RATE;
+    int total = ((int *)state->data)[GTOS_STATE_ELAPSED_SECONDS_OFFSET / 4];
+    state->magic = GTOS_STATE_MAGIC;
+    ((int *)state->data)[GTOS_STATE_ELAPSED_SECONDS_OFFSET / 4] = elapsed + total;
+    state->checksum = compute_edc_checksum((void *)state, offsetof(GtosSpuState, checksum));
     i = 0;
     do {
         short *voice = (volatile short *)(SPU_REG_BASE + (i * SPU_VREG_COUNT * sizeof(short)));

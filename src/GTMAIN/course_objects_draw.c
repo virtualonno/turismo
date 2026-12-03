@@ -1,11 +1,10 @@
+#include <inline_c.h>
+#include "gte_inline.h"
 #include "course_data.h"
 #include "vector_math.h"
+#include "gtmain_internal.h"
+#include "model_lod.h"
 
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
-extern int g_gtmain_ot_cur_prio5_world;
-extern unsigned int *g_gtmain_prim_alloc_ptr;
-extern int g_gtmain_active_camera_ptr;
 
 struct SceneView {
     char pad[134];
@@ -40,18 +39,13 @@ struct ModelTable {
     struct Lod *lods[1];
 };
 
-extern char g_gtmain_course_fog_lut[];
-
-struct CourseObjectVec {
-    int x, y, z;
-};
 
 struct SceneObject {
     short rx, ry, rz;
     short model;
     short scale[3];
     short size;
-    struct CourseObjectVec pos;
+    Vec3i pos;
 };
 
 struct ObjectList {
@@ -88,7 +82,7 @@ typedef struct DrawContext {
     short depth;
     short sinHalf, cosHalf;
     short before_pos_padding;
-    struct CourseObjectVec pos;
+    Vec3i pos;
     char before_world_padding[8];
     short world[3][3];
     short before_mesh_padding;
@@ -105,20 +99,17 @@ CourseMesh *draw_scene_mesh();
 CourseMesh *draw_scene_mesh_clipped();
 void *draw_billboard_polys();
 void draw_object_light_flares();
-void gtmain_set_mv_matrix_neg_y();
 void gte_load_matrix_neg_y();
 void gte_load_frustum_matrices();
 unsigned int frustum_cull_points();
-void gtmain_matrix_mul();
+void gtmain_matrix_mul(short *dst, int *lhs, int *rhs);
 void matrix_scale_vec();
-int gtmain_select_lod();
-void gtmain_matrix_scale();
-void gtmain_matrix_shift_right();
-void gtmain_matrix_transpose();
+int gtmain_select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
+void gtmain_matrix_scale(short *dst, int *src, int scale);
 void rotate_vector_short();
 
 
-#define WRITE_CTC2(n,x) __asm__ volatile (".set noreorder\n\tctc2 %0,$" #n "\n\t.set reorder" : : "r"(x))
+#define WRITE_CTC2(n,x) __asm__ volatile ("ctc2 %0,$" #n : : "r"(x))
 
 static void draw_course_object_list(DrawContext *ctx, void *arg)
 {
@@ -172,10 +163,7 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
             }
             if (n != -1) {
                 mesh = lod->levels[n].mesh;
-                __asm__ volatile ("mtc2 %0, $30" : : "r"(scale));
-                __asm__ volatile ("nop");
-                __asm__ volatile ("nop");
-                __asm__ volatile ("mfc2 %0, $31" : "=r"(magnitude));
+                __asm__ volatile ("mtc2 %1, $30; nop; nop; mfc2 %0, $31" : "=r"(magnitude) : "r"(scale));
                 a = 31 - magnitude;
                 magnitude = dx;
                 if (dx < 0) magnitude = -dx;
@@ -185,10 +173,7 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                 component = dz;
                 if (dz < 0) component = -dz;
                 magnitude |= component;
-                __asm__ volatile ("mtc2 %0, $30" : : "r"(magnitude));
-                __asm__ volatile ("nop");
-                __asm__ volatile ("nop");
-                __asm__ volatile ("mfc2 %0, $31" : "=r"(lzc));
+                __asm__ volatile ("mtc2 %1, $30; nop; nop; mfc2 %0, $31" : "=r"(lzc) : "r"(magnitude));
                 sh = mesh->shift;
                 sh += a;
                 sh -= 16;
@@ -216,9 +201,7 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                 gte_load_matrix_neg_y(light);
                 __asm__ volatile ("lwc2 $0, 260(%0)" : : "r"(r));
                 __asm__ volatile ("lwc2 $1, 264(%0)" : : "r"(r));
-                __asm__ volatile ("nop");
-                __asm__ volatile ("nop");
-                __asm__ volatile ("c2 0x486012");
+                GTE_RTV0();
                 __asm__ volatile ("swc2 $9, 84(%0)" : : "r"(r) : "memory");
                 __asm__ volatile ("swc2 $10, 88(%0)" : : "r"(r) : "memory");
                 __asm__ volatile ("swc2 $11, 92(%0)" : : "r"(r) : "memory");
@@ -285,7 +268,7 @@ void draw_course_objects(void *scratch, unsigned int mask)
     unsigned int *primitive = g_gtmain_prim_alloc_ptr;
     struct SceneView *view = (struct SceneView *)g_gtmain_active_camera_ptr;
     int i;
-    /* kept: the plain form compiles differently; cause not established */
+    /* Unused 8-byte stack slot matching the original 40-byte frame layout. */
     char unused[8];
 
     ctx->workspace = g_gtmain_course_fog_lut;

@@ -1,3 +1,5 @@
+#include "gt_crt.h"
+
 typedef struct {
     char name[34];
     unsigned short sectors;
@@ -26,23 +28,26 @@ extern char g_gtmain_str_mc_sector_free_fmt[];
 #define NEED_FORMAT g_gtmain_str_mc_need_sector_fmt
 #define FREE_FORMAT g_gtmain_str_mc_sector_free_fmt
 #else
-extern char g_jp_str_80093338[];
-extern char g_jp_str_80093348[];
-#define NEED_FORMAT g_jp_str_80093338
-#define FREE_FORMAT g_jp_str_80093348
+extern char k_gtmain_jp_mc_need_sector_fmt[];
+extern char k_gtmain_jp_mc_files_free_sector_fmt[];
+#define NEED_FORMAT k_gtmain_jp_mc_need_sector_fmt
+#define FREE_FORMAT k_gtmain_jp_mc_files_free_sector_fmt
 #endif
 
 extern int menu_palette_color_gtmain(int, int);
 extern int menu_gray_color(int);
-extern int crt_sprintf_gtos_alias(char *, const char *, ...);
 extern void font_set_mode(int);
 extern void font_set_tint(unsigned int);
 extern void font_set_face(int);
 extern int font_string_width(int, char *);
-extern int font_print_string();
+extern int font_print_string(int, int, int, int);
 extern void *draw_rect_poly(unsigned int *, unsigned int *, unsigned int);
 extern void *add_tpage_prim(unsigned int *, unsigned short);
-extern int draw_rect_outline(unsigned int *, unsigned int *, unsigned int);
+extern void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
+
+enum {
+    REPLAY_USAGE_FONT_8PX = 1
+};
 
 void gtmain_replay_usage_bar_draw(unsigned int *ot, int x, int y, int alpha, int index, int saving)
 {
@@ -60,16 +65,16 @@ void gtmain_replay_usage_bar_draw(unsigned int *ot, int x, int y, int alpha, int
 
     font_set_mode(0);
     font_set_tint(menu_palette_color_gtmain(6, (alpha >> 1) - (alpha >> 3)));
-    font_set_face(1);
+    font_set_face(REPLAY_USAGE_FONT_8PX);
     if (saving) {
         int need_width;
         crt_sprintf_gtos_alias(text, NEED_FORMAT, g_gtmain_replay_need_sectors);
-        need_width = font_string_width(1, text);
+        need_width = font_string_width(REPLAY_USAGE_FONT_8PX, text);
         need_width -= 136;
-        font_print_string(ot, x - need_width, y, text);
+        font_print_string((int)ot, x - need_width, y, (int)text);
     }
     crt_sprintf_gtos_alias(text, FREE_FORMAT, count, total - used, total);
-    font_print_string(ot, x - (font_string_width(1, text) >> 1), y + 9, text);
+    font_print_string((int)ot, x - (font_string_width(REPLAY_USAGE_FONT_8PX, text) >> 1), y + 9, (int)text);
 
     if (saving) {
         if (index >= count)

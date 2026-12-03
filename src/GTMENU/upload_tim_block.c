@@ -1,16 +1,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-typedef struct {
-    u_long bnum;
-    u_short x;
-    u_short y;
-    u_short w;
-    u_short h;
-    u_long data[1];
-} TimBlock;
-
+#include "tim_block.h"
 
 int upload_tim_block(TimBlock *block, int xy, int wh)
 {
@@ -29,7 +20,7 @@ int upload_tim_block(TimBlock *block, int xy, int wh)
     rect.w = wh;
     rect.h = (u_int)wh >> 16;
     DrawSync(0);
-    LoadImage(&rect, block->data);
+    LoadImage(&rect, (u_long *)(block + 1));
     DrawSync(0);
     return xy;
 }

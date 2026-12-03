@@ -1,11 +1,11 @@
-extern int g_gtmain_sprintf_cursor;
+#include "gtmain_internal.h"
 
 int fmt_buf_putc(int ch)
 {
-    int v1;
+    int dst;
 
-    v1 = g_gtmain_sprintf_cursor;
-    g_gtmain_sprintf_cursor = v1 + 1;
-    *(char *)v1 = ch;
+    dst = g_gtmain_sprintf_cursor;
+    g_gtmain_sprintf_cursor = dst + 1;
+    *(char *)dst = ch;
     return 0;
 }

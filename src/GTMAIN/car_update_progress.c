@@ -1,13 +1,8 @@
 #include "race_ctrl.h"
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
-extern short start_countdown_seconds;
-extern int g_gtmain_active_event_kind;
-int course_distance();
-void car_update_pit_state();
-int car_update_lap_and_splits();
-int oval_track_distance();
-void car_set_notice();
+int car_update_lap_and_splits(CarPhys *car, int prev_dist, int car_id);
 
 /* For one car: its course distance from its position, then once the start
    countdown is over its laps and splits, speed notices and pit state. */

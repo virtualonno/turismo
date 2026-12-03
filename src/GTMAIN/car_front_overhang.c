@@ -1,6 +1,8 @@
 /* How far a car's body reaches ahead of its position. */
 
 /* The car model's dimensions: front scaled by 2^(shift - 12). */
+#include "gtmain_internal.h"
+
 struct CarSize {
     unsigned char lead_padding[0x48];
     short front;
@@ -9,10 +11,6 @@ struct CarSize {
     short size;
 };
 
-struct CarSlotData {
-    unsigned char lead_padding[0x44];
-    struct CarSize *size;
-};
 
 int car_model_front_overhang(struct CarSlotData *data)
 {

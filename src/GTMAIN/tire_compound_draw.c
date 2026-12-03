@@ -1,12 +1,12 @@
 /* Tune part list: one tire row's compounds, "Normal" or front and rear "Soft"/"Hard" (flags 4, 2, 1). */
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 extern char k_gtmain_tire_str_normal[];
 extern char k_gtmain_tire_fmt_front[];
 extern char k_gtmain_tire_fmt_rear[];
 extern char k_gtmain_tire_str_soft[];
 extern char k_gtmain_tire_str_hard[];
-int font_string_width();
-int font_print_string();
-void crt_sprintf_gtos_alias();
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_loc_string_block[];

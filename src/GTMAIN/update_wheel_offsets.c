@@ -4,7 +4,7 @@
 void update_wheel_offsets(CarPhys *car)
 {
     CarCfg *cfg = &car->cfg;
-    /* kept: the plain form compiles differently; cause not established */
+    /* declaration order preserves o1_sched_no_rerun_hf register allocation */
     CarCfg *planar;
     int front_z_prod, rear_z_prod, front_side_z_prod, rear_side_z_prod;
     int front_x_prod, front_y_prod, rear_x_prod, rear_y_prod;

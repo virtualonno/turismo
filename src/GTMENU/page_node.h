@@ -66,6 +66,7 @@ extern PageNode *g_gtmenu_page_active_table_node;
 
 #define PAGE_NODE_TEXT 0x8000
 #define PAGE_NODE_IMAGE 0x8001
+#define PAGE_NODE_ANCHOR 0x8003
 #define PAGE_NODE_TABLE 0x8004
 #define PAGE_NODE_BOX 0x8005
 #define PAGE_NODE_SPACED_BREAK 0x803d

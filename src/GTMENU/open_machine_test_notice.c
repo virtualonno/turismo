@@ -1,4 +1,5 @@
-extern unsigned short g_gtmenu_cur_page_id;
+#include "gtmenu_internal.h"
+
 int menu_play_sfx_gtmenu();
 void confirm_open();
 

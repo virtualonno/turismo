@@ -1,11 +1,12 @@
 #include "car_physics.h"
+#include "gtmain_internal.h"
 struct PitLaneNode {
     int f0;
     int f4;
     int f8;
     int fc;
     int f10;
-    int f14;
+    int course_dist;
     int f18;
     int f1c;
     int f20;
@@ -39,7 +40,7 @@ struct PitStateCar {
     unsigned char after_wheels_padding[0x4f9];
     signed char f699;
     unsigned char pad69a[5];
-    signed char f69f;
+    signed char pit_marker_idx;
     unsigned char drive_mode;
     unsigned char after_drive_mode_padding;
     unsigned char collision_flags;
@@ -47,7 +48,7 @@ struct PitStateCar {
     int f6bc;
     int side_speed;
     unsigned char after_side_speed_padding[0x48];
-    unsigned int f70c;
+    unsigned int course_dist;
     unsigned char after_course_dist_padding[0x98];
     unsigned char race_finished;
     unsigned char before_pedal_flags_padding[5];
@@ -64,12 +65,10 @@ extern int *g_gtmain_track_nodes_ptr;
 extern int g_gtmain_frame_rate_alias;
 extern CourseLineTbl *g_gtmain_course_line_tbl_ptr;
 
-void car_reset(int);
-int car_set_drive_mode(int, int);
-void car_mark_finished();
-void car_set_notice(int, int, int);
+int car_set_drive_mode(CarPhys *car, int mode);
+void car_mark_finished(void *car);
 
-void car_update_pit_state(struct PitStateCar *a0, int a1, int a2)
+void car_update_pit_state(struct PitStateCar *car, int cur_dist, int prev_dist)
 {
     struct PitLaneTable *pit = g_gtmain_course_line_tbl_ptr->pit;
     int track_len;
@@ -85,182 +84,184 @@ void car_update_pit_state(struct PitStateCar *a0, int a1, int a2)
     count = pit->count;
     entries = pit->entries;
 
-    if (a1 < track_len / 2) {
-        a1 += track_len;
+    if (cur_dist < track_len / 2) {
+        cur_dist += track_len;
     }
-    if (a2 < track_len / 2) {
-        a2 += track_len;
-    }
-
-    if (a0->f0c != 0) {
-        car_set_notice((int)a0, 11, 0);
+    if (prev_dist < track_len / 2) {
+        prev_dist += track_len;
     }
 
-    if (a0->f3a & 1) {
-        if (a0->f699 == 2 || a0->drive_mode != 0 || (a0->f3a & 0x10) == 0) {
+    if (car->f0c != 0) {
+        car_set_notice((int)car, 11, 0);
+    }
+
+    if (car->f3a & 1) {
+        if (car->f699 == 2 || car->drive_mode != DRIVE_RACE || (car->f3a & 0x10) == 0) {
             return;
         }
-        if (entries[3].f14 < a1 && a1 < entries[count - 2].f14) {
-            if (entries[count - 3].f14 < a2 && entries[count - 3].f14 >= a1) {
-                car_set_drive_mode((int)a0, 4);
-                car_set_notice((int)a0, 12, g_gtmain_frame_rate_alias * 2);
+        /* Between pit-lane inner markers; crossing the exit-side marker backward forces pit-out. */
+        if (entries[3].course_dist < cur_dist && cur_dist < entries[count - 2].course_dist) {
+            if (entries[count - 3].course_dist < prev_dist && entries[count - 3].course_dist >= cur_dist) {
+                car_set_drive_mode((int)car, DRIVE_PIT_OUT);
+                car_set_notice((int)car, 12, g_gtmain_frame_rate_alias * 2);
                 return;
             }
-            if ((a0->f6bc < -5690 || a0->f6bc > 5690 || a0->side_speed < -5690 || a0->side_speed > 5690) && a0->collision_flags == 0) {
-                car_set_notice((int)a0, 2, 0);
+            if ((car->f6bc < -5690 || car->f6bc > 5690 || car->side_speed < -5690 || car->side_speed > 5690) && car->collision_flags == 0) {
+                car_set_notice((int)car, 2, 0);
             }
         }
         return;
     }
 
-    if (a0->f699 != 0 && (a0->f3a & 8) == 0) {
+    if (car->f699 != 0 && (car->f3a & 8) == 0) {
         return;
     }
 
     lap_done = 0;
     if (g_gtmain_race_lap_limit != 0) {
         int lim = g_gtmain_race_lap_limit;
-        int lap = a0->f38;
-        if ((a0->f70c < ((unsigned int)*g_gtmain_track_nodes_ptr >> 1) ? lap >= lim + 1 : lap >= lim) && (a0->f3a & 2) == 0) {
+        int lap = car->f38;
+        if ((car->course_dist < ((unsigned int)*g_gtmain_track_nodes_ptr >> 1) ? lap >= lim + 1 : lap >= lim) && (car->f3a & 2) == 0) {
             lap_done = 1;
         }
     }
 
-    switch (a0->drive_mode) {
-    case 2:
+    switch (car->drive_mode) {
+    case DRIVE_PIT_IN:
         if (lap_done != 0) {
-            car_set_drive_mode((int)a0, 4);
-            car_set_notice((int)a0, 8, g_gtmain_frame_rate_alias * 2);
+            car_set_drive_mode((int)car, DRIVE_PIT_OUT);
+            car_set_notice((int)car, 8, g_gtmain_frame_rate_alias * 2);
             return;
         }
         if (g_gtmain_tire_temp_max == 0) {
-            car_set_drive_mode((int)a0, 4);
-            car_set_notice((int)a0, 9, g_gtmain_frame_rate_alias * 2);
+            car_set_drive_mode((int)car, DRIVE_PIT_OUT);
+            car_set_notice((int)car, 9, g_gtmain_frame_rate_alias * 2);
             return;
         }
         {
-            int target = entries[a0->f69f].f14 - 0x140000;
-            if (a2 < target && a1 >= target) {
-                if (a0->f6bc <= 0x1e8fb) {
-                    car_set_drive_mode((int)a0, 3);
+            int target = entries[car->pit_marker_idx].course_dist - 0x140000;
+            if (prev_dist < target && cur_dist >= target) {
+                if (car->f6bc <= 0x1e8fb) {
+                    car_set_drive_mode((int)car, DRIVE_PIT_STOP);
                 } else {
-                    car_set_drive_mode((int)a0, 4);
+                    car_set_drive_mode((int)car, DRIVE_PIT_OUT);
                     if (lap_done == 0) {
-                        car_set_notice((int)a0, 7, g_gtmain_frame_rate_alias * 2);
+                        car_set_notice((int)car, 7, g_gtmain_frame_rate_alias * 2);
                     }
                 }
                 return;
             }
         }
         if (lap_done == 0 && g_gtmain_tire_temp_max != 0) {
-            car_set_notice((int)a0, 10, 0);
+            car_set_notice((int)car, 10, 0);
         }
-        if (a0->f699 == 0 && (a0->f3a & 0x10) == 0) {
-            car_set_drive_mode((int)a0, 0);
-            car_set_notice((int)a0, 0, 0);
+        if (car->f699 == 0 && (car->f3a & 0x10) == 0) {
+            car_set_drive_mode((int)car, DRIVE_RACE);
+            car_set_notice((int)car, 0, 0);
         }
         break;
 
-    case 3:
-        if (a0->f0c == 0) {
+    case DRIVE_PIT_STOP:
+        if (car->f0c == 0) {
 #if defined(VERSION_US) || defined(VERSION_EU)
             int worn = 0;
             int i;
             int target;
             for (i = 0; i < 4; i++) {
-                if (a0->wheels[i].wear != g_gtmain_tire_temp_cold_min) {
+                if (car->wheels[i].wear != g_gtmain_tire_temp_cold_min) {
                     worn++;
                 }
             }
-            target = entries[a0->f69f].f14;
-            if (worn != 0 && a2 < target && a1 >= target) {
-                car_reset((int)a0);
+            target = entries[car->pit_marker_idx].course_dist;
+            if (worn != 0 && prev_dist < target && cur_dist >= target) {
+                car_reset((int)car);
                 if (g_gtmain_pit_menu_stage_flag != 0) {
-                    a0->f0c = 1;
+                    car->f0c = 1;
                 } else {
-                    a0->f0c = g_gtmain_frame_rate_alias * 5;
-                    car_set_notice((int)a0, 11, 0);
+                    car->f0c = g_gtmain_frame_rate_alias * 5;
+                    car_set_notice((int)car, 11, 0);
                 }
-            } else if (a1 >= target + 0x10000) {
-                car_set_drive_mode((int)a0, 4);
-                a0->f3a &= 0xfb;
+            } else if (cur_dist >= target + 0x10000) {
+                car_set_drive_mode((int)car, DRIVE_PIT_OUT);
+                car->f3a &= 0xfb;
             }
 #else
-            int target = entries[a0->f69f].f14;
-            if (a2 < target && a1 >= target) {
-                car_reset((int)a0);
+            int target = entries[car->pit_marker_idx].course_dist;
+            if (prev_dist < target && cur_dist >= target) {
+                car_reset((int)car);
                 if (g_gtmain_pit_menu_stage_flag != 0) {
-                    a0->f0c = 1;
+                    car->f0c = 1;
                 } else {
-                    a0->f0c = g_gtmain_frame_rate_alias * 5;
-                    car_set_notice((int)a0, 11, 0);
+                    car->f0c = g_gtmain_frame_rate_alias * 5;
+                    car_set_notice((int)car, 11, 0);
                 }
-            } else if (a1 >= target + 0x10000) {
-                car_set_drive_mode((int)a0, 4);
-                a0->f3a &= 0xfb;
+            } else if (cur_dist >= target + 0x10000) {
+                car_set_drive_mode((int)car, DRIVE_PIT_OUT);
+                car->f3a &= 0xfb;
             }
 #endif
-        } else if (a0->f0c == g_gtmain_frame_rate_alias) {
-            car_reset_tires((CarPhys *)a0);
+        } else if (car->f0c == g_gtmain_frame_rate_alias) {
+            car_reset_tires((CarPhys *)car);
         }
         break;
 
-    case 4:
-        if (a0->f699 == 0 && (a0->f3a & 0x10) == 0 && a1 < track_len) {
-            car_set_drive_mode((int)a0, 0);
-            car_set_notice((int)a0, 0, 0);
+    case DRIVE_PIT_OUT:
+        if (car->f699 == 0 && (car->f3a & 0x10) == 0 && cur_dist < track_len) {
+            car_set_drive_mode((int)car, DRIVE_RACE);
+            car_set_notice((int)car, 0, 0);
         }
         {
-            int t1, t2;
-            if (a0->f699 != 0 || a0->race_finished != 0) {
-                t1 = entries[count - 1].f14;
-                t2 = entries[count - 2].f14;
+            int exit_dist, warn_dist;
+            /* AI and finished cars release one marker later than active players. */
+            if (car->f699 != 0 || car->race_finished != 0) {
+                exit_dist = entries[count - 1].course_dist;
+                warn_dist = entries[count - 2].course_dist;
             } else {
-                t1 = entries[count - 2].f14;
-                t2 = entries[count - 3].f14;
+                exit_dist = entries[count - 2].course_dist;
+                warn_dist = entries[count - 3].course_dist;
             }
-            if (a2 < t1 && a1 >= t1) {
-                if (a0->race_finished == 0) {
-                    car_set_drive_mode((int)a0, 0);
+            if (prev_dist < exit_dist && cur_dist >= exit_dist) {
+                if (car->race_finished == 0) {
+                    car_set_drive_mode((int)car, DRIVE_RACE);
                     if (lap_done == 0) {
-                        car_set_notice((int)a0, 6, g_gtmain_frame_rate_alias * 2);
+                        car_set_notice((int)car, 6, g_gtmain_frame_rate_alias * 2);
                     }
                 } else {
-                    car_mark_finished(a0);
+                    car_mark_finished(car);
                 }
-                a0->f3a &= 0xf7;
-            } else if (a1 >= t2) {
+                car->f3a &= 0xf7;
+            } else if (cur_dist >= warn_dist) {
                 if (lap_done == 0) {
-                    if ((a0->f7ae & 0xf) == 15) {
-                        car_set_notice((int)a0, 5, 0);
+                    if ((car->f7ae & 0xf) == 15) {
+                        car_set_notice((int)car, 5, 0);
                     } else {
-                        car_set_notice((int)a0, 4, 0);
+                        car_set_notice((int)car, 4, 0);
                     }
                 }
             } else if (lap_done == 0 && g_gtmain_tire_temp_max != 0) {
-                car_set_notice((int)a0, 10, 0);
+                car_set_notice((int)car, 10, 0);
             }
         }
         break;
 
     default:
-        if ((a0->f699 == 0 && (a0->f3a & 0x10) == 0) || (a0->f699 != 0 && lap_done != 0)) {
+        if ((car->f699 == 0 && (car->f3a & 0x10) == 0) || (car->f699 != 0 && lap_done != 0)) {
             return;
         }
         {
             int t;
-            if (a0->f699 != 0) {
-                t = entries[0].f14;
+            if (car->f699 != 0) {
+                t = entries[0].course_dist;
             } else {
-                t = entries[1].f14;
+                t = entries[1].course_dist;
             }
-            if (a2 < t && a1 >= t) {
-                car_set_drive_mode((int)a0, 2);
+            if (prev_dist < t && cur_dist >= t) {
+                car_set_drive_mode((int)car, DRIVE_PIT_IN);
                 return;
             }
         }
-        if ((a0->f3a & 0x10) != 0 && a0->f699 != 0 && a2 < entries[1].f14 && a1 >= entries[1].f14) {
-            car_set_drive_mode((int)a0, 2);
+        if ((car->f3a & 0x10) != 0 && car->f699 != 0 && prev_dist < entries[1].course_dist && cur_dist >= entries[1].course_dist) {
+            car_set_drive_mode((int)car, DRIVE_PIT_IN);
         }
         break;
     }

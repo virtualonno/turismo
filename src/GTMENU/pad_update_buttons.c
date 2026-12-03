@@ -18,7 +18,7 @@ void pad_update_buttons(PadState *pad, unsigned char *buf)
         goto disconnected;
     }
     {
-        int raw = ~*(unsigned short *)(buf + 2);
+        int raw = ~((PadPacket *)buf)->buttons;
         int type = buf[1] & 0xf0;
         btn = raw;
         switch (type) {
@@ -49,17 +49,19 @@ void pad_update_buttons(PadState *pad, unsigned char *buf)
     }
     pad_update_edges(pad, btn);
 update_repeat:
+    mask = 0;
 #else
-    register int btn __asm__("$19");
-    register int mask __asm__("$18");
+    unsigned short btn;
+    int mask;
     int i;
 
     if (buf == 0 || buf[0] != 0) {
-        pad_clear_edges(pad);
         btn = 0;
+        pad_clear_edges(pad);
+        mask = 0;
     } else {
-        register unsigned int h __asm__("$2") = *(unsigned short *)(buf + 2);
-        register int raw __asm__("$6") = ~h;
+        unsigned int h = ((PadPacket *)buf)->buttons;
+        int raw = ~h;
         btn = raw;
         if ((buf[1] & 0xf0) == PAD_TYPE_NEGCON) {
             int a = buf[5];
@@ -76,9 +78,9 @@ update_repeat:
             }
         }
         pad_update_edges(pad, btn);
+        mask = 0;
     }
 #endif
-    mask = 0;
     for (i = 0; i < 16; i++) {
         int bit = 1 << i;
         mask |= bit & pad_repeat_tick(&p->key_repeat[i], btn & bit);

@@ -1,42 +1,48 @@
 #include "menu_scroll.h"
+#include "tune_setting.h"
+#include "gtmain_internal.h"
+#include "race_font.h"
+
 extern char g_gtmain_menu_exit_screen_desc[];
-extern char g_gtos_memcard_screen_desc[];
-extern int g_gtmain_menu_runner_ptr;
 struct ReplayMenuItem {
     int flags;
     char *label;
 };
-struct ReplayMenuScreen {
-    int flags;
-    char *title;
-    int (*update)();
-    int (*draw)();
-    int (*init)();
-    int (*resume)();
-    int mode_id;
-};
 int demo_replay_input();
-int demo_replay_draw();
 int demo_replay_init();
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_rpl_lbl_0[], g_rpl_lbl_1[], g_rpl_lbl_2[], g_rpl_lbl_3[], g_rpl_lbl_4[], g_rpl_title[];
 extern unsigned char g_rpl_desc_0[], g_rpl_desc_1[], g_rpl_desc_2[], g_rpl_desc_3[], g_rpl_desc_4[];
 #else
+struct TheaterDemoAndTitles {
+    char demo_desc[28];
+    char quick_arcade[16];
+    char maker_selection[16];
+    char machine_selection[20];
+    char course_selection[20];
+    char clear_information[20];
+    char starting_grid[16];
+    char battle_grid[12];
+};
 extern char g_rpl_lbl_0[], g_rpl_lbl_1[], g_rpl_lbl_2[], g_rpl_lbl_3[], g_rpl_lbl_4[], g_rpl_title[];
-extern unsigned char k_gtmain_theater_desc_watch_replay[24];
-extern unsigned char k_gtmain_theater_desc_rename_replay[40];
-extern unsigned char k_gtmain_theater_desc_delete_replay[32];
-extern unsigned char k_gtmain_theater_desc_demo_and_titles[148];
-extern unsigned char k_gtmain_theater_desc_exit[16];
+extern char k_gtmain_theater_desc_watch_replay[24];
+extern char k_gtmain_theater_desc_rename_replay[40];
+extern char k_gtmain_theater_desc_delete_replay[32];
+extern struct TheaterDemoAndTitles k_gtmain_theater_desc_demo_and_titles;
+extern char k_gtmain_theater_desc_exit[16];
 #endif
-extern struct ReplayMenuScreen g_gtmain_demo_replay_menu_screen;
+extern struct MenuScreen g_gtmain_demo_replay_menu_screen;
 #if defined(VERSION_US) || defined(VERSION_EU)
 unsigned char *k_gtmain_replay_theater_desc_table[5] = {
     g_rpl_desc_0, g_rpl_desc_1, g_rpl_desc_2, g_rpl_desc_3, g_rpl_desc_4,
 };
 #else
 unsigned char *k_gtmain_replay_theater_desc_table[5] = {
-    k_gtmain_theater_desc_watch_replay, k_gtmain_theater_desc_rename_replay, k_gtmain_theater_desc_delete_replay, k_gtmain_theater_desc_demo_and_titles, k_gtmain_theater_desc_exit,
+    (unsigned char *)k_gtmain_theater_desc_watch_replay,
+    (unsigned char *)k_gtmain_theater_desc_rename_replay,
+    (unsigned char *)k_gtmain_theater_desc_delete_replay,
+    (unsigned char *)k_gtmain_theater_desc_demo_and_titles.demo_desc,
+    (unsigned char *)k_gtmain_theater_desc_exit,
 };
 #endif
 static struct ReplayMenuItem g_gtmain_replay_theater_menu_items[5] = {
@@ -46,14 +52,10 @@ static struct ReplayMenuItem g_gtmain_replay_theater_menu_items[5] = {
     { 0x170c, (char *)g_rpl_lbl_3 },
     { 0x020c, (char *)g_rpl_lbl_4 },
 };
-static struct {
-    char unk0[4];
-    void *unk4;
-    char unk8[8];
-} g_gtmain_replay_theater_scroll_menu = {
-    { 5, 0, 5, 8 },
-    g_gtmain_replay_theater_menu_items,
-    { 1, 14, 5, 1, 0, 0, 0, 0 },
+static struct ScrollMenu g_gtmain_replay_theater_scroll_menu = {
+    5, 0, 5, 8,
+    (struct ScrollMenuItem *)g_gtmain_replay_theater_menu_items,
+    1, 14, 5, 1, 0, 0, 0,
 };
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char arcade_theater_title[];
@@ -66,7 +68,7 @@ static int replay_theater_input(void);
 static int replay_theater_draw(int, int, int, int, int);
 static int replay_theater_init(void);
 int menu_screen_noop(void);
-static struct ReplayMenuScreen replay_theater_screen = {
+static struct MenuScreen replay_theater_screen = {
     0x200, THEATER_TITLE, replay_theater_input, replay_theater_draw, replay_theater_init, menu_screen_noop, 15,
 };
 
@@ -92,36 +94,33 @@ char k_gtmain_theater_str_create_folder[20] = "Create Video Folder";
 char k_gtmain_theater_str_resize_folder[20] = "Resize Video Folder";
 char k_gtmain_theater_str_delete_folder[20] = "Delete Video Folder";
 
-unsigned char k_gtmain_theater_desc_watch_replay[24] = {
-    165, 234, 165, 215, 165, 236, 165, 164, 164, 242, 180, 213, 190, 222, 164, 183, 164, 222, 164,
-    185, 161, 163, 0, 0,
-}; /* fallback: no type evidence */
+/* Replay Theater descriptions use Japanese text encoding. */
+char k_gtmain_theater_desc_watch_replay[24] =
+    "\245\352\245\327\245\354\245\244\244\362\264\325\276\336\244\267\244\336\244\271"
+    "\241\243";
 
-unsigned char k_gtmain_theater_desc_rename_replay[40] = {
-    165, 234, 165, 215, 165, 236, 165, 164, 165, 213, 165, 161, 165, 164, 165, 235, 164, 206, 204,
-    190, 193, 176, 164, 242, 202, 209, 185, 185, 164, 183, 164, 222, 164, 185, 161, 163, 0, 0,
-    0, 0,
-}; /* fallback: no type evidence */
+char k_gtmain_theater_desc_rename_replay[40] =
+    "\245\352\245\327\245\354\245\244\245\325\245\241\245\244\245\353\244\316\314\276"
+    "\301\260\244\362\312\321\271\271\244\267\244\336\244\271\241\243";
 
-unsigned char k_gtmain_theater_desc_delete_replay[32] = {
-    165, 234, 165, 215, 165, 236, 165, 164, 165, 213, 165, 161, 165, 164, 165, 235, 164, 242, 186,
-    239, 189, 252, 164, 183, 164, 222, 164, 185, 161, 163, 0, 0,
-}; /* fallback: no type evidence */
+char k_gtmain_theater_desc_delete_replay[32] =
+    "\245\352\245\327\245\354\245\244\245\325\245\241\245\244\245\353\244\362\272\357"
+    "\275\374\244\267\244\336\244\271\241\243";
 
-unsigned char k_gtmain_theater_desc_exit[16] = {
-    189, 170, 206, 187, 164, 183, 164, 222, 164, 185, 161, 163, 0, 0, 0, 0,
-}; /* fallback: no type evidence */
+char k_gtmain_theater_desc_exit[16] =
+    "\275\252\316\273\244\267\244\336\244\271\241\243";
 
-unsigned char k_gtmain_theater_desc_demo_and_titles[148] = {
-    165, 199, 165, 226, 165, 215, 165, 236, 165, 164, 164, 242, 186, 198, 192, 184, 164, 183, 164,
-    222, 164, 185, 161, 163, 0, 0, 0, 0, 81, 117, 105, 99, 107, 32, 65, 114, 99, 97,
-    100, 101, 0, 0, 0, 0, 77, 97, 107, 101, 114, 32, 83, 101, 108, 101, 99, 116, 105,
-    111, 110, 0, 77, 97, 99, 104, 105, 110, 101, 32, 83, 101, 108, 101, 99, 116, 105, 111,
-    110, 0, 0, 0, 67, 111, 117, 114, 115, 101, 32, 83, 101, 108, 101, 99, 116, 105, 111,
-    110, 0, 0, 0, 0, 67, 108, 101, 97, 114, 32, 73, 110, 102, 111, 114, 109, 97, 116,
-    105, 111, 110, 0, 0, 0, 83, 116, 97, 114, 116, 105, 110, 103, 32, 71, 114, 105, 100,
-    0, 0, 0, 66, 97, 116, 116, 108, 101, 32, 71, 114, 105, 100, 0,
-}; /* fallback: no type evidence */
+struct TheaterDemoAndTitles k_gtmain_theater_desc_demo_and_titles = {
+    "\245\307\245\342\245\327\245\354\245\244\244\362\272\306\300\270\244\267\244\336"
+    "\244\271\241\243",
+    "Quick Arcade",
+    "Maker Selection",
+    "Machine Selection",
+    "Course Selection",
+    "Clear Information",
+    "Starting Grid",
+    "Battle Grid",
+};
 
 char replay_theater_title[16] = "Replay Theater";
 char k_gtmain_arcade_str_option[8] = "Option";
@@ -264,10 +263,9 @@ int menu_stack_push();
 void menu_play_sfx_gtmain();
 void kanji_enable();
 void menu_bgm_poll();
-void mc_prepare_replay_load();
 void mc_prepare_replay_save();
 void menu_bgm_play(int);
-void draw_replay_picture(int, int, int, int, int, int);
+void draw_replay_picture(int ot, int x, int y, int r, int g, int b);
 
 static void replay_theater_bg_draw(int x, int y, int z, int size)
 {
@@ -285,7 +283,7 @@ static int replay_theater_input(void)
     result = 0;
     if (*arg) {
         kanji_enable();
-        switch (scroll_menu_input((struct ScrollMenu *)&g_gtmain_replay_theater_scroll_menu, (unsigned short *)(arg + 2))) {
+        switch (scroll_menu_input(&g_gtmain_replay_theater_scroll_menu, (unsigned short *)(arg + 2))) {
         case 4:
         case -2:
             menu_play_sfx_gtmain(2);
@@ -352,23 +350,16 @@ static int replay_theater_draw(int ot, int x, int y, int fb_y, int shade)
     unsigned char *str;
     int panel_offset, label_offset;
 
-    panel_offset = (scroll_menu_height((const struct ScrollMenu *)&g_gtmain_replay_theater_scroll_menu) >> 1) - 120;
+    panel_offset = (scroll_menu_height(&g_gtmain_replay_theater_scroll_menu) >> 1) - 120;
     scroll_menu_draw((void *)ot, &g_gtmain_replay_theater_scroll_menu, x + 76,
                   y - panel_offset,
                   fb_y, shade, 0, 0);
-    str = k_gtmain_replay_theater_desc_table[g_gtmain_replay_theater_scroll_menu.unk0[1]];
-#if defined(VERSION_US)
+    str = k_gtmain_replay_theater_desc_table[g_gtmain_replay_theater_scroll_menu.selected];
+#ifdef VERSION_WEST
     font_set_mode(0);
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     shade >>= 1;
     font_set_tint(menu_gray_color(shade));
-#elif defined(VERSION_EU)
-    font_set_mode(0);
-    font_set_face(2);
-    shade >>= 1;
-    font_set_tint(menu_gray_color(shade));
-#endif
-#if defined(VERSION_US) || defined(VERSION_EU)
     label_offset = (west_label_width((int)str) >> 1) - 160;
     draw_west_label_if_enabled(ot, x - label_offset, y + 208, (int)str);
     draw_replay_picture(ot + 8000, x, y, shade, shade, shade);
@@ -382,7 +373,7 @@ static int replay_theater_draw(int ot, int x, int y, int fb_y, int shade)
 
 static int replay_theater_init(void)
 {
-    scroll_menu_reset_gtmain((struct ScrollMenu *)&g_gtmain_replay_theater_scroll_menu);
+    scroll_menu_reset_gtmain(&g_gtmain_replay_theater_scroll_menu);
 #if defined(VERSION_US) || defined(VERSION_EU)
     menu_bgm_play(6);
 #else
@@ -390,8 +381,6 @@ static int replay_theater_init(void)
 #endif
     return 0;
 }
-
-#include "scroll_menu.h"
 
 /* The arcade front end shares these tile descriptors between its menus. */
 struct ArcadeTile {
@@ -675,6 +664,31 @@ static struct ScrollMenu arcade_maker_panels[2] = {
     { 10, 0, 3, 127, arcade_maker_panel_items, 0, 18, 1, 0, 0 },
 };
 
-static struct ReplayMenuScreen g_gtmain_demo_replay_menu_screen = {
+static struct MenuScreen g_gtmain_demo_replay_menu_screen = {
     0x200, (char *)g_rpl_title, demo_replay_input, demo_replay_draw, demo_replay_init, demo_replay_init, 0x13,
 };
+
+void add_sprite_prim(int, int, int, int, int);
+void add_tpage_prim(int, int);
+
+void draw_replay_picture(int ot, int x, int y, int r, int g, int b)
+{
+    int rgb = (r & 0xff) | ((g & 0xff) << 8) | ((b & 0xff) << 16) | 0x01000000;
+    add_sprite_prim(ot, (x & 0xffff) | (y << 16), 0x3ff00000, 0x00f00100, rgb);
+    add_tpage_prim(ot, 684);
+    add_sprite_prim(ot, ((x + 256) & 0xffff) | (y << 16), 0x3ff00000, 0x00f00040, rgb);
+    add_tpage_prim(ot, 686);
+}
+
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+const unsigned int zero_word = 0; /* 4 bytes; nothing reads it */
+const char grand_valley_distance[8] = "4.960km";
+const char special_route5_distance[8] = "3.776km";
+const char deep_forest_distance[8] = "3.580km";
+const char autumn_ring_distance[8] = "2.950km";
+const char clubman_route5_distance[8] = "2.466km";
+const char grand_valley_east_distance[8] = "3.025km";
+const char trial_mountain_distance[8] = "3.979km";
+const char high_speed_ring_distance[8] = "3.100km";
+const char special_route11_distance[8] = "4.894km";
+#endif

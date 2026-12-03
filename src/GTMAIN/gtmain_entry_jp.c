@@ -1,5 +1,6 @@
+#include "gtmain_internal.h"
+
 void __main();
-void gtmain_run_main();
 static void gtmain_entry_jp(void)
 {
     __main();

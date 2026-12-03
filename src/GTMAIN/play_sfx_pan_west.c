@@ -1,4 +1,6 @@
 /* Plays effect id from the effect table at a volume, pan and voice priority. */
+#include "gtmain_internal.h"
+
 extern int g_gtmain_eu_sfx_entries_ptr;
 void sfx_play_entry();
 

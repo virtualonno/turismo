@@ -1,3 +1,5 @@
+#include "gtend_internal.h"
+
 extern unsigned short k_gtend_spu_pitch_table[384];
 
 unsigned short sound_calc_pitch(int note, int base)

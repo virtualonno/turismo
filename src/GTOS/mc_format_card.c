@@ -1,14 +1,12 @@
-void mc_select_slot();
-int mc_io_wait();
-int mc_io_format_start();
+#include "gtos_internal.h"
 
 int mc_format_card(int slot)
 {
-    int v1;
+    int status;
 
     mc_select_slot(slot);
-    v1 = mc_io_wait();
-    if (!(v1 == 1 || v1 == 5)) {
+    status = mc_io_wait();
+    if (!(status == 1 || status == 5)) {
         return 0;
     }
     mc_io_format_start();

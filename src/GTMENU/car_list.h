@@ -21,4 +21,8 @@ typedef struct CarListItem {
     short tail_padding;
 } CarListItem;
 
+extern CarListItem *g_gtmenu_tune_selected_part_ptr;
+int part_get_price(const CarListItem *item);
+int part_install_purchased(CarListItem *part);
+
 #endif

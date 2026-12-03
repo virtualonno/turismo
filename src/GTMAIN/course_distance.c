@@ -1,9 +1,8 @@
 /* Distance along the lap of pos: its sector's distance plus the fraction of the way to the next. */
 #include "track_node.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_track_nodes_ptr;
 
-int dot_long_short(int *, short *);
 
 int course_distance(int sector, int *pos)
 {

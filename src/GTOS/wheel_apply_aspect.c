@@ -1,35 +1,30 @@
-struct Ctx {
-    char lead_padding[884];
-    short m0[38];
-    short m1[10];
-};
-void matrix_mul(short *, short *, short *);
+#include "gte_inline.h"
+#include "car_model_render.h"
+#include "gtos_internal.h"
 
-void wheel_apply_aspect(struct Ctx *a0, int a1)
+void wheel_apply_aspect(WheelTransformCtx *ctx, int aspect)
 {
-    register struct Ctx *p __asm__("$2") = a0;
-    register short *dst __asm__("$6") = p->m1;
-    register int v1 __asm__("$3") = p->m1[2];
-    register int v4 __asm__("$4") = p->m1[5];
-    register int v7 __asm__("$7") = p->m1[8];
+    short *dst = ctx->wheel.mat;
+    int v2 = ctx->wheel.mat[2];
+    int v5 = ctx->wheel.mat[5];
+    int v8 = ctx->wheel.mat[8];
+
     __asm__ volatile (
         ".set noreorder\n\t"
-        "mtc2 %3, $8\n\t"
-        "mtc2 %0, $9\n\t"
-        "mtc2 %1, $10\n\t"
-        "mtc2 %2, $11\n\t"
-        "nop\n\t"
-        "nop\n\t"
-        ".word 0x4b98003d\n\t"
+        "mtc2 %0, $8\n\t"
+        "mtc2 %1, $9\n\t"
+        "mtc2 %2, $10\n\t"
+        "mtc2 %3, $11\n\t"
+        ".set reorder"
+        : : "r"(aspect), "r"(v2), "r"(v5), "r"(v8));
+    GTE_GPF12();
+    __asm__ volatile (
         "mfc2 %0, $9\n\t"
         "mfc2 %1, $10\n\t"
-        "mfc2 %2, $11\n\t"
-        ".set reorder"
-        : "=r"(v1), "=r"(v4), "=r"(v7)
-        : "r"(a1), "0"(v1), "1"(v4), "2"(v7)
-    );
-    p->m1[5] = v4;
-    p->m1[2] = v1;
-    p->m1[8] = v7;
-    matrix_mul(dst, p->m0, dst);
+        "mfc2 %2, $11"
+        : "=r"(v2), "=r"(v5), "=r"(v8));
+    ctx->wheel.mat[2] = v2;
+    ctx->wheel.mat[5] = v5;
+    ctx->wheel.mat[8] = v8;
+    matrix_mul(dst, ctx->body.mat, dst);
 }

@@ -1,12 +1,8 @@
+#include "spu_voice.h"
 #include "voice.h"
+#include "gtos_internal.h"
 
 /* Priority-based voice allocation and queued key-on. */
-
-struct VoiceDesc {
-    unsigned char pad[14];
-    unsigned char prio;
-    unsigned char flags;
-};
 
 int gtos_voice_alloc(int prio);
 void gtos_voice_start(int idx, struct VoiceDesc *desc);

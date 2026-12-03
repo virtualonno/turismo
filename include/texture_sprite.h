@@ -27,4 +27,12 @@ struct PolyFT4 {
 
 extern TextureSprite g_gtos_car_spinner_sprite;
 
+typedef struct {
+    unsigned char before_tpage_padding;
+    unsigned char tpage;
+    unsigned char before_wh_padding[6];
+    unsigned int wh;
+    unsigned int uv;
+} IconInfo;
+
 #endif

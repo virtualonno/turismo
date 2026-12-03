@@ -1,3 +1,5 @@
+#include "gtmain_internal.h"
+
 int fmt_parse_uint(char **pp)
 {
     char *p = *pp;

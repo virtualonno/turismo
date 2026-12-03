@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 extern int g_gtos_fade_delay_timer_eu;
 extern int g_gtos_eu_replay_launch_flag;
 

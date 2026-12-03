@@ -9,7 +9,7 @@
 #include "etc_int.h"
 
 /* not from kernel.h, whose _96_remove takes no argument: this module passes one */
-extern void _96_remove();
+extern void _96_remove(void *);
 extern void EnterCriticalSection(void), ExitCriticalSection(void), ReturnFromException(void);
 extern void ChangeClearPAD(long clearOnVsync);
 

@@ -1,11 +1,11 @@
-void add_sprt(int, int, int, int, int);
-void add_draw_mode(int, int);
+void *add_sprt(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_draw_mode(unsigned int *ot, unsigned short mode);
 
-void draw_menu_background(int a0, int a1, int a2, int a3, unsigned char a4, unsigned char a5)
+void draw_menu_background(int ot, int x, int y, int r, unsigned char g, unsigned char b)
 {
-    int c = (a3 & 0xff) | (a4 << 8) | (a5 << 16) | 0x01000000;
-    add_sprt(a0, (a1 & 0xffff) | (a2 << 16), 0x3ff00000, 0x00f00100, c);
-    add_draw_mode(a0, 684);
-    add_sprt(a0, ((a1 + 256) & 0xffff) | (a2 << 16), 0x3ff00000, 0x00f00040, c);
-    add_draw_mode(a0, 686);
+    int c = (r & 0xff) | (g << 8) | (b << 16) | 0x01000000;
+    add_sprt(ot, (x & 0xffff) | (y << 16), 0x3ff00000, 0x00f00100, c);
+    add_draw_mode(ot, 684);
+    add_sprt(ot, ((x + 256) & 0xffff) | (y << 16), 0x3ff00000, 0x00f00040, c);
+    add_draw_mode(ot, 686);
 }

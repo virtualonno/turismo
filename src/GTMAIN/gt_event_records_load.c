@@ -1,6 +1,5 @@
-extern int g_gtmain_best_lap_record_ms;
-extern int g_gtmain_best_total_record_ms;
-int current_gt_event_record();
+#include "gtmain_internal.h"
+
 
 void load_gt_event_records(int is_final_race)
 {

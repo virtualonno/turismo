@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+
 void menu_play_sfx(int);
 
 int step_clamped_value(int n, int lo, int hi, int left, int right)

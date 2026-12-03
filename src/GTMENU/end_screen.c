@@ -1,22 +1,9 @@
 #include "ot_pool.h"
 #include "display_loop.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-extern int g_gtmenu_end_screen_ticks;
 extern int g_gtmenu_end_screen_ot_slice[];
-void model_lod_square_dists(int);
-void cd_load_file_retry(char *, void *, int, int);
-void upload_tim_default(int, int, void *);
-void disp_set_video_mode(int);
-void disp_reset_and_apply(void);
-void prim_buf_init(void *, void *, int);
-void disp_begin_frame(int);
-void crt_memset(void *, int, int);
-void end_screen_draw();
-void end_screen_tick(void);
-int end_screen_is_done(void);
-void disp_set_vsync_mode(int);
-void disp_set_clear_color(int, int, int, int);
-void disp_set_mask(int);
 
 #ifdef VERSION_EU
 void disp_set_vsync_mode_eu(int);

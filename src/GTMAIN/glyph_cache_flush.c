@@ -2,28 +2,18 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "kanji_glyph_cache.h"
+#include "gtmain_internal.h"
 
-struct GlyphEntry;
-
-struct GlyphCache {
-    u_long *pixels;
-    struct GlyphEntry *entries;
-    struct GlyphEntry *root;
-    struct GlyphEntry *next;        /* the next free entry */
-    RECT area;
-    int vram_texture;
-    int cell;                       /* x and y, as shorts, of the next free cell */
-};
-
-void glyph_cache_flush(struct GlyphCache *cache)
+void glyph_cache_flush(MenuGlyphCache *cache)
 {
-    struct GlyphEntry *entries;
+    void *entries;
 
     DrawSync(0);
-    LoadImage(&cache->area, cache->pixels);
-    entries = cache->entries;
+    LoadImage((RECT *)&cache->uBase, (u_long *)cache->pixels);
+    entries = (void *)cache->entry_pool;
     cache->root = 0;
-    cache->cell = 0;
+    *(int *)&cache->x = 0;
     cache->next = entries;
 }
 asm("\t.globl\tglyph_cache_flush_gtos\nglyph_cache_flush_gtos = glyph_cache_flush\n");

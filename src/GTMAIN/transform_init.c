@@ -1,7 +1,7 @@
 /* Resets a render pose to the origin with an identity rotation. */
 #include "car_pose.h"
+#include "gt_crt.h"
 
-int crt_memset();
 
 void transform_init(RenderPose *pose)
 {

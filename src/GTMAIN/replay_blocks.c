@@ -1,9 +1,9 @@
-extern signed char g_gtmain_replay_folder_blocks;
-extern signed char g_gtmain_replay_folder_max_blocks;
-extern char *g_gtmain_mc_replay_header_ptr;
-int menu_step_cursor(unsigned short, int, int, int, int, int, int);
+#include "player_pad.h"
+#include "replay_file.h"
+#include "gtmain_internal.h"
 
-static int mc_replay_blocks_input(unsigned short *pad)
+
+static int mc_replay_blocks_input(PadState *pad)
 {
     int result;
     signed char *blocks;
@@ -16,8 +16,8 @@ static int mc_replay_blocks_input(unsigned short *pad)
 
     result = -1;
     blocks = &g_gtmain_replay_folder_blocks;
-    pressed = pad[2];
-    repeat = pad[4];
+    pressed = pad->trig;
+    repeat = pad->rep;
     max_blocks = g_gtmain_replay_folder_max_blocks;
     buttons = pressed | repeat;
     prev_blocks = *blocks;
@@ -27,7 +27,7 @@ static int mc_replay_blocks_input(unsigned short *pad)
         char **header = &g_gtmain_mc_replay_header_ptr;
 
         (*header)[1] = next_blocks;
-        *(short *)(*header + 4) = (((unsigned char *)*header)[1] << 6) - 47;
+        ((ReplayDir *)*header)->total_blocks = (((unsigned char *)*header)[1] << 6) - 47;
         result = *blocks;
     }
     if ((buttons & 0x9000) != 0) {

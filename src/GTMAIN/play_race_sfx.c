@@ -1,8 +1,8 @@
-extern unsigned char g_gtmain_sfx_volume_setting;
-extern char *g_gtmain_sfx_entry_table;
-void sfx_play_stereo(char *, int);
+#include "gtmain_internal.h"
 
-void play_race_sfx(int a0)
+void sfx_play_stereo(void *entry, int stereo);
+
+void play_race_sfx(int sfx_id)
 {
     int f;
 #if !defined(VERSION_US) && !defined(VERSION_EU)
@@ -11,8 +11,8 @@ void play_race_sfx(int a0)
     }
 #endif
     f = 0;
-    if (a0 == 8 || a0 == 10) {
+    if (sfx_id == 8 || sfx_id == 10) {
         f = 1;
     }
-    sfx_play_stereo(g_gtmain_sfx_entry_table + a0 * 20, f);
+    sfx_play_stereo(g_gtmain_sfx_entry_table + sfx_id * 20, f);
 }

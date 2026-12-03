@@ -2,32 +2,19 @@
    the last line is up it holds, then fades the ending out. */
 #include "ot_layer.h"
 #include "credits.h"
+#include "screen_rect.h"
+#include "gtend_internal.h"
 
-struct Box {
-    short x0, y0, x1, y1;
-} __attribute__((aligned(4)));
-extern int g_gtend_credits_item_count;
-extern int g_gtend_credits_total_height;
 extern CreditItem credit_items[];
-extern int credits_first;
-extern int credits_scroll;
-extern int credits_hold;
-extern int credits_fade;
-extern int credits_phase;
-void add_flat_rect();
 
 void credits_roll(OtLayer *layer)
 {
     int i;
     unsigned long *ot;
     int y;
-    struct Box r;
-    {
-        int t = credits_first;
-        ot = layer->ot;
-        __asm__ volatile("" : "=r"(t) : "0"(t));
-        i = (t <= 0) ? 0 : t - 1;
-    }
+    ScreenRect r;
+    ot = layer->ot;
+    i = (credits_first <= 0) ? 0 : credits_first - 1;
     for (; i < g_gtend_credits_item_count; i++) {
         int sy = credits_scroll;
         y = credit_items[i].y - sy + 484;
@@ -35,7 +22,7 @@ void credits_roll(OtLayer *layer)
             break;
         }
         {
-            struct Box item_box;
+            ScreenRect item_box;
             item_box.x0 = credit_items[i].x;
             item_box.y0 = y;
             item_box.x1 = credit_items[i].x + credit_items[i].w - 1;

@@ -4,6 +4,7 @@
 #include <libapi.h>
 
 #include "glyph_cache.h"
+#include "gtmenu_internal.h"
 
 typedef struct {
     unsigned int flags;
@@ -11,12 +12,8 @@ typedef struct {
     int glyphOffset;
 } MenuGlyphState;
 
-extern char g_gtmenu_page_parse_flags[];
-extern unsigned int g_gtmenu_page_cur_text_color;
-extern unsigned int *g_gtmenu_pkt_ptr;
-extern int get_kanji_vram_cache(void);
 extern unsigned char *glyph_cache_lookup_gtos(MenuGlyphCache *, unsigned short, int *, int *);
-extern void glyph_expand_1bpp_4bpp(unsigned char *, const unsigned short *, unsigned int, int);
+extern void glyph_expand_1bpp_4bpp(unsigned int *dst, const unsigned short *src, unsigned int colors, int stride);
 
 void draw_cached_glyph(unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size, int mode)
 {
@@ -28,9 +25,8 @@ void draw_cached_glyph(unsigned short code, P_TAG *ot, unsigned int xy, unsigned
     unsigned int texture, uv, vpage;
     int command;
     unsigned int color;
-    int x, y, w, h, right, bottom, x1, w1, vCoord;
+    int x, y, w, h, right, bottom, w1, vCoord;
     POLY_FT4 *p;
-    POLY_FT4 *vertices;
 
     cache = (MenuGlyphCache *)get_kanji_vram_cache();
     bitmap = glyph_cache_lookup_gtos(cache, code, &u, &v);
@@ -79,28 +75,21 @@ void draw_cached_glyph(unsigned short code, P_TAG *ot, unsigned int xy, unsigned
         __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
     }
     setlen(p, 9);
-    p->tpage = (int)texture >> 16;
-    p->x0 = x + offset;
-    vertices = p;
-    right = x + w1;
-    x1 = right + offset;
-    __asm__("" : "=r"(y) : "0"(y));
-    vertices->y0 = y;
-    vertices->y1 = y;
-    bottom = y + h;
-    __asm__ volatile ("");
-    vertices->x1 = x1;
-    *(unsigned short *)&p->u1 = uv + 15;
-    *(unsigned short *)&p->u0 = uv;
-    /* kept: the plain form compiles differently; cause not established */
-    __asm__("" : "=r"(color) : "0"(color));
-    __asm__("" : "=r"(color) : "0"(color));
     *(unsigned int *)&p->r0 = color;
+    p->tpage = (int)texture >> 16;
     p->clut = texture;
+    right = x + w1;
+    bottom = y + h;
+    p->x0 = x + offset;
+    p->y0 = y;
+    p->x1 = right + offset;
+    p->y1 = y;
     p->x2 = x;
     p->y2 = bottom;
     p->x3 = right;
     p->y3 = bottom;
+    *(unsigned short *)&p->u0 = uv;
+    *(unsigned short *)&p->u1 = uv + 15;
     *(unsigned short *)&p->u2 = uv + 0xf00;
     *(unsigned short *)&p->u3 = uv + 0xf0f;
 }

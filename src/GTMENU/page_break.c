@@ -1,8 +1,7 @@
 #include "page_break.h"
 #include "page_node.h"
+#include "gtmenu_internal.h"
 
-extern char g_gtmenu_page_parse_flags[];
-int append_page_node(int, int);
 
 void append_page_spaced_break(void *list, int flags)
 {
@@ -15,7 +14,6 @@ void append_page_spaced_break(void *list, int flags)
     node->data.brk->flags = flags;
     node->next = 0;
     state = (PageParseState *)g_gtmenu_page_parse_flags;
-    __asm__("" : "=r"(state) : "0"(state) : "memory");
     if ((state->flags & PAGE_PARSE_IN_CELL) != 0) {
         append_page_node((int)&state->cell->head, (int)node);
     } else {

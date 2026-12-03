@@ -1,10 +1,6 @@
 #include "link_area.h"
+#include "gtmenu_internal.h"
 
-int page_widget_type_from_name();
-void page_widgets_append();
-void set_back_page();
-int read_page_string();
-int read_s16_le();
 
 char *parse_tag_area(void *doc, char *p)
 {
@@ -20,17 +16,20 @@ char *parse_tag_area(void *doc, char *p)
     shape = *p++;
     p = (char *)read_s16_le(p, &dummy);
     switch (shape) {
-    case 1:
+    case AREA_RECT:
         p = (char *)read_s16_le(p, &coords.s[0]);
         p = (char *)read_s16_le(p, &coords.s[1]);
         p = (char *)read_s16_le(p, &coords.s[2]);
         p = (char *)read_s16_le(p, &coords.s[3]);
-        goto after_coords;
-    case 2:
+#ifdef VERSION_EU
+        coords.s[1] += 16;
+        coords.s[3] += 16;
+#endif
+        break;
+    case AREA_CIRCLE:
         p = (char *)read_s16_le(p, &coords.s[2]);
         p = (char *)read_s16_le(p, &coords.s[3]);
         p = (char *)read_s16_le(p, &coords.s[0]);
-    after_coords:
 #ifdef VERSION_EU
         coords.s[1] += 16;
         coords.s[3] += 16;

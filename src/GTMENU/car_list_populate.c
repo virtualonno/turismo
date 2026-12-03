@@ -1,7 +1,5 @@
 /* Fills a car list: the garage, the used-car lot or a maker's dealer. */
-void car_list_add_garage();
-void car_list_add_used();
-void car_list_add_dealer();
+#include "gtmenu_internal.h"
 
 void car_list_populate(int maker, int list_type)
 {

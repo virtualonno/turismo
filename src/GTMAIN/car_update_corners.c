@@ -1,8 +1,5 @@
 #include "car_physics.h"
-
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
-
+#include "gtmain_internal.h"
 /* Sets the car's four footprint corners, turned by its yaw about its position, in the
    corner set edge_side selects. */
 void car_update_corners(CarPhys *car)
@@ -28,6 +25,7 @@ void car_update_corners(CarPhys *car)
     int wq;
     int side_x;
     unsigned int off;
+    CarEdgePoint *corners;
     int side_z;
     int t;
 
@@ -75,20 +73,97 @@ void car_update_corners(CarPhys *car)
     }
     off = side;
     off <<= 5;
-    off = (unsigned int)car - (0U - off); /* kept: the plain form compiles differently; cause not established */
+    off = (unsigned int)car - (0U - off); /* unsigned subtraction preserves GCC 2.7.2 address arithmetic sequence */
+    corners = ((CarPhys *)off)->edge[0];
     side_z = width_sin >> 0xc;
     t = car->pos[0];
     t -= side_x;
     t += front_x;
-    ((CarEdgePoint *)(off + 0x720))[0].x = t;
+    corners[0].x = t;
     t = (unsigned int)width_sin >> 0x1f;
     side_z += t;
     side_z >>= 1;
-    ((CarEdgePoint *)(off + 0x720))[0].z = car->pos[1] - side_z + front_z;
-    ((CarEdgePoint *)(off + 0x720))[1].x = side_x + car->pos[0] + front_x;
-    ((CarEdgePoint *)(off + 0x720))[1].z = side_z + car->pos[1] + front_z;
-    ((CarEdgePoint *)(off + 0x720))[2].x = car->pos[0] - side_x - rear_x;
-    ((CarEdgePoint *)(off + 0x720))[2].z = car->pos[1] - side_z - rear_z;
-    ((CarEdgePoint *)(off + 0x720))[3].x = side_x + car->pos[0] - rear_x;
-    ((CarEdgePoint *)(off + 0x720))[3].z = side_z + car->pos[1] - rear_z;
+    corners[0].z = car->pos[1] - side_z + front_z;
+    corners[1].x = side_x + car->pos[0] + front_x;
+    corners[1].z = side_z + car->pos[1] + front_z;
+    corners[2].x = car->pos[0] - side_x - rear_x;
+    corners[2].z = car->pos[1] - side_z - rear_z;
+    corners[3].x = side_x + car->pos[0] - rear_x;
+    corners[3].z = side_z + car->pos[1] - rear_z;
+}
+
+/* Copies the car's current set of body corner points into the other set. */
+
+void car_copy_corners(CarPhys *car)
+{
+    int cur = car->edge_side;
+    int dst = 1 - cur;
+    int i;
+    for (i = 0; i < 4; i++) {
+        car->edge[dst][i].x = car->edge[cur][i].x;
+        car->edge[dst][i].z = car->edge[cur][i].z;
+    }
+}
+
+/* Sweeps the car's four body corners from their previous to their current
+ * place against the course walls and reports the earliest hit. */
+
+/* A wall probe as probe_track_walls takes it: a segment from..to in
+ * 1/16 units; hit_t is where it first crosses a wall, in 1/4096 of the
+ * segment, 4096 for no crossing. */
+typedef struct {
+    int from[3];
+    int to[3];
+    short hit_t;
+    short pad1a;
+    short hit_nz;
+    short hit_nx;
+    char after_hit_normal_padding[12];
+} WallProbe;
+
+#define SCRATCH_WALL_PROBES ((WallProbe *)0x1f800004)
+
+
+int car_probe_wall_hits(CarPhys *car, int *out_t, int *out_idx)
+{
+    int cur = car->edge_side;
+    int prev = 1 - cur;
+    unsigned int i;
+    int mask;
+    short min_t;
+    int best_idx;
+    int bit;
+
+    for (i = 0; i < 4; i++) {
+        SCRATCH_WALL_PROBES[i].from[0] = car->edge[prev][i].x << 4;
+        SCRATCH_WALL_PROBES[i].from[1] = car->edge[prev][i].z << 4;
+        SCRATCH_WALL_PROBES[i].from[2] = 0;
+        SCRATCH_WALL_PROBES[i].to[0] = car->edge[cur][i].x << 4;
+        SCRATCH_WALL_PROBES[i].to[1] = car->edge[cur][i].z << 4;
+        SCRATCH_WALL_PROBES[i].to[2] = 0;
+    }
+    probe_track_walls(car->course_sector, SCRATCH_WALL_PROBES);
+    mask = 0;
+    min_t = 4096;
+    best_idx = 0;
+    bit = 1;
+    for (i = 0; i < 4; i++) {
+        short t = SCRATCH_WALL_PROBES[i].hit_t;
+        if (t != 4096) {
+            mask |= bit;
+            if (t < min_t) {
+                best_idx = i;
+                min_t = t;
+            }
+        }
+        bit <<= 1;
+    }
+    *out_idx = best_idx;
+    *out_t = min_t;
+    if (mask == 0) {
+        return 0;
+    }
+    car->hit_normal[0] = SCRATCH_WALL_PROBES[best_idx].hit_nz;
+    car->hit_normal[1] = SCRATCH_WALL_PROBES[best_idx].hit_nx;
+    return mask;
 }

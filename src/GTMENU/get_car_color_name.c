@@ -7,7 +7,7 @@ typedef struct {
     int names[16];          /* string keys: group << 16 | string */
 } CarColorEntry;
 
-int string_table_nth(int, int);
+unsigned char *string_table_nth(unsigned char *p, int count);
 
 int get_car_color_name(int car, char code, CarinfDb *db)
 {

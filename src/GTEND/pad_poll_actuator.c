@@ -1,5 +1,11 @@
 #include "pad_mgr.h"
 
+enum {
+    GTEND_ACT_PAD_DISCON = 0,
+    GTEND_ACT_PAD_FIND_CTP1 = 2,
+    GTEND_ACT_PAD_STABLE = 6
+};
+
 extern unsigned char k_gtend_pad_act_align[];
 int PadGetState(int);
 int PadInfoAct(int, int, int);
@@ -16,14 +22,14 @@ int pad_poll_actuator(PadMgr *mgr, int port, int idx)
     state = (slot->state = PadGetState(port));
     act_cnt = slot->act_cnt;
     switch (state) {
-    case 0:
+    case GTEND_ACT_PAD_DISCON:
         bit = 0;
         act_cnt = 0;
         break;
-    case 2:
+    case GTEND_ACT_PAD_FIND_CTP1:
         act_cnt = 1;
         break;
-    case 6:
+    case GTEND_ACT_PAD_STABLE:
         act_cnt = PadInfoAct(port, -1, 0);
         break;
     }
@@ -42,11 +48,11 @@ int pad_poll_actuator(PadMgr *mgr, int port, int idx)
         slot->buf[1] = b;
         PadSetAct(port, slot->buf, 2);
         switch (state) {
-        case 0:
-        case 2:
+        case GTEND_ACT_PAD_DISCON:
+        case GTEND_ACT_PAD_FIND_CTP1:
             slot->dirty = 0;
             break;
-        case 6:
+        case GTEND_ACT_PAD_STABLE:
             if (PadSetActAlign(port, k_gtend_pad_act_align) != 0) {
                 slot->dirty = 0;
             }

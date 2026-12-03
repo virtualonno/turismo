@@ -1,9 +1,8 @@
 /* Course sector tracking: from a sector, step back or forward to the one whose span holds pos. */
 #include "track_node.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_track_nodes_ptr;
 
-int dot_long_short(int *, short *);
 
 int update_course_sector(int sector, int *pos)
 {

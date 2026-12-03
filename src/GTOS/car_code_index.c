@@ -1,6 +1,8 @@
+#include "gtos_internal.h"
+
 #ifndef VERSION_EU
 int car_table_count();
-void *car_code_string();
+void *car_code_string(int index);
 int strcmp();
 
 int car_code_index(char *code)

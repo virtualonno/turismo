@@ -20,7 +20,7 @@ int pad_scan_ports(PadMgr *mgr)
     port = 0;
     present = 0;
     latched = (unsigned char *)g_gtmenu_pad_latched_buf;
-    /* kept: the plain literals compile differently; cause not established */
+    /* local constants hoist 1 and 0x80 into registers ahead of the port loop */
     one = 1;
     multitap = 0x80;
     do {

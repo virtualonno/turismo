@@ -1,8 +1,10 @@
-int max_int(int a0, int a1)
+#include "gtos_internal.h"
+
+int max_int(int lhs, int rhs)
 {
-    int v = a0;
-    if (a1 < v) {
+    int v = lhs;
+    if (rhs < v) {
         return v;
     }
-    return a1;
+    return rhs;
 }

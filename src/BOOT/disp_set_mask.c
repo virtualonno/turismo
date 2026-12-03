@@ -1,9 +1,9 @@
-/* Display: shows or masks the display and records which. */
-extern int g_boot_disp_mask_state;
-int SetDispMask();
+#include "boot_internal.h"
 
-int disp_set_mask(int on)
+#include "common_disp_set_mask.inl"
+extern int g_boot_disp_mask_state;
+
+void disp_set_mask(int on)
 {
-    g_boot_disp_mask_state = on;
-    return SetDispMask((unsigned char)(on != 0));
+    common_disp_set_mask_body(&g_boot_disp_mask_state, on);
 }

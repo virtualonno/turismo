@@ -1,5 +1,6 @@
 /* Finds a name in a null-terminated list of strings. */
-int strcmp(const char *, const char *);
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
 int string_list_index(const char **list, const char *name)
 {

@@ -1,7 +1,6 @@
 /* Memory card file erase on the given port. */
-void mc_select_port();
-int mc_wait();
-int mc_start_erase();
+#include "gtmain_internal.h"
+
 static int mc_erase_file_gtmain(int port, char *name)
 {
     mc_select_port(port);

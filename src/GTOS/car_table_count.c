@@ -3,9 +3,9 @@ extern int g_gtos_sysdat_car_count;
 
 int car_table_count(void)
 {
-    int v1;
+    int count;
 
-    v1 = *(short *)&g_gtos_sysdat_car_count;
-    return v1;
+    count = *(short *)&g_gtos_sysdat_car_count;
+    return count;
 }
 #endif

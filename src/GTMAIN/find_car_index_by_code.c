@@ -1,7 +1,7 @@
 /* The index of the car whose code is code, or -1. */
-int car_count(void);
-void *car_code_by_index(int);
-int strcmp();
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 
 int find_car_index_by_code(int code)
 {

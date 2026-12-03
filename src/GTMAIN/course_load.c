@@ -1,23 +1,21 @@
+#include "gtmain_internal.h"
+
 #if defined(VERSION_US) || defined(VERSION_EU)
 #include <sys/types.h>
 #include <stdio.h>
 int course_code_by_index(int);
 int course_name_by_index(int);
 #endif
+#include "archive.h"
+#include "course_data.h"
+#include "course_line.h"
+struct TexList;
 extern int g_gtmain_loaded_course_idx;
-extern int g_gtmain_course_ai_lines_ptr;
 extern char g_gtmain_car_param_db_buf[];
-extern char g_gtmain_race_prim_pool_0[];
-void reset_loaded_cars();
-void course_set_pointers();
-void tex_table_init();
-int tex_table_byte_size();
-void tex_table_load_tims();
-void course_lines_init();
-int archive_read_header();
-int archive_load_entry();
-int course_archive_path();
-extern int __sp();
+void course_set_pointers(CourseData *);
+void course_lines_init(CourseLineTbl *);
+void *archive_read_header(char *, int *, void *, unsigned int);
+int archive_load_entry(char *, ArchiveHeader *, int, int, void *, unsigned int);
 
 typedef struct {
     int words[4];
@@ -61,17 +59,17 @@ void load_course(int index)
         printf("Loading: %d(%s) - %s\n", index, (char *)course_code_by_index(index), (char *)course_name_by_index(index));
 #endif
         file = course_archive_path();
-        table = (CourseTable *)archive_read_header(file, &offset, g_gtmain_race_prim_pool_0, 0x1000);
+        table = (CourseTable *)archive_read_header((char *)file, &offset, g_gtmain_race_prim_pool_0, 0x1000);
         desc->header = table->header;
         desc->second = *(CourseSection *)((unsigned)table
             + (((index << 2) + (index << 1)) << 2)
             + sizeof(CourseHeader) + sizeof(CourseSection));
         desc->first = *(CourseSection *)((((index << 1) + index) << 3)
             + (unsigned)table + sizeof(CourseHeader));
-        resource = archive_load_entry(file, (int)desc, offset, 1, g_gtmain_car_param_db_buf, 0);
+        resource = archive_load_entry((char *)file, (ArchiveHeader *)desc, offset, 1, g_gtmain_car_param_db_buf, 0);
         tex_table_init((int)__builtin_alloca(tex_table_byte_size(resource)));
-        tex_table_load_tims(resource);
-        course_set_pointers(archive_load_entry(file, (int)desc, offset, 0, g_gtmain_car_param_db_buf, 0));
-        course_lines_init(g_gtmain_course_ai_lines_ptr);
+        tex_table_load_tims((struct TexList *)resource);
+        course_set_pointers((CourseData *)archive_load_entry((char *)file, (ArchiveHeader *)desc, offset, 0, g_gtmain_car_param_db_buf, 0));
+        course_lines_init((CourseLineTbl *)g_gtmain_course_ai_lines_ptr);
     }
 }

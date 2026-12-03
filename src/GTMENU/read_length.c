@@ -1,5 +1,7 @@
 /* Reads a string length from page data: one byte, or when its top bit is set
    fifteen bits over two bytes, high byte first. */
+#include "gtmenu_internal.h"
+
 unsigned char *read_length(unsigned char *src, unsigned short *len)
 {
     unsigned int b = *src++;

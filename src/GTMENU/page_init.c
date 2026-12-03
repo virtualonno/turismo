@@ -1,24 +1,11 @@
-typedef struct {
-    unsigned char lead_padding[72];
-    int has_hit_rects;
-    unsigned short font_w;
-    unsigned short font_h;
-    unsigned short font_dy;
-    unsigned char after_font_metrics_padding[10];
-    int font_attr;
-    unsigned char tail_padding[132];
-} MenuPageDocState;
-
-typedef struct {
-    unsigned short w, h, dy, f6;
-} PageBodyFontConfig;
+#include "gt_crt.h"
+#include "page_draw.h"
 
 extern MenuPageDocState g_gtmenu_page_doc_list;
 extern PageBodyFontConfig g_gtmenu_page_body_font_cfg;
 extern int g_gtmenu_nav_rects;
 extern int g_gtmenu_nav_rect_count;
 
-void crt_memset(void *, int, int);
 
 void init_page_layout(void)
 {

@@ -1,4 +1,6 @@
 #include "pause_menu.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern signed char g_gtmain_us_pad1_unplug_frames;
 extern signed char g_gtmain_us_pad2_unplug_frames;
@@ -7,8 +9,6 @@ extern char *g_gtmain_us_pause_label_table[8];
 extern char k_gtmain_pause_game_end_label[];
 extern char k_gtmain_pause_continue_label[];
 #endif
-extern unsigned char g_gtmain_pause_active;
-int crt_strlen();
 
 extern struct MenuBox g_gtmain_pause_menu_box;
 
@@ -48,10 +48,7 @@ char *g_gtmain_us_pause_label_table[8] = {
 
 
 #ifdef VERSION_EU
-asm("\t.globl g_gtmain_eu_pause_selected_idx\ng_gtmain_eu_pause_selected_idx = g_gtmain_pause_selected_idx\n"
-    "\t.globl g_gtmain_eu_pause_item_count\ng_gtmain_eu_pause_item_count = g_gtmain_pause_item_count\n"
-    "\t.globl g_gtmain_eu_pause_blink_frame\ng_gtmain_eu_pause_blink_frame = g_gtmain_pause_blink_frame\n"
-    "\t.globl g_gtmain_eu_pause_active_list\ng_gtmain_eu_pause_active_list = g_gtmain_pause_active_list_ptr\n"
+asm("\t.globl g_gtmain_eu_pause_active_list\ng_gtmain_eu_pause_active_list = g_gtmain_pause_active_list_ptr\n"
     "\t.globl g_gtmain_eu_pause_label_table\ng_gtmain_eu_pause_label_table = g_gtmain_us_pause_label_table\n");
 #endif
 

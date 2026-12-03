@@ -1,4 +1,5 @@
-extern void *g_gtmenu_page_cell_cursor;
+#include "gtmenu_internal.h"
+
 void append_page_cell(void *);
 void *new_page_cell(void);
 char *read_page_cell(char *, void *);

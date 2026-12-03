@@ -2,6 +2,7 @@
 
 #include <sys/types.h>
 #include <libapi.h>
+#include "gtend_internal.h"
 
 int event_open_enable(int desc, int spec, int mode, int func)
 {

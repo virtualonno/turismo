@@ -1,9 +1,9 @@
 int strncmp();
 
-char *strip_arcade_prefix(char *a0)
+char *strip_arcade_prefix(char *str)
 {
-    if (strncmp(a0, "ARCADE ", 7) == 0) {
-        a0 += 7;
+    if (strncmp(str, "ARCADE ", 7) == 0) {
+        str += 7;
     }
-    return a0;
+    return str;
 }

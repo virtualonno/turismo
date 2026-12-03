@@ -1,17 +1,15 @@
-extern int g_gtmain_next_menu_screen_ptr;
-extern char g_gtmain_menu_transition_timer[];
-extern int g_gtmain_menu_transition_phase;
-int menu_stack_push();
+#include "gtmain_internal.h"
+
 
 int race_menu_root_update(void)
 {
-    int v1;
+    int phase;
     int v2;
     int v3;
 
-    v1 = *(char *)&g_gtmain_menu_transition_phase;
+    phase = *(char *)&g_gtmain_menu_transition_phase;
     v2 = 0;
-    if (v1 == 0) {
+    if (phase == 0) {
         menu_stack_push(g_gtmain_next_menu_screen_ptr);
         v2 = 3;
     } else {
@@ -22,4 +20,43 @@ int race_menu_root_update(void)
         }
     }
     return v2;
+}
+
+int race_menu_root_draw(void)
+{
+    return 0;
+}
+
+int race_menu_root_init(void)
+{
+    *(char *)&g_gtmain_menu_transition_timer = 0x18;
+    *(char *)&g_gtmain_menu_transition_phase = 0;
+    return 0;
+}
+
+int race_menu_root_exit(void)
+{
+    *(char *)&g_gtmain_menu_transition_phase = 1;
+    *(char *)&g_gtmain_menu_transition_timer = 0x18;
+    return 0;
+}
+
+int race_menu_exit_update(void)
+{
+    int timer;
+
+    timer = *(unsigned char *)g_gtmain_menu_transition_timer - 0x1;
+    *(char *)g_gtmain_menu_transition_timer = timer;
+    return 0 - (unsigned char)(timer << 0x18 < 1) & 7;
+}
+
+int race_menu_exit_draw(void)
+{
+    return 0;
+}
+
+int race_menu_exit_init(void)
+{
+    *(char *)&g_gtmain_menu_transition_timer = 0x18;
+    return 0;
 }

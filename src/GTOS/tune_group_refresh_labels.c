@@ -1,3 +1,8 @@
+#include "texture_sprite.h"
+#include "car_setup.h"
+#include "part_table.h"
+#include "gtos_internal.h"
+
 #if defined(VERSION_US)
 #define CURRENT_CAR g_gtmain_us_current_car_ptr
 #define DEFAULT_PARTS g_gtmain_us_default_parts_buf
@@ -12,69 +17,57 @@
 #define PART_DATA g_gtos_jp_shared_scratch_buf
 #endif
 
-struct PartLabel {
-    short part;
-    char *label;
-};
-
-struct PartLabelLink {
-    int item;
-    struct PartLabel *slot;
-};
 
 
-struct PartSlotPair {
-    char *name;
-    char *value;
-};
+
 
 extern char g_tune_empty[];
 
-extern char g_tune_lbl_8007702C[];
-extern char g_tune_lbl_80077040[];
-extern char g_tune_lbl_8007704C[];
-extern char g_tune_lbl_80077060[];
-extern char g_tune_lbl_80077070[];
-extern char g_tune_lbl_8007707C[];
-extern char g_tune_lbl_80077088[];
-extern char g_tune_lbl_800770A0[];
-extern char g_tune_lbl_800770AC[];
-extern char g_tune_lbl_800770B8[];
-extern char g_tune_lbl_800770C0[];
-extern char g_tune_lbl_800770D0[];
-extern char g_tune_lbl_800770E4[];
-extern char g_tune_lbl_8007711C[];
-extern char g_tune_lbl_80077130[];
-extern char g_tune_lbl_80077140[];
-extern char g_tune_lbl_80077158[];
-extern char g_tune_lbl_80077168[];
-extern char g_tune_lbl_80077178[];
-extern char g_tune_lbl_80077188[];
-extern char g_tune_lbl_80077198[];
-extern char g_tune_lbl_800771A8[];
-extern char g_tune_lbl_800771B8[];
-extern char g_tune_lbl_800771C8[];
-extern char g_tune_lbl_800771D8[];
-extern char g_tune_lbl_800771E0[];
-extern char g_tune_lbl_800771E8[];
-extern char g_tune_lbl_800771F4[];
-extern char g_tune_lbl_80077204[];
-extern char g_tune_lbl_8007720C[];
-extern char g_tune_lbl_80077214[];
-extern char g_tune_lbl_8007721C[];
-extern char g_tune_lbl_80077228[];
-extern char g_tune_lbl_80077230[];
-extern char g_tune_lbl_80077238[];
-extern char g_tune_lbl_80077240[];
-extern char g_tune_lbl_80077248[];
-extern char g_tune_lbl_80077250[];
-extern char g_tune_lbl_80077258[];
-extern char g_tune_lbl_80077260[];
-extern char g_tune_lbl_80077268[];
-extern char g_tune_lbl_80077274[];
-extern char g_tune_lbl_8007727C[];
-extern char g_tune_lbl_80077284[];
-extern char g_tune_lbl_8007728C[];
+extern char k_gt_tune_lbl_tires[];
+extern char k_gt_tune_lbl_brake_type[];
+extern char k_gt_tune_lbl_brake_controller[];
+extern char k_gt_tune_lbl_suspension_type[];
+extern char k_gt_tune_lbl_computer[];
+extern char k_gt_tune_lbl_turbine_type[];
+extern char k_gt_tune_lbl_na_tuning[];
+extern char k_gt_tune_lbl_gear_type[];
+extern char k_gt_tune_lbl_flywheel[];
+extern char k_gt_tune_lbl_clutch[];
+extern char k_gt_tune_lbl_drive_shaft[];
+extern char k_gt_tune_lbl_muffler_air_filter[];
+extern char k_gt_tune_lbl_intercooler[];
+extern char k_gt_tune_lbl_front_stabilizer[];
+extern char k_gt_tune_lbl_rear_stabilizer[];
+extern char k_gt_tune_lbl_normal[];
+extern char k_gt_tune_lbl_semi_r_hh[];
+extern char k_gt_tune_lbl_semi_r_sh[];
+extern char k_gt_tune_lbl_semi_r_hs[];
+extern char k_gt_tune_lbl_semi_r_ss[];
+extern char k_gt_tune_lbl_racing_hh[];
+extern char k_gt_tune_lbl_racing_sh[];
+extern char k_gt_tune_lbl_racing_hs[];
+extern char k_gt_tune_lbl_racing_ss[];
+extern char k_gt_tune_lbl_racing[];
+extern char k_gt_tune_lbl_sports[];
+extern char k_gt_tune_lbl_semi_racing[];
+extern char k_gt_tune_lbl_racing_support[];
+extern char k_gt_tune_lbl_soft[];
+extern char k_gt_tune_lbl_medium[];
+extern char k_gt_tune_lbl_hard[];
+extern char k_gt_tune_lbl_tuned_rom[];
+extern char k_gt_tune_lbl_spec1[];
+extern char k_gt_tune_lbl_spec2[];
+extern char k_gt_tune_lbl_spec3[];
+extern char k_gt_tune_lbl_spec4[];
+extern char k_gt_tune_lbl_stage1[];
+extern char k_gt_tune_lbl_stage2[];
+extern char k_gt_tune_lbl_stage3[];
+extern char k_gt_tune_lbl_close[];
+extern char k_gt_tune_lbl_super_close[];
+extern char k_gt_tune_lbl_single[];
+extern char k_gt_tune_lbl_twin[];
+extern char k_gt_tune_lbl_triple[];
+extern char k_gt_tune_lbl_carbon[];
 
 struct PartGroupMenu {
     int count;
@@ -92,74 +85,67 @@ struct PartCatMeta {
     int pad;
 };
 
-extern char g_tune_desc_80076480[];
-extern char g_tune_desc_80076490[];
-extern char g_tune_desc_800764D0[];
-extern char g_tune_desc_800764DC[];
-extern char g_tune_desc_800764EC[];
-extern char g_tune_desc_800764FC[];
-extern char g_tune_desc_8007650C[];
-extern char g_tune_desc_8007651C[];
-extern char g_tune_desc_8007652C[];
-extern char g_tune_desc_80076538[];
-extern char g_tune_desc_80076544[];
-extern char g_tune_desc_80076550[];
-extern char g_tune_desc_80076560[];
-extern char g_tune_desc_80076574[];
-extern char g_tune_desc_800765B4[];
-extern char g_tune_desc_800766D0[];
-extern char g_tune_desc_800766D8[];
-extern char g_tune_desc_800766E0[];
-extern char g_tune_desc_800766E8[];
-extern char g_tune_desc_800766F4[];
-extern char g_tune_desc_80076700[];
-extern char g_tune_desc_8007670C[];
-extern char g_tune_desc_80076718[];
-extern char g_tune_desc_80076724[];
-extern char g_tune_desc_80076730[];
-extern char g_tune_desc_8007673C[];
-extern char g_tune_desc_80076744[];
-extern char g_tune_desc_80076750[];
-extern char g_tune_desc_80076760[];
-extern char g_tune_desc_8007681C[];
-extern char g_tune_desc_80076828[];
-extern char g_tune_desc_80076868[];
-extern char g_tune_desc_80076878[];
-extern char g_tune_desc_80076888[];
-extern char g_tune_desc_80076894[];
-extern char g_tune_desc_800768A0[];
-extern char g_tune_desc_800768B0[];
-extern char g_tune_desc_800768C0[];
-extern char g_tune_desc_800768CC[];
-extern char g_tune_desc_800768D4[];
-extern char g_tune_desc_800768E4[];
-extern char g_tune_desc_800768F4[];
-extern char g_tune_desc_80076914[];
-extern char g_tune_desc_80076920[];
-extern char g_tune_desc_8007692C[];
-extern char g_tune_desc_80076934[];
-extern char g_tune_desc_80076940[];
-extern char g_tune_desc_80076950[];
-extern char g_tune_desc_8007695C[];
-extern char g_tune_desc_80076964[];
-extern char g_tune_desc_80076974[];
-extern char g_tune_desc_80076984[];
-extern char g_tune_desc_80076994[];
-extern char g_tune_desc_800769A0[];
-extern char g_tune_desc_800769A8[];
-extern char g_tune_desc_800769B8[];
-extern char g_tune_desc_80076F70[];
-extern char g_tune_desc_80076F7C[];
-extern char g_tune_desc_80076F94[];
-extern char g_tune_desc_80076FA0[];
+extern char k_gt_tune_title_stabilizer[];
+extern char k_gt_tune_title_brake_balance[];
+extern char k_gt_tune_title_tires[];
+extern char k_gt_tune_title_brake_type[];
+extern char k_gt_tune_title_suspension_type[];
+extern char k_gt_tune_title_computer[];
+extern char k_gt_tune_title_turbine_type[];
+extern char k_gt_tune_title_na_tuning[];
+extern char k_gt_tune_title_gear_type[];
+extern char k_gt_tune_title_flywheel[];
+extern char k_gt_tune_title_clutch[];
+extern char k_gt_tune_title_drive_shaft[];
+extern char k_gt_tune_title_muffler[];
+extern char k_gt_tune_title_intercooler[];
+extern char k_gt_tune_desc_default_parts[];
+extern char k_gt_tune_cur_tires[];
+extern char k_gt_tune_cur_brake_type[];
+extern char k_gt_tune_cur_brake_controller[];
+extern char k_gt_tune_cur_suspension_type[];
+extern char k_gt_tune_cur_stabilizers[];
+extern char k_gt_tune_cur_computer[];
+extern char k_gt_tune_cur_turbine_type[];
+extern char k_gt_tune_cur_na_tuning[];
+extern char k_gt_tune_cur_gear_type[];
+extern char k_gt_tune_cur_flywheel[];
+extern char k_gt_tune_cur_clutch[];
+extern char k_gt_tune_cur_drive_shaft[];
+extern char k_gt_tune_cur_muffler[];
+extern char k_gt_tune_cur_intercooler[];
+extern char k_gt_tune_desc_semi_racing_tires[];
+extern char k_gt_tune_desc_racing_tires[];
+extern char k_gt_tune_desc_carbon_brake_pads[];
+extern char k_gt_tune_desc_brake_balance[];
+extern char k_gt_tune_desc_susp_street_spec[];
+extern char k_gt_tune_desc_susp_circuit_spec[];
+extern char k_gt_tune_desc_susp_full_custom[];
+extern char k_gt_tune_desc_stabilizer_roll[];
+extern char k_gt_tune_desc_sports_computer[];
+extern char k_gt_tune_desc_lightly_modified[];
+extern char k_gt_tune_desc_turbo_racing[];
+extern char k_gt_tune_desc_turbo_0_400[];
+extern char k_gt_tune_desc_turbo_max_speed[];
+extern char k_gt_tune_desc_na_light_racing[];
+extern char k_gt_tune_desc_na_heavy_racing[];
+extern char k_gt_tune_desc_gear_close_ratio[];
+extern char k_gt_tune_desc_gear_super_close[];
+extern char k_gt_tune_desc_gear_full_custom[];
+extern char k_gt_tune_desc_flywheel_response[];
+extern char k_gt_tune_desc_clutch_power[];
+extern char k_gt_tune_desc_clutch_twin_blade[];
+extern char k_gt_tune_desc_clutch_triple_blade[];
+extern char k_gt_tune_desc_carbon_prop_shaft[];
+extern char k_gt_tune_desc_muffler_sports[];
+extern char k_gt_tune_desc_muffler_competition[];
+extern char k_gt_tune_desc_muffler_racing[];
+extern char k_gt_tune_desc_intercooler_high_cap[];
+extern char k_gt_tune_group_suspension[];
+extern char k_gt_tune_group_engine[];
+extern char k_gt_tune_group_drivetrain[];
+extern char k_gt_tune_group_aspiration[];
 
-typedef struct {
-    unsigned char before_tpage_padding;
-    unsigned char tpage;
-    unsigned char before_wh_padding[6];
-    unsigned int wh;
-    unsigned int uv;
-} IconInfo;
 
 extern IconInfo k_gtos_frontend_icon_table[];
 
@@ -177,12 +163,12 @@ static struct {
 } s_tune_glyph_tbl = { s_tune_glyph_map, &k_gtos_frontend_icon_table[28], 0x20, 0 };
 
 struct PartSlotPair g_tune_slots_0[6] = {
-    { (char *)g_tune_lbl_8007702C, g_tune_empty },
-    { (char *)g_tune_lbl_80077040, g_tune_empty },
-    { (char *)g_tune_lbl_8007704C, g_tune_empty },
-    { (char *)g_tune_lbl_80077060, g_tune_empty },
-    { (char *)g_tune_lbl_8007711C, g_tune_empty },
-    { (char *)g_tune_lbl_80077130, g_tune_empty },
+    { (char *)k_gt_tune_lbl_tires, g_tune_empty },
+    { (char *)k_gt_tune_lbl_brake_type, g_tune_empty },
+    { (char *)k_gt_tune_lbl_brake_controller, g_tune_empty },
+    { (char *)k_gt_tune_lbl_suspension_type, g_tune_empty },
+    { (char *)k_gt_tune_lbl_front_stabilizer, g_tune_empty },
+    { (char *)k_gt_tune_lbl_rear_stabilizer, g_tune_empty },
 };
 struct PartLabelLink g_gtmain_tune_suspension_links[6] = {
     { 3, (struct PartLabel *)&g_tune_slots_0[0] },
@@ -192,25 +178,25 @@ struct PartLabelLink g_gtmain_tune_suspension_links[6] = {
     { 3, (struct PartLabel *)&g_tune_slots_0[4] },
     { 3, (struct PartLabel *)&g_tune_slots_0[5] },
 };
-struct PartGroupMenu g_tune_group_menu_0 = { 6, g_gtmain_tune_suspension_links, g_tune_desc_80076F70, g_tune_empty, g_tune_empty, 0xfce48406u };
-char *g_tune_slot_desc_0[6] = { g_tune_desc_800766D0, g_tune_desc_800766D8, g_tune_desc_800766E0, g_tune_desc_800766E8, g_tune_desc_800766F4, g_tune_desc_800766F4 };
+struct PartGroupMenu g_tune_group_menu_0 = { 6, g_gtmain_tune_suspension_links, k_gt_tune_group_suspension, g_tune_empty, g_tune_empty, 0xfce48406u };
+char *g_tune_slot_desc_0[6] = { k_gt_tune_cur_tires, k_gt_tune_cur_brake_type, k_gt_tune_cur_brake_controller, k_gt_tune_cur_suspension_type, k_gt_tune_cur_stabilizers, k_gt_tune_cur_stabilizers };
 struct PartSlotPair g_tune_slots_1[3] = {
-    { (char *)g_tune_lbl_80077070, g_tune_empty },
-    { (char *)g_tune_lbl_8007707C, g_tune_empty },
-    { (char *)g_tune_lbl_80077088, g_tune_empty },
+    { (char *)k_gt_tune_lbl_computer, g_tune_empty },
+    { (char *)k_gt_tune_lbl_turbine_type, g_tune_empty },
+    { (char *)k_gt_tune_lbl_na_tuning, g_tune_empty },
 };
 struct PartLabelLink g_gtmain_tune_engine_links[3] = {
     { 3, (struct PartLabel *)&g_tune_slots_1[0] },
     { 3, (struct PartLabel *)&g_tune_slots_1[1] },
     { 3, (struct PartLabel *)&g_tune_slots_1[2] },
 };
-struct PartGroupMenu g_tune_group_menu_1 = { 3, g_gtmain_tune_engine_links, g_tune_desc_80076F7C, g_tune_empty, g_tune_empty, 0x006cfc03u };
-char *g_tune_slot_desc_1[3] = { g_tune_desc_80076700, g_tune_desc_8007670C, g_tune_desc_80076718 };
+struct PartGroupMenu g_tune_group_menu_1 = { 3, g_gtmain_tune_engine_links, k_gt_tune_group_engine, g_tune_empty, g_tune_empty, 0x006cfc03u };
+char *g_tune_slot_desc_1[3] = { k_gt_tune_cur_computer, k_gt_tune_cur_turbine_type, k_gt_tune_cur_na_tuning };
 struct PartSlotPair g_tune_slots_2[4] = {
-    { (char *)g_tune_lbl_800770A0, g_tune_empty },
-    { (char *)g_tune_lbl_800770AC, g_tune_empty },
-    { (char *)g_tune_lbl_800770B8, g_tune_empty },
-    { (char *)g_tune_lbl_800770C0, g_tune_empty },
+    { (char *)k_gt_tune_lbl_gear_type, g_tune_empty },
+    { (char *)k_gt_tune_lbl_flywheel, g_tune_empty },
+    { (char *)k_gt_tune_lbl_clutch, g_tune_empty },
+    { (char *)k_gt_tune_lbl_drive_shaft, g_tune_empty },
 };
 struct PartLabelLink g_gtmain_tune_drivetrain_links[4] = {
     { 3, (struct PartLabel *)&g_tune_slots_2[0] },
@@ -218,124 +204,124 @@ struct PartLabelLink g_gtmain_tune_drivetrain_links[4] = {
     { 3, (struct PartLabel *)&g_tune_slots_2[2] },
     { 3, (struct PartLabel *)&g_tune_slots_2[3] },
 };
-struct PartGroupMenu g_tune_group_menu_2 = { 4, g_gtmain_tune_drivetrain_links, g_tune_desc_80076F94, g_tune_empty, g_tune_empty, 0x00f4fc04u };
-char *g_tune_slot_desc_2[4] = { g_tune_desc_80076724, g_tune_desc_80076730, g_tune_desc_8007673C, g_tune_desc_80076744 };
+struct PartGroupMenu g_tune_group_menu_2 = { 4, g_gtmain_tune_drivetrain_links, k_gt_tune_group_drivetrain, g_tune_empty, g_tune_empty, 0x00f4fc04u };
+char *g_tune_slot_desc_2[4] = { k_gt_tune_cur_gear_type, k_gt_tune_cur_flywheel, k_gt_tune_cur_clutch, k_gt_tune_cur_drive_shaft };
 struct PartSlotPair g_tune_slots_3[2] = {
-    { (char *)g_tune_lbl_800770D0, g_tune_empty },
-    { (char *)g_tune_lbl_800770E4, g_tune_empty },
+    { (char *)k_gt_tune_lbl_muffler_air_filter, g_tune_empty },
+    { (char *)k_gt_tune_lbl_intercooler, g_tune_empty },
 };
 struct PartLabelLink g_gtmain_tune_aspiration_links[2] = {
     { 3, (struct PartLabel *)&g_tune_slots_3[0] },
     { 3, (struct PartLabel *)&g_tune_slots_3[1] },
 };
-struct PartGroupMenu g_tune_group_menu_3 = { 2, g_gtmain_tune_aspiration_links, g_tune_desc_80076FA0, g_tune_empty, g_tune_empty, 0x6ccc0002u };
-char *g_tune_slot_desc_3[2] = { g_tune_desc_80076750, g_tune_desc_80076760 };
+struct PartGroupMenu g_tune_group_menu_3 = { 2, g_gtmain_tune_aspiration_links, k_gt_tune_group_aspiration, g_tune_empty, g_tune_empty, 0x6ccc0002u };
+char *g_tune_slot_desc_3[2] = { k_gt_tune_cur_muffler, k_gt_tune_cur_intercooler };
 char **g_tune_group_descs[4] = { g_tune_slot_desc_0, g_tune_slot_desc_1, g_tune_slot_desc_2, g_tune_slot_desc_3 };
 
 signed char k_gtmain_tire_compound_slot_order[12] = { 0, 4, 2, 3, 1, 8, 6, 7, 5, 0, 0, 0 };
 
 struct PartLabel g_gtmain_tune_tire_options[9] = {
-    { 0x40a, (char *)g_tune_lbl_80077140 },
-    { 0xa, (char *)g_tune_lbl_80077188 },
-    { 0x10a, (char *)g_tune_lbl_80077178 },
-    { 0x20a, (char *)g_tune_lbl_80077168 },
-    { 0x30a, (char *)g_tune_lbl_80077158 },
-    { 0xa, (char *)g_tune_lbl_800771C8 },
-    { 0x10a, (char *)g_tune_lbl_800771B8 },
-    { 0x20a, (char *)g_tune_lbl_800771A8 },
-    { 0x30a, (char *)g_tune_lbl_80077198 },
+    { 0x40a, (char *)k_gt_tune_lbl_normal },
+    { 0xa, (char *)k_gt_tune_lbl_semi_r_ss },
+    { 0x10a, (char *)k_gt_tune_lbl_semi_r_hs },
+    { 0x20a, (char *)k_gt_tune_lbl_semi_r_sh },
+    { 0x30a, (char *)k_gt_tune_lbl_semi_r_hh },
+    { 0xa, (char *)k_gt_tune_lbl_racing_ss },
+    { 0x10a, (char *)k_gt_tune_lbl_racing_hs },
+    { 0x20a, (char *)k_gt_tune_lbl_racing_sh },
+    { 0x30a, (char *)k_gt_tune_lbl_racing_hh },
 };
-char *g_tune_opt_desc_0[9] = { g_tune_desc_800765B4, g_tune_desc_8007681C, g_tune_desc_8007681C, g_tune_desc_8007681C, g_tune_desc_8007681C, g_tune_desc_80076828, g_tune_desc_80076828, g_tune_desc_80076828, g_tune_desc_80076828 };
+char *g_tune_opt_desc_0[9] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_semi_racing_tires, k_gt_tune_desc_semi_racing_tires, k_gt_tune_desc_semi_racing_tires, k_gt_tune_desc_semi_racing_tires, k_gt_tune_desc_racing_tires, k_gt_tune_desc_racing_tires, k_gt_tune_desc_racing_tires, k_gt_tune_desc_racing_tires };
 struct PartLabel g_tune_opts_1[2] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_800771D8 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_racing },
 };
-char *g_tune_opt_desc_1[2] = { g_tune_desc_800765B4, g_tune_desc_80076868 };
+char *g_tune_opt_desc_1[2] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_carbon_brake_pads };
 struct PartLabel g_tune_opts_2[2] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_8007704C },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_brake_controller },
 };
-char *g_tune_opt_desc_2[2] = { g_tune_desc_800765B4, g_tune_desc_80076878 };
+char *g_tune_opt_desc_2[2] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_brake_balance };
 struct PartLabel g_tune_opts_3[4] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_800771E0 },
-    { 0x1, (char *)g_tune_lbl_800771E8 },
-    { 0x1, (char *)g_tune_lbl_800771F4 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_sports },
+    { 0x1, (char *)k_gt_tune_lbl_semi_racing },
+    { 0x1, (char *)k_gt_tune_lbl_racing_support },
 };
-char *g_tune_opt_desc_3[4] = { g_tune_desc_800765B4, g_tune_desc_80076888, g_tune_desc_80076894, g_tune_desc_800768A0 };
+char *g_tune_opt_desc_3[4] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_susp_street_spec, k_gt_tune_desc_susp_circuit_spec, k_gt_tune_desc_susp_full_custom };
 struct PartLabel g_tune_opts_4[4] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_80077204 },
-    { 0x1, (char *)g_tune_lbl_8007720C },
-    { 0x1, (char *)g_tune_lbl_80077214 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_soft },
+    { 0x1, (char *)k_gt_tune_lbl_medium },
+    { 0x1, (char *)k_gt_tune_lbl_hard },
 };
-char *g_tune_opt_desc_4[4] = { g_tune_desc_800765B4, g_tune_desc_800768B0, g_tune_desc_800768B0, g_tune_desc_800768B0 };
+char *g_tune_opt_desc_4[4] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_stabilizer_roll, k_gt_tune_desc_stabilizer_roll, k_gt_tune_desc_stabilizer_roll };
 struct PartLabel g_tune_opts_5[4] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_80077204 },
-    { 0x1, (char *)g_tune_lbl_8007720C },
-    { 0x1, (char *)g_tune_lbl_80077214 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_soft },
+    { 0x1, (char *)k_gt_tune_lbl_medium },
+    { 0x1, (char *)k_gt_tune_lbl_hard },
 };
-char *g_tune_opt_desc_5[4] = { g_tune_desc_800765B4, g_tune_desc_800768B0, g_tune_desc_800768B0, g_tune_desc_800768B0 };
+char *g_tune_opt_desc_5[4] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_stabilizer_roll, k_gt_tune_desc_stabilizer_roll, k_gt_tune_desc_stabilizer_roll };
 struct PartLabel g_tune_opts_6[2] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_8007721C },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_tuned_rom },
 };
-char *g_tune_opt_desc_6[2] = { g_tune_desc_800765B4, g_tune_desc_800768C0 };
+char *g_tune_opt_desc_6[2] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_sports_computer };
 struct PartLabel g_tune_opts_7[5] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_80077228 },
-    { 0x1, (char *)g_tune_lbl_80077230 },
-    { 0x1, (char *)g_tune_lbl_80077238 },
-    { 0x1, (char *)g_tune_lbl_80077240 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_spec1 },
+    { 0x1, (char *)k_gt_tune_lbl_spec2 },
+    { 0x1, (char *)k_gt_tune_lbl_spec3 },
+    { 0x1, (char *)k_gt_tune_lbl_spec4 },
 };
-char *g_tune_opt_desc_7[5] = { g_tune_desc_800765B4, g_tune_desc_800768CC, g_tune_desc_800768D4, g_tune_desc_800768E4, g_tune_desc_800768F4 };
+char *g_tune_opt_desc_7[5] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_lightly_modified, k_gt_tune_desc_turbo_racing, k_gt_tune_desc_turbo_0_400, k_gt_tune_desc_turbo_max_speed };
 struct PartLabel g_tune_opts_8[4] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_80077248 },
-    { 0x1, (char *)g_tune_lbl_80077250 },
-    { 0x1, (char *)g_tune_lbl_80077258 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_stage1 },
+    { 0x1, (char *)k_gt_tune_lbl_stage2 },
+    { 0x1, (char *)k_gt_tune_lbl_stage3 },
 };
-char *g_tune_opt_desc_8[4] = { g_tune_desc_800765B4, g_tune_desc_800768CC, g_tune_desc_80076914, g_tune_desc_80076920 };
+char *g_tune_opt_desc_8[4] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_lightly_modified, k_gt_tune_desc_na_light_racing, k_gt_tune_desc_na_heavy_racing };
 struct PartLabel g_tune_opts_9[4] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_80077260 },
-    { 0x1, (char *)g_tune_lbl_80077268 },
-    { 0x1, (char *)g_tune_lbl_800771F4 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_close },
+    { 0x1, (char *)k_gt_tune_lbl_super_close },
+    { 0x1, (char *)k_gt_tune_lbl_racing_support },
 };
-char *g_tune_opt_desc_9[4] = { g_tune_desc_800765B4, g_tune_desc_8007692C, g_tune_desc_80076934, g_tune_desc_80076940 };
+char *g_tune_opt_desc_9[4] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_gear_close_ratio, k_gt_tune_desc_gear_super_close, k_gt_tune_desc_gear_full_custom };
 struct PartLabel g_tune_opts_10[4] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_800771E0 },
-    { 0x1, (char *)g_tune_lbl_800771E8 },
-    { 0x1, (char *)g_tune_lbl_800771D8 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_sports },
+    { 0x1, (char *)k_gt_tune_lbl_semi_racing },
+    { 0x1, (char *)k_gt_tune_lbl_racing },
 };
-char *g_tune_opt_desc_10[4] = { g_tune_desc_800765B4, g_tune_desc_80076950, g_tune_desc_80076950, g_tune_desc_80076950 };
+char *g_tune_opt_desc_10[4] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_flywheel_response, k_gt_tune_desc_flywheel_response, k_gt_tune_desc_flywheel_response };
 struct PartLabel g_tune_opts_11[4] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_80077274 },
-    { 0x1, (char *)g_tune_lbl_8007727C },
-    { 0x1, (char *)g_tune_lbl_80077284 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_single },
+    { 0x1, (char *)k_gt_tune_lbl_twin },
+    { 0x1, (char *)k_gt_tune_lbl_triple },
 };
-char *g_tune_opt_desc_11[4] = { g_tune_desc_800765B4, g_tune_desc_8007695C, g_tune_desc_80076964, g_tune_desc_80076974 };
+char *g_tune_opt_desc_11[4] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_clutch_power, k_gt_tune_desc_clutch_twin_blade, k_gt_tune_desc_clutch_triple_blade };
 struct PartLabel g_tune_opts_12[2] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_8007728C },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_carbon },
 };
-char *g_tune_opt_desc_12[2] = { g_tune_desc_800765B4, g_tune_desc_80076984 };
+char *g_tune_opt_desc_12[2] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_carbon_prop_shaft };
 struct PartLabel g_tune_opts_13[4] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_800771E0 },
-    { 0x1, (char *)g_tune_lbl_800771E8 },
-    { 0x1, (char *)g_tune_lbl_800771D8 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_sports },
+    { 0x1, (char *)k_gt_tune_lbl_semi_racing },
+    { 0x1, (char *)k_gt_tune_lbl_racing },
 };
-char *g_tune_opt_desc_13[4] = { g_tune_desc_800765B4, g_tune_desc_80076994, g_tune_desc_800769A0, g_tune_desc_800769A8 };
+char *g_tune_opt_desc_13[4] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_muffler_sports, k_gt_tune_desc_muffler_competition, k_gt_tune_desc_muffler_racing };
 struct PartLabel g_tune_opts_14[3] = {
-    { 0x1, (char *)g_tune_lbl_80077140 },
-    { 0x1, (char *)g_tune_lbl_800771E0 },
-    { 0x1, (char *)g_tune_lbl_800771D8 },
+    { 0x1, (char *)k_gt_tune_lbl_normal },
+    { 0x1, (char *)k_gt_tune_lbl_sports },
+    { 0x1, (char *)k_gt_tune_lbl_racing },
 };
-char *g_tune_opt_desc_14[3] = { g_tune_desc_800765B4, g_tune_desc_800769B8, g_tune_desc_800769B8 };
+char *g_tune_opt_desc_14[3] = { k_gt_tune_desc_default_parts, k_gt_tune_desc_intercooler_high_cap, k_gt_tune_desc_intercooler_high_cap };
 
 unsigned char g_tune_opt_counts_0[8] = { 9, 2, 2, 4, 4, 4, 0, 0 };
 unsigned char g_tune_opt_counts_1[4] = { 2, 5, 4, 0 };
@@ -354,7 +340,7 @@ char **g_tune_desc_tbl[15] = {
     g_tune_opt_desc_13, g_tune_opt_desc_14,
 };
 struct PartCatMeta g_tune_cat_meta = { { 9, 0, 9, 6 }, g_gtmain_tune_tire_options, { 2, 12, 4, 1 }, 0 };
-char *g_tune_cat_desc[15] = { g_tune_desc_800764D0, g_tune_desc_800764DC, g_tune_desc_80076490, g_tune_desc_800764EC, g_tune_desc_80076480, g_tune_desc_80076480, g_tune_desc_800764FC, g_tune_desc_8007650C, g_tune_desc_8007651C, g_tune_desc_8007652C, g_tune_desc_80076538, g_tune_desc_80076544, g_tune_desc_80076550, g_tune_desc_80076560, g_tune_desc_80076574 };
+char *g_tune_cat_desc[15] = { k_gt_tune_title_tires, k_gt_tune_title_brake_type, k_gt_tune_title_brake_balance, k_gt_tune_title_suspension_type, k_gt_tune_title_stabilizer, k_gt_tune_title_stabilizer, k_gt_tune_title_computer, k_gt_tune_title_turbine_type, k_gt_tune_title_na_tuning, k_gt_tune_title_gear_type, k_gt_tune_title_flywheel, k_gt_tune_title_clutch, k_gt_tune_title_drive_shaft, k_gt_tune_title_muffler, k_gt_tune_title_intercooler };
 unsigned char g_tune_cat_order[20] = { 0, 1, 1, 2, 3, 3, 0, 0, 4, 5, 5, 0, 7, 6, 8, 9, 10, 11, 0, 0 };
 
 unsigned char k_gtmain_tune_suspension_cat_ids[8] = { 0x22, 0x10, 0x11, 0x21, 0x1f, 0x20, 0x00, 0x00 };
@@ -386,21 +372,20 @@ extern int k_gtmain_car_part_field_offsets;
 extern int CURRENT_CAR;
 extern unsigned char DEFAULT_PARTS[];
 #if defined(VERSION_US)
-asm("\t.comm\tg_gtos_us_shared_scratch_buf, 4\n");
+asm("\t.extern\tg_gtos_us_shared_scratch_buf, 4\n");
 #elif defined(VERSION_EU)
-asm("\t.comm\tg_gtos_eu_shared_scratch_buf, 4\n");
+asm("\t.extern\tg_gtos_eu_shared_scratch_buf, 4\n");
 #else
-asm("\t.comm\tg_gtos_jp_shared_scratch_buf, 4\n");
+asm("\t.extern\tg_gtos_jp_shared_scratch_buf, 4\n");
 #endif
 extern char PART_DATA[];
-extern int part_get_type();
 
 void tune_group_refresh_labels(int group)
 {
-    /* kept: the plain form compiles differently; cause not established */
+    /* preserves original 8-byte stack frame padding */
     char scratch[8];
     int offsets = (int)&k_gtmain_car_part_field_offsets;
-    int data = (int)PART_DATA;
+    char *data = PART_DATA;
     int count = k_gtos_tune_group_counts[group];
     struct PartLabelLink *firstLink = k_gtos_tune_group_links[group];
     struct PartLabel **firstLabels = k_gtos_tune_group_labels[group];

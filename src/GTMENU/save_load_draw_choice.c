@@ -2,14 +2,16 @@ typedef struct {
     int a, b;
 } SaveLoadOptionBox;
 
-extern SaveLoadOptionBox g_gtmenu_saveload_opt_boxes[];
-extern int g_gtmenu_saveload_pulse_state;
+struct SaveLoadPulseState;
+extern char g_gtmenu_saveload_opt_boxes[];
+extern struct SaveLoadPulseState g_gtmenu_saveload_pulse_state;
 
-void pulse_box(int, SaveLoadOptionBox *, void *);
-void darken_box(int, SaveLoadOptionBox *, int);
+struct PulseState;
+void pulse_box(int ot, int box, struct PulseState *state);
+int darken_box(int ot, int box, int level);
 
-void save_load_draw_choice(int a0, int a1)
+void save_load_draw_choice(int ot, int choice)
 {
-    pulse_box(a0, &g_gtmenu_saveload_opt_boxes[a1], &g_gtmenu_saveload_pulse_state);
-    darken_box(a0, &g_gtmenu_saveload_opt_boxes[a1 ^ 1], 128);
+    pulse_box(ot, &((SaveLoadOptionBox *)g_gtmenu_saveload_opt_boxes)[choice], (struct PulseState *)&g_gtmenu_saveload_pulse_state);
+    darken_box(ot, &((SaveLoadOptionBox *)g_gtmenu_saveload_opt_boxes)[choice ^ 1], 128);
 }

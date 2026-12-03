@@ -1,9 +1,8 @@
-/* Marks every part fitted to a garage car as owned in the parts inventory. */
 #include "garage_car.h"
 #include "part_type.h"
+#include "gtmenu_internal.h"
+/* Marks every part fitted to a garage car as owned in the parts inventory. */
 
-extern char g_gtmenu_owned_parts_bitfield[];
-int car_part_slot_ptr();
 
 void parts_mark_car_owned(GarageCar *car)
 {
@@ -170,4 +169,18 @@ void parts_mark_car_owned(GarageCar *car)
         id = car->tires - 1;
         bits[id >> 3] |= 1 << (id & 7);
     }
+}
+
+
+int parts_sync_special_car(int car_entry)
+{
+    int is_special;
+
+    if (is_special_race_car(car_entry) != 0) {
+        parts_mark_car_owned(car_entry);
+        is_special = 1;
+    } else {
+        is_special = 0;
+    }
+    return is_special;
 }

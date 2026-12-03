@@ -9,8 +9,11 @@ typedef struct {
     unsigned char pad_05;
     short image;
     short power;
-} CarSpec;
+} ArcadeCarSpec;
+typedef ArcadeCarSpec CarSpec;
 
+#ifndef GTOS_DEFINE_CAR_SPEC_TABLE
 extern char g_gtos_arcade_car_spec_table[];
+#endif
 
 #endif

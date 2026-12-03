@@ -20,8 +20,8 @@ int gtmenu_exit_to_exe_west(void);
 #else
 extern volatile int g_gtmenu_exit_flags;
 void gtmenu_hw_shutdown(void);
-int cd_load_file_retry(int, int, int, int);
-void gtmenu_spu_state_save(GtosSpuState *);
+int cd_load_file_retry(char *path, int buf, unsigned int size, unsigned int unpacked_size);
+void gtosExit(GtosSpuState *);
 int exec_overlay_image(int);
 void heap_init(void);
 #endif
@@ -71,7 +71,7 @@ int main(void)
     }
     heap_init();
     image = cd_load_file_retry((int)exe, 0, 0, 0);
-    gtmenu_spu_state_save((GtosSpuState *)g_gtmenu_gtos_player_state);
+    gtosExit((GtosSpuState *)g_gtmenu_gtos_player_state);
     gtmenu_hw_shutdown();
     return exec_overlay_image(image);
 #endif

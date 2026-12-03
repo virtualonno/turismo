@@ -1,5 +1,4 @@
-unsigned char *license_group_ranks(void);
-int license_group_test_count(void);
+#include "gtmain_internal.h"
 
 int license_earlier_tests_passed(void)
 {

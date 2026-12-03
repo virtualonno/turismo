@@ -1,13 +1,23 @@
 #include "car_physics.h"
-extern int g_gtmain_ai_rubberband_mode;
+#include "gtmain_internal.h"
+
+enum {
+    CAR_RESET_CLUTCH_ENGAGED = 0
+};
+
+/* Defined in car_physics_init.c; byte +2 is aliased as g_gtmain_ai_rubberband_mode. */
 extern int g_gtmain_ai_handicap_global_scale;
 
-void car_reset(int car)
+#define TUNE_BYTE_AI_RUBBERBAND_MODE 2
+
+/* Parameter stays int to match callers declaring void car_reset(int). */
+void car_reset(int car_addr)
 {
+    CarPhys *car = (CarPhys *)car_addr;
+    CarCfg *cfg;
     int i;
-    int v4;
-    int v5;
-    int settings;
+    int inv_brake_decel;
+    int brake_limit;
     int j;
     int k;
 
@@ -17,111 +27,114 @@ void car_reset(int car)
     unsigned short scale = 0x1000;
 #endif
 
-    *(short *)(car + 0x6cc) = 0;
-    *(short *)(car + 0x6ce) = 0;
-    *(short *)(car + 0x6f0) = 0;
-    *(short *)(car + 0x6f2) = 0;
-    *(int *)(car + 0x6d0) = 0;
-    *(int *)(car + 0x6d4) = 0;
-    *(int *)(car + 0x6d8) = 0;
-    *(int *)(car + 0x6dc) = 0;
-    *(int *)(car + 0x6e0) = 0;
-    *(int *)(car + 0x6e4) = 0;
-    *(int *)(car + 0x6e8) = 0;
-    *(int *)(car + 0x6ec) = 0;
-    *(short *)(car + 0x6a6) = scale;
-    switch (*(unsigned char *)&g_gtmain_ai_rubberband_mode) {
-    case 1:
-        *(short *)(car + 0x6a8) = 0x1000;
+    car->slip_angle[0] = 0;
+    car->slip_angle[1] = 0;
+    car->slip_weight[0] = 0;
+    car->slip_weight[1] = 0;
+    car->front_cornering_force = 0;
+    car->rear_cornering_force = 0;
+    car->lat_force[0] = 0;
+    car->lat_force[1] = 0;
+    car->front_drive_force = 0;
+    car->rear_drive_force = 0;
+    car->front_resist_force = 0;
+    car->f6ec = 0;
+    /* CarPhys.mass holds the Q12 AI catch-up / collision-weight scale (0x1000 = 1.0). */
+    car->mass = scale;
+    switch (g_gtmain_boost_and_tire_tune_bytes[TUNE_BYTE_AI_RUBBERBAND_MODE]) {
+    case AI_RUBBERBAND_SPEED_SCALE:
+        car->ai_speed_catchup = 0x1000;
         break;
-    case 0:
-    case 2:
-        *(short *)(car + 0x6a8) = 0;
+    case AI_RUBBERBAND_GRIP:
+    case AI_RUBBERBAND_SPEED_OFFSET:
+        car->ai_speed_catchup = 0;
         break;
     }
     i = 0;
-    *(short *)(car + 0xe) = 0;
-    *(short *)(car + 0x34) = 0;
-    *(short *)(car + 0x36) = 0;
-    *(int *)(car + 0x700) = 0;
-    *(short *)(car + 0x1a) = 0;
-    *(int *)(car + 0x710) = 0;
-    *(short *)(car + 0x71c) = 0;
-    *(short *)(car + 0x71e) = 0;
+    car->steer_angle = 0;
+    car->steer_limit_left = 0;
+    car->steer_limit_right = 0;
+    car->yaw_vel = 0;
+    car->steer_vel = 0;
+    car->lane_blocked = 0;
+    car->slipstream_in = 0;
+    car->slipstream = 0;
     do {
-        *(char *)(car + i + 0x714) = 0;
+        car->lane_clear[i] = 0;
     } while (++i < 8);
-    settings = car + 0x194;
-    v4 = *(int *)(car + 0x660);
-    *(int *)(car + 0x6b0) = 0;
-    *(int *)(car + 0x6b4) = 0;
-    *(int *)(car + 0x6b8) = 0;
-    *(short *)(car + 0x10) = 0;
-    *(short *)(car + 0x12) = 0;
-    *(short *)(car + 0x14) = 0;
-    *(short *)(car + 0x16) = 0;
-    *(short *)(car + 0x18) = 0;
-    *(char *)(car + 0x7ae) = 0;
-    *(char *)(car + 0x7af) = 0;
-    *(char *)(car + 0x6ab) = 0;
-    v5 = 0x800000LL / v4;
-    if (*(int *)(car + 0x4bc) >= v5) {
-        *(short *)(car + 0x76a) = 0x1000;
+    cfg = &car->cfg;
+    /* cfg->c4cc is effective_mass / max_brake_force (Q12 inverse brake decel,
+     * positive from car_init_speed_limit); brake_limit converts it to max decel. */
+    inv_brake_decel = cfg->c4cc;
+    car->vel[0] = 0;
+    car->vel[1] = 0;
+    car->vel[2] = 0;
+    car->throttle_pedal = 0;
+    car->throttle = 0;
+    car->f14 = 0;
+    car->brake_front = 0;
+    car->brake_rear = 0;
+    car->f7ae = 0;
+    car->pad7af = 0;
+    car->start_rev_on = 0;
+    brake_limit = 0x800000LL / inv_brake_decel;
+    if (cfg->peak_grip_accel >= brake_limit) {
+        car->brake_grip_ratio = 0x1000;
     } else {
-        *(short *)(car + 0x76a) = ((long long)*(int *)(settings + 0x328) << 12) / v5;
+        car->brake_grip_ratio = ((long long)cfg->peak_grip_accel << 12) / brake_limit;
     }
 
-    *(short *)(car + 0x32) = -1;
-    *(short *)(car + 0x7a2) = 0;
-    *(short *)(car + 0x7a0) = 0;
-    *(short *)(car + 0x7a6) = 0;
-    *(short *)(car + 0x7a4) = 0;
-    *(short *)(car + 0x30) = 0;
-    *(int *)(car + 0x690) = 0;
-    *(int *)(car + 0x694) = 0;
-    *(char *)(car + 0x7aa) = 0;
-    *(int *)(car + 0x1c) = 0;
-    *(short *)(car + 0x24) = 0;
-    *(char *)(car + 0x20) = 1;
-    *(short *)(car + 0x26) = 0;
-    *(char *)(car + 0x21) = 0;
-    *(short *)(car + 0x22) = 0;
-    *(short *)(car + 0x2a) = 0;
-    *(short *)(car + 2) = 0;
-    *(char *)(car + 0x69a) = 0;
-    *(char *)(car + 0x6f6) = 0;
-    *(char *)(car + 0x6f7) = 0;
-    car_reset_wheels((CarPhys *)car);
+    car->blowoff_state = -1;
+    car->boost = 0;
+    car->boost_ratio = 0;
+    car->spool[1] = 0;
+    car->spool[0] = 0;
+    car->spool_peak = 0;
+    car->f690 = 0;
+    car->f694 = 0;
+    car->f7aa = 0;
+    car->unused_input_word = 0;
+    car->speedometer = 0;
+    car->gear = 1;
+    car->rpm = 0;
+    car->track_hit = 0;
+    car->timer_22 = 0;
+    car->impact = 0;
+    car->impact_peak = 0;
+    car->airborne = 0;
+    car->vibration_level = 0;
+    car->vibration_on = 0;
+    car_reset_wheels(car);
     j = 0;
-    *(int *)(car + 0x6bc) = 0;
-    *(int *)(car + 0x6c0) = 0;
-    *(char *)(car + 0x69b) = 0;
-    *(int *)(car + 0x760) = 0;
-    *(int *)(car + 0x6c4) = 0;
-    *(int *)(car + 0x6c8) = 0;
-    *(char *)(car + 0x6f8) = 0;
-    *(char *)(car + 0x6f9) = 0;
-    *(int *)(car + 0x704) = 0;
-    *(int *)(car + 0x708) = 0;
-    *(char *)(car + 0x69e) = 0;
-    *(char *)(car + 0x6a2) = 0;
-    *(char *)(car + 0x6a3) = 0;
-    *(int *)(car + 0x770) = 0;
-    *(int *)(car + 0x774) = 0;
-    *(int *)(car + 0x784) = 0;
-    *(int *)(car + 0x788) = 0;
-    *(int *)(car + 0x78c) = 0;
-    *(int *)(car + 0x790) = 0;
-    *(int *)(car + 0x794) = 0;
-    *(int *)(car + 0x798) = 0;
-    *(int *)(car + 0x79c) = 0;
+    car->fwd_speed = 0;
+    car->side_speed = 0;
+    car->clutch_state = CAR_RESET_CLUTCH_ENGAGED;
+    car->engine_speed = 0;
+    car->axle_fwd_speed[0] = 0;
+    car->axle_fwd_speed[1] = 0;
+    car->axle_flags[0] = 0;
+    car->axle_flags[1] = 0;
+    car->pitch_vel = 0;
+    car->roll_vel = 0;
+    car->ground_mask = 0;
+    car->collision_flags = 0;
+    car->shift_lock = 0;
+    car->downforce_f = 0;
+    car->downforce_r = 0;
+    car->f784 = 0;
+    car->f788 = 0;
+    car->axle_side_speed[0] = 0;
+    car->axle_side_speed[1] = 0;
+    car->f794 = 0;
+    car->f798 = 0;
+    car->f79c = 0;
     do {
-        *(short *)((j << 1) + car + 0x7b4) = 0;
+        car->hit_normal[j] = 0;
     } while (++j < 2);
     k = 0;
-    *(char *)(car + 0x6aa) = 0;
-    *(char *)(car + 1) = 0;
+    car->hit_edge = 0;
+    car->hit_response = 0;
     do {
-        *(int *)((k << 2) + car + 0x7b8) = 0;
+        car->external_force[k] = 0;
     } while (++k < 2);
 }

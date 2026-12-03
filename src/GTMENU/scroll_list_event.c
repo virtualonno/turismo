@@ -1,4 +1,7 @@
 #include "page_draw.h"
+#include "scroll_list.h"
+#include "heap.h"
+#include "gtmenu_internal.h"
 
 typedef struct {
     int items_head;
@@ -33,23 +36,6 @@ int g_gtmenu_text_brightness_scale = 7;
 #if defined(VERSION_US) || defined(VERSION_EU)
 int g_gtmenu_scroll_list_align_padding = 0;
 #endif
-extern int g_gtmenu_scroll_list_prev_handler;
-extern int g_gtmenu_active_event_handler;
-
-struct ScrollListRect {
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} __attribute__((aligned(4)));
-struct ScrollListObject {
-    int type;
-    struct ScrollListRect r;
-    int draw_callback;
-    int list_ptr;
-    short selection;
-    unsigned short scroll_y;
-};
 
 #if defined(VERSION_US)
 #define ALLOC_RECT_OBJECT alloc_scroll_list_us_gtmenu_us
@@ -58,14 +44,12 @@ struct ScrollListObject {
 #else
 #define ALLOC_RECT_OBJECT scroll_list_alloc_gtmenu
 #endif
-int ALLOC_RECT_OBJECT(void);
+struct ScrollListObject *ALLOC_RECT_OBJECT(void);
 int scroll_list_draw_gtmenu();
-int heap_free();
 
-void car_list_select_item();
 int menu_play_sfx_gtmenu();
 int scroll_list_deactivate();
-void load_menu_page();
+void load_menu_page(char *page_name);
 int on_menu_page_enter();
 char *get_back_page();
 
@@ -154,7 +138,7 @@ int scroll_list_render_gtmenu(int ot, int widget)
     int draw_fn;
     int result;
 
-    draw_fn = *(int *)(widget + 0xc);
+    draw_fn = ((struct ScrollListObject *)widget)->draw_callback;
     if (draw_fn != 0) {
         result = ((int (*)())draw_fn)(ot, widget);
     } else {
@@ -165,7 +149,7 @@ int scroll_list_render_gtmenu(int ot, int widget)
 
 struct ScrollListObject *scroll_list_create_gtmenu(struct ScrollListRect *r, int list_ptr, char price_mode)
 {
-    struct ScrollListObject *p = (struct ScrollListObject *)ALLOC_RECT_OBJECT();
+    struct ScrollListObject *p = ALLOC_RECT_OBJECT();
 
     if (p == 0) {
         return 0;
@@ -179,9 +163,9 @@ struct ScrollListObject *scroll_list_create_gtmenu(struct ScrollListRect *r, int
     return p;
 }
 
-void scroll_list_free_gtmenu(void)
+void scroll_list_free_gtmenu(void *p)
 {
-    heap_free();
+    heap_free(p);
 }
 
 int scroll_list_is_active_gtmenu(void)

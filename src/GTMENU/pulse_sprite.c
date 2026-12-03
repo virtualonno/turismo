@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 extern unsigned short g_gtmenu_pulse_sprite_clut_x;
 extern unsigned short g_gtmenu_pulse_sprite_clut_y;
 extern short g_gtmenu_pulse_sprite_tex_x;
@@ -9,8 +11,6 @@ static int pulse_shade = 127;
 int g_gtmenu_pad0_reset_pending = -1;
 int g_gtmenu_pad1_port_cached = -1;
 int g_gtmenu_idle_input_ticks = 0;
-void *emit_tpage_prim();
-void *emit_sprt_prim();
 
 void draw_pulsing_sprite(int ot, int x, int y)
 {

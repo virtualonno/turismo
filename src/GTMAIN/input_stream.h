@@ -8,6 +8,13 @@
  * steer and pedals follow it, and whose bit 7 says a count of 1-4 bytes
  * follows them; the run's repeat is that count shifted left 3, or'd with
  * header bits 0-2. */
+#define INPUT_RUN_REPEAT_MASK    0x07
+#define INPUT_RUN_HAS_PAD_FLAGS  0x08
+#define INPUT_RUN_HAS_BUTTONS    0x10
+#define INPUT_RUN_HAS_STEER      0x20
+#define INPUT_RUN_HAS_PEDALS     0x40
+#define INPUT_RUN_EXT_REPEAT     0x80
+
 struct InputStream {
     int length;
     int remaining;

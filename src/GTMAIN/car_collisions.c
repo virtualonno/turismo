@@ -1,8 +1,9 @@
 /* The race step's collision pass: each car advances by its step delta and
  * slides along any wall it hits, then the car-to-car passes run. */
 #include "car_physics.h"
+#include "gtmain_internal.h"
 
-void car_scale_step_delta();
+void car_scale_step_delta(CarPhys *car, int *delta, int factor);
 
 #include "gt_phys_math.h"
 
@@ -94,8 +95,8 @@ int car_advance_check_wall(CarPhys *car, int *delta, int *out_remaining, int mod
         car->yaw += 0x1000;
     }
 
-    car->pos[0] -= car->hit_nx >> 4;
-    car->pos[1] += car->hit_nz >> 4;
+    car->pos[0] -= car->hit_normal[1] >> 4;
+    car->pos[1] += car->hit_normal[0] >> 4;
 
     if (mode != ADVANCE_STEP) {
         car_update_corners((int)car);
@@ -113,16 +114,13 @@ void car_slide_along_wall(CarPhys *car, int *delta, int remaining, int mode)
     int ax;
     int az;
     int lesser;
-    int lost_x;
-    int lost_z;
-    int lost_lesser;
     int rem;
-    int lost_sum;
+    int octant_term;
 
     vx = car->vel[0];
-    tx = car->hit_nz;
+    tx = car->hit_normal[0];
     vz = car->vel[1];
-    tz = car->hit_nx;
+    tz = car->hit_normal[1];
     speed = FMUL(vx, tx) + FMUL(vz, tz);
     car->vel[0] = FMUL(speed, tx);
     car->vel[1] = FMUL(speed, tz);
@@ -134,24 +132,22 @@ void car_slide_along_wall(CarPhys *car, int *delta, int remaining, int mode)
         if (az < 0) az = -az;
         if (az < lesser) lesser = az;
         ax += az;
-        ax -= lesser >> 1;
+        octant_term = lesser >> 1;
+        ax -= octant_term;
         if (ax > 0) {
             car->vel[2] = FMUL(car->vel[2], (int)(((long long)speed << 12) / ax));
         }
     }
     if (mode != ADVANCE_SLIDE) {
-        lost_x = vx - car->vel[0];
-        lost_z = vz - car->vel[1];
-        if (lost_x < 0) lost_x = -lost_x;
-        if (lost_z < 0) lost_z = -lost_z;
-        lost_lesser = lost_x;
-        if (lost_z < lost_lesser) lost_lesser = lost_z;
-        lost_sum = lost_x + lost_z;
-        /* kept: without both barriers sched1 hoists the shift above the sum and lost_lesser takes speed's register. */
-        __asm__ volatile ("");
-        lost_lesser >>= 1;
-        speed = lost_sum - lost_lesser;
-        __asm__ ("" :: "r"(lost_lesser));
+        lesser = vx - car->vel[0];
+        az = vz - car->vel[1];
+        if (lesser < 0) lesser = -lesser;
+        if (az < 0) az = -az;
+        ax = lesser;
+        if (az < ax) ax = az;
+        octant_term = lesser + az;
+        ax >>= 1;
+        speed = octant_term - ax;
         car->impact = speed * 41 / 4096;
         SCRATCH_STEP_TIME = car->dt;
         car_scale_step_delta(car, delta, remaining);
@@ -179,8 +175,7 @@ extern int frame_rate;
 void car_collision_project_corners();
 void car_collision_detect_pairs();
 void car_collision_reproject_hits();
-void car_collision_separate();
-void car_clear_proximity();
+void car_clear_proximity(CarPhys *car);
 int car_update_proximity();
 
 void update_car_collisions(CarSlot *entries, int count)

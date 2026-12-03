@@ -1,57 +1,15 @@
 #include "pause_menu.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+#include "frame_loop.h"
+#include "game_mode.h"
 extern unsigned char g_gtmain_dbg_race_loop_flag;
-extern int g_gtmain_scenario_setup_ptr;
-extern int replay_mode;
-extern int frame_rate_mode;
-extern int g_gtmain_pit_menu_variant;
-extern int current_course;
-extern int g_gtmain_session_exit_code;
-extern int g_gtmain_pause_active;
 extern char g_gtmain_session_settings[];
-extern int g_gtmain_active_event_kind;
-extern int g_gtmain_active_stage_phase;
 extern char g_gtmain_car_param_db_buf[0x1060];
 asm("\t.extern\tg_gtmain_car_param_db_buf, 4192\n");
-void refresh_player_car_spec();
-void reset_player_car();
-void init_race_state();
-void finalize_race_session();
-void championship_finish();
-int reset_loaded_course();
-void load_course();
-void init_player_pads();
-void init_license_screen_jp();
-void init_license_screen_west();
-void begin_license_briefing();
-void blank_display();
-void init_race_buffers();
-void init_race_display();
-void init_race_music();
-void start_race_sound();
-void stop_race_sound();
-int stop_all_pad_vibration();
-void load_race_stage_assets();
-void load_race_stage_assets_us();
-void load_race_stage_assets_eu();
-void init_replay_header();
-void commit_replay_times();
-void race_update(void);
-int race_is_done(void);
-void begin_split_screen_frame(void);
-void finish_race_frame(void);
-void draw_race_frame(void);
-void reset_race_timing_state();
-void load_smoke_textures(void);
-void center_race_labels();
-void load_car_banks();
-int pit_menu();
-int load_carinf_db();
-void video_set_bg_color();
-void video_set_vsync_interval();
 int run_frame_loop();
-int run_frame_loop_us();
-int run_frame_loop_eu();
-int crt_memset();
+int run_frame_loop(FrameLoop *loop);
+int run_frame_loop(FrameLoop *loop);
 
 int run_race_loop(void)
 {
@@ -82,10 +40,8 @@ restart:
 #else
     init_license_screen_jp();
 #endif
-#ifdef VERSION_US
-    load_race_stage_assets_us();
-#elif defined(VERSION_EU)
-    load_race_stage_assets_eu();
+#ifdef VERSION_WEST
+    load_race_stage_assets_west();
 #else
     load_race_stage_assets();
 #endif
@@ -98,13 +54,13 @@ restart:
     center_race_labels();
     load_smoke_textures();
     switch (*(unsigned char *)&g_gtmain_active_event_kind) {
-    case 1:
-    case 5:
+    case GAME_MODE_TIME_TRIAL:
+    case GAME_MODE_SPECIAL_EVENT:
         if (initialized || replay_mode)
             goto run;
         option = *(unsigned char *)&g_gtmain_session_settings;
         break;
-    case 3:
+    case GAME_MODE_CHAMPIONSHIP:
         option = *(unsigned char *)&g_gtmain_active_stage_phase;
         break;
     default:
@@ -120,13 +76,7 @@ run:
     video_set_vsync_interval(frame_rate_mode);
     *(char *)&g_gtmain_session_exit_code = 0;
     blank_display();
-#ifdef VERSION_US
-    result = run_frame_loop_us((int)&frame_loop);
-#elif defined(VERSION_EU)
-    result = run_frame_loop_eu((int)&frame_loop);
-#else
     result = run_frame_loop((int)&frame_loop);
-#endif
     blank_display();
     stop_race_sound();
     stop_all_pad_vibration();
@@ -138,19 +88,27 @@ select:
     reset_loaded_course();
     load_carinf_db((int)g_gtmain_car_param_db_buf);
     selection = pit_menu(*(char *)&g_gtmain_pit_menu_variant);
-    switch (selection) {
-    case -1:
-        result = 7;
-        goto finish;
-    case 0:
-    case 2:
-        break;
-    case 1:
-        result = 3;
-        goto finish;
-    default:
-        result = 4;
-        goto finish;
+    {
+        enum {
+            PIT_SEL_QUIT = -1,
+            PIT_SEL_RESUME = 0,
+            PIT_SEL_RETRY = 1,
+            PIT_SEL_SETTINGS = 2
+        };
+        switch (selection) {
+        case PIT_SEL_QUIT:
+            result = 7;
+            goto finish;
+        case PIT_SEL_RESUME:
+        case PIT_SEL_SETTINGS:
+            break;
+        case PIT_SEL_RETRY:
+            result = 3;
+            goto finish;
+        default:
+            result = 4;
+            goto finish;
+        }
     }
     refresh_player_car_spec();
     load_course(*(unsigned char *)&current_course);

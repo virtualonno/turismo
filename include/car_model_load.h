@@ -1,0 +1,27 @@
+#ifndef CAR_MODEL_LOAD_H
+#define CAR_MODEL_LOAD_H
+
+typedef struct {
+    unsigned char data[32];
+} CarAssetTexBlock;
+
+/* Car model/texture load slot shared by GTMAIN and GTMENU. */
+typedef struct {
+    unsigned short id;
+    unsigned char color;
+    unsigned char color_align_padding;
+    unsigned short pal_idx;
+    unsigned short tex_idx;
+    void *model_ptr;
+    CarAssetTexBlock blk0;
+    CarAssetTexBlock blk1;
+} CarModelLoadEntry;
+
+/* Loaded car texture archive header (32-byte header followed by two 32-byte metadata blocks). */
+typedef struct {
+    unsigned char lead_padding[32];
+    CarAssetTexBlock blk0;
+    CarAssetTexBlock blk1;
+} CarTexFile;
+
+#endif /* CAR_MODEL_LOAD_H */

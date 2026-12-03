@@ -4,8 +4,7 @@
 #include "ot_pool.h"
 
 #include "disp_state.h"
-
-extern DispState g_gtmenu_disp_state;
+#include "gtmenu_internal.h"
 
 void disp_reset_ot(int target_buf)
 {
@@ -13,13 +12,13 @@ void disp_reset_ot(int target_buf)
     int i;
 
     switch (target_buf) {
-    case 0:
+    case DISP_OT_FRONT:
         gtmenu_ot_reset(v->front);
         break;
-    case 1:
+    case DISP_OT_BACK:
         gtmenu_ot_reset(v->back);
         break;
-    case 2:
+    case DISP_OT_BOTH:
         for (i = 0; i < 2; i++) {
             gtmenu_ot_reset(i);
         }

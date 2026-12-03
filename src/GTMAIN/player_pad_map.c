@@ -1,47 +1,67 @@
-static int scale_analog_pedal(int a0, int a1, unsigned char *a2, unsigned char *a3, int a4)
+#include "player_pad.h"
+#include "gtmain_internal.h"
+
+typedef struct {
+    unsigned char header[4];
+    unsigned char axes[16];
+} PadRawPacket;
+
+typedef struct {
+    unsigned char center;
+    unsigned char deadzone;
+    unsigned char range;
+} SteerCalibration;
+
+typedef struct {
+    unsigned char min;
+    unsigned char max;
+} PedalCalibration;
+
+static int scale_analog_pedal(int axis_cfg, PlayerPad *pad, PadRawPacket *raw_pkt, PedalCalibration *cal, int invert_low_max)
 {
-    int v, lo, hi;
-    if (a0 < 16) {
+    int value, min_val, max_val;
+
+    if (axis_cfg < 16) {
         return 0;
     }
-    v = *(a2 + (a0 & 0xf) + 4);
-    lo = a3[0];
-    hi = a3[1];
-    if (v < lo) {
-        v = lo;
-    } else if (v > hi) {
-        v = hi;
+    value = raw_pkt->axes[axis_cfg & 0xf];
+    min_val = cal->min;
+    max_val = cal->max;
+    if (value < min_val) {
+        value = min_val;
+    } else if (value > max_val) {
+        value = max_val;
     }
-    v = ((v - lo) * 15) / (hi - lo);
-    if (a4 != 0 && hi < 128) {
-        v = 15 - v;
+    value = ((value - min_val) * 15) / (max_val - min_val);
+    if (invert_low_max != 0 && max_val < 128) {
+        value = 15 - value;
     }
-    return v;
+    return value;
 }
 
 typedef struct {
-    unsigned char before_raw_padding[6];
-    unsigned short raw;
-    unsigned char before_buttons_padding[0x48];
-    unsigned short buttons;
-    unsigned char analog_mask;
-    signed char steer;
-    unsigned char accel;
+    unsigned char rear_view;
+    unsigned char change_view;
+    unsigned char steer;
+    unsigned char throttle;
     unsigned char brake;
-} PlayerControllerState;
+    unsigned char reverse;
+    unsigned char shift_up;
+    unsigned char shift_down;
+    unsigned char handbrake;
+} PadButtonMap;
 
-void reset_player_pad_axes();
 
-void map_player_pad_inputs(PlayerControllerState *pad, unsigned char *raw_buf, unsigned char *map, unsigned char *steer_cal, unsigned char *accel_cal, unsigned char *brake_cal, int flag)
+void map_player_pad_inputs(PlayerPad *pad, PadRawPacket *raw_pkt, PadButtonMap *map, SteerCalibration *steer_cal, PedalCalibration *accel_cal, PedalCalibration *brake_cal, int invert_low_max)
 {
     int steer_cfg;
     int buttons;
 
     reset_player_pad_axes(pad);
-    steer_cfg = map[2];
+    steer_cfg = map->steer;
     buttons = pad->buttons;
     if (steer_cfg < 16) {
-        unsigned short raw = pad->raw;
+        unsigned short raw = pad->raw.held;
         if (raw & 0x80) {
             buttons |= 1;
         }
@@ -52,10 +72,10 @@ void map_player_pad_inputs(PlayerControllerState *pad, unsigned char *raw_buf, u
             buttons &= ~3;
         }
     } else {
-        int val = (raw_buf + (steer_cfg & 0xf))[4];
-        int center = steer_cal[0];
-        int range = steer_cal[2];
-        int dead = steer_cal[1];
+        int val = raw_pkt->axes[steer_cfg & 0xf];
+        int center = steer_cal->center;
+        int range = steer_cal->range;
+        int dead = steer_cal->deadzone;
         int neg = 0;
 
         val -= center;
@@ -78,44 +98,44 @@ void map_player_pad_inputs(PlayerControllerState *pad, unsigned char *raw_buf, u
             val = -val;
         }
         pad->steer = val;
-        pad->analog_mask |= 1;
+        pad->analog |= 1;
     }
     pad->buttons = buttons;
 
-    pad->accel = scale_analog_pedal(map[3], pad, raw_buf, accel_cal, flag);
-    pad->brake = scale_analog_pedal(map[4], pad, raw_buf, brake_cal, flag);
-    if (map[3] >= 16) {
-        pad->analog_mask |= 2;
+    pad->throttle = scale_analog_pedal(map->throttle, pad, raw_pkt, accel_cal, invert_low_max);
+    pad->brake = scale_analog_pedal(map->brake, pad, raw_pkt, brake_cal, invert_low_max);
+    if (map->throttle >= 16) {
+        pad->analog |= 2;
     }
-    if (map[4] >= 16) {
-        pad->analog_mask |= 4;
+    if (map->brake >= 16) {
+        pad->analog |= 4;
     }
 
     {
         unsigned short btn = pad->buttons;
-        unsigned short raw = pad->raw;
-        if ((raw >> map[3]) & 1) {
+        unsigned short raw = pad->raw.held;
+        if ((raw >> map->throttle) & 1) {
             btn |= 0x4;
         }
-        if ((raw >> map[4]) & 1) {
+        if ((raw >> map->brake) & 1) {
             btn |= 0x8;
         }
-        if ((raw >> map[5]) & 1) {
+        if ((raw >> map->reverse) & 1) {
             btn |= 0x10;
         }
-        if ((raw >> map[6]) & 1) {
+        if ((raw >> map->shift_up) & 1) {
             btn |= 0x20;
         }
-        if ((raw >> map[7]) & 1) {
+        if ((raw >> map->shift_down) & 1) {
             btn |= 0x40;
         }
-        if ((raw >> map[8]) & 1) {
+        if ((raw >> map->handbrake) & 1) {
             btn |= 0x80;
         }
-        if ((raw >> map[0]) & 1) {
+        if ((raw >> map->rear_view) & 1) {
             btn |= 0x100;
         }
-        if ((raw >> map[1]) & 1) {
+        if ((raw >> map->change_view) & 1) {
             btn |= 0x200;
         }
         pad->buttons = btn;

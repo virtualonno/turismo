@@ -1,7 +1,6 @@
+#include "gtmenu_internal.h"
+
 extern char g_gtmenu_gamemode_page_name[];
-extern short g_gtmenu_title_idle_frames;
-extern unsigned short g_gtmenu_prev_page_id;
-extern unsigned short g_gtmenu_cur_page_id;
 void load_menu_page(char *);
 
 int title_timeout(void)
@@ -14,7 +13,6 @@ int title_timeout(void)
     ret = 0;
     if (g_gtmenu_cur_page_id == 655) {
         cnt = &g_gtmenu_title_idle_frames;
-        __asm__("" : "=r"(cnt) : "0"(cnt));
         v = *cnt + 1;
         *cnt = v;
         if (v >= 900) {

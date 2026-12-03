@@ -2,23 +2,15 @@
 #include <sys/types.h>
 #include <libetc.h>
 #include <stdio.h>
+#include "heap.h"
+#include "gtmain_internal.h"
 
-extern unsigned int g_crt_heap_end;
-extern unsigned int g_crt_heap_cur;
-void video_set_mode(int);
-int video_set_disp_mask(int);
-void clear_opponent_lineup(void);
-void save_default_race_params(void);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 void xa_init_stream_sector_west(void);
 void spu_enable_audio_west(void);
 void load_font_page(int);
-#ifdef VERSION_EU
-void show_loading_screen_eu(void);
-#else
-void show_loading_screen_us(void);
-#endif
+void show_loading_screen_west(void);
 #else
 extern char g_gtmain_race_bgm_shuffle_bag[];
 extern char g_gtmain_replay_bgm_shuffle_bag[];
@@ -45,14 +37,10 @@ void init_session(void)
     video_set_mode(1);
 #endif
     video_set_disp_mask(0);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#ifdef VERSION_WEST
     VSync(0);
     load_font_page(5);
-#ifdef VERSION_EU
-    show_loading_screen_eu();
-#else
-    show_loading_screen_us();
-#endif
+    show_loading_screen_west();
     xa_init_stream_sector_west();
     spu_enable_audio_west();
 #else

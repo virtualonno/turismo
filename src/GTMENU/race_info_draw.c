@@ -1,4 +1,6 @@
-extern int g_gtmenu_race_info_page_id;
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmenu_us_loc_str_buf[];
@@ -40,13 +42,34 @@ void menu_font_set_color(int);
 int menu_font_measure_text(int, char *);
 void menu_font_draw_text(int, int, int, char *);
 void font_print_amount(void *, int, int, int, long long);
-void crt_sprintf_gtos_alias();
 
 #ifdef VERSION_EU
 #define Y_BASE 16
 #else
 #define Y_BASE 0
 #endif
+
+enum {
+    RACE_INFO_SUNDAY_CUP = 0,
+    RACE_INFO_CLUBMAN_CUP = 1,
+    RACE_INFO_GT_CUP = 2,
+    RACE_INFO_GT_WORLD_CUP = 3,
+    RACE_INFO_NORMAL_SPEED = 6,
+    RACE_INFO_TUNED_SPEED = 7,
+    RACE_INFO_LIGHTWEIGHT_CUP = 8,
+    RACE_INFO_FF_CHALLENGE = 9,
+    RACE_INFO_FR_CHALLENGE = 10,
+    RACE_INFO_4WD_CHALLENGE = 11,
+    RACE_INFO_MEGASPEED_CUP = 12,
+    RACE_INFO_US_VS_JP = 13,
+    RACE_INFO_UK_VS_JP = 14,
+    RACE_INFO_UK_VS_US = 15
+};
+
+enum {
+    RACE_INFO_FONT_BODY = 0,
+    RACE_INFO_FONT_HEADING = 1
+};
 
 void race_info_draw(int ot)
 {
@@ -97,60 +120,60 @@ void race_info_draw(int ot)
     int i;
 
     switch ((short)(*(unsigned short *)&g_gtmenu_race_info_page_id - 14)) {
-    case 0:
+    case RACE_INFO_SUNDAY_CUP:
         prize = k_gtmenu_prize_sunday_cup;
         courses = c0;
         break;
-    case 1:
+    case RACE_INFO_CLUBMAN_CUP:
         prize = k_gtmenu_prize_clubman_cup;
         courses = c1;
         break;
-    case 2:
+    case RACE_INFO_GT_CUP:
         prize = k_gtmenu_prize_gt_cup;
         courses = c2;
         break;
-    case 3:
+    case RACE_INFO_GT_WORLD_CUP:
         prize = k_gtmenu_prize_gt_world_cup;
         courses = c3;
         break;
-    case 6:
+    case RACE_INFO_NORMAL_SPEED:
         prize = k_gtmenu_prize_normal_speed;
         courses = c6;
         break;
-    case 7:
+    case RACE_INFO_TUNED_SPEED:
         prize = k_gtmenu_prize_tuned_speed;
         courses = c7;
         break;
-    case 8:
+    case RACE_INFO_LIGHTWEIGHT_CUP:
         prize = k_gtmenu_prize_lightweight_cup;
         courses = c8;
         break;
-    case 9:
+    case RACE_INFO_FF_CHALLENGE:
         prize = k_gtmenu_prize_ff_challenge;
         courses = c9;
         break;
-    case 10:
+    case RACE_INFO_FR_CHALLENGE:
         prize = k_gtmenu_prize_fr_challenge;
         courses = c10;
         break;
-    case 11:
+    case RACE_INFO_4WD_CHALLENGE:
         prize = k_gtmenu_prize_4wd_challenge;
         courses = c11;
         break;
-    case 12:
+    case RACE_INFO_MEGASPEED_CUP:
         prize = k_gtmenu_prize_megaspeed_cup;
         courses = c12;
         break;
-    case 13:
-    case 14:
-    case 15:
+    case RACE_INFO_US_VS_JP:
+    case RACE_INFO_UK_VS_JP:
+    case RACE_INFO_UK_VS_US:
         courses = c13;
         prize = k_gtmenu_prize_regional_cups;
         break;
     }
 
     menu_font_set_color(0x808080);
-    menu_font_select(1);
+    menu_font_select(RACE_INFO_FONT_HEADING);
 #if defined(VERSION_US) || defined(VERSION_EU)
     title = g_gtmenu_loc_champ_info_heading;
 #else
@@ -160,7 +183,7 @@ void race_info_draw(int ot)
 
     x = 82;
     menu_font_set_color(0x6580);
-    menu_font_select(0);
+    menu_font_select(RACE_INFO_FONT_BODY);
 #if defined(VERSION_US) || defined(VERSION_EU)
     menu_font_draw_text(ot, x, 150 + Y_BASE, g_gtmenu_loc_champ_info_heading + 28);
 #else
@@ -168,7 +191,7 @@ void race_info_draw(int ot)
 #endif
     y = 170 + Y_BASE;
     menu_font_set_color(0x808080);
-    menu_font_select(0);
+    menu_font_select(RACE_INFO_FONT_BODY);
     for (i = 0; courses[i] != -1; i++) {
         crt_sprintf_gtos_alias(num_buf, "%d.", i + 1);
         crt_sprintf_gtos_alias(buf, "%s", course_names[(int)courses[i]]);
@@ -180,29 +203,29 @@ void race_info_draw(int ot)
     dx = 200;
     x = 402;
     menu_font_set_color(0x6580);
-    menu_font_select(0);
+    menu_font_select(RACE_INFO_FONT_BODY);
 #if defined(VERSION_US) || defined(VERSION_EU)
     menu_font_draw_text(ot, x, 150 + Y_BASE, g_gtmenu_loc_champ_info_heading + 45);
 #else
     menu_font_draw_text(ot, x, 150 + Y_BASE, "- P.P. Bonus -");
 #endif
     menu_font_set_color(0x808080);
-    menu_font_select(0);
+    menu_font_select(RACE_INFO_FONT_BODY);
     font_print_amount((void *)ot, x + dx, 170 + Y_BASE, 1, (unsigned int)prize[0]);
 
     menu_font_set_color(0x6580);
-    menu_font_select(0);
+    menu_font_select(RACE_INFO_FONT_BODY);
 #if defined(VERSION_US) || defined(VERSION_EU)
     menu_font_draw_text(ot, x, 190 + Y_BASE, g_gtmenu_loc_champ_info_heading + 67);
 #else
     menu_font_draw_text(ot, x, 190 + Y_BASE, "- Champion Bonus -");
 #endif
     menu_font_set_color(0x808080);
-    menu_font_select(0);
+    menu_font_select(RACE_INFO_FONT_BODY);
     font_print_amount((void *)ot, x + dx, 210 + Y_BASE, 1, (unsigned int)prize[7]);
 
     menu_font_set_color(0x6580);
-    menu_font_select(0);
+    menu_font_select(RACE_INFO_FONT_BODY);
 #if defined(VERSION_US) || defined(VERSION_EU)
     menu_font_draw_text(ot, x, 230 + Y_BASE, g_gtmenu_loc_champ_info_heading + 89);
 #else
@@ -211,10 +234,10 @@ void race_info_draw(int ot)
     y = 250 + Y_BASE;
     for (i = 1; i < 7; i++) {
         menu_font_set_color(0x808080);
-        menu_font_select(0);
+        menu_font_select(RACE_INFO_FONT_BODY);
         menu_font_draw_text(ot, x, y, k_gtmenu_prize_rank_labels[i]);
         menu_font_set_color(0x808080);
-        menu_font_select(0);
+        menu_font_select(RACE_INFO_FONT_BODY);
         font_print_amount((void *)ot, x + dx, y, 1, (unsigned int)prize[i]);
         y += 20;
     }

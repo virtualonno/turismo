@@ -1,5 +1,6 @@
 #include <sys/types.h>
 #include <strings.h>
+#include "gtmenu_internal.h"
 
 int image_ext_flags(char *name)
 {

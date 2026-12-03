@@ -1,6 +1,5 @@
 /* The course sector that holds the starting grid's origin. */
-int *course_grid_origin(void);
-int find_course_sector(int *pos);
+#include "gtmain_internal.h"
 
 int grid_course_sector(void)
 {

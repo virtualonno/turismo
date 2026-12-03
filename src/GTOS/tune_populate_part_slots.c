@@ -1,5 +1,6 @@
 #include <sys/types.h>
 #include <stdio.h>
+#include "gtos_internal.h"
 
 #if defined(VERSION_US)
 #define CURRENT_CAR g_gtmain_us_current_car_ptr
@@ -25,11 +26,7 @@ extern signed char k_gtmain_tire_compound_slot_order[12];
 extern int CURRENT_CAR;
 extern int OWNED_PARTS;
 extern char PART_DATA[];
-extern int PART_COUNT();
-extern int part_owned_bitmap();
-extern int part_fits_car();
-extern int part_get_type();
-extern void get_part_name();
+extern int PART_COUNT(int category);
 
 struct PartSlotState {
     unsigned char flags;
@@ -74,7 +71,7 @@ havePart:
         int byte = owned[(i - 1) >> 3];
         int mask = 1 << ((i - 1) & 7);
         if (byte & mask) {
-            type = part_get_type(category, i, (int)PART_DATA);
+            type = part_get_type(category, i, PART_DATA);
 #if !defined(VERSION_US) && !defined(VERSION_EU)
             get_part_name(category, i, name);
 #endif

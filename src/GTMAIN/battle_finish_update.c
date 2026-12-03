@@ -1,6 +1,4 @@
-extern unsigned char g_gtmain_session_exit_code;
-extern short g_gtmain_finish_phase;
-extern short g_gtmain_finish_phase_timer;
+#include "gtmain_internal.h"
 
 void battle_finish_update(void)
 {

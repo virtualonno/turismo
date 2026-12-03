@@ -1,9 +1,9 @@
 /* Frees the page's widgets, and each scroll list a widget owns, then empties the widget list. */
 #include "page_widget.h"
+#include "heap.h"
 
 extern PageWidgetList g_gtmenu_widget_list;
-void scroll_list_free_gtmenu();
-void heap_free(void *);
+void scroll_list_free_gtmenu(void *p);
 void page_widgets_reset(void);
 
 void page_widgets_free(void)

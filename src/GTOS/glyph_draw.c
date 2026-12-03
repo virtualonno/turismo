@@ -2,25 +2,11 @@
 #include <libapi.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "gtos_internal.h"
+#include "kanji_glyph_cache.h"
 
-typedef struct {
-    unsigned char *pixels;
-    int entry_pool;
-    void *root, *next;
-    short uBase;
-    unsigned char vBase;
-    char after_vbase_padding[5];
-    unsigned int texture;
-    short x, y, width, height;
-    unsigned int color;
-    unsigned int clut_palette;
-    short stride, inset;
-} MenuGlyphCache;
-
-extern unsigned int *g_gtos_gpu_pkt_ptr;
 
 unsigned char *glyph_cache_lookup_gtos(MenuGlyphCache *, unsigned short, int *, int *);
-void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
 
 void glyph_draw(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                    unsigned int xy, unsigned int size)

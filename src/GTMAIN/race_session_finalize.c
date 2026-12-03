@@ -1,7 +1,5 @@
-extern int replay_mode;
-void save_player_car_record();
-void finish_input_recording(void);
-void save_championship_points();
+#include "gtmain_internal.h"
+
 
 void finalize_race_session(void)
 {

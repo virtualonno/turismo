@@ -1,4 +1,6 @@
+#include "spu_voice.h"
 #include "voice.h"
+#include "gtos_internal.h"
 
 typedef char *va_list;
 #define va_arg(ap, type) (*(type *)(((ap) += sizeof(type)) - sizeof(type)))
@@ -65,4 +67,13 @@ int spu_set_reverb_mode(int mode, ...)
     spu[213] |= 0x80;
     gtos_voice_pool.reverb_configured = 1;
     return (0x10000 - k_gtos_spu_reverb_work_base[m]) << 3;
+}
+
+void spu_set_reverb_enable(int on)
+{
+    volatile struct SpuRegs *spu = (volatile struct SpuRegs *)0x1f801c00;
+    unsigned int v = spu->cnt;
+    v &= 0xff7f;
+    v |= (on & 1) << 7;
+    spu->cnt = v;
 }

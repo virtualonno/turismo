@@ -36,5 +36,7 @@ const char **g_gtmain_license_title_ptrs[3] = {
     g_lic_titles_b, g_lic_titles_a, g_lic_titles_ia,
 };
 
-struct Rect { short x, y, w, h; };
-struct Rect g_gtmain_glyph_cache_vram_rect = { 384, 128, 64, 128 };
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+RECT g_gtmain_glyph_cache_vram_rect = { 384, 128, 64, 128 };

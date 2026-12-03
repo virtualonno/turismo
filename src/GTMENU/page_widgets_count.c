@@ -1,8 +1,9 @@
+#include "gtmenu_internal.h"
+
 struct MenuWidgetListNode {
     int pad[4];
     struct MenuWidgetListNode *next;
 };
-extern struct MenuWidgetListNode *g_gtmenu_widget_list;
 
 static int page_widgets_count(void)
 {

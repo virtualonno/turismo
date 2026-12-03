@@ -1,9 +1,9 @@
-extern int g_gtmenu_carwash_active_flag;
+#include "gtmenu_internal.h"
 
 static int carwash_has_car(void)
 {
-    int v1;
+    int active;
 
-    v1 = *(char *)&g_gtmenu_carwash_active_flag;
-    return v1;
+    active = *(char *)&g_gtmenu_carwash_active_flag;
+    return active;
 }

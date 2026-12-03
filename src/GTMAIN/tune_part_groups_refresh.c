@@ -1,11 +1,11 @@
 void tune_group_refresh_labels();
 void tune_part_groups_refresh(void)
 {
-    int v1;
+    int group_idx;
 
-    v1 = 0;
+    group_idx = 0;
     do {
-        tune_group_refresh_labels(v1);
-        ++v1;
-    } while ((unsigned char)(v1 < 4) != 0);
+        tune_group_refresh_labels(group_idx);
+        ++group_idx;
+    } while ((unsigned char)(group_idx < 4) != 0);
 }

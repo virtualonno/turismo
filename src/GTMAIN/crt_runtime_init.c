@@ -1,6 +1,7 @@
-void heap_init();
-void crt_init_hook_noop();
-int crt_env_init();
+#include "heap.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 
 void crt_runtime_init(void)
 {

@@ -10,7 +10,5 @@ void cd_load_start(char *filename, void *dst, unsigned int sector_off, unsigned 
     g_boot_cd_load_req.max_size = max_size;
 }
 
-asm(
-    "\t.comm\tg_boot_session_vsync_ticks, 4\n"
-    "\t.comm\tg_boot_global_vsync_ticks, 4\n"
-);
+int g_boot_session_vsync_ticks;
+int g_boot_global_vsync_ticks;

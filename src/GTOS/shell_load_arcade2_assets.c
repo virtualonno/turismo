@@ -1,18 +1,16 @@
-struct TexHdr {
-    char pad[14];
-    short count;
-};
+#include <sys/types.h>
+#include <stdio.h>
+#include "gt_crt.h"
+#include "carcade.h"
+#include "gtos_internal.h"
 
-extern struct TexHdr g_gtos_p1_car_tex_buf;
-extern char g_gtos_p1_car_model_buf[];
-extern char g_gtos_arcade_archive_buf[];
+extern struct CarcadeTexHdr g_gtos_p1_car_tex_buf;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern unsigned char g_gtos_us_selected_language;
 extern char g_gtos_localized_course_str_buf[];
 extern char g_gtos_loc_strings_buf[];
 #endif
 
-int crt_getenv(int);
 int cd_load_file_retry(int, int, int, int);
 void cd_set_mode(unsigned char);
 void arc_unpack_entry(int, int, int, int);
@@ -24,7 +22,7 @@ void car_model_relocate();
 void shell_load_arcade2_assets(int replay)
 {
     short index = 4;
-    struct TexHdr *tex = &g_gtos_p1_car_tex_buf;
+    struct CarcadeTexHdr *tex = &g_gtos_p1_car_tex_buf;
     int clut, count, i;
     int archive;
 
@@ -56,4 +54,37 @@ void shell_load_arcade2_assets(int replay)
 #endif
     if (replay)
         cd_load_file_retry((int)"replay.dat", (int)g_gtos_arcade_archive_buf, 0, 0);
+}
+
+extern char g_gtos_root_screen[];
+
+void option_screen_run(void)
+{
+    printf((int)"option menu.\n");
+    root_screen_set_child((int)g_gtos_options_screen);
+    menu_first_screen((int)g_gtos_menu_ctx_storage, (int)g_gtos_root_screen);
+    shell_load_arcade2_assets(0);
+    music_file_init();
+    cd_pause(1);
+    menu_run();
+    cd_pause(1);
+}
+
+extern void *g_gtos_replay_theater_screen[7];
+extern char g_gtos_launch_replay_flag;
+
+int replay_screen(void)
+{
+    root_screen_set_child(g_gtos_replay_theater_screen);
+    menu_first_screen(g_gtos_menu_ctx_storage, g_gtos_root_screen);
+    shell_load_arcade2_assets(1);
+    music_file_init();
+    cd_pause(1);
+    menu_run();
+    cd_pause(1);
+    if (g_gtos_launch_replay_flag == 1) {
+        printf("goto replay\n");
+        start_replay();
+    }
+    return 0;
 }

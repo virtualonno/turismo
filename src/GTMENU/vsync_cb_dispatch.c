@@ -1,8 +1,6 @@
 #include "vsync_list.h"
+#include "gtmenu_internal.h"
 
-extern struct VSyncNode *g_gtmenu_vsync_list_head;
-extern int g_gtmenu_vsync_session_frames;
-extern int g_gtmenu_vsync_tick_counter;
 
 void vsync_cb_dispatch(void)
 {

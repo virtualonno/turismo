@@ -1,57 +1,90 @@
 /* Loads a page background: an archive's CLUT and six tiles into VRAM, then sets the background texture. */
-extern int k_gtmenu_bg_tile_x_offsets;
-extern int k_gtmenu_bg_tile_y_offsets;
-extern int k_gtmenu_bg_tile_widths;
-extern int k_gtmenu_bg_tile_heights;
-extern char g_gtmenu_bg_tex_state[];
-extern char g_gtmenu_bg_tex_rect[];
-int menu_img_load();
-void load_archive_image();
-int heap_free();
-int crt_memset();
+#include "heap.h"
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
 
-int load_background_image(int name, int clut_xy, int img_xy)
+typedef struct {
+    short value;
+    short stride_pair;
+} BgTileField;
+
+typedef struct {
+    unsigned int mode;
+    short x;
+    short y;
+    short w;
+    short h;
+} BgTexRect;
+
+typedef struct {
+    struct {
+        unsigned int clut_x : 6;
+        unsigned int clut_y : 9;
+        unsigned int clut_pad : 1;
+        unsigned int tp_x : 4;
+        unsigned int tp_y : 1;
+        unsigned int abr : 2;
+        unsigned int tp : 2;
+        unsigned int tp_pad : 7;
+    } b;
+    BgTexRect rect;
+    signed char fade_state;
+    signed char fade_flag;
+    short fade_timer;
+} BackgroundTexture;
+
+extern BgTileField k_gtmenu_bg_tile_x_offsets[6];
+extern BgTileField k_gtmenu_bg_tile_y_offsets[6];
+extern BgTileField k_gtmenu_bg_tile_widths[6];
+extern BgTileField k_gtmenu_bg_tile_heights[6];
+extern BackgroundTexture g_gtmenu_bg_tex_state;
+extern BgTexRect g_gtmenu_bg_tex_rect;
+
+
+int load_background_image(const char *name, unsigned int clut_xy, unsigned int img_xy)
 {
-    int archive;
+    void *archive;
     int img_x;
     int img_y;
     int clut_x;
     int clut_y;
     int i;
-    int next;
-    int off;
-    int mode;
-    int word;
-    char *r, *tex;
+    int clut_x_slot;
+    BgTexRect *rect;
+    BackgroundTexture *tex;
 
     archive = menu_img_load(name);
     img_x = img_xy & 0xffff;
-    img_y = (unsigned int)img_xy >> 0x10;
+    img_y = img_xy >> 16;
     clut_x = clut_xy & 0xffff;
-    clut_y = (unsigned int)clut_xy >> 0x10;
-    load_archive_image(archive, 0, clut_x, clut_y, 0x10, 1);
-    for (i = 0; i < 6; i = next) {
-        next = i + 1;
-        off = i * 4;
-        load_archive_image(archive, next, img_x + *(short *)((int)&k_gtmenu_bg_tile_x_offsets + off), img_y + *(short *)((int)&k_gtmenu_bg_tile_y_offsets + off), *(short *)((int)&k_gtmenu_bg_tile_widths + off), *(short *)((int)&k_gtmenu_bg_tile_heights + off));
+    clut_y = clut_xy >> 16;
+    load_archive_image(archive, 0, clut_x, clut_y, 16, 1);
+    for (i = 0; i < 6; i++) {
+        load_archive_image(
+            archive,
+            i + 1,
+            img_x + k_gtmenu_bg_tile_x_offsets[i].value,
+            img_y + k_gtmenu_bg_tile_y_offsets[i].value,
+            k_gtmenu_bg_tile_widths[i].value,
+            k_gtmenu_bg_tile_heights[i].value);
     }
     heap_free(archive);
-    crt_memset((int)g_gtmenu_bg_tex_state, 0, 0x14);
-    r = g_gtmenu_bg_tex_rect;
-    *(short *)(r + 8) = 0xc0;
-    *(short *)(r + 10) = 0x1e0;
-    mode = *(int *)r;
-    *(short *)(r + 4) = img_x;
-    *(short *)(r + 6) = img_y;
-    *(int *)r = mode & -8 | 8;
-    clut_xy = clut_x;
-    if (clut_xy < 0) {
-        clut_xy += 0xf;
-    }
-    tex = g_gtmenu_bg_tex_state;
-    word = *(int *)tex;
-    *(char *)(tex + 17) = 1;
-    *(short *)(tex + 18) = 2;
-    *(int *)tex = (((((word & -64 | clut_xy >> 4 & 0x3f) & 0xffff803f | (clut_y & 0x1ff) << 6) & 0xfff0ffff | (img_x >> 6 & 0xf) << 0x10) & 0xffefffff | (img_y >> 8 & 1) << 0x14) & 0xff9fffff | 0x200000) & 0xfe7fffff;
+    crt_memset(&g_gtmenu_bg_tex_state, 0, sizeof(g_gtmenu_bg_tex_state));
+    rect = &g_gtmenu_bg_tex_rect;
+    rect->w = 192;
+    rect->h = 480;
+    rect->x = img_x;
+    rect->y = img_y;
+    rect->mode = (rect->mode & ~7U) | 8U;
+    clut_x_slot = clut_x / 16;
+    tex = &g_gtmenu_bg_tex_state;
+    tex->fade_flag = 1;
+    tex->fade_timer = 2;
+    tex->b.clut_x = clut_x_slot;
+    tex->b.clut_y = clut_y;
+    tex->b.tp_x = img_x >> 6;
+    tex->b.tp_y = img_y >> 8;
+    tex->b.abr = 1;
+    tex->b.tp = 0;
     return 0;
 }

@@ -1,34 +1,6 @@
 #include "page_table.h"
-
-typedef struct {
-    unsigned int x : 16;
-    unsigned int y : 16;
-} PageCursorPoint;
-
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} PageRect;
-
-typedef struct {
-    short w;
-    unsigned short h;
-    unsigned short dy;
-    unsigned short after_dy_padding;
-    short left;
-    short right;
-} FontState;
-
-typedef struct {
-    int lead_padding[2];
-    PageCursorPoint cur;
-    PageCursorPoint saved;
-    int flags;
-    unsigned char padC[0x3C];
-    FontState font;
-} PageLayout;
+#include "page_draw.h"
+#include "page_layout_types.h"
 
 extern PageLayout g_gtmenu_page_layout;
 

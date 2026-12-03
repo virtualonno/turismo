@@ -1,6 +1,7 @@
 /* Power text: up to four digits without leading zeros, then the unit suffix.
    Western builds print hp, scaling the PS value by 1000/1014. */
-int crt_strcpy();
+#include "gt_crt.h"
+#include "gtos_internal.h"
 
 void format_power(char *text, int value, char *suffix)
 {

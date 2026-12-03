@@ -8,7 +8,7 @@ extern int g_gtmenu_active_event_handler;
 extern unsigned short g_gtmenu_prev_page_id;
 extern unsigned short g_gtmenu_cur_page_id;
 int load_menu_page();
-int heap_free();
+void heap_free(void *ptr);
 
 int save_load_return_to_menu_us(void)
 {

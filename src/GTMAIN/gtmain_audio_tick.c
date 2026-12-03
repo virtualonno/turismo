@@ -1,5 +1,5 @@
-void sound_update();
-void seq_update();
+#include "gtmain_internal.h"
+
 void gtmain_audio_tick(void)
 {
     sound_update();

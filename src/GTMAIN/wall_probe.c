@@ -1,6 +1,6 @@
 #include "track_node.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_track_nodes_ptr;
 
 /* hit_t: crossing point along from..to in 1/4096; 4096 is no crossing */
 struct WallProbe {
@@ -10,7 +10,7 @@ struct WallProbe {
     char hit_result_tail[0x2c - 0x1c];
 };
 
-void intersect_course_walls();
+void intersect_course_walls(void *quads, void *map);
 
 void probe_track_walls(int index, struct WallProbe *probes)
 {

@@ -1,4 +1,5 @@
 #include "sequence.h"
+#include "gtmenu_internal.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char *bgm_seq_names[14];
@@ -7,8 +8,10 @@ extern char bgm_seq[];
 extern int inst_bank;
 void bgm_start();
 void bgm_stop();
-int menu_seq_find();
-void gtmenu_seq_init_gtmenu();
+int menu_seq_find(char *name);
+struct GtosSequence;
+struct SeqHdr;
+void gtmenu_seq_init_gtmenu(struct GtosSequence *s, struct SeqHdr *hdr, void *inst);
 
 void bgm_change(int idx)
 {

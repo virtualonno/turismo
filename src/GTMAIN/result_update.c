@@ -4,22 +4,13 @@
 #include "gt_screen_descriptor.h"
 #include "scroll_menu.h"
 #include "result_menu.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_menu_runner_ptr;
 
 extern struct GTScreenDescriptor name_entry_screen;
+asm("\t.extern\tname_entry_screen, 28\n");
 
-/* kept: the plain form compiles differently */
-#define NAME_ENTRY_SCREEN_ADDRESS ({     int address;     __asm__("lui %0,%%hi(name_entry_screen)" : "=r"(address));     __asm__("addiu %0,%1,%%lo(name_entry_screen)" : "=r"(address) : "r"(address));     address; })
-extern char g_gtmain_menu_exit_screen_desc[];
-extern void result_spin_car(void);
-extern void result_animate(void);
-extern void menu_bgm_poll(void);
-extern void menu_play_sfx_gtmain(int);
-extern int menu_stack_push(int);
-extern void scroll_menu_clamp_window(struct ScrollMenu *);
-extern void scroll_menu_set_selected_gtmain(int, int);
-extern int scroll_menu_sync_previous_gtmain(struct ScrollMenu *);
+extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 
 int result_update(void)
 {
@@ -39,7 +30,7 @@ int result_update(void)
             state->timer = 127;
         } else {
             state->timer = 114;
-            scroll_menu_set_selected_gtmain((int)&state->scroll, state->laps_shown - 1);
+            scroll_menu_set_selected_gtmain(&state->scroll, state->laps_shown - 1);
         }
         break;
     case 114:
@@ -73,10 +64,10 @@ int result_update(void)
             keys = &input->edge_mask;
             if (buttons & 0x400) {
                 menu_play_sfx_gtmain(0);
-                scroll_menu_set_selected_gtmain((int)&state->scroll, position - 10);
+                scroll_menu_set_selected_gtmain(&state->scroll, position - 10);
             } else if (buttons & 0x800) {
                 menu_play_sfx_gtmain(0);
-                scroll_menu_set_selected_gtmain((int)&state->scroll, position + 10);
+                scroll_menu_set_selected_gtmain(&state->scroll, position + 10);
             } else {
                 scroll_menu_input(&state->scroll, keys);
             }
@@ -84,23 +75,30 @@ int result_update(void)
         scroll_menu_clamp_window(&state->scroll);
         if (input->pressed & 0xff0f) {
             menu_play_sfx_gtmain(4);
-            switch (state->mode) {
-            case 1:
-            case 6:
-                if ((state->rank >= 0) | (state->new_record != 0))
-                    menu_stack_push(NAME_ENTRY_SCREEN_ADDRESS);
-                else
-                    menu_stack_push((int)g_gtmain_menu_exit_screen_desc);
-                break;
-            default:
-                if (state->new_record)
-                    menu_stack_push(NAME_ENTRY_SCREEN_ADDRESS);
-                else
-                    menu_stack_push((int)g_gtmain_menu_exit_screen_desc);
-                break;
-            case 5:
-                menu_stack_push((int)g_gtmain_menu_exit_screen_desc);
-                break;
+            {
+                enum {
+                    RES_UPD_MODE_TIME_TRIAL = 1,
+                    RES_UPD_MODE_NO_ENTRY = 5,
+                    RES_UPD_MODE_HIFI = 6
+                };
+                switch (state->mode) {
+                case RES_UPD_MODE_TIME_TRIAL:
+                case RES_UPD_MODE_HIFI:
+                    if ((state->rank >= 0) | (state->new_record != 0))
+                        menu_stack_push((int)&name_entry_screen);
+                    else
+                        menu_stack_push((int)&g_gtmain_menu_exit_screen_desc);
+                    break;
+                default:
+                    if (state->new_record)
+                        menu_stack_push((int)&name_entry_screen);
+                    else
+                        menu_stack_push((int)&g_gtmain_menu_exit_screen_desc);
+                    break;
+                case RES_UPD_MODE_NO_ENTRY:
+                    menu_stack_push((int)&g_gtmain_menu_exit_screen_desc);
+                    break;
+                }
             }
             result = 3;
         }

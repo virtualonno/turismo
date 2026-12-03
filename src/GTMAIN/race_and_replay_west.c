@@ -1,7 +1,6 @@
 /* Runs a race and, when it ends with result 2, plays its replay. */
-extern int replay_mode;
-extern char g_gtmain_us_race_finished_flag;
-int run_race_loop();
+#include "gtmain_internal.h"
+
 
 int race_and_replay(void)
 {

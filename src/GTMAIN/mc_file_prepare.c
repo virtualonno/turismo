@@ -1,16 +1,14 @@
 /* Memory-card file parameters for the setting file and for replay and ghost loads and saves. */
+#include "gtmain_internal.h"
+
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 #include "gtmain_memcard_data_jp.h"
 #endif
 #include "game_mode.h"
 #include "mcfile.h"
-extern int g_gtmain_mc_done_callback;
 extern char g_gtmain_menu_work_area[];
 extern char g_gtmain_mc_screen_state[] __attribute__((aligned(4)));
-asm("\t.comm\tg_gtmain_mc_screen_draw_cb, 4\n\t.comm\ts_g_gtmain_mc_replay_size_field_work, 2\n\t.comm\tgt_g_gtmain_mc_replay_total_time, 4\n");
-extern int g_gtmain_mc_screen_draw_cb;
-int menu_screen_noop();
-int crt_strcpy();
+asm("\t.extern\tg_gtmain_mc_screen_draw_cb, 4\n\t.extern\ts_g_gtmain_mc_replay_size_field_work, 2\n\t.extern\tgt_g_gtmain_mc_replay_total_time, 4\n");
 char *strcpy(char *, const char *);
 
 void mc_prepare_setting_file(int vsync_func, int is_load)
@@ -38,6 +36,7 @@ void mc_prepare_setting_file(int vsync_func, int is_load)
 
 #include <sys/types.h>
 #include <stdio.h>
+#include "gt_crt.h"
 #if defined(VERSION_US) || defined(VERSION_EU)
 #include <string.h>
 #endif
@@ -108,15 +107,16 @@ void mc_prepare_replay_load(int vsync_func, int draw_func)
     g_gtmain_mc_done_callback = vsync_func;
     state->blocks = 0;
 #else
-    /* kept: through a struct mc_file pointer the draw_func store is scheduled after the buf store */
+    struct mc_file *state = (struct mc_file *)g_gtmain_mc_screen_state;
+
     g_gtmain_mc_done_callback = vsync_func;
-    g_gtmain_mc_screen_draw_cb = draw_func;
-    *(char **)g_gtmain_mc_screen_state = g_gtmain_menu_work_area;
-    *(char *)(g_gtmain_mc_screen_state + 8) = 1;
-    *(char *)(g_gtmain_mc_screen_state + 9) = 1;
-    *(char **)(g_gtmain_mc_screen_state + 12) = "BISCPS-10045RT";
-    crt_strcpy(g_gtmain_mc_screen_state + 16, mc_replay_title);
-    *(int *)(g_gtmain_mc_screen_state + 4) = 0;
+    ((struct { int fn; } *)&g_gtmain_mc_screen_draw_cb)->fn = draw_func;
+    state->buf = g_gtmain_menu_work_area;
+    state->mode = 1;
+    state->is_load = 1;
+    state->filename = "BISCPS-10045RT";
+    crt_strcpy(state->title, mc_replay_title);
+    state->blocks = 0;
 #endif
     g_gtmain_mc_replay_action_code = 3;
     s_g_gtmain_mc_replay_size_field_work = 0;
@@ -159,7 +159,7 @@ void mc_prepare_replay_save(int replay_size, int replay_op, int car_id, int cour
                             volatile int vsync_func_arg, volatile int draw_func_arg)
 {
     struct mc_file *state = (struct mc_file *)g_gtmain_mc_screen_state;
-    /* kept: the plain form compiles differently; cause not established */
+    /* copying volatile parameters into locals preserves stack load order */
     int run_mode, exec_mode, mode_detail, best_time, vsync_func, draw_func;
 
     state->buf = g_gtmain_menu_work_area;
@@ -187,15 +187,12 @@ void mc_prepare_replay_save(int replay_size, int replay_op, int car_id, int cour
 }
 #endif
 
-extern char g_gtmain_replay_primary_buf[];
 extern unsigned short g_gtmain_replay_primary_car_id;
 extern unsigned short g_gtmain_replay_primary_course_id;
-extern unsigned char g_gtmain_replay_primary_event_kind;
 extern unsigned char g_gtmain_replay_primary_session_cat;
 extern unsigned char g_gtmain_replay_primary_series_class;
 extern unsigned char g_gtmain_replay_primary_test_subindex;
 extern unsigned char g_gtmain_replay_primary_stage_subkind;
-int replay_total_byte_size(void);
 void mc_prepare_replay_save(int, int, int, int, int, int, int, int, int, int);
 
 void mc_prepare_current_replay_save(int vsync_func, int draw_func)

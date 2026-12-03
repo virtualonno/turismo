@@ -1,3 +1,5 @@
+#include "gtmenu_internal.h"
+
 typedef struct {
     unsigned char lead_padding[0x10];
     int flags;

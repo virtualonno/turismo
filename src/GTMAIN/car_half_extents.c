@@ -1,29 +1,33 @@
-/* Scales a car model's bounds by the model's shift into the half extents the
+#include "model.h"
+
+/* Scales a car model's Z bounds by the model's shift into the half extents the
  * race keeps for the car. */
+#include "gtmain_internal.h"
+
 void car_model_half_extents(char *model, char *out)
 {
-    char *bounds;
+    struct Model *bounds;
     int shift;
-    int x;
-    int y;
+    int min_z;
+    int max_z;
     if (model != 0) {
-        bounds = *(char **)(model + 0x44);
-        shift = *(short *)(bounds + 0x4c);
-        x = *(short *)(bounds + 0x40);
-        y = *(short *)(bounds + 0x48);
+        bounds = (struct Model *)((struct CarSlotData *)model)->size;
+        shift = bounds->shift;
+        min_z = bounds->bbox_min.vz;
+        max_z = bounds->bbox_max.vz;
         shift -= 16;
         if (shift >= 0) {
-            x <<= shift;
-            y <<= shift;
+            min_z <<= shift;
+            max_z <<= shift;
         } else {
             shift = -shift;
-            x >>= shift;
-            y >>= shift;
+            min_z >>= shift;
+            max_z >>= shift;
         }
-        x = -x;
-        x = (unsigned int)(x * 125) >> 9;
-        y = (unsigned int)(y * 125) >> 9;
-        *(short *)(out + 8) = y;
-        *(short *)(out + 10) = x;
+        min_z = -min_z;
+        min_z = (unsigned int)(min_z * 125) >> 9;
+        max_z = (unsigned int)(max_z * 125) >> 9;
+        ((short *)out)[4] = max_z;
+        ((short *)out)[5] = min_z;
     }
 }

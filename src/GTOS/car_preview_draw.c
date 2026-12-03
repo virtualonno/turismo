@@ -1,34 +1,14 @@
 #include <sys/types.h>
 #include <libgte.h>
-
-extern char identity_matrix[];
+#include "gt_render.h"
+#include "gtos_internal.h"
 
 void camera_build_frustum(void *);
-void transform_init(int);
-void rotation_from_yxz(short *, int, int, int);
-void rotate_vector_long(int *, int *, int *);
 void camera_build_view_rotation(char *, char *);
 void set_camera(int, int);
 void set_depth_cue(int, int, int, int);
 VECTOR *vec_sub(VECTOR *, VECTOR *, VECTOR *);
 int car_body_render(void *, void *, int);
-
-typedef struct {
-    short x0, y0, x1, y1;
-    short cx, cy, dist, margin_x, margin_y;
-    short before_pos_padding[51];
-    int pos[3];
-    int before_rot_padding[2];
-    short rot[10];
-    unsigned int cam_mat[5];
-    int tail_padding;
-} CamCfg;
-
-typedef struct {
-    int pos[3];
-    int pad[2];
-    short mat[10];
-} ObjXform;
 
 typedef struct {
     int lead_padding[6];
@@ -42,7 +22,7 @@ typedef struct {
     short gte_off_x, gte_off_y, env_fade;
     short pad39e;
     unsigned int *ot;
-} ScratchCtx;
+} CarPreviewScratch;
 
 void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
                    int cam_roll, int rx, int ry, int rz, int x, int y, int z,
@@ -53,7 +33,7 @@ void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     CamCfg cfg;
     CamCfg *cfgp = &cfg;
     VECTOR offset;
-    ScratchCtx *sp = (ScratchCtx *)0x1f800000;
+    CarPreviewScratch *sp = (CarPreviewScratch *)0x1f800000;
     ObjXform *obj = &sp->obj_xf;
 
     cfg.x0 = 0;
@@ -109,3 +89,34 @@ void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     car_body_render(sp, (char *)car + 60, 1);
 }
 
+struct CarPreviewPose {
+    short rx, ry, rz, pad;
+    int x, y, z;
+    short cnt;
+};
+
+static void car_preview_pose_init(struct CarPreviewPose *obj)
+{
+    obj->rx = 0x4c0;
+    obj->ry = 0x6a0;
+    obj->y = 0x2ee0;
+    obj->rz = 0;
+    obj->x = 0;
+    obj->z = 0xfff2d100;
+    obj->cnt = 0x78;
+}
+
+static void car_preview_pose_step(struct CarPreviewPose *obj, int spin)
+{
+    if (obj->cnt > 0) {
+        obj->rx = (obj->rx + 24) & 0xfff;
+        obj->ry = (obj->ry + 20) & 0xfff;
+        obj->rz = obj->rz & 0xfff;
+        obj->cnt--;
+        obj->x = obj->x;
+        obj->y -= 100;
+        obj->z += 7200;
+    } else if (spin != 0) {
+        obj->ry = (obj->ry + 12) & 0xfff;
+    }
+}

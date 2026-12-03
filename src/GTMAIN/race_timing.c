@@ -1,7 +1,7 @@
 /* Race time display resets and distance checkpoints. */
 #include "race_timing.h"
+#include "gtmain_internal.h"
 
-extern short lap_time_display_frames;
 
 short gap_display_frames = 0;
 short distance_checkpoint_count = 5;

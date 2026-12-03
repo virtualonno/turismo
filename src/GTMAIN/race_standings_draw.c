@@ -1,6 +1,8 @@
 /* The race standings list: each car's place and name, the leader's total time
    and every other car's gap to it ("Running..." until it finishes). */
 #include "car_physics.h"
+#include "gt_crt.h"
+#include "race_font.h"
 
 signed char g_gtmain_champ_place_points[20] = { 9, 6, 4, 3, 2, 1 };
 int g_gtmain_race_order_list_head = 0;
@@ -9,20 +11,17 @@ int car_name_by_index();
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_eu_hud_locale_text_bank[];
 #endif
-#if defined(VERSION_US)
-void font_set_spacing_us(int);
-#elif defined(VERSION_EU)
-void font_set_spacing_eu(int);
+#ifdef VERSION_WEST
+void font_set_spacing_west(int);
 #else
 void font_set_spacing(int);
 #endif
-int font_draw_mono_string();
+void font_draw_mono_string(int ot, int x, int y, char *s);
 int font_set_face();
 int font_set_tint();
 int font_string_width();
 int font_print_string();
 int format_race_time();
-void crt_sprintf_gtos_alias();
 
 void draw_race_standings(int ot, int y, int rows)
 {
@@ -37,11 +36,9 @@ void draw_race_standings(int ot, int y, int rows)
     int gap;
     int seconds;
 
-    font_set_face(2);
-#if defined(VERSION_US)
-    font_set_spacing_us(10);
-#elif defined(VERSION_EU)
-    font_set_spacing_eu(10);
+    font_set_face(RACE_FONT_12);
+#ifdef VERSION_WEST
+    font_set_spacing_west(10);
 #else
     font_set_spacing(10);
 #endif

@@ -1,7 +1,7 @@
 /* Reset the race lap-time list and peak speed. */
 #include "lap_times.h"
+#include "gtmain_internal.h"
 
-extern int replay_mode;
 
 void reset_lap_times(void)
 {

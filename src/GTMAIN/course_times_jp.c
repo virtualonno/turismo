@@ -1,20 +1,16 @@
 /* A course name over its Total Time and Lap Time records, on the course-times Records screen. */
 #include "quick_menu.h"
+#include "gtmain_internal.h"
+#include "race_font.h"
 
-extern char g_jp_str_800928A4[];
-extern char g_jp_str_800928B0[];
-extern char *k_gtmain_course_name_table[];
-extern char *k_gtmain_hifi_course_name_table[];
-char *strip_arcade_course_prefix();
+extern char k_gtmain_str_lap_time[];
 int menu_palette_color_gtmain();
-int menu_pulse_channel_gtmain();
-void draw_record_time();
+void draw_record_time(int layer, int x, int y, int fade, void *entry, const char *label, int colour);
 int draw_spaced_text();
 int font_text_width_spaced_gtos_us();
 int font_set_face();
 void font_set_mode();
 int font_set_tint();
-int find_course_by_name();
 int course_name_by_index();
 
 void draw_course_times(int layer, int x, int y, int fade, int course, char *records, int selected)
@@ -25,18 +21,18 @@ void draw_course_times(int layer, int x, int y, int fade, int course, char *reco
 
     name = k_gtmain_course_name_table[course];
     font_set_mode(2);
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     half = fade >> 1;
     if (g_gtmain_quick_menu_state.kind == 9) {
         name = k_gtmain_hifi_course_name_table[course];
     }
     font_set_tint(menu_palette_color_gtmain(3, half));
     if (selected) {
-        font_set_tint(menu_palette_color_gtmain(6, menu_pulse_channel_gtmain(0, half)));
+        font_set_tint(menu_palette_color_gtmain(6, menu_pulse_channel_gtmain(PULSE_CH_R, half)));
     }
     name = strip_arcade_course_prefix(course_name_by_index(find_course_by_name(name)));
     draw_spaced_text(layer, x - (font_text_width_spaced_gtos_us(2, name, 0) >> 1), y + 0x30, name, 0);
     record = records + course * 56;
-    draw_record_time(layer, x, y + 0x68, fade, record + 0x1c, g_jp_str_800928A4, 4);
-    draw_record_time(layer, x, y + 0xb0, fade, record, g_jp_str_800928B0, 0);
+    draw_record_time(layer, x, y + 0x68, fade, record + 0x1c, g_gtmain_str_total_time, 4);
+    draw_record_time(layer, x, y + 0xb0, fade, record, k_gtmain_str_lap_time, 0);
 }

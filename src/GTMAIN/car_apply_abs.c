@@ -11,7 +11,7 @@ typedef struct {
     char before_abs_gains_gap[0x4d0 - 0x298];
     int abs_front_slip_gain;
     int abs_rear_slip_gain;
-} CarSpec;
+} AbsCarSpec;
 
 typedef struct {
     char header_padding[0x16];
@@ -19,14 +19,14 @@ typedef struct {
     short brake_r;
     char pad01a[0x84 - 0x1a];
     WheelPhys wheels[4];
-    CarSpec spec;
-} Car;
+    AbsCarSpec spec;
+} AbsCarState;
 
-void car_apply_abs(Car *car)
+void car_apply_abs(AbsCarState *car)
 {
     if (car->brake_f != 0) {
         int best = -4096;
-        CarSpec *spec = &car->spec;
+        AbsCarSpec *spec = &car->spec;
         int i;
         int scale;
         for (i = 0; i < 2; i++) {
@@ -47,7 +47,7 @@ void car_apply_abs(Car *car)
     }
     if (car->brake_r != 0) {
         int best = -4096;
-        CarSpec *spec = &car->spec;
+        AbsCarSpec *spec = &car->spec;
         int i;
         int scale;
         for (i = 2; i < 4; i++) {

@@ -1,5 +1,7 @@
 /* struct TextureCache (texture_cache.h) with clut and tpage as one word: the
    tpage stores compile to read-modify-writes of that word. */
+#include "gtmain_internal.h"
+
 struct Tex {
     char before_rect_padding[16];
     short x, y, w, h;

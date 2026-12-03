@@ -1,8 +1,10 @@
+#include "race_font.h"
+
 struct TextureCache;
 extern struct TextureCache g_gtmain_text_glyph_cache;
 int font_draw_char();
-void font_set_pos();
-int font_set_ot();
+void font_set_pos(int x, int y);
+int font_set_ot(int ot);
 int font_set_face();
 int font_set_tint();
 unsigned short jis_to_sjis(unsigned short);
@@ -12,7 +14,7 @@ void draw_text_line(int ot, int x, int y, unsigned char *str)
 {
     unsigned int c;
 
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     font_set_tint(0x808080);
     font_set_ot(ot);
     while ((c = *str) != 0) {

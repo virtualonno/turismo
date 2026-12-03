@@ -1,4 +1,4 @@
-extern char *g_gtmenu_trade_save_buf_ptr;
+#include "gtmenu_internal.h"
 
 int trade_garage_get_price(int idx)
 {

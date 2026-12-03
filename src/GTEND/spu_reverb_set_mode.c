@@ -1,9 +1,11 @@
+#include "spu_voice.h"
+#include "gtend_internal.h"
+
 typedef char *va_list;
 #define va_arg(ap, type) (*(type *)(((ap) += sizeof(type)) - sizeof(type)))
 
 extern unsigned short k_gtend_spu_reverb_base_addr[];
 extern unsigned short g_gtend_spu_reverb_presets[][32];
-extern signed char g_gtend_spu_reverb_active;
 
 int spu_reverb_set_mode(int mode, ...)
 {
@@ -64,4 +66,13 @@ int spu_reverb_set_mode(int mode, ...)
     spu[213] |= 0x80;
     g_gtend_spu_reverb_active = 1;
     return (0x10000 - k_gtend_spu_reverb_base_addr[m]) << 3;
+}
+
+void spu_reverb_set_enable(int on)
+{
+    volatile struct SpuRegs *spu = (volatile struct SpuRegs *)0x1f801c00;
+    unsigned int v = spu->cnt;
+    v &= 0xff7f;
+    v |= (on & 1) << 7;
+    spu->cnt = v;
 }

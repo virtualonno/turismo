@@ -4,8 +4,24 @@
 #define COURSE_LINE_H
 
 typedef struct {
+    int f00;
+    int x;
+    int y;
+    int f0c;
+    int f10;
+    int pos;
+    int radius;
+    int f1c;
+    int bank_angle;
+    int angle;
+} CourseLineWaypoint;
+
+typedef struct {
     int count; /* segments along the line */
+    CourseLineWaypoint segs[1];
 } CourseLine;
+
+typedef CourseLine LineHdr;
 
 typedef struct {
     int flag; /* > 0 while lines[] hold offsets from the table; negated once they are pointers */

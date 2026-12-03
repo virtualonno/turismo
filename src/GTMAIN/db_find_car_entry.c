@@ -1,7 +1,8 @@
 /* Finds a car's entry by its code in a database group; a code whose fifth letter is 'r' that is
    not found is retried as 'n' among flagged entries. */
-int db_find_entry_by_name();
-int crt_strcpy();
+#include "gt_crt.h"
+#include "gtmain_internal.h"
+
 
 int db_find_car_entry(int name, int db, int group)
 {

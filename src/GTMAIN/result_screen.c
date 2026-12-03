@@ -3,17 +3,19 @@
 #include "gt_screen_descriptor.h"
 #include "result_menu.h"
 #include <stdio.h>
+#include "gt_crt.h"
+#include "race_font.h"
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char g_jp_str_80092870[];
-extern char g_jp_str_80092878[];
-extern char g_jp_str_800928A4[];
-extern char g_jp_str_800928B0[];
-extern char g_jp_str_80092BB8[];
-extern char g_jp_str_80092BCC[];
-extern char g_jp_str_80092BDC[];
-extern char g_jp_str_80092F50[];
-extern char g_jp_str_80092F54[];
-extern char g_jp_str_80092F58[];
+extern char k_gtmain_str_result[];
+extern char k_gtmain_str_you_get_new_record[];
+extern char g_gtmain_str_total_time[];
+extern char k_gtmain_str_lap_time[];
+extern char k_gtmain_str_ranking[];
+extern char k_gtmain_str_out_of_ranking[];
+extern char k_gtmain_fmt_rank_th[];
+extern char k_gtmain_str_ordinal_1st[];
+extern char k_gtmain_str_ordinal_2nd[];
+extern char k_gtmain_str_ordinal_3rd[];
 #endif
 
 extern struct GTScreenDescriptor result_screen;
@@ -48,17 +50,22 @@ extern char *g_gtmain_west_rank_ordinal_ptrs[];
 extern char k_gtmain_podium_rank_color_table[][4];
 
 void scroll_menu_draw();
-void result_draw_time_row();
-void draw_text_slide_in_fast();
-int menu_layout_find();
-void result_draw_names();
+void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int slide, int record, int lap, int alternate);
+void draw_text_slide_in_fast(int ctx, int x, int y, char *text, int brightness, int frames, int color);
+int menu_layout_find(void *layout, int item, int *alpha);
+void result_draw_names(int ot, int x, int y, int brightness);
 int menu_gray_color();
 void font_set_face();
 void font_set_mode();
 void font_set_tint();
 int font_string_width();
-int crt_sprintf_gtos_alias(char *, const char *, ...);
 
+
+enum {
+    RESULT_SCR_MODE_GT_TT = 5,
+    RESULT_SCR_MODE_SPOT_TT = 7,
+    RESULT_SCR_MODE_FREE_RUN = 8
+};
 
 int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int fade)
 {
@@ -82,8 +89,8 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
     y_off2 = 0;
     state = &RESULT_MENU;
     switch (RESULT_MENU.mode) {
-    case 7:
-    case 8:
+    case RESULT_SCR_MODE_SPOT_TT:
+    case RESULT_SCR_MODE_FREE_RUN:
         y_off1 = 24;
         y_off2 = 16;
         break;
@@ -108,19 +115,19 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
 #else
         switch (rank) {
         case 0:
-            rank_str = g_jp_str_80092F50;
+            rank_str = k_gtmain_str_ordinal_1st;
             col = k_gtmain_podium_rank_color_table[0][(int)state->color_cycle];
             break;
         case 1:
-            rank_str = g_jp_str_80092F54;
+            rank_str = k_gtmain_str_ordinal_2nd;
             col = k_gtmain_podium_rank_color_table[1][(int)state->color_cycle];
             break;
         case 2:
-            rank_str = g_jp_str_80092F58;
+            rank_str = k_gtmain_str_ordinal_3rd;
             col = k_gtmain_podium_rank_color_table[2][(int)state->color_cycle];
             break;
         default:
-            crt_sprintf_gtos_alias(buf, g_jp_str_80092BDC, state->rank + 1);
+            crt_sprintf_gtos_alias(buf, k_gtmain_fmt_rank_th, state->rank + 1);
             rank_str = buf;
             col = 3;
             break;
@@ -130,7 +137,7 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
 #if defined(VERSION_US) || defined(VERSION_EU)
         rank_str = g_gtmain_str_results_title + 0x445;
 #else
-        rank_str = g_jp_str_80092BCC;
+        rank_str = k_gtmain_str_out_of_ranking;
 #endif
         col = 5;
     }
@@ -161,20 +168,20 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
         int dy = y_off2 - 168;
         scroll_menu_draw(ot, &state->scroll, x_list, origin_y - dy, menu_state, fade, 1, list_box);
     }
-    font_set_face(1);
+    font_set_face(RACE_FONT_8);
     font_set_mode(0);
     result_draw_names(ot, origin_x + 160, origin_y + 48, fade);
-    font_set_face(2);
+    font_set_face(RACE_FONT_12);
     switch (state->mode) {
-    case 7:
-    case 8:
+    case RESULT_SCR_MODE_SPOT_TT:
+    case RESULT_SCR_MODE_FREE_RUN:
         break;
     default:
         if (state->timer >= 54) {
 #if defined(VERSION_US) || defined(VERSION_EU)
             draw_text_slide_in_fast(ot, origin_x + 32, origin_y + 72, g_gtmain_str_results_title + 0x424, fade, state->timer - 54, 3);
 #else
-            draw_text_slide_in_fast(ot, origin_x + 32, origin_y + 72, g_jp_str_80092BB8, fade, state->timer - 54, 3);
+            draw_text_slide_in_fast(ot, origin_x + 32, origin_y + 72, k_gtmain_str_ranking, fade, state->timer - 54, 3);
 #endif
         }
         break;
@@ -185,7 +192,7 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
 #if defined(VERSION_US) || defined(VERSION_EU)
         draw_text_slide_in_fast(ot, origin_x + 32, origin_y - dy, g_gtmain_str_results_title + 0x38, fade, state->timer - 78, 3);
 #else
-        draw_text_slide_in_fast(ot, origin_x + 32, origin_y - dy, g_jp_str_800928A4, fade, state->timer - 78, 3);
+        draw_text_slide_in_fast(ot, origin_x + 32, origin_y - dy, g_gtmain_str_total_time, fade, state->timer - 78, 3);
 #endif
     }
     if (state->timer >= 102) {
@@ -193,7 +200,7 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
 #if defined(VERSION_US) || defined(VERSION_EU)
         draw_text_slide_in_fast(ot, origin_x + 32, origin_y - dy, g_gtmain_str_results_title + 0x45, fade, state->timer - 102, 3);
 #else
-        draw_text_slide_in_fast(ot, origin_x + 32, origin_y - dy, g_jp_str_800928B0, fade, state->timer - 102, 3);
+        draw_text_slide_in_fast(ot, origin_x + 32, origin_y - dy, k_gtmain_str_lap_time, fade, state->timer - 102, 3);
 #endif
     }
     if (state->total_slide >= 0) {
@@ -214,11 +221,11 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
         }
     }
     switch (state->mode) {
-    case 7:
-    case 8:
+    case RESULT_SCR_MODE_SPOT_TT:
+    case RESULT_SCR_MODE_FREE_RUN:
         break;
     default:
-        font_set_face(3);
+        font_set_face(RACE_FONT_24);
         if (state->timer >= 66) {
             int hw = (font_string_width(3, rank_str) >> 1) - 160;
             draw_text_slide_in_fast(ot, origin_x - hw, origin_y + 88, rank_str, fade, state->timer - 66, col);
@@ -238,9 +245,9 @@ int result_screen_init(void)
 
     if (record) {
         switch (state->mode) {
-        case 5:
-        case 7:
-        case 8:
+        case RESULT_SCR_MODE_GT_TT:
+        case RESULT_SCR_MODE_SPOT_TT:
+        case RESULT_SCR_MODE_FREE_RUN:
             best = ((unsigned int *)state->lap_records)[3];
             break;
         default:
@@ -256,9 +263,9 @@ int result_screen_init(void)
             result_screen.title = title + 10;
     }
 #else
-    result_screen.title = g_jp_str_80092870;
+    result_screen.title = k_gtmain_str_result;
     if (state->new_record)
-        result_screen.title = g_jp_str_80092878;
+        result_screen.title = k_gtmain_str_you_get_new_record;
 #endif
     state->car_name = (char *)car_name_by_index(g_gtmain_player_car_ids[0]);
     state->course_name = strip_arcade_course_prefix((char *)course_name_by_index(current_course));

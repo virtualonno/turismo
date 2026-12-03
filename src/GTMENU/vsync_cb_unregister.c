@@ -1,23 +1,24 @@
 #include <sys/types.h>
 #include <libapi.h>
+#include "vsync_list.h"
 extern char g_gtmenu_vsync_list_head[];
 
-void vsync_cb_unregister(int cb_node)
+void vsync_cb_unregister(struct VSyncNode *cb_node)
 {
-    int v1;
-    int v2;
-    int v3;
+    struct VSyncNode *prev;
+    struct VSyncNode *next;
+    struct VSyncNode **prev_next;
 
     EnterCriticalSection();
-    v1 = *(int *)cb_node;
-    v2 = *(int *)(cb_node + 4);
-    v3 = v1 + 4;
-    if (v1 == 0) {
-        v3 = (int)g_gtmenu_vsync_list_head;
+    prev = cb_node->prev;
+    next = cb_node->next;
+    prev_next = &prev->next;
+    if (prev == 0) {
+        prev_next = (struct VSyncNode **)g_gtmenu_vsync_list_head;
     }
-    *(int *)v3 = v2;
-    if (v2 != 0) {
-        *(int *)v2 = v1;
+    *prev_next = next;
+    if (next != 0) {
+        next->prev = prev;
     }
     ExitCriticalSection();
 }

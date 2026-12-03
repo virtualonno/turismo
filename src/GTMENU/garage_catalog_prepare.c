@@ -1,4 +1,4 @@
-void shop_build_car_list(char maker, char list_type);
+#include "gtmenu_internal.h"
 
 void garage_catalog_prepare(int maker, int list_type)
 {

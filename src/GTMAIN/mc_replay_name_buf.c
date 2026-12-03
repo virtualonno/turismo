@@ -1,4 +1,4 @@
-extern char g_gtmain_kb_text_buffer[];
+#include "gtmain_internal.h"
 
 static int mc_replay_name_buf(void)
 {

@@ -2,20 +2,27 @@
    dimming as the ending fades out. */
 #include "ot_layer.h"
 #include "credits.h"
+#include "gtend_internal.h"
 
-extern int g_gtend_credits_item_count;
+enum {
+    CREDIT_ITEM_HEADING = 0,
+    CREDIT_ITEM_ROLE = 1,
+    CREDIT_ITEM_PERSON = 2,
+    CREDIT_ITEM_SUBITEM = 3,
+    CREDIT_ITEM_TITLE_LARGE_RIGHT = 4,
+    CREDIT_ITEM_TITLE_SMALL_RIGHT = 5,
+    CREDIT_ITEM_TITLE_LARGE_CENTER = 6,
+    CREDIT_ITEM_TITLE_SMALL_CENTER = 7,
+    CREDIT_ITEM_SPACER = 8,
+    CREDIT_ITEM_END = 9
+};
+
 extern CreditItem credit_items[];
-extern int credits_first;
-extern int credits_scroll;
 extern int g_gtend_credits_color_titles;
 extern int g_gtend_credits_color_heading;
 extern int g_gtend_credits_color_person;
-extern int credits_fade;
 extern int g_gtend_credits_color_role;
 extern int g_gtend_credits_color_subitem;
-void font_select(int);
-void font_set_color(unsigned int);
-void font_draw_string();
 #define RGB(r,g,b) (((r)&0xff) | (((g)&0xff)<<8) | (((b)&0xff)<<16))
 
 void credits_draw_text(OtLayer *layer)
@@ -48,24 +55,20 @@ void credits_draw_text(OtLayer *layer)
             break;
         }
         switch (credit_items[v].type) {
-        case 0: font_set_color(g_gtend_credits_color_heading); break;
-        case 1: font_set_color(g_gtend_credits_color_role); break;
-        case 2: font_set_color(g_gtend_credits_color_person); break;
-        case 3: font_set_color(g_gtend_credits_color_subitem); break;
-        case 4:
-        case 5:
-        case 6:
-        case 7:
+        case CREDIT_ITEM_HEADING: font_set_color(g_gtend_credits_color_heading); break;
+        case CREDIT_ITEM_ROLE: font_set_color(g_gtend_credits_color_role); break;
+        case CREDIT_ITEM_PERSON: font_set_color(g_gtend_credits_color_person); break;
+        case CREDIT_ITEM_SUBITEM: font_set_color(g_gtend_credits_color_subitem); break;
+        case CREDIT_ITEM_TITLE_LARGE_RIGHT:
+        case CREDIT_ITEM_TITLE_SMALL_RIGHT:
+        case CREDIT_ITEM_TITLE_LARGE_CENTER:
+        case CREDIT_ITEM_TITLE_SMALL_CENTER:
             font_set_color(g_gtend_credits_color_titles);
             break;
-        case 8:
-        case 9:
+        case CREDIT_ITEM_SPACER:
+        case CREDIT_ITEM_END:
             break;
         }
-        {
-            register unsigned long *a0 __asm__("$4") = ot;
-            __asm__ volatile("" : "=r"(a0) : "0"(a0));
-            font_draw_string(a0, credit_items[v].x, y, credit_items[v].str);
-        }
+        font_draw_string(ot, credit_items[v].x, y, credit_items[v].str);
     }
 }

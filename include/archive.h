@@ -1,9 +1,11 @@
 #ifndef ARCHIVE_H
 #define ARCHIVE_H
 
-/* An archive file's header: a 16-byte fixed part, then one entry per member
-   giving its byte offset in the file and its stored and unpacked sizes.
-   No program reads the fixed part's first three words. */
+/* An archive file's header: a 16-byte fixed part, then one 12-byte entry per
+   member giving its byte offset in the file and its stored and unpacked sizes.
+   No program reads the fixed part's first three words. Entries 0..168 fit
+   wholly within the first 2048-byte CD sector; entry 169 starts at byte 2044
+   and straddles the sector 0/1 boundary. */
 typedef struct ArchiveEntry {
     unsigned int offset;
     unsigned int comp_size;

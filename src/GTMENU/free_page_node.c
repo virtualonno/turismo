@@ -1,18 +1,21 @@
-void free_page_table();
-int heap_free();
+#include "heap.h"
+#include "gtmenu_internal.h"
+#include "page_table.h"
 
-int free_page_node(int node)
+void free_page_table(PageTable *table);
+
+void free_page_node(int node)
 {
-    int v1;
+    int payload;
     int v2;
 
-    v1 = *(int *)node;
-    if (*(int *)v1 == 0x8004) {
-        free_page_table(v1);
+    payload = *(int *)node;
+    if (*(int *)payload == 0x8004) {
+        free_page_table(payload);
         v2 = *(int *)node;
     } else {
-        v2 = v1;
+        v2 = payload;
     }
-    heap_free(v2);
-    return heap_free(node);
+    heap_free((void *)v2);
+    heap_free((void *)node);
 }

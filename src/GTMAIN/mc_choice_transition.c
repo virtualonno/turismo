@@ -1,24 +1,23 @@
-void menu_play_sfx_gtmain(int);
-void mc_enter_state(int);
+#include "gtmain_internal.h"
 
-static int mc_handle_choice_transition(int a0, int a1, int a2, int a3, int a4, int a5, int a6)
+static int mc_handle_choice_transition(int choice, int cancel_state, int cancel_sfx, int opt0_state, int opt0_sfx, int opt1_state, int opt1_sfx)
 {
-    if (a0 == -2) {
-        menu_play_sfx_gtmain(a2);
-        mc_enter_state(a1);
-    } else if (a0 != -1) {
-        if (a0 == 0) {
-            menu_play_sfx_gtmain(a4);
-            if (a3 < 0) {
+    if (choice == -2) {
+        menu_play_sfx_gtmain(cancel_sfx);
+        mc_enter_state(cancel_state);
+    } else if (choice != -1) {
+        if (choice == 0) {
+            menu_play_sfx_gtmain(opt0_sfx);
+            if (opt0_state < 0) {
                 return -1;
             }
-            mc_enter_state(a3);
+            mc_enter_state(opt0_state);
         } else {
-            menu_play_sfx_gtmain(a6);
-            if (a5 < 0) {
+            menu_play_sfx_gtmain(opt1_sfx);
+            if (opt1_state < 0) {
                 return -1;
             }
-            mc_enter_state(a5);
+            mc_enter_state(opt1_state);
         }
     }
     return 0;

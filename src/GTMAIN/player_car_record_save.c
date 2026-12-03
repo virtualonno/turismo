@@ -1,8 +1,8 @@
 #include "record_store.h"
+#include "gt_crt.h"
+#include "gtmain_internal.h"
 
 extern char g_gtmain_session_settings[];
-extern char g_gtmain_player_car_records[];
-void *crt_memcpy(void *, const void *, unsigned int);
 
 void save_player_car_record(void)
 {

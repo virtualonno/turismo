@@ -1,19 +1,10 @@
 #include "track_node.h"
+#include "gtmain_internal.h"
 
-extern int g_gtmain_track_nodes_ptr;
 
-struct SurfaceQuery {
-    union {
-        unsigned int word;
-        unsigned char bytes[4];
-    } surface;
-    unsigned short sector;
-    int pos[3];
-    int height;
-};
 
-unsigned int *find_surface_polygon(struct TrackNode *, int *);
-int interpolate_surface_height(struct TrackNode *, unsigned int *, int *);
+unsigned int *find_surface_polygon(void *map, int *pos);
+int interpolate_surface_height(void *map, int *poly, int *pos);
 
 void query_course_surface(struct SurfaceQuery *query)
 {

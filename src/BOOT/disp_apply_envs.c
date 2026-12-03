@@ -1,5 +1,4 @@
-void disp_put_disp_env();
-void disp_put_draw_env();
+#include "boot_internal.h"
 
 void disp_apply_envs(void)
 {

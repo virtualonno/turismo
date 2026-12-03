@@ -1,6 +1,7 @@
 #include "total_time.h"
 #include "lap_times.h"
 #include "race_timing.h"
+#include "gtmain_internal.h"
 
 extern short lap_time_display_frames;
 extern int g_gtmain_race_clock_ticks;

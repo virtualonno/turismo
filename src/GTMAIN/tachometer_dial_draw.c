@@ -1,3 +1,6 @@
+#include "gtmain_internal.h"
+#include "race_font.h"
+
 struct GraphSection {
     short labelX, labelY;
     unsigned int tick_inner_xy, band_inner_xy, band_outer_xy;
@@ -26,7 +29,6 @@ struct GraphQuad {
     unsigned int xy[4];
 };
 
-extern unsigned int *g_gtmain_prim_alloc_ptr;
 void font_printf(int, int, int, char *, ...);
 void font_set_face(int);
 void font_set_tint(int);
@@ -73,7 +75,7 @@ void draw_tachometer_dial(unsigned int *ot, int x, int y, struct GraphState *sta
         LINK(ot, quad);
     }
     g_gtmain_prim_alloc_ptr = (unsigned int *)quad;
-    font_set_face(0);
+    font_set_face(RACE_FONT_6);
     font_set_tint(0x808080);
     count = graph->count;
     for (i = 0; i < count; i += 4) {

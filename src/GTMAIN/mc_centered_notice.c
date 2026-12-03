@@ -1,9 +1,9 @@
-extern void draw_kanji_string_gtmain();
-int kanji_string_width_gtmain(int);
+extern void draw_kanji_string_gtmain(int ot, int x, int y, unsigned char *str);
+int kanji_string_width_gtmain(int str);
 #if defined(VERSION_US) || defined(VERSION_EU)
 void mc_set_text_style_west(int);
-int west_label_width(int);
-void draw_west_label_if_enabled(int, int, int, int);
+int west_label_width(int text);
+void draw_west_label_if_enabled(int ot, int x, int y, int text);
 #endif
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -21,7 +21,7 @@ void mc_draw_centered_notice(void *ot, int x, int y, unsigned char *text)
     int offset;
 
     offset = (kanji_string_width_gtmain((int)text) >> 1) - 160;
-    draw_kanji_string_gtmain(ot, x - offset, y + 114, text);
+    draw_kanji_string_gtmain((int)ot, x - offset, y + 114, text);
 }
 #endif
 #if defined(VERSION_US) || defined(VERSION_EU)
