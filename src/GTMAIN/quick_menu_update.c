@@ -7,7 +7,7 @@
 extern char g_gtmain_race_grid_screen_desc[];
 extern struct GTScreenDescriptor g_gtmain_course_ranking_screen;
 extern struct GTScreenDescriptor g_gtmain_time_records_screen;
-extern char g_gtmain_challenge_records_screen[];
+extern struct GTScreenDescriptor g_gtmain_challenge_records_screen;
 extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 extern char g_gtmain_session_settings[];
 void quick_menu_car_preview(int, int, int);
@@ -150,7 +150,7 @@ int quick_menu_update(void)
             case 8:
 #endif
                 menu_play_sfx(4);
-                menu_stack_push((struct GTScreenDescriptor *)g_gtmain_challenge_records_screen);
+                menu_stack_push(&g_gtmain_challenge_records_screen);
                 ret = 3;
                 break;
 #if defined(VERSION_US) || defined(VERSION_EU)

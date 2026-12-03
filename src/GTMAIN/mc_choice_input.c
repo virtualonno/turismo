@@ -3,7 +3,7 @@
 #include "choice.h"
 #include "gtmain_internal.h"
 
-int mc_choice_input_gtmain(unsigned short *pad, Choice *choice)
+int mc_choice_input(unsigned short *pad, Choice *choice)
 {
     int ret = -1;
     int res = choice_input(choice, pad);
@@ -17,12 +17,3 @@ int mc_choice_input_gtmain(unsigned short *pad, Choice *choice)
     }
     return ret;
 }
-#ifdef VERSION_EU
-asm("\t.globl\tmc_prompt_input_eu\nmc_prompt_input_eu = mc_choice_input_gtmain\n");
-#endif
-#ifdef VERSION_US
-asm("\t.globl\tmc_prompt_input_us\nmc_prompt_input_us = mc_choice_input_gtmain\n");
-#endif
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-asm("\t.globl\tmc_choice_input_gtos\nmc_choice_input_gtos = mc_choice_input_gtmain\n");
-#endif

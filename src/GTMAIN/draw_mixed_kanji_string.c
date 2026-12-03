@@ -1,8 +1,11 @@
 /* Draws a string mixing two-byte kanji, drawn from the glyph cache, with
    single-byte characters, drawn as spaced text; only while kanji are enabled. */
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "gtmain_internal.h"
 
-int glyph_cache_draw_kanji(void *cache, unsigned short code, void *ot, unsigned int xy, unsigned int size);
+void glyph_cache_draw_kanji(struct MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size);
 
 static void draw_mixed_kanji_string(int ot, int x, int y, unsigned char *str)
 {

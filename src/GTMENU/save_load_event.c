@@ -28,7 +28,6 @@ void save_load_open(int mode)
 }
 
 extern void *g_gtmenu_saveload_buf_ptr;
-extern char g_gtmenu_saveload_mc_req[];
 extern int g_gtmenu_saveload_prev_handler;
 extern unsigned short g_gtmenu_prev_page_id;
 extern unsigned short g_gtmenu_cur_page_id;
@@ -37,7 +36,7 @@ void heap_free(void *ptr);
 
 int save_load_return_to_menu(void)
 {
-    mc_request_finish(g_gtmenu_saveload_mc_req);
+    mc_request_finish(&g_gtmenu_saveload_mc_req);
     heap_free(g_gtmenu_saveload_buf_ptr);
     g_gtmenu_active_event_handler = (void (*)(MenuEvent *))g_gtmenu_saveload_prev_handler;
     g_gtmenu_prev_page_id = g_gtmenu_cur_page_id;

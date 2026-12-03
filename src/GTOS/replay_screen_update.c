@@ -5,7 +5,7 @@
 
 /* Replay screen: update handler for its menu (load, edit title, delete, demonstration, exit). */
 static struct ScrollMenu replay_menu;
-extern char g_gtos_mc_screen_desc[];
+extern struct GTScreenDescriptor g_gtos_mc_screen_desc;
 extern void *k_gtos_demo_replay_screen_desc[];
 extern struct GTScreenDescriptor g_gtos_exit_screen;
 /* Keep int g/b here: unsigned char parameters add an andi 0xff at the call sites. */
@@ -49,19 +49,19 @@ int replay_screen_update(void)
         case REPLAY_MENU_LOAD:
             menu_play_sfx(4);
             mc_setup_replay_load(shell_xa_poll, replay_mc_bg_draw);
-            menu_stack_push((struct GTScreenDescriptor *)g_gtos_mc_screen_desc);
+            menu_stack_push(&g_gtos_mc_screen_desc);
             result = 3;
             break;
         case REPLAY_MENU_EDIT_TITLE:
             menu_play_sfx(4);
             mc_setup_replay_save(0, 2, 0, 0, 0, 0, 0, 0, shell_xa_poll, replay_mc_bg_draw);
-            menu_stack_push((struct GTScreenDescriptor *)g_gtos_mc_screen_desc);
+            menu_stack_push(&g_gtos_mc_screen_desc);
             result = 3;
             break;
         case REPLAY_MENU_DELETE:
             menu_play_sfx(4);
             mc_setup_replay_save(0, 1, 0, 0, 0, 0, 0, 0, shell_xa_poll, replay_mc_bg_draw);
-            menu_stack_push((struct GTScreenDescriptor *)g_gtos_mc_screen_desc);
+            menu_stack_push(&g_gtos_mc_screen_desc);
             result = 3;
             break;
         case REPLAY_MENU_DEMONSTRATION:
@@ -116,13 +116,8 @@ struct ScrollMenuItem g_gtos_replay_menu_items_west[5] = {
     { 0x0c, 0x02, g_gtos_loc_strings_buf + 0x0835 },
 };
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
-void draw_kanji_string(int, int, int, int);
-int kanji_string_width(int);
-#else
 void draw_kanji_string(void *, int, int, unsigned char *);
 int kanji_string_width(unsigned char *text);
-#endif
 int scroll_menu_total_height(const struct ScrollMenu *menu);
 #ifdef VERSION_WEST
 void font_set_mode(int);

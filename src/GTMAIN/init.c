@@ -13,7 +13,7 @@
 extern char g_gtmain_main_vsync_node[];
 void gtmain_audio_tick(void);
 void pad_init_direct(void);
-int vsync_system_init();
+int vsync_system_init(int mode);
 void sound_init(void);
 void sound_set_rate(int);
 void seq_driver_init(void);

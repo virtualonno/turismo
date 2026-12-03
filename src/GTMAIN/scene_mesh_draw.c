@@ -571,30 +571,39 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
             }
             GTE_LD_SUBDIV_V012(vp[0].pos, vp[1].pos, vp[2].pos);
             {
-                int u0 = p0->uv.b.u, u1 = p1->uv.b.u, u2, u3;
+                int u0, u1, u3, u2, t;
+                u0 = p0->uv.b.u; u1 = p1->uv.b.u;
                 GTE_RTPT();
-                u2 = p2->uv.b.u; u3 = p3->uv.b.u;
-                vp[2].uv.b.u = (u1 + u2) >> 1;
-                __asm__ volatile ("" : : : "memory");
-                vp[4].uv.b.u = (u3 + u0) >> 1;
-                vp[1].uv.b.u = (u0 + u1) >> 1;
-                vp[3].uv.b.u = (u2 + u3) >> 1;
-                vp[0].uv.b.u = (u0 + u1 + u2 + u3) >> 2;
-            }
-            GTE_ST_SXY0_V(vp[0].sxy);
-            GTE_ST_SXY1_V(vp[1].sxy);
-            GTE_ST_SXY2_V(vp[2].sxy);
-            GTE_LD_SUBDIV_V12(vp[3].pos, vp[4].pos);
-            {
-                int v0_ = p0->uv.b.v, v1_ = p1->uv.b.v, v2_, v3_;
+                u3 = p3->uv.b.u; u2 = p2->uv.b.u;
+                t = (u1 + u2) >> 1;
+                vp[2].uv.b.u = t;
+                t = (u3 + u0) >> 1;
+                vp[4].uv.b.u = t;
+                u0 += u1;
+                t = u0 >> 1;
+                vp[1].uv.b.u = t;
+                t = (u2 + u3) >> 1;
+                vp[3].uv.b.u = t;
+                u0 = (u0 + u2 + u3) >> 2;
+                vp[0].uv.b.u = u0;
+                GTE_ST_SXY0_V(vp[0].sxy);
+                GTE_ST_SXY1_V(vp[1].sxy);
+                GTE_ST_SXY2_V(vp[2].sxy);
+                GTE_LD_SUBDIV_V12(vp[3].pos, vp[4].pos);
+                u0 = p0->uv.b.v; u1 = p1->uv.b.v;
                 GTE_RTPT();
-                v2_ = p2->uv.b.v; v3_ = p3->uv.b.v;
-                vp[2].uv.b.v = (v1_ + v2_) >> 1;
-                __asm__ volatile ("" : : : "memory");
-                vp[4].uv.b.v = (v3_ + v0_) >> 1;
-                vp[1].uv.b.v = (v0_ + v1_) >> 1;
-                vp[3].uv.b.v = (v2_ + v3_) >> 1;
-                vp[0].uv.b.v = (v0_ + v1_ + v2_ + v3_) >> 2;
+                u3 = p3->uv.b.v; u2 = p2->uv.b.v;
+                t = (u1 + u2) >> 1;
+                vp[2].uv.b.v = t;
+                t = (u3 + u0) >> 1;
+                vp[4].uv.b.v = t;
+                u0 += u1;
+                t = u0 >> 1;
+                vp[1].uv.b.v = t;
+                t = (u2 + u3) >> 1;
+                vp[3].uv.b.v = t;
+                u0 = (u0 + u2 + u3) >> 2;
+                vp[0].uv.b.v = u0;
             }
             GTE_ST_SXY1_V(vp[3].sxy);
             GTE_ST_SXY2_V(vp[4].sxy);
@@ -759,6 +768,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
     unsigned int pass_poly_hdr;
     unsigned int pass_hdr_ft3pkt;
     int pass_quad_cnt;
+    Vec3Word *pass_v1;
     /* 1. POLY_F3 */
     {
         ScenePolyF3 *p = (ScenePolyF3 *)ctx->poly_ptr;
@@ -850,9 +860,9 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             unsigned int *ot = ctx->ot;
             unsigned short *flut = ctx->fog_lut;
             int shift = ctx->pos_shift;
-            Vec3Word *v1, *v0;
+            Vec3Word *v0;
             v0 = &verts[hdr & 0x3ff];
-            v1 = &verts[(hdr >> 10) & 0x3ff];
+            pass_v1 = &verts[(hdr >> 10) & 0x3ff];
             pass_w1 = (unsigned int)&verts[(hdr >> 20) & 0x3ff];
             while (pass_quad_cnt != 0) {
                 unsigned int v3_0, v3_1;
@@ -861,7 +871,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 unsigned int nofog;
                 int cmp;
                 Vec3Word *v3;
-                GTE_LOAD_V012(v1, (Vec3Word *)pass_w1, v0);
+                GTE_LOAD_V012(pass_v1, (Vec3Word *)pass_w1, v0);
                 pass_quad_cnt--;
                 pass_c0 = hdr;
                 GTE_RTPT();
@@ -872,7 +882,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 v3_1 = v3->w.zp;
                 GTE_NCLIP_SYNC();
                 v0 = &verts[hdr & 0x3ff];
-                v1 = &verts[(hdr >> 10) & 0x3ff];
+                pass_v1 = &verts[(hdr >> 10) & 0x3ff];
                 SMD_MTC2_NR(0, v3_0);
                 SMD_MTC2_NR(1, v3_1);
                 GTE_MFC2_NR(24, pass_opz_first);
@@ -1381,12 +1391,10 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             unsigned int *ot = ctx->ot;
             unsigned short *flut = ctx->fog_lut;
             int shift = ctx->pos_shift;
-            Vec3Word *v2, *v1, *v0;
+            Vec3Word *v2, *v0;
             v0 = &verts[hdr & 0x3ff];
-            v1 = &verts[(hdr >> 10) & 0x3ff];
-            __asm__ ("" : "=r"(v1) : "0"(v1));
+            pass_v1 = &verts[(hdr >> 10) & 0x3ff];
             v2 = &verts[(hdr >> 20) & 0x3ff];
-            __asm__ ("" : "=r"(v2) : "0"(v2));
             while (pass_cnt_g3_gt3 != 0) {
                 unsigned int cur_hdr;
                 unsigned int w1;
@@ -1394,14 +1402,14 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 unsigned int nofog;
                 int z0, z1, z2;
                 int cull;
-                GTE_LOAD_V012(v2, v1, v0);
+                GTE_LOAD_V012(v2, pass_v1, v0);
                 pass_cnt_g3_gt3--;
                 cur_hdr = hdr;
                 GTE_RTPT();
                 hdr = p[1].hdr;
                 w1 = p->flags;
                 v0 = &verts[hdr & 0x3ff];
-                v1 = &verts[(hdr >> 10) & 0x3ff];
+                pass_v1 = &verts[(hdr >> 10) & 0x3ff];
                 v2 = &verts[(hdr >> 20) & 0x3ff];
                 hdr_sh = (cur_hdr >> 30) & 1;
                 nofog = w1 & 0x400;

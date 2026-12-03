@@ -595,7 +595,7 @@ void replay_dir_replace(int card_buf, int name, int size, int idx, int car_id, i
 void replay_dir_set_entry(char *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode, int course, int time, int exec_mode, int mode_detail, int edc);
 int replay_fat_find_free(struct ReplayFileHeader *buf, int sector);
 int mc_replay_get_block(char *buf, int entry_idx, int step);
-void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors);
+void replay_item_draw(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors);
 void replay_item_prompt_draw(int ot, int x, int y, int item_idx, int mode);
 int replay_list_build(char *buffer, int size, int mode, int execMode, int course, int runMode);
 void replay_list_clear_dirty(void);

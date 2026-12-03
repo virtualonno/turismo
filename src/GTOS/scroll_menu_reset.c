@@ -81,7 +81,7 @@ int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
 {
     unsigned short *p = pad;
     struct ScrollMenu *m = menu;
-    register unsigned char cur __asm__("$16") = m->selected;
+    signed char cur = m->selected;
     int r = -1;
     unsigned short btn;
 
@@ -91,14 +91,14 @@ int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
         r = -2;
     } else {
         if (btn & 0x6000) {
-            int idx = (signed char)cur;
-            if ((*(char *)(((char *)m->items) + (idx << 3)) & 0x40) == 0) {
-                r = idx;
+            if ((*(char *)(((char *)m->items) + (cur << 3)) & 0x40) == 0) {
+                r = cur;
                 goto done;
             }
             menu_play_sfx(6);
         }
-        m->selected = menu_step_value(p[2] | p[4], (signed char)cur, m->count, 16, 64, 0, m->wrap);
+        cur = menu_step_value(p[2] | p[4], cur, m->count, 16, 64, 0, m->wrap);
+        m->selected = cur;
     }
 done:
     return r;

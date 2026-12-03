@@ -1,12 +1,13 @@
 #include "gtmain_internal.h"
 
-typedef struct {
+typedef struct SkyRenderScratch {
     unsigned char pad_0[0x304];
     int drawBuf;
 } SkyRenderScratch;
 
-void draw_sky_backdrop(void *);
-void draw_sky_mesh(void *, int);
+struct SkyMeshScratch;
+void draw_sky_backdrop(struct SkyMeshScratch *);
+void draw_sky_mesh(struct SkyMeshScratch *, int);
 
 void draw_sky(SkyRenderScratch *ctx, int drawBuf, int view)
 {

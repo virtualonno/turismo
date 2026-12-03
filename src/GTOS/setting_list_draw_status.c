@@ -66,7 +66,7 @@ void setting_list_draw_status(int ot, int x, int y, int status)
 
 typedef union {
     struct { short x0, y0, x1, y1; } s;
-    unsigned int words[2];
+    int words[2];
 } RecordLine;
 
 extern char k_gtmain_mc_slot_number_fmt[];

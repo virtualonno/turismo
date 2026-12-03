@@ -20,7 +20,7 @@ extern short g_gtmain_active_car_count;
 extern short g_gtmain_us_countdown_secs;
 extern unsigned char g_gtmain_ghost_visibility_flag;
 #elif defined(VERSION_EU)
-extern int g_gtmain_eu_countdown_secs;
+extern short g_gtmain_eu_countdown_secs;
 extern unsigned char g_gtmain_ghost_visibility_flag;
 #endif
 
@@ -80,8 +80,8 @@ void draw_race_cars(RaceCarRenderPass *dest)
 /* Draws the cars in the rear-view mirror: each car in the camera sort after the first, out to
    the mirror's draw distance. */
 
-struct CarRenderInput {
-    struct CarRenderInput *next;
+struct MirrorCarRenderInput {
+    struct MirrorCarRenderInput *next;
     char before_dist_padding[0x894];
     unsigned int dist;
 };
@@ -89,11 +89,11 @@ struct CarRenderInput {
 void draw_mirror_cars(void *view, int ot)
 {
     RaceCarRenderPass *out;
-    struct CarRenderInput *car;
+    struct MirrorCarRenderInput *car;
     int i;
 
     i = 0;
-    car = (struct CarRenderInput *)g_gtmain_car_render_sort_head;
+    car = (struct MirrorCarRenderInput *)g_gtmain_car_render_sort_head;
     out = view;
     out->base = ot + 16;
     out->image = -1;
@@ -102,7 +102,7 @@ void draw_mirror_cars(void *view, int ot)
         if (i != 0) {
             if (car->dist > 0x95FFFF)
                 break;
-            draw_car_model((struct CarModelRenderCtx *)out, car, 2);
+            draw_car_model((struct CarModelRenderCtx *)out, (struct CarRenderInput *)car, 2);
         }
     }
 }

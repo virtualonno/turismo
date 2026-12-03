@@ -27,7 +27,7 @@ extern unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short c
 extern void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
 extern unsigned int *g_gpu_pkt_ptr;
 
-int glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
+void glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                   unsigned int xy, unsigned int size)
 {
     int u, v;

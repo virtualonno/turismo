@@ -54,7 +54,7 @@ void font_set_face(int font);
 int menu_palette_color(int index, int level);
 void font_set_tint(unsigned int rgb);
 int menu_gray_color(int level);
-int menu_pulse_channel_gtmain(int channel, int scale);
+int menu_pulse_channel(int channel, int scale);
 int font_text_width_spaced(int face, char *text, int spacing);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int car_name_by_index(int car_index);
@@ -82,8 +82,8 @@ int race_grid_draw(int ot, int x, int y, int state, int bright)
         font_set_tint(menu_palette_color(6, alpha));
         color = menu_gray_color(alpha);
         if (selected) {
-            font_set_tint(menu_palette_color(6, menu_pulse_channel_gtmain(PULSE_CH_R, alpha)));
-            color = menu_gray_color(menu_pulse_channel_gtmain(PULSE_CH_R, alpha));
+            font_set_tint(menu_palette_color(6, menu_pulse_channel(PULSE_CH_R, alpha)));
+            color = menu_gray_color(menu_pulse_channel(PULSE_CH_R, alpha));
         }
         indent = (font_text_width_spaced(2, (int)label, 0) >> 1) - 32;
         draw_spaced_text(ot, x - indent, layout.y[row], (int)label, 0);
@@ -119,7 +119,9 @@ void draw_backdrop(int ot, int x, int y, int alpha)
 
 /* Course ranking screen: tab and list input. */
 
-int tab_bar_input(void *, void *);
+struct TabBarState;
+struct MenuButtons;
+int tab_bar_input(struct TabBarState *, struct MenuButtons *);
 
 int course_ranking_update(void)
 {
@@ -160,7 +162,7 @@ void draw_course_ranking(void *ot, int x, int y, int bright, int course, ScrollM
     font_set_mode(2);
     font_set_tint(menu_palette_color(3, bright >> 1));
     if (highlight != 0) {
-        font_set_tint(menu_palette_color(6, menu_pulse_channel_gtmain(PULSE_CH_R, bright >> 1)));
+        font_set_tint(menu_palette_color(6, menu_pulse_channel(PULSE_CH_R, bright >> 1)));
     }
     font_set_face(RACE_FONT_12);
     title = strip_arcade_course_prefix(course_name_by_index(find_course_by_name(courses[course])));

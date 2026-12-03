@@ -25,7 +25,6 @@ extern int g_gtos_replay_delete_confirm_eu;
 extern int g_gtos_replay_dim_ineligible_eu;
 extern char g_gtos_replay_delete_anim_eu[];
 extern short g_gtos_replay_selected_slot_eu;
-int replay_list_build_eu();
 #elif defined(VERSION_US)
 extern int g_gtos_opt_flags_or_replay_entries;
 extern int g_gtos_replay_delete_mode_us;
@@ -58,7 +57,7 @@ int mc_replay_save_input(unsigned short *input, int replay_buf, int replay_size)
         if (--(*(unsigned char *)g_gtos_replay_delete_anim_eu) == 0) {
             printf("delete<%d>\n", g_gtos_replay_list_cursor_eu[0]);
             replay_dir_delete(replay_buf, g_gtos_replay_list_cursor_eu[0]);
-            replay_list_build_eu(replay_buf, replay_size, REPLAY_LIST_MODE_SAVE, 0, 0, 0);
+            replay_list_build((char *)replay_buf, replay_size, REPLAY_LIST_MODE_SAVE, 0, 0, 0);
             (*(char *)&g_gtos_replay_delete_mode_eu) = 1;
             (*(char *)&g_gtos_replay_delete_tint_eu) = 1;
             (*(char *)&g_gtos_replay_dim_ineligible_eu) = 1;

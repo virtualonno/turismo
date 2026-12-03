@@ -50,28 +50,28 @@
     "lwc2 $4, 0(%2)\n\t" \
     "lwc2 $5, 4(%2)\n\t" \
     ".set reorder" \
-    : : "r"(v0), "r"(v1), "r"(v2))
+    : : "r"(v0), "r"(v1), "r"(v2) : "memory")
 
 #define GTE_LOAD_V0(v) __asm__ volatile ( \
     ".set noreorder\n\t" \
     "lwc2 $0, 0(%0)\n\t" \
     "lwc2 $1, 4(%0)\n\t" \
     ".set reorder" \
-    : : "r"(v))
+    : : "r"(v) : "memory")
 
 #define GTE_LOAD_V1(v) __asm__ volatile ( \
     ".set noreorder\n\t" \
     "lwc2 $2, 0(%0)\n\t" \
     "lwc2 $3, 4(%0)\n\t" \
     ".set reorder" \
-    : : "r"(v))
+    : : "r"(v) : "memory")
 
 #define GTE_LOAD_V2(v) __asm__ volatile ( \
     ".set noreorder\n\t" \
     "lwc2 $4, 0(%0)\n\t" \
     "lwc2 $5, 4(%0)\n\t" \
     ".set reorder" \
-    : : "r"(v))
+    : : "r"(v) : "memory")
 
 /* Split unaligned word load/store primitives used by polygon packet builders.
  * LWL_OFF / LWR_NEW start a register value (output-only); LWR_OFF merges the
@@ -187,7 +187,7 @@ struct Sub {
     short tbl[1024];
 };
 
-typedef struct {
+typedef struct Transmission {
     unsigned char drive_type;
     unsigned char pad_01;
     unsigned char num_gears;

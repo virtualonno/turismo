@@ -29,6 +29,14 @@ typedef struct {
     short x, y, z, pad;
 } BillboardVec;
 
+struct CarSize {
+    unsigned char lead_padding[0x48];
+    short front;
+    short pad4a;
+    short shift;
+    short size;
+};
+
 struct CarSlotData {
     unsigned char lead_padding[0x44];
     struct CarSize *size;
@@ -110,7 +118,10 @@ struct RaceEntryRecord {
     unsigned short f0;
     unsigned char f2;
     unsigned char f3;
-    unsigned char pad[72];
+    unsigned short f4;
+    unsigned short f6;
+    int f8;
+    unsigned char pad[64];
 };
 
 struct RecordsTabBarItem {
@@ -411,7 +422,7 @@ extern char g_gtmain_p2_pad_state[];
 extern char g_gtmain_pad_dma_buf[];
 extern char g_gtmain_pad_driver_state[];
 extern KeyRepeat g_key_repeat_default;
-extern unsigned char g_gtmain_pause_active;
+extern char g_gtmain_pause_active;
 extern char g_gtmain_pause_item_count;
 extern char g_gtmain_pause_selected_idx;
 extern int g_gtmain_phys_dt_fixed;
@@ -1012,7 +1023,7 @@ int menu_gray_color(int level);
 int menu_palette_color(int index, int level);
 void menu_play_sfx(int sfx_id);
 int menu_poll_pads(void);
-int menu_pulse_channel_gtmain(int channel, int scale);
+int menu_pulse_channel(int channel, int scale);
 int menu_pulse_color(int level);
 int menu_screen_noop(void);
 void menu_set_fade_speed(int value);
@@ -1046,7 +1057,7 @@ int part_info_ptr(int table, int id, int db);
 int part_owned_bits(int owned, int category);
 int path_is_separator(int ch);
 char *path_resolve(char *dst, const char *src);
-void physics_init_tables(void);
+void physics_init_tables(int unused);
 void pick_opponent_car_colors(int *out, int *in, int count, void *rng, int excluded);
 void pick_opponent_cars(int *out, char **list, int count, void *rng, int excluded, char ***lists);
 int pit_jack_lift_height(int timer, int *phase);

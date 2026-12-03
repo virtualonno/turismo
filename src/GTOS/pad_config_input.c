@@ -276,17 +276,19 @@ void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int al
         }
         break;
     case PAD_DEV_NEGCON:
+    {
+        int tmp;
+
         switch (binding) {
         case PAD_CODE_DPAD_STEER:
         draw_digital_arrows:
             if ((blink_on != 0) & (g_gtos_pad_cfg_edit_focus != 0)) {
-                int w = font_text_width_spaced(2, k_gtos_jp_ctrl_digital_label, 0);
                 int col;
                 int dx;
 
-                __asm__ volatile ("");
+                tmp = font_text_width_spaced(2, k_gtos_jp_ctrl_digital_label, 0);
                 col = menu_palette_color(0, 255);
-                dx = (w >> 1) + 12;
+                dx = (tmp >> 1) + 12;
                 draw_arrow_left(list, x - dx, top + 7, col);
                 draw_arrow_right(list, x + dx + 16, top + 7, menu_palette_color(0, 255));
             }
@@ -294,12 +296,14 @@ void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int al
         case PAD_CODE_STICK_L_X:
             if ((blink_on != 0) & (g_gtos_pad_cfg_edit_focus != 0)) {
                 draw_arrow_left(list, x - 16, top + 7, menu_palette_color(0, 255));
-                draw_arrow_right(list, x + 32, top + 7, menu_palette_color(0, 255));
+                tmp = top + 7;
+                draw_arrow_right(list, x + 32, tmp, menu_palette_color(0, 255));
             }
             draw_sprite(&k_gtos_ctrl_button_sprites[24], list, x - 8, top, alpha >> 1);
             break;
         }
         break;
+    }
     }
 }
 
@@ -371,14 +375,6 @@ void pad_draw_analog_callout(int kind, int list, int x, int y, int top, int shad
 }
 
 /* Draws one player's controller button-binding column in the options screen. */
-
-typedef struct {
-    unsigned char initialized;
-    PadActionMap digital;
-    PadActionMap negcon;
-    unsigned char negcon_calib[7];
-    AnalogBindings analog;
-} PadProfile;
 
 static void pad_draw_button_icon(int code, int ot, int x, int y, int alpha, int kind, int stick_preset, int is_brake)
 {

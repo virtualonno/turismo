@@ -8,11 +8,11 @@ Gran Turismo splits its user interface across two standalone executables: `GTOS.
 
 ## Worked Trace: Page Filename → Hit Test → Command Dispatch
 
-1. **Filename lookup (`init_menu_resource_archive.c`, `load_menu_resource_by_name.c`):** `GTMENU` builds two separate name catalogs from `MENU_RAW.ARC`: directory `+0x10` (entry 0, newline list of **`1,045` JP / `1,043` US / `1,043` EU** distinct retail page names) indexes **`+0x4C` (entry 5, the compressed HTML page archive)**, while directory `+0x1C` (entry 1, starting with `gt.ins`) separately indexes `MENU_IMG.ARC`. Calling `load_menu_page("LOADSAVE.HTM")` looks up the page index in entry 0 and decompresses the matching entry from entry 5 into `g_gtmenu_html_decomp_buf`.
+1. **Filename lookup (`src/GTMENU/menu_resource_archive.c`):** `GTMENU` builds two separate name catalogs from `MENU_RAW.ARC`: directory `+0x10` (entry 0, newline list of **`1,045` JP / `1,043` US / `1,043` EU** distinct retail page names) indexes **`+0x4C` (entry 5, the compressed HTML page archive)**, while directory `+0x1C` (entry 1, starting with `gt.ins`) separately indexes `MENU_IMG.ARC`. Calling `load_menu_page("LOADSAVE.HTM")` looks up the page index in entry 0 and decompresses the matching entry from entry 5 into `g_gtmenu_html_decomp_buf`.
 2. **Dispatch table vs page catalog (`page_table_lookup.c`):** `g_gtmenu_html_page_table` holds **`651` named lookup rows plus one `{0, -1, 0, 0}` terminator** (`650` distinct case-folded names, as `gtf-special-112.htm` repeats) — a handler dispatch table, not a complete catalog of the `1,045`/`1,043` retail page files.
-3. **Token parse (`load_menu_page.c`):** Skips the `0x10`-byte header and walks tokens until `0x00`, dispatching **23 explicit non-text opcode cases** (including skip-byte `0x34`) with bit 7 (`0x80`) marking closing tags, **plus** inline text `0x42`, **plus** a default 1-byte node path, building a `PageNode` / `PageCell` tree.
-4. **Hotspots, back links, and native widgets (`parse_tag_area.c`):** For each `<AREA>` (`0x05`), reads `(opcode, shape, dummy s16, rect/circle coords, href)`. An `href` starting with `"BP"` registers the Triangle/Cancel back page (`set_back_page`) rather than a hotspot; otherwise `page_widget_type_from_name(href)` either appends a normal `LinkArea` (`id == 0x38`) or creates a native widget (`page_widgets_append`) and **synthesizes** `"LIST_MODE1"` / `"LIST_MODE2"` link areas in the parser from widget IDs (not literal authored URLs).
-5. **Hit test & dispatch (`page_link_hit_test.c`, `link_area.c`):** On button press, `page_link_hit_test` checks text anchor rectangles first, then walks `LinkAreaGroup` lists testing `AREA_RECT` box inclusion or `AREA_CIRCLE` squared distance, and hands the winning `href` to the screen's command handler.
+3. **Token parse (`src/GTMENU/flush_menu_frames.c`):** Skips the `0x10`-byte header and walks tokens until `0x00`, dispatching **23 explicit non-text opcode cases** (including skip-byte `0x34`) with bit 7 (`0x80`) marking closing tags, **plus** inline text `0x42`, **plus** a default 1-byte node path, building a `PageNode` / `PageCell` tree.
+4. **Hotspots, back links, and native widgets (`src/GTMENU/page_tag_parse.c`):** For each `<AREA>` (`0x05`), reads `(opcode, shape, dummy s16, rect/circle coords, href)`. An `href` starting with `"BP"` registers the Triangle/Cancel back page (`set_back_page`) rather than a hotspot; otherwise `page_widget_type_from_name(href)` either appends a normal `LinkArea` (`id == 0x38`) or creates a native widget (`page_widgets_append`) and **synthesizes** `"LIST_MODE1"` / `"LIST_MODE2"` link areas in the parser from widget IDs (not literal authored URLs).
+5. **Hit test & dispatch (`src/GTMENU/page_nodes.c`, `src/GTMENU/page_link_rects.c`):** On button press, `page_link_hit_test` checks text anchor rectangles first, then walks `LinkAreaGroup` lists testing `AREA_RECT` box inclusion or `AREA_CIRCLE` squared distance, and hands the winning `href` to the screen's command handler.
 
 ## Top-Level Shell and Regional Boot Flow (`GTOS.EXE`)
 
@@ -38,22 +38,22 @@ Simulation Mode screens — world map (`map.htm`), home (`home.htm`), memory-car
 
 | Opcode | Handler | Role |
 | ---: | --- | --- |
-| `0x01` | `parse_tag_anchor` (`parse_tag_anchor.c`) | `<A>` link anchor (`href`, `name`) |
-| `0x05` | `parse_tag_area` (`parse_tag_area.c`) | `<AREA>` imagemap hotspot / back-page / widget hook (`RECT` / `CIRCLE`) |
+| `0x01` | `parse_tag_anchor` (`src/GTMENU/page_tag_parse.c`) | `<A>` link anchor (`href`, `name`) |
+| `0x05` | `parse_tag_area` (`src/GTMENU/page_tag_parse.c`) | `<AREA>` imagemap hotspot / back-page / widget hook (`RECT` / `CIRCLE`) |
 | `0x09`, `0x1B` | `parse_tag_basefont`, `parse_tag_font` | Base and inline font sizing/styling |
 | `0x0D` | `parse_tag_body` (`parse_tag_body.c`) | `<BODY>` background image (`set_page_background_image`) or 24-bit `bgcolor` / text / link colors |
 | `0x0E`, `0x27`, `0x35` | `parse_tag_br`, `parse_tag_hr`, `parse_tag_paragraph` | Line breaks, horizontal rules, paragraphs |
 | `0x17`, `0x1C`, `0x1E` | `parse_tag_div`, `parse_tag_heading`, `parse_tag_frameset` | Block alignment, headings, frameset layout |
 | `0x18`, `0x33`, `0x3A`, `0x49` | `parse_tag_dl`, `parse_tag_ol`, `parse_tag_list_item`, `parse_tag_ul` | Definition, ordered, and unordered lists |
-| `0x29` | `parse_tag_img` (`parse_tag_hr.c`) | `<IMG>` sprite/image element with alignment flags (`0x08`..`0x80`) and optional `usemap` tag |
+| `0x29` | `parse_tag_img` (`src/GTMENU/parse_tag_br.c`) | `<IMG>` sprite/image element with alignment flags (`0x08`..`0x80`) and optional `usemap` tag |
 | `0x2F` | `parse_tag_map` | `<MAP>` imagemap group container |
 | `0x34` | *(skip-byte case)* | Advances past one opcode payload byte |
 | `0x40`, `0x41`, `0x44`, `0x46`, `0x0F` | `parse_tag_table` (`parse_tag_table.c`), `parse_tag_td`, `parse_tag_th`, `parse_tag_tr`, `parse_tag_caption` | Tables with `border`, `cellpad`, `cellspace`, up to 20 column/row `dims[20]`, and per-cell `bg_color` |
-| `0x42` | `read_page_string` (`parse_tag_list_types.c`) -> `append_page_text` | Length-prefixed inline text run |
+| `0x42` | `read_page_string` (`src/GTMENU/page_tag_table_parse.c`) -> `append_page_text` | Length-prefixed inline text run |
 
 Parsed elements form a singly linked `PageNode` list (`src/GTMENU/page_node.h`) carrying typed nodes (`PAGE_NODE_TEXT = 0x8000`, `PAGE_NODE_IMAGE = 0x8001`, `PAGE_NODE_TABLE = 0x8004`, `PAGE_NODE_BOX = 0x8005`, `PAGE_NODE_SPACED_BREAK = 0x803D`). While inside a table cell (`PAGE_PARSE_IN_CELL = 0x200`), parsed nodes append into the active `PageCell` (`src/GTMENU/page_table.h`) rather than the top-level document list.
 
-### Clickable Link-Area Parsing and Hit Testing (`src/GTMENU/page_link_rects.c`, `parse_tag_area.c`, `page_link_hit_test.c`)
+### Clickable Link-Area Parsing and Hit Testing (`src/GTMENU/page_link_rects.c`, `src/GTMENU/page_tag_parse.c`, `src/GTMENU/page_nodes.c`)
 
 `<MAP>` / `<AREA>` tags populate `struct LinkAreaGroup` and `struct LinkArea` records (`src/GTMENU/link_area.h`):
 
@@ -74,16 +74,16 @@ Parsed elements form a singly linked `PageNode` list (`src/GTMENU/page_node.h`) 
    - Reads bit 31 of `GPU_STATUS_ADDR` (`(status >> 31) ^ 1`) to identify the active even/odd interlaced field, keeping separate `saved_x[2]` and `saved_y[2]` coordinates per field.
    - Emits **17 individual `32×1` VRAM-to-VRAM `MoveImage` (`0x80000000`) GPU packets** (`i = 0; i < 34; i += 2`, `y = (y & -2) + i + field`) directly into the ordering table so only the active field's scanlines are saved and restored (in non-interlaced mode `field < 0`, emits a single `32×32` `MoveImage`).
 
-## Garage 1-Based Car ID Packing and Balance Clamp (`src/GTMENU/garage_unpack_ids.c`, `garage_pack_ids.c`, `main.c`)
+## Garage 1-Based Car ID Packing and Balance Clamp (`src/GTMENU/garage_unpack_ids.c`, `src/GTMENU/main.c`)
 
 Inside persistent `GtosSpuState` and Memory Card saves, garage slots store **1-based** car IDs (reserving `0` for an empty slot). In `src/GTMENU/main.c:41-60`:
 
-- On entry (when `game_day_get() != 0`), `garage_unpack_car_ids()` (`src/GTMENU/garage_unpack_ids.c`) decrements every owned garage car's leading `unsigned short` ID so `GTMENU` indexes 0-based runtime tables directly. Immediately after that call, **`main.c:45-53`** clamps the stored balance to `2,000,000,000` units (`set_player_credits_us` in US / `credits_set` in JP & EU).
+- On entry (when `game_day_get() != 0`), `garage_unpack_car_ids()` (`src/GTMENU/garage_unpack_ids.c`) decrements every owned garage car's leading `unsigned short` ID so `GTMENU` indexes 0-based runtime tables directly. Immediately after that call, **`main.c:45-53`** clamps the stored balance to `2,000,000,000` units (`credits_set`).
 - Because the live garage array is 0-based while `GTMENU` runs, copying the in-memory car list straight to a save without re-packing would shift every car's identity by `-1` (which is why `save_pack_buf.c` increments car codes in a temporary copy before computing the save EDC, and `main.c:60` calls `garage_pack_car_ids()` before saving `GtosSpuState` and exiting to `gtos.exe` or `gtmain.exe`).
 
 ## 3D Showroom Car Turntable and Car Wash (`src/GTMENU/car_preview.c`, `car_preview_draw.c`, `carwash_draw.c`)
 
-Dealership car previews (`carinfo_command.c`), garage inspection, and the car wash (`carwash_event` in `carwash_draw.c`) share `GTMENU`'s real-time 3D turntable renderer:
+Dealership car previews (`src/GTMENU/carinfo_overlay.c`), garage inspection, and the car wash (`carwash_event` in `carwash_draw.c`) share `GTMENU`'s real-time 3D turntable renderer:
 
 - **Scratchpad 3D Context & Procedural Turntable (`car_preview_draw`, `src/GTMENU/car_preview_draw.c`):** Places its active `ScratchCtx` data in Scratchpad RAM at `0x1F800000`. Builds the camera frustum at yaw `g_gtmenu_showroom_car_yaw + 2048` and pitch `g_gtmenu_showroom_cam_pitch` (default `-96`), draws `draw_car_body_3d`, `draw_car_wheels_3d`, and `car_shadow_render` using the selected color slot's CLUT/TPage (`g_gtmenu_car_preview_slots[g_gtmenu_showroom_color_idx]`), then sets up a static camera (`yaw = 0`) and projects a **64-slice semi-transparent Gouraud circular turntable disc** (`i = 64..4096` in steps of 64, radius `2867/4096`, center `#404040` fading to `#000000` with `emit_tpage_prim(ot_disc, 544)`) via inline GTE `LZCS`/`LZCR` normalization and `RTPS` (`c2 0x180001`).
 - **Car Wash (`carwash_command`, `carwash_event`):** Charges `5,000` yen-scale units (`50` stored balance units; printed as `50` Cr in US/EU), clears car dirt, accelerates turntable spin from `5` to `400` for `carwash_frames = 225` ticks, plays `menu_play_sfx(7)` every 22 ticks, and linearly steps `g_gtmenu_carwash_dirt_level` downward via `car_preview_set_dirt`.

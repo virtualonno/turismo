@@ -7,7 +7,7 @@
 /* The quick menu run before and after a race: sets up its state, runs the screen stack and returns the choice. */
 
 asm("\t.extern\tg_gtmain_quick_menu_state, 20\n");
-extern char g_gtmain_menu_root_screen_desc[];
+extern struct GTScreenDescriptor g_gtmain_menu_root_screen_desc;
 
 void race_menu_set_initial_screen(int screen_ptr);
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -31,7 +31,7 @@ int quick_menu_run(struct GTScreenDescriptor *screen, int can_replay, struct Scr
     QUICK_MENU_STATE.kind = kind;
     QUICK_MENU_STATE.course = g_gtmain_course_ranking_idx;
     race_menu_set_initial_screen(screen);
-    race_menu_set_root((struct MenuContext *)g_gtmain_menu_root_ctx, (struct GTScreenDescriptor *)g_gtmain_menu_root_screen_desc);
+    race_menu_set_root((struct MenuContext *)g_gtmain_menu_root_ctx, &g_gtmain_menu_root_screen_desc);
 #if defined(VERSION_US) || defined(VERSION_EU)
     xa_init_stream_sector();
 #else
@@ -57,12 +57,7 @@ int quick_menu_gt_hifi(int can_replay)
 }
 
 /* The Arcade HiFi quick menu. */
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_qm_arcade_hifi_screen[];
-#else
-#include "gt_screen_descriptor.h"
 extern struct GTScreenDescriptor g_gtmain_qm_arcade_hifi_screen;
-#endif
 
 int quick_menu_arcade_hifi(int can_replay)
 {
@@ -84,12 +79,7 @@ int quick_menu_time_attack(int can_replay)
     return quick_menu_run((int)&g_gtmain_qm_time_attack_screen, can_replay, (int)&g_gtmain_qm_time_attack_menu, (int)k_gtmain_qm_time_attack_actions, 4);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_qm_time_attack_start_screen[];
-#else
-#include "gt_screen_descriptor.h"
 extern struct GTScreenDescriptor g_gtmain_qm_time_attack_start_screen;
-#endif
 
 int quick_menu_time_attack_start(void)
 {
@@ -103,12 +93,7 @@ int quick_menu_time_trial(int can_replay)
     return quick_menu_run((int)&g_gtmain_qm_time_trial_screen, can_replay, (int)&g_gtmain_qm_time_attack_menu, (int)k_gtmain_qm_time_attack_actions, 7);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_qm_time_trial_start_screen[];
-#else
-#include "gt_screen_descriptor.h"
 extern struct GTScreenDescriptor g_gtmain_qm_time_trial_start_screen;
-#endif
 
 int quick_menu_time_trial_start(void)
 {
@@ -123,12 +108,7 @@ int quick_menu_2p_battle(int can_replay)
     return quick_menu_run((int)&g_gtmain_qm_2p_vs_screen, can_replay, (int)&g_gtmain_qm_2p_vs_menu, (int)k_gtmain_qm_2p_battle_actions, 5);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_qm_championship_screen[];
-#else
-#include "gt_screen_descriptor.h"
 extern struct GTScreenDescriptor g_gtmain_qm_championship_screen;
-#endif
 
 int quick_menu_championship(int can_replay, int has_next_session)
 {
@@ -137,12 +117,7 @@ int quick_menu_championship(int can_replay, int has_next_session)
 }
 
 extern char k_gtmain_qm_challenge_actions[];
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_qm_challenge_screen[];
-#else
-#include "gt_screen_descriptor.h"
 extern struct GTScreenDescriptor g_gtmain_qm_challenge_screen;
-#endif
 extern int g_gtmain_qm_challenge_title_ptr;
 extern int g_gtmain_challenge_records_title_ptr;
 

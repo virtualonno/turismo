@@ -46,7 +46,7 @@ typedef struct BitmapFontState {
 } BitmapFontState;
 
 /* Bitfield-packed font atlas header initialized when uploading a 64x256 sheet. */
-typedef struct {
+typedef struct BitmapFontAtlas {
     int glyphs_reserved;
     int kerns_reserved;
     unsigned short clut;

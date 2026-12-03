@@ -9,13 +9,13 @@ struct MenuDefaults {
     short y, z;
 };
 
-struct MenuEntry {
+struct PageTableEntry {
     char pad[28];
     short rows;
 };
 
 struct MenuLink {
-    struct MenuEntry *entry;
+    struct PageTableEntry *entry;
 };
 
 char *parse_tag_table(PageNode **doc, char *data)

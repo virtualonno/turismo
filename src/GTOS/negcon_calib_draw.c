@@ -36,13 +36,6 @@ typedef struct {
     unsigned char axis[4];
 } NegconPacket;
 
-typedef struct {
-    unsigned char initialized;
-    unsigned char digital[9];
-    NegconProfile negcon;
-    unsigned char analog[15];
-} PadProfile;
-
 extern char k_gtos_jp_ctrl_steer_max_prompt[];
 extern char k_gtos_jp_ctrl_steer_opp_max_prompt[];
 
@@ -119,7 +112,7 @@ void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, Pad
     int hi = 1;
     int lower = -1;
     int upper = -1;
-    NegconProfile *cfg = &profile->negcon;
+    NegconProfile *cfg = (NegconProfile *)&profile->negcon;
     NegconPacket *buf;
     int kind;
     int steer;

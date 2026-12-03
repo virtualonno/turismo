@@ -5,7 +5,7 @@
 extern int g_gtmain_car_tex_file_id_base;
 
 int car_assign_asset_slots(CarModelLoadEntry *slots, int count, int *ids, int *tags, int *id_count, int *tag_count);
-void model_set_relocate(void *, int);
+void model_set_relocate(char *, unsigned int);
 
 int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *tex_stage_buf)
 {

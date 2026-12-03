@@ -7,7 +7,7 @@ typedef struct {
     unsigned int rgb;
 } BillboardPoly;
 
-typedef struct {
+typedef struct BillboardRenderCtx {
     char before_ot_shift_padding[40];
     unsigned short ot_shift;
     char pad2a[184 - 42];

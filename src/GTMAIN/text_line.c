@@ -1,6 +1,10 @@
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "race_font.h"
 
 struct TextureCache;
+struct MenuGlyphCache;
 extern struct TextureCache g_gtmain_text_glyph_cache;
 int font_draw_char(int ch_arg);
 void font_set_pos(int x, int y);
@@ -8,7 +12,7 @@ void font_set_ot(int ot);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 unsigned short jis_to_sjis(unsigned short);
-int glyph_cache_draw_kanji(void *cache, unsigned short code, void *ot, unsigned int xy, unsigned int size);
+void glyph_cache_draw_kanji(struct MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size);
 
 void draw_text_line(int ot, int x, int y, unsigned char *str)
 {

@@ -21,7 +21,7 @@ int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
 {
     unsigned short *keys = pad;
     struct ScrollMenu *m = menu;
-    register unsigned char current __asm__("$16") = m->selected;
+    signed char current = m->selected;
     int result = SCROLL_MENU_NONE;
     unsigned short buttons;
 
@@ -31,14 +31,14 @@ int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
         result = SCROLL_MENU_CANCEL;
     } else {
         if (buttons & 0x6000) {
-            int row = (signed char)current;
-            if ((((unsigned char *)m->items)[row << 3] & 0x40) == 0) {
-                result = row;
+            if ((((unsigned char *)m->items)[current << 3] & 0x40) == 0) {
+                result = current;
                 goto done;
             }
             menu_play_sfx(6);
         }
-        m->selected = menu_step_cursor(keys[2] | keys[4], (signed char)current, m->count, 16, 64, 0, m->wrap);
+        current = menu_step_cursor(keys[2] | keys[4], current, m->count, 16, 64, 0, m->wrap);
+        m->selected = current;
     }
 done:
     return result;

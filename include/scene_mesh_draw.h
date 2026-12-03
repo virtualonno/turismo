@@ -3,7 +3,7 @@
 
 #include "vec.h"
 
-typedef struct {
+typedef struct CourseMesh {
     Vec3Word *verts;         /* 0 */
     void *polys;             /* 4 */
     int after_polys_padding[10]; /* 8..47 */

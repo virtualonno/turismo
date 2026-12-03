@@ -34,6 +34,7 @@ int tune_setup_page(int kind)
     return ((int *)tune_setup_pages)[kind];
 }
 
-extern char setup_suspension_page[], setup_engine_page[], setup_aero_page[];
-void *tune_setup_pages[3] = { setup_suspension_page, setup_engine_page, setup_aero_page };
+struct SetupPage;
+extern struct SetupPage setup_suspension_page, setup_engine_page, setup_aero_page;
+void *tune_setup_pages[3] = { &setup_suspension_page, &setup_engine_page, &setup_aero_page };
 #endif

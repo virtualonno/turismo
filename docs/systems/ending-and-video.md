@@ -6,26 +6,23 @@
 
 ## Entry Guard: Fast Exit Before Movie Branch (`src/GTEND/main.c`, `exec_gtos.c`)
 
-`main` (`src/GTEND/main.c`) initializes callbacks, CD-ROM, the SGI IDO 7.1 sound driver core (`sound_driver_init` — `GTEND` links the 24-voice core without `"SEQG"`), controllers (`pad_init`), GPU (`ResetGraph(3)`), GTE (`InitGeom()`), installs `sound_driver_vsync_tick` on the VSync list, and reads `GtosSpuState` from SPU RAM `[0x2000, 0xD3BF]` inclusive (`gtos_state_load`; invalid magic/EDC zeroes the block and reinstates regional magic):
+`main` (`src/GTEND/main.c`) initializes callbacks, CD-ROM, the SGI IDO 7.1 sound driver core (`sound_init` — `GTEND` links the 24-voice core without `"SEQG"`), controllers (`pad_init`), GPU (`ResetGraph(3)`), GTE (`InitGeom()`), installs `sound_update` on the VSync list, and reads `GtosSpuState` from SPU RAM `[0x2000, 0xD3BF]` inclusive (`gtosInit`; invalid magic/EDC zeroes the block and reinstates regional magic):
 
 ```
-gtos_state_load(&g_gtend_gtos_state)
+gtosInit(&g_gtend_gtos_state)
   │
   ├── state[+0x6BF4] == 0  ──► Fast exit: skip SYSTEM.DAT & playback ──► exec_gtos()
-  │                            (exercised by cold-boot zero-state scenarios gtend_jp/us/eu
-  │                             and the 1-bit bad-checksum control)
   │
   └── state[+0x6BF4] != 0  ──► Load SYSTEM.DAT, locate STREAM.DAT & MUSIC.DAT,
                                load ending INST bank, enable CD audio (0x7FFF),
                                run ending_run() ──► exec_gtos()
-                               (exercised by SPU-seeded scenarios gtend_warm_jp/us/eu)
 ```
 
 - **Return handoff (`exec_gtos`, `src/GTEND/exec_gtos.c`; `gtos_state_save`, `src/GTEND/gtos_state_save.c`; `psx_exe_launch`, `src/common/exec_image.c`):**
   1. Resets the CRT heap (`heap_init`) and loads `"gtos.exe"` via `cd_file_load_retry`.
   2. Adds elapsed playtime (`g_gtend_session_vsync_ticks / 50` in Europe, `/ 60` in Japan/USA) to record offset `+0x40` (`state->data[0x3C]`), stamps integer magic `GTOS_STATE_MAGIC` (`0x47544F53` `"GTOS"`, LE `53 4F 54 47` JP; `0x47546F73` `"GTos"`, LE `73 6F 54 47` US/EU), recomputes the 32-bit EDC over `[0, offsetof(checksum))`, zeroes all 24 hardware SPU voice volume registers, and DMAs `0xB3C0` bytes back to SPU RAM `0x2000`.
-  3. Shuts down pads, sound driver (`sound_driver_quit`), VSync list, and callbacks (`StopCallback`).
-  4. Enters a critical section, flushes caches, copies 256 bytes starting at `psx_exe_exec_trampoline` (`src/common/exec_image.c`) onto the stack, copies the loaded `GTOS.EXE` body onto `head.exec.t_addr`, and invokes BIOS `A(0x43)` (`Exec`) with `k_gtend_exec_stack_addr`.
+  3. Shuts down pads, sound driver (`sound_quit`), VSync list, and callbacks (`StopCallback`).
+  4. Enters a critical section, flushes caches, copies 256 bytes starting at `exec_image` (`src/common/exec_image.c`) onto the stack, copies the loaded `GTOS.EXE` body onto `head.exec.t_addr`, and invokes BIOS `A(0x43)` (`Exec`) with `k_gtend_exec_stack_addr`.
 
 ## Interlaced Frame Loop and Root Counter 2 Draw Scheduling (`frame_loop.c`, `ending.c`)
 
@@ -45,7 +42,7 @@ Keep the four data units in the movie pipeline distinct: a **CD Form 1 video chu
 `ending_run` allocates the streaming pipeline from the CRT heap before calling `ending_movie_init` and `ending_movie_open(9)` (`src/GTEND/ending_movie.c`, `stream_dat_select_movie` in `src/GTEND/credits_init.c`):
 - **4-slot CD frame ring (`g_gtend_movie_ring_bufs[0..3]`):** Four `30,240`-byte frame slots (`15 × 2,016` B).
 - **Double-buffered MDEC run-level buffers (`g_gtend_movie_rl_buf`):** `0x40000` bytes split into two `128 KiB` RL buffers (`movie_set_rl_buffers`), alternated per decoded movie frame in `movie_decode_frame_gtend` (`src/GTEND/movie.c`).
-- **16-slice VRAM upload staging area (`g_gtend_movie_slice_buf`):** `0x14000` bytes (`16 × 0x1400` = `80 KiB`). Unlike `GTOS`'s 2-slice ping-pong decoder (`src/GTOS/mdec_slice_reset.c`, which calls `DrawSync(0)` in 16-bit mode), `GTEND`'s `movie_decode_start` (`src/GTEND/movie_decode.c`) and `mdec_slice_next` (`src/GTEND/mdec_slice_stop.c`) step backward across dedicated `0x1400`-byte column slots (`(left - 1) * 0x1400 + g_gtend_movie_slice_buf`) so `LoadImage` uploads each finished 16-pixel column while MDEC decodes the next.
+- **16-slice VRAM upload staging area (`g_gtend_movie_slice_buf`):** `0x14000` bytes (`16 × 0x1400` = `80 KiB`). Unlike `GTOS`'s 2-slice ping-pong decoder (`src/GTOS/movie_ring.c`, which calls `DrawSync(0)` in 16-bit mode), `GTEND`'s `movie_decode_start` (`src/GTEND/movie_decode.c`) and `mdec_slice_next` (`src/GTEND/mdec_slice_stop.c`) step backward across dedicated `0x1400`-byte column slots (`(left - 1) * 0x1400 + g_gtend_movie_slice_buf`) so `LoadImage` uploads each finished 16-pixel column while MDEC decodes the next.
 - **Mode 2 Form 1 `"IS"` video sector framing (`movie_ring_read_sector`, `src/GTEND/movie_ring.c`; `MovieRing` in `include/movie_ring.h`):**
   - Video chunks arrive in **Form 1** data sectors (submode `0x48`, interleaved with Form 2 XA audio sectors). The reader pulls `10` words (`8`-byte XA subheader + `32`-byte `StrHdr`, validating `0x0160` + `0x5349` `"IS"`, `chunk`, `total_chunks`, `frame`, and `end_frame & 0x3FFFFFFF`), then pulls `504` words (`2,016` B) of custom MDEC frame data (`32 + 2,016 = 2,048` B Form 1 user data).
   - On ring overflow or sequence mismatch, the 4-slot ring sets `MOVIE_RING_SKIP` (`2`) to drop sectors until the next `chunk == 0` (so out-of-sequence chunks can drop a movie frame; playback is not guaranteed uninterrupted). Sets `MOVIE_RING_END` (`4`) once `frame >= end_frame`.
@@ -53,9 +50,9 @@ Keep the four data units in the movie pipeline distinct: a **CD Form 1 video chu
   - When a `CdlDataReady` interrupt fires, `movie_cd_ready_hook` inspects `MdecSlice.state` (`rec + 0x24`, `include/mdec_slice.h`).
   - If MDEC is idle (`state != 0`), it pulls the sector immediately via `movie_ring_read_sector`.
   - If MDEC is actively decoding (`state == 0`), it defers the sector pull by setting **bit 3 (`flags |= 8`)** and returns; when `DecDCToutCallback` invokes `mdec_slice_next`, it uploads the completed 16-pixel column with `LoadImage`, tests `if (*stream & 8)`, clears bit 3, and drains the held sector between slices.
-- **XA audio sync & VRAM double buffering (`movie.c`, `cd_sync.c`, `xa_check_end.c`, `ending_movie_update.c`):**
+- **XA audio sync & VRAM double buffering (`src/GTEND/movie.c`, `src/GTEND/xa_callbacks.c`, `src/GTEND/ending_movie_update.c`):**
   - `movie_set_sectors` configures double-speed CD-XA streaming (`xa_set_cd_mode(0x80)`, `xa_set_filter(1, 7)`, `xa_set_loop(0)`, sector range from `STREAM.DAT` table entry 9).
-  - `cd_ready_callback` (`src/GTEND/xa_callbacks.c`) invokes `movie_cd_ready_hook` on every `CdlDataReady` sector and calls `xa_check_end` (`src/GTEND/xa_callbacks.c`) on non-hooked sectors (`(buf[1] & 0x80) == 0`) to pause at the end sector; `movie_poll_status` (`src/GTEND/movie.c`) gates decoding on both XA play state (`xa_poll_state(0)`) and ring/MDEC readiness.
+  - `cd_ready_callback` (`src/GTEND/xa_callbacks.c`) invokes `movie_cd_ready_hook` on every `CdlDataReady` sector and calls `xa_check_end` (`src/GTEND/xa_callbacks.c`) on non-hooked sectors (`(buf[1] & 0x80) == 0`) to pause at the end sector; `movie_poll_status` (`src/GTEND/movie.c`) gates decoding on both XA play state (`cd_check_xa_status(0)`) and ring/MDEC readiness.
   - After a 15-tick startup countdown (`g_gtend_movie_play[1] = 0xF`) and 2-tick display prime (`g_gtend_movie_show_delay = 2`), `ending_movie_update` decodes alternating movie frames into right-hand VRAM **`(640, 0)`** (`tpage = 0x0A`) and **`(640, 256)`** (`tpage = 0x1A`) from `k_gtend_movie_vram_coords` (`src/GTEND/gtend_data_0.c`), while `ending_draw` composites the ready frame as a 15-bit textured quad (`tpage | 0x320`) fading in over the first 16 decoded movie frames (`frame * 8`) and fading out over the final 64 scroll pixels (`level * 2`) or during `CREDITS_FADE`.
 
 ## GTE-Accelerated MDEC Bitstream Decoder (`mdec_decode_bitstream.c`)
@@ -63,7 +60,7 @@ Keep the four data units in the movie pipeline distinct: a **CD Form 1 video chu
 To unpack Polyphony's custom compressed video frames into PlayStation MDEC run-level words without software bit-scan loops, `mdec_decode_bitstream` (`src/GTEND/mdec_decode_bitstream.c`) uses the GTE's `LZCS` / `LZCR` leading-zero hardware registers (`mtc2 $30`, `mfc2 $31`):
 
 1. Copies the 2-word MDEC header (`out[0..1]`), computes `blocks = ((w + 15) >> 4) * ((h + 15) >> 4) * 6`, and allocates `blocks * 2` bytes on the stack via `__builtin_alloca`.
-2. Decompresses the planar DC coefficient stream via forward LZSS (`lzss_decompress`, `src/common/gtzip_decompress.c`) into `blocks` high bytes followed by `blocks` low bytes, interleaving `(*dc_hi++ << 8) | *dc_lo++` at the start of each 8×8 block.
+2. Decompresses the planar DC coefficient stream via forward LZSS (`gtzip_decompress`, `src/common/gtzip_decompress.c`) into `blocks` high bytes followed by `blocks` low bytes, interleaving `(*dc_hi++ << 8) | *dc_lo++` at the start of each 8×8 block.
 3. Decodes AC coefficients from a 32-bit bit buffer:
    - Leading `1` (`(int)buf < 0`): top 3 bits `< 6` emits `0xFE00` end-of-block (2 bits); `6` emits `+1` (`0x0001`, 3 bits); `7` emits `-1` (`0x03FF`, 3 bits).
    - Leading `0`: GTE `LZCS`/`LZCR` computes `lz`; `lz == 5` reads a raw 16-bit escaped RLE word after 6 prefix bits; `(buf >> 23) == 0` consumes 9 zero bits and indexes the extended table; otherwise indexes 64-word-per-`lz` table `k_gtend_mdec_vlc_table_base` (`val >> 26` = bit length, low 16 bits = MDEC word).
@@ -87,5 +84,3 @@ To unpack Polyphony's custom compressed video frames into PlayStation MDEC run-l
 ## Regional Library Split in `GTEND`
 
 Japanese `GTEND.EXE` is the sole executable among all fifteen that links Sony's `3.7` Unix `LIBGPU` (`sys.c` v1.129 with a 64-entry command queue, `src/lib/gpu/sys_37.c`) rather than the custom 4-entry `LIBGPU:SYS` linked by North American and European `GTEND.EXE` and all twelve other executables ([../findings.md](../findings.md#custom-4-entry-libgpusys-queue-and-split-gtend-library-version)). All three `GTEND` builds also link a 16-byte `LIBSND:VM_VIB` stub (`src/lib/snd/vm/vm_vib.c`).
-
-*Runtime proof boundary:* Six headless PlayStation runtime scenarios verify both paths of `GTEND` across Japan, North America, and Europe ([../building.md](../building.md#headless-playstation-runtime-verification)): `gtend_jp`, `gtend_us`, and `gtend_eu` start with zeroed SPU RAM (`state[+0x6BF4] == 0`) to exercise the immediate return handoff to `GTOS.EXE`, while `gtend_warm_jp`, `gtend_warm_us`, and `gtend_warm_eu` pre-seed SPU RAM `0x2000` with verified `0xB3C0`-byte ending state blocks to verify live `STREAM.DAT` playback, movie frame decode (`1 → 2 → 3`), credits scroll (`0 → 2`), and `START` fade-out return to `GTOS.EXE` — doubling executed `GTEND` routine coverage (`190 → 369` routines), backed by a 1-bit bad-checksum control.

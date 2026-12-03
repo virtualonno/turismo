@@ -11,7 +11,7 @@ void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 #ifdef VERSION_EU
 extern char g_gtos_lang_select_state_us[];
-extern char g_gtos_exit_screen[];
+extern struct GTScreenDescriptor g_gtos_exit_screen;
 extern struct InputState *g_gtos_eu_active_input_state_ptr;
 
 int language_select_update(void)
@@ -27,7 +27,7 @@ int language_select_update(void)
         if (buttons & 0x6000) {
             menu_play_sfx(4);
             result = 3;
-            menu_stack_push((struct GTScreenDescriptor *)g_gtos_exit_screen);
+            menu_stack_push(&g_gtos_exit_screen);
         } else {
             if (buttons & 0x10) {
                 menu_play_sfx(0);

@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "gtmain_internal.h"
 
-int mc_setting_load(char *data, int slot)
+int setting_load_slot(char *data, int slot)
 {
     struct setting { char bytes[96]; };
     struct slot { char prefix[18]; struct setting setting; char suffix[2]; };
@@ -15,8 +15,3 @@ int mc_setting_load(char *data, int slot)
     }
     return 0;
 }
-#ifdef VERSION_US
-asm("\t.globl\tsetting_load_slot_us\nsetting_load_slot_us = mc_setting_load\n");
-#else
-asm("\t.globl\tsetting_load_slot\nsetting_load_slot = mc_setting_load\n");
-#endif

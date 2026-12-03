@@ -1,5 +1,20 @@
+#include <strings.h>
 #include "menu_context.h"
 #include "gtos_internal.h"
+
+int invoke_callback(int (*fn)(void))
+{
+    return fn();
+}
+
+char *strip_arcade_prefix(char *str)
+{
+    if (strncmp(str, "ARCADE ", 7) == 0) {
+        str += 7;
+    }
+    return str;
+}
+
 /* Menu screen stack: puts a screen on top; -1 when all sixteen are in use. */
 
 int menu_stack_push(struct GTScreenDescriptor *screen)
@@ -60,4 +75,12 @@ int menu_palette_color(int index, int level)
     unsigned char *rgb = k_gtos_ui_rgb_palette + index * 3;
 
     return ((level * rgb[0] / 255) & 0xff) | (((level * rgb[1] / 255) & 0xff) << 8) | (((level * rgb[2] / 255) & 0xff) << 16);
+}
+
+int menu_gray_color(int gray)
+{
+    int ch;
+
+    ch = gray & 0xff;
+    return ch | ch << 8 | ch << 0x10;
 }

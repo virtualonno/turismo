@@ -12,7 +12,7 @@ void font_set_tint(unsigned int rgb);
 
 #if defined(VERSION_US)
 extern int g_gtos_opt_subpage_edit_mode_us;
-extern char *g_gtos_opt_page_menus[];
+extern struct ScrollMenu *g_gtos_opt_page_menus[];
 extern char g_gtos_opt_analog_1p_cursor_us, g_gtos_opt_analog_2p_cursor_us, g_gtos_opt_ctrl_2p_cursor_us;
 extern unsigned char g_gtos_us_ctrl_profiles_buf[];
 extern char g_gtos_us_dpad_assign_hint[];
@@ -29,7 +29,7 @@ int option_draw_view_page_west(int screen, int x, int unused, int brightness, sh
 #define player_labels (g_gtos_us_dpad_assign_hint + 65)
 #elif defined(VERSION_EU)
 extern char g_gtos_opt_subpage_edit_mode_eu;
-extern char *g_gtos_opt_page_menus[];
+extern struct ScrollMenu *g_gtos_opt_page_menus[];
 extern char g_gtos_opt_analog_1p_cursor_eu, g_gtos_opt_analog_2p_cursor_eu, g_gtos_opt_ctrl_2p_cursor_eu;
 extern unsigned char g_gtos_eu_ctrl_profiles_buf[];
 extern char g_gtos_eu_dpad_assign_hint[];

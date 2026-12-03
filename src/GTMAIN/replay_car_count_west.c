@@ -2,7 +2,7 @@
 
 extern int g_gtmain_eu_cfg_car_count;
 extern short g_gtmain_eu_active_car_count;
-extern int g_gtmain_eu_active_event_kind;
+extern unsigned char g_gtmain_eu_active_event_kind;
 
 void sync_replay_car_count_west(void)
 {

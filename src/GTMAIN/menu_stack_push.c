@@ -1,6 +1,33 @@
-#include "menu_context.h"
+#include <strings.h>
 #include "gtmain_internal.h"
+#include "menu_context.h"
 #include "player_pad.h"
+
+/* Course basenames used by the result panels, in original .rdata order. */
+
+const char result_course_circuit[8] = "circuit";
+const char result_course_highway[8] = "highway";
+const char result_course_test_in2[12] = "test_in2";
+const char result_course_autumn[8] = "autumn";
+const char result_course_shortway[12] = "shortway";
+const char result_course_short[8] = "short";
+const char result_course_mountain[12] = "mountain";
+const char result_course_testline[12] = "testline";
+const char result_course_hifi_outbahn[16] = "hifi_outbahn";
+const char result_course_hifi_highway[16] = "hifi_highway";
+const char result_course_hifi_shortway[16] = "hifi_shortway";
+
+char *strip_arcade_course_prefix(char *name)
+{
+    if (strncmp(name, "ARCADE ", 7) == 0) {
+        name += 7;
+    }
+    return name;
+}
+#if defined(VERSION_US) || defined(VERSION_EU)
+
+#endif
+
 /* Menu runner: puts a screen on top of the stack; -1 when the stack is full. */
 
 int menu_stack_push(struct GTScreenDescriptor *screen)
@@ -134,7 +161,7 @@ int menu_pulse_color(int level)
 
 extern char k_gtmain_gray_pulse_rgb[];
 
-int menu_pulse_channel_gtmain(int channel, int scale)
+int menu_pulse_channel(int channel, int scale)
 {
     int idx;
 
@@ -149,7 +176,6 @@ int menu_pulse_channel_gtmain(int channel, int scale)
         return scale * ((unsigned char (*)[3])k_gtmain_gray_pulse_rgb)[idx][2] / 255;
     }
 }
-asm("\t.globl\tmenu_pulse_channel\nmenu_pulse_channel = menu_pulse_channel_gtmain\n");
 
 int menu_step_cursor(unsigned short buttons, int value, int count, int dec_mask, int inc_mask, int sound, int wrap)
 {

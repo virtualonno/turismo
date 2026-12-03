@@ -95,7 +95,7 @@ static void mc_setup_ghost_load(void (*vsync_func)(void), void (*draw_func)(int,
 }
 /* Memory-card state for loading a replay. */
 extern int g_gtos_mc_op_replay_size;
-extern int g_gtmain_mc_replay_submode;
+extern char g_gtmain_mc_replay_submode;
 
 void mc_setup_replay_load(void (*vsync_func)(void), void (*draw_func)(int, int, int, int))
 {
@@ -107,7 +107,7 @@ void mc_setup_replay_load(void (*vsync_func)(void), void (*draw_func)(int, int, 
     ((struct MemoryCardState *)&g_gtos_mc_op_ctx)->filename = mc_replay_filename;
     crt_strcpy(((struct MemoryCardState *)&g_gtos_mc_op_ctx)->title, mc_replay_title);
     ((struct MemoryCardState *)&g_gtos_mc_op_ctx)->blocks = 0;
-    *(char *)&g_gtmain_mc_replay_submode = MC_REPLAY_OP_LOAD;
+    g_gtmain_mc_replay_submode = MC_REPLAY_OP_LOAD;
     *(short *)&g_gtos_mc_op_replay_size = MC_SLOT_UNSET;
 }
 extern char mc_replay_title[20];

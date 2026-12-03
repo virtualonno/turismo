@@ -16,7 +16,7 @@ The Memory Card file is not a dump of SPU RAM. Following a garage save round-tri
 
 Prices across all three regions use **yen-scale units**, while the saved player balance counts **hundreds**:
 
-- **Storage and 64-bit Arithmetic:** A `5,000`-unit operation (such as Car Wash) changes the stored balance by `50`. The balance (`credits_get` / `get_player_credits_us`) is clamped in `src/GTMENU/main.c:45-53` to `2,000,000,000` stored units (`200,000,000,000` yen-scale units). Every transaction expands the stored balance by `* 100` in 64-bit `long long` arithmetic, adds or subtracts the yen-scale price, and divides back by `100` (`__divdi3(money, 100)`) before storing.
+- **Storage and 64-bit Arithmetic:** A `5,000`-unit operation (such as Car Wash) changes the stored balance by `50`. The balance (`credits_get`) is clamped in `src/GTMENU/main.c:45-53` to `2,000,000,000` stored units (`200,000,000,000` yen-scale units). Every transaction expands the stored balance by `* 100` in 64-bit `long long` arithmetic, adds or subtracts the yen-scale price, and divides back by `100` (`__divdi3(money, 100)`) before storing.
 - **Regional Display Scaling (`font_print_amount`, `src/GTMENU/menu_font.c`):** Japan prints the yen-scale amount directly (`"%Ld"`), whereas North America and Europe (`#if defined(VERSION_US) || defined(VERSION_EU)`) divide the displayed yen-scale amount by `100` (`amount / 100`) at print time — turning `5,000` into `50` Cr and `1,000,000` into `10,000` Cr without changing price tables.
 
 ## Car Purchase and Used-Car Resale
@@ -31,7 +31,7 @@ Keep three indexing quantities distinct in `CARINF.DAT` (`include/part_table.h`,
 - **Part ID (one-based):** Rows inside each table are numbered from `1` (`table_row` reads `db + directory[table].off + 0x18 + (id - 1) * stride`).
 - **Class-dependent row stride (`Tab.stride` at `+0x14`):** Varies per category and shrinks by 4 bytes in the West on twelve of the twenty tuning tables.
 
-### 20 Tuning Categories and Regional Record Stride (`src/GTMENU/part_type.h`, `car_parts_value.c`)
+### 20 Tuning Categories and Regional Record Stride (`src/GTMENU/part_type.h`, `src/GTMENU/car_filter.c`)
 
 `car_fitted_parts_value(CarParts *car)` (`src/GTMENU/car_filter.c`) sums fitted aftermarket value across **20 tuning categories** (`PartType` enum `0x0F`–`0x23`, skipping index `0x13` = `COMPRES`, which has `0` rows on all three retail discs):
 
@@ -86,7 +86,7 @@ Saved car tuning setups use `struct SettingData` (`0x3864` = `14,436` bytes, 2 M
 
 ## PlayStation Memory Card File Layer (`bu%d%d:%s`)
 
-Keep **payload EDC verification** separate from **BIOS Memory Card block allocation**. `GTMENU` (`src/GTMENU/mc_driver.c`), `GTMAIN` (`src/GTMAIN/mc_driver_core.c`), and `GTOS` (`include/memory_card_state.h`, `mc_setup_west.c`, `mc_game_data_setup.c`, `mc_setting_setup.c`) share an asynchronous BIOS/`LIBCARD` state machine:
+Keep **payload EDC verification** separate from **BIOS Memory Card block allocation**. `GTMENU` (`src/GTMENU/mc_driver.c`), `GTMAIN` (`src/GTMAIN/mc_driver_core.c`), and `GTOS` (`include/memory_card_state.h`, `src/GTOS/mc_setup_west.c`, `src/GTOS/mc_game_data_setup.c`) share an asynchronous BIOS/`LIBCARD` state machine:
 
 - **Device Paths:** `mc_format_path_gtmenu` formats `"bu%d%d:%s"` from the active channel `(chan >> 4) & 1` (Memory Card port 0/1) and `chan & 3` (multitap sub-slot 0..3).
 - **Regional Filenames and Block Allocation:**
@@ -102,10 +102,10 @@ Keep **payload EDC verification** separate from **BIOS Memory Card block allocat
 
 ## On-Screen Naming Keyboards (Japan vs West)
 
-Both `GTOS` (`src/GTOS/keyboard_grid.c`, `keyboard_input_update.c`, `keyboard_draw.c`, `keyboard_draw_west.c`) and `GTMAIN` (`include/keyboard.h`, `src/GTMAIN/keyboard_ui.c`, `name_entry.c`) implement the same `KbState` ASCII naming grid across all three regions:
+Both `GTOS` (`src/GTOS/keyboard_grid.c`, `src/common/keyboard_draw.c`) and `GTMAIN` (`include/keyboard.h`, `src/GTMAIN/keyboard_ui.c`, `src/GTMAIN/speed_test_result.c`) implement the same `KbState` ASCII naming grid across all three regions:
 
 - **95-Character Printable ASCII Grid:** `keyboard_grid_char(col, row)` computes `(row << 4) + col + 32` across 6 rows (`0..5`, 16 columns on rows `0..4` and 15 columns on row `5`, spanning `0x20` space through `0x7E` `~`), followed by row `6` (`KEYBOARD_DONE_ROW`, `"END"`).
 - **Two Editing Modes (`KbState.width`):**
   - **Pixel-bounded variable text (`width != 0`):** Used for car setting names (`max_len = 17`, `width = 256`), replay titles (`max_len = 31`, `width = 256`), and race/license/drag record names (`max_len = 11`, `width = 128`). Enforces both character limit and rendered proportional pixel width (`font_string_width`), supports L1/R1 (`0x400`/`0x800`) caret movement, Square (`0x8000`) backspace, Circle/Cross (`0x6000`) insert, Triangle (`0x1000`) cancel (`-2`), and Start (`0x08`) confirm (`0`).
   - **Fixed-slot entry (`width == 0`):** Draws individual character boxes (`keyboard_draw_field_fixed`), disables Triangle cancel, and auto-jumps the cursor to `(col = 7, row = 6)` (`END`) once `len >= max_len`.
-- **Regional Differences:** Japan's `keyboard_draw` (`src/common/keyboard_draw.c`) reads the `"END"` button label from compiled-in `.data` (`k_gtmain_ui_end_label`), whereas North America and Europe split into `keyboard_draw_us` / `keyboard_draw_eu` (`src/common/keyboard_draw.c`) loading localized labels from `MESSAGES.DAT` (`g_gtos_us_osk_end_key_str` in US, `g_gtos_eu_osk_end_key_str` in EU). Separately, Japanese `GTMENU` renders 12×12 and 16×16 Kanji strings in `draw_kanji_text` (`src/GTMENU/draw_kanji_text.c`) by masking EUC-JP to JIS (`code & 0x7F7F`), converting via `jis_to_sjis`, and drawing each glyph twice (`y` and `y + 1`) to reduce interlaced flicker.
+- **Regional Differences:** `keyboard_draw` (`src/common/keyboard_draw.c`) reads the `"END"` button label through `k_osk_end_key_str` (compiled-in `.data` in Japan, loaded from `MESSAGES.DAT` in North America and Europe). Separately, Japanese `GTMENU` renders 12×12 and 16×16 Kanji strings in `draw_kanji_text` (`src/GTMENU/draw_kanji_text.c`) by masking EUC-JP to JIS (`code & 0x7F7F`), converting via `jis_to_sjis`, and drawing each glyph twice (`y` and `y + 1`) to reduce interlaced flicker.

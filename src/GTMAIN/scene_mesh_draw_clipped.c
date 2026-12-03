@@ -33,7 +33,7 @@ typedef struct {
     unsigned int uv1;
     unsigned int xy2;
     unsigned int uv2;
-} GpuPolyFT3;
+} ClipGpuPolyFT3;
 
 typedef struct {
     unsigned int tag;
@@ -46,7 +46,7 @@ typedef struct {
     unsigned int uv2;
     unsigned int xy3;
     unsigned int uv3;
-} GpuPolyFT4;
+} ClipGpuPolyFT4;
 
 #define SMC_CFC2_FLAG(dst) __asm__ volatile ("cfc2 %0, $31" : "=r"(dst))
 
@@ -408,7 +408,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
     int near_z0;
     int n;
     int sflg_i;
-    GpuPolyFT4 *spkt;
+    ClipGpuPolyFT4 *spkt;
 
     SMC_LD_V0_MEM(ctx->vbuf.subdiv_v[0].pos);
     {
@@ -551,7 +551,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                 }
                 {
                     unsigned int clut_hi, tpage_hi;
-                    spkt = (GpuPolyFT4 *)ctx->clip_pkt_out;
+                    spkt = (ClipGpuPolyFT4 *)ctx->clip_pkt_out;
                     LWL_OFF(clut_hi, ctx, 165);
                     tpage_hi = ctx->clip_tex;
                     __asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));
@@ -566,11 +566,11 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                             int sopz;
                             unsigned int sub_uv_tail;
                             int pkt_len_ft;
-                            GpuPolyFT3 *nxt_pkt;
+                            ClipGpuPolyFT3 *nxt_pkt;
                             unsigned int srgb;
                             SMC_LD_SXY012(va->sxy.w, vb->sxy.w, vc->sxy.w);
                             pkt_len_ft = 7;
-                            nxt_pkt = ((GpuPolyFT3 *)spkt) + 1;
+                            nxt_pkt = ((ClipGpuPolyFT3 *)spkt) + 1;
                             GTE_NCLIP();
                             srgb = ctx->subdiv_rgb;
                             LWR_OFF(clut_hi, va, 2);
@@ -590,7 +590,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                                 setlen(spkt, pkt_len_ft);
                                 SWL_OFF(nxt, spkt, 2);
                                 ctx->subdiv_last = spkt;
-                                spkt = (GpuPolyFT4 *)nxt_pkt;
+                                spkt = (ClipGpuPolyFT4 *)nxt_pkt;
                             }
                         }
                         vpool++;
@@ -648,7 +648,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                                 int sopz1;
                                 int sopz2;
                                 SMC_LD_SXY012(q1->sxy.w, q0->sxy.w, q2->sxy.w);
-                                spkt = (GpuPolyFT4 *)ctx->clip_pkt_out;
+                                spkt = (ClipGpuPolyFT4 *)ctx->clip_pkt_out;
                                 LWL_OFF(uv0, ctx, 165);
                                 GTE_NCLIP();
                                 uv1 = ctx->clip_tex;
@@ -662,7 +662,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                                 {
                                     unsigned int rgb;
                                     unsigned int xy1;
-                                    GpuPolyFT4 *nxt_pkt;
+                                    ClipGpuPolyFT4 *nxt_pkt;
                                     int thresh;
                                     GTE_MFC2(24, sopz1);
                                     GTE_LWC2(12, q3->sxy.w);
@@ -1435,7 +1435,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                     ctx->save_v1 = vert1;
                                     ctx->save_v2 = v2;
                                     ctx->clip_ot = ((void *)pass_cur_hdr_slot);
-                                    ctx->clip_pkt = ((GpuPolyFT3 *)pass_pkt_cursor);
+                                    ctx->clip_pkt = ((ClipGpuPolyFT3 *)pass_pkt_cursor);
                                     ctx->u184.subdiv_thresh = 1152;
                                     ctx->clip_tex = uv1;
                                     SWL_OFF(uv0, ctx, 165);
@@ -1565,7 +1565,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                         vpool -= 3;
                     }
                     {
-                        GpuPolyFT3 *spkt = (GpuPolyFT3 *)ctx->clip_pkt_out;
+                        ClipGpuPolyFT3 *spkt = (ClipGpuPolyFT3 *)ctx->clip_pkt_out;
                         unsigned int rgb;
                         unsigned int clut_hi;
                         unsigned int tpage_hi;
@@ -1589,7 +1589,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             if (((va->flags | vb->flags | vc->flags) & SUBDIV_VERT_PROJ_OVERFLOW) == 0) {
                                 int sopz;
                                 unsigned int sub_uv_tail;
-                                GpuPolyFT3 *nxt_pkt;
+                                ClipGpuPolyFT3 *nxt_pkt;
                                 unsigned int nxt;
                                 SMC_LD_SXY012(va->sxy.w, vb->sxy.w, vc->sxy.w);
                                 setlen(spkt, pass_r24);
@@ -1658,7 +1658,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                         goto ft3_subdiv_top;
                                     }
                                 } else {
-                                    GpuPolyFT3 *spkt = (GpuPolyFT3 *)ctx->clip_pkt_out;
+                                    ClipGpuPolyFT3 *spkt = (ClipGpuPolyFT3 *)ctx->clip_pkt_out;
                                     unsigned int sub_uv_clut, sub_uv_tpage, sub_uv_tail;
                                     unsigned int crgb;
                                     int sopz;
@@ -1729,16 +1729,16 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                     vert1 = ctx->save_v1;
                                     v2 = ctx->save_v2;
                                 } else {
-                                    ((GpuPolyFT3 *)pass_pkt_cursor)->tag = 0x07000000;
-                                    ADD_PRIM(((void *)pass_cur_hdr_slot), ((GpuPolyFT3 *)pass_pkt_cursor));
-                                    ((GpuPolyFT3 *)pass_pkt_cursor)->uv0 = uv0;
-                                    ((GpuPolyFT3 *)pass_pkt_cursor)->uv1 = uv1;
-                                    ((GpuPolyFT3 *)pass_pkt_cursor)->uv2 = uv2;
-                                    GTE_SWC2_V(12, ((GpuPolyFT3 *)pass_pkt_cursor)->xy2);
-                                    GTE_SWC2_V(13, ((GpuPolyFT3 *)pass_pkt_cursor)->xy1);
-                                    GTE_SWC2_V(14, ((GpuPolyFT3 *)pass_pkt_cursor)->xy0);
-                                    GTE_SWC2_V(22, ((GpuPolyFT3 *)pass_pkt_cursor)->rgb0);
-                                    pass_pkt_cursor += sizeof(GpuPolyFT3);
+                                    ((ClipGpuPolyFT3 *)pass_pkt_cursor)->tag = 0x07000000;
+                                    ADD_PRIM(((void *)pass_cur_hdr_slot), ((ClipGpuPolyFT3 *)pass_pkt_cursor));
+                                    ((ClipGpuPolyFT3 *)pass_pkt_cursor)->uv0 = uv0;
+                                    ((ClipGpuPolyFT3 *)pass_pkt_cursor)->uv1 = uv1;
+                                    ((ClipGpuPolyFT3 *)pass_pkt_cursor)->uv2 = uv2;
+                                    GTE_SWC2_V(12, ((ClipGpuPolyFT3 *)pass_pkt_cursor)->xy2);
+                                    GTE_SWC2_V(13, ((ClipGpuPolyFT3 *)pass_pkt_cursor)->xy1);
+                                    GTE_SWC2_V(14, ((ClipGpuPolyFT3 *)pass_pkt_cursor)->xy0);
+                                    GTE_SWC2_V(22, ((ClipGpuPolyFT3 *)pass_pkt_cursor)->rgb0);
+                                    pass_pkt_cursor += sizeof(ClipGpuPolyFT3);
                                 }
                             }
                         }
@@ -1746,14 +1746,14 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                 }
                 mesh = ctx->mesh;
                 ctx->poly_ptr = ((ScenePolyFT3 *)pass_r10);
-                ctx->pkt = ((GpuPolyFT3 *)pass_pkt_cursor);
+                ctx->pkt = ((ClipGpuPolyFT3 *)pass_pkt_cursor);
             }
 
     /* 6. POLY_FT4 */
     pass_poly_cnt = mesh->n_ft4;
     pass_r12 = (int)ctx->poly_ptr;
     if ((unsigned short)pass_poly_cnt != 0) {
-        GpuPolyFT4 *pkt = (GpuPolyFT4 *)ctx->pkt;
+        ClipGpuPolyFT4 *pkt = (ClipGpuPolyFT4 *)ctx->pkt;
         unsigned int pass_r14 = ((ScenePolyFT4 *)pass_r12)->hdr;
         Vec3Word *verts = ctx->verts.v;
         pass_v0_ft4_gt4 = &verts[pass_r14 & 0x3ff];
@@ -1904,7 +1904,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             SWL_OFF(uv0, ctx, 165);
                             smc_st_subdiv_v320(ctx);
                             subdiv_ft4_clipped(ctx);
-                            pkt = (GpuPolyFT4 *)ctx->clip_pkt_out;
+                            pkt = (ClipGpuPolyFT4 *)ctx->clip_pkt_out;
                             pass_r12 = (int)ctx->poly_ptr;
                             pass_poly_cnt = ctx->save_count;
                             pass_r14 = ctx->save_hdr;

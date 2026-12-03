@@ -6,6 +6,7 @@
 #include "gt_crt.h"
 #include "vsync_list.h"
 #include "gtend_internal.h"
+#include "player_pad.h"
 
 /* Starts the controllers: clears the pad state and has the BIOS receive
    each port's packets into its own 64-byte buffer. */
@@ -72,3 +73,12 @@ void vsync_list_add(CbNode *node)
     *link = node;
     ExitCriticalSection();
 }
+
+/* Pad auto-repeat config and DualShock actuator alignment table. */
+
+
+KeyRepeat g_gtend_pad_repeat_cfg = { 30, 10, 0 };
+
+unsigned char k_gtend_pad_act_align[8] = {
+    0x00, 0x01, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00,
+};

@@ -2,7 +2,7 @@
 #define GEAR_CHART_H
 
 /* Each gear's rpm and speed range, as build_gear_chart lays them out. */
-typedef struct {
+typedef struct GearChart {
     int num_gears;
     unsigned short rpm_lo[7];
     unsigned short rpm_hi[7];

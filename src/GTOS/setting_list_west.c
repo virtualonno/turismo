@@ -61,7 +61,7 @@ void font_set_mode(int);
 void font_set_tint(unsigned int);
 void SL_SAVE_BUILD(char *);
 
-void SL_LOAD_BUILD(int buf)
+void SL_LOAD_BUILD(char *buf)
 {
     struct SettingEntry *cars;
     struct ScrollMenuItem *entries;

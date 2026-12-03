@@ -1,7 +1,10 @@
 #include "course_block_types.h"
 
-void setup_course_block_matrix(void *c, void *t);
-void *draw_course_billboards(void *ctx, void *poly_ptr, int count);
+struct CourseBlockCam;
+struct CourseBlockTarget;
+struct BillboardRenderCtx;
+void setup_course_block_matrix(struct CourseBlockCam *c, struct CourseBlockTarget *t);
+void *draw_course_billboards(struct BillboardRenderCtx *ctx, void *poly_ptr, int count);
 int draw_course_light_flares(CourseBlockRenderCtx *ctx, void *poly_ptr, int count);
 
 /* Local COP2 hardware sequences (noreorder pairs preventing gas hazard nops). */
@@ -48,7 +51,7 @@ int draw_course_light_flares(CourseBlockRenderCtx *ctx, void *poly_ptr, int coun
     "lwc2 $4, 36(%0)\n\t" \
     "lwc2 $5, 40(%0)\n\t" \
     ".set reorder" \
-    : : "r"(vp))
+    : : "r"(vp) : "memory")
 
 #define GTE_LOAD_SUBDIV_V34(vp) __asm__ volatile ( \
     ".set noreorder\n\t" \
@@ -57,16 +60,16 @@ int draw_course_light_flares(CourseBlockRenderCtx *ctx, void *poly_ptr, int coun
     "lwc2 $4, 68(%0)\n\t" \
     "lwc2 $5, 72(%0)\n\t" \
     ".set reorder" \
-    : : "r"(vp))
+    : : "r"(vp) : "memory")
 
 #define GTE_LOAD_2X2_MID012(ctx) { \
-    __asm__ volatile (".set noreorder\n\tlwc2 $0, 388(%0)\n\tlwc2 $1, 392(%0)\n\tlwc2 $2, 404(%0)\n\t.set reorder" : : "r"(ctx)); \
-    __asm__ volatile (".set noreorder\n\tlwc2 $3, 408(%0)\n\tlwc2 $4, 420(%0)\n\tlwc2 $5, 424(%0)\n\t.set reorder" : : "r"(ctx)); \
+    __asm__ volatile (".set noreorder\n\tlwc2 $0, 388(%0)\n\tlwc2 $1, 392(%0)\n\tlwc2 $2, 404(%0)\n\t.set reorder" : : "r"(ctx) : "memory"); \
+    __asm__ volatile (".set noreorder\n\tlwc2 $3, 408(%0)\n\tlwc2 $4, 420(%0)\n\tlwc2 $5, 424(%0)\n\t.set reorder" : : "r"(ctx) : "memory"); \
 }
 
 #define GTE_LOAD_2X2_MID34(ctx) { \
-    __asm__ volatile (".set noreorder\n\tlwc2 $0, 436(%0)\n\tlwc2 $1, 440(%0)\n\t.set reorder" : : "r"(ctx)); \
-    __asm__ volatile (".set noreorder\n\tlwc2 $2, 372(%0)\n\tlwc2 $3, 376(%0)\n\t.set reorder" : : "r"(ctx)); \
+    __asm__ volatile (".set noreorder\n\tlwc2 $0, 436(%0)\n\tlwc2 $1, 440(%0)\n\t.set reorder" : : "r"(ctx) : "memory"); \
+    __asm__ volatile (".set noreorder\n\tlwc2 $2, 372(%0)\n\tlwc2 $3, 376(%0)\n\t.set reorder" : : "r"(ctx) : "memory"); \
 }
 
 #define OT_LINK_CHAIN(ot_e, head, tail) { \
@@ -82,6 +85,9 @@ int draw_course_light_flares(CourseBlockRenderCtx *ctx, void *poly_ptr, int coun
 
 void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
 {
+    /* Multi-role locals below are intentionally shared at function scope:
+     * GCC 2.7.2 global-alloc uses their pseudo numbering to preserve the
+     * callee-saved register assignment across the six inline polygon passes. */
     void *cur_mesh;
     unsigned int fog_lut_or_mask;
     void *ot_or_tex_table;
@@ -1098,101 +1104,103 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                 {
                                     int c0;
                                     int c1;
-                                    int c2;
-                                    int c3;
-                                    int mid;
-                                    c0 = ctx->scratch.subdiv_v[0].pos.s.vx;
-                                    c1 = ctx->scratch.subdiv_v[1].pos.s.vx;
-                                    c2 = ctx->scratch.subdiv_v[2].pos.s.vx;
-                                    c3 = ctx->scratch.subdiv_v[3].pos.s.vx;
-                                    pass_i6 = c0 + c1;
-                                    mid = (pass_i6 + c2 + c3) >> 2;
-                                    c1 += c2;
-                                    c2 += c3;
-                                    c3 += c0;
-                                    c0 = ctx->scratch.subdiv_v[0].pos.s.vy;
-                                    c1 >>= 1;
-                                    ctx->scratch.subdiv_v[6].pos.s.vx = c1;
-                                    c1 = ctx->scratch.subdiv_v[1].pos.s.vy;
-                                    c2 >>= 1;
-                                    ctx->scratch.subdiv_v[7].pos.s.vx = c2;
-                                    c2 = ctx->scratch.subdiv_v[2].pos.s.vy;
-                                    c3 >>= 1;
-                                    ctx->scratch.subdiv_v[8].pos.s.vx = c3;
-                                    c3 = ctx->scratch.subdiv_v[3].pos.s.vy;
-                                    pass_i6 >>= 1;
-                                    ctx->scratch.subdiv_v[4].pos.s.vx = mid;
-                                    ctx->scratch.subdiv_v[5].pos.s.vx = pass_i6;
-                                    pass_i6 = c0 + c1;
-                                    mid = (pass_i6 + c2 + c3) >> 2;
-                                    c1 += c2;
-                                    c2 += c3;
-                                    c3 += c0;
-                                    ctx->scratch.subdiv_v[4].pos.s.vy = mid;
-                                    __asm__ volatile ("" : : : "memory");
-                                    c0 = ctx->scratch.subdiv_v[0].pos.s.vz;
-                                    c1 >>= 1;
-                                    ctx->scratch.subdiv_v[6].pos.s.vy = c1;
-                                    c1 = ctx->scratch.subdiv_v[1].pos.s.vz;
-                                    c2 >>= 1;
-                                    ctx->scratch.subdiv_v[7].pos.s.vy = c2;
-                                    c2 = ctx->scratch.subdiv_v[2].pos.s.vz;
-                                    c3 >>= 1;
-                                    ctx->scratch.subdiv_v[8].pos.s.vy = c3;
-                                    c3 = ctx->scratch.subdiv_v[3].pos.s.vz;
-                                    pass_i6 >>= 1;
-                                    ctx->scratch.subdiv_v[5].pos.s.vy = pass_i6;
-                                    pass_i6 = c0 + c1;
-                                    mid = (pass_i6 + c2 + c3) >> 2;
-                                    pass_i6 >>= 1;
-                                    c1 = (c1 + c2) >> 1;
-                                    c2 = (c2 + c3) >> 1;
-                                    c3 = (c3 + c0) >> 1;
-                                    ctx->scratch.subdiv_v[4].pos.s.vz = mid;
-                                    ctx->scratch.subdiv_v[5].pos.s.vz = pass_i6;
-                                    ctx->scratch.subdiv_v[6].pos.s.vz = c1;
-                                    ctx->scratch.subdiv_v[7].pos.s.vz = c2;
-                                    ctx->scratch.subdiv_v[8].pos.s.vz = c3;
-                                }
-                                {
-                                register unsigned int s01 __asm__("$3");
-                                GTE_LOAD_2X2_MID012(sc);
-                                {
-                                    unsigned int u0, u1, u2, u3;
-                                    u0 = ctx->scratch.subdiv_v[0].uv.b.u;
-                                    u1 = ctx->scratch.subdiv_v[1].uv.b.u;
-                                    GTE_RTPT();
-                                    u2 = ctx->scratch.subdiv_v[2].uv.b.u;
-                                    u3 = ctx->scratch.subdiv_v[3].uv.b.u;
-                                    s01 = u0 + u1;
-                                    ctx->scratch.subdiv_v[4].uv.b.u = (s01 + u2 + u3) >> 2;
-                                    ctx->scratch.subdiv_v[5].uv.b.u = s01 >> 1;
-                                    ctx->scratch.subdiv_v[6].uv.b.u = (u1 + u2) >> 1;
-                                    ctx->scratch.subdiv_v[7].uv.b.u = (u2 + u3) >> 1;
-                                    ctx->scratch.subdiv_v[8].uv.b.u = (u3 + u0) >> 1;
-                                }
-                                GTE_SWC2_V(12, q[0].w.xy1);
-                                GTE_SWC2_V(12, q[1].w.xy1);
-                                GTE_SWC2_V(13, q[2].w.xy1);
-                                GTE_SWC2_V(13, q[3].w.xy3);
-                                GTE_SWC2_V(13, q[4].w.xy3);
-                                GTE_SWC2_V(14, q[3].w.xy1);
-                                GTE_SWC2_V(14, q[4].w.xy1);
-                                GTE_LOAD_2X2_MID34(sc);
-                                {
-                                    unsigned int v0u, v1u, v2u, v3u;
-                                    v0u = ctx->scratch.subdiv_v[0].uv.b.v;
-                                    v1u = ctx->scratch.subdiv_v[1].uv.b.v;
-                                    GTE_RTPT();
-                                    v2u = ctx->scratch.subdiv_v[2].uv.b.v;
-                                    v3u = ctx->scratch.subdiv_v[3].uv.b.v;
-                                    s01 = v0u + v1u;
-                                    ctx->scratch.subdiv_v[4].uv.b.v = (s01 + v2u + v3u) >> 2;
-                                    ctx->scratch.subdiv_v[5].uv.b.v = s01 >> 1;
-                                    ctx->scratch.subdiv_v[6].uv.b.v = (v1u + v2u) >> 1;
-                                    ctx->scratch.subdiv_v[7].uv.b.v = (v2u + v3u) >> 1;
-                                    ctx->scratch.subdiv_v[8].uv.b.v = (v3u + v0u) >> 1;
-                                }
+                                    {
+                                        int sum01;
+                                        int c2;
+                                        int c3;
+                                        int mid;
+                                        c0 = ctx->scratch.subdiv_v[0].pos.s.vx;
+                                        c1 = ctx->scratch.subdiv_v[1].pos.s.vx;
+                                        c2 = ctx->scratch.subdiv_v[2].pos.s.vx;
+                                        c3 = ctx->scratch.subdiv_v[3].pos.s.vx;
+                                        sum01 = c0 + c1;
+                                        mid = (sum01 + c2 + c3) >> 2;
+                                        ctx->scratch.subdiv_v[4].pos.s.vx = mid;
+                                        sum01 >>= 1;
+                                        ctx->scratch.subdiv_v[5].pos.s.vx = sum01;
+                                        c1 = (c1 + c2) >> 1;
+                                        c2 = (c2 + c3) >> 1;
+                                        c3 = (c3 + c0) >> 1;
+                                        ctx->scratch.subdiv_v[6].pos.s.vx = c1;
+                                        ctx->scratch.subdiv_v[7].pos.s.vx = c2;
+                                        ctx->scratch.subdiv_v[8].pos.s.vx = c3;
+                                        c0 = ctx->scratch.subdiv_v[0].pos.s.vy;
+                                        c1 = ctx->scratch.subdiv_v[1].pos.s.vy;
+                                        c2 = ctx->scratch.subdiv_v[2].pos.s.vy;
+                                        c3 = ctx->scratch.subdiv_v[3].pos.s.vy;
+                                        sum01 = c0 + c1;
+                                        mid = (sum01 + c2 + c3) >> 2;
+                                        ctx->scratch.subdiv_v[4].pos.s.vy = mid;
+                                        sum01 >>= 1;
+                                        ctx->scratch.subdiv_v[5].pos.s.vy = sum01;
+                                        c1 = (c1 + c2) >> 1;
+                                        c2 = (c2 + c3) >> 1;
+                                        c3 = (c3 + c0) >> 1;
+                                        ctx->scratch.subdiv_v[6].pos.s.vy = c1;
+                                        ctx->scratch.subdiv_v[7].pos.s.vy = c2;
+                                        ctx->scratch.subdiv_v[8].pos.s.vy = c3;
+                                        c0 = ctx->scratch.subdiv_v[0].pos.s.vz;
+                                        c1 = ctx->scratch.subdiv_v[1].pos.s.vz;
+                                        c2 = ctx->scratch.subdiv_v[2].pos.s.vz;
+                                        c3 = ctx->scratch.subdiv_v[3].pos.s.vz;
+                                        sum01 = c0 + c1;
+                                        mid = (sum01 + c2 + c3) >> 2;
+                                        ctx->scratch.subdiv_v[4].pos.s.vz = mid;
+                                        sum01 >>= 1;
+                                        ctx->scratch.subdiv_v[5].pos.s.vz = sum01;
+                                        c1 = (c1 + c2) >> 1;
+                                        c2 = (c2 + c3) >> 1;
+                                        c3 = (c3 + c0) >> 1;
+                                        ctx->scratch.subdiv_v[6].pos.s.vz = c1;
+                                        ctx->scratch.subdiv_v[7].pos.s.vz = c2;
+                                        ctx->scratch.subdiv_v[8].pos.s.vz = c3;
+                                    }
+                                    {
+                                        register unsigned int s01 __asm__("$3");
+                                        GTE_LOAD_2X2_MID012(sc);
+                                        {
+                                            unsigned int u2, u3;
+                                            c0 = ctx->scratch.subdiv_v[0].uv.b.u;
+                                            c1 = ctx->scratch.subdiv_v[1].uv.b.u;
+                                            GTE_RTPT();
+                                            u2 = ctx->scratch.subdiv_v[2].uv.b.u;
+                                            u3 = ctx->scratch.subdiv_v[3].uv.b.u;
+                                            {
+                                                unsigned int m;
+                                                s01 = c0 + c1;
+                                                m = (s01 + u2 + u3) >> 2;
+                                                s01 >>= 1;
+                                                c1 = (c1 + u2) >> 1;
+                                                ctx->scratch.subdiv_v[4].uv.b.u = m;
+                                                ctx->scratch.subdiv_v[5].uv.b.u = s01;
+                                                ctx->scratch.subdiv_v[6].uv.b.u = c1;
+                                                ctx->scratch.subdiv_v[7].uv.b.u = (u2 + u3) >> 1;
+                                                ctx->scratch.subdiv_v[8].uv.b.u = (u3 + c0) >> 1;
+                                            }
+                                        }
+                                        GTE_SWC2_V(12, q[0].w.xy1);
+                                        GTE_SWC2_V(12, q[1].w.xy1);
+                                        GTE_SWC2_V(13, q[2].w.xy1);
+                                        GTE_SWC2_V(13, q[3].w.xy3);
+                                        GTE_SWC2_V(13, q[4].w.xy3);
+                                        GTE_SWC2_V(14, q[3].w.xy1);
+                                        GTE_SWC2_V(14, q[4].w.xy1);
+                                        GTE_LOAD_2X2_MID34(sc);
+                                        {
+                                            unsigned int v0u, v1u, v2u, v3u;
+                                            v0u = ctx->scratch.subdiv_v[0].uv.b.v;
+                                            v1u = ctx->scratch.subdiv_v[1].uv.b.v;
+                                            GTE_RTPT();
+                                            v2u = ctx->scratch.subdiv_v[2].uv.b.v;
+                                            v3u = ctx->scratch.subdiv_v[3].uv.b.v;
+                                            s01 = v0u + v1u;
+                                            ctx->scratch.subdiv_v[4].uv.b.v = (s01 + v2u + v3u) >> 2;
+                                            ctx->scratch.subdiv_v[5].uv.b.v = s01 >> 1;
+                                            ctx->scratch.subdiv_v[6].uv.b.v = (v1u + v2u) >> 1;
+                                            ctx->scratch.subdiv_v[7].uv.b.v = (v2u + v3u) >> 1;
+                                            ctx->scratch.subdiv_v[8].uv.b.v = (v3u + v0u) >> 1;
+                                        }
+                                    }
                                 }
                                 GTE_SWC2_V(12, q[5].w.xy1);
                                 GTE_SWC2_V(12, q[0].w.xy3);
@@ -1307,30 +1315,39 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                     }
                                     GTE_LOAD_SUBDIV_V012(vp);
                                     {
-                                        int u0 = p0->uv.b.u, u1 = p1->uv.b.u, u2, u3;
+                                        int c0, c1, c3, c2, t;
+                                        c0 = p0->uv.b.u; c1 = p1->uv.b.u;
                                         GTE_RTPT();
-                                        u2 = p2->uv.b.u; u3 = p3->uv.b.u;
-                                        vp[2].uv.b.u = (u1 + u2) >> 1;
-                                        __asm__ volatile ("" : : : "memory");
-                                        vp[4].uv.b.u = (u3 + u0) >> 1;
-                                        vp[1].uv.b.u = (u0 + u1) >> 1;
-                                        vp[3].uv.b.u = (u2 + u3) >> 1;
-                                        vp[0].uv.b.u = (u0 + u1 + u2 + u3) >> 2;
-                                    }
-                                    GTE_SWC2_V(12, vp[0].scr.sxy);
-                                    GTE_SWC2_V(13, vp[1].scr.sxy);
-                                    GTE_SWC2_V(14, vp[2].scr.sxy);
-                                    GTE_LOAD_SUBDIV_V34(vp);
-                                    {
-                                        int v0_ = p0->uv.b.v, v1_ = p1->uv.b.v, v2_, v3_;
+                                        c2 = p2->uv.b.u; c3 = p3->uv.b.u;
+                                        t = (c1 + c2) >> 1;
+                                        vp[2].uv.b.u = t;
+                                        t = (c3 + c0) >> 1;
+                                        vp[4].uv.b.u = t;
+                                        c0 += c1;
+                                        t = c0 >> 1;
+                                        vp[1].uv.b.u = t;
+                                        t = (c2 + c3) >> 1;
+                                        vp[3].uv.b.u = t;
+                                        c0 = (c0 + c2 + c3) >> 2;
+                                        vp[0].uv.b.u = c0;
+                                        GTE_SWC2_V(12, vp[0].scr.sxy);
+                                        GTE_SWC2_V(13, vp[1].scr.sxy);
+                                        GTE_SWC2_V(14, vp[2].scr.sxy);
+                                        GTE_LOAD_SUBDIV_V34(vp);
+                                        c0 = p0->uv.b.v; c1 = p1->uv.b.v;
                                         GTE_RTPT();
-                                        v2_ = p2->uv.b.v; v3_ = p3->uv.b.v;
-                                        vp[2].uv.b.v = (v1_ + v2_) >> 1;
-                                        __asm__ volatile ("" : : : "memory");
-                                        vp[4].uv.b.v = (v3_ + v0_) >> 1;
-                                        vp[1].uv.b.v = (v0_ + v1_) >> 1;
-                                        vp[3].uv.b.v = (v2_ + v3_) >> 1;
-                                        vp[0].uv.b.v = (v0_ + v1_ + v2_ + v3_) >> 2;
+                                        c2 = p2->uv.b.v; c3 = p3->uv.b.v;
+                                        t = (c1 + c2) >> 1;
+                                        vp[2].uv.b.v = t;
+                                        t = (c3 + c0) >> 1;
+                                        vp[4].uv.b.v = t;
+                                        c0 += c1;
+                                        t = c0 >> 1;
+                                        vp[1].uv.b.v = t;
+                                        t = (c2 + c3) >> 1;
+                                        vp[3].uv.b.v = t;
+                                        c0 = (c0 + c2 + c3) >> 2;
+                                        vp[0].uv.b.v = c0;
                                     }
                                     GTE_SWC2_V(13, vp[3].scr.sxy);
                                     GTE_SWC2_V(14, vp[4].scr.sxy);

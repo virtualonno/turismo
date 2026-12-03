@@ -62,12 +62,6 @@ int link_area_hit(struct LinkArea *area, int origin, int x, int y)
     return hit;
 }
 
-typedef struct {
-    unsigned int flags;
-    unsigned char before_glyph_shift_padding[76];
-    int glyphOffset;
-} MenuGlyphState;
-
 extern unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *u, int *v);
 extern void glyph_expand_1bpp_4bpp(unsigned int *dst, const unsigned short *src, unsigned int colors, int stride);
 
@@ -77,7 +71,6 @@ void draw_cached_glyph(unsigned short code, P_TAG *ot, unsigned int xy, unsigned
     int offset = 0;
     MenuGlyphCache *cache;
     unsigned char *bitmap;
-    MenuGlyphState *state;
     unsigned int texture, uv, vpage;
     int command;
     unsigned int color;
@@ -89,10 +82,8 @@ void draw_cached_glyph(unsigned short code, P_TAG *ot, unsigned int xy, unsigned
     if (bitmap != 0)
         glyph_expand_1bpp_4bpp(bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->palette, cache->stride);
 
-    state = (MenuGlyphState *)&g_gtmenu_page_parse_flags;
-    __asm__("" : "=r"(state) : "0"(state));
-    if (state->flags & 0x20000)
-        offset = state->glyphOffset;
+    if (g_gtmenu_page_parse_flags.flags & 0x20000)
+        offset = *(int *)&g_gtmenu_page_parse_flags.after_flags_padding[76];
 
     texture = cache->tex.word;
     if (mode == 1) {

@@ -5,7 +5,7 @@
 #include "gtend_internal.h"
 #include "disp_state.h"
 
-OtPool g_gtend_ot_pool_state;
+extern OtPool g_gtend_ot_pool_state;
 
 void ot_pool_clear(int idx)
 {

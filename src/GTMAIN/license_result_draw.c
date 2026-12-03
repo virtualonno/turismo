@@ -58,7 +58,8 @@ extern void *g_gtmain_ot_cur_prio2_hud;
 extern char g_gtmain_car_slots[];
 void draw_meter(int ctx, int x, int y, char *car);
 void draw_lap_time_banner(void);
-void draw_race_status_banner(int ot, int y, void *context);
+struct BannerRenderCtx;
+void draw_race_status_banner(int ot, int y, struct BannerRenderCtx *context);
 void draw_race_title_countdown(int ot, int y, int caption);
 
 void draw_license_test_hud(void)

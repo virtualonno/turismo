@@ -354,16 +354,14 @@ int prize_result_init(void)
     int sound;
     int w;
     struct GTScreenDescriptor *menu;
-    char *title;
+    char *text;
 
-    menu = &g_gtmain_prize_credit_screen;
-    __asm__("" : "=r"(menu) : "0"(menu));
+    __asm__("" : "=r"(menu) : "0"(&g_gtmain_prize_credit_screen));
 
     RESULT.phase = 0;
 #if defined(VERSION_US) || defined(VERSION_EU)
-    title = g_gtmain_loc_string_block + 0x9e9;
-    __asm__("" : "=r"(title) : "0"(title));
-    menu->title = title;
+    text = g_gtmain_loc_string_block + 0x9e9;
+    menu->title = text;
 #else
     menu->title = k_gtmain_str_bonus_credit;
 #endif
@@ -374,7 +372,7 @@ int prize_result_init(void)
     }
     if (RESULT.flags & 1) {
 #if defined(VERSION_US) || defined(VERSION_EU)
-        menu->title = title + 80;
+        menu->title = text + 80;
 #else
         menu->title = g_gtmain_championship_bonus_str;
 #endif
@@ -387,7 +385,8 @@ int prize_result_init(void)
     RESULT.width = fixed_number_text_width(RACE_FONT_24, local);
     RESULT.gain = RESULT.after - RESULT.before;
     format_credit_amount(RESULT.gain, local);
-    w = fixed_number_text_width(RACE_FONT_24, local);
+    text = (char *)local;
+    w = fixed_number_text_width(RACE_FONT_24, text);
     if (RESULT.width < w) {
         RESULT.width = w;
     }
@@ -525,7 +524,8 @@ typedef struct {
     AnimState anim;
 } ChampionScreenWork;
 
-void pad_info_act_gtos_alias(void *obj);
+struct SpinObject;
+void pad_info_act_gtos_alias(struct SpinObject *obj);
 
 int series_champion_init(void)
 {

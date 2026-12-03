@@ -4,14 +4,14 @@
 #include "race_font.h"
 #include "menu_pulse.h"
 
-int menu_pulse_channel_gtmain(int, int); int font_string_width(int, char *);
+int menu_pulse_channel(int, int); int font_string_width(int, char *);
 void draw_arrow_up(int, int, int, int); void draw_arrow_down(int, int, int, int);
 int menu_gray_color(int); void *draw_rect_outline(void *, const void *, unsigned int);
 void font_set_face(int); int font_print_string(int, int, int, int);
 void keyboard_draw_field_var(int ot, KbState *kb, int center_x, int y, int shade) {
     int col; char *str; char *cp; unsigned char saved; int cx; PackedScreenRect r, r2;
     center_x -= kb->width >> 1;
-    col = menu_pulse_channel_gtmain(PULSE_CH_B, shade) & 0xff;
+    col = menu_pulse_channel(PULSE_CH_B, shade) & 0xff;
     str = kb->str; cp = str + kb->pos; saved = *cp; *cp = 0;
     cx = center_x + font_string_width(2, str); *cp = saved;
     draw_arrow_up(ot, cx, y + 27, col);

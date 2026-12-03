@@ -18,7 +18,7 @@ extern int g_gtmain_cd_read_lba;
 void iso_dir_cache_reset(void);
 void *iso_find_dir_entry(char *, int, unsigned char *);
 
-static int iso_dir_sector_cb_gtmain(void)
+int iso_dir_walk_sector_cb(void)
 {
     char name[128];
     void *buf;
@@ -70,14 +70,12 @@ static int iso_dir_sector_cb_gtmain(void)
                 }
                 g_gtmain_iso_path_cursor = src;
                 *dst = 0;
-                {
-                    ent = iso_find_dir_entry(name, 1, buf);
-                    if (ent != 0) {
-                        g_gtmain_cd_read_lba = (*(struct { int w; } __attribute__((packed)) *)(ent + 2)).w;
-                        __asm__ volatile("" : : : "memory");
-                        g_gtmain_iso_active_sector_buf = g_iso_sector_buf;
-                        break;
-                    }
+                ent = iso_find_dir_entry(name, 1, buf);
+                if (ent != 0) {
+                    g_gtmain_cd_read_lba = (*(struct { int w; } __attribute__((packed)) *)(ent + 2)).w;
+                    __asm__ volatile("" : : : "memory");
+                    g_gtmain_iso_active_sector_buf = g_iso_sector_buf;
+                    break;
                 }
             }
         }
@@ -89,7 +87,6 @@ static int iso_dir_sector_cb_gtmain(void)
     g_gtmain_iso_walk_state = state;
     return ret;
 }
-asm("\t.globl\tiso_dir_walk_sector_cb\niso_dir_walk_sector_cb = iso_dir_sector_cb_gtmain\n");
 
 void iso_dir_cache_reset(void)
 {

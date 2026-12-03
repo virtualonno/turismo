@@ -2,7 +2,7 @@
 #define TEXTURE_SPRITE_H
 
 /* uvclut: u in bits 0-7, v in 8-15, CLUT in 16-31; wh: (h << 16) | w */
-typedef struct {
+typedef struct TextureSprite {
     short tpage;
     unsigned short pad;
     unsigned int uvclut;

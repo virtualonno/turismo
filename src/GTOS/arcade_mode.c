@@ -117,29 +117,20 @@ void arcade_load_assets(void)
     file = 0x3f;
 #endif
     {
-        int c_clut;
-        register TextureSprite *spr __asm__("$16");
-        int c_y;
-        short *xp;
-
-        /* xs[3] and ys[3] sit 8 bytes apart in the frame; step through both via xp[0] and xp[4]. */
-        i = 0;
-        c_clut = 0x6c00;
-        spr = (TextureSprite *)g_gtos_arcade_bonus_course_sprs;
-        c_y = 0x01b00000;
-        xp = xs;
-        for (; i < 3; i++, c_y += 0x10000) {
+        TextureSprite *spr = (TextureSprite *)g_gtos_arcade_bonus_course_sprs;
+        /* xs[3] and ys[3] sit 8 bytes apart in the frame; step through both via xp[i] and xp[i + 4]. */
+        short *xp = xs;
+        for (i = 0; i < 3; i++) {
             arc_unpack_entry(fd, file, g_gtos_p1_car_model_buf, 0);
-            load_tim(g_gtos_p1_car_model_buf, c_y | 0x3a0, -1, (tx = xp[0]) | ((ty = xp[4]) << 16), -1, 1);
+            tx = xp[i];
+            ty = xp[i + 4];
+            load_tim(g_gtos_p1_car_model_buf, 928 | ((i + 432) << 16), -1, tx | (ty << 16), -1, 1);
+            spr[i].tpage = 29;
+            spr[i].uvclut = ((tx << 2) & 0xff) | ((ty & 0xff) << 8) | ((0x3a | ((i + 432) << 6)) << 16);
+            spr[i].w = 120;
+            spr[i].h = 88;
+            spr[i].wh = (88 << 16) | 120;
             file++;
-            xp++;
-            spr->tpage = 29;
-            spr->uvclut = ((tx << 2) & 0xff) | ((ty & 0xff) << 8) | ((c_clut | 0x3a) << 16);
-            spr->w = 120;
-            spr->h = 88;
-            spr->wh = (88 << 16) | 120;
-            c_clut += 64;
-            spr++;
         }
     }
 
@@ -248,9 +239,7 @@ void arcade_load_assets(void)
 #endif
     {
         void *base = seq_bank_relocate((struct SeqBank *)g_gtos_arcade_seq_bank_buf);
-        int second_stage_buf;
         int data_last;
-        int k;
         int *qp;
 #if defined(VERSION_US) || defined(VERSION_EU)
         int lang_off;
@@ -274,24 +263,24 @@ void arcade_load_assets(void)
         }
         data_last &= -4;
         i = 0x20000;
-        second_stage_buf = data_last + i;
+        ty = data_last + i;
         g_gtos_carcade_p1_stage_buf = data_last;
-        g_gtos_carcade_p2_stage_buf = second_stage_buf;
+        g_gtos_carcade_p2_stage_buf = ty;
         printf("data top  adr = %x\n", g_gtos_arcade_archive_buf);
         printf("data last adr = %x\n", data_last);
-        printf("temp  1st adr = %x\n", second_stage_buf);
+        printf("temp  1st adr = %x\n", ty);
         printf("temp last adr = %x\n", data_last + 0x40000);
 
-        data_last = second_stage_buf + i;
-        k = 0;
+        data_last = ty + i;
+        tx = 0;
         qp = (int *)g_gtos_preview_movie_ring_q;
         do {
-            printf("movie read queue  %d : <%x>\n", k, data_last);
+            printf("movie read queue  %d : <%x>\n", tx, data_last);
             *qp = data_last;
             data_last += 0x2760;
-            k++;
+            tx++;
             qp++;
-        } while (k < 4);
+        } while (tx < 4);
         data_last = (data_last + 3) & -4;
         g_gtos_preview_movie_rl_buf = data_last;
         printf("movie run level queue <%x>\n", data_last);
@@ -299,12 +288,12 @@ void arcade_load_assets(void)
         printf("movie DCT queue <%x>\n", data_last + 0x10000);
         {
             signed char *row = &g_gtos_arcade_car_color_cnt[0][0];
-            for (k = 0; k < 10; k++) {
+            for (tx = 0; tx < 10; tx++) {
                 signed char *p;
-                second_stage_buf = 0;
+                ty = 0;
                 p = row;
-                for (; second_stage_buf < 4; second_stage_buf++) {
-                    *p++ = car_color_count(arcade_car_index(k, second_stage_buf));
+                for (; ty < 4; ty++) {
+                    *p++ = car_color_count(arcade_car_index(tx, ty));
                 }
                 row += 4;
             }

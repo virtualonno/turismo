@@ -5,7 +5,8 @@
 #include <inline_c.h>
 #include "gtmain_internal.h"
 
-extern int tim_upload_block(void *block, int xy, int wh);
+struct TimBlock;
+extern int tim_upload_block(struct TimBlock *block, int xy, int wh);
 void tim_upload_image(int *tim, int clut_xy, int clut_wh, int pixel_xy, int pixel_wh, int pixels_first)
 {
     if (!(tim[1] & 8)) {

@@ -48,7 +48,7 @@ Every race tick, `update_all_car_audio` (`src/GTMAIN/race_audio_banks.c`) walks 
   The constant `c_sound` branches strictly on `frame_rate_mode == 2`:
   - **Japan / North America (NTSC):** **`0xB554`** (`46,420`) when `frame_rate_mode == 2`; **`0x5AAA`** (`23,210`) otherwise (`frame_rate_mode == 0` or `1`).
   - **Europe (PAL, `VERSION_EU`):** **`0xD998`** (`55,704`, exact `6/5` ratio) when `frame_rate_mode == 2`; **`0x6CCC`** (`27,852`) otherwise (`frame_rate_mode == 0` or `1`).
-  - **Mode attribution note:** Hi-Fi mode (`GAME_MODE_HIFI`, case `6` in `src/GTMAIN/arcade_session.c:205-208`) selects **`frame_rate_mode = 1`** (60/50 Hz physics in `race_state_init.c`), so Hi-Fi takes the *smaller* constant (`0x5AAA` / `0x6CCC`). Modes `0` and `2` share the 30/25 Hz physics rate yet branch differently here, reflecting the scaling of `v_car`/`v_cam` deltas rather than a one-to-one Hz legend.
+  - **Mode attribution note:** Hi-Fi mode (`GAME_MODE_HIFI`, case `6` in `src/GTMAIN/arcade_session.c:205-208`) selects **`frame_rate_mode = 1`** (60/50 Hz physics in `src/GTMAIN/race_grid_init.c`), so Hi-Fi takes the *smaller* constant (`0x5AAA` / `0x6CCC`). Modes `0` and `2` share the 30/25 Hz physics rate yet branch differently here, reflecting the scaling of `v_car`/`v_cam` deltas rather than a one-to-one Hz legend.
 - **Near-field stereo pan softening (`update_car_audio`, lines `147-162`):** Rotates the camera-to-car vector into camera space, normalizes its horizontal `(x, z)` projection, scales `dx` linearly by `(dist >> 3) / 4096` whenever `dist <= 0x7FFF`, and maps `(dx >> 5) + 64` to `[0, 127]`.
 
 ### Camera-Mode Mix Matrix and Auxiliary Vehicle Sounds
@@ -66,7 +66,7 @@ From these buses, `update_car_audio` drives up to five sound layers per car (`g_
 2. **Second engine layer (`eng2`, `prio`, all cars):** Driven by `car->f4e` RPM and `vol2`.
 3. **Twin-turbo spool whine (`car_voice_update`, `src/GTMAIN/race_sfx.c`, SFX ID `24`, `prio + 2`, player cars only):** Driven by `car->f58` (`spool_peak = max(spool[0], spool[1])` from `car_engine_torque`, `src/GTMAIN/car_engine_torque.c`). Pitch scales as `((spool << 12) / 6144) * doppler >> 12`, and volume ramps linearly with `t_pitch` below unity (`0x1000`).
 4. **Surface-aware tire screech (`car_voice_update`, SFX ID `21`, `prio + 4`, players and replays):** Driven by `car->f8ae = (sum of wheel[0..3].skid_volume) * 32` (`update_car_render_pose`, `src/GTMAIN/race_cars_step.c`), where `WheelPhys.skid_volume` (`src/GTMAIN/car_collision.c`) thresholds paved-surface lateral/longitudinal slip at `>= 96` and zeroes screech on surfaces `2..5`. Scaled by `(car->f8ae * ((vol * 3072) >> 12)) / 0x4000`.
-5. **Collision impact (`play_sfx_pan` / `play_sfx_pan_west`, SFX ID `13`, `prio + 3`, live racing only):** Fires on the tick a car-to-car or wall impact sets `phys.timer_22 == frame_rate` (`src/GTMAIN/car_collision.c`), with volume scaled by `min(phys.impact << 3, 0x1000)`.
+5. **Collision impact (`play_sfx_pan`, SFX ID `13`, `prio + 3`, live racing only):** Fires on the tick a car-to-car or wall impact sets `phys.timer_22 == frame_rate` (`src/GTMAIN/car_collision.c`), with volume scaled by `min(phys.impact << 3, 0x1000)`.
 
 ### Regional Master Volume Change
 

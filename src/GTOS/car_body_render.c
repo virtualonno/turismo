@@ -10,8 +10,11 @@ int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
 void set_mv_matrix_neg_y(RenderCtx *ctx, short *mat);
 unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
-void model_draw_unclipped(void *, void *);
-void model_draw_clipped(void *, void *);
+struct Model;
+struct ModelRenderCtx;
+struct ModelClippedRenderCtx;
+void model_draw_unclipped(struct Model *, struct ModelRenderCtx *);
+void model_draw_clipped(struct Model *, struct ModelClippedRenderCtx *);
 
 int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
 {
@@ -236,9 +239,9 @@ int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     ms->normals = model->normals;
     ctx->pkt = g_gpu_pkt_ptr;
     if (((clip >> 16) & 0x3f) == 0) {
-        model_draw_unclipped(model, ctx);
+        model_draw_unclipped((struct Model *)model, (struct ModelRenderCtx *)ctx);
     } else {
-        model_draw_clipped(model, ctx);
+        model_draw_clipped((struct Model *)model, (struct ModelClippedRenderCtx *)ctx);
     }
     g_gpu_pkt_ptr = ctx->pkt;
     return lod;

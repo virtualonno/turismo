@@ -58,7 +58,7 @@ extern struct CarcadeTexHdr g_gtos_p1_car_tex_buf;
 extern struct CarcadeTexHdr g_gtos_p2_car_tex_buf;
 void *gtzip_decompress(void *, void *, int);
 void load_texture_page(u_char *data, int tpage);
-void load_car_clut(void *, int, int);
+void load_car_clut(unsigned char *, int, int);
 void car_model_relocate(char *base, unsigned int clut);
 
 void carcade_upload_car_step(int maker, int car_slot, int player)

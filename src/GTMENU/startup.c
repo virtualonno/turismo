@@ -22,7 +22,7 @@ void gtosInit(GtosSpuState *state);
 void model_lod_square_dists(unsigned char mode_bits);
 int load_system_dat(char *path, void *buf, int size);
 void pad_hw_init();
-int vsync_mgr_init();
+int vsync_mgr_init(int mode);
 void mc_events_open();
 
 void gtmenu_hw_init(void)

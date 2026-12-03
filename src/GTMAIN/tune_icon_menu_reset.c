@@ -39,7 +39,7 @@ int tune_icon_menu_input(MenuCursor *menu, PadState *pad)
 }
 
 int menu_palette_color(int index, int level);
-int menu_pulse_channel_gtmain(int channel, int scale);
+int menu_pulse_channel(int channel, int scale);
 void draw_arrow_up(int ot, int x, int y, int color);
 void draw_arrow_down(int ot, int x, int y, int color);
 void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
@@ -50,7 +50,7 @@ void tune_icon_menu_draw(int ot, TuneIconScrollMenu *menu, int center_x, int top
     TuneMenuSpriteInfo *sprites;
     int step_y;
     int cursor;
-    int y;
+    unsigned short y;
     int col;
     int vis;
     int start;
@@ -69,7 +69,6 @@ void tune_icon_menu_draw(int ot, TuneIconScrollMenu *menu, int center_x, int top
     step_y = menu->step_y;
     col = menu_palette_color(2, intensity * blink_on);
     if (cursor != 0) {
-        __asm__ ("" : "=r"(y) : "0"(y)); /* kept: preserves y register priority ahead of the arrow-draw branch */
         if (focused & 1) {
             draw_arrow_up(ot, center_x, top_y - 8, col);
         }
@@ -135,7 +134,7 @@ void tune_icon_menu_draw(int ot, TuneIconScrollMenu *menu, int center_x, int top
         if (i == cursor) {
             vis = shade;
             if (focused != 0) {
-                vis = menu_pulse_channel_gtmain(PULSE_CH_R, shade);
+                vis = menu_pulse_channel(PULSE_CH_R, shade);
             }
             col = (vis & 0xff) | ((vis & 0xff) << 8) | ((vis & 0xff) << 16) | 0x01000000;
             spr_idx = item->sel_spr;
@@ -144,7 +143,7 @@ void tune_icon_menu_draw(int ot, TuneIconScrollMenu *menu, int center_x, int top
             col = (shade & 0xff) | ((shade & 0xff) << 8) | ((shade & 0xff) << 16) | 0x01000000;
         }
         sp = (TuneMenuSpriteInfo *)((spr_idx * (int)sizeof(TuneMenuSpriteInfo)) + (int)sprites);
-        add_sprite_prim((unsigned int *)ot, ((center_x - (item->width >> 1)) & 0xffff) | (y << 16),
+        add_sprite_prim((unsigned int *)ot, ((center_x - (item->width >> 1)) & 0xffff) | ((unsigned int)y << 16),
                       sp->wc, sp->w8, col);
         add_tpage_prim((unsigned int *)ot, (signed char)(sp->f1 | 0x20) | 0x200);
         y += step_y;
@@ -425,7 +424,7 @@ typedef struct {
     void *data;
 } SetupPageRowEntry;
 
-typedef struct {
+typedef struct SetupPageMenu {
     signed char count;
     signed char selected;
     unsigned char after_selected_padding[2];
@@ -512,7 +511,7 @@ void setup_page_draw(int layer, SetupPageMenu *menu, int x, int y, int fb_y, int
 
         if (i == selected && (flags & 1)) {
             int lr, lg, lb;
-            w = menu_pulse_channel_gtmain(PULSE_CH_R, half_alpha);
+            w = menu_pulse_channel(PULSE_CH_R, half_alpha);
             lr = menu->r * w;
             lg = menu->g * w;
             lb = menu->b * w;

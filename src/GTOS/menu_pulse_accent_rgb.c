@@ -191,11 +191,9 @@ int menu_pop_screen(void);
 void menu_set_fade_speed(int mode);
 static void kanji_cache_disable(void);
 struct GlyphCache;
-struct GlyphCacheVramView;
-struct GlyphRect;
 struct MenuCtx;
 void glyph_cache_reset(struct GlyphCache *cache);
-void glyph_cache_set_rect(struct GlyphCacheVramView *cache, struct GlyphRect *rect);
+void glyph_cache_set_rect(struct MenuGlyphCache *cache, struct GlyphVramRect *rect);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 unsigned short jis_to_sjis(unsigned short jis);
@@ -457,10 +455,10 @@ void draw_kanji_string(void *ot, int x, int y, unsigned char *str)
     }
 }
 #else
-void draw_kanji_string(int ot, int x, int y, int text)
+void draw_kanji_string(void *ot, int x, int y, unsigned char *str)
 {
     if (g_gtos_menu_overlay_active == 1) {
-        draw_spaced_text(ot, x, y + 2, text, 0);
+        draw_spaced_text((int)ot, x, y + 2, (int)str, 0);
     }
 }
 
@@ -512,7 +510,7 @@ int kanji_string_width(unsigned char *text)
     return width;
 }
 #else
-int kanji_string_width(int text)
+int kanji_string_width(unsigned char *text)
 {
     return font_text_width_spaced(2, (char *)text, 0);
 }

@@ -304,10 +304,10 @@ struct LicenseTestInfo *current_license_test(void)
 extern char g_gtmain_car_slots[];
 extern char g_gtmain_p1_camera_state[];
 extern short g_gtmain_finish_phase;
-extern unsigned char g_gtmain_pause_active;
+extern char g_gtmain_pause_active;
 extern signed char g_gtmain_license_test_outcome;
 extern short g_gtmain_race_lap_limit;
-void camera_set_mode(void *, void *, int);
+void camera_set_mode(void *, RaceCamera *, unsigned int);
 
 enum {
     LIC_START_FINISH_NONE = 0

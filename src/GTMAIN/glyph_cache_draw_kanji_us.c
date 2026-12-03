@@ -74,7 +74,7 @@ extern unsigned int *g_gtmain_eu_gpu_prim_cursor;
 extern unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *u, int *v);
 extern void glyph_rasterize_4bpp(unsigned char *dst, const unsigned short *src, int stride);
 
-void glyph_cache_draw_kanji_eu(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
+void glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                    unsigned int xy, unsigned int size)
 {
     int u, v;
@@ -124,7 +124,4 @@ void glyph_cache_draw_kanji_eu(MenuGlyphCache *cache, unsigned short code, P_TAG
     x += inset;
     p->x0 = x;
 }
-#ifdef VERSION_EU
-asm("\t.globl\tglyph_cache_draw_kanji\nglyph_cache_draw_kanji = glyph_cache_draw_kanji_eu\n");
-#endif
 #endif

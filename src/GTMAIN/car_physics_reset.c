@@ -83,7 +83,7 @@ typedef struct {
     int ys[4];
 } CarPhysIntQuadCurve;
 
-typedef struct {
+typedef struct CarParam {
     int front_len;
     int rear_len;
     short width;
@@ -160,7 +160,7 @@ typedef struct {
     short rear_tire_slip_heat;
 } CarParam;
 
-typedef struct {
+typedef struct CarPhysicsSpec {
     unsigned char lead_header_padding[8];
     short f008;
     short f00a;
@@ -292,8 +292,13 @@ asm("\t.globl g_gtmain_ai_rubberband_mode\ng_gtmain_ai_rubberband_mode = g_gtmai
     "\t.globl g_gtmain_tire_temp_tune_bytes\ng_gtmain_tire_temp_tune_bytes = g_gtmain_boost_and_tire_tune_bytes + 9\n");
 
 extern int g_gtmain_air_density_q12;
-void engine_build_torque_curve(void *, void *, void *);
-void car_build_transmission(void *, void *, void *, int);
+struct CarSpec;
+struct EnginePhys;
+struct TransmissionCarSpec;
+struct Transmission;
+struct EngineCurve;
+void engine_build_torque_curve(struct CarSpec *, struct EnginePhys *, void *);
+void car_build_transmission(struct TransmissionCarSpec *, struct Transmission *, struct EngineCurve *, int);
 int car_find_peak_slip_angle(CarCfg *cfg);
 void car_build_tire_curves(unsigned char *x0, unsigned char *y0, unsigned char *z0, unsigned char *w0, int n, unsigned char *x1, unsigned char *y1, unsigned char *z1, unsigned char *w1, int m, CurveSamples *y, CurveSamples *z, CurveSamples *w, short *axis, short *ys, short *zs, short *ws, short *peak0, short *peak1);
 int fixed_sqrt(unsigned int value, int fraction);
@@ -734,9 +739,9 @@ enum {
     CAR_PLACE_STATE_PARKED = 4
 };
 
-void car_update_corners(void *);
-void car_copy_corners(void *);
-void car_update_body_pose(void *);
+void car_update_corners(CarPhys *);
+void car_copy_corners(CarPhys *);
+void car_update_body_pose(CarPhys *);
 
 int car_place(CarPhys *car, int sector, int x, int z, int sin, int cos)
 {

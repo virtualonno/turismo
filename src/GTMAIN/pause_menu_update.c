@@ -18,7 +18,7 @@ extern char g_gtmain_p1_pad_state[];
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_p2_pad_state[];
 extern unsigned char g_gtmain_ghost_visibility_flag;
-extern int g_gtmain_us_active_event_kind;
+extern unsigned char g_gtmain_us_active_event_kind;
 #ifdef VERSION_EU
 int pause_check_pads_eu(void);
 #else
@@ -256,7 +256,6 @@ void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
 
 void draw_pause_menu(void)
 {
-    RECT *box;
     short bounds[4];
 #ifdef VERSION_WEST
     char buf[256];
@@ -288,14 +287,12 @@ void draw_pause_menu(void)
     if (g_gtmain_finish_phase != 0) {
         return;
     }
-    /* kept: holds &g_gtmain_pause_menu_box in a base register across field loads */
-    __asm__("" : "=r"(box) : "0"(&g_gtmain_pause_menu_box));
-    y = box->y;
-    x = box->x;
+    x = g_gtmain_pause_menu_box.x;
+    y = g_gtmain_pause_menu_box.y;
     bounds[0] = x;
     bounds[1] = y;
-    w = box->w;
-    h = box->h;
+    w = g_gtmain_pause_menu_box.w;
+    h = g_gtmain_pause_menu_box.h;
     bounds[2] = x + w;
     bounds[3] = y + h;
     prim = g_gtmain_ot_cur_prio1_overlay;

@@ -1,3 +1,5 @@
+#include <sys/types.h>
+#include <libgte.h>
 #include "car_physics.h"
 #include "gt_crt.h"
 #include "inst_bank.h"
@@ -60,7 +62,7 @@ extern int frame_rate;
 
 void car_voice_update(signed char *handle, int id, int vol, int pan, int priority, int pitch);
 void play_sfx_pan(int id, int vol, int pan, int prio);
-void matrix_mul_svec(void *out, const void *matrix, const void *in);
+void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 int short_vector_dot(int *vec_a, int *vec_b);
 int vec2_normalize_q12(DVECTOR *dst, DVECTOR *src);
 void engine_sound_update(struct EngineSoundState *s);

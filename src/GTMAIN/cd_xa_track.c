@@ -34,7 +34,7 @@ void xa_set_cd_volume_shift(int shift)
     spu[217] = v;
 }
 
-int iso_dir_cache_reset();
+void iso_dir_cache_reset(void);
 
 int cd_reset_disc_state(void)
 {
@@ -42,7 +42,7 @@ int cd_reset_disc_state(void)
     cd_mode[0] = 0;
     *(char *)&g_gtmain_cd_toc_init_state = 1;
     *(char *)&g_gtmain_cd_disc_type = 0;
-    return iso_dir_cache_reset();
+    iso_dir_cache_reset();
 }
 
 extern struct Toc g_gtmain_cd_toc_table[];

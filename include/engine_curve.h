@@ -9,7 +9,7 @@ typedef struct {
     unsigned char spool_rate;
 } CarSpecBoost;
 
-typedef struct {
+typedef struct CarSpec {
     unsigned char lead_header_padding[19];
     unsigned char min_rpm;
     unsigned char after_min_rpm_gap[6];
@@ -74,7 +74,7 @@ typedef struct {
 /* The torque curve and turbo boost: xs are revolutions per second in q12, ys torque.
    Each boost stage peaks at boost_rpm with boost_peak (q12) and falls off by boost_falloff
    times the square of the distance; boost_limit caps the total. */
-typedef struct {
+typedef struct EngineCurve {
     short count;
     signed char extrap_lo;
     signed char extrap_hi;
@@ -93,7 +93,7 @@ typedef struct {
 } EngineCurve;
 
 /* Compact CarSpec layout view used when building transmission tables. */
-typedef struct {
+typedef struct TransmissionCarSpec {
     unsigned char pad_00[0x18];
     short gear_ratios[8];
     short final_drive;

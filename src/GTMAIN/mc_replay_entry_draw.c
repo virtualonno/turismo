@@ -79,7 +79,7 @@ int font_string_width(int font, char *s);
 int car_name_by_index(int car_index);
 int course_name_by_index(int course_index);
 char *format_race_time(char *buf, unsigned int time_ms);
-int menu_pulse_channel_gtmain(int channel, int scale);
+int menu_pulse_channel(int channel, int scale);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 void font_set_mode(int mode);
 int menu_gray_color(int level);
@@ -234,7 +234,7 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
 after_type:
 
     if (*(unsigned char *)g_gtmain_replay_list_delete_timer == 0 && (flags & 1)) {
-        int pulse = menu_pulse_channel_gtmain(PULSE_CH_R, alpha);
+        int pulse = menu_pulse_channel(PULSE_CH_R, alpha);
         unsigned int col;
         {
             short bx0 = x - 144, by0 = y - 1, bx1 = x + 143, by1 = y + 38;

@@ -168,7 +168,7 @@ extern signed char g_gtmain_license_test_trophy;
 extern short g_gtmain_finish_phase;
 extern int frame_rate;
 extern short g_gtmain_finish_phase_timer;
-int race_ctrl_check_car(void *);
+int race_ctrl_check_car(CarPhys *);
 
 void evaluate_license_test_result(void)
 {

@@ -57,7 +57,7 @@ void car_voice_update(signed char *handle, int id, int vol, int pan, int priorit
 
 #ifndef VERSION_WEST
 #endif
-void sfx_play_entry(void *entry, int vol, int pan, int prio);
+void sfx_play_entry(SoundEntry *entry, int vol, int pan, int prio);
 
 void play_sfx_pan(int id, int vol, int pan, int prio)
 {
@@ -69,7 +69,7 @@ void play_sfx_pan(int id, int vol, int pan, int prio)
     }
 }
 
-void sfx_play_stereo(void *entry, int stereo);
+void sfx_play_stereo(SoundEntry *entry, int stereo);
 
 void play_race_sfx(int sfx_id)
 {

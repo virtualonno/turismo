@@ -2,17 +2,15 @@
 #include "gte_inline.h"
 #include "model_lod.h"
 #include "psx_hw.h"
-#include "gtmenu_internal.h"
 
-/* Picks a model's level of detail: the first level whose distance exceeds the squared
- * distance of pos, scaled by the field of view; -1 when beyond the last. */
+/* Level of detail: index of the first table entry farther than the scaled squared distance of pos, or -1. */
 
-int select_model_lod(ModelLodTable *tbl, int *pos, int fov_scale)
+int select_lod(ModelLodTable *tbl, int *pos, int fov_scale)
 {
     int x;
     int y;
     int sum;
-    int recip;
+    int inv;
     int i;
     int count;
     int *dist_p;
@@ -44,10 +42,10 @@ int select_model_lod(ModelLodTable *tbl, int *pos, int fov_scale)
         ".set reorder"
         : "=r"(x), "=r"(y), "=r"(fov_scale)
     );
-    MIPS_MFLO(recip);
+    MIPS_MFLO(inv);
     sum = x + y;
     sum += fov_scale;
-    sum = (int)(((long long)sum * (long long)recip) >> 12);
+    sum = (int)(((long long)sum * (long long)inv) >> 12);
     for (i = 0; i < count; i++) {
         if (sum < *dist_p) {
             return i;
@@ -57,12 +55,12 @@ int select_model_lod(ModelLodTable *tbl, int *pos, int fov_scale)
     return -1;
 }
 
-/* Loads a packed 3x3 matrix into the GTE rotation matrix with its Y row negated. */
+/* Matrix library: loads the GTE rotation matrix from a packed MATRIX with its second row negated. */
 
 void gte_set_rot_neg_y(unsigned int *m)
 {
     unsigned int mask = 0xffff0000;
-    unsigned int add = 0x10000;
+    unsigned int one = 0x10000;
     unsigned int w2 = m[2];
     unsigned int w1 = m[1];
     unsigned int w0 = m[0];
@@ -70,9 +68,9 @@ void gte_set_rot_neg_y(unsigned int *m)
     unsigned int w4 = m[4];
 
     w2 = -w2;
-    w1 = (w1 ^ mask) + add;
+    w1 = (w1 ^ mask) + one;
     if ((w2 & 0xffff) != 0) {
-        w2 += add;
+        w2 += one;
     }
     __asm__ volatile ("ctc2 %0, $0" : : "r"(w0));
     __asm__ volatile ("ctc2 %0, $1" : : "r"(w1));
@@ -81,7 +79,7 @@ void gte_set_rot_neg_y(unsigned int *m)
     __asm__ volatile ("ctc2 %0, $4" : : "r"(w4));
 }
 
-/* Scales a 3x3 rotation matrix on the GTE: dst = src * scale, 4.12; dst may be src. */
+/* Matrix library: dst = src scaled by the 4.12 factor scale on the GTE; dst may be src. */
 
 void matrix_scale(short *dst, int *src, int scale)
 {

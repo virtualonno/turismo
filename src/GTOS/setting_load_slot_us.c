@@ -10,7 +10,7 @@ struct SettingSlot {
     struct SettingPayload payload;
     char tail[2];
 };
-int setting_load_slot_us(struct SettingData *base, int index)
+int setting_load_slot(struct SettingData *base, int index)
 {
     if (index < 120) {
         struct SettingSlot *slots = (struct SettingSlot *)((char *)base + 512);

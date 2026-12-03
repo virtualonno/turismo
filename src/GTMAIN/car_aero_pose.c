@@ -273,10 +273,11 @@ void car_clear_pedal_flags(CarPhys *car)
 
 extern int g_gtmain_slipstream_min_drag_q12;
 
-void decode_car_controls(void *, PlayerPad *, int, struct InputStream *);
+struct DecodedCarControls;
+void decode_car_controls(struct DecodedCarControls *, PlayerPad *, int, struct InputStream *);
 struct CarPedalCtrl;
 void car_update_ai(CarPhys *car, int ctrl, int idx);
-int curve_eval_i32(void *c, int x);
+int curve_eval_i32(LinearCurve *c, int x);
 void update_car_wheel_loads(CarSlot *cars, int count);
 void car_update_time_step(CarPhys *car);
 void car_cache_step_deltas(CarSlot *cars, int count);
@@ -347,7 +348,7 @@ void update_car_physics(CarSlot *cars, int count)
         CarPhys *phys;
         slot->phys.f690 = curve_eval_i32((char *)slot + 0x230, slot->phys.engine_speed);
         phys = &slot->phys;
-        phys->f694 = ({ long long _p = (long long)(slot->phys.cfg.engine_brake_slope) * (int)(slot->phys.engine_speed); if (_p < 0) _p += 4095; (int)(_p >> 12); });
+        phys->f694 = MUL_FX12(slot->phys.cfg.engine_brake_slope, slot->phys.engine_speed);
     }
 
     update_car_wheel_loads(cars, count);
@@ -403,34 +404,23 @@ void update_car_physics(CarSlot *cars, int count)
 /* Sets the car body's position and pitch/roll basis from its four wheels'
  * ground heights. */
 
-#define VOL_I32(x) (*(volatile int *)&(x))
-
 void car_update_body_pose(CarPhys *car)
 {
     CarCfg *cfg = &car->cfg;
-    int z_l, z_r, fz, dl, dr;
+    int z_l, z_r, fz;
 
-    dl = (VOL_I32(car->w[2].ground_height) - VOL_I32(car->w[0].ground_height)) * cfg->c14;
-    if (dl < 0) dl += 4095;
-    dr = (VOL_I32(car->w[3].ground_height) - VOL_I32(car->w[1].ground_height)) * cfg->c14;
-    z_l = VOL_I32(car->w[0].ground_height) + (dl >> 12);
-    if (dr < 0) dr += 4095;
-    z_r = dr >> 12;
-    __asm__ volatile (""); /* kept: the plain form compiles differently */
-    {
-        int x = VOL_I32(car->pos[0]), y = VOL_I32(car->pos[1]);
-        fz = VOL_I32(car->w[0].ground_height) + VOL_I32(car->w[1].ground_height);
-        VOL_I32(car->body_pos[0]) = x;
-        z_r += VOL_I32(car->w[1].ground_height);
-        VOL_I32(car->body_pos[1]) = y;
-    }
-    VOL_I32(car->body_pos[2]) = (z_l + z_r) / 2;
+    z_l = car->w[0].ground_height + FMUL32(car->w[2].ground_height - car->w[0].ground_height, cfg->c14);
+    z_r = car->w[1].ground_height + FMUL32(car->w[3].ground_height - car->w[1].ground_height, cfg->c14);
 
-    car->ground_pitch = atan2_long((fz - (VOL_I32(car->w[2].ground_height) + VOL_I32(car->w[3].ground_height))) / 2, cfg->c10);
+    car->body_pos[0] = car->pos[0];
+    car->body_pos[1] = car->pos[1];
+    fz = car->w[0].ground_height + car->w[1].ground_height;
+    car->body_pos[2] = (z_l + z_r) / 2;
+
+    car->ground_pitch = atan2_long((fz - (car->w[2].ground_height + car->w[3].ground_height)) / 2, cfg->c10);
     car->ground_roll = atan2_long(z_l - z_r, cfg->c12);
     build_euler_basis(car->body_axis_x, car->body_axis_y, car->body_axis_z, car->ground_pitch, car->ground_roll, car->yaw);
 }
-#undef VOL_I32
 
 extern int k_gtmain_yaw_spring_stiffness_tbl[];
 extern int k_gtmain_yaw_damping_gain_tbl[];

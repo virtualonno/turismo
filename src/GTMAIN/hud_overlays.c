@@ -84,10 +84,10 @@ extern short k_gtmain_split_hud_p1_pos_rect[];
 extern void *g_gtmain_ot_cur_prio2_hud;
 void draw_meter(int ctx, int x, int y, char *car);
 void draw_wheel_icon(unsigned int *ot, int x, int y, CarSlot *car);
-void draw_race_status_banner(int ot, int y, void *context);
+struct BannerRenderCtx;
+void draw_race_status_banner(int ot, int y, struct BannerRenderCtx *context);
 void draw_race_position(int ot, int x, int y, short *box, char *car);
-struct LapCounterCarSlot;
-void draw_lap_counter(void *ot, int x, int y, struct LapCounterCarSlot *car);
+void draw_lap_counter(void *ot, int x, int y, CarSlot *car);
 
 #ifdef VERSION_EU
 #define OFF_STEP 4
@@ -242,11 +242,11 @@ int draw_race_hud(int ot)
 #ifdef VERSION_EU
     draw_meter(ot, 238, 158, p);
     draw_race_status_banner(ot, 68, p);
-    draw_lap_counter((void *)ot, 16, 8, (struct LapCounterCarSlot *)p);
+    draw_lap_counter((void *)ot, 16, 8, (CarSlot *)p);
 #else
     draw_meter(ot, 238, 150, p);
     draw_race_status_banner(ot, 68, p);
-    draw_lap_counter((void *)ot, 16, 16, (struct LapCounterCarSlot *)p);
+    draw_lap_counter((void *)ot, 16, 16, (CarSlot *)p);
 #endif
 #ifdef VERSION_US
     draw_player_race_position_us(ot, p, 0);

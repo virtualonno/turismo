@@ -1,7 +1,7 @@
 #ifndef SHADOW_H
 #define SHADOW_H
 
-typedef struct {
+typedef struct ShadowMesh {
     unsigned short num_tris;
     unsigned short num_quads;
     unsigned short shift;

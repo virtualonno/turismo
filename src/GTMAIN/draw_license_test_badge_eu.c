@@ -4,7 +4,8 @@
 #include "license_icon.h"
 extern Icon k_gtmain_license_tier_icons[];
 extern unsigned char *license_group_ranks(void);
-extern void draw_sprite(void *, unsigned int *, int, int, int);
+struct TextureSprite;
+extern void draw_sprite(struct TextureSprite *, unsigned int *, int, int, int);
 extern void *draw_rect_outline(void *, const void *, unsigned int);
 extern int menu_gray_color(int);
 extern void font_set_tint(unsigned int);

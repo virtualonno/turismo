@@ -15,7 +15,7 @@
     ".set reorder" \
     : : "r"(val))
 
-typedef struct {
+typedef struct CourseBlockCam {
     char lead_padding[0x28];
     short scale;
     short shift;
@@ -28,7 +28,7 @@ typedef struct {
     long lv[3];
 } Camera;
 
-typedef struct {
+typedef struct CourseBlockTarget {
     char lead_padding[0x2c];
     int w;
     int x, y, z;

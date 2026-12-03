@@ -1,6 +1,7 @@
 /* Loads a page background: an archive's CLUT and six tiles into VRAM, then sets the background texture. */
 #include "heap.h"
 #include "gt_crt.h"
+#include "page_background.h"
 #include "gtmenu_internal.h"
 
 typedef struct {
@@ -8,36 +9,10 @@ typedef struct {
     short stride_pair;
 } BgTileField;
 
-typedef struct {
-    unsigned int mode;
-    short x;
-    short y;
-    short w;
-    short h;
-} BgTexRect;
-
-typedef struct {
-    struct {
-        unsigned int clut_x : 6;
-        unsigned int clut_y : 9;
-        unsigned int clut_pad : 1;
-        unsigned int tp_x : 4;
-        unsigned int tp_y : 1;
-        unsigned int abr : 2;
-        unsigned int tp : 2;
-        unsigned int tp_pad : 7;
-    } b;
-    BgTexRect rect;
-    signed char fade_state;
-    signed char fade_flag;
-    short fade_timer;
-} BackgroundTexture;
-
 extern BgTileField k_gtmenu_bg_tile_x_offsets[6];
 extern BgTileField k_gtmenu_bg_tile_y_offsets[6];
 extern BgTileField k_gtmenu_bg_tile_widths[6];
 extern BgTileField k_gtmenu_bg_tile_heights[6];
-extern BackgroundTexture g_gtmenu_bg_tex_state;
 extern BgTexRect g_gtmenu_bg_tex_rect;
 
 int load_background_image(const char *name, unsigned int clut_xy, unsigned int img_xy)
@@ -79,11 +54,11 @@ int load_background_image(const char *name, unsigned int clut_xy, unsigned int i
     tex = &g_gtmenu_bg_tex_state;
     tex->fade_flag = 1;
     tex->fade_timer = 2;
-    tex->b.clut_x = clut_x_slot;
-    tex->b.clut_y = clut_y;
-    tex->b.tp_x = img_x >> 6;
-    tex->b.tp_y = img_y >> 8;
-    tex->b.abr = 1;
-    tex->b.tp = 0;
+    tex->u.b.clut_x = clut_x_slot;
+    tex->u.b.clut_y = clut_y;
+    tex->u.b.tp_x = img_x >> 6;
+    tex->u.b.tp_y = img_y >> 8;
+    tex->u.b.abr = 1;
+    tex->u.b.tp = 0;
     return 0;
 }

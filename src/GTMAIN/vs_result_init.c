@@ -31,23 +31,21 @@ enum {
 int vs_result_init(void)
 {
     struct GTScreenDescriptor *screen;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    char *title;
-#endif
+    char *text;
     int winner;
     struct ResultMenu *menu = &RESULT_MENU;
 
     __asm__("" : "=r"(screen) : "0"(&vs_result_screen));
 #if defined(VERSION_US) || defined(VERSION_EU)
-    __asm__("" : "=r"(title) : "0"(g_gtmain_loc_string_block + 0x76a));
-    screen->title = title;
+    text = g_gtmain_loc_string_block + 0x76a;
+    screen->title = text;
     winner = menu->new_record;
     switch (winner) {
     case 0:
-        screen->title = title - 0x30;
+        screen->title = text - 0x30;
         break;
     case 1:
-        screen->title = title - 0x18;
+        screen->title = text - 0x18;
         break;
     }
 #else
@@ -64,8 +62,10 @@ int vs_result_init(void)
 #endif
     winner = menu->total;
     format_race_time(menu->total_text, winner);
-    menu->car_name = (char *)car_name_by_index(((unsigned short *)menu->total_records)[4]);
-    menu->course_name = strip_arcade_course_prefix((char *)course_name_by_index(current_course));
+    text = (char *)car_name_by_index(((unsigned short *)menu->total_records)[4]);
+    menu->car_name = text;
+    text = (char *)course_name_by_index(current_course);
+    menu->course_name = strip_arcade_course_prefix(text);
     result_start_music(RESULT_MUSIC_VS_BATTLE);
     return 0;
 }

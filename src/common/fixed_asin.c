@@ -57,9 +57,8 @@ int fixed_atan2(int x, int y)
     }
     MIPS_DIV_START(num, den);
     oct = 0;
-    __asm__("" : "=r"(oct) : "0"(oct));
     if (x < 0) {
-        oct = 4;
+        oct |= 4;
     }
     if (y < 0) {
         oct |= 2;

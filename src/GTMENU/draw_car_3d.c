@@ -7,7 +7,7 @@
 #include "car_model_render.h"
 #include "gtmenu_internal.h"
 
-int select_model_lod(ModelLodTable *tbl, int *pos, int fov_scale);
+int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
 void gte_load_clip_planes(RenderCtx *ctx);
 unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
@@ -64,7 +64,7 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     approx_dist = axis_dist;
 
     fov_scale = p1->cam_cfg[7] << 4;
-    lod = select_model_lod((ModelLodTable *)lod_tbl, p2->rel_pos, fov_scale);
+    lod = select_lod((ModelLodTable *)lod_tbl, p2->rel_pos, fov_scale);
     if (lod == -1) {
         return -1;
     }

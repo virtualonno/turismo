@@ -4,23 +4,25 @@
 #include "scroll_menu.h"
 
 #ifdef VERSION_US
-extern int tune_setup_pages;
+struct SetupPage;
+extern struct SetupPage *tune_setup_pages[3];
 int tune_setup_page(int index)
 {
-    return ((int *)&tune_setup_pages)[index];
+    return (int)tune_setup_pages[index];
 }
 #endif
 
 #ifdef VERSION_US
 extern char *g_gtmain_us_menu_command_input_ptr;
 extern char g_gtmain_us_tune_sub_active[];
-extern int tune_setting_selection;
+struct TuneSettingSelection;
+extern struct TuneSettingSelection tune_setting_selection;
 extern unsigned char k_gtmain_setup_suspension_slider_counts[8], k_gtmain_setup_engine_slider_counts[4], k_gtmain_setup_aero_slider_counts[4];
-extern int tune_suspension_settings[6], tune_engine_settings[2], tune_aero_settings[1];
+extern SettingItem *tune_suspension_settings[6], *tune_engine_settings[2], *tune_aero_settings[1];
 extern char *k_gtmain_setup_suspension_titles[6], *k_gtmain_setup_engine_titles[2], *k_gtmain_setup_aero_titles[1];
-extern int tune_suspension_details[6], tune_engine_details[2], tune_aero_details[1];
+extern char *tune_suspension_details[6], *tune_engine_details[2], *tune_aero_details[1];
 extern unsigned char k_gtmain_setup_suspension_diagram_styles[8], k_gtmain_setup_engine_diagram_styles[4], k_gtmain_setup_aero_diagram_styles[4];
-extern char tune_viewport_cursor[];
+extern struct TuneViewportCursor tune_viewport_cursor;
 extern char g_gtmain_us_tune_category_index[];
 extern char g_gtmain_str_tune_setup_title[];
 int tune_setting_input();
@@ -36,7 +38,8 @@ struct MenuScreen g_gtmain_str_max_power = {
     menu_screen_noop,
     9,
 };
-extern char tune_part_summary_screen[28];
+struct GTScreenDescriptor;
+extern struct GTScreenDescriptor tune_part_summary_screen;
 extern void setup_load_all_pages(void), menu_bgm_poll(void);
 extern void menu_set_fade_speed(int), menu_play_sfx(int);
 struct GTScreenDescriptor;
@@ -70,7 +73,7 @@ int tune_setup_input_us(void)
         state = (struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active;
         if (!state->active) {
             menu_set_fade_speed(0);
-            switch (tune_icon_menu_input((MenuCursor *)tune_viewport_cursor, (PadState *)input->selection)) {
+            switch (tune_icon_menu_input((MenuCursor *)&tune_viewport_cursor, (PadState *)input->selection)) {
             case SCROLL_MENU_CANCEL:
                 menu_play_sfx(2);
                 result = 1;
@@ -79,7 +82,7 @@ int tune_setup_input_us(void)
                 if (input->pressed & 0x800) {
                     menu_play_sfx(1);
                     result = 6;
-                    menu_stack_replace((struct GTScreenDescriptor *)tune_part_summary_screen);
+                    menu_stack_replace(&tune_part_summary_screen);
                     state->active = 0;
                     break;
                 }
@@ -103,7 +106,7 @@ int tune_setup_input_us(void)
                 if (input->pressed & 0x800) {
                     menu_play_sfx(1);
                     result = 6;
-                    menu_stack_replace((struct GTScreenDescriptor *)tune_part_summary_screen);
+                    menu_stack_replace(&tune_part_summary_screen);
                     state->active = 0;
                 } else if (input->pressed & 0x80) {
                 back:
@@ -115,23 +118,23 @@ int tune_setup_input_us(void)
                 switch (*kind) {
                 case TUNE_SUSPENSION:
                     g_gtmain_str_max_power.title = k_gtmain_setup_suspension_titles[index];
-                    item = tune_suspension_settings[index];
-                    ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = tune_suspension_details[index];
+                    item = (int)tune_suspension_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = (int)tune_suspension_details[index];
                     style = k_gtmain_setup_suspension_diagram_styles[index];
                     value = k_gtmain_setup_suspension_slider_counts[index];
                     break;
                 case TUNE_ENGINE:
                     g_gtmain_str_max_power.title = k_gtmain_setup_engine_titles[index];
-                    item = tune_engine_settings[index];
-                    ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = tune_engine_details[index];
+                    item = (int)tune_engine_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = (int)tune_engine_details[index];
                     style = k_gtmain_setup_engine_diagram_styles[index];
                     value = k_gtmain_setup_engine_slider_counts[index];
                     break;
                 case TUNE_AERO:
                 default:
                     g_gtmain_str_max_power.title = k_gtmain_setup_aero_titles[index];
-                    item = tune_aero_settings[index];
-                    ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = tune_aero_details[index];
+                    item = (int)tune_aero_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = (int)tune_aero_details[index];
                     style = k_gtmain_setup_aero_diagram_styles[index];
                     value = k_gtmain_setup_aero_slider_counts[index];
                     break;
@@ -165,8 +168,9 @@ int menu_gray_color(int level);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 void tune_help_text_draw(int ot, int text, int x, int y, int shade);
 int tune_setup_page(int kind);
-void tune_icon_menu_draw(int ot, void *menu, int center_x, int top_y, int screen_state, int intensity, int focused);
-void setup_page_draw(int layer, void *menu, int x, int y, int fb_y, int alpha, int flags);
+struct SetupPageMenu;
+void tune_icon_menu_draw(int ot, TuneIconScrollMenu *menu, int center_x, int top_y, int screen_state, int intensity, int focused);
+void setup_page_draw(int layer, struct SetupPageMenu *menu, int x, int y, int fb_y, int alpha, int flags);
 int car_name_by_index(int car_index);
 void font_set_face(int font);
 void font_set_mode(int mode);
@@ -221,9 +225,10 @@ int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)
 #endif
 
 #ifdef VERSION_EU
-extern int tune_setup_pages;
+struct SetupPage;
+extern struct SetupPage *tune_setup_pages[3];
 int tune_setup_page(int index)
 {
-    return ((int *)&tune_setup_pages)[index];
+    return (int)tune_setup_pages[index];
 }
 #endif

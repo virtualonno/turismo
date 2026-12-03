@@ -30,7 +30,7 @@ typedef struct {
     unsigned int sxy;        /* 12..15 */
 } SceneSubVert;
 
-typedef struct {
+typedef struct SceneMeshRenderCtx {
     CameraView *camera;       /* 0 */
     short scr_w;              /* 4 */
     short scr_h;              /* 6 */
@@ -82,7 +82,7 @@ typedef struct {
     SxyWord sxy;      /* 12..15 */
 } SceneSubdivVert;
 
-typedef struct {
+typedef struct SceneMeshClippedCtx {
     CameraView *camera;           /* 0 */
     short scr_w;                  /* 4 */
     short scr_h;                  /* 6 */

@@ -14,7 +14,7 @@
 #define CURRENT_CAR g_gtos_current_car_setting_ptr
 #define OWNED_PARTS g_gtmain_jp_owned_parts_ptr
 #define PART_DATA g_gtos_jp_shared_scratch_buf
-#define PART_COUNT get_part_count
+#define PART_COUNT car_db_section_count
 #endif
 
 extern int CURRENT_CAR;

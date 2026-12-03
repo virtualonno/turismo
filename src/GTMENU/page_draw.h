@@ -19,6 +19,8 @@ extern MenuPageDocState g_gtmenu_page_doc_list;
 typedef struct {
     unsigned short left;
     unsigned short right;
+    unsigned short top;
+    unsigned short bottom;
 } PageBounds;
 
 typedef struct {

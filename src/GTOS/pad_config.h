@@ -2,6 +2,7 @@
 #define GTOS_PAD_CONFIG_H
 
 #include "pad_action_rear_view.h"
+#include "pad_bind_actions.h"
 
 /* Pad types a configuration holds bindings for. */
 enum {
@@ -72,5 +73,13 @@ struct PadConfig {
 extern struct PadBindings k_gtos_default_digital_ctrl_cfg;
 extern struct AnalogPadConfig k_gtos_default_analog_ctrl_cfg;
 extern struct NegconConfig k_gtos_default_negcon_ctrl_cfg;
+
+typedef struct PadProfile {
+    unsigned char initialized;
+    PadActionMap digital;
+    PadActionMap negcon;
+    unsigned char negcon_calib[7];
+    AnalogBindings analog;
+} PadProfile;
 
 #endif

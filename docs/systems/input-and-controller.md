@@ -19,7 +19,7 @@ In `src/lib/libpad/padcmd.c`, the Western `4.2-patches` command state machine im
 
 Keep three addressing layers distinct: **physical controller port/multitap slot** (Port 1 slots `A..D`, Port 2 slots `A..D`), **`LIBPAD` port number** (`0x00..0x03` for Port 1, `0x10..0x13` for Port 2), and **game player assignment** (Player 1 maps to logical slot `0` / `LIBPAD` port `0x00`; Player 2 maps to logical slot `4` / `LIBPAD` port `0x10`).
 
-Every executable initializes `LIBPAD` with two 64-byte receive buffers (128 bytes total) via `PadInitDirect(buf, buf + 64)` and starts background VSync communication with `PadStartCom()` (`src/BOOT/pad_vsync.c`, `src/GTOS/pad_sys_init.c`, `src/GTMENU/pad_hw_init.c`, `src/GTMAIN/pad_init_direct.c`, `src/GTEND/pad_vsync_init.c`):
+Every executable initializes `LIBPAD` with two 64-byte receive buffers (128 bytes total) via `PadInitDirect(buf, buf + 64)` and starts background VSync communication with `PadStartCom()` (`src/BOOT/pad_vsync.c`, `src/GTOS/pad_sys_init.c`, `src/GTMENU/vsync_mgr_init.c`, `src/GTMAIN/pad_init_direct.c`, `src/GTEND/pad_vsync_init.c`):
 
 - **Latched 8-Port Snapshot (`pad_poll_all`, `src/GTMENU/pad_poll_all.c:24-42`):** Copies 128 bytes from the live `LIBPAD` receive buffer into a latched working buffer (`g_gtmenu_pad_latched_buf`), scans all **8 logical slots** (`0..3` on Port 1, `4..7` on Port 2) via `pad_scan_ports`, computes the connection-change bitmask `diff = mask ^ cur`, records each connected slot's device byte in `types[8]`, and tallies connected device families across `counts[16]` (a latched software copy, not a demonstrated atomic hardware transaction).
 - **Multitap Packet Unpacking (`pad_get_raw_buf`, `src/GTMENU/pad_raw.c`):** Selects Port 1 (`+0`) or Port 2 (`+64`) via `(idx >> 2) << 6`. If the port header's high nibble equals `0x80` (PlayStation Multitap), it advances into sub-slot `((idx & 3) << 3) + 2` (8 bytes per sub-port after the 2-byte Multitap header).
@@ -50,7 +50,7 @@ In `GTMAIN`, `PlayerPad` (`include/player_pad.h`) holds mapped `buttons`, `analo
 - `decode_car_controls` (`src/GTMAIN/race_cars_step.c`) records or replays frames through `struct InputStream` (`src/GTMAIN/input_stream.h`), converts analog pedals from a 4-bit quantized value (`0..15`) into 4.12 fixed point via lookup table `k_gtmain_replay_throttle_lut[16]` (`0x0000, 0x0111, 0x0222, ..., 0x1000`), and scales analog steering by `-(pad->steer << 6)`.
 - **Regional conditional change (`#if defined(VERSION_US) || defined(VERSION_EU)`):** In **Japan**, `decode_car_controls` tests `(flags & 2) == 0` (the analog-throttle bit) for **both** throttle and brake, coupling brake input mode to throttle input mode. **North America and Europe** test `(flags & 4) == 0` independently for the brake branch.
 
-## Vibration Actuators (`src/GTMAIN/player_pad_update_actuators.c`, `car_vibration.c`)
+## Vibration Actuators (`src/GTMAIN/player_pad_update_actuators.c`, `src/GTMAIN/race_cars_step.c`)
 
 Actuator polling runs through a shared 8-slot `PadMgr` (`player_pad_update_actuators` in `src/GTMAIN/player_pad_update_actuators.c`, `pad_poll_actuator` in `src/GTEND/pad_poll_actuator.c`, plus equivalent units in `GTOS` and `GTMENU`):
 
@@ -68,7 +68,7 @@ Actuator polling runs through a shared 8-slot `PadMgr` (`player_pad_update_actua
 Each `PadState` (`include/player_pad.h`) tracks 16 independent per-button `KeyRepeat` timers (`delay`, `repeat`, `count`), initialized from a packed 4-byte timing word:
 
 - **`BOOT`, `GTOS`, `GTMENU`, `GTEND`:** Default `0x00000A1E` — **`30`-tick initial delay, `10`-tick repeat interval** (`src/GTOS/title_screen.c`, `src/GTEND/pad_driver.c`).
-- **`GTMAIN` (`init_player_pads`, `src/GTMAIN/player_pad_axes_reset.c`):** Halves `g_gtmain_pad_repeat_timing` to **`15`-tick initial delay, `5`-tick repeat interval** so in-race menus step at the same cadence during 30 Hz / 25 Hz race ticks.
+- **`GTMAIN` (`init_player_pads`, `src/GTMAIN/player_pad_axes_reset.c`):** Halves `g_key_repeat_default` to **`15`-tick initial delay, `5`-tick repeat interval** so in-race menus step at the same cadence during 30 Hz / 25 Hz race ticks.
 
 ## Shutdown Before `Exec`
 

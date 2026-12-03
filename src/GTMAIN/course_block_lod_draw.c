@@ -8,14 +8,14 @@ typedef struct {
     void *flares;
     char after_flares_padding[0x42 - 0x2c];
     unsigned short n_flares;
-} CourseMesh;
+} CourseLodMesh;
 
-typedef struct {
+typedef struct CourseBlockObj {
     char before_mesh_padding[0xa4];
-    CourseMesh mesh;
+    CourseLodMesh mesh;
 } CourseBlockObj;
 
-typedef struct {
+typedef struct CourseDrawCtx {
     char before_obj_padding[0x3a0];
     CourseBlockObj *obj;
     void *mesh;
@@ -23,7 +23,9 @@ typedef struct {
 } CourseDrawCtx;
 
 int draw_course_light_flares();
-void setup_course_block_matrix(void *c, void *t);
+struct CourseBlockCam;
+struct CourseBlockTarget;
+void setup_course_block_matrix(struct CourseBlockCam *c, struct CourseBlockTarget *t);
 
 void draw_course_block_lod(CourseDrawCtx *ctx, CourseBlockObj *block)
 {

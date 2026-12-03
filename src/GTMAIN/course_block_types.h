@@ -139,10 +139,20 @@ typedef struct {
 } CourseBlockMesh;
 
 typedef struct {
-    unsigned char before_lod_padding[148]; /* 0..147 */
-    CourseBlockMesh *lod_mesh;             /* 148 */
-    int after_lod_padding[3];              /* 152..163 */
-    CourseBlockMesh main_mesh;             /* 164 */
+    int xz[4][2];
+    int y0;
+    int y1;
+} CourseBox;
+
+typedef struct {
+    int lead_padding[3];                   /* 0..11 */
+    int flags;                             /* 12..15 */
+    unsigned char before_box_padding[52];  /* 16..67 */
+    CourseBox box[2];                      /* 68..147 (0x44, 0x6c) */
+    CourseBlockMesh *lod_mesh;             /* 148 (0x94) */
+    int after_lod_padding[2];              /* 152..159 */
+    unsigned short *vis;                   /* 160 (0xa0) */
+    CourseBlockMesh main_mesh;             /* 164 (0xa4) */
 } CourseBlock;
 
 typedef struct {

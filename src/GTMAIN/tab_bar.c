@@ -34,7 +34,7 @@ static int tab_bar_step_anim(struct TabBar *bar)
     return -1;
 }
 
-typedef struct {
+typedef struct MenuButtons {
     unsigned short lead_unused[2];
     unsigned short pressed;
     unsigned short between_pressed_and_held_unused;
@@ -130,8 +130,8 @@ struct TabBarDrawItem {
     TextureSprite *img;
     int arg;
 };
-void draw_sprite_scaled(void *sprite, char *ot, int x, int y, int shade_in, int scale);
-void draw_sprite(void *sprite, unsigned int *ot, int x, int y, int shade_arg);
+void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale);
+void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade_arg);
 int menu_gray_color(int level);
 void font_set_tint(unsigned int rgb);
 void font_set_face(int font);

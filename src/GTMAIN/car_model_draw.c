@@ -76,7 +76,8 @@ struct CarModelRenderCtx {
 extern struct ImageEntry g_gtmain_car_image_entries[];
 int car_body_render(void *, void *, int);
 void wheel_mesh_render(void *, int, int);
-void car_shadow_render(void *, void *);
+struct ShadowRenderCtx;
+void car_shadow_render(struct ShadowRenderCtx *, struct ShadowMesh *);
 
 int draw_car_model(struct CarModelRenderCtx *out, struct CarRenderInput *in, int mode)
 {

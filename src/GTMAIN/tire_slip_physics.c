@@ -8,8 +8,14 @@
 #include "gtmain_internal.h"
 
 /* Builds a car spec's engine and gearbox and its gear chart into chart. */
-void engine_build_torque_curve(void *car, void *eng, void *ctx);
-void car_build_transmission(void *, void *, void *, int);
+struct CarSpec;
+struct EnginePhys;
+struct SignedDynoCurve;
+void engine_build_torque_curve(struct CarSpec *car, struct EnginePhys *eng, void *ctx);
+struct TransmissionCarSpec;
+struct Transmission;
+struct EngineCurve;
+void car_build_transmission(struct TransmissionCarSpec *, struct Transmission *, struct EngineCurve *, int);
 void build_gear_chart(void *, void *, void *);
 
 void car_calc_gear_chart(void *spec, void *chart)
@@ -25,7 +31,7 @@ void car_calc_gear_chart(void *spec, void *chart)
 /* Builds a car spec's engine and gearbox, samples its dyno curve into curve and its gear
  * chart into chart, and returns the curve's peak power. */
 
-void engine_sample_dyno(void *eng, void *out);
+void engine_sample_dyno(struct EnginePhys *eng, struct SignedDynoCurve *out);
 
 int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve)
 {
@@ -217,7 +223,7 @@ static void physics_unpack_constants(void)
     g_gtmain_aero_drag_curve.ys = g_gtmain_rolling_drag_coeff_ys;
 }
 
-void physics_init_tables(void)
+void physics_init_tables(int unused)
 {
     int i;
 
@@ -1467,11 +1473,7 @@ void step_car_dynamics(CarSlot *cars, int count)
 
         sum_load = 0;
         for (k = 0; k < 4; k++) {
-            sum_load += ({
-                long long _p = (long long)(int)sub->w[k].force_total * (long long)(int)g_gtmain_surface_drag_scale_q12[sub->w[k].surface];
-                if (_p < 0) _p += 4095;
-                (int)(_p >> 12);
-            });
+            sum_load += MUL_FX12((int)sub->w[k].force_total, (int)g_gtmain_surface_drag_scale_q12[sub->w[k].surface]);
         }
 
         if (sub->fwd_speed > 0) {
@@ -1481,11 +1483,7 @@ void step_car_dynamics(CarSlot *cars, int count)
         } else {
             drag_c = 0;
         }
-        PHYS_SCRATCH->car[i].drag = ({
-            long long _p = (long long)(int)drag_c * (long long)(int)sum_load;
-            if (_p < 0) _p += 4095;
-            (int)(_p >> 12);
-        });
+        PHYS_SCRATCH->car[i].drag = MUL_FX12(drag_c, sum_load);
     }
 
     for (i = 0; i < count; i++) {
@@ -1500,7 +1498,7 @@ void step_car_dynamics(CarSlot *cars, int count)
 
     for (i = 0; i < count; i++) {
         CarPhys *sub = &cars[i].phys;
-        *(volatile int *)0x1f800000 = sub->dt >> 1;
+        ((volatile PhysScratch *)PHYS_SCRATCH)->step_time = sub->dt >> 1;
         for (j = 0; j < 2; j++) {
             car_integrate_axle_speed(sub, i, j);
         }
@@ -1561,7 +1559,7 @@ void step_car_dynamics(CarSlot *cars, int count)
 
     for (i = 0; i < count; i++) {
         CarPhys *sub = &cars[i].phys;
-        *(volatile int *)0x1f800000 = sub->dt - (sub->dt >> 1);
+        ((volatile PhysScratch *)PHYS_SCRATCH)->step_time = sub->dt - (sub->dt >> 1);
         for (j = 0; j < 2; j++) {
             car_integrate_axle_speed(sub, i, j);
         }

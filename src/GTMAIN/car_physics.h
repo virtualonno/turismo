@@ -66,7 +66,6 @@ typedef struct {
 
 /* A piecewise-linear curve of count points, read by curve_eval_i32. */
 #include "linear_curve.h"
-typedef LinearCurve EngineCurve;
 
 typedef struct {
     /* the body's footprint: lengths ahead of and behind pos, full width */
@@ -101,7 +100,7 @@ typedef struct {
     int pitch_lever_inv_inertia_r; /* rear wheelbase arm / pitch inertia */
     int roll_lever_inv_inertia_f;  /* front half-track / roll inertia */
     int roll_lever_inv_inertia_r;  /* rear half-track / roll inertia */
-    EngineCurve torque_curve;
+    LinearCurve torque_curve;
     char after_torque_curve_gap[0x100 - 0x80];
     unsigned short rev_limit;   /* rpm */
     unsigned short idle_rpm;

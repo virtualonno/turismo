@@ -13,6 +13,7 @@
 
 typedef struct McDirFrame McDirFrame;
 typedef struct ReplayFileHeader ReplayFileHeader;
+struct DIRENTRY;
 struct MenuInput;
 struct SettingData;
 
@@ -29,16 +30,13 @@ extern char k_gtmain_mc_load_setting_title[];
 extern char k_gtmain_mc_save_game_label[];
 extern char k_gtmain_mc_load_game_label[];
 #ifdef VERSION_US
-#define mc_choice_input_gtos mc_prompt_input_us
 #define replay_load_list_input replay_load_list_input
 #define mc_replay_rename_input mc_replay_rename_input
 #define setting_load_list_input setting_load_list_input
-#define setting_load_slot setting_load_slot_us
 #define MC_DRAW_27 setting_save_list_draw_us
 #define MC_DRAW_28 setting_name_draw_us
 #define MC_DRAW_35 mc_setting_list_draw_us
 #elif defined(VERSION_EU)
-#define mc_choice_input_gtos mc_prompt_input_eu
 #define replay_load_list_input replay_load_list_input
 #define mc_replay_rename_input mc_replay_rename_input
 #define mc_replay_save_input mc_replay_save_input
@@ -71,10 +69,10 @@ extern char k_gtmain_mc_edit_replay_title[];
 extern char k_gtos_mc_title_load_replay_jp[];
 extern char k_gtos_mc_title_load_ghost_jp[];
 void apply_volume(void);
-void draw_kanji_string(int ot, int x, int y, int text);
-int kanji_string_width(int text);
-void mc_dialog_draw_line(int ot, int x, int y, int text, int fade);
-void mc_dialog_draw_two_lines_us(int ot, int x, int y, int first, int second, int fade);
+void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
+int kanji_string_width(unsigned char *text);
+void mc_draw_notice(int ot, int x, int y, int text, int fade);
+void mc_draw_two_line_notice(int ot, int x, int y, int first, int second, int fade);
 void MC_DRAW_27(struct SettingData *file, int ot, int x, int y, int state, int bright);
 void MC_DRAW_28(int ot, int x, int y, int state, int shade);
 void MC_DRAW_35(int ot, int x, int y, int state, int brightness);
@@ -130,7 +128,7 @@ void mc_clear_save_buffer(void);
 void mc_init_save_header(void);
 void mc_disable_cancel(void);
 void mc_enable_cancel(void);
-int mc_choice_input_gtos(unsigned short *pad, Choice *choice);
+int mc_choice_input(unsigned short *pad, Choice *choice);
 void mc_enter_state(int);
 void mc_update_status(void);
 int mc_handle_prompt_answer(int answer, int cancel_state, int cancel_sound, int first_state, int first_sound, int second_state, int second_sound);
@@ -184,7 +182,7 @@ int mc_screen_update(void)
 
     switch (mc->state) {
     case MC_STATE_SELECT_SLOT:
-        r = mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_0);
+        r = mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_0);
         if (r == MC_SEL_CANCEL) {
             menu_play_sfx(2);
             break;
@@ -371,7 +369,7 @@ int mc_screen_update(void)
     case MC_STATE_REPLAY_CORRUPT_OVERWRITE:
         mc_update_status();
         if (mc->status == MC_STATUS_OK) {
-            if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 45, 5, 0, 5) < 0) {
+            if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 45, 5, 0, 5) < 0) {
                 break;
             }
             return 0;
@@ -615,7 +613,7 @@ int mc_screen_update(void)
 
     case MC_STATE_REPLAY_SAVE_DONE:
         mc_update_status();
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
             break;
         }
         return 0;
@@ -632,7 +630,7 @@ int mc_screen_update(void)
             return 0;
         }
         mc_disable_cancel();
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 40, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 40, 5, 0, 5) < 0) {
             break;
         }
         return 0;
@@ -717,7 +715,7 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 33, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 33, 5, 0, 5) < 0) {
             break;
         }
         return 0;
@@ -729,7 +727,7 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 1, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 1, 5, 0, 5) < 0) {
             break;
         }
         return 0;
@@ -849,7 +847,7 @@ int mc_screen_update(void)
 
     case MC_STATE_SETTING_SAVE_DONE:
         mc_update_status();
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
             break;
         }
         return 0;
@@ -866,7 +864,7 @@ int mc_screen_update(void)
             return 0;
         }
         mc_disable_cancel();
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 29, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 29, 5, 0, 5) < 0) {
             break;
         }
         return 0;
@@ -892,7 +890,7 @@ int mc_screen_update(void)
 
     case MC_STATE_SLOT_INCOMPATIBLE:
         mc_update_status();
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
             break;
         }
         return 0;
@@ -903,7 +901,7 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 16, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 16, 5, 0, 5) < 0) {
             break;
         }
         return 0;
@@ -987,7 +985,7 @@ int mc_screen_update(void)
 
     case MC_STATE_LOAD_DONE:
         mc_update_status();
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
             break;
         }
         return 0;
@@ -1000,7 +998,7 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 1, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 1, 5, 0, 5) < 0) {
             break;
         }
         return 0;
@@ -1011,7 +1009,7 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 11, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 11, 5, 0, 5) < 0) {
             break;
         }
         return 0;
@@ -1044,7 +1042,7 @@ int mc_screen_update(void)
 
     case MC_STATE_SAVE_DONE:
         mc_update_status();
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
             break;
         }
         return 0;
@@ -1057,7 +1055,7 @@ int mc_screen_update(void)
             return 0;
         }
         mc_disable_cancel();
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 1, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 1, 5, 0, 5) < 0) {
             break;
         }
         return 0;
@@ -1068,7 +1066,7 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_choice_yes_no), 0, 3, 7, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_choice_yes_no), 0, 3, 7, 5, 0, 5) < 0) {
             break;
         }
         return 0;
@@ -1098,7 +1096,7 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
             break;
         }
         return 0;
@@ -1108,7 +1106,7 @@ int mc_screen_update(void)
         if (mc->status != expected) {
             goto return_to_card_poll;
         }
-        if (mc_handle_prompt_answer(mc_choice_input_gtos(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
             break;
         }
         return 0;
@@ -1136,8 +1134,8 @@ launch_replay:
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-#define MC_DRAW_LINE(ot, x, y, msg, bright)             mc_dialog_draw_line((int)(ot), (x), (y), (int)(msg), (bright))
-#define MC_DRAW_TWO_LINES(ot, x, y, m1, m2, bright)     mc_dialog_draw_two_lines_us((int)(ot), (x), (y), (int)(m1), (int)(m2), (bright))
+#define MC_DRAW_LINE(ot, x, y, msg, bright)             mc_draw_notice((int)(ot), (x), (y), (int)(msg), (bright))
+#define MC_DRAW_TWO_LINES(ot, x, y, m1, m2, bright)     mc_draw_two_line_notice((int)(ot), (x), (y), (int)(m1), (int)(m2), (bright))
 #define MC_CHOICE_SEL(n)                                (g_gtmain_mc_dialog_choices_##n.selected)
 #define MC_MSG_SELECT_SLOT              MC_STR(0xcc)
 #define MC_MSG_SEARCHING                MC_STR(0x131)

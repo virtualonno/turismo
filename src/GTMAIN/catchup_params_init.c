@@ -1,8 +1,8 @@
 #include "gtmain_internal.h"
 
 extern unsigned char g_gtmain_catchup_boost_cfg[3];
-extern int g_gtmain_catchup_boost_peak_gap;
-extern int g_gtmain_ai_trail_boost_peak_gap;
+extern volatile int g_gtmain_catchup_boost_peak_gap;
+extern volatile int g_gtmain_ai_trail_boost_peak_gap;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern int g_gtmain_ai_handicap_global_scale;
 #endif
@@ -45,11 +45,11 @@ void catchup_params_init(int enable)
 }
 int g_gtmain_catchup_boost_max_q12 = 819;
 int g_gtmain_catchup_boost_start_gap = 0xa0000;
-int g_gtmain_catchup_boost_peak_gap = 0x140000;
+volatile int g_gtmain_catchup_boost_peak_gap = 0x140000;
 int g_gtmain_ai_lead_slowdown_max_q12 = 409;
 int g_gtmain_ai_lead_slowdown_start_gap = 0xa0000;
 int g_gtmain_ai_lead_slowdown_peak_gap = 0x320000;
 int g_gtmain_ai_trail_boost_max_q12 = 409;
 int g_gtmain_ai_trail_boost_start_gap = 0x320000;
-int g_gtmain_ai_trail_boost_peak_gap = 0x640000;
+volatile int g_gtmain_ai_trail_boost_peak_gap = 0x640000;
 int g_gtmain_ai_base_handicap_q12 = 0x1000;

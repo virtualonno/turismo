@@ -10,8 +10,9 @@ extern char g_gtmain_str_total_time_2[];
 extern char k_gtmain_str_lap_time[];
 #endif
 int menu_palette_color(int index, int level);
-int menu_pulse_channel_gtmain(int channel, int scale);
-void draw_record_time(int layer, int x, int y, int fade, void *entry, const char *label, int colour);
+int menu_pulse_channel(int channel, int scale);
+struct TimeEntry;
+void draw_record_time(int layer, int x, int y, int fade, struct TimeEntry *entry, const char *label, int colour);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int face, char *text, int spacing);
 void font_set_face(int font);
@@ -35,7 +36,7 @@ void draw_course_times(int layer, int x, int y, int fade, int course, char *reco
     }
     font_set_tint(menu_palette_color(3, half));
     if (selected) {
-        font_set_tint(menu_palette_color(6, menu_pulse_channel_gtmain(PULSE_CH_R, half)));
+        font_set_tint(menu_palette_color(6, menu_pulse_channel(PULSE_CH_R, half)));
     }
     name = strip_arcade_course_prefix(course_name_by_index(find_course_by_name(name)));
     draw_spaced_text(layer, x - (font_text_width_spaced(2, name, 0) >> 1), y + 0x30, (int)name, 0);
@@ -55,7 +56,8 @@ extern signed char g_gtmain_records_selected_course;
 
 extern int g_gtmain_time_records_table_ptr;
 void draw_backdrop(int ot, int x, int y, int alpha);
-void menu_list_draw(void *out, int ot, void *choice, int x, int y, int alpha, int flags);
+struct MenuList;
+void menu_list_draw(void *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags);
 void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 int time_records_draw(int layer, int x, int y, int state, int alpha)

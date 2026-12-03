@@ -1,7 +1,6 @@
 #include "gt_render.h"
-#include "gtmenu_internal.h"
 
-/* Transposes a 3x3 rotation matrix; dst may be src. */
+/* Matrix library: transposes a 3x3 matrix into dst; dst may be src. */
 
 void matrix_transpose(short *dst, short *src)
 {
@@ -23,7 +22,7 @@ void matrix_transpose(short *dst, short *src)
     }
 }
 
-/* Multiplies two 3x3 rotation matrices on the GTE: dst = lhs * rhs, 4.12; dst may be either. */
+/* Matrix library: dst = lhs * rhs on the GTE, one rhs column per MVMVA; dst may be rhs. */
 
 void matrix_mul(short *dst, int *lhs, int *rhs)
 {

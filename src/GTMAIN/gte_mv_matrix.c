@@ -16,7 +16,7 @@ typedef struct {
     short vert[8][2];
 } ClipQuad;
 
-typedef struct {
+typedef struct ClipBox {
     short x;
     short y;
     char before_size_padding[14];

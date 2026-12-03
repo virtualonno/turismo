@@ -5,7 +5,7 @@ extern signed char g_gtmain_eu_mc_replay_max_blocks;
 extern char g_gtmain_eu_mc_replay_blocks_hdr[];
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
-void mc_dialog_draw_two_lines_us(int ot, int x, int y, int first, int second, int fade);
+void mc_draw_two_line_notice(int ot, int x, int y, int first, int second, int fade);
 void draw_arrow_right(int ot, int x, int y, int color);
 void draw_arrow_left(int ot, int x, int y, int color);
 void font_set_face(int font);
@@ -21,7 +21,7 @@ void mc_draw_replay_blocks(int ot, int x, int y, int fb_y, int fade)
     int offset;
     int color;
 
-    mc_dialog_draw_two_lines_us(ot, x, y, g_gtmain_eu_mc_replay_blocks_hdr, g_gtmain_eu_mc_replay_blocks_hdr + 27, fade);
+    mc_draw_two_line_notice(ot, x, y, g_gtmain_eu_mc_replay_blocks_hdr, g_gtmain_eu_mc_replay_blocks_hdr + 27, fade);
     blocks = g_gtos_replay_selected_blocks_eu[0];
     if (blocks >= 10) {
         text[0] = '1';

@@ -57,12 +57,6 @@ typedef struct ZoomCameraEvent {
     CameraPath path;
 } ZoomCameraEvent;
 
-struct CarSize {
-    unsigned char lead_padding[0x4c];
-    short shift;
-    short size;
-};
-
 int camera_distance(VECTOR *dir);
 
 void camera_place_zoom(RaceCamera *cam)

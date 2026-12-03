@@ -1,7 +1,7 @@
 #ifndef CLIP_POLY_CTX_H
 #define CLIP_POLY_CTX_H
 
-typedef struct {
+typedef struct ClipPolyCtx {
     int before_near_z_padding[2];
     unsigned short near_z;
     unsigned short after_near_z_padding;

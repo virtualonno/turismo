@@ -2,7 +2,7 @@
 #define TIM_BLOCK_H
 
 /* PS1 TIM CLUT or pixel block header (12 bytes), immediately followed by pixel/CLUT data. */
-typedef struct {
+typedef struct TimBlock {
     unsigned long bnum;
     unsigned short x;
     unsigned short y;

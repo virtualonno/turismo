@@ -1,15 +1,12 @@
 #ifdef VERSION_WEST
-int car_db_section_count(void)
+int car_db_section_count(int category)
 {
     return 0;
 }
 #ifdef VERSION_EU
-int get_part_count(void)
+int get_car_name_stub(void)
 {
     return 0;
 }
-asm("	.globl	get_car_name_stub
-get_car_name_stub = get_part_count
-");
 #endif
 #endif

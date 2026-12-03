@@ -5,7 +5,8 @@
 #include "gt_screen_descriptor.h"
 #include "screen_rect.h"
 
-extern struct InputState *g_gtos_active_menu_ctx;
+struct MenuContext;
+extern struct MenuContext *g_gtos_active_menu_ctx;
 extern void *g_gtos_lang_select_screen_us[7];
 extern struct GTScreenDescriptor g_gtos_exit_screen;
 extern signed char g_gtos_autoload_display_state_us;
@@ -28,9 +29,8 @@ signed char g_gtos_lang_select_state_us[4] = { 1, 0, 0, 0 };
 ScreenOffset g_gtos_lang_cursor_offsets_us[6] = {
     { 0, 0 }, { 0x00b8, 0x0029 }, { 0x00b8, 0x004b }, { 0x00b8, 0x006d }, { 0x00b8, 0x008e }, { 0x00b8, 0x00b0 }
 };
-asm("	.globl	g_gtos_lang_select_skip_flag
-g_gtos_lang_select_skip_flag = g_gtos_lang_select_state_us + 1
-");
+asm("\t.globl\tg_gtos_lang_select_skip_flag\n"
+    "g_gtos_lang_select_skip_flag = g_gtos_lang_select_state_us + 1\n");
 
 enum {
     AUTO_LOAD_DONE = 4,
@@ -44,7 +44,7 @@ int auto_load_update(void)
 {
     int ret = 0;
 
-    if (g_gtos_active_menu_ctx->active != 0) {
+    if (((struct InputState *)g_gtos_active_menu_ctx)->active != 0) {
         int res = auto_load_step();
         g_gtos_autoload_display_state_us = res;
         if (res == AUTO_LOAD_DONE) {

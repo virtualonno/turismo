@@ -2,7 +2,7 @@
 #define SOUND_ENTRY_DEF_H
 
 /* A sound effect table entry: its sample's SPU address, volume, pitch and envelope. */
-typedef struct {
+typedef struct SoundEntry {
     unsigned short ssa;
     short volume;
     unsigned short base_note;

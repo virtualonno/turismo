@@ -5,7 +5,7 @@ extern char k_gtmain_font_atlas_blob_jp[];
 void font_set_face(int font);
 void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
-void font_upload_sheet(void *info, unsigned int page, void *src);
+void font_upload_sheet(BitmapFontAtlas *info, unsigned int page, void *src);
 
 void font_init_alias(int page)
 {

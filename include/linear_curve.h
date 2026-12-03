@@ -2,7 +2,7 @@
 #define LINEAR_CURVE_H
 
 /* A piecewise-linear curve of count points evaluated by curve_eval_i32 / eval_engine_curve. */
-typedef struct {
+typedef struct LinearCurve {
     unsigned short count;
     char extrap_lo;
     char extrap_hi;

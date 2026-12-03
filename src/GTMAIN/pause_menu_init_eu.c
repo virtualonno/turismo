@@ -4,7 +4,7 @@ extern signed char g_gtmain_eu_pad1_unplug_frames, g_gtmain_eu_pad2_unplug_frame
 extern char g_gtmain_pause_selected_idx, g_gtmain_pause_item_count, g_gtmain_eu_pause_active;
 extern unsigned char *g_gtmain_pause_active_list_ptr;
 extern char *g_gtmain_us_pause_label_table[];
-extern int crt_strlen(char *text);
+extern int crt_strlen(const char *text);
 
 extern RECT g_gtmain_eu_pause_menu_box;
 

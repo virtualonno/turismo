@@ -36,7 +36,7 @@ int machine_select_update(void)
 {
     char *p = g_gtos_active_menu_ctx;
     signed char *p_car = &g_gtos_menu_cmd_maker_p1[0];
-    char *p_cur = &g_gtos_machine_select_list.selected;
+    char *p_cur = (char *)&g_gtos_machine_select_list + 1; /* offset of .selected */
     int r = 0;
 
     arcade_cursor_anim_tick();
@@ -47,7 +47,8 @@ int machine_select_update(void)
         switch (*p_st) {
         case MACHINE_SEL_STEP_MODEL:
         {
-            int v = menu_list_update(p_cur - 1, p + 2);
+            int v = menu_list_update((struct MenuList *)(p_cur - 1), (struct MenuInput *)(p + 2));
+            int c;
             switch (v) {
             case MENU_LIST_RESULT_CANCEL:
                 menu_play_sfx(2);
@@ -58,7 +59,7 @@ int machine_select_update(void)
             case MENU_LIST_RESULT_NONE:
             {
                 unsigned short btn = ((struct InputState *)p)->pressed;
-                int c = g_gtos_car_sel_color_idx[0];
+                c = g_gtos_car_sel_color_idx[0];
                 if (btn & 0x10) {
                     c--;
                     if (c < 0) {
@@ -72,7 +73,7 @@ int machine_select_update(void)
                     }
                 }
                 {
-                    register signed char *p_c __asm__("$16") = g_gtos_car_sel_color_idx;
+                    signed char *p_c = g_gtos_car_sel_color_idx;
                     if (c != *p_c) {
                         menu_play_sfx(0);
                     }
@@ -82,19 +83,14 @@ int machine_select_update(void)
             }
             case MENU_LIST_RESULT_MOVED:
             {
-                register signed char *p_tr __asm__("$16") = &g_gtos_car_sel_img_slot[0];
-                int car;
-                int c0;
-                car = *p_cur;
-                __asm__("" : "=r"(car) : "0"(car));
-                c0 = *p_car;
-                __asm__("" : "=r"(c0) : "0"(c0));
+                signed char *p_tr = &g_gtos_car_sel_img_slot[0];
+                c = *p_cur;
                 *p_tr ^= 1;
-                machine_load_image(c0, car, *p_tr);
-                machine_bind_banner_slot(machine_select_items, g_gtos_car_sel_p1_stats, car, *p_tr);
-                carcade_select_car_slot(car, 0);
-                g_gtos_car_sel_color_count[0] = arcade_car_color_count(*p_car, car);
-                g_gtos_car_sel_color_idx[0] = machine_default_color(g_gtos_car_sel_color_count[0], car, 0);
+                machine_load_image(*p_car, c, *p_tr);
+                machine_bind_banner_slot(machine_select_items, g_gtos_car_sel_p1_stats, c, *p_tr);
+                carcade_select_car_slot(c, 0);
+                g_gtos_car_sel_color_count[0] = arcade_car_color_count(*p_car, c);
+                g_gtos_car_sel_color_idx[0] = machine_default_color(g_gtos_car_sel_color_count[0], c, 0);
                 g_gtos_car_sel_rot_angle[0] = 3584;
                 break;
             }

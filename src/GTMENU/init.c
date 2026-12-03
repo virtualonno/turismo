@@ -18,7 +18,7 @@ void gtmenu_sound_init();
 void sound_init();
 void gtosInit(GtosSpuState *state);
 void pad_hw_init();
-int vsync_mgr_init();
+int vsync_mgr_init(int mode);
 void mc_events_open();
 
 void gtmenu_hw_init(void)

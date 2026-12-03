@@ -21,7 +21,7 @@ extern char g_gtmain_loc_string_block[];
 #endif
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 int menu_gray_color(int level);
-int menu_pulse_channel_gtmain(int channel, int scale);
+int menu_pulse_channel(int channel, int scale);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 void gtmain_replay_usage_bar_draw(unsigned int *ot, int x, int y, int alpha, int index, int saving);
 void font_set_face(int font);
@@ -88,7 +88,7 @@ void replay_list_draw(int ot, int x, int y, int state, int fade, int replay_op, 
         unsigned char *raw_pad;
 
         font_set_mode(0);
-        font_set_tint(menu_gray_color(menu_pulse_channel_gtmain(PULSE_CH_R, fade >> 1)));
+        font_set_tint(menu_gray_color(menu_pulse_channel(PULSE_CH_R, fade >> 1)));
         font_set_face(RACE_FONT_8);
         show_delete_prompt = 1;
         raw_pad = ((struct MenuContext *)pad)->pad_raw[0];

@@ -58,15 +58,26 @@ typedef struct {
     PageCursorPoint cur;
     PageCursorPoint saved;
     int flags;
-    unsigned char after_flags_padding[0x3C];
+    unsigned char after_flags_padding[0x10];
+    int f24;
+    int link_color;
+    int f2C;
+    int f30;
+    int cur_color;
+    int f38;
+    unsigned char pad3C[0x14];
     PageFontState font;
-    unsigned char pad5C[0x10];
+    unsigned short f5C;
+    unsigned short bottom;
+    unsigned char pad60[0x0C];
     void *f6C;
     unsigned char after_link_padding[0x08];
     unsigned short f78;
     unsigned short f7A;
     unsigned char pad7C[0x18];
     PageTexInfo tex;
+    unsigned char pad9C[0x14];
+    int fB0;
 } PageLayout;
 
 /* Cursor-anchored view of page layout state (g_gtmenu_page_cursor_state = g_gtmenu_page_layout + 8). */

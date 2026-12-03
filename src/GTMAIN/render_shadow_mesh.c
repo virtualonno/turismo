@@ -11,13 +11,13 @@
 #define SHADOW_GP0_FLAT_F4  (0x28 << 24)
 
 void matrix_transpose(short *dst, short *src);
-void matrix_mul(short *, void *, void *);
-void gte_set_rot_neg_y(void *);
-void matrix_scale(short *, void *, int);
+void matrix_mul(short *, int *, int *);
+void gte_set_rot_neg_y(unsigned int *);
+void matrix_scale(short *, int *, int);
 void matrix_shift_right(short *dst, short *src, int shift);
 void gte_load_clip_planes(unsigned int *ctx);
-unsigned int frustum_cull_points(void *, void *, int);
-void matrix_mul_svec(SVECTOR *, const void *, const SVECTOR *);
+unsigned int frustum_cull_points(FrustumView *, FrustumPoint *, int);
+void matrix_mul_svec(SVECTOR *, const MATRIX *, const SVECTOR *);
 int clip_poly_flat(void *);
 
 #include "shadow_render_ctx.h"

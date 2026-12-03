@@ -94,7 +94,8 @@ void *g_gtos_lang_select_screen_us[7] = {
     (void *)language_select_enter, (void *)menu_screen_noop, (void *)0xf
 };
 #endif
-extern char g_gtos_root_screen[];
+struct GTScreenDescriptor;
+extern struct GTScreenDescriptor g_gtos_root_screen;
 extern char g_gtos_lang_select_menu_ctx_buf[];
 struct MenuContext;
 struct GTScreenDescriptor;
@@ -109,7 +110,7 @@ int language_select(int skip_language)
 {
     g_gtos_lang_select_skip_flag = skip_language;
     root_screen_set_child((int)g_gtos_auto_load_screen);
-    menu_first_screen((struct MenuContext *)g_gtos_lang_select_menu_ctx_buf, (struct GTScreenDescriptor *)g_gtos_root_screen);
+    menu_first_screen((struct MenuContext *)g_gtos_lang_select_menu_ctx_buf, &g_gtos_root_screen);
     language_select_load();
     music_file_init();
     cd_pause(1);

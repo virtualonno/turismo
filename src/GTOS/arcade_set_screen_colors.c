@@ -4,6 +4,8 @@
 #include "texture_sprite.h"
 #include "menu_list.h"
 #include "carcade.h"
+#include "screen_rect.h"
+#include "gtos_internal.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtos_loc_strings_buf[];
@@ -268,4 +270,17 @@ void arcade_set_screen_colors(int idx)
     ((struct GTScreenDescriptor *)s_maker_select_screen_desc)->banner_palette = palette_id;
     ((struct GTScreenDescriptor *)s_machine_select_screen_desc)->banner_palette = palette_id;
     ((struct GTScreenDescriptor *)s_course_select_screen_desc)->banner_palette = palette_id;
+}
+
+int menu_palette_color(int index, int level);
+void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+
+void draw_color_swatch(int ot, int x, int y, int palette_idx, int shade)
+{
+    PackedScreenRect r;
+    PackedScreenRect *rp = &r;
+    r = packed_screen_rect_make(x + 1, y + 1, x + 12, y + 12);
+    draw_rect_poly(ot, rp, menu_palette_color(palette_idx, shade));
+    r = packed_screen_rect_make(x, y, x + 13, y + 13);
+    draw_rect_poly(ot, rp, 0);
 }

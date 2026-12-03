@@ -14,7 +14,9 @@
 #include "race_font.h"
 /* License records screen: tab and list input. */
 
-int tab_bar_input(void *, void *);
+struct TabBarState;
+struct MenuButtons;
+int tab_bar_input(struct TabBarState *, struct MenuButtons *);
 
 int license_records_update(void)
 {
@@ -149,7 +151,8 @@ void draw_license_test_records(void *ot, int x, int y, int shade, int index, cha
 extern RecordEntry (*g_gtmain_license_records_group_ptr)[LICENSE_TEST_RANKS];
 void draw_gradient_rect(int ot, int x, int y, int w, int h, int bright, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char r1, unsigned char g1, unsigned char b1);
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
-void menu_list_draw(void *out, int ot, void *choice, int x, int y, int alpha, int flags);
+struct MenuList;
+void menu_list_draw(void *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags);
 void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 int license_records_draw(int ot, int x, int y, int state, int alpha)

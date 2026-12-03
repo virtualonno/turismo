@@ -7,10 +7,12 @@
 #include "gtos_internal.h"
 #include "model_vert.h"
 
+struct ClipPolyCtx;
+struct GouraudClipPolyCtx;
 int clip_poly_flat(void *);
-int clip_poly_ft(void *);
-int clip_poly_g(void *);
-int clip_poly_gt(void *);
+int clip_poly_ft(struct ClipPolyCtx *);
+int clip_poly_g(struct GouraudClipPolyCtx *);
+int clip_poly_gt(struct GouraudClipPolyCtx *);
 
 typedef struct {
     unsigned short clip_flags; /* 0 */
@@ -392,13 +394,11 @@ static inline void restore_gte_env(ModelClippedRenderCtx *ctx)
     ((PolyFT3Pkt *)_p)->p.u2 = _u2; ((PolyFT3Pkt *)_p)->p.v2 = _v2; \
     if ((flag) < 0) { \
         int _ret; \
-        ModelClippedRenderCtx *_arg; \
-        _arg = (ctx); \
-        __asm__ volatile ("" : "=r"(_arg) : "0"(_arg) : "$23"); \
-        { int _env_clip_val; _env_clip_val = (_u2 << 7) | 0x40; (ctx)->u304.clip.v[2].u = _env_clip_val; _env_clip_val = (_v2 << 7) | 0x40; (ctx)->u304.clip.v[2].v = _env_clip_val; } \
+        (ctx)->u304.clip.v[2].u = (_u2 << 7) | 0x40; \
+        (ctx)->u304.clip.v[2].v = (_v2 << 7) | 0x40; \
         (ctx)->save_count = (count); \
         (ctx)->save_w0 = (w0); \
-        _ret = clip_poly_ft(_arg); \
+        _ret = clip_poly_ft(ctx); \
         (pkt) = (ctx)->clip_pkt_out; \
         (count) = (ctx)->save_count; \
         (w0) = (ctx)->save_w0; \
@@ -496,17 +496,15 @@ static inline void restore_gte_env(ModelClippedRenderCtx *ctx)
     ((PolyFT4Pkt *)_p)->p.u2 = _u3; ((PolyFT4Pkt *)_p)->p.v2 = _v3; \
     if ((flag) < 0) { \
         int _ret; \
-        ModelClippedRenderCtx *_arg; \
-        _arg = (ctx); \
-        __asm__ volatile ("" : "=r"(_arg) : "0"(_arg) : "$23"); \
-        { int _env_clip_val; _env_clip_val = (_u3 << 7) | 0x40; (ctx)->u304.clip.v[3].u = _env_clip_val; _env_clip_val = (_v3 << 7) | 0x40; (ctx)->u304.clip.v[3].v = _env_clip_val; } \
+        (ctx)->u304.clip.v[3].u = (_u3 << 7) | 0x40; \
+        (ctx)->u304.clip.v[3].v = (_v3 << 7) | 0x40; \
         (ctx)->poly_ptr = (poly); \
         (ctx)->save_count = (count); \
         (ctx)->save_w0 = (w0); \
         (ctx)->save_v0 = (v0p); \
         (ctx)->save_v1 = (v1p); \
         (ctx)->save_v2 = (v2p); \
-        _ret = clip_poly_ft(_arg); \
+        _ret = clip_poly_ft(ctx); \
         (pkt) = (ctx)->clip_pkt_out; \
         (poly) = (ctx)->poly_ptr; \
         (count) = (ctx)->save_count; \
@@ -566,6 +564,10 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
     int sh_gt4flag_rgb;
     ModelPolyF4 *sh_17_ptr;
     ModelVert *sh_22_v0_area;
+    ModelVert *sh_vert_a;
+    ModelVert *sh_vert_b;
+    void *sh_ot_poly;
+    void *sh_tri_poly;
     {
         unsigned char *p0;
         p0 = (unsigned char *)model->prims[0];
@@ -575,20 +577,17 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
     /* Loop 1: F3 */
     {
         int count;
-        ModelPolyF3 *poly;
         count = model->prim_count[0];
-        poly = (ModelPolyF3 *)ctx->poly_ptr;
+        sh_tri_poly = (ModelPolyF3 *)ctx->poly_ptr;
         if ((unsigned short)count != 0) {
             unsigned int w0;
             ModelVert *verts;
-            ModelVert *v1;
-            ModelVert *v2;
-            w0 = poly->vidx;
+            w0 = ((ModelPolyF3 *)sh_tri_poly)->vidx;
             tri_pkt = ctx->pkt;
             verts = ctx->verts;
             sh_22_v0_area = &verts[w0 & 0x1ff];
-            v1 = &verts[(w0 >> 9) & 0x1ff];
-            v2 = &verts[(w0 >> 18) & 0x1ff];
+            sh_vert_a = &verts[(w0 >> 9) & 0x1ff];
+            sh_vert_b = &verts[(w0 >> 18) & 0x1ff];
             if (count != 0) {
                 do {
                 unsigned int env_flag;
@@ -602,16 +601,16 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 int c1;
                 int c2;
 
-                GTE_LOAD_V012(v2, v1, sh_22_v0_area);
+                GTE_LOAD_V012(sh_vert_b, sh_vert_a, sh_22_v0_area);
                 verts = ctx->verts;
                 __asm__ volatile ("" : : : "memory");
                 tri_cur_w0 = w0;
                 GTE_RTPT();
-                w0 = poly[1].vidx;
-                sh_24 = poly->nidx0;
+                w0 = ((ModelPolyF3 *)sh_tri_poly)[1].vidx;
+                sh_24 = ((ModelPolyF3 *)sh_tri_poly)->nidx0;
                 sh_22_v0_area = &verts[w0 & 0x1ff];
-                v1 = &verts[(w0 >> 9) & 0x1ff];
-                v2 = &verts[(w0 >> 18) & 0x1ff];
+                sh_vert_a = &verts[(w0 >> 9) & 0x1ff];
+                sh_vert_b = &verts[(w0 >> 18) & 0x1ff];
                 __asm__ volatile ("" : : : "memory", "$23");
                 sh_17_ptr = (ModelPolyF4 *)ctx->ot;
                 shift = ctx->pos_shift;
@@ -657,9 +656,9 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 sh_17_ptr = (ModelPolyF4 *)&((unsigned int *)sh_17_ptr)[zval];
                 CHECK_SCREEN_TRI(zval, ctx, flag);
                 if (env_flag != 0) {
-                    ENV_PASS_TRI(sz2, pass_all_and, ctx, tri_pkt, (unsigned int *)sh_17_ptr, poly, sh_24, flag, count, w0, f3_restore, ;, ;);
+                    ENV_PASS_TRI(sz2, pass_all_and, ctx, tri_pkt, (unsigned int *)sh_17_ptr, ((ModelPolyF3 *)sh_tri_poly), sh_24, flag, count, w0, f3_restore, ;, ;);
                 }
-                GTE_LWC2(6, poly->rgb);
+                GTE_LWC2(6, ((ModelPolyF3 *)sh_tri_poly)->rgb);
                 if (flag < 0) {
                     ctx->save_count = count;
                     ctx->save_w0 = w0;
@@ -683,10 +682,10 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                     ADD_PRIM((unsigned int *)sh_17_ptr, tri_pkt);
                     tri_pkt += sizeof(POLY_F3);
                 }
-                } while (poly++, count != 0);
+                } while (sh_tri_poly = ((ModelPolyF3 *)sh_tri_poly) + 1, count != 0);
             }
             model = ctx->model;
-            ctx->poly_ptr = poly;
+            ctx->poly_ptr = sh_tri_poly;
             ctx->pkt = tri_pkt;
         }
     }
@@ -696,13 +695,12 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
     sh_17_ptr = (ModelPolyF4 *)ctx->poly_ptr;
     if ((unsigned short)sh_24 != 0) {
         ModelVert *v0;
-        ModelVert *v1;
         ModelVert *v2;
         f4_pkt = ctx->pkt;
         poly_w0 = sh_17_ptr->vidx;
         sh_quad_verts = ctx->verts;
         v0 = &sh_quad_verts[poly_w0 & 0x1ff];
-        v1 = &sh_quad_verts[(poly_w0 >> 9) & 0x1ff];
+        sh_vert_b = &sh_quad_verts[(poly_w0 >> 9) & 0x1ff];
         v2 = &sh_quad_verts[(poly_w0 >> 18) & 0x1ff];
         if (sh_24 != 0) {
             do {
@@ -711,7 +709,6 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             unsigned int v3_1;
             unsigned int env_flag;
             unsigned int *ot;
-            unsigned int *ot_e;
             ModelVert *v3;
             int flag;
             int rtps_flag;
@@ -725,7 +722,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             int c1;
             int c2;
 
-            GTE_LOAD_V0(v1);
+            GTE_LOAD_V0(sh_vert_b);
             GTE_LOAD_V1(v2);
             GTE_SWC2_V(0, ctx->u304.clip.v[1].pos.w.xy);
             GTE_SWC2_V(1, ctx->u304.clip.v[1].pos.w.zp);
@@ -746,7 +743,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             ot = ctx->ot;
             GTE_NCLIP();
             v0 = &sh_quad_verts[poly_w0 & 0x1ff];
-            v1 = &sh_quad_verts[(poly_w0 >> 9) & 0x1ff];
+            sh_vert_b = &sh_quad_verts[(poly_w0 >> 9) & 0x1ff];
             __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(v3_0)); __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(v3_1));
             GTE_MFC2(24, opz1);
             GTE_MFC2(17, sz1);
@@ -805,11 +802,11 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 env_flag &= cur_w0;
                 if (!zok) zval = 4095;
                 ot_off_shared = zval << 2;
-                ot_e = (unsigned int *)((char *)ot + ot_off_shared);
+                sh_ot_poly = (unsigned int *)((char *)ot + ot_off_shared);
             }
             CHECK_SCREEN_QUAD(ctx, flag);
             if (env_flag != 0) {
-                ENV_PASS_QUAD(ot_off_shared, ctx, f4_pkt, ot_e, sh_17_ptr, sh_25, flag, sh_24, poly_w0, v0, v1, v2, f4_restore, ;, ;);
+                ENV_PASS_QUAD(ot_off_shared, ctx, f4_pkt, ((unsigned int *)sh_ot_poly), sh_17_ptr, sh_25, flag, sh_24, poly_w0, v0, sh_vert_b, v2, f4_restore, ;, ;);
             }
             GTE_LWC2(6, sh_17_ptr->rgb);
             if (flag < 0) {
@@ -817,9 +814,9 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 ctx->save_count = sh_24;
                 ctx->save_w0 = poly_w0;
                 ctx->save_v0 = v0;
-                ctx->save_v1 = v1;
+                ctx->save_v1 = sh_vert_b;
                 ctx->save_v2 = v2;
-                ctx->clip_ot = ot_e;
+                ctx->clip_ot = ((unsigned int *)sh_ot_poly);
                 ctx->clip_pkt = f4_pkt;
                 ctx->u184.clip_nverts = 4;
                 SAVE_V012_QUAD_CLIP(ctx);
@@ -830,7 +827,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 sh_24 = ctx->save_count;
                 poly_w0 = ctx->save_w0;
                 v0 = ctx->save_v0;
-                v1 = ctx->save_v1;
+                sh_vert_b = ctx->save_v1;
                 v2 = ctx->save_v2;
             f4_restore:
                 restore_gte_env(ctx);
@@ -843,7 +840,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 GTE_SWC2_V(14, ((PolyF4Pkt *)f4_pkt)->w.sxy2);
                 ((PolyF4Pkt *)f4_pkt)->w.sxy1 = quad_sxy;
                 GTE_SWC2_V(6, ((PolyF4Pkt *)f4_pkt)->w.rgb0);
-                ADD_PRIM(ot_e, f4_pkt);
+                ADD_PRIM(((unsigned int *)sh_ot_poly), f4_pkt);
                 f4_pkt += sizeof(POLY_F4);
             }
             } while (sh_17_ptr++, sh_24 != 0);
@@ -854,130 +851,126 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
     }
 
     /* Loop 3: G3 */
-    {
-        ModelPolyG3 *poly;
-        sh_24 = model->prim_count[2];
-        poly = (ModelPolyG3 *)ctx->poly_ptr;
-        if ((unsigned short)sh_24 != 0) {
-            unsigned int w0;
-            ModelVert *verts;
-            ModelVert *v0;
-            ModelVert *v1;
-            ModelVert *v2;
-            w0 = poly->vidx;
-            tri_pkt = ctx->pkt;
+    sh_24 = model->prim_count[2];
+    sh_ot_poly = (ModelPolyG3 *)ctx->poly_ptr;
+    if ((unsigned short)sh_24 != 0) {
+        unsigned int w0;
+        ModelVert *verts;
+        ModelVert *v0;
+        ModelVert *v1;
+        ModelVert *v2;
+        w0 = ((ModelPolyG3 *)sh_ot_poly)->vidx;
+        tri_pkt = ctx->pkt;
+        verts = ctx->verts;
+        v0 = &verts[w0 & 0x1ff];
+        v1 = &verts[(w0 >> 9) & 0x1ff];
+        v2 = &verts[(w0 >> 18) & 0x1ff];
+        if (sh_24 != 0) {
+            do {
+            unsigned int env_flag;
+            int shift;
+            int flag;
+            int sz1;
+            int sz2;
+            int sz3;
+            int max_z;
+            int zval;
+            int c1;
+            int c2;
+
+            GTE_LOAD_V012(v2, v1, v0);
             verts = ctx->verts;
+            __asm__ volatile ("" : : : "memory");
+            poly_w0 = w0;
+            GTE_RTPT();
+            w0 = ((ModelPolyG3 *)sh_ot_poly)[1].vidx;
+            sh_25 = ((ModelPolyG3 *)sh_ot_poly)->nidx0;
             v0 = &verts[w0 & 0x1ff];
             v1 = &verts[(w0 >> 9) & 0x1ff];
             v2 = &verts[(w0 >> 18) & 0x1ff];
-            if (sh_24 != 0) {
-                do {
-                unsigned int env_flag;
-                unsigned int *ot;
-                int shift;
-                int flag;
-                int sz1;
-                int sz2;
-                int sz3;
-                int max_z;
-                int zval;
-                int c1;
-                int c2;
-
-                GTE_LOAD_V012(v2, v1, v0);
-                verts = ctx->verts;
-                __asm__ volatile ("" : : : "memory");
-                poly_w0 = w0;
-                GTE_RTPT();
-                w0 = poly[1].vidx;
-                sh_25 = poly->nidx0;
-                v0 = &verts[w0 & 0x1ff];
-                v1 = &verts[(w0 >> 9) & 0x1ff];
-                v2 = &verts[(w0 >> 18) & 0x1ff];
-                __asm__ volatile ("" : : : "memory", "$23");
-                ot = ctx->ot;
-                shift = ctx->pos_shift;
-                GTE_CFC2(31, flag);
-                GTE_MFC2(17, sz1);
-                GTE_MFC2(18, sz2);
-                GTE_MFC2(19, sz3);
-                pass_ei_near_z = ctx->near_z;
-                pass_flip_cull = ctx->flip_cull;
-                GTE_NCLIP();
-                max_z = sz1;
-                c1 = sz2 < max_z; c2 = max_z < sz2;
-                if (c1) sz1 = sz2;
-                if (c2) max_z = sz2;
-                c1 = sz3 < sz1; c2 = max_z < sz3;
-                if (c1) sz1 = sz3;
-                sh_24--;
-                if (c2) max_z = sz3;
-                GTE_MFC2(24, pass_opz);
-                if (pass_flip_cull != 0) pass_opz = -pass_opz;
-                {
-                    int z_mode;
-                    c1 = max_z < pass_ei_near_z;
-                    z_mode = sh_25 >> 31;
-                    if (c1) continue;
-                    zval = sz1 << shift;
-                    if (z_mode != 0) zval = max_z << shift;
-                }
-                max_z = pass_opz & (int)poly_w0;
-                if (flag < 0) {
-                    max_z = 0;
-                    if ((int)poly_w0 < 0) {
-                        SAVE_V012_CLIP(ctx);
-                        max_z = clip_backface_test(ctx) ^ pass_flip_cull;
-                    }
-                }
-                if (max_z < 0) continue;
-                zval >>= 13;
-                env_flag = ctx->env_mask;
-                c1 = zval < 4096;
-                env_flag &= poly_w0;
-                if (!c1) zval = 4095;
-                ot = &ot[zval];
-                CHECK_SCREEN_TRI(zval, ctx, flag);
-                if (env_flag != 0) {
-                    ENV_PASS_TRI(sz2, pass_all_and, ctx, tri_pkt, ot, poly, sh_25, flag, sh_24, w0, g3_restore, ;, ;);
-                }
-                GTE_LWC2(6, poly->rgb0);
-                GTE_LWC2(20, poly->rgb1);
-                GTE_LWC2(21, poly->rgb2);
-                if (flag < 0) {
-                    ctx->save_count = sh_24;
-                    ctx->save_w0 = w0;
-                    ctx->clip_ot = ot;
-                    ctx->clip_pkt = tri_pkt;
-                    ctx->u184.clip_nverts = 3;
-                    SAVE_V012_CLIP(ctx);
-                    GTE_SWC2_V(6, ctx->clip_rgb);
-                    GTE_SWC2_V(6, ctx->u304.clip.v[0].rgb);
-                    GTE_SWC2_V(20, ctx->u304.clip.v[1].rgb);
-                    GTE_SWC2_V(21, ctx->u304.clip.v[2].rgb);
-                    clip_poly_g(ctx);
-                    tri_pkt = ctx->clip_pkt_out;
-                    sh_24 = ctx->save_count;
-                    w0 = ctx->save_w0;
-                g3_restore:
-                    restore_gte_env(ctx);
-                } else {
-                    ((PolyG3Pkt *)tri_pkt)->w.tag = 0x06000000;
-                    GTE_SWC2_V(14, ((PolyG3Pkt *)tri_pkt)->w.sxy0);
-                    GTE_SWC2_V(13, ((PolyG3Pkt *)tri_pkt)->w.sxy1);
-                    GTE_SWC2_V(12, ((PolyG3Pkt *)tri_pkt)->w.sxy2);
-                    GTE_SWC2_V(6, ((PolyG3Pkt *)tri_pkt)->w.rgb0);
-                    GTE_SWC2_V(20, ((PolyG3Pkt *)tri_pkt)->w.rgb1);
-                    GTE_SWC2_V(21, ((PolyG3Pkt *)tri_pkt)->w.rgb2);
-                    ADD_PRIM(ot, tri_pkt);
-                    tri_pkt += sizeof(POLY_G3);
-                }
-                } while (poly++, sh_24 != 0);
+            __asm__ volatile ("" : : : "memory", "$23");
+            sh_17_ptr = (ModelPolyF4 *)(ctx->ot);
+            shift = ctx->pos_shift;
+            GTE_CFC2(31, flag);
+            GTE_MFC2(17, sz1);
+            GTE_MFC2(18, sz2);
+            GTE_MFC2(19, sz3);
+            pass_ei_near_z = ctx->near_z;
+            pass_flip_cull = ctx->flip_cull;
+            GTE_NCLIP();
+            max_z = sz1;
+            c1 = sz2 < max_z; c2 = max_z < sz2;
+            if (c1) sz1 = sz2;
+            if (c2) max_z = sz2;
+            c1 = sz3 < sz1; c2 = max_z < sz3;
+            if (c1) sz1 = sz3;
+            sh_24--;
+            if (c2) max_z = sz3;
+            GTE_MFC2(24, pass_opz);
+            if (pass_flip_cull != 0) pass_opz = -pass_opz;
+            {
+                int z_mode;
+                c1 = max_z < pass_ei_near_z;
+                z_mode = sh_25 >> 31;
+                if (c1) continue;
+                zval = sz1 << shift;
+                if (z_mode != 0) zval = max_z << shift;
             }
-            model = ctx->model;
-            ctx->poly_ptr = poly;
-            ctx->pkt = tri_pkt;
+            max_z = pass_opz & (int)poly_w0;
+            if (flag < 0) {
+                max_z = 0;
+                if ((int)poly_w0 < 0) {
+                    SAVE_V012_CLIP(ctx);
+                    max_z = clip_backface_test(ctx) ^ pass_flip_cull;
+                }
+            }
+            if (max_z < 0) continue;
+            zval >>= 13;
+            env_flag = ctx->env_mask;
+            c1 = zval < 4096;
+            env_flag &= poly_w0;
+            if (!c1) zval = 4095;
+            sh_17_ptr = (ModelPolyF4 *)(&((unsigned int *)sh_17_ptr)[zval]);
+            CHECK_SCREEN_TRI(zval, ctx, flag);
+            if (env_flag != 0) {
+                ENV_PASS_TRI(sz2, pass_all_and, ctx, tri_pkt, ((unsigned int *)sh_17_ptr), ((ModelPolyG3 *)sh_ot_poly), sh_25, flag, sh_24, w0, g3_restore, ;, ;);
+            }
+            GTE_LWC2(6, ((ModelPolyG3 *)sh_ot_poly)->rgb0);
+            GTE_LWC2(20, ((ModelPolyG3 *)sh_ot_poly)->rgb1);
+            GTE_LWC2(21, ((ModelPolyG3 *)sh_ot_poly)->rgb2);
+            if (flag < 0) {
+                ctx->save_count = sh_24;
+                ctx->save_w0 = w0;
+                ctx->clip_ot = ((unsigned int *)sh_17_ptr);
+                ctx->clip_pkt = tri_pkt;
+                ctx->u184.clip_nverts = 3;
+                SAVE_V012_CLIP(ctx);
+                GTE_SWC2_V(6, ctx->clip_rgb);
+                GTE_SWC2_V(6, ctx->u304.clip.v[0].rgb);
+                GTE_SWC2_V(20, ctx->u304.clip.v[1].rgb);
+                GTE_SWC2_V(21, ctx->u304.clip.v[2].rgb);
+                clip_poly_g(ctx);
+                tri_pkt = ctx->clip_pkt_out;
+                sh_24 = ctx->save_count;
+                w0 = ctx->save_w0;
+            g3_restore:
+                restore_gte_env(ctx);
+            } else {
+                ((PolyG3Pkt *)tri_pkt)->w.tag = 0x06000000;
+                GTE_SWC2_V(14, ((PolyG3Pkt *)tri_pkt)->w.sxy0);
+                GTE_SWC2_V(13, ((PolyG3Pkt *)tri_pkt)->w.sxy1);
+                GTE_SWC2_V(12, ((PolyG3Pkt *)tri_pkt)->w.sxy2);
+                GTE_SWC2_V(6, ((PolyG3Pkt *)tri_pkt)->w.rgb0);
+                GTE_SWC2_V(20, ((PolyG3Pkt *)tri_pkt)->w.rgb1);
+                GTE_SWC2_V(21, ((PolyG3Pkt *)tri_pkt)->w.rgb2);
+                ADD_PRIM(((unsigned int *)sh_17_ptr), tri_pkt);
+                tri_pkt += sizeof(POLY_G3);
+            }
+            } while (sh_ot_poly = ((ModelPolyG3 *)sh_ot_poly) + 1, sh_24 != 0);
         }
+        model = ctx->model;
+        ctx->poly_ptr = sh_ot_poly;
+        ctx->pkt = tri_pkt;
     }
 
     /* Loop 4: G4 */
@@ -987,13 +980,12 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
         poly = (ModelPolyG4 *)ctx->poly_ptr;
         if ((unsigned short)sh_24 != 0) {
             ModelVert *v0;
-            ModelVert *v1;
             ModelVert *v2;
             quad_pkt = ctx->pkt;
             sh_quad_w0 = poly->vidx;
             sh_quad_verts = ctx->verts;
             v0 = &sh_quad_verts[sh_quad_w0 & 0x1ff];
-            v1 = &sh_quad_verts[(sh_quad_w0 >> 9) & 0x1ff];
+            sh_vert_b = &sh_quad_verts[(sh_quad_w0 >> 9) & 0x1ff];
             v2 = &sh_quad_verts[(sh_quad_w0 >> 18) & 0x1ff];
             if (sh_24 != 0) {
                 do {
@@ -1002,7 +994,6 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 unsigned int v3_1;
                 unsigned int env_flag;
                 unsigned int *ot;
-                unsigned int *ot_e;
                 ModelVert *v3;
                 int flag;
                 int rtps_flag;
@@ -1017,7 +1008,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 int c1;
                 int c2;
 
-                GTE_LOAD_V0(v1);
+                GTE_LOAD_V0(sh_vert_b);
                 GTE_LOAD_V1(v2);
                 GTE_SWC2_V(0, ctx->u304.clip.v[1].pos.w.xy);
                 GTE_SWC2_V(1, ctx->u304.clip.v[1].pos.w.zp);
@@ -1038,7 +1029,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 ot = ctx->ot;
                 GTE_NCLIP();
                 v0 = &sh_quad_verts[sh_quad_w0 & 0x1ff];
-                v1 = &sh_quad_verts[(sh_quad_w0 >> 9) & 0x1ff];
+                sh_vert_b = &sh_quad_verts[(sh_quad_w0 >> 9) & 0x1ff];
                 __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(v3_0)); __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(v3_1));
                 GTE_MFC2(24, opz1);
                 GTE_MFC2(17, sz1);
@@ -1097,11 +1088,11 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                     env_flag &= cur_w0;
                     if (!zok) zval = 4095;
                     ot_off_shared = zval << 2;
-                    ot_e = (unsigned int *)((char *)ot + ot_off_shared);
+                    sh_ot_poly = (unsigned int *)((char *)ot + ot_off_shared);
                 }
                 CHECK_SCREEN_QUAD(ctx, flag);
                 if (env_flag != 0) {
-                    ENV_PASS_QUAD(ot_off_shared, ctx, quad_pkt, ot_e, poly, sh_25, flag, sh_24, sh_quad_w0, v0, v1, v2, g4_restore, ;, ;);
+                    ENV_PASS_QUAD(ot_off_shared, ctx, quad_pkt, ((unsigned int *)sh_ot_poly), poly, sh_25, flag, sh_24, sh_quad_w0, v0, sh_vert_b, v2, g4_restore, ;, ;);
                 }
                 GTE_LWC2(6, poly->rgb0);
                 GTE_LWC2(20, poly->rgb1);
@@ -1112,9 +1103,9 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                     ctx->save_count = sh_24;
                     ctx->save_w0 = sh_quad_w0;
                     ctx->save_v0 = v0;
-                    ctx->save_v1 = v1;
+                    ctx->save_v1 = sh_vert_b;
                     ctx->save_v2 = v2;
-                    ctx->clip_ot = ot_e;
+                    ctx->clip_ot = ((unsigned int *)sh_ot_poly);
                     ctx->clip_pkt = quad_pkt;
                     ctx->u184.clip_nverts = 4;
                     SAVE_V012_QUAD_CLIP(ctx);
@@ -1129,7 +1120,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                     sh_24 = ctx->save_count;
                     sh_quad_w0 = ctx->save_w0;
                     v0 = ctx->save_v0;
-                    v1 = ctx->save_v1;
+                    sh_vert_b = ctx->save_v1;
                     v2 = ctx->save_v2;
                 g4_restore:
                     restore_gte_env(ctx);
@@ -1145,7 +1136,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                     GTE_SWC2_V(20, ((PolyG4Pkt *)quad_pkt)->w.rgb1);
                     GTE_SWC2_V(21, ((PolyG4Pkt *)quad_pkt)->w.rgb3);
                     GTE_SWC2_V(22, ((PolyG4Pkt *)quad_pkt)->w.rgb2);
-                    ADD_PRIM(ot_e, quad_pkt);
+                    ADD_PRIM(((unsigned int *)sh_ot_poly), quad_pkt);
                     quad_pkt += sizeof(POLY_G4);
                 }
                 } while (poly++, sh_24 != 0);
@@ -1159,16 +1150,15 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
     /* Loop 5: FT3 with clipped subdivision */
     {
         int count;
-        ModelPolyFT3 *poly;
         count = model->prim_count[4];
-        poly = (ModelPolyFT3 *)ctx->poly_ptr;
+        sh_tri_poly = (ModelPolyFT3 *)ctx->poly_ptr;
         if ((unsigned short)count != 0) {
             unsigned int w0;
             ModelVert *verts;
             ModelVert *v0;
             ModelVert *v1;
             ModelVert *v2;
-            w0 = poly->vidx;
+            w0 = ((ModelPolyFT3 *)sh_tri_poly)->vidx;
             tri_pkt = ctx->pkt;
             verts = ctx->verts;
             v0 = &verts[w0 & 0x1ff];
@@ -1177,7 +1167,6 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             if (count != 0) {
                 do {
                 unsigned int env_flag;
-                unsigned int *ot;
                 int shift;
                 int flag;
                 int sz1;
@@ -1192,13 +1181,13 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 __asm__ volatile ("" : : : "memory");
                 tri_cur_w0 = w0;
                 GTE_RTPT();
-                w0 = poly[1].vidx;
-                sh_24 = poly->nidx0;
+                w0 = ((ModelPolyFT3 *)sh_tri_poly)[1].vidx;
+                sh_24 = ((ModelPolyFT3 *)sh_tri_poly)->nidx0;
                 v0 = &verts[w0 & 0x1ff];
                 v1 = &verts[(w0 >> 9) & 0x1ff];
                 v2 = &verts[(w0 >> 18) & 0x1ff];
                 __asm__ volatile ("" : : : "memory");
-                ot = ctx->ot;
+                sh_17_ptr = (ModelPolyF4 *)(ctx->ot);
                 shift = ctx->pos_shift;
                 GTE_CFC2(31, flag);
                 GTE_MFC2(17, sz1);
@@ -1240,10 +1229,10 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 if (opz < 0) opz = -opz;
                 env_flag &= tri_cur_w0;
                 if (!c1) zval = 4095;
-                ot = &ot[zval];
+                sh_17_ptr = (ModelPolyF4 *)(&((unsigned int *)sh_17_ptr)[zval]);
                 CHECK_SCREEN_TRI(zval, ctx, flag);
                 if (env_flag != 0) {
-                    ENV_PASS_TRI(sz2, pass_all_and, ctx, tri_pkt, ot, poly, sh_24, flag, count, w0, ft3_restore,
+                    ENV_PASS_TRI(sz2, pass_all_and, ctx, tri_pkt, ((unsigned int *)sh_17_ptr), ((ModelPolyFT3 *)sh_tri_poly), sh_24, flag, count, w0, ft3_restore,
                         opz = 800;,
                         GTE_LWC2(0, ctx->u304.clip.v[2].pos.w.xy);
                         GTE_LWC2(1, ctx->u304.clip.v[2].pos.w.zp);
@@ -1256,11 +1245,11 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                     unsigned int r_uv1;
                     unsigned int r_uv2;
                     int small;
-                    GTE_LWC2(6, poly->rgb0);
-                    r_uv0 = poly->uv0_clut;
+                    GTE_LWC2(6, ((ModelPolyFT3 *)sh_tri_poly)->rgb0);
+                    r_uv0 = ((ModelPolyFT3 *)sh_tri_poly)->uv0_clut;
                     r_base = ctx->uv_clut_base;
-                    r_uv1 = poly->uv1_tpage;
-                    r_uv2 = poly->uv2;
+                    r_uv1 = ((ModelPolyFT3 *)sh_tri_poly)->uv1_tpage;
+                    r_uv2 = ((ModelPolyFT3 *)sh_tri_poly)->uv2;
                     r_uv0 += r_base;
                     small = opz < 800;
                     if (!small) flag = -1;
@@ -1274,7 +1263,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                         ctx->sub_max_d = 5;
                         ctx->save_count = count;
                         ctx->save_w0 = w0;
-                        ctx->clip_ot = ot;
+                        ctx->clip_ot = ((unsigned int *)sh_17_ptr);
                         ctx->clip_pkt = tri_pkt;
                         ctx->u184.sub_thresh = 1152;
                         GTE_SWC2_V(6, ctx->clip_rgb);
@@ -1605,14 +1594,14 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                         GTE_SWC2_V(13, ((PolyFT3Pkt *)tri_pkt)->w.sxy1);
                         GTE_SWC2_V(12, ((PolyFT3Pkt *)tri_pkt)->w.sxy2);
                         GTE_SWC2_V(6, ((PolyFT3Pkt *)tri_pkt)->w.rgb0);
-                        ADD_PRIM(ot, tri_pkt);
+                        ADD_PRIM(((unsigned int *)sh_17_ptr), tri_pkt);
                         tri_pkt += sizeof(POLY_FT3);
                     }
                 }
-                } while (poly++, count != 0);
+                } while (sh_tri_poly = ((ModelPolyFT3 *)sh_tri_poly) + 1, count != 0);
             }
             model = ctx->model;
-            ctx->poly_ptr = poly;
+            ctx->poly_ptr = sh_tri_poly;
             ctx->pkt = tri_pkt;
         }
     }
@@ -1623,13 +1612,12 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
         sh_24 = model->prim_count[5];
         poly = (ModelPolyFT4 *)ctx->poly_ptr;
         if ((unsigned short)sh_24 != 0) {
-            ModelVert *v0;
             ModelVert *v1;
             ModelVert *v2;
             quad_pkt = ctx->pkt;
             sh_quad_w0 = poly->vidx;
             sh_quad_verts = ctx->verts;
-            v0 = &sh_quad_verts[sh_quad_w0 & 0x1ff];
+            sh_vert_a = &sh_quad_verts[sh_quad_w0 & 0x1ff];
             v1 = &sh_quad_verts[(sh_quad_w0 >> 9) & 0x1ff];
             v2 = &sh_quad_verts[(sh_quad_w0 >> 18) & 0x1ff];
             if (sh_24 != 0) {
@@ -1640,7 +1628,6 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 unsigned int v3_1;
                 unsigned int env_flag;
                 unsigned int *ot;
-                unsigned int *ot_e;
                 ModelVert *v3;
                 int flag;
                 int opz1;
@@ -1657,7 +1644,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 GTE_LOAD_V1(v2);
                 GTE_SWC2_V(0, ctx->u304.clip.v[1].pos.w.xy);
                 GTE_SWC2_V(1, ctx->u304.clip.v[1].pos.w.zp);
-                GTE_LOAD_V2(v0);
+                GTE_LOAD_V2(sh_vert_a);
                 sh_quad_verts = ctx->verts;
                 __asm__ volatile ("" : : : "memory");
                 cur_w0 = sh_quad_w0;
@@ -1673,7 +1660,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 quad_flip = ctx->flip_cull;
                 ot = ctx->ot;
                 GTE_NCLIP();
-                v0 = &sh_quad_verts[sh_quad_w0 & 0x1ff];
+                sh_vert_a = &sh_quad_verts[sh_quad_w0 & 0x1ff];
                 v1 = &sh_quad_verts[(sh_quad_w0 >> 9) & 0x1ff];
                 __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(v3_0)); __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(v3_1));
                 GTE_MFC2(24, opz1);
@@ -1733,7 +1720,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                     env_flag &= cur_w0;
                     if (!zok) pass_opz = 4095;
                     ot_off_shared = pass_opz << 2;
-                    ot_e = (unsigned int *)((char *)ot + ot_off_shared);
+                    sh_ot_poly = (unsigned int *)((char *)ot + ot_off_shared);
                 }
                 GTE_SWC2_V(12, ctx->u304.clip.v[2].sc.sxy);
                 if (opz1 < 0) opz1 = -opz1;
@@ -1743,7 +1730,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 sh_22_v0_area = (ModelVert *)(opz1 + opz2);
                 CHECK_SCREEN_QUAD_NOSWC(ctx, flag);
                 if (env_flag != 0) {
-                    ENV_PASS_QUAD(ot_off_shared, ctx, quad_pkt, ot_e, poly, sh_25, flag, sh_24, sh_quad_w0, v0, v1, v2, ft4_restore,
+                    ENV_PASS_QUAD(ot_off_shared, ctx, quad_pkt, ((unsigned int *)sh_ot_poly), poly, sh_25, flag, sh_24, sh_quad_w0, sh_vert_a, v1, v2, ft4_restore,
                         sh_22_v0_area = (ModelVert *)1568;,
                         GTE_LWC2(0, ctx->u304.clip.v[3].pos.w.xy);
                         GTE_LWC2(1, ctx->u304.clip.v[3].pos.w.zp);
@@ -1777,10 +1764,10 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                         ctx->poly_ptr = poly;
                         ctx->save_count = sh_24;
                         ctx->save_w0 = sh_quad_w0;
-                        ctx->save_v0 = v0;
+                        ctx->save_v0 = sh_vert_a;
                         ctx->save_v1 = v1;
                         ctx->save_v2 = v2;
-                        ctx->clip_ot = ot_e;
+                        ctx->clip_ot = ((unsigned int *)sh_ot_poly);
                         ctx->clip_pkt = quad_pkt;
                         ctx->u184.sub_thresh = 2048;
                         ctx->u304.sub_verts[1].pos.w.xy = sv1_0;
@@ -2125,7 +2112,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                         poly = (ModelPolyFT4 *)ctx->poly_ptr;
                         sh_24 = ctx->save_count;
                         sh_quad_w0 = ctx->save_w0;
-                        v0 = ctx->save_v0;
+                        sh_vert_a = ctx->save_v0;
                         v1 = ctx->save_v1;
                         v2 = ctx->save_v2;
                     ft4_restore:
@@ -2143,7 +2130,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                         GTE_SWC2_V(14, ((PolyFT4Pkt *)quad_pkt)->w.sxy2);
                         ((PolyFT4Pkt *)quad_pkt)->w.sxy1 = quad_sxy;
                         GTE_SWC2_V(6, ((PolyFT4Pkt *)quad_pkt)->w.rgb0);
-                        ADD_PRIM(ot_e, quad_pkt);
+                        ADD_PRIM(((unsigned int *)sh_ot_poly), quad_pkt);
                         quad_pkt += sizeof(POLY_FT4);
                     }
                 }
@@ -2174,7 +2161,6 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             do {
             unsigned int cur_w0;
             unsigned int env_flag;
-            unsigned int *ot;
             int shift;
             int flag;
             int sz1;
@@ -2196,7 +2182,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             v1 = &verts[(w0 >> 9) & 0x1ff];
             v2 = &verts[(w0 >> 18) & 0x1ff];
             __asm__ volatile ("" : : : "memory");
-            ot = ctx->ot;
+            sh_ot_poly = ctx->ot;
             shift = ctx->pos_shift;
             GTE_CFC2(31, flag);
             GTE_MFC2(17, sz1);
@@ -2237,10 +2223,10 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             c1 = zval < 4096;
             env_flag &= cur_w0;
             if (!c1) zval = 4095;
-            ot = &ot[zval];
+            sh_ot_poly = &((unsigned int *)sh_ot_poly)[zval];
             CHECK_SCREEN_TRI(zval, ctx, flag);
             if (env_flag != 0) {
-                ENV_PASS_TRI(sz2, pass_all_and, ctx, tri_pkt, ot, ((ModelPolyGT3 *)sh_17_ptr), sh_25, flag, sh_24, w0, gt3_restore, ;, ;);
+                ENV_PASS_TRI(sz2, pass_all_and, ctx, tri_pkt, ((unsigned int *)sh_ot_poly), ((ModelPolyGT3 *)sh_17_ptr), sh_25, flag, sh_24, w0, gt3_restore, ;, ;);
             }
             GTE_LWC2(6, ((ModelPolyGT3 *)sh_17_ptr)->rgb0);
             GTE_LWC2(20, ((ModelPolyGT3 *)sh_17_ptr)->rgb1);
@@ -2251,7 +2237,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             if (flag < 0) {
                 ctx->save_count = sh_24;
                 ctx->save_w0 = w0;
-                ctx->clip_ot = ot;
+                ctx->clip_ot = ((unsigned int *)sh_ot_poly);
                 ctx->clip_pkt = tri_pkt;
                 ctx->u184.clip_nverts = 3;
                 SAVE_V012_CLIP(ctx);
@@ -2284,7 +2270,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 GTE_SWC2_V(6, ((PolyGT3Pkt *)tri_pkt)->w.rgb0);
                 GTE_SWC2_V(20, ((PolyGT3Pkt *)tri_pkt)->w.rgb1);
                 GTE_SWC2_V(21, ((PolyGT3Pkt *)tri_pkt)->w.rgb2);
-                ADD_PRIM(ot, tri_pkt);
+                ADD_PRIM(((unsigned int *)sh_ot_poly), tri_pkt);
                 tri_pkt += sizeof(POLY_GT3);
             }
             } while (sh_17_ptr = (ModelPolyF4 *)((ModelPolyGT3 *)sh_17_ptr + 1), sh_24 != 0);
@@ -2298,13 +2284,12 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
     sh_24 = model->prim_count[7];
     sh_12_poly = (ModelPolyGT4 *)ctx->poly_ptr;
     if ((unsigned short)sh_24 != 0) {
-        ModelVert *v0;
         ModelVert *v1;
         ModelVert *v2;
         quad_pkt = ctx->pkt;
         sh_quad_w0 = sh_12_poly->vidx;
         sh_quad_verts = ctx->verts;
-        v0 = &sh_quad_verts[sh_quad_w0 & 0x1ff];
+        sh_vert_a = &sh_quad_verts[sh_quad_w0 & 0x1ff];
         v1 = &sh_quad_verts[(sh_quad_w0 >> 9) & 0x1ff];
         v2 = &sh_quad_verts[(sh_quad_w0 >> 18) & 0x1ff];
         if (sh_24 != 0) {
@@ -2314,7 +2299,6 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             unsigned int v3_1;
             unsigned int env_flag;
             unsigned int *ot;
-            unsigned int *ot_e;
             ModelVert *v3;
             int rtps_flag;
             int opz1;
@@ -2332,7 +2316,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             GTE_LOAD_V1(v2);
             GTE_SWC2_V(0, ctx->u304.clip.v[1].pos.w.xy);
             GTE_SWC2_V(1, ctx->u304.clip.v[1].pos.w.zp);
-            GTE_LOAD_V2(v0);
+            GTE_LOAD_V2(sh_vert_a);
             sh_quad_verts = ctx->verts;
             __asm__ volatile ("" : : : "memory");
             cur_w0 = sh_quad_w0;
@@ -2348,7 +2332,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             pass_flip_cull = ctx->flip_cull;
             ot = ctx->ot;
             GTE_NCLIP();
-            v0 = &sh_quad_verts[sh_quad_w0 & 0x1ff];
+            sh_vert_a = &sh_quad_verts[sh_quad_w0 & 0x1ff];
             v1 = &sh_quad_verts[(sh_quad_w0 >> 9) & 0x1ff];
             __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(v3_0)); __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(v3_1));
             GTE_MFC2(24, opz1);
@@ -2408,11 +2392,11 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 env_flag &= cur_w0;
                 if (!zok) zval = 4095;
                 ot_off_shared = zval << 2;
-                ot_e = (unsigned int *)((char *)ot + ot_off_shared);
+                sh_ot_poly = (unsigned int *)((char *)ot + ot_off_shared);
             }
             CHECK_SCREEN_QUAD(ctx, sh_gt4flag_rgb);
             if (env_flag != 0) {
-                ENV_PASS_QUAD(ot_off_shared, ctx, quad_pkt, ot_e, sh_12_poly, sh_25, sh_gt4flag_rgb, sh_24, sh_quad_w0, v0, v1, v2, gt4_restore, ;, ;);
+                ENV_PASS_QUAD(ot_off_shared, ctx, quad_pkt, ((unsigned int *)sh_ot_poly), sh_12_poly, sh_25, sh_gt4flag_rgb, sh_24, sh_quad_w0, sh_vert_a, v1, v2, gt4_restore, ;, ;);
             }
             GTE_LWC2(6, sh_12_poly->rgb0);
             GTE_LWC2(20, sh_12_poly->rgb1);
@@ -2433,10 +2417,10 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                     ctx->poly_ptr = sh_12_poly;
                     ctx->save_count = sh_24;
                     ctx->save_w0 = sh_quad_w0;
-                    ctx->save_v0 = v0;
+                    ctx->save_v0 = sh_vert_a;
                     ctx->save_v1 = v1;
                     ctx->save_v2 = v2;
-                    ctx->clip_ot = ot_e;
+                    ctx->clip_ot = ((unsigned int *)sh_ot_poly);
                     ctx->clip_pkt = quad_pkt;
                     ctx->u184.clip_nverts = 4;
                     ctx->sub_ct.clut_tp = r_uv1;
@@ -2471,7 +2455,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                     sh_12_poly = (ModelPolyGT4 *)ctx->poly_ptr;
                     sh_24 = ctx->save_count;
                     sh_quad_w0 = ctx->save_w0;
-                    v0 = ctx->save_v0;
+                    sh_vert_a = ctx->save_v0;
                     v1 = ctx->save_v1;
                     v2 = ctx->save_v2;
                 gt4_restore:
@@ -2492,7 +2476,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                     GTE_SWC2_V(20, ((PolyGT4Pkt *)quad_pkt)->w.rgb1);
                     GTE_SWC2_V(21, ((PolyGT4Pkt *)quad_pkt)->w.rgb3);
                     GTE_SWC2_V(22, ((PolyGT4Pkt *)quad_pkt)->w.rgb2);
-                    ADD_PRIM(ot_e, quad_pkt);
+                    ADD_PRIM(((unsigned int *)sh_ot_poly), quad_pkt);
                     quad_pkt += sizeof(POLY_GT4);
                 }
             }

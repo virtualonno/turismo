@@ -16,7 +16,16 @@ typedef struct {
     short cancel_sound;
 } SaveLoadState;
 
+typedef struct {
+    short channel;
+    short state;
+    short status;
+    short ready_flag;
+    short checking;
+} SaveLoadCardRequestView;
+
 extern SaveLoadState g_gtmenu_saveload_state;
+extern SaveLoadCardRequestView g_gtmenu_saveload_mc_req;
 
 enum {
     SL_PAGE_SLOT_SELECT = 0,

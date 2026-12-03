@@ -1,8 +1,6 @@
 #include "track_node.h"
+#include "course_map.h"
 #include "gtmain_internal.h"
-
-unsigned int *find_surface_polygon(void *map, int *pos);
-int interpolate_surface_height(void *map, int *poly, int *pos);
 
 void query_course_surface(struct SurfaceQuery *query)
 {
@@ -13,9 +11,9 @@ void query_course_surface(struct SurfaceQuery *query)
     query->sector = update_course_sector(query->sector, query->pos);
     first = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[query->sector];
     node = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[query->sector];
-    if (!(poly = find_surface_polygon(node, query->pos)) &&
-        !(poly = find_surface_polygon(node = node->next, query->pos)) &&
-        !(poly = find_surface_polygon(node = first->prev, query->pos))) {
+    if (!(poly = find_surface_polygon((CourseMap *)node, query->pos)) &&
+        !(poly = find_surface_polygon((CourseMap *)(node = node->next), query->pos)) &&
+        !(poly = find_surface_polygon((CourseMap *)(node = first->prev), query->pos))) {
         query->surface.word = 0;
         query->surface.bytes[0] = 7;
         query->surface.bytes[1] = 4;
@@ -26,6 +24,6 @@ void query_course_surface(struct SurfaceQuery *query)
         query->surface.bytes[0] = flags >> 28;
         query->surface.bytes[1] = (flags >> 23) & 3;
         query->surface.bytes[2] = (flags >> 25) & 3;
-        query->height = interpolate_surface_height(node, poly, query->pos);
+        query->height = interpolate_surface_height((CourseMap *)node, (int *)poly, query->pos);
     }
 }

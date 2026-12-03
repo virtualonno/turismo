@@ -5,8 +5,7 @@ extern char g_gtmain_str_ordinal_1st_base[];
 extern char g_gtmain_eu_hud_locale_text_bank[];
 #define LABEL(offset) { 0, 0, g_gtmain_eu_hud_locale_text_bank + (offset) }
 
-static const char soclip_overflow[24] = "SOCLIPTMP(%d) >= 1024
-";
+static const char soclip_overflow[24] = "SOCLIPTMP(%d) >= 1024\n";
 
 static const struct {
     char car[36];

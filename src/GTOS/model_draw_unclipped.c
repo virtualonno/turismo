@@ -63,7 +63,7 @@ typedef struct {
     unsigned int sxy;       /* 12 */
 } SubVert; /* 16 bytes */
 
-typedef struct {
+typedef struct ModelRenderCtx {
     short lead_padding[20];
     unsigned short pos_shift;   /* 40 */
     short after_pos_shift_padding[57];

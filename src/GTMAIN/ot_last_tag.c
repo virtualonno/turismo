@@ -1,12 +1,6 @@
 /* Ordering tables: the last tag of table IDX, where drawing starts. */
 #include <sys/types.h>
-
-struct OtPool {
-    int head;
-    u_long *ot[2];
-    unsigned int used;
-    unsigned int limit;
-};
+#include "ordering_table.h"
 
 extern struct OtPool g_ot_pool_state;
 

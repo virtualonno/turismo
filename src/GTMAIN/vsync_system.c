@@ -8,10 +8,10 @@
 struct VSyncNode *g_gtmain_vsync_cb_list_head = 0;
 int g_vsync_list_initialized = 0;
 void vsync_list_dispatch_gtend(void);
-void ResetGraph(void);
+int ResetGraph(int mode);
 int VSyncCallback(void (*f)());
 
-int vsync_system_init(void)
+int vsync_system_init(int mode)
 {
     if (g_vsync_list_initialized != 0) {
         return -1;
@@ -19,7 +19,7 @@ int vsync_system_init(void)
     g_vsync_list_initialized = 1;
     g_gtmain_vsync_tick_count = 0;
     g_gtmain_vsync_aux_counter = 0;
-    ResetGraph();
+    ResetGraph(mode);
     g_gtmain_vsync_cb_list_head = 0;
     VSyncCallback(vsync_list_dispatch_gtend);
     return 0;
@@ -145,5 +145,17 @@ void vsync_list_add(struct VSyncNode *node)
         cur->prev = node;
     }
     *link = node;
+    ExitCriticalSection();
+}
+
+/* Memory-card events: closes the eight events mc_open_events opened. */
+
+void mc_close_events(void)
+{
+    int i;
+    EnterCriticalSection();
+    for (i = 0; i < 8; i++) {
+        CloseEvent(g_gtmain_mc_event_handles[i]);
+    }
     ExitCriticalSection();
 }

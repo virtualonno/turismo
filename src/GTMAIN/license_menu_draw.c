@@ -61,7 +61,8 @@ void tim_upload_image(int *tim, int clut_xy, int clut_wh, int pixel_xy, int pixe
 struct LicenseBadgeRect { short x0, y0, x1, y1; } __attribute__((aligned(4)));
 unsigned char *license_group_ranks(void);
 int menu_gray_color(int level);
-void draw_sprite(void *sprite, unsigned int *ot, int x, int y, int shade_arg);
+struct TextureSprite;
+void draw_sprite(struct TextureSprite *sprite, unsigned int *ot, int x, int y, int shade_arg);
 void font_set_face(int font);
 void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
@@ -100,10 +101,10 @@ void draw_license_test_badge(int ot, int x, int y, int col, int n)
 #endif
 
 extern char g_gtmain_quick_menu_state[];
-extern const char g_gtmain_str_results_title[];
+extern char g_gtmain_str_results_title[];
 int license_test_names(void);
 int menu_palette_color(int index, int level);
-int menu_pulse_channel_gtmain(int channel, int scale);
+int menu_pulse_channel(int channel, int scale);
 int kanji_string_width(int str);
 void draw_license_header(void *ot, int x, int y, int alpha);
 void draw_full_screen_image(int ot, int x, int y, int red, int green, int blue);
@@ -216,7 +217,7 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
     font_set_tint(menu_gray_color(half));
     if (active) {
         on = 0;
-        font_set_tint(menu_gray_color(menu_pulse_channel_gtmain(PULSE_CH_R, half)));
+        font_set_tint(menu_gray_color(menu_pulse_channel(PULSE_CH_R, half)));
     }
     draw_spaced_text(ot, x + 72 + width, label_y, text, 0);
 #if defined(VERSION_US) || defined(VERSION_EU)

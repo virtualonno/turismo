@@ -5,7 +5,7 @@
 
 void matrix_to_rot(SVECTOR *rot, MATRIX *mat);
 void matrix_transpose(short *dst, short *src);
-void matrix_mul(short *dst, void *lhs, short *rhs);
+void matrix_mul(short *dst, int *lhs, int *rhs);
 
 void camera_build_view_rotation(void *camera, void *basis)
 {
@@ -14,6 +14,6 @@ void camera_build_view_rotation(void *camera, void *basis)
     matrix_to_rot((SVECTOR *)(cam + 0x84), (MATRIX *)(cam + 0x8c));
     matrix_transpose((short *)(cam + 0xa0), (short *)(cam + 0x8c));
     if (basis != 0) {
-        matrix_mul((short *)(cam + 0xa0), basis, (short *)(cam + 0xa0));
+        matrix_mul((short *)(cam + 0xa0), (int *)basis, (int *)(cam + 0xa0));
     }
 }

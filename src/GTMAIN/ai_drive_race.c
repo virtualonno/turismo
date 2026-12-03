@@ -1,15 +1,8 @@
+#include "ai_params.h"
 #include "angle_delta.h"
 #include "gtmain_internal.h"
 #include "car_physics.h"
 #include "course_line.h"
-
-typedef struct {
-    int lead_padding;
-    int pre_gain_padding;
-    short f08;
-    short f0a;
-    short f0c;
-} AiParams;
 
 typedef struct {
     int pad[5];
@@ -30,7 +23,6 @@ extern short g_gtmain_race_lap_limit;
 extern int *g_gtmain_track_nodes_ptr;
 extern CourseLineTbl *g_gtmain_course_line_tbl_ptr;
 
-int ai_lerp_by_speed(AiParams *p, int speed);
 int course_line_toward_1(int line);
 int course_line_toward_2(unsigned int line);
 int course_line_rejoin(int line);
@@ -39,7 +31,79 @@ void car_set_line(int car_addr, int line);
 int car_set_drive_mode(CarPhys *car, int mode);
 void car_apply_abs(CarPhys *);
 void car_apply_tcs(CarPhys *car);
-int ai_sample_lookahead(CarPhys *car, int ahead, int *dx_out, int *dy_out);
+int ai_clamp_control(int val, int ref, int base, int scale)
+{
+    val -= ref;
+    if (val < -11380) {
+        val = -11380;
+    } else if (val > 11380) {
+        val = 11380;
+    }
+    base += (scale * val) / 4096;
+    if (base > 4096) {
+        base = 4096;
+    } else if (base < 0) {
+        base = 0;
+    }
+    return base;
+}
+
+int ai_sample_lookahead(CarPhys *car, int ahead, int *dx_out, int *dy_out)
+{
+    int i = 0;
+    int point[2];
+    int *yp = point + 1;
+    int line = car->line, partial_line = 4;
+    int step = 0x10000;
+    int hint = car->line_seg;
+    /* kept: global-alloc priority puts ay/min in $a0/$a1 before dx/dy without pins */
+    register int dx __asm__("$5");
+    register int dy __asm__("$4");
+    int ax;
+    int ay, min;
+
+    for (;;) {
+        int pos = ahead + car->course_dist;
+        if (line != partial_line) {
+            course_line_sample(line, hint, pos, point, yp);
+        } else {
+            course_line_sample_open(line, hint, pos, point, yp);
+        }
+        dx = point[0];
+        ax = car->pos[0];
+        dx -= ax;
+        dy = point[1];
+        dy -= car->pos[1];
+        ax = -dx;
+        ay = -dy;
+        if (ax < 0) {
+            ax = dx;
+        }
+        min = ax;
+        if (ay < 0) {
+            ay = -ay;
+        }
+        if (ay < min) {
+            min = ay;
+        }
+        ax += ay;
+        ax -= min >> 1;
+        ax = ax < 0x5000;
+        if (ax) {
+            if (i < 9) {
+                ahead += step;
+            }
+            ++i;
+            if (i < 10) {
+                continue;
+            }
+        }
+        break;
+    }
+    *dx_out = dx;
+    *dy_out = dy;
+    return ahead;
+}
 
 #ifdef VERSION_EU
 #define START_GRACE_TIME 2000

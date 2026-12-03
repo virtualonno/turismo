@@ -246,6 +246,3 @@ void refresh_player_car_spec(void)
 {
     build_car_spec_from_parts((CarSpec *)g_gtmain_car_specs, (TuneCar *)g_gtmain_player_car_records, (struct DbHdr *)g_gtmain_car_param_db_buf);
 }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-asm("\t.globl\tget_part_count\nget_part_count = car_db_section_count\n");
-#endif

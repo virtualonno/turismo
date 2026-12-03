@@ -1,5 +1,7 @@
 #include <sys/types.h>
 #include <libpress.h>
+#include <libapi.h>
+#include <libcd.h>
 #include "mdec_slice.h"
 #include "movie.h"
 #include "movie_ring.h"
@@ -195,4 +197,29 @@ void movie_decode_and_kick(int x, int y)
     rec = g_gtend_active_movie_ctx_buf;
     rl = (u_long *)movie_decode_frame_gtend(rec, x, y);
     movie_kick_mdec(rec, rl);
+}
+
+int cd_check_xa_status(int advance_state)
+{
+    int ret;
+
+    if (cd_poll_disc_ready() != 0) {
+        return 3;
+    }
+    ret = 2;
+    EnterCriticalSection();
+    switch (*(unsigned char *)&g_gtend_cd_cmd_state) {
+    case 0:
+        ret = 0;
+        break;
+    case 0x10:
+        if (advance_state != 0) {
+            *(char *)&g_gtend_cd_cmd_state = 0xf;
+            CdControlF(0x10, 0);
+        }
+        ret = 1;
+        break;
+    }
+    ExitCriticalSection();
+    return ret;
 }

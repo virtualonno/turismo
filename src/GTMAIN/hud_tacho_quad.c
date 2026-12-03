@@ -10,7 +10,7 @@ typedef struct {
     TachPoint pts[4];
 } TachTick;
 
-typedef struct {
+typedef struct Tachometer {
     short redline_rpm;
     short max_rpm;
     short max_rpm_round;
@@ -66,7 +66,8 @@ void init_tachometer(Tachometer *tach)
     }
 }
 
-int tim_upload_block(void *block, int xy, int wh);
+struct TimBlock;
+int tim_upload_block(struct TimBlock *block, int xy, int wh);
 
 int load_tim_pixels(char *base, int vram_xy)
 {

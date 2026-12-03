@@ -6,11 +6,11 @@ extern signed char g_gtmain_license_desc_scroll_max;
 void draw_license_briefing_screen(int ot, int at_label, int mt_label, int desc_text);
 
 #ifdef VERSION_US
-extern int g_gtmain_us_ot_cur_prio2_hud;
+extern void *g_gtmain_us_ot_cur_prio2_hud;
 extern char g_gtmain_us_str_license_at[];
 int license_description_scroll_limit(int desc_id);
 #elif defined(VERSION_EU)
-extern int g_gtmain_eu_ot_cur_prio2_hud;
+extern void *g_gtmain_eu_ot_cur_prio2_hud;
 extern char g_gtmain_eu_str_license_at[];
 #else
 extern const char g_gtmain_transmission_at[4], g_gtmain_transmission_mt[4];
@@ -70,7 +70,8 @@ int draw_license_transmission_select(void)
 
 extern short g_gtmain_finish_phase;
 extern char g_gtmain_car_staging_buf_1[];
-void glyph_cache_flush(void *cache);
+struct MenuGlyphCache;
+void glyph_cache_flush(struct MenuGlyphCache *cache);
 
 enum {
     LIC_DESC_PHASE_BRIEFING = 1,

@@ -11,7 +11,7 @@ void result_draw_names(int ot, int x, int y, int brightness);
 int menu_gray_color(int level);
 void font_set_tint(unsigned int rgb);
 void draw_text_slide_in_fast(int ctx, int x, int y, char *text, int brightness, int frames, int color);
-void result_draw_time_row(int, int, int, char *, int, int, int, int, int);
+void result_draw_time_row(int, int, int, const char *, int, int, int, int, int);
 
 int vs_result_draw(int ot, int x, int y, int state, int brightness)
 {

@@ -271,6 +271,7 @@ struct RCntReg {
  * - HI/LO LIFETIME CONTRACT: there is no implicit dataflow link between
  *   producer and consumer. No intervening multiply, divide, 64-bit arithmetic,
  *   or function call may execute before MIPS_MFLO / MIPS_MFHI collects HI/LO. */
+#ifndef MIPS_DIV_START
 #define MIPS_DIV_START(a, b) \
     __asm__ volatile ("div $0, %0, %1" : : "r"(a), "r"(b) : "hi", "lo")
 #define MIPS_MULT(a, b) \
@@ -279,6 +280,7 @@ struct RCntReg {
     __asm__ volatile ("mflo %0" : "=r"(q))
 #define MIPS_MFHI(h) \
     __asm__ volatile ("mfhi %0" : "=r"(h))
+#endif
 
 /* Unaligned little-endian 32-bit word load/store primitives (MIPS lwl/lwr/swl/swr).
  * - PsxUnalignedU32 gives the memory operand 1-byte alignment without a

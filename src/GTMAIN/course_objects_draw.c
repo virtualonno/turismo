@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "gtmain_internal.h"
 #include "model_lod.h"
+#include "scene_mesh_draw.h"
 
 struct SceneView {
     char pad[134];
@@ -92,19 +93,21 @@ typedef struct DrawContext {
     int mesh_polys;
 } DrawContext;
 
-typedef struct Mesh CourseMesh;
-CourseMesh *draw_scene_mesh(void *ctx, CourseMesh *mesh);
-CourseMesh *draw_scene_mesh_clipped(void *ctx, CourseMesh *mesh);
-void *draw_billboard_polys(void *ctx, void *poly_ptr, int count);
+struct SceneMeshRenderCtx;
+struct SceneMeshClippedCtx;
+CourseMesh *draw_scene_mesh(struct SceneMeshRenderCtx *ctx, CourseMesh *mesh);
+CourseMesh *draw_scene_mesh_clipped(struct SceneMeshClippedCtx *ctx, CourseMesh *mesh);
+struct BillboardPolyCtx;
+void *draw_billboard_polys(struct BillboardPolyCtx *ctx, void *poly_ptr, int count);
 void draw_object_light_flares();
-void gte_set_rot_neg_y(void *mat);
-void gte_load_clip_planes(void *ctx);
-unsigned int frustum_cull_points(void *view, void *pts, int count);
+void gte_set_rot_neg_y(unsigned int *mat);
+void gte_load_clip_planes(unsigned int *ctx);
+unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul(short *dst, int *lhs, int *rhs);
-void matrix_scale_vec(void *dst, void *src, void *scale);
+void matrix_scale_vec(MATRIX *dst, MATRIX *src, SVECTOR *scale);
 int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
 void matrix_scale(short *dst, int *src, int scale);
-void matrix_mul_svec(void *out, const void *matrix, const void *in);
+void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 
 #define WRITE_CTC2(n,x) __asm__ volatile ("ctc2 %0,$" #n : : "r"(x))
 
@@ -246,9 +249,9 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                     ctx->mesh_verts = mesh->f0;
                     ctx->mesh_polys = mesh->f4;
                     if (((clip >> 16) & 0x3f) == 0) {
-                        mesh = draw_scene_mesh(ctx, mesh);
+                        mesh = (struct Mesh *)draw_scene_mesh((struct SceneMeshRenderCtx *)ctx, (CourseMesh *)mesh);
                     } else {
-                        mesh = draw_scene_mesh_clipped(ctx, mesh);
+                        mesh = (struct Mesh *)draw_scene_mesh_clipped((struct SceneMeshClippedCtx *)ctx, (CourseMesh *)mesh);
                     }
                     draw_object_light_flares(ctx, draw_billboard_polys(ctx, ctx->mesh_polys, mesh->billboard_count), mesh->flare_count);
                 }

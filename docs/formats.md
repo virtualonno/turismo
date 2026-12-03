@@ -80,7 +80,7 @@ On load (`src/GTEND/credits_init.c`), if either `state->magic != GTOS_STATE_MAGI
 
 ### Shared 32-Bit EDC Recurrence (`src/BOOT/pad_vsync.c`)
 
-`GtosSpuState`, Memory Card game saves, car settings (`SettingData`), and replay headers share one deterministic 32-bit corruption check (`state_checksum` / `calc_edc` / `compute_edc_checksum`), seeded with `sum = 0xAAAA` and `crc = 0x3770`:
+`GtosSpuState`, Memory Card game saves, car settings (`SettingData`), and replay headers share one deterministic 32-bit corruption check (`state_checksum` / `calc_edc`), seeded with `sum = 0xAAAA` and `crc = 0x3770`:
 
 ```c
 for (i = 0; i < size; i++) {
@@ -152,7 +152,7 @@ Used by `CAR.DAT`, `CARCADE.DAT`, `COURSE.DAT`, `MENU_IMG.ARC`, `MENU_RAW.ARC`, 
 | Offset (from archive start) | Size | Field | Description |
 | ---: | ---: | --- | --- |
 | `+0x00` | `12` B | `tag` | Observed ASCII tag `"@(#)GT-ARC\0\0"` (not necessarily verified at runtime by every reader; see `include/archive.h`). |
-| `+0x0C` | `2` B | `flags` | Bit `15` (`0x8000`, `ARCHIVE_COMPRESSED`): **set** -> entries are forward-LZ77 streams read via `cd_read_lz_stream`; **clear** -> sector-aligned entries read via `cd_read_sectors_sync` (for example, Western outer `MENU_IMG.ARC` carries `flags = 0x0001`, bit 15 clear). |
+| `+0x0C` | `2` B | `flags` | Bit `15` (`0x8000`, `ARCHIVE_COMPRESSED`): **set** -> entries are forward-LZ77 streams read via `cd_read_lz_stream`; **clear** -> sector-aligned entries read via `cd_read_sync` (for example, Western outer `MENU_IMG.ARC` carries `flags = 0x0001`, bit 15 clear). |
 | `+0x0E` | `2` B | `count` | Number of `ArchiveEntry` records (`header_bytes = count * 12 + 16`). |
 | `+0x10` | `12 × count` | `entries[]` | Array of `{ u32 offset, u32 comp_size, u32 size }`. `offset` is relative to the archive's base LBA (`base_lba + offset / 2048` for uncompressed entries; `base_lba * 2048 + offset` byte offset for LZ entries). |
 
@@ -224,7 +224,7 @@ Verified from `load_menu_page` (`src/GTMENU/flush_menu_frames.c`) and `parse_tag
 ## Car Assets (`CAR.DAT`), Course Header (`COURSE.DAT`), and Movie Sectors (`STREAM.DAT`)
 
 - **`CAR.DAT` Entry Pairs (`src/GTMENU/car_file_slots.c`, `car_file_set_base.c`):** Inside its `@(#)GT-ARC` container, each car occupies two consecutive entries: `2 * (id + car_file_base)` holds `CarTexFile` (32-byte header, two 32-byte metadata blocks `blk0`/`blk1`, raw pixel data at `+0x60`, and consecutive `0x200`-byte CLUT palettes starting at `+0x8060`, one per paint color), and `2 * (id + car_file_base) + 1` holds the 3D car body/wheel/shadow geometry. `car_file_base` is `0` for stock cars and `car_count` for Racing Modification bodies.
-- **`COURSE.DAT` Header (`CourseData`, `src/GTMAIN/course_data.h`, `course_data.c`):** Fixed up in place by `course_set_pointers`: `+0x10` `nodes` (`TrackNodes`), `+0x14` `models` (`ModelTable`), `+0x18` `camera_events` (`CameraEventList`), `+0x1C` `gap_point_count`, `+0x20` `gap_points[8]`, `+0x40` `grid_origin[3]`, `+0x4C` `grid_angle` (`4096` = 360°), `+0x50` `grid_pos[16][3]`, and `+0x110` `objects[33]` (first 32 visibility-masked, index 32 always drawn).
+- **`COURSE.DAT` Header (`CourseData`, `src/GTMAIN/course_data.h`, `src/GTMAIN/course_sectors.c`):** Fixed up in place by `course_set_pointers`: `+0x10` `nodes` (`TrackNodes`), `+0x14` `models` (`ModelTable`), `+0x18` `camera_events` (`CameraEventList`), `+0x1C` `gap_point_count`, `+0x20` `gap_points[8]`, `+0x40` `grid_origin[3]`, `+0x4C` `grid_angle` (`4096` = 360°), `+0x50` `grid_pos[16][3]`, and `+0x110` `objects[33]` (first 32 visibility-masked, index 32 always drawn).
 - **`STREAM.DAT` Video Sectors (`MovieSectorHeader`, `src/GTOS/movie_ring.c`, `src/GTEND/movie_ring.c`):** Video chunks sit in **Mode 2 Form 1** sectors (submode `0x48`, Form 2 bit `0x20` clear), interleaved with Form 2 XA audio sectors. Each Form 1 video sector carries an `8`-byte XA subheader followed by `2,048` bytes of user data: a `32`-byte `MovieSectorHeader` (`u16 magic = 0x0160`, `u16 type = 0x5349` `"IS"`, `u16 sector`, `u16 sectors`, `u32 frame`, `u32 unk_0c`, `u32 last_frame` masked with `0x3FFFFFFF`, `u32 unk_14[3]`) and `504` words (`2,016` B) of custom MDEC frame data (`32 + 2,016 = 2,048` B; the CD reader pulls 10 words covering subheader + header, then 504 words of video).
 
 ## Memory Card Save, Setting, and Replay Formats

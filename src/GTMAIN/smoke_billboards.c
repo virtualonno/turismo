@@ -255,7 +255,7 @@ typedef struct {
     unsigned int uv2;
 } BillboardPolyUV;
 
-typedef struct {
+typedef struct BillboardPolyCtx {
     char lead_padding[40];
     unsigned short ot_shift;
     char pad2a[184 - 42];

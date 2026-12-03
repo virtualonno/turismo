@@ -1,4 +1,5 @@
-void keyboard_draw(int ot, void *edit, int x, int y, int shade);
+struct KbState;
+void keyboard_draw(int ot, struct KbState *edit, int x, int y, int shade);
 #if defined(VERSION_US) || defined(VERSION_EU)
 char g_gtmain_replay_title_kb_state[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 31, 0, 0, 0, 0, 0 };
 void mc_edit_field_draw(int ot, int x, int y, int state, int shade)

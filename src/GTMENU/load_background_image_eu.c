@@ -1,23 +1,24 @@
 #ifdef VERSION_EU
 /* Loads a background TIM into VRAM and draws it 16 lines lower than the other builds do. */
-extern int g_gtmenu_eu_bg_redraw_flag;
-int menu_img_load(char *name);
+#include "heap.h"
+#include "gtmenu_internal.h"
+
+extern unsigned char g_gtmenu_eu_bg_redraw_flag;
 void load_background_tim(int *tim, unsigned int clut_xy, unsigned int img_xy);
 void draw_background_tiles(int unused, short y_off);
-void heap_free(void *ptr);
 
-int load_and_draw_background_tim_eu(int name, int clut_xy, int img_xy)
+int load_and_draw_background_tim_eu(const char *name, unsigned int clut_xy, unsigned int img_xy)
 {
-    int clut_pos;
-    int v2;
-    int tim;
+    unsigned int clut_pos;
+    unsigned int img_pos;
+    void *tim;
 
-    clut_pos = clut_xy & 0xffff | (unsigned int)clut_xy >> 0x10 << 0x10;
-    v2 = img_xy & 0xffff | (unsigned int)img_xy >> 0x10 << 0x10;
+    clut_pos = (clut_xy & 0xffff) | ((clut_xy >> 16) << 16);
+    img_pos = (img_xy & 0xffff) | ((img_xy >> 16) << 16);
     tim = menu_img_load(name);
-    load_background_tim(tim, clut_pos, v2);
+    load_background_tim((int *)tim, clut_pos, img_pos);
     heap_free(tim);
-    *(char *)&g_gtmenu_eu_bg_redraw_flag = 0;
+    g_gtmenu_eu_bg_redraw_flag = 0;
     draw_background_tiles(0, 0x10);
     return 0;
 }

@@ -3,7 +3,7 @@
 extern char g_gtos_eu_mc_op_allow_cancel;
 int choice_input_gtos(signed char *state, unsigned short *pad);
 
-int mc_prompt_input_eu(unsigned short *pad, Choice *dialog)
+int mc_choice_input(unsigned short *pad, Choice *dialog)
 {
     int ret = -1;
     int result = choice_input_gtos((signed char *)dialog, pad);
@@ -25,7 +25,7 @@ int mc_prompt_input_eu(unsigned short *pad, Choice *dialog)
 
 extern char g_gtos_us_mc_op_allow_cancel;
 
-int mc_prompt_input_us(unsigned short *pad, Choice *choice)
+int mc_choice_input(unsigned short *pad, Choice *choice)
 {
     int result = -1;
     int status = choice_input_gtos((signed char *)choice, pad);

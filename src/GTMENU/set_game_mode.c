@@ -6,7 +6,7 @@
 #include "gtmenu_internal.h"
 extern char g_gtmenu_launch_game_mode[];
 
-struct MenuEntry {
+struct LaunchCarEntry {
     unsigned short number;
     char data[94];
 };
@@ -18,7 +18,7 @@ struct MenuGameMode {
     char after_course_reserved;
     char selection;
     char license_test;
-    struct MenuEntry players[2];
+    struct LaunchCarEntry players[2];
 };
 
 void set_game_mode(int mode, int selection, const void *player1, const void *player2, int option)

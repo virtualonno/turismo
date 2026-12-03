@@ -1,15 +1,25 @@
 #include <sys/types.h>
 #include <libetc.h>
-#include "gtmenu_internal.h"
 #include <libapi.h>
+#include "gt_crt.h"
+#include "gtmenu_internal.h"
+
+void PadInitDirect(unsigned char *port1, unsigned char *port2);
+void PadStartCom(void);
+
+void pad_hw_init(void)
+{
+    crt_memset((int)g_gtmenu_pad_poll_state, 0, 0x60);
+    PadInitDirect((unsigned char *)g_gtmenu_pad_dma_buf, (unsigned char *)(g_gtmenu_pad_dma_buf + 64));
+    PadStartCom();
+}
 
 int g_gtmenu_vsync_list_head = 0;
 int g_gtmenu_vsync_installed = 0;
 void vsync_cb_dispatch(void);
-/* Original calls ResetGraph() with no argument, leaving $a0 untouched across the call. */
-void ResetGraph();
+int ResetGraph(int mode);
 
-int vsync_mgr_init(void)
+int vsync_mgr_init(int mode)
 {
     if (g_gtmenu_vsync_installed != 0) {
         return -1;
@@ -17,7 +27,7 @@ int vsync_mgr_init(void)
     g_gtmenu_vsync_installed = 1;
     g_gtmenu_vsync_session_frames = 0;
     g_gtmenu_vsync_tick_counter = 0;
-    ResetGraph();
+    ResetGraph(mode);
     g_gtmenu_vsync_list_head = 0;
     VSyncCallback(vsync_cb_dispatch);
     return 0;

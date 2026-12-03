@@ -3,7 +3,8 @@
    led by its length in bytes; the CLUT is skipped. */
 #include "gtmain_internal.h"
 
-int tim_upload_block(void *block, int xy, int wh);
+struct TimBlock;
+int tim_upload_block(struct TimBlock *block, int xy, int wh);
 
 unsigned char *load_tim_image_skip(unsigned char *tim, int xy)
 {

@@ -39,7 +39,7 @@ All fifteen retail executables share the same two-unit startup sequence placed f
    - Enters a critical section (`EnterCriticalSection()`), flushes caches (`FlushCache()`), copies **256 bytes starting at `exec_image`** (`src/common/exec_image.c`, whose own routine extent in JP `BOOT` is 132 bytes, so the 256-byte copy also captures following bytes) into a local 256-byte stack buffer (`int code[64]`), and invokes that stack copy with `(load_buf, 0x801FFF00)`.
    - Running from the stack so it can overwrite `0x80010000`, the trampoline copies `struct XF_HDR` from `load_buf`, copies `head.exec.t_size` bytes from `load_buf + 0x800` onto `head.exec.t_addr` (`0x80010000`), sets `head.exec.s_addr = 0x801FFF00` and `s_size = 0`, and calls BIOS `A(0x43)` (`Exec(&head.exec, 1, 0)`).
 
-### Boot Splash Stage Table and Shiftability Proof
+### Boot Splash Stage Table
 
 `src/BOOT/splash_draw.c` owns `splash_draw`, `splash_update`, `splash_is_done`, and their shared 4-element stage table:
 
@@ -52,12 +52,7 @@ static int k_boot_splash_stage_sentinel[4] = {
 };
 ```
 
-so `splash_draw` can read `(k_boot_splash_stage_sentinel[idx], k_boot_splash_stage_sentinel[idx + 1])` across the leading zero sentinel while `splash_is_done` tests `(k_boot_splash_stage_sentinel + 1)[g_boot_splash_stage_idx] == 0`.
-
-This layout was proven directly by a headless **shiftability test** on `BOOT` that vacated `splash_update`'s original code range `[0x8001091C, 0x80010994)` with `0xDEADC0DE` and relocated `splash_update` to `0x8001610C`:
-- **Defect uncovered and eliminated:** Earlier, the 1-element sentinel `k_boot_splash_stage_sentinel` and the 3-element stage pointer table lived in separate translation units, making `splash_draw` silently rely on adjacent `.data` placement in link order. Relocating `splash_update` broke that implicit adjacency; merging `splash_draw`, `splash_update`, and `splash_is_done` over one contiguous `k_boot_splash_stage_sentinel[4]` table in `src/BOOT/splash_draw.c` removed the cross-TU dependency while keeping every linked byte identical.
-- **Measured shifted-run result:** Across all 4 positive and negative controls, the relocated build produced **`120/120` identical display frames**, identical display configuration, identical GP0 primitive counts, identical SPU writes, identical memory-card state, identical logical CD reads, and **`0` hits** in the vacated `[0x8001091C, 0x80010994)` window.
-- **Harness-side shifted-plane caveats:** Two comparison artifacts remain expected under relocation: (1) the raw GP0 32-bit word hash reflects unused/ignored low address bits of shifted RAM buffers even though frames and GP0 primitive counts match identically, and (2) `printf` calls that log pointer values print relocated addresses in console output.
+Keeping all three routines and the single contiguous `k_boot_splash_stage_sentinel[4]` array in one translation unit lets `splash_draw` read `(k_boot_splash_stage_sentinel[idx], k_boot_splash_stage_sentinel[idx + 1])` across the leading zero sentinel while `splash_is_done` tests `(k_boot_splash_stage_sentinel + 1)[g_boot_splash_stage_idx] == 0`, with no cross-TU `.data` adjacency dependency.
 
 ### Two Separate Transfers Across a Mode Switch
 
@@ -88,7 +83,7 @@ Every executable in the chain implements the same SPU-RAM persistence contract (
 | Program | Entry (`main`) | SPU State Load | SPU State Save | Stack Launcher -> BIOS `A(0x43)` Stub | Outgoing Targets |
 | --- | --- | --- | --- | --- | --- |
 | **`BOOT`** | `src/BOOT/main.c` (`main`) | *(creates initial state)* | `src/BOOT/cd_load_store.c` (`store_gtos_state`) | `start_program` (`src/BOOT/start_program.c`) -> `exec_image` (`src/common/exec_image.c`) | `gtos.exe` |
-| **`GTOS`** | `src/GTOS/main.c` (JP), `src/GTOS/main_west.c` (US/EU) | `src/GTOS/system_data_init.c` (`spu_state_load`) | `src/GTOS/spu_state_save.c` (`spu_state_save`) | `exec_boot_image` -> `exec_trampoline` (`src/common/exec_image.c`) | `gtmain.exe`, `gtmenu.exe`, `gtend.exe`, and `gtos.exe` *(self-edge in US/EU via `src/GTOS/stop_system.c`)* |
-| **`GTMENU`** | `src/GTMENU/main.c` (`main`) | `src/GTMENU/gtmenu_spu_state_load.c` (`gtmenu_spu_state_load`) | `src/GTMENU/gtmenu_spu_state_save.c` (`gtmenu_spu_state_save`) | `exec_overlay_image` -> `exec_overlay_stub` (`src/common/exec_image.c`) | `gtos.exe`, `gtmain.exe` (`src/GTMENU/main.c` / `src/GTMENU/gtmenu_exit_to_exe_west.c`) |
-| **`GTMAIN`** | `src/GTMAIN/gtmain_entry.c` (`gtmain_entry_jp` / `gtmain_entry_us` / `gtmain_entry_eu`; `main` -> `gtmain_run_main` in `src/GTMAIN/gtmain_shutdown.c`) | `src/GTMAIN/spu_read_gtos_state.c` (`spu_read_gtos_state`) | `src/GTMAIN/spu_write_gtos_state.c` (`spu_write_gtos_state`) | `exec_overlay_from_stack` -> `exec_psx_buffer` (`src/common/exec_image.c`) | `gtos.exe`, `gtmenu.exe`, `gtend.exe` (`src/GTMAIN/session.c`, `src/GTMAIN/race_prize_award.c`, `src/GTMAIN/arcade_finish.c`, `src/GTMAIN/gtmain_shutdown.c`) |
-| **`GTEND`** | `src/GTEND/main.c` (`main`) | `src/GTEND/credits_init.c` (`gtos_state_load`) | `src/GTEND/gtos_state_save.c` (`gtos_state_save`) | `psx_exe_launch` -> `psx_exe_exec_trampoline` (`src/common/exec_image.c`) | `gtos.exe` (`src/GTEND/exec_gtos.c`) |
+| **`GTOS`** | `src/GTOS/main.c` (`main`) | `src/GTOS/system_data_init.c` (`gtosInit`) | `src/GTOS/spu_state_save.c` (`spu_state_save`) | `exec_boot_image` -> `exec_image` (`src/common/exec_image.c`) | `gtmain.exe`, `gtmenu.exe`, `gtend.exe`, and `gtos.exe` *(self-edge in US/EU via `src/GTOS/stop_system.c`)* |
+| **`GTMENU`** | `src/GTMENU/main.c` (`main`) | `src/GTMENU/gtmenu_spu_state_load.c` (`gtmenu_spu_state_load`) | `src/GTMENU/gtmenu_spu_state_save.c` (`gtmenu_spu_state_save`) | `exec_overlay_image` -> `exec_image` (`src/common/exec_image.c`) | `gtos.exe`, `gtmain.exe` (`src/GTMENU/main.c` / `src/GTMENU/gtmenu_exit_to_exe_west.c`) |
+| **`GTMAIN`** | `src/GTMAIN/gtmain_entry.c` (`main` -> `gtmain_run_main` in `src/GTMAIN/gtmain_shutdown.c`) | `src/GTMAIN/spu_read_gtos_state.c` (`spu_read_gtos_state`) | `src/GTMAIN/spu_write_gtos_state.c` (`spu_write_gtos_state`) | `exec_overlay_from_stack` -> `exec_image` (`src/common/exec_image.c`) | `gtos.exe`, `gtmenu.exe`, `gtend.exe` (`src/GTMAIN/session.c`, `src/GTMAIN/race_prize_award.c`, `src/GTMAIN/arcade_finish.c`, `src/GTMAIN/gtmain_shutdown.c`) |
+| **`GTEND`** | `src/GTEND/main.c` (`main`) | `src/GTEND/credits_init.c` (`gtosInit`) | `src/GTEND/gtos_state_save.c` (`gtos_state_save`) | `psx_exe_launch` -> `exec_image` (`src/common/exec_image.c`) | `gtos.exe` (`src/GTEND/exec_gtos.c`) |

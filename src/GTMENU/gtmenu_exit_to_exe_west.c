@@ -1,6 +1,6 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
 #include "gtos_state.h"
-extern volatile int g_gtmenu_exit_flags;
+extern int g_gtmenu_exit_flags;
 extern char g_gtmenu_intl_gtos_player_state[];
 void gtmenu_hw_shutdown(void);
 int cd_load_file_retry(char *path, int buf, unsigned int size, unsigned int lz_size);

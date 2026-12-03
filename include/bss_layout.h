@@ -2,8 +2,12 @@
 #define BSS_LAYOUT_H
 
 /* Layout assertion helpers and shared SDK queue storage views for .bss units. */
+#ifndef BSS_OFFSETOF
 #define BSS_OFFSETOF(type, member) ((unsigned int)&(((type *)0)->member))
+#endif
+#ifndef BSS_ASSERT
 #define BSS_ASSERT(cond) void bss_layout_assert(char (*)[(cond) ? 1 : -1])
+#endif
 
 /* LIBGPU 4-entry queue slot (96 bytes per entry; 4 entries = 0x180 bytes). */
 struct BssGpuQueueEntry {

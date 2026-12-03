@@ -113,9 +113,9 @@ extern int font_text_width_spaced(int face, char *text, int spacing);
 extern int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 extern void font_set_tint(unsigned int rgb);
 extern void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-extern void *add_tpage_prim(void *, unsigned short);
+extern void *add_tpage_prim(unsigned int *, unsigned short);
 extern void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
-extern void *add_sprite_prim(void *, unsigned int, unsigned int, unsigned int, unsigned int);
+extern void *add_sprite_prim(unsigned int *, unsigned int, unsigned int, unsigned int, unsigned int);
 
 static __inline__ void SetMeterRect(MeterRect *rect, short left, short top, short right, short bottom)
 {
@@ -167,10 +167,10 @@ void setting_slider_row_draw(unsigned int *ot, short *meter, int x, int y, int i
         outline = menu_gray_color(intensity);
         shade = menu_gray_color(shade);
     } else {
-        shade = menu_pulse_channel_gtmain(PULSE_CH_R, intensity);
+        shade = menu_pulse_channel(PULSE_CH_R, intensity);
         shade = (unsigned char)(shade >> 1);
         if (outline) {
-            outline = menu_pulse_channel_gtmain(PULSE_CH_R, intensity);
+            outline = menu_pulse_channel(PULSE_CH_R, intensity);
             outline &= 0xff;
             SetMeterRect(&rect, x + 190, y + 14, x + 269, y + 15);
             bar = rect;

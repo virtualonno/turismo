@@ -7,13 +7,14 @@
 struct PadInput;
 extern struct PadInput *g_gtmain_menu_runner_ptr;
 extern int g_gtmain_tune_submenu_state;
-extern int tune_setting_selection;
+struct TuneSettingSelection;
+extern struct TuneSettingSelection tune_setting_selection;
 extern unsigned char k_gtmain_setup_suspension_slider_counts[8], k_gtmain_setup_engine_slider_counts[4], k_gtmain_setup_aero_slider_counts[4];
-extern int tune_suspension_settings[6], tune_engine_settings[2], tune_aero_settings[1];
+extern SettingItem *tune_suspension_settings[6], *tune_engine_settings[2], *tune_aero_settings[1];
 extern char *k_gtmain_setup_suspension_titles[6], *k_gtmain_setup_engine_titles[2], *k_gtmain_setup_aero_titles[1];
-extern int tune_suspension_details[6], tune_engine_details[2], tune_aero_details[1];
+extern char *tune_suspension_details[6], *tune_engine_details[2], *tune_aero_details[1];
 extern unsigned char k_gtmain_setup_suspension_diagram_styles[8], k_gtmain_setup_engine_diagram_styles[4], k_gtmain_setup_aero_diagram_styles[4];
-extern char tune_viewport_cursor[];
+extern struct TuneViewportCursor tune_viewport_cursor;
 extern int g_gtmain_setup_selected_category;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_str_tune_setup_title[];
@@ -70,7 +71,7 @@ int tune_setup_input(void)
         state = (struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state;
         if (!state->active) {
             menu_set_fade_speed(0);
-            switch (tune_icon_menu_input((MenuCursor *)tune_viewport_cursor, (PadState *)input->selection)) {
+            switch (tune_icon_menu_input((MenuCursor *)&tune_viewport_cursor, (PadState *)input->selection)) {
             case SCROLL_MENU_CANCEL:
                 menu_play_sfx(2);
                 result = 1;
@@ -115,23 +116,23 @@ int tune_setup_input(void)
                 switch (*kind) {
                 case TUNE_SUSPENSION:
                     g_gtmain_setup_slider_screen_desc.title = k_gtmain_setup_suspension_titles[index];
-                    item = tune_suspension_settings[index];
-                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = tune_suspension_details[index];
+                    item = (int)tune_suspension_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = (int)tune_suspension_details[index];
                     style = k_gtmain_setup_suspension_diagram_styles[index];
                     value = k_gtmain_setup_suspension_slider_counts[index];
                     break;
                 case TUNE_ENGINE:
                     g_gtmain_setup_slider_screen_desc.title = k_gtmain_setup_engine_titles[index];
-                    item = tune_engine_settings[index];
-                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = tune_engine_details[index];
+                    item = (int)tune_engine_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = (int)tune_engine_details[index];
                     style = k_gtmain_setup_engine_diagram_styles[index];
                     value = k_gtmain_setup_engine_slider_counts[index];
                     break;
                 case TUNE_AERO:
                 default:
                     g_gtmain_setup_slider_screen_desc.title = k_gtmain_setup_aero_titles[index];
-                    item = tune_aero_settings[index];
-                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = tune_aero_details[index];
+                    item = (int)tune_aero_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->details = (int)tune_aero_details[index];
                     style = k_gtmain_setup_aero_diagram_styles[index];
                     value = k_gtmain_setup_aero_slider_counts[index];
                     break;

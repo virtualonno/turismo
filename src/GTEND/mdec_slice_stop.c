@@ -21,12 +21,9 @@ int movie_ring_read_sector(MovieRing *s);
 
 void mdec_slice_next(MdecSlice *m, int *stream)
 {
-    register int left __asm__("$16") = m->slices_left - 1;
-    {
-        char *base = g_gtend_movie_slice_buf;
-        register int off __asm__("$5") = left * 0x1400;
-        LoadImage(m, (char *)(off + (int)base));
-    }
+    int left = m->slices_left;
+    LoadImage((RECT *)m, (u_long *)(g_gtend_movie_slice_buf + (left - 1) * 0x1400));
+    left--;
     m->slices_left = left;
     m->x += m->w;
     {
@@ -45,12 +42,6 @@ void mdec_slice_next(MdecSlice *m, int *stream)
     } else if (m->state != 0) {
         m->state = 1;
     } else {
-        register int next __asm__("$2") = left - 1;
-        int next_off;
-        register char *next_base __asm__("$2");
-        __asm__("" : "=r"(next) : "0"(next));
-        next_off = next * 0x1400;
-        next_base = g_gtend_movie_slice_buf;
-        DecDCTout((u_long *)(next_off + (int)next_base), m->slice_words);
+        DecDCTout((u_long *)(g_gtend_movie_slice_buf + (left - 1) * 0x1400), m->slice_words);
     }
 }

@@ -90,7 +90,7 @@ typedef struct {
     unsigned short uv2_pad;
 } ClipPolyGT3;
 
-typedef struct {
+typedef struct GouraudClipPolyCtx {
     int before_near_z_padding[2];
     unsigned short near_z;
     unsigned short after_near_z_padding;

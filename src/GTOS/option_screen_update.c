@@ -545,7 +545,11 @@ int option_screen_update(void)
     return ret;
 }
 
+#if defined(VERSION_US) || defined(VERSION_EU)
+int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness, int selected)
+#else
 int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness)
+#endif
 {
 #if !defined(VERSION_US) && !defined(VERSION_EU)
     int i;

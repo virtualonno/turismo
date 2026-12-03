@@ -37,7 +37,9 @@ void set_car_part(int category, int part);
 void setup_apply_part_defaults(int part_id);
 void rebuild_player_car_spec(void);
 int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve);
-void dyno_bounds_update(void *, void *, void *);
+struct DynoData;
+struct DynoCurve;
+void dyno_bounds_update(struct DynoData *, GearChart *, struct DynoCurve *);
 void menu_set_fade_speed(int value);
 void menu_play_sfx(int sfx_id);
 

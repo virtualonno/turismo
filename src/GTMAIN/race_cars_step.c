@@ -54,7 +54,7 @@ static short k_gtmain_replay_throttle_lut[16] = {
     0x0889, 0x099a, 0x0aab, 0x0bbb, 0x0ccd, 0x0dde, 0x0eef, 0x1000,
 };
 
-typedef struct {
+typedef struct DecodedCarControls {
     short flags;
     short steer;
     short brake;

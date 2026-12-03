@@ -365,7 +365,7 @@ static unsigned char *k_gtos_tune_group_types[4] = {
 static unsigned char k_gtos_tune_group_counts[4] = { 0x06, 0x03, 0x04, 0x02 };
 extern int k_gtmain_car_part_field_offsets;
 extern int CURRENT_CAR;
-extern unsigned char DEFAULT_PARTS[];
+extern unsigned char DEFAULT_PARTS;
 #if defined(VERSION_US)
 asm("\t.extern\tg_gtos_us_shared_scratch_buf, 4\n");
 #elif defined(VERSION_EU)
@@ -389,7 +389,7 @@ void tune_group_refresh_labels(int group)
 
     if (count != 0) {
         char *empty = "----";
-        unsigned char *defaults = DEFAULT_PARTS + group;
+        unsigned char *defaults = &DEFAULT_PARTS + group;
         unsigned char *types = firstTypes;
         struct PartLabel **labels = firstLabels;
         struct PartLabelLink *link = firstLink;

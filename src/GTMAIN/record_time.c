@@ -9,7 +9,7 @@ void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
-typedef struct {
+typedef struct TimeEntry {
     char lead_padding[12];
     int time;
     unsigned short flags;

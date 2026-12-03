@@ -116,13 +116,8 @@ SaveLoadPageEntry g_gtmenu_mc_save_pages_jp[13] = {
     { (char *)save_formaterror_htm, &g_mc_rect_0 },
     { (char *)load_notfound_htm, &g_mc_rect_1 },
 };
-struct SaveLoadPulseState {
-    unsigned char step;
-    unsigned char level;
-    short direction;
-    int tail_padding;
-};
-struct SaveLoadPulseState g_gtmenu_saveload_pulse_state = { 5, 100, -1, 0 };
+struct PulseState g_gtmenu_saveload_pulse_state = { 5, 100, -1 };
+static int s_gtmenu_saveload_pulse_pad = 0;
 asm("\t.globl\tg_gtmenu_saveload_pulse_phase\ng_gtmenu_saveload_pulse_phase = g_gtmenu_saveload_pulse_state + 1\n");
 #endif
 void load_menu_page(char *page_name);
@@ -204,16 +199,6 @@ void save_load_handle_card_status_gtmenu(int card_status, int next_page, int nex
     save_load_set_page_gtmenu(next_page);
     g_gtmenu_saveload_cursor.cursor = next_cursor;
 }
-
-typedef struct {
-    short channel;
-    short state;
-    short status;
-    short ready_flag;
-    short checking;
-} SaveLoadCardRequestView;
-
-extern SaveLoadCardRequestView g_gtmenu_saveload_mc_req;
 
 void save_load_poll_card_gtmenu(void)
 {

@@ -2,13 +2,8 @@
 #include "gtos_internal.h"
 
 extern char *k_gtos_replay_mc_action_table[][5];
-#if defined(VERSION_US) || defined(VERSION_EU)
-int kanji_string_width(int);
-void draw_kanji_string(int, int, int, int);
-#else
 int kanji_string_width(unsigned char *text);
 void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
-#endif
 
 void replay_item_prompt_draw(int ot, int x, int y, int item_idx, int mode)
 {

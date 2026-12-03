@@ -1,7 +1,10 @@
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "gtmain_internal.h"
 
 unsigned short jis_to_sjis(unsigned short jis);
-int glyph_cache_draw_kanji(void *cache, unsigned short code, void *ot, unsigned int xy, unsigned int size);
+void glyph_cache_draw_kanji(struct MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size);
 
 void draw_kanji_string(int ot, int x, int y, unsigned char *str)
 {

@@ -20,7 +20,7 @@ extern char k_gtos_replay_delete_prompt_negcon[];
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors);
+void replay_item_draw(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
@@ -68,11 +68,11 @@ void replay_list_draw(int ot, int x, int y, int state, int fade, int replay_op, 
             selected = 0;
         }
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-        replay_item_draw_jp(ot + 4, lp->x[i], lp->y[i], *ap, *ip, selected, replay_op, show_usage);
+        replay_item_draw(ot + 4, lp->x[i], lp->y[i], *ap, *ip, selected, replay_op, show_usage);
         ip++;
         ap++;
 #else
-        replay_item_draw_jp(ot + 4, layout.x[i], layout.y[i], layout.alpha[i], *ip, selected, replay_op, show_usage);
+        replay_item_draw(ot + 4, layout.x[i], layout.y[i], layout.alpha[i], *ip, selected, replay_op, show_usage);
         ip++;
 #endif
         i++;

@@ -8,7 +8,7 @@ void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 int font_print_string(int ot, int x, int y, int text);
 
-typedef struct {
+typedef struct BannerRenderCtx {
     unsigned char pad[0x7d4];
     unsigned char type;
 } RenderContext;

@@ -24,7 +24,7 @@ struct MenuHdr;
 extern struct MenuHdr g_gtos_quick_arcade_menu;
 extern char g_gtos_arcade_difficulty_screen[];
 extern char g_gtos_2p_machine_select_screen[];
-extern char g_gtos_mc_screen_desc[];
+extern struct GTScreenDescriptor g_gtos_mc_screen_desc;
 extern void *k_gtos_clear_info_screen_desc[];
 struct ScrollMenu;
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
@@ -84,14 +84,14 @@ int arcade_top_update(void)
             menu_play_sfx(4);
             g_gtos_mc_bg_tint_mode = 0;
             mc_setup_game_data(1, arcade_xa_poll, arcade_mc_bg_draw);
-            menu_stack_push((struct GTScreenDescriptor *)g_gtos_mc_screen_desc);
+            menu_stack_push(&g_gtos_mc_screen_desc);
             r = 3;
             break;
         case ARCADE_TOP_SAVE_GAME:
             g_gtos_mc_bg_tint_mode = 1;
             menu_play_sfx(4);
             mc_setup_game_data(0, arcade_xa_poll, arcade_mc_bg_draw);
-            menu_stack_push((struct GTScreenDescriptor *)g_gtos_mc_screen_desc);
+            menu_stack_push(&g_gtos_mc_screen_desc);
             r = 3;
             break;
         case ARCADE_TOP_CLEAR_INFO:

@@ -966,7 +966,7 @@ void vs_course_open(void)
 
 /* VS screen battle launch: copies chosen gear modes and starts 2P battle. */
 
-extern volatile int g_gtmenu_exit_flags;
+extern int g_gtmenu_exit_flags;
 void set_game_mode(int mode, int selection, const void *player1, const void *player2, int option);
 void gtmenu_set_return_mode(int return_mode);
 

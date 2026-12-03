@@ -1,5 +1,6 @@
 /* Arcade menu and course tables, car specifications, and track-length strings. */
 
+#include "menu_list.h"
 #include "scroll_menu.h"
 #include "texture_sprite.h"
 #include "carcade.h"
@@ -196,8 +197,8 @@ struct ArcadeDualMenuItem g_gtos_course_list_normal_items_jp[8] = {
     { 2, &g_gtos_arcade_maker_logo_sprites[20], k_gtos_jp_course_grand_valley },
 };
 
-struct ListHdr g_gtos_course_list_normal_west = {
-    0x01000008u, 0x00000010u, g_gtos_course_list_normal_items_jp, 0,
+struct MenuList g_gtos_course_list_normal_west = {
+    8, 0, 256, 16, 0, (char *)g_gtos_course_list_normal_items_jp, 0, 0, 0, 0,
 };
 
 unsigned char g_gtos_course_movie_ids_hifi_west[4] = { 3, 6, 8, 0 };
@@ -214,8 +215,8 @@ struct ArcadeDualMenuItem g_gtos_course_list_hifi_items_jp[3] = {
     { 2, &g_gtos_arcade_maker_logo_sprites[15], k_gtos_jp_course_ss_route_11 },
 };
 
-struct ListHdr g_gtos_course_list_hifi_west = {
-    0x01000003u, 0x00000010u, g_gtos_course_list_hifi_items_jp, 0,
+struct MenuList g_gtos_course_list_hifi_west = {
+    3, 0, 256, 16, 0, (char *)g_gtos_course_list_hifi_items_jp, 0, 0, 0, 0,
 };
 
 struct ScrollMenuItem g_gtos_2p_maker_menu_items_jp[10] = {

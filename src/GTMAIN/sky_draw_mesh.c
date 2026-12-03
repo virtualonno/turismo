@@ -13,7 +13,7 @@ typedef struct {
     int tail_padding[3];
 } SkyClipVert;
 
-typedef struct {
+typedef struct SkyMeshScratch {
     short scr_x;
     short scr_y;
     short scr_w;
@@ -583,7 +583,8 @@ typedef struct {
     unsigned int xy3;
 } SkyBackdropPolyF4;
 
-int clip_box_plane_2d(void *, void *);
+struct ClipBox;
+int clip_box_plane_2d(struct ClipBox *, Plane2D *);
 
 static inline void emit_sky_backdrop_tri(unsigned int *ot, unsigned int col, SkyClipVerts *sub, int a, int b, int c)
 {

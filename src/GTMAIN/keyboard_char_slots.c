@@ -4,7 +4,7 @@
 #include "race_font.h"
 #include "menu_pulse.h"
 
-int menu_pulse_channel_gtmain(int, int); int font_string_width(int, char *);
+int menu_pulse_channel(int, int); int font_string_width(int, char *);
 int menu_gray_color(int level);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 void font_set_face(int); int font_print_string(int, int, int, int);
@@ -31,7 +31,7 @@ void keyboard_draw_field_fixed(int ot, KbState *kb, int center_x, int top, int s
         r2.s.x0 = x; r2.s.y0 = y; r2.s.x1 = x + 23; r2.s.y1 = y;
         r = r2;
         if (i == kb->pos) {
-            draw_rect_outline(ot, &r, menu_pulse_channel_gtmain(PULSE_CH_B, shade) & 0xff);
+            draw_rect_outline(ot, &r, menu_pulse_channel(PULSE_CH_B, shade) & 0xff);
         } else {
             draw_rect_outline(ot, &r, menu_gray_color(shade >> 2));
         }

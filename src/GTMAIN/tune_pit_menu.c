@@ -384,7 +384,6 @@ void tune_details_row_draw(int ot, int x, int y, int color, int car, int rank)
     } *rec;
     int icon;
     char *name;
-    int c;
     int i;
     short sx0;
     short sy;
@@ -401,11 +400,6 @@ void tune_details_row_draw(int ot, int x, int y, int color, int car, int rank)
     sx0 = x + 24;
     sy = y + 25;
     sx1 = x + 343;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    __asm__ ("" : "=r" (sx1) : "0" (sx1));
-    __asm__ ("" : "=r" (sx0) : "0" (sx0));
-    __asm__ ("" : "=r" (sy) : "0" (sy));
-#endif
     seg.v[0].s.x = sx0;
     seg.v[0].s.y = sy;
     seg.v[1].s.x = sx1;
@@ -417,20 +411,14 @@ void tune_details_row_draw(int ot, int x, int y, int color, int car, int rank)
     buf[1] = '.';
     buf[2] = 0;
     if (*(char *)&g_gtmain_pit_menu_status == 0) {
-        c = 6;
+        font_set_tint(menu_palette_color(6, color));
     } else {
         i = rank;
         if (i >= 4) {
             i = 3;
         }
-        c = k_gtmain_podium_rank_color_table[i][blink_phase[0] & 3];
+        font_set_tint(menu_palette_color(k_gtmain_podium_rank_color_table[i][blink_phase[0] & 3], color));
     }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-    /* kept: boosts c allocation priority in JP build to preserve register assignment across the call */
-    __asm__ ("" : "=r" (c) : "0" (c));
-    __asm__ ("" : "=r" (c) : "0" (c));
-#endif
-    font_set_tint(menu_palette_color(c, color));
     one = 1;
     draw_text_fixed_pitch(ot, x, y + 4, buf, 8, one);
     font_set_tint(menu_gray_color(color));

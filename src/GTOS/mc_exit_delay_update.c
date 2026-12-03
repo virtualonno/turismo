@@ -1,11 +1,5 @@
 extern char g_gtos_replay_exit_timer[];
-#ifdef VERSION_EU
 int mc_exit_delay_draw(void);
-#elif defined(VERSION_US)
-int get_part_count();
-#else
-int mc_exit_delay_draw();
-#endif
 int mc_exit_delay_enter(void);
 int menu_screen_noop(void);
 
@@ -22,13 +16,7 @@ void *k_gtos_replay_launch_screen_desc[7] = {
     (void *)0x200,
     (void *)0,
     (void *)mc_exit_delay_update,
-#ifdef VERSION_EU
     (void *)mc_exit_delay_draw,
-#elif defined(VERSION_US)
-    (void *)get_part_count,
-#else
-    (void *)mc_exit_delay_draw,
-#endif
     (void *)mc_exit_delay_enter,
     (void *)menu_screen_noop,
     (void *)0,

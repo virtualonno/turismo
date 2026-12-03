@@ -23,7 +23,8 @@ enum {
     DRIVE_TYPE_AWD_ACTIVE = 4
 };
 
-int curve_eval_i32(void *, int);
+struct LinearCurve;
+int curve_eval_i32(struct LinearCurve *, int);
 void car_build_transmission(TransmissionCarSpec *car, Transmission *trans, EngineCurve *eng, int unused)
 {
     int i;

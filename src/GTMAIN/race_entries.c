@@ -160,14 +160,6 @@ void setup_car_entries(void)
 
 /* The car model's dimensions: front scaled by 2^(shift - 12). */
 
-struct CarSize {
-    unsigned char lead_padding[0x48];
-    short front;
-    short pad4a;
-    short shift;
-    short size;
-};
-
 int car_model_front_overhang(struct CarSlotData *data)
 {
     struct CarSize *size = data->size;

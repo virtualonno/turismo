@@ -49,7 +49,7 @@ int font_print_string();
 char *format_lap_time(char *dst, unsigned int time_ms);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
-void replay_item_draw_jp(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors)
+void replay_item_draw(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors)
 {
     ScreenRect rect;
     char car_name[256];

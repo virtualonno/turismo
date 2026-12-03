@@ -1,6 +1,33 @@
+#include "ai_params.h"
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
 #include "course_line.h"
+
+/* Interpolates between two of a computer driver's parameters by speed. */
+
+int ai_lerp_by_speed(AiParams *p, int speed)
+{
+    long long prod;
+    int frac;
+    if (speed <= 0) {
+        return p->from;
+    }
+    prod = (long long)(short)p->rate * (long long)speed;
+    if (prod < 0) {
+        prod += 4095;
+    }
+    frac = prod >> 12;
+    if (frac >= 4096) {
+        return p->to;
+    }
+    {
+        long long scaled_delta = (long long)frac * (p->to - p->from);
+        if (scaled_delta < 0) {
+            scaled_delta += 4095;
+        }
+        return p->from + (int)(scaled_delta >> 12);
+    }
+}
 
 int update_course_sector(int sector, int *pos);
 

@@ -242,7 +242,7 @@ int speed_test_result_init(void)
 /* Name-entry screen after a results screen: the keyboard update, which on
    confirming writes the name into the new records, and its drawing. */
 KbState name_entry_keyboard = { 0, 0, { 0, 0 }, 0, 0xffff, 3, 0, 0 };
-void keyboard_draw(int ot, void *edit, int x, int y, int shade);
+void keyboard_draw(int ot, KbState *edit, int x, int y, int shade);
 
 
 enum {

@@ -14,7 +14,8 @@ enum {
 extern char g_gtmain_car_param_db_buf[];
 int car_db_section_ptr(int table);
 int setup_value_to_level(int min_val, int max_val, int value, int levels);
-int part_stage(int part_category, int id, void *db);
+struct DbHdr;
+int part_stage(int part_category, int id, struct DbHdr *db);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];

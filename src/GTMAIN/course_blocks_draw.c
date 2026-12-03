@@ -1,32 +1,19 @@
 #include <sys/types.h>
 #include <libgte.h>
+#include "course_block_types.h"
+#include "course_map.h"
 #include "gtmain_internal.h"
 #include "gt_render.h"
 #include "camera_view.h"
 #include "race_font.h"
 
 typedef struct {
-    int xz[4][2];
-    int y0;
-    int y1;
-} CourseBox;
-
-typedef struct {
-    int lead_padding[3];
-    int flags;
-    char before_box_padding[0x44 - 0x10];
-    CourseBox box[2];       /* 0x44, 0x6c */
-    char before_vis_padding[0xa0 - 0x94];
-    unsigned short *vis;
-} CourseBlock;
-
-typedef struct {
     int lead_padding[2];
     unsigned char *tex;
     CourseBlock *block[1];
-} CourseData;
+} CourseRenderData;
 
-typedef struct {
+typedef struct CourseCtx {
     char before_frame_padding[0x20];
     unsigned short frame;
     char before_pos_padding[0x2c - 0x22];
@@ -56,9 +43,11 @@ typedef struct {
 
 extern char g_gtmain_dbg_course_stats_flag;
 
-void draw_course_block(void *ctx, CourseBlock *obj, int lod);
-void draw_course_block_clipped(void *ctx, CourseBlock *obj, int lod);
-void draw_course_block_lod(void *ctx, void *block);
+void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod);
+void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod);
+struct CourseDrawCtx;
+struct CourseBlockObj;
+void draw_course_block_lod(struct CourseDrawCtx *ctx, struct CourseBlockObj *block);
 void font_printf(int ot, int x, int y, char *fmt, ...);
 void font_set_face(int font);
 void gte_set_rot_neg_y(unsigned int *mat);
@@ -134,13 +123,13 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
     gte_load_clip_planes(w);
     w->pkt = g_gpu_pkt_ptr;
     w->ot = ot + 16;
-    w->tex = ((CourseData *)g_gtmain_track_nodes_ptr)->tex;
+    w->tex = ((CourseRenderData *)g_gtmain_track_nodes_ptr)->tex;
     w->fog_lut = (unsigned short *)g_gtmain_course_fog_lut;
     w->half_cam_sin = (short)((unsigned short *)gt_sin_tbl)[((CourseCar *)g_gtmain_active_camera_ptr)->angle & 0xfff] / 2;
     w->half_cam_cos = (short)((unsigned short *)gt_sin_tbl)[(((CourseCar *)g_gtmain_active_camera_ptr)->angle & 0xfff) + 1024] / 2;
     w->mode = mode;
     n2 = 0;
-    blk = ((CourseData *)g_gtmain_track_nodes_ptr)->block[g_gtmain_active_vis_block_idx];
+    blk = ((CourseRenderData *)g_gtmain_track_nodes_ptr)->block[g_gtmain_active_vis_block_idx];
     n1 = 0;
     hdr = blk->vis;
     n0 = 0;
@@ -152,7 +141,7 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
         e = *vis;
         kind = e >> 14;
         e &= 0x3fff;
-        blk = ((CourseData *)g_gtmain_track_nodes_ptr)->block[e];
+        blk = ((CourseRenderData *)g_gtmain_track_nodes_ptr)->block[e];
         mask |= blk->flags;
         vis++;
         fill_corners(w, mode == 0 ? &blk->box[0] : &blk->box[1]);
@@ -288,15 +277,6 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
     "mtc2 %1, $10\n\t" \
     ".set reorder" \
     : : "r"(ir1), "r"(ir2))
-
-typedef struct {
-    char lead_padding[0x30];
-    int x;
-    int y;
-    int z;
-    char pad3c[0xa4 - 0x3c];
-    int *verts;
-} CourseMap;
 
 int interpolate_surface_height(CourseMap *map, int *poly, int *pos)
 {

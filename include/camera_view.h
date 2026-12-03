@@ -84,12 +84,12 @@ typedef struct {
     short nx2, ny2, nz2;
 } FrustumPlaneNormals;
 
-typedef struct {
+typedef struct FrustumPoint {
     int xy;
     int z;
 } FrustumPoint;
 
-typedef struct {
+typedef struct FrustumView {
     int camera_ptr_gap;
     short w;
     short h;

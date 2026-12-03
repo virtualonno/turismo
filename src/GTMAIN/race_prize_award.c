@@ -1,3 +1,7 @@
+#include "gtmain_internal.h"
+#include "race_finish_phase.h"
+#include "region.h"
+
 typedef struct {
     int before_purse_padding;
     int *purse;
@@ -6,7 +10,6 @@ typedef struct {
     int tail_padding;
 } PrizeTable;
 
-extern PrizeTable g_gtmain_champ_event_table[];
 extern int g_gtmain_champ_overall_place;
 extern int next_exe;
 extern int g_gtmain_player_credits;
@@ -21,7 +24,7 @@ typedef struct {
         unsigned char places[4];
         unsigned int word;
     } best;
-} RaceResults;
+} PrizeRaceResults;
 
 static inline int award_prize(int *prizes)
 {
@@ -59,7 +62,7 @@ void award_race_prize(void)
 #endif
     int amount = 0;
     int flags = 0;
-    RaceResults *state = (RaceResults *)&g_gtmain_player_credits;
+    PrizeRaceResults *state = (PrizeRaceResults *)&g_gtmain_player_credits;
     PrizeTable *event;
     int *purse;
     int total;
@@ -100,4 +103,42 @@ void award_race_prize(void)
     state->best.places[*(unsigned char *)(int *)&g_gtmain_active_series_or_license_class] = best;
     if ((state->best.word & 0xffffff) == 0x10101 && place == 0 && *(unsigned char *)(int *)&g_gtmain_active_series_or_license_class == 3)
         next_exe = (int)"gtend.exe";
+}
+
+extern int g_gtmain_is_single_race_flag;
+extern short g_gtmain_finish_phase;
+extern short g_gtmain_finish_phase_timer;
+extern int frame_rate;
+extern int g_gtmain_active_stage_phase;
+
+void championship_finish(void)
+{
+    unsigned char stage;
+    int base_key;
+    int single_race;
+    int phase;
+    int fps;
+
+    stage = *(unsigned char *)&g_gtmain_active_stage_phase;
+    if (stage != 2) {
+        if (stage == 0) {
+            base_key = championship_qualifying_target();
+            generate_qualifying_times(base_key);
+            g_gtmain_finish_phase = RACE_FINISH_BANNER;
+        } else {
+            single_race = *(char *)&g_gtmain_is_single_race_flag;
+            if (single_race == 0) {
+                phase = RACE_FINISH_STANDINGS;
+            } else {
+                phase = RACE_FINISH_BANNER;
+            }
+            g_gtmain_finish_phase = phase;
+        }
+        fps = frame_rate;
+        g_gtmain_finish_phase_timer = fps * CHAMPIONSHIP_FINISH_SECONDS;
+        sort_race_standings();
+        record_player_positions();
+        commit_player_positions();
+        snapshot_race_standings();
+    }
 }

@@ -4,7 +4,7 @@
 #include "gtmain_internal.h"
 
 /* The next entry of a shuffled play order; at its end the order is shuffled again. */
-typedef struct {
+typedef struct Shuffle {
     unsigned char pos;
     unsigned char count;
     unsigned char order[1];

@@ -1,3 +1,4 @@
+#include "engine_curve.h"
 #include "gt_phys_math.h"
 #include "car_physics.h"
 #include "gtmain_internal.h"
@@ -33,9 +34,9 @@ int car_engine_torque(CarPhys *arg)
             }
         }
 
-        boost = FMUL32(car->throttle, engine_calc_boost_clamped(&cfg->torque_curve, car->spool[0], car->spool[1]));
+        boost = FMUL32(car->throttle, engine_calc_boost_clamped((EngineCurve *)&cfg->torque_curve, car->spool[0], car->spool[1]));
         car->boost = boost;
-        throttle = (boost << 12) / engine_calc_boost_clamped(&cfg->torque_curve, car->rpm, car->rpm);
+        throttle = (boost << 12) / engine_calc_boost_clamped((EngineCurve *)&cfg->torque_curve, car->rpm, car->rpm);
         car->boost_ratio = throttle;
 
         {

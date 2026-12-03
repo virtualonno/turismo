@@ -92,8 +92,10 @@ extern char g_gtmain_mirror_outer_frame_rect[];
 extern char g_gtmain_mirror_inner_frame_rect[];
 extern short k_gtmain_z_flip_matrix[];
 extern int g_gtmain_ot_cur_prio4_mirror;
-void draw_sky_backdrop(void *ctx_in);
-int draw_course_blocks(void *work, unsigned int *table, int drawMode);
+struct SkyMeshScratch;
+void draw_sky_backdrop(struct SkyMeshScratch *ctx_in);
+struct CourseCtx;
+int draw_course_blocks(struct CourseCtx *work, unsigned int *table, int drawMode);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 void matrix_mul(short *dst, int *lhs, int *rhs);
 void set_camera(RenderCtx *ctx, CameraPose *cam);
@@ -154,7 +156,8 @@ int draw_rear_view_mirror(MirrorView *view)
 
 extern char g_gtmain_dbg_disable_track_pass[2];
 extern char g_gtmain_mirror_render_enable;
-void draw_sky(void *ctx, int drawBuf, int view);
+struct SkyRenderScratch;
+void draw_sky(struct SkyRenderScratch *ctx, int drawBuf, int view);
 int camera_is_forward_bumper(void);
 void draw_smoke_particles(void);
 void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb);

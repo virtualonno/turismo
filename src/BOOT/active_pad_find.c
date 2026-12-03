@@ -12,9 +12,11 @@ int active_pad_find(void)
     for (port = 0; port < 8; port++) {
         if (mask & (1 << port)) {
             unsigned char *packet = pad_get_packet(port);
-            register unsigned int id __asm__("$3") = packet[1];
-            register unsigned int type __asm__("$2") = id & 0xf0;
-            if (type == PAD_TYPE_NEGCON || type == PAD_TYPE_DIGITAL) {
+            unsigned int id = packet[1];
+            if ((id & 0xf0) == PAD_TYPE_NEGCON) {
+                return port;
+            }
+            if ((id & 0xf0) == PAD_TYPE_DIGITAL) {
                 return port;
             }
         }

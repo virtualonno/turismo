@@ -21,7 +21,7 @@ extern int g_gtos_replay_dim_ineligible_us;
 extern unsigned char g_gtos_replay_delete_anim_us;
 extern struct ReplayHeader *g_gtos_us_replay_header_ptr;
 
-#define RID_FUNC                replay_item_draw_us
+#define RID_FUNC                replay_item_draw
 #define RID_NEW_FILE_LABEL      g_gtos_us_replay_new_file_label
 #define RID_EXIT_ENTRY_LABEL    g_gtos_us_replay_exit_entry_label
 #define RID_OK_ENTRY_LABEL      g_gtos_us_replay_ok_entry_label
@@ -45,8 +45,6 @@ extern struct ReplayHeader *g_gtos_us_replay_header_ptr;
 #define RID_COURSE_DISPLAY_NAME car_display_name
 
 #include "replay_item_draw_west.h"
-
-asm("\t.globl\treplay_item_draw_jp\nreplay_item_draw_jp = replay_item_draw_us\n");
 
 char g_gtos_replay_list_menu_state[16] = { 0, 0, 0, 4, 0, 0, 0, 0, 0, 36, 4, 1, 0, 0, 0, 0 };
 asm("\t.globl\tg_gtos_replay_list_menu_cursor\n"
@@ -105,7 +103,7 @@ extern int g_gtos_replay_dim_ineligible_eu;
 extern char g_gtos_replay_delete_anim_eu[];
 extern struct ReplayHeader *g_gtos_eu_replay_header_ptr;
 
-#define RID_FUNC                replay_item_draw_eu
+#define RID_FUNC                replay_item_draw
 #define RID_NEW_FILE_LABEL      g_gtos_eu_replay_new_file_label
 #define RID_EXIT_ENTRY_LABEL    g_gtos_eu_replay_exit_entry_label
 #define RID_OK_ENTRY_LABEL      g_gtos_eu_replay_ok_entry_label
@@ -129,8 +127,6 @@ extern struct ReplayHeader *g_gtos_eu_replay_header_ptr;
 #define RID_COURSE_DISPLAY_NAME course_display_name_eu
 
 #include "replay_item_draw_west.h"
-
-asm("\t.globl\treplay_item_draw_jp\nreplay_item_draw_jp = replay_item_draw_eu\n");
 
 char g_gtos_replay_list_menu_state[16] = { 0, 0, 0, 4, 0, 0, 0, 0, 0, 36, 4, 1, 0, 0, 0, 0 };
 

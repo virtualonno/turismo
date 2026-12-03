@@ -217,7 +217,8 @@ extern char k_gtmain_str_get_silver_prize[];
 extern char k_gtmain_str_get_bronze_prize[];
 extern char k_gtmain_str_failed[];
 #endif
-void pad_info_act_gtos_alias(void *obj);
+struct SpinObject;
+void pad_info_act_gtos_alias(struct SpinObject *obj);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_loc_string_block[];
@@ -336,7 +337,8 @@ int license_name_entry_update(void)
 
 /* License name entry: draws the on-screen keyboard for the licence holder's name. */
 
-void keyboard_draw(int ot, void *edit, int x, int y, int shade);
+struct KbState;
+void keyboard_draw(int ot, struct KbState *edit, int x, int y, int shade);
 
 int license_name_entry_draw(int ot, int x, int y, int fb_y, int shade)
 {

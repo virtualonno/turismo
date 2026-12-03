@@ -1,9 +1,29 @@
+#include <sys/types.h>
+#include <libetc.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "gtmain_internal.h"
 #include "car_view.h"
 #include "race_camera.h"
 #include "ordering_table.h"
 #include "split_mode.h"
 #include "game_mode.h"
+
+static RECT upper_buffer_rect = { 0, 0, 320, 240 };
+static RECT lower_buffer_rect = { 0, 240, 320, 240 };
+char g_gtmain_mirror_outer_frame_rect[8] = { 0, 0, 0, 0, 109, 0, 31, 0 };
+char g_gtmain_mirror_inner_frame_rect[8] = { 1, 0, 1, 0, 108, 0, 30, 0 };
+
+void blank_display(void)
+{
+    VSync(0);
+    video_set_disp_mask(0);
+    video_apply_draw_env(0);
+    ClearImage(&upper_buffer_rect, 0, 0, 0);
+    DrawSync(0);
+    ClearImage(&lower_buffer_rect, 0, 0, 0);
+    DrawSync(0);
+}
 
 extern char g_gtmain_race_ot_buf_0[];
 extern char g_gtmain_race_ot_buf_1[];
@@ -20,14 +40,14 @@ extern struct OtNode g_gtmain_ot_node_prio1_overlay, g_gtmain_ot_node_prio5_worl
 extern int replay_mode, frame_rate_mode;
 extern char g_gtmain_split_screen_flag;
 extern signed char g_gtmain_prestart_gear_select;
-extern unsigned char g_gtmain_mirror_render_enable;
+extern char g_gtmain_mirror_render_enable;
 extern char g_gtmain_session_settings[];
 extern unsigned char g_gtmain_active_event_kind;
 extern char g_gtmain_p1_camera_state[];
 extern char g_gtmain_car_slots[];
 extern char g_gtmain_p1_pad_state[], g_gtmain_p2_pad_state[];
 
-extern void camera_set_mode(void *, void *, unsigned int);
+extern void camera_set_mode(void *, RaceCamera *, unsigned int);
 
 void init_race_display(void)
 {
