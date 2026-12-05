@@ -525,13 +525,13 @@ pit_done:
                 car->shift_lock = 1;
             }
             {
-                register int over_spd __asm__("$2") = car->fwd_speed > spd0;
-                if (over_spd && car->throttle == 0) {
-                    int p = ai_clamp_control(car->fwd_speed, spd1 - 2276, -8192, 4096) * car->brake_grip_ratio;
-                    if (p < 0) {
-                        p += 4095;
+                int brake = car->fwd_speed > spd0;
+                if (brake && car->throttle == 0) {
+                    brake = ai_clamp_control(car->fwd_speed, spd1 - 2276, -8192, 4096) * car->brake_grip_ratio;
+                    if (brake < 0) {
+                        brake += 4095;
                     }
-                    car->brake_front = car->brake_rear = (unsigned int)p >> 12;
+                    car->brake_front = car->brake_rear = (unsigned int)brake >> 12;
                 }
             }
             break;

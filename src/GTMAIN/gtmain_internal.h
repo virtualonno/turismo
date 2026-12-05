@@ -450,7 +450,7 @@ extern signed char g_gtmain_quick_menu_show_car_flag;
 extern char g_gtmain_race_bgm_track_id;
 extern int g_gtmain_race_caption_text_base;
 extern int g_gtmain_race_clock_ticks;
-extern short g_gtmain_race_display_timing_0[];
+extern short g_gtmain_race_display_timing_0;
 extern char g_gtmain_race_prim_pool_0[];
 extern int g_gtmain_race_rng_seed;
 extern char frontend_grid_state[];

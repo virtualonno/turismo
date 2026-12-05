@@ -68,7 +68,6 @@ struct ScrollMenuScreen g_gtmain_race_grid_menu_screen = {
     { 6, 0, 6, 7, g_gtmain_race_grid_items, 1, 16, 8, 1, 0 }, { 0x200, k_gtmain_str_check_grid,
     race_grid_update, race_grid_draw, race_grid_init, menu_screen_noop, 12 }
 };
-asm("\t.globl\tg_gtmain_race_grid_screen_desc\ng_gtmain_race_grid_screen_desc = g_gtmain_race_grid_menu_screen + 16\n");
 struct ScrollMenuItem g_gtmain_qm_start_items[3] = {
     { 1, 3, k_gtmain_str_start },
     { 1, 7, k_gtmain_str_load_ghost_replay },
@@ -161,8 +160,6 @@ struct GTScreenDescriptor g_gtmain_qm_arcade_hifi_screen = {
 struct GTScreenDescriptor g_gtmain_qm_gt_hifi_screen = {
     0x200, k_gtmain_str_gt_hifi, quick_menu_update, quick_menu_draw, quick_menu_hifi_init, menu_screen_noop, 24,
 };
-asm("\t.globl\tg_gtmain_qm_challenge_title_ptr\ng_gtmain_qm_challenge_title_ptr = g_gtmain_qm_challenge_screen + 4\n"
-    "\t.globl\tg_gtmain_challenge_records_title_ptr\ng_gtmain_challenge_records_title_ptr = g_gtmain_challenge_records_screen + 4\n");
 char g_gtmain_license_result_assets_loaded[4] = { 0 };
 char *license_acquired_titles[3] = { k_gtmain_str_get_b_license, k_gtmain_str_get_a_license, k_gtmain_str_get_ia_license };
 char k_gtmain_license_result_medal_palettes[8] = { 4, 1, 21, 1, 20, 1, 19, 1 };

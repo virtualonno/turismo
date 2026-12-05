@@ -1,6 +1,10 @@
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 
+#if defined(VERSION_US) || defined(VERSION_EU)
+const char k_gtmenu_fallback_spec_str[] = "???";
+#endif
+
 static const char k_gtmenu_special_race_car_tsplr[];
 static const char k_gtmenu_special_race_car_thvr[];
 static const char k_gtmenu_special_race_car_tplr[];

@@ -10,7 +10,7 @@ The Memory Card file is not a dump of SPU RAM. Following a garage save round-tri
 
 1. **Pack and hash on save (`GTMENU`):** `GTMENU` copies the live garage payload into a staging buffer, increments every owned car's 0-based ID back to 1-based storage format in the copy, and computes the 32-bit EDC over the preceding `0x6BA4` bytes using the bit recurrence in `src/BOOT/pad_vsync.c` ([../formats.md](../formats.md#shared-32-bit-edc-recurrence-srcbootpad_vsyncc)).
 2. **Verify before copying on load (`GTOS`):** `game_data_unpack` reads the 5-block Memory Card file (`*GT`), recomputes the EDC over `[0, 0x6BA4)`, and compares it against the stored word at **`+0x6BA4`**. Only if the words match does `GTOS` copy all **`0x6BA8`** bytes into game RAM; on mismatch the save is rejected cleanly.
-3. **Settings & replays:** Car settings (`*CS`, `src/GTOS/setting_update_edc.c`) start 120 slots of 116 bytes at `+0x200` and store their EDC at **`+0x3860`** (covering `[0, 0x3860)`). Replay headers (`*RT`, `src/GTMAIN/replay_edc.c:9-29`) zero their EDC word at **`+0x1708`** while computing over **`0x1780`** bytes. All three are deterministic **corruption checks**, not encryption, authentication, or an anti-tamper secret.
+3. **Settings & replays:** Car settings (`*CS`, `src/GTOS/setting_delete_slot.c`, `src/GTMAIN/mc_setting_load.c`) start 120 slots of 116 bytes at `+0x200` and store their EDC at **`+0x3860`** (covering `[0, 0x3860)`). Replay headers (`*RT`, `src/GTMAIN/replay_edc.c:9-29`) zero their EDC word at **`+0x1708`** while computing over **`0x1780`** bytes. All three are deterministic **corruption checks**, not encryption, authentication, or an anti-tamper secret.
 
 ## Yen-Scale Economy and Regional Display Split
 
@@ -86,7 +86,7 @@ Saved car tuning setups use `struct SettingData` (`0x3864` = `14,436` bytes, 2 M
 
 ## PlayStation Memory Card File Layer (`bu%d%d:%s`)
 
-Keep **payload EDC verification** separate from **BIOS Memory Card block allocation**. `GTMENU` (`src/GTMENU/mc_driver.c`), `GTMAIN` (`src/GTMAIN/mc_driver_core.c`), and `GTOS` (`include/memory_card_state.h`, `src/GTOS/mc_setup_west.c`, `src/GTOS/mc_game_data_setup.c`) share an asynchronous BIOS/`LIBCARD` state machine:
+Keep **payload EDC verification** separate from **BIOS Memory Card block allocation**. `GTMENU` (`src/GTMENU/mc_driver.c`), `GTMAIN` (`src/GTMAIN/mc_driver_core.c`), and `GTOS` (`include/memory_card_state.h`, `src/GTOS/mc_screen_gtos.c`, `src/GTOS/mc_file_setup.inc`) share an asynchronous BIOS/`LIBCARD` state machine:
 
 - **Device Paths:** `mc_format_path_gtmenu` formats `"bu%d%d:%s"` from the active channel `(chan >> 4) & 1` (Memory Card port 0/1) and `chan & 3` (multitap sub-slot 0..3).
 - **Regional Filenames and Block Allocation:**
@@ -97,7 +97,7 @@ Keep **payload EDC verification** separate from **BIOS Memory Card block allocat
 | Car Settings | `2` | Fixed `2` blocks | `BISCPS-10045CS` | `BASCUS-94194CS` | `BESCES-00984CS` |
 | Replay / Ghost | `1` | Variable (`GTMAIN` `mc_select_replay_blocks` offers `2..max_blocks`; `GTOS` `mc_setup_west.c:68,96,117` seeds `blocks = 0` on loads and `1` on save setup — not one invariant size) | `BISCPS-10045RT` | `BASCUS-94194RT` | `BESCES-00984RT` |
 
-- **Header Titles & Directory Frames:** Western save titles are stored as EUC-JP full-width ASCII (`ＧＴ　ｇａｍｅ　ｄａｔａ`, `ＧＴ　ｓｅｔｔｉｎｇ　ｄａｔａ`, `ＧＴ　ｒｅｐｌａｙ　ｄａｔａ` in `src/GTOS/mc_setup_west.c`) and converted to Shift-JIS via `jis_to_sjis` (`src/GTMAIN/glyph_cache_kanji.c`). Raw directory inspection reads sectors `1..15` as `McDirFrame` (`include/mc_dir_frame.h`: `state = 0x51` for a file's first block, `size`, linked `next` block ending at `-1`, and `name[22]`).
+- **Header Titles & Directory Frames:** Western save titles are stored as EUC-JP full-width ASCII (`ＧＴ　ｇａｍｅ　ｄａｔａ`, `ＧＴ　ｓｅｔｔｉｎｇ　ｄａｔａ`, `ＧＴ　ｒｅｐｌａｙ　ｄａｔａ` in `src/GTOS/mc_screen_gtos.c`) and converted to Shift-JIS via `jis_to_sjis` (`src/GTMAIN/glyph_cache_kanji.c`). Raw directory inspection reads sectors `1..15` as `McDirFrame` (`include/mc_dir_frame.h`: `state = 0x51` for a file's first block, `size`, linked `next` block ending at `-1`, and `name[22]`).
 - **Async State Machine (`mc_step_state` / `mc_poll_state_gtmain`):** Polls hardware (`0x0F`) and software (`0xF0`) BIOS `EvSpIOE`/`EvSpERROR`/`EvSpTIMOUT`/`EvSpNEW` events across 11 states (`0` idle -> `_card_info`, `1` info, `2` `_card_clear` on newly inserted card, `3` `_card_load`, `4` `erase`, `5` `format`, `6` async `read` in 128-byte sectors `a3 << 7` with `O_NOWAIT | O_RDONLY` = `0x8001`, `7` `rename`, `8` async `write` with `0x8002`, `9` `_card_read`, `10` `_card_write`), auto-closing the file descriptor upon read/write completion.
 
 ## On-Screen Naming Keyboards (Japan vs West)

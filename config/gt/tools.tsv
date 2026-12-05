@@ -4,7 +4,7 @@
 tool	version	size	sha256	kit	used as
 CPPPSX.EXE	cygnus-2.7.2-970404 SN32.3.7.0004	115200	2eef12fc06c6f02844e2679d3fb42dab88886b84a1a7ca1fb01cc713c466c78d	psyq-4.1	preprocessor of every C unit
 CC1PSX.EXE	cygnus-2.7.2-970404 SN32.3.7.0004	1430016	17b0d9dc6a80b2aaec90f912bb442321ec8bc5cecaf7071f5bd187e1d6525d49	psyq-4.1	compiler of the programs; compiler of unit recipe overrides
-gnu-as-2.8.1	unreleased (Sony Unix)	-	-	not shipped	assembler of the programs; assembler of unit recipe overrides
+gnu-as-2.8.1-ecoff-align4	unreleased (Sony Unix)	-	-	not shipped	assembler of the programs; assembler of unit recipe overrides
 newsos-cc-2.11	unreleased (Sony Unix)	-	-	not shipped	compiler of the library LIBCARD [3.7-unix]
 gcc-2.7.2-sony-lib-4x	unreleased (Sony Unix)	-	-	not shipped	compiler of the library LIBCD; compiler of the library LIBGPU; compiler of the library LIBPAD; compiler of the library LIBSPU; compiler of the library LIBAPI; compiler of the library LIBC; compiler of the library LIBCARD; compiler of the library LIBETC; compiler of the library LIBGTE; compiler of the library LIBPRESS; compiler of unit recipe overrides
 unix-mips-as-reorder	unreleased (Sony Unix)	-	-	not shipped	assembler of the library LIBCD; assembler of the library LIBGPU; assembler of the library LIBPAD; assembler of the library LIBSPU; assembler of the library LIBAPI; assembler of the library LIBC; assembler of the library LIBCARD; assembler of the library LIBETC; assembler of the library LIBGTE; assembler of the library LIBPRESS; assembler of unit recipe overrides

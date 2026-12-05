@@ -293,7 +293,6 @@ const char game_data_file_name[16] = "BESCES-00984GT";
 #else
 const char game_data_file_name[16] = "BISCPS-10045GT";
 #endif
-asm("\t.rdata\n\t.align\t2\n\t.word\t0\n\t.text\n");
 
 void trade_poll_card(void)
 {

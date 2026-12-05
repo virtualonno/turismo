@@ -10,7 +10,7 @@ ordinary scheduling, and hardware COP2/GTE instructions (`include/gte_inline.h`,
 have hardware effects and are not compiler-steering debt. The first list records entries with an
 established cause; the second keeps entries whose cause is not yet established.
 
-312 constructs in 86 routines: 137 whose cause is established and 175 whose cause is not.
+305 constructs in 82 routines: 136 whose cause is established and 169 whose cause is not.
 
 ## What the original has, and why
 
@@ -116,7 +116,7 @@ A statement or declaration that leaves no instruction of its own but decides whi
 
 A test or loop the compiler removes whose presence still shapes the code around it. (7)
 
-- `src/GTMAIN/menu_slide_transition.c`, `menu_step_slide_transition`: `if (runner->slide_x < 0) { runner->slide = MENU_SCREEN_SLIDE_NONE; }`
+- `src/GTMAIN/menu_stack_push.c`, `menu_step_slide_transition`: `if (runner->slide_x < 0) { runner->slide = MENU_SCREEN_SLIDE_NONE; }`
   GCC 2.7.2 jump2 cross-jumps the horizontal and vertical slide-reset tails onto one shared store, so removing or making the horizontal test unconditional alters the branch to that shared tail.
 - `src/GTMAIN/race_grid_init.c`, `init_race_state`: `if (!session) { session = (unsigned char *)g_gtmain_session_settings; }`; `if (!slot_p) { slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[0].ctrl_idx; }`; `if (!slot_p) { slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[1].ctrl_idx; }`
   Redundant null-checks on the non-null session and player-record base pointers keep GCC 2.7.2 from folding their field accesses into separate absolute symbol addresses; jump optimization deletes the impossible branches, eliminating all three inline-assembly barriers.
@@ -153,19 +153,17 @@ An operation and its inverse that compute nothing, which the original's code sti
 - `src/GTOS/model_draw_unclipped.c`, `model_draw_unclipped`: `*(void * volatile *)&ctx->sub_head`; `*(volatile unsigned char *)&vp[1].uv.b.u`; `*(volatile unsigned char *)&vp[1].uv.b.v`; `*(volatile unsigned char *)&vp[4].uv.b.u`; `*(volatile unsigned char *)&vp[4].uv.b.v`; `*(volatile unsigned int *)&cp->w.rgb0`; `*(volatile unsigned int *)&cp->w.uv2`; `*(volatile unsigned int *)&ctx->sub_rgb0`
   Volatile ctx, poly, and tex vertex and packet word accesses preserve intact 32-bit loads and stores, and the empty memory and tied sh_p1 barriers prevent GCC 2.7.2 backward sched2 from hoisting pointer increments and UV loads ahead of dependent polygon stores.
 
-A declaration or form the original's code needs: each plainer one tried compiles differently. (22)
+A declaration or form the original's code needs: each plainer one tried compiles differently. (21)
 
-- `src/GTEND/credits_init.c`, `stream_dat_select_movie`: `clip = (MovieClip *)(movie * (int)sizeof(MovieClip) + (int)((SystemDat *)g_system_dat_buf)->movie_clips);`
+- `src/GTEND/stream_dat_locate.c`, `stream_dat_select_movie`: `clip = (MovieClip *)(movie * (int)sizeof(MovieClip) + (int)((SystemDat *)g_system_dat_buf)->movie_clips);`
   Offset + base integer add keeps clip in $a0.
 - `src/GTMAIN/course_blocks_draw.c`, `draw_course_blocks`: `do {` (2 places)
   Single-iteration do-while blocks around m10, m11, and w0 keep GCC 2.7.2 loop-note scheduling boundaries between the matrix halfword loads, stores, and word loads.
-- `src/GTMAIN/name_entry_init.c`, at file scope: `asm("\t.globl g_gtmain_speed_test_result_title_ptr\ng_gtmain_speed_test_result_title_ptr = speed_test_results_screen + 4\n");`
-  speed_test_result_init stores the title through this scalar alias; through the field, GCC holds the field's address in a register across both stores.
 - `src/GTMAIN/race_camera.c`, `camera_place_car_angle`: `do {` (2 places)
   Preserves GCC 2.7.2 register priority so fov stays in $s1 ahead of car_yaw.
 - `src/GTMAIN/setting_slider_reset.c`, `setting_slider_row_draw`: `label = *(char **)meter;`
   Through the record the label load falls behind the rect stores and the bytes differ.
-- `src/GTMAIN/tune_part_list.c`, at file scope: `asm(".extern " XSTR(g_gtmain_menu_work_area) ", 1644");`
+- `src/GTMAIN/tune_part_list.inc`, at file scope: `asm(".extern " XSTR(g_gtmain_menu_work_area) ", 1644")`
   Emitting a file-scope .extern size directive for g_gtmain_menu_work_area before the routine prevents GNU assembler GP-relaxation fragments from inserting a load-delay nop after the byte load.
 - `src/GTMENU/carinfo_overlay.c`, at file scope: `void car_preview_rotate_yaw(int yaw_delta);`
   The definition takes unsigned short; that prototype compiles differently here.
@@ -194,14 +192,12 @@ A declaration or form the original's code needs: each plainer one tried compiles
 
 ## Kept with the cause not established
 
-An explicit register pin (`__asm__` register specifier on a declaration) that forces register allocation rather than letting the compiler choose. (18)
+An explicit register pin (`__asm__` register specifier on a declaration) that forces register allocation rather than letting the compiler choose. (15)
 
-- `src/GTMAIN/ai_drive_race.c`, `ai_drive_race`: `register int dist_sq __asm__("$21");`; `register int over_spd __asm__("$2") = car->fwd_speed > spd0;`; `register int spd0 __asm__("$18");`; `register int spd1 __asm__("$17");`
-  Explicit register pins on dist_sq, spd0, spd1, and over_spd prevent GCC 2.7.2 global-alloc from reassigning saved and temporary registers under peak pressure in the AI steering and braking branches.
+- `src/GTMAIN/ai_drive_race.c`, `ai_drive_race`: `register int dist_sq __asm__("$21");`; `register int spd0 __asm__("$18");`; `register int spd1 __asm__("$17");`
+  Explicit register pins on dist_sq, spd0, and spd1 prevent GCC 2.7.2 global-alloc from reassigning saved registers under peak pressure in the AI steering and braking branches.
 - `src/GTMAIN/ai_drive_race.c`, `ai_sample_lookahead`: `register int dx __asm__("$5");`; `register int dy __asm__("$4");`
   Global-alloc priority puts ay/min in $a0/$a1 before dx/dy without pins.
-- `src/GTMAIN/car_camera_sort.c`, `sort_car_by_camera_distance`: `register int dx __asm__("$4");`; `register int dz __asm__("$6");`
-  Inline division assembly emits the raw unchecked hardware divide without the divide-by-zero guard macro, and the explicit two-part address load keeps the retail list-head materialization.
 - `src/GTMAIN/course_block_draw.c`, `draw_course_block`: `register CourseBlockSubdivVert *p0 __asm__("$6") = stk[0];`; `register unsigned int gt3_tag __asm__("$23") = 0x09000000;`; `register unsigned int s01 __asm__("$3");`
   Volatile rgb0 word casts preserve intact 32-bit packet color writes, explicit register pins hold p0, gt3_tag, and s01 where reload and global-alloc reassign registers at peak 24-GPR pressure, and tied value barriers prevent loop-invariant hoisting and sched2 load-ALU reordering across GTE transfers.
 - `src/GTMAIN/scene_mesh_draw.c`, `draw_scene_mesh`: `register unsigned int cur_hdr __asm__("$3");`
@@ -215,18 +211,14 @@ An explicit register pin (`__asm__` register specifier on a declaration) that fo
 - `src/common/exec_image.c`, `exec_image`: `register int (*bios)(struct EXEC *, int, int) __asm__("$10");`
   Pinning bios to $10 implements the PlayStation BIOS A(0x43) vector dispatch convention ($t2 = 0xa0, $t1 = 0x43) inside the stack-copied Exec trampoline while main RAM is overwritten.
 
-An empty inline assembly barrier or tied-operand steering shim that emits no instruction of its own and exists only to constrain the compiler. (157)
+An empty inline assembly barrier or tied-operand steering shim that emits no instruction of its own and exists only to constrain the compiler. (154)
 
 - `src/GTMAIN/course_block_draw.c`, `draw_course_block`: `__asm__ volatile ("" : "=r"(clut) : "0"(clut));`; `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(hd_cp) : "0"(hd_cp));`; `__asm__ volatile ("" : "=r"(pass_i6) : "0"(pass_i6));`; `__asm__ volatile ("" : "=r"(pass_subdiv_depth) : "0"(pass_subdiv_depth));`; `__asm__ volatile ("" : "=r"(pass_uv0_8) : "0"(pass_uv0_8));`; `__asm__ volatile ("" : "=r"(q) : "0"(q));`; `__asm__ volatile ("" : "=r"(tpage) : "0"(tpage));`
-- `src/GTMAIN/course_block_draw_clipped.c`, `draw_course_block_clipped`: `__asm__ ("" : "=r"(near_z) : "0"(near_z));`; `__asm__ ("" : "=r"(pass_count_flg) : "0"(pass_count_flg));`; `__asm__ ("" : "=r"(pass_flg_near_z) : "0"(pass_flg_near_z));`; `__asm__ ("" : "=r"(pass_ft4_nz_scr_h) : "0"(pass_ft4_nz_scr_h));`; `__asm__ ("" : : : "$23");`; `__asm__ volatile ("" : "=r"(ath) : "0"(ath));` (3 places); `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(idx) : "0"(idx));` (4 places); `__asm__ volatile ("" : "=r"(pass_ft3_flg_tpage) : "0"(pass_ft3_flg_tpage));`; `__asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));`; `__asm__ volatile ("" : "=r"(verts) : "0"(verts));` (2 places); `__asm__ volatile ("" : "=r"(verts_shared_p) : "0"(verts_shared_p));` (2 places); `__asm__ volatile ("" : : : "memory");`; `__asm__ volatile ("");` (4 places)
+- `src/GTMAIN/course_block_draw_clipped.c`, `draw_course_block_clipped`: `__asm__ ("" : "=r"(near_z) : "0"(near_z));`; `__asm__ ("" : "=r"(pass_count_flg) : "0"(pass_count_flg));`; `__asm__ ("" : "=r"(pass_flg_near_z) : "0"(pass_flg_near_z));`; `__asm__ ("" : "=r"(pass_ft4_nz_scr_h) : "0"(pass_ft4_nz_scr_h));`; `__asm__ ("" : : : "$23");`; `__asm__ volatile ("" : "=r"(ath) : "0"(ath));` (2 places); `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(idx) : "0"(idx));` (4 places); `__asm__ volatile ("" : "=r"(pass_ft3_flg_tpage) : "0"(pass_ft3_flg_tpage));`; `__asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));`; `__asm__ volatile ("" : "=r"(verts) : "0"(verts));` (2 places); `__asm__ volatile ("" : "=r"(verts_shared_p) : "0"(verts_shared_p));` (2 places); `__asm__ volatile ("" : : : "memory");`; `__asm__ volatile ("");` (4 places)
 - `src/GTMAIN/course_block_matrix.c`, `setup_course_block_matrix`: `__asm__ ("" : "=r"(k4) : "0"(k4), "r"(k5));`; `__asm__ ("" : "=r"(lm) : "0"(lm), "r"(s));`; `__asm__ ("" : "=r"(q1) : "0"(q1), "r"(k2));`; `__asm__ ("" : : "r"(b0), "r"(b1));`; `__asm__ ("" : : "r"(l0), "r"(l1), "r"(l1), "r"(l1));`; `__asm__ volatile ("");`
   Same backward sched2 priority inversion on row 1.
 - `src/GTMAIN/prize_screens.c`, `prize_result_init`: `__asm__("" : "=r"(menu) : "0"(&g_gtmain_prize_credit_screen));`
   An empty tied inline-assembly barrier on menu prevents GCC 2.7.2 CSE from collapsing base-plus-offset loads on g_gtmain_prize_credit_screen into direct symbol addresses.
-- `src/GTMAIN/race_car_models_load.c`, `load_race_car_models`: `__asm__("" : : "r"(q));`
-  The input-only empty asm on q keeps the advanced pointer live across the call so GCC 2.7.2 combine does not fold the page advance into the argument copy.
-- `src/GTMAIN/race_car_models_load.c`, `tint_car_palette`: `__asm__ ("" : "=r"(texel) : "0"(texel), "r"(&s[x]));`
-  Tied empty asm on the load temp (output texel, inputs '0'(texel) and 'r'(&s[x])) blocks cse.c's set-swap and combine's load-into-copy merge.
 - `src/GTMAIN/race_cars_step.c`, `update_car_render_pose`: `__asm__ volatile ("" : "=r"(z_off) : "0"(z_off));`
   Block sched2 from hoisting m[1] ahead of -c418 across the 3-cycle load-use delay.
 - `src/GTMAIN/render_shadow_mesh.c`, `car_shadow_render`: `__asm__ ("" : "=r"(qv) : "0"(qv));`; `__asm__ ("" : "=r"(v) : "0"(v));`; `__asm__ ("" : : "r"(ot));`; `__asm__ ("" : : "r"(shift));`; `__asm__ ("" : : "r"(sz3));`; `__asm__ volatile ("");` (3 places)

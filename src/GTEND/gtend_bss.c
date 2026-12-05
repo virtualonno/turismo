@@ -14,33 +14,10 @@ union GtendInstBankStorage {
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #define GTEND_CREDIT_ITEM_COUNT 296
-struct GtendCdSpuBssWest {
-    unsigned char **cd_ring_ptrs;
-    unsigned char *cd_ring_write_ptr;
-    int cd_ring_write_idx;
-    int cd_ring_ready_count;
-    int cd_ring_sectors_left;
-    struct SpuVoiceState spu_voice_mgr;
-    unsigned char spu_voice_tail_gap[8];
-};
 BSS_ASSERT(sizeof(CreditItem) * GTEND_CREDIT_ITEM_COUNT == 8288);
-BSS_ASSERT(sizeof(struct GtendCdSpuBssWest) == 996);
-BSS_ASSERT(BSS_OFFSETOF(struct GtendCdSpuBssWest, spu_voice_mgr) == 20);
 #else
 #define GTEND_CREDIT_ITEM_COUNT 270
-struct GtendCdSpuBssJp {
-    int stream_dat_lba;
-    unsigned char **cd_ring_ptrs;
-    unsigned char *cd_ring_write_ptr;
-    int cd_ring_write_idx;
-    int cd_ring_ready_count;
-    int cd_ring_sectors_left;
-    struct SpuVoiceState spu_voice_mgr;
-    unsigned char spu_voice_tail_gap[8];
-};
 BSS_ASSERT(sizeof(CreditItem) * GTEND_CREDIT_ITEM_COUNT == 7560);
-BSS_ASSERT(sizeof(struct GtendCdSpuBssJp) == 1000);
-BSS_ASSERT(BSS_OFFSETOF(struct GtendCdSpuBssJp, spu_voice_mgr) == 24);
 #endif
 
 BSS_ASSERT(sizeof(CbNode) == 16);
@@ -50,10 +27,6 @@ BSS_ASSERT(BSS_OFFSETOF(struct InstBank, samples) == 28);
 BSS_ASSERT(sizeof(OtLayer) == 28);
 BSS_ASSERT(sizeof(CreditItem) == 28);
 BSS_ASSERT(BSS_OFFSETOF(CreditItem, x) == 4);
-BSS_ASSERT(sizeof(struct SpuVoiceState) == 968);
-BSS_ASSERT(BSS_OFFSETOF(struct SpuVoiceState, reverb_configured) == 1);
-BSS_ASSERT(BSS_OFFSETOF(struct SpuVoiceState, dirty_rev) == 2);
-BSS_ASSERT(BSS_OFFSETOF(struct SpuVoiceState, voices) == 8);
 
 static CbNode g_gtend_spu_vsync_cb_node;
 static PadState ending_pad;
@@ -67,12 +40,6 @@ static int credits_first;
 static int credits_scroll;
 static int credits_hold;
 static int s_gtend_credits_hold_gap;
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-static struct GtendCdSpuBssWest s_gtend_cd_spu_bss;
-#else
-static struct GtendCdSpuBssJp s_gtend_cd_spu_bss;
-#endif
 
 asm("\t.globl\tg_gtend_spu_vsync_cb_node\n"
     "\t.globl\tending_pad\n"
@@ -88,46 +55,4 @@ asm("\t.globl\tg_gtend_spu_vsync_cb_node\n"
     "g_gtend_credit_items_storage = credit_items + 4\n"
     "\t.globl\tcredits_first\n"
     "\t.globl\tcredits_scroll\n"
-    "\t.globl\tcredits_hold\n"
-#if defined(VERSION_US) || defined(VERSION_EU)
-    "\t.globl\tg_cd_ring_ptrs\n"
-    "g_cd_ring_ptrs = s_gtend_cd_spu_bss\n"
-    "\t.globl\tg_cd_ring_cur_dst\n"
-    "g_cd_ring_cur_dst = s_gtend_cd_spu_bss + 4\n"
-    "\t.globl\tg_cd_ring_write_idx\n"
-    "g_cd_ring_write_idx = s_gtend_cd_spu_bss + 8\n"
-    "\t.globl\tg_cd_ring_queued_cnt\n"
-    "g_cd_ring_queued_cnt = s_gtend_cd_spu_bss + 12\n"
-    "\t.globl\tg_cd_ring_rem_sectors\n"
-    "g_cd_ring_rem_sectors = s_gtend_cd_spu_bss + 16\n"
-    "\t.globl\tg_sound_voice_state\n"
-    "g_sound_voice_state = s_gtend_cd_spu_bss + 20\n"
-    "\t.globl\tg_sound_reverb_active\n"
-    "g_sound_reverb_active = s_gtend_cd_spu_bss + 21\n"
-    "\t.globl\tg_sound_reverb_dirty\n"
-    "g_sound_reverb_dirty = s_gtend_cd_spu_bss + 22\n"
-    "\t.globl\tg_sound_voices\n"
-    "g_sound_voices = s_gtend_cd_spu_bss + 28\n"
-#else
-    "\t.globl\tg_gtend_stream_dat_lba\n"
-    "g_gtend_stream_dat_lba = s_gtend_cd_spu_bss\n"
-    "\t.globl\tg_cd_ring_ptrs\n"
-    "g_cd_ring_ptrs = s_gtend_cd_spu_bss + 4\n"
-    "\t.globl\tg_cd_ring_cur_dst\n"
-    "g_cd_ring_cur_dst = s_gtend_cd_spu_bss + 8\n"
-    "\t.globl\tg_cd_ring_write_idx\n"
-    "g_cd_ring_write_idx = s_gtend_cd_spu_bss + 12\n"
-    "\t.globl\tg_cd_ring_queued_cnt\n"
-    "g_cd_ring_queued_cnt = s_gtend_cd_spu_bss + 16\n"
-    "\t.globl\tg_cd_ring_rem_sectors\n"
-    "g_cd_ring_rem_sectors = s_gtend_cd_spu_bss + 20\n"
-    "\t.globl\tg_sound_voice_state\n"
-    "g_sound_voice_state = s_gtend_cd_spu_bss + 24\n"
-    "\t.globl\tg_sound_reverb_active\n"
-    "g_sound_reverb_active = s_gtend_cd_spu_bss + 25\n"
-    "\t.globl\tg_sound_reverb_dirty\n"
-    "g_sound_reverb_dirty = s_gtend_cd_spu_bss + 26\n"
-    "\t.globl\tg_sound_voices\n"
-    "g_sound_voices = s_gtend_cd_spu_bss + 32\n"
-#endif
-);
+    "\t.globl\tcredits_hold\n");

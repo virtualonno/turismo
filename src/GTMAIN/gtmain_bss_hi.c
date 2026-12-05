@@ -1741,9 +1741,8 @@ struct GtmainHiBssJp {
     unsigned char g_gtmain_shared_kanji_cache_end[0x6f00];
     unsigned char crt_ctor_list__[0x8];
     unsigned char sdk_ctor_padding[0x4];
-    unsigned char crt_dtor_list__[0x4];
 };
-BSS_ASSERT(sizeof(struct GtmainHiBssJp) == 0x14484c);
+BSS_ASSERT(sizeof(struct GtmainHiBssJp) == 0x144848);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmainHiBssJp, g_crt_main_argc) == 0x0);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmainHiBssJp, gpu_queue) == 0x24);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmainHiBssJp, spu_rq) == 0x1b4);
@@ -3476,6 +3475,5 @@ asm(
     "\t.globl\tg_gtmain_shared_kanji_cache_end\ng_gtmain_shared_kanji_cache_end = s_gtmain_hi_bss + 0x13d93c\n"
     "\t.globl\t__CTOR_LIST__\n__CTOR_LIST__ = s_gtmain_hi_bss + 0x14483c\n"
     "\t.globl\t_ctor_pad0\n_ctor_pad0 = s_gtmain_hi_bss + 0x144844\n"
-    "\t.globl\t__DTOR_LIST__\n__DTOR_LIST__ = s_gtmain_hi_bss + 0x144848\n"
 #endif
 );

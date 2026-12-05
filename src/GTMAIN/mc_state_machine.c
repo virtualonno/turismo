@@ -1,3 +1,11 @@
+#if defined(VERSION_US) || defined(VERSION_EU)
+#ifdef VERSION_US
+const char k_gtmain_us_mc_dialog_empty_hdr[4] = "";
+#else
+const char k_gtmain_eu_mc_dialog_empty_hdr[4] = "";
+#endif
+#endif
+
 #include "choice.h"
 #include "gt_screen_descriptor.h"
 #include "memory_card_state.h"

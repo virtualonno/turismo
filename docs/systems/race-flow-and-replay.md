@@ -8,7 +8,7 @@
 
 ## Session Dispatch and Post-Race Routing (`session.c`, `replay_times_commit.c`, `race_finish.c`, `arcade_finish.c`, `race_prize_award.c`)
 
-- **Entry & default exit (`run_session`, `src/GTMAIN/session.c`):** Reads launch kind (`include/start_kind.h`) from `g_gtmain_session_settings[0]` (while `g_gtmain_session_settings[1]` selects the race mode):
+- **Entry & default exit (`run_session`, `src/GTMAIN/gt_mode_session.c`):** Reads launch kind (`include/start_kind.h`) from `g_gtmain_session_settings[0]` (while `g_gtmain_session_settings[1]` selects the race mode):
   - `START_GTOS (1)` → `run_arcade_session()`, default `next_exe = "gtos.exe"`.
   - `START_GTMENU (2)` → `run_gt_mode_session()`, sets `next_exe = "gtmenu.exe"`.
   - `START_REPLAY (3)` (and `START_DEMO (4)` in US/EU, setting `demo_replay = 1`) → `run_replay_session()`, returns to `"gtos.exe"`.
@@ -51,7 +51,7 @@ Keep the **race clock** separate from each car's **physics `dt` clock**: `g_gtma
   - Under `#if defined(VERSION_US) || defined(VERSION_EU)`, `apply_game_mode_settings` checks `g_gtmain_session_settings[0] == 1` (`START_GTOS`) and calls `set_catchup_base_scale(125)`, setting base multiplier `g_gtmain_ai_handicap_global_scale = 5120` (`1.25` in `Q12`) rather than `4096` (`1.00`).
   - `car_reset`, `catchup_params_init`, and `battle_apply_catchup` propagate that base multiplier into cars' timestep scale, while per-car catch-up logic can still modify an individual car's local scale relative to that base.
 
-## Replay Input Compression and Storage (`src/GTMAIN/input_stream.c`, `src/GTMAIN/replay_edc.c`, `src/GTMAIN/replay_blocks_ui.c`)
+## Replay Input Compression and Storage (`src/GTMAIN/input_stream.c`, `src/GTMAIN/replay_edc.c`, `src/GTMAIN/replay_list_build.c`)
 
 Replays do not record car coordinates; `CarSlot.ctrl_type` (`CAR_CTRL_REPLAY = 5`, `CAR_CTRL_REPLAY_ONCE = 6`, `car_physics.h`) **re-simulates from compatible initial state, modes, and recorded controller inputs** (equality of the input codec across regions does not by itself guarantee identical playback across different builds, RNG states, or tick schedules).
 
@@ -67,7 +67,7 @@ Replays do not record car coordinates; `CarSlot.ctrl_type` (`CAR_CTRL_REPLAY = 5
     - `01` = high repeat part (`8 >> 3 = 1`, giving `1 × 8 + 0 = 8` additional ticks, 9 total).
     Subsequent runs emit only the fields that changed; `input_stream_play` restores the low button byte while keeping high button bits and reusing unflagged fields.
   - **End-of-buffer rule (`input_stream_put_run`, `src/GTMAIN/input_stream.c`):** The writer sets `stream->ended = 1` **after** a completed write reaches `stream->offset >= 8184` bytes (rather than truncating mid-run at an exact 8,184-byte hard length).
-- **Memory-card replay integrity and block sizing (`src/GTMAIN/replay_edc.c`, `src/GTMAIN/replay_blocks_ui.c`, `src/GTOS/replay_list_draw.c`):**
+- **Memory-card replay integrity and block sizing (`src/GTMAIN/replay_edc.c`, `src/GTMAIN/replay_list_build.c`, `src/GTOS/replay_list_build.c`):**
   - `replay_header_set_edc` / `replay_header_verify_edc` compute a 32-bit EDC over the **`0x1780`-byte (`6,016` B) replay header** (zeroing the EDC field at `+0x1708` while computing; this checks the header, not necessarily all trailing input-stream payload frames).
   - `mc_select_replay_blocks` lets the user allocate `2..max_blocks` memory-card blocks, setting payload capacity to `(blocks << 6) - 47` 128-byte frames.
-  - `replay_list_draw` (`src/GTMAIN/replay_blocks_ui.c`, `src/GTOS/replay_list_draw.c`) renders the scrollable replay catalogue (with localized prompts and neGcon-specific button hints when `(raw_pad[1] & 0xF0) == 0x20`), shifting the usage bar `4 px` lower (`y + 190` vs `y + 186`) in Western releases.
+  - `replay_list_draw` (`src/GTMAIN/replay_list_build.c`, `src/GTOS/replay_list_build.c`) renders the scrollable replay catalogue (with localized prompts and neGcon-specific button hints when `(raw_pad[1] & 0xF0) == 0x20`), shifting the usage bar `4 px` lower (`y + 190` vs `y + 186`) in Western releases.

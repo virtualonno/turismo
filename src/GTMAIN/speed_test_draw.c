@@ -161,3 +161,10 @@ void speed_test_draw(void)
         break;
     }
 }
+
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+/* JP labels used by the speed and distance tests. */
+const char k_gtmain_speed_test_max_label[12] = "Max Speed";
+const char k_gtmain_speed_test_1000m_label[8] = "0-1000";
+const char k_gtmain_speed_test_400m_label[8] = "0-400";
+#endif

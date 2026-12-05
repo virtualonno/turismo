@@ -29,12 +29,21 @@ typedef union {
         (sl) = __x; \
     } while (0)
 
+#if defined(__GNUC__) && __GNUC__ < 3
 #define umul_ppmm(w1, w0, u, v) \
     __asm__("multu %2,%3" \
             : "=l"((USItype)(w0)), \
               "=h"((USItype)(w1)) \
             : "d"((USItype)(u)), \
               "d"((USItype)(v)))
+#else
+#define umul_ppmm(w1, w0, u, v) \
+    do { \
+        unsigned long long __p = (unsigned long long)(USItype)(u) * (USItype)(v); \
+        (w0) = (USItype)__p; \
+        (w1) = (USItype)(__p >> 32); \
+    } while (0)
+#endif
 
 #define count_leading_zeros(count, x) \
     do { \

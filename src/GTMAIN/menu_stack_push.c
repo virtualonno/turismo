@@ -135,14 +135,14 @@ int menu_flash_color(int scale)
  * scaled by level / 255, as 0xBBGGRR. */
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-char k_gtmain_gray_pulse_rgb[64] = {
+char k_gtmain_gray_pulse_rgb[48] = {
     255, 255, 255, 245, 245, 245, 238, 238, 238, 220, 220, 220, 212, 212, 212, 204, 204, 204, 196,
     196, 196, 188, 188, 188, 180, 180, 180, 172, 172, 172, 154, 154, 154, 140, 140, 140, 154, 154,
-    154, 180, 180, 180, 204, 204, 204, 224, 224, 224, 2, 2, 3, 3, 6, 6, 3, 3, 0,
-    4, 0, 4, 6, 6, 6, 6,
+    154, 180, 180, 180, 204, 204, 204, 224, 224, 224,
 };
-asm("\t.globl k_gtmain_podium_rank_color_table\nk_gtmain_podium_rank_color_table = k_gtmain_gray_pulse_rgb + 48\n"
-    "\t.globl k_gtmain_podium_rank_color_table\nk_gtmain_podium_rank_color_table = k_gtmain_gray_pulse_rgb + 48\n");
+char k_gtmain_podium_rank_color_table[4][4] = {
+    { 2, 2, 3, 3 }, { 6, 6, 3, 3 }, { 0, 4, 0, 4 }, { 6, 6, 6, 6 },
+};
 #else
 char k_gtmain_gray_pulse_rgb[48] = {
     255, 255, 255, 255, 255, 255, 238, 238, 238, 220, 220, 220, 202, 202, 202, 184, 184, 184, 166,
@@ -299,3 +299,33 @@ int menu_system_done(void)
     }
     return exiting;
 }
+
+#include "menu_slide_start.inc"
+
+#include "menu_context.h"
+
+/* Steps the menu runner's slide: phases 1-2 slide one offset down and 3-4 the
+ * other, each by its own speed, until it passes zero. */
+#include "gtmain_internal.h"
+
+void menu_step_slide_transition(void)
+{
+    struct MenuContext *runner = (struct MenuContext *)g_gtmain_menu_runner_ptr;
+    int phase = runner->slide;
+    if (phase <= MENU_SCREEN_SLIDE_NONE) {
+        return;
+    }
+    if (phase < MENU_SCREEN_SLIDE_DOWN) {
+        runner->slide_x -= runner->step_x;
+        if (runner->slide_x < 0) {
+            runner->slide = MENU_SCREEN_SLIDE_NONE;
+        }
+    } else if (phase <= MENU_SCREEN_SLIDE_UP) {
+        runner->slide_y -= runner->step_y;
+        if (runner->slide_y < 0) {
+            runner->slide = MENU_SCREEN_SLIDE_NONE;
+        }
+    }
+}
+
+const char menu_escape_debug[20] = "menu escape com.\n";

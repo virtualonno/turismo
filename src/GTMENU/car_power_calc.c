@@ -848,10 +848,6 @@ int prepare_shop_part_preview(int page_id)
     g_gtmenu_tune_selected_part_ptr = &g_gtmenu_tune_part_preview;
     return 1;
 }
-#if defined(VERSION_US) || defined(VERSION_EU)
-static const int s_gtmenu_unknown_spec_pad = 0;
-const char k_gtmenu_fallback_spec_str[] = "???";
-#endif
 #ifdef VERSION_EU
 
 #endif

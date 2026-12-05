@@ -774,3 +774,38 @@ void draw_sky_mesh(RenderScratch *ctx, int list_idx)
         g_gpu_pkt_ptr = ctx->pkt;
     }
 }
+
+#include "gtmain_internal.h"
+
+typedef struct SkyRenderScratch {
+    unsigned char pad_0[0x304];
+    int drawBuf;
+} SkyRenderScratch;
+
+struct SkyMeshScratch;
+void draw_sky_backdrop(struct SkyMeshScratch *);
+void draw_sky_mesh(struct SkyMeshScratch *, int);
+
+void draw_sky(SkyRenderScratch *ctx, int drawBuf, int view)
+{
+    int idx;
+
+    ctx->drawBuf = drawBuf;
+    idx = view - 1;
+    if (view == 0) {
+        idx = g_gtmain_front_buffer_idx;
+    }
+    draw_sky_mesh(ctx, idx);
+    draw_sky_backdrop(ctx);
+}
+
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+#include "sky_or_music_file.inc"
+#else
+#include "gt_crt.h"
+
+int find_sky_file_west(void)
+{
+    return crt_getenv((int)"sky.file");
+}
+#endif

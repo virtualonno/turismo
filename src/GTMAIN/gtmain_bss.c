@@ -178,9 +178,9 @@ struct GtmainLowBssJp {
     unsigned char g_sound_reverb_dirty;
     unsigned char bss_padding_8[0x5];
     struct { struct SpuVoiceState state; unsigned char tail_gap[8]; } spu_voice_pool;
-    unsigned char bss_padding_9[0x2d8];
+    unsigned char bss_padding_9[0x2d4];
 };
-BSS_ASSERT(sizeof(struct GtmainLowBssJp) == 0x230c);
+BSS_ASSERT(sizeof(struct GtmainLowBssJp) == 0x2308);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmainLowBssJp, g_gtmain_flare_pool) == 0x64);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmainLowBssJp, g_gtmain_car_engine_inst_ptrs) == 0x106c);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmainLowBssJp, g_gtmain_car_engine_inst_ptrs[1]) == 0x1070);

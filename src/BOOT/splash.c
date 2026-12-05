@@ -6,17 +6,9 @@
 #include "boot_internal.h"
 #include "frame_loop.h"
 
-struct QNode {
-    int prev;
-    int next;
-    int prio;
-    int count;
-};
-
 extern unsigned int k_boot_splash_main_gtzip[];
 extern unsigned int k_boot_splash_sub_gtzip[];
 extern KeyRepeat g_boot_key_repeat_default;
-extern struct QNode g_boot_splash_ot_node;
 extern char g_boot_prim_buf_0[0x8000];
 extern char g_boot_prim_buf_1[0x8000];
 extern char g_boot_ot_buf[0x100];
@@ -50,7 +42,7 @@ void show_boot_splash(void)
     disp_set_vsync(1);
     disp_set_bg_color(0, 0, 0, 0);
     g_boot_splash_ot_node.prio = 0;
-    g_boot_splash_ot_node.count = 32;
+    g_boot_splash_ot_node.len = 32;
     boot_ot_insert(&g_boot_splash_ot_node);
 #if defined(VERSION_EU)
     VSync(0);

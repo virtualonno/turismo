@@ -1,5 +1,4 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
-static const char license_empty_text[4] = "";
 const char g_lic_crs_testline[12] = "testline";
 const char g_lic_car_amian[8] = "amian";
 const char g_lic_crs_HSR_lisence[12] = "HSR_lisence";

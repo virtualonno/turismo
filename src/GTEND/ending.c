@@ -265,7 +265,9 @@ void ending_run(void)
 #endif
 
 static int s_gtend_draw_timer_pending = 0;
-extern int g_gtend_draw_timer_ticks;
+int g_gtend_draw_timer_ticks = 0;
+/* 4-byte zero word in .data after g_gtend_draw_timer_ticks across all three regional builds. */
+static int s_gtend_draw_timer_pad = 0;
 extern int g_gtend_draw_timer_event;
 extern int g_gtend_frame_loop_vsync_total;
 extern FrameLoop *g_gtend_active_frame_loop;

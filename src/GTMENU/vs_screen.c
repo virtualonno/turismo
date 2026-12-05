@@ -397,12 +397,6 @@ void draw_transmission_choice(VsState *vs, int player, int ot, int steady)
                      (int)"AT", (int)"MT", steady ? 0 : vs->frame);
 #endif
 }
-#ifndef VERSION_WEST
-asm("\t.rdata\n"
-    "\t.align\t2\n"
-    "\t.word\t0\n"
-    "\t.text\n");
-#endif
 
 /* The VS screen's garage list for one player: up to nine car names from the row shown first. */
 

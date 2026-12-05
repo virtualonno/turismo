@@ -44,7 +44,6 @@ bss	group	bss
 	include	"GTMENU/trade_car_info.obj"
 	include	"GTMENU/trade_screen.obj"
 	include	"GTMENU/trade_state.obj"
-	include	"GTMENU/trade_set_page.obj"
 	include	"GTMENU/part_install.obj"
 	include	"GTMENU/part_ownership.obj"
 	include	"GTMENU/page_table_lookup.obj"
@@ -76,7 +75,6 @@ bss	group	bss
 	include	"GTMENU/save_load_checking.obj"
 	include	"GTMENU/save_load_draw.obj"
 	include	"GTMENU/save_load_state_machine.obj"
-	include	"GTMENU/save_load_event.obj"
 	include	"GTMENU/draw_menu_page.obj"
 	include	"GTMENU/submit_front_ot.obj"
 	include	"GTMENU/mc_request_init.obj"
@@ -139,6 +137,7 @@ bss	group	bss
 	include	"GTMENU/carwash_draw.obj"
 	include	"GTMENU/carwash_open.obj"
 	include	"GTMENU/race_info.obj"
+	include	"GTMENU/gtmenu_spec_strings_jp.obj"
 	include	"GTMENU/page_cursor_draw.obj"
 	include	"GTMENU/begin_page_anchor.obj"
 	include	"GTMENU/page_box_table.obj"
@@ -359,5 +358,6 @@ bss	group	bss
 	inclib	"lib/api/LIBAPI.LIB"
 	inclib	"lib/c2/LIBC.LIB"
 
+	include	"GTMENU/gtmenu_bss_hi_head.obj"
 	include	"GTMENU/gtmenu_bss_hi_jp.obj"
 	regs	pc=_start

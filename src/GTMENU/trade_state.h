@@ -1,6 +1,8 @@
 #ifndef GTMENU_TRADE_STATE_H
 #define GTMENU_TRADE_STATE_H
 
+#include "mc_request.h"
+
 struct TradePageBox {
     int a;
     int b;
@@ -21,8 +23,7 @@ struct TradeState {
     short delay;
     short option;
     short state;
-    short after_state_padding;
-    int before_boxes_padding;
+    MemoryCardRequest mc_req;
     struct TradePageBox boxes[2];
     char after_boxes_padding[4];
     char name[64];

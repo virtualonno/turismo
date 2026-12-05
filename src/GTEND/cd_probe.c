@@ -142,9 +142,6 @@ ExitCriticalSection();
     return state;
 }
 
-asm("\t.rdata\n\t.word\t0\n");
-asm("\t.text\n");
-
 extern unsigned char g_gtend_cd_mode_param[];
 
 void cd_set_speed_mode(unsigned char mode)

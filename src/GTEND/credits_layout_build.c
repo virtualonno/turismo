@@ -1,5 +1,6 @@
 #include "credits.h"
 #include "gtend_internal.h"
+#include "credit_entry_heading.h"
 
 enum {
     CREDIT_SRC_HEADING = 0,
@@ -19,11 +20,12 @@ enum {
     CREDIT_FONT_LARGE = 3
 };
 
-extern CreditSourceEntry k_gtend_credits_source_table[];
 #if defined(VERSION_US) || defined(VERSION_EU)
+#include "gtend_credits_west.inc"
 int g_gtend_credits_source_count = 296;
 int g_gtend_credits_item_count = 296;
 #else
+#include "gtend_credits_jp.inc"
 int g_gtend_credits_source_count = 270;
 int g_gtend_credits_item_count = 270;
 #endif

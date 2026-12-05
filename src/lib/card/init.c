@@ -1,14 +1,32 @@
 /*
  * Memory card initialization, start, and stop routines.
  */
+#if SDK_RELEASE >= 420
 #include <sys/types.h>
 #include <kernel.h>
 #include <libapi.h>
 #include "card_int.h"
 
-#if SDK_RELEASE >= 420
 extern long ReadInitPadFlag(void);
 extern void _copy_memcard_patch(void);
+#else
+/*
+ * Sony NEWS-OS cc2.11 emits external symbols in first-declaration order,
+ * which determines GNU ld archive extraction order for LIBCARD.A (patch.o
+ * before a75.o). Declare prototypes in call order matching retail init.o.
+ */
+extern void InitCARD(long val);
+extern long ChangeClearPAD(long val);
+extern long EnterCriticalSection(void);
+extern void InitCARD2(long val);
+extern void _patch_card(void);
+extern void _patch_card2(void);
+extern void ExitCriticalSection(void);
+extern long StartCARD(void);
+extern long StartCARD2(void);
+extern long StopCARD(void);
+extern long StopCARD2(void);
+extern void _ExitCard(void);
 #endif
 
 /* "Ps", a byte that differs by library, then five more; nothing reads them */

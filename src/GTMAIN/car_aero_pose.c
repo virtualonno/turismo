@@ -422,7 +422,7 @@ void car_update_body_pose(CarPhys *car)
     build_euler_basis(car->body_axis_x, car->body_axis_y, car->body_axis_z, car->ground_pitch, car->ground_roll, car->yaw);
 }
 
-extern int k_gtmain_yaw_spring_stiffness_tbl[];
+extern const int k_gtmain_yaw_spring_stiffness_tbl[];
 extern int k_gtmain_yaw_damping_gain_tbl[];
 
 void update_car_suspensions(CarSlot *cars, int count);
@@ -515,3 +515,10 @@ void update_car_body_poses(CarSlot *cars, int count)
 
     car_update_local_velocities(cars, count);
 }
+
+/* Yaw spring stiffness and overlapping damping gain lookup tables. */
+
+const int k_gtmain_yaw_spring_stiffness_tbl[7] = {
+    0x3c000, 0x1e000, 0xa000, 0xa000, 0xa000, 0x5000, 0,
+};
+asm("\t.globl\tk_gtmain_yaw_damping_gain_tbl\nk_gtmain_yaw_damping_gain_tbl = k_gtmain_yaw_spring_stiffness_tbl + 12\n");

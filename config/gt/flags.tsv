@@ -3,7 +3,7 @@
 # them it is given -0), and whether it is given -P. A part is the programs' own code, a library (every
 # module its member list names) or one module of a library, which then departs from its library.
 part	compiler	options	assembler	divide checks	-P	defines
-programs	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
+programs	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
 library LIBCARD [3.7-unix]	newsos-cc-2.11 (unreleased)	-O2 -G0	-	yes	yes	-
 library LIBCD	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
 library LIBCD [3.7-unix]	gcc-2.6.0-sony-news (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	newsos-as-2.11 (unreleased)	yes	yes	-
@@ -36,360 +36,298 @@ unit src/lib/libpad/padmain.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigne
 unit src/lib/libpad/padportd.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
 unit src/lib/libpad/padseqd.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
 unit src/lib/libpad/waitrc2.c	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes	-
-unit src/BOOT/fill_quad.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTEND/add_flat_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_block_matrix.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_fog_lut.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/common/draw_rect_outline.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/draw_rect_poly.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/frustum_cull_points.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/license_record.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/parts_check.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tex_table_load_tims.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/confirm_open.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/draw_filled_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/frustum_test_bbox.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/add_rect_f4.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/clip_poly_ft.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/clip_poly_gouraud.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/frustum_test_points.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/common/clip_poly_flat.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/car_banks.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/car_engines.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gt_event_record.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/append_link_area_group.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/append_page_anchor.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/append_page_link_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/append_page_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/begin_page_anchor.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/draw_menu_page.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/free_link_area_groups.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/menu_ot_pools.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/free_page_anchors.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/init_menu_display.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/page_break.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/parse_tag_body.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/parse_tag_table.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/text_align.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/trade_car_info.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/trade_select_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/main.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/start_demo_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_block_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_block_draw_clipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/race_standings_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/render_shadow_mesh.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/scene_mesh_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/scene_mesh_draw_clipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/sky_draw_mesh.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/draw_car_wheel.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/save_load_state_machine.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/car_shadow_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/model_draw_clipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/title_load_graphics.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/wheel_mesh_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/load_background_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fforce-addr -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTEND/ending_movie.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTEND/font_putc_mono.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTEND/gtos_state_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/arcade_session.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_blocks_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/font_draw_char.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/glyph_cache_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gt_mode_session.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/race_car_models_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/car_preview_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/carinfo_more_open_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/gtmenu_spu_state_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/menu_sfx.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/font_mono_putc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/model_draw_unclipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_copy_out.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/spu_state_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/BOOT/splash_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTEND/ending_movie_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTEND/font_set_pos.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTEND/mdec_decode_bitstream.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTEND/movie_decode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/arcade_car_count.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/arcade_opponents.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/race_grid_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/battle_apply_catchup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/battle_update_catchup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/bitmap_font_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/build_euler_basis.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/camera_cycle_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/camera_path_sample.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/camera_queries.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/car_camera_sort.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/car_color_group.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/car_file.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/car_half_extents.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/car_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/car_loader_tables.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/car_model_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/car_scale_step_delta.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/carinf_manifest.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/cd_read_cancel.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/championship_finish_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/championship_opponents.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/championship_standings_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/championship_theme.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_part_list.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/chart_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_setting_ui.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_2p_select.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_archive_path.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_indices.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_line_toward_1.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/quick_menu_records.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/prize_screens.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/crt_file_constants.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/crt_getcwd.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/crt_strlcpy.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/demo_replay_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/draw_car_preview.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/draw_fixed_number_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/draw_flat_triangle.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/draw_kanji_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/draw_license_test_badge_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/draw_mixed_kanji_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/draw_record_row.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/license_result.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/draw_spaced_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/draw_west_label_if_enabled.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/common/vec2_normalize_q12.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/engine_calc_turbo_boost.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/format_race_time.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/ghost_replay_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gtmain_car_dbg_rdata.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gtmain_course_keys_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gtmain_crs_dbg_rdata.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gtmain_license_classes_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gtmain_license_tests_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gtmain_license_titles_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gtmain_post_font_data.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gtmain_race_result_labels_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gtmain_race_tables.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/gtmain_replay_course_names_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/inst_bank_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/keyboard_char_slots.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/keyboard_ui.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/lap_record_banner.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/license_description.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/license_records_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/machine_get.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/machine_status_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_notice.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_choice_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_file_prepare.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_game_data_file.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_game_data_setup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_replay_entry_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_replay_list.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_replay_name_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_setting_check_edc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_setting_ops.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_setting_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_setting_name_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_state_machine.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/menu_context_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/result_screen_ctrl.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/menu_slide_transition.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/menu_stack_push.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/menu_system_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/meter_point_rotate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mode_race_hud.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/msg_dat.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/music_archive_path.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/speed_test_result.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/name_entry_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/part_masks.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/pit_menu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/player_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/quick_menu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/quick_menu_screens.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/quick_menu_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/race_credits_award.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/race_finish.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/race_labels_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/race_menu_loop_setup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/race_menu_run_loop_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/race_param_index.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/race_status_banner.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/render_menu_model.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/replay_blocks_ui.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/replay_blocks_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/replay_edc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/setting_slider_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/replay_times_commit.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/result_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/scroll_menu_sync_previous.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/session.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/setup_part_dispatch.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/setup_front_stabilizer.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/setup_invoke_handler.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_icon_menu_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/setup_stabilizer_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/setup_suspension.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/short_vector_normalize.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/sky_file_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/sky_or_music_file.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/solve_wheel_suspension.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/steer_scale_table.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/time_has_hours.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tire_temperature_color.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/transmission_choice_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_file_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_part_summary_draw_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_part_summary_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_pit_menu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_screen_draw_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_setting_read.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_setup_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_setup_page_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tune_write_downforce.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/tuning_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/vs_result_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/xa_song_track.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/car_db_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/carinfo_viewport.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/cursor_snap.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/divdi3.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/init_carinf_subtable.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/load_notices_dat.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/lookup_car_db_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/mc_request_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/mdec_vlc_decode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/measure_text_control.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/menu_font_char_advance_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/menu_font_emit_tpage.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/menu_font_kern_advance.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/put_on_part.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/scroll_list_draw_part_row.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/sound_apply_volume_options.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/submit_frame.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/arcade_car_table.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/arcade_level.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/auto_load_step_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/battle_2p_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/battle_2p_init_player_cars.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/battle_2p_maker_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/battle_2p_select_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/car_preview_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/carcade_poll_player_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/carcade_read_maker_step.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/cd_read_stop.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/choice_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/choice_open_first.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/int_math.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/clear_information.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/course_draw_record_row.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/course_load_preview_tim.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/course_movie_frame.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/demo_replay_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/draw_car_badge.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/draw_car_stat_bars.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/draw_menu_background.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/draw_sprite.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/draw_text_spaced.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/exit_screen_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/font_draw_text_spaced.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/format_power.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/glyph_cache_flush.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/gtmain_replay_usage_bar_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/gtmain_scroll_menu_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/gtmain_string_truncate_ellipsis.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/gtos_replay_list_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/indexed_font.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/keyboard_grid.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/common/keyboard_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/language_select_update_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/load_replay.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/machine_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/machine_select_enter.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/machine_select_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/maker_select_draw_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_choice_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_dialog_draw_line.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_dialog_draw_two_lines_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_draw_notice.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_draw_replay_blocks_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_exit_delay_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_game_data_setup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_init_save_header.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_prompt_input_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_screen_state_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_setup_current_replay_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_setup_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mdec_vlc_decode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/menu_draw_screen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/menu_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/menu_list_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/menu_pulse_accent_rgb.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/menu_slide_start.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/negcon_calib_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/negcon_calib_enter.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/negcon_steer_gauge.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/option_clamp_value.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/option_draw_general_page.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/option_screen_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/option_screen_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/options_meter_bar_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/pad_config_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/part_mask.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/part_masks.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/player_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_archive_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_blocks_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_dir.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_item_draw_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_item_prompt_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_list_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_screen_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_size.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/scroll_menu_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/scroll_menu_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/setting_delete_slot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/setting_list_draw_status.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/setting_load_slot_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/setting_name.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/setting_save_list_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/setting_update_edc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/shell_load_arcade2_assets.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/string_truncate_ellipsis_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/time_has_hours.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/tune_populate_part_slots.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/common/spu_set_transfer_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/crt_start.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/mc_setting_list.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/pit_menu_assets.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/replay_list_build.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/result_screen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/setting_save_gear_ratios.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/car_display_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/gtmain_car_display.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/gtmain_memory_card_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/gtos_mc_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/machine_select_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/mc_screen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/negcon_calib_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/option_draw_page.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/pad_bind_actions.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_list_build.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/setting_list_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/setting_load_list.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/course_surface_query.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/license_menu_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/license_menu_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/trophy_models_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMENU/trade_state.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/build_car_spec_from_parts.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTMAIN/quick_menu_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/arcade_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
-unit src/GTOS/replay_list_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1 (unreleased)	yes	yes	-
+unit src/BOOT/fill_quad.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTEND/add_flat_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_block_matrix.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_fog_lut.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/common/draw_rect_outline.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_rect_poly.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/frustum_cull_points.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_record.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/parts_check.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/tex_table_load_tims.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/confirm_open.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_filled_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/frustum_test_bbox.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/add_rect_f4.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/clip_poly_ft.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/clip_poly_gouraud.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/frustum_test_points.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/common/clip_poly_flat.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_banks.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_engines.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/append_link_area_group.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/append_page_anchor.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/append_page_link_rect.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/append_page_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/begin_page_anchor.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_menu_page.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/free_link_area_groups.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_ot_pools.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/free_page_anchors.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/init_menu_display.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/page_break.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/parse_tag_body.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/parse_tag_table.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/text_align.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_car_info.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/trade_select_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/main.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/start_demo_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_block_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_block_draw_clipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_standings_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/render_shadow_mesh.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/scene_mesh_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/scene_mesh_draw_clipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/sky_draw_mesh.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/draw_car_wheel.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/save_load_state_machine.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/car_shadow_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/model_draw_clipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/title_load_graphics.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/wheel_mesh_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/load_background_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -fforce-addr -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTEND/ending_movie.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTEND/font_putc_mono.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTEND/gtos_state_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/arcade_session.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_blocks_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/font_draw_char.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/glyph_cache_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/car_preview_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_more_open_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/gtmenu_spu_state_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_sfx.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/font_mono_putc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/model_draw_unclipped.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/replay_copy_out.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/spu_state_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/auto_load_step_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/draw_car_badge.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/BOOT/splash_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTEND/ending_movie_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTEND/font_set_pos.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTEND/mdec_decode_bitstream.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTEND/movie_decode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/arcade_opponents.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/battle_apply_catchup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/battle_update_catchup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/bitmap_font_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/build_euler_basis.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_cycle_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/camera_path_sample.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_color_group.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_file.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_half_extents.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_loader_tables.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/car_scale_step_delta.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/carinf_manifest.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/cd_read_cancel.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/championship_finish_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/chart_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/tune_setting_ui.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_2p_select.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_archive_path.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_indices.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_line_toward_1.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/prize_screens.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/menu_stack_push.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/crt_getcwd.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/crt_strlcpy.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/demo_replay_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_car_preview.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_fixed_number_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_flat_triangle.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_kanji_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_license_test_badge_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_mixed_kanji_string.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_record_row.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_result.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_spaced_text.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/draw_west_label_if_enabled.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/common/vec2_normalize_q12.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/engine_calc_turbo_boost.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/format_race_time.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_car_dbg_rdata.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_course_keys_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_crs_dbg_rdata.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_license_classes_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_license_tests_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_license_titles_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_post_font_data.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_race_result_labels_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/gtmain_race_tables.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/inst_bank_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/keyboard_char_slots.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/keyboard_ui.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_description.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_records_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/machine_get.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_notice.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_choice_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_replay_entry_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_replay_list.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_replay_name_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_setting_ops.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_setting_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_setting_name_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_state_machine.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/menu_context_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/result_screen_ctrl.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/menu_system_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/meter_point_rotate.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/msg_dat.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/music_archive_path.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/speed_test_result.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/part_masks.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/pit_menu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/player_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_finish.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_labels_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_menu_loop_setup.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_menu_run_loop_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/race_param_index.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/render_menu_model.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/replay_edc.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/setting_slider_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/replay_times_commit.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/result_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/scroll_menu_sync_previous.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/setup_part_dispatch.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/setup_front_stabilizer.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/setup_invoke_handler.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/tune_icon_menu_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/setup_stabilizer_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/setup_suspension.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/short_vector_normalize.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/sky_or_music_file.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/solve_wheel_suspension.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/time_has_hours.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/tire_temperature_color.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/transmission_choice_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/tune_file.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/tune_pit_menu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/tune_setting_read.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/tune_write_downforce.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/tuning_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/vs_result_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/xa_song_track.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/car_db_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/carinfo_viewport.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/cursor_snap.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/divdi3.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/init_carinf_subtable.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/load_notices_dat.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/lookup_car_db_entry.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/mc_request_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/mdec_vlc_decode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/measure_text_control.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_font_char_advance_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_font_emit_tpage.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/menu_font_kern_advance.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/put_on_part.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/scroll_list_draw_part_row.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/sound_apply_volume_options.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMENU/submit_frame.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/arcade_car_table.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/arcade_level.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/battle_2p_init_player_cars.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/car_preview_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/carcade_read_maker_step.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/cd_read_stop.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/choice_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/choice_open_first.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/int_math.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/clear_information.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/course_draw_record_row.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/course_movie_frame.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/demo_replay_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/draw_car_stat_bars.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/draw_menu_background.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/draw_text_spaced.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/exit_screen_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/font_draw_text_spaced.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/format_power.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/glyph_cache_flush.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/gtmain_replay_usage_bar_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/gtmain_scroll_menu_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/gtmain_string_truncate_ellipsis.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/gtos_replay_list_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/indexed_font.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/keyboard_grid.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/common/keyboard_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/load_replay.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/machine_image.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/machine_select_enter.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/machine_select_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/maker_select_draw_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_choice_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_dialog_draw_line.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_dialog_draw_two_lines_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_draw_notice.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_exit_delay_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_init_save_header.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_prompt_input_eu.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_screen_state_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_setup_current_replay_save.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mdec_vlc_decode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/menu_init.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/menu_list_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/menu_pulse_accent_rgb.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/negcon_calib_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/negcon_calib_enter.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/negcon_steer_gauge.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/option_clamp_value.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/option_screen_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/pad_config_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/part_mask.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/part_masks.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/player_car.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/replay_archive_load.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/replay_dir.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/replay_item_draw_us.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/replay_item_prompt_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/replay_list_input.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/replay_screen_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/replay_size.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/scroll_menu_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/scroll_menu_reset.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/setting_delete_slot.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/setting_name.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/setting_save_list_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/shell_load_arcade2_assets.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/string_truncate_ellipsis_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/tune_populate_part_slots.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/common/spu_set_transfer_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/crt_start.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/mc_setting_list.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/pit_menu_assets.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/replay_list_build.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/result_screen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/setting_save_gear_ratios.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/car_display_render.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/gtmain_car_display.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/gtmain_memory_card_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/gtos_mc_jp.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/machine_select_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_screen.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/mc_screen_gtos.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/negcon_calib_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/pad_bind_actions.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/replay_list_build.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/setting_list_west.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/setting_load_list.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/course_surface_query.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_menu_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/license_menu_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/championship_standings_draw.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -fno-strength-reduce -fno-rerun-cse-after-loop -mhard-float -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/build_car_spec_from_parts.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTMAIN/quick_menu_update.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
+unit src/GTOS/arcade_mode.c	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O2 -G0 -mmips-as -fsigned-char	gnu-as-2.8.1-ecoff-align4 (unreleased)	yes	yes	-
 unit src/sound/engine_sound.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
 unit src/sound/inst_bank_relocate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-
 unit src/sound/seq_bank_relocate.c	cc (b4e1567a86ef)	-non_shared -G 0 -O2 -mips1 -EL	-	yes	yes	-

@@ -293,3 +293,10 @@ int mc_start_write_sector(long block, unsigned char *buf)
     g_gtmain_mc_state_machine = MC_STATE_SECTOR_WRITE;
     return _card_write(g_gtmain_mc_selected_port, block, buf);
 }
+
+/* File-search glob seed and CRT I/O buffer size constants. */
+#include "gt_crt.h"
+
+const int k_gtmain_mc_format_path_seed[2] = { 0, 42 };
+asm("\t.globl file_search_glob\nfile_search_glob = k_gtmain_mc_format_path_seed + 4\n");
+const int _crt_buf_size = 0x4000;

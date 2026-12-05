@@ -33,7 +33,7 @@ Direct chain-load call sites across all five executables:
 - **`BOOT` (`src/BOOT/main.c`):** preloads `"gtos.exe"` at `end` (immediately above `BOOT`'s `.bss`) and hands off through `start_program` (`src/BOOT/start_program.c`) -> `exec_image` (`src/common/exec_image.c`).
 - **`GTOS` (`src/GTOS/stop_system.c`):** dispatches `"gtmain.exe"`, `"gtmenu.exe"`, `"gtend.exe"`, and `"gtos.exe"` (US/EU) through `spu_state_save` (`src/GTOS/spu_state_save.c`) -> `exec_boot_image` (`src/common/exec_image.c`).
 - **`GTMENU` (`src/GTMENU/main.c`, `src/GTMENU/gtmenu_exit_to_exe_west.c`):** selects `"gtos.exe"` or `"gtmain.exe"` (`flags & 2`) and launches via `exec_overlay_image` (`src/common/exec_image.c`).
-- **`GTMAIN` (`src/GTMAIN/session.c`, `src/GTMAIN/race_prize_award.c`, `src/GTMAIN/arcade_finish.c`, `src/GTMAIN/gtmain_shutdown.c`):** selects `"gtos.exe"`, `"gtmenu.exe"`, or `"gtend.exe"`, stages the packed file inside `g_gtmain_replay_ghost_header_tail + 0x8078` (JP) / `+0x9078` (US/EU), and launches via `exec_overlay_from_stack` (`src/common/exec_image.c`).
+- **`GTMAIN` (`src/GTMAIN/gt_mode_session.c`, `src/GTMAIN/gt_event_record.c`, `src/GTMAIN/arcade_finish.c`, `src/GTMAIN/gtmain_shutdown.c`):** selects `"gtos.exe"`, `"gtmenu.exe"`, or `"gtend.exe"`, stages the packed file inside `g_gtmain_replay_ghost_header_tail + 0x8078` (JP) / `+0x9078` (US/EU), and launches via `exec_overlay_from_stack` (`src/common/exec_image.c`).
 - **`GTEND` (`src/GTEND/exec_gtos.c`):** resets the CRT heap, loads `"gtos.exe"`, saves updated `GtosSpuState` to SPU RAM, stops controllers and audio, and executes `GTOS.EXE` via `psx_exe_launch` (`src/common/exec_image.c`).
 
 Full step-by-step startup and chain-load walkthrough: [systems/boot-and-chainload.md](systems/boot-and-chainload.md).
@@ -164,33 +164,33 @@ Every subsystem guide under `docs/systems/` is indexed here by the question it a
 
 ## Source Tree Overview
 
-The tree holds **`1,297`** C translation units (`1,251` non-library + `46` in `src/lib/`: `115` data-only, `600` single-function, and `582` multi-function units), `95` assembly files (`24` non-library code units, `11` `.data`-only asset wrappers, and `60` Sony Runtime Library `.s` units), `88` shared headers under `include/`, and five per-program internal headers (`src/BOOT/boot_internal.h`, `src/GTOS/gtos_internal.h`, `src/GTMENU/gtmenu_internal.h`, `src/GTMAIN/gtmain_internal.h`, `src/GTEND/gtend_internal.h`). Ninety-five units carry explicit regional suffixes (`30` `*_jp`, `18` `*_us`, `12` `*_eu`, `35` `*_west`) where layout, symbol-table, or recipe divergence makes inline `#ifdef` separation lossy, and `37` basenames repeat across programs where per-program code, symbols, or recipes differ.
+The tree holds **`1,204`** C translation units (`1,158` non-library + `46` in `src/lib/`, plus `37` per-program `.inc` source fragments included into merged multi-function translation units), `95` assembly files (`24` non-library code units, `11` `.data`-only asset wrappers, and `60` Sony Runtime Library `.s` units), `89` shared headers and `9` shared `.inc` source fragments under `include/`, and five per-program internal headers (`src/BOOT/boot_internal.h`, `src/GTOS/gtos_internal.h`, `src/GTMENU/gtmenu_internal.h`, `src/GTMAIN/gtmain_internal.h`, `src/GTEND/gtend_internal.h`).
 
 | Directory | Contents |
 | --- | --- |
 | `src/start.s`, `src/crt_start.c` | Startup assembly (`0x80010000`–`0x8001008C`) and C init (`0x8001008C`, `1` `.c` + `1` `.s`) shared by all 15 executables. |
-| `src/common/` | `68` shared `.c` units compiled once per target build and linked directly across multiple executables (the `5` shared `heap_*.c` allocator units — `heap_alloc.c`, `heap_free.c`, `heap_init_region.c` (also defining `heap_init`), `heap_merge_next.c`, `heap_split_block.c` — plus `matrix_ops.c`, `gte_matrix.c`, `exec_image.c`, `gtzip_unpack.c`, `gtzip_decompress.c`, `clip_poly_flat.c`, `gt_trig_tables.c`, `spu_set_transfer_mode.c`, `spu_set_transfer_addr.c`, `table_row.c`, and shared TIM/display/font/math/pad/memory-card/camera/XA helpers). |
+| `src/common/` | `66` shared `.c` units compiled once per target build and linked directly across multiple executables (the `5` shared `heap_*.c` allocator units — `heap_alloc.c`, `heap_free.c`, `heap_init_region.c` (also defining `heap_init`), `heap_merge_next.c`, `heap_split_block.c` — plus `matrix_ops.c`, `gte_matrix.c`, `exec_image.c`, `gtzip_unpack.c`, `gtzip_decompress.c`, `clip_poly_flat.c`, `gt_trig_tables.c`, `spu_set_transfer_mode.c`, `spu_set_transfer_addr.c`, `table_row.c`, and shared TIM/display/font/math/pad/memory-card/camera/XA helpers). |
 | `src/sound/` | `23` shared C units (`20` SGI IDO C 7.1 code modules + `3` lookup-table C units) and `8` handwritten CPU-side MIPS assembly voice-driver units forming the deduplicated in-house 24-voice sound driver linked by `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND`. |
-| `include/` | `88` shared headers (`gt_crt.h`, `heap.h`, `region.h`, `gtos_state.h`, `gte_inline.h`, `psx_hw.h`, `gt_render.h`, `gt_phys_math.h`, `spu_voice.h`, and domain/library headers). |
-| `src/BOOT/` | `42` `.c` units, `1` `.s` asset wrapper, and `src/BOOT/boot_internal.h`: bootloader, splash display (unified `src/BOOT/splash_draw.c`), CD loader, SPU state writer, and `start_program`. |
-| `src/GTOS/` | `315` `.c` units, `6` `.s` units (`5` asset wrappers + `matrix_shift_left.s`), and `src/GTOS/gtos_internal.h`: system shell, Arcade/Sim hub, memory-card and replay screens. |
+| `include/` | `89` shared headers (`gt_crt.h`, `heap.h`, `region.h`, `gtos_state.h`, `gte_inline.h`, `psx_hw.h`, `gt_render.h`, `gt_phys_math.h`, `spu_voice.h`, and domain/library headers) plus `9` shared `.inc` source fragments included into cross-program translation units. |
+| `src/BOOT/` | `43` `.c` units, `1` `.s` asset wrapper, and `src/BOOT/boot_internal.h`: bootloader, splash display (unified `src/BOOT/splash_draw.c`), CD/ISO loader (`cd_io.c`, `iso_dir.c`), SPU state writer, and `start_program`. |
+| `src/GTOS/` | `283` `.c` units, `6` `.s` units (`5` asset wrappers + `matrix_shift_left.s`), and `src/GTOS/gtos_internal.h`: system shell, Arcade/Sim hub, memory-card and replay screens. |
 | `src/GTMENU/` | `236` `.c` units, `3` `.s` units (`2` asset wrappers + `matrix_shift_left.s`), and `src/GTMENU/gtmenu_internal.h`: binary HTML menu engine, dealerships, garage, tuning shops, and ordering-table pool. |
-| `src/GTMAIN/` | `487` `.c` units, `9` `.s` units (`2` lens-flare renderers, `4` mini-CRT string routines, `gtmain_matrix_shift_left.s`, `gtmain_exit.s`, `gtmain_fonts.s`), and `src/GTMAIN/gtmain_internal.h`: race engine, 3D mesh renderer, physics, drivetrain, AI, pit logic, replays, and shared mini-CRT units. |
-| `src/GTEND/` | `75` `.c` units, `2` `.s` asset wrappers, and `src/GTEND/gtend_internal.h`: ending sequence, streaming LZSS, GTE `LZCS` MDEC decoder, and credits renderer. |
-| `src/crt/` | `4` `.c` + `5` `.s` units: Polyphony's mini-CRT and prebuilt `libgcc.a` exit carriers (`exit.s`, `exit_gtos.s`, `exit_gtmenu.s`, `exit_gtend.s`, `_exit.s`, `heap.c`, `libgcc2.c`, `ctor_pad.c`, `rdata_pad.c`). |
+| `src/GTMAIN/` | `427` `.c` units, `9` `.s` units (`2` lens-flare renderers, `4` mini-CRT string routines, `gtmain_matrix_shift_left.s`, `gtmain_exit.s`, `gtmain_fonts.s`), and `src/GTMAIN/gtmain_internal.h`: race engine, 3D mesh renderer, physics, drivetrain, AI, pit logic, replays, and shared mini-CRT units. |
+| `src/GTEND/` | `76` `.c` units, `2` `.s` asset wrappers, and `src/GTEND/gtend_internal.h`: ending sequence, streaming LZSS, GTE `LZCS` MDEC decoder, and credits renderer. |
+| `src/crt/` | `3` `.c` + `5` `.s` units: Polyphony's mini-CRT and prebuilt `libgcc.a` exit carriers (`exit.s`, `exit_gtos.s`, `exit_gtmenu.s`, `exit_gtend.s`, `_exit.s`, `heap.c`, `libgcc2.c`, `ctor_pad.c`). |
 | `src/lib/` | `46` `.c` + `60` `.s` units: reconstructed Sony PsyQ Runtime Library modules (`api`, `c2`, `card`, `cd`, `etc`, `gpu`, `gte`, `libpad`, `libsn`, `press`, `snd`, `spu`). |
 
-### Physical-Floor Accounting of Single-Function C Units
+### Translation-Unit Boundary Classes
 
-Every remaining single-function `.c` translation unit (`600` total across the repository) sits on an audited physical link, compiler-recipe, cross-program, or subsystem boundary:
+Remaining single-function `.c` translation units sit on physical link, compiler-recipe, cross-program, or subsystem boundaries rather than unmerged stubs:
 
-| Boundary Class | Units | Mechanism |
-| --- | ---: | --- |
-| `.LNK` order / cross-build placement boundaries | `209` | Non-adjacent in one or more regional `.LNK` scripts, or separated by intervening data/assembly objects |
-| Compile-recipe boundaries | `152` | Distinct GCC 2.7.2 optimization or flag zones (`o1_s_nr_hf` vs `o2_hf`, `-fforce-addr`, `-fschedule-insns2`, etc.) |
-| Inter-subsystem boundaries | `92` | Adjacent same-recipe units belonging to distinct subsystems, deliberately kept separate for reader clarity |
-| Cross-program shared units (`src/common/`, `src/sound/`) | `64` | `54` `src/common/` + `10` `src/sound/` units linked in varying orders across executables (including order-reversed `heap_split_block.c` / `heap_merge_next.c`) |
-| Regional Layer 3 units (`*_jp` / `*_us` / `*_eu` / `*_west`) | `45` | Region-specific translation units with divergent link placement or recipes |
-| SDK / CRT units (`src/lib/`, `src/crt_start.c`) | `13` | Sony Runtime Library archives and startup CRT |
-| Verified GCC 2.7.2 / `.rdata` / `static .data` / `#include` boundaries | `13` | Experimentally confirmed codegen or section-layout shifts if merged (`GTMENU/carwash_open.c`, `GTMENU/cd_set_idle_callbacks.c`, `GTMENU/is_special_race_car.c`, `GTMAIN/menu_slide_transition.c`, `GTMAIN/tune_write_downforce.c`, `GTOS/draw_text_spaced.c`, plus `#include`-shared `lap_result.c` siblings, `GTOS/parts_check.c`, and `GTOS/tune_group_refresh_labels.c`) |
-| Tentative `COMMON` storage carriers | `12` | Separate TUs required to preserve GNU `ld` 4,051-bucket `COMMON` allocation order (e.g., `BOOT/active_pad_*`, `BOOT/splash_vsync.c`, `BOOT/gold_silver_entries.c`, `BOOT/splash_fill_black.c`, `BOOT/splash_page0.c`) |
+| Boundary Class | Mechanism |
+| --- | --- |
+| `.LNK` order / cross-build placement boundaries | Non-adjacent in one or more regional `.LNK` scripts, or separated by intervening data/assembly objects |
+| Compile-recipe boundaries | Distinct GCC 2.7.2 optimization or flag zones (`o1_s_nr_hf` vs `o2_hf`, `-fforce-addr`, `-fschedule-insns2`, etc.) |
+| Inter-subsystem boundaries | Adjacent same-recipe units belonging to distinct subsystems, kept separate for reader clarity |
+| Cross-program shared units (`src/common/`, `src/sound/`) | Shared units linked in varying orders across executables (including order-reversed `heap_split_block.c` / `heap_merge_next.c`) |
+| Regional Layer 3 units (`*_jp` / `*_us` / `*_eu` / `*_west`) | Region-specific translation units with divergent link placement or recipes |
+| SDK / CRT units (`src/lib/`, `src/crt_start.c`) | Sony Runtime Library archives and startup CRT |
+| Verified GCC 2.7.2 / `.rdata` / `static .data` / `#include` boundaries | Experimentally confirmed codegen or section-layout shifts if merged (`GTMENU/carwash_open.c`, `GTMENU/cd_set_idle_callbacks.c`, `GTMENU/is_special_race_car.c`, `GTMAIN/tune_write_downforce.c`, `GTOS/draw_text_spaced.c`, plus `#include`-shared `lap_result.c` siblings, `GTOS/parts_check.c`, and `GTOS/tune_group_refresh_labels.c`) |
+| Tentative `COMMON` storage carriers | Separate TUs required to preserve GNU `ld` 4,051-bucket `COMMON` allocation order (e.g., `BOOT/active_pad_*`, `BOOT/splash_vsync.c`, `BOOT/gold_silver_entries.c`, `BOOT/splash_fill_black.c`, `BOOT/splash_page0.c`) |

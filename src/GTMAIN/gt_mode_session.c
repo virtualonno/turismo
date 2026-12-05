@@ -70,7 +70,7 @@ static const char course_hifi_shortway[16] = "hifi_shortway";
 const char *g_gtmain_special_demo_car_codes[3] = {
     course_dcphn, course_t_rdn, course_n_00n,
 };
-const char *k_gtmain_course_name_table[22] = {
+char *k_gtmain_course_name_table[22] = {
     course_testline, course_mini, course_short, course_shortway,
     course_mountain, course_autumn, course_test_in2, course_highway,
     course_circuit, course_outbahn, course_rev_testline, course_rev_mini,
@@ -78,7 +78,7 @@ const char *k_gtmain_course_name_table[22] = {
     course_rev_test_in2, course_rev_highway, course_rev_circuit, course_rev_outbahn,
     course_speed, 0,
 };
-const char *k_gtmain_hifi_course_name_table[7] = {
+char *k_gtmain_hifi_course_name_table[7] = {
     course_hifi_shortway, course_hifi_highway, course_hifi_outbahn, course_hifi_shortway,
     course_hifi_highway, course_hifi_outbahn, 0,
 };
@@ -384,8 +384,14 @@ void run_gt_mode_session(void)
 
     case GAME_MODE_2P_BATTLE:
         g_gtmain_course_ranking_idx = SESSION->event_index;
-        g_gtmain_player_car_slot_meta[0] = 0;
-        g_gtmain_player_car_slot_meta[3] = 1;
+        {
+            struct PlayerCarSlot {
+                signed char meta;
+                signed char rest[2];
+            } *slot = (void *)g_gtmain_player_car_slot_meta;
+            slot[0].meta = 0;
+            slot[1].meta = 1;
+        }
         current_course = find_course_by_name((char *)k_gtmain_arcade_course_name_table[g_gtmain_course_ranking_idx]);
         printf("Battle course = %d\n", g_gtmain_course_ranking_idx);
         select_2p_course();
@@ -446,3 +452,149 @@ void run_gt_mode_session(void)
     }
 }
 
+
+#include "total_time.h"
+#include "lap_times.h"
+#include "course_indices.h"
+#include "game_mode.h"
+#include "gt_crt.h"
+
+typedef struct {
+    short words[97];
+} ReplayHeaderCopyBlock;
+
+typedef struct {
+    int f000;
+    char f004[400];
+    unsigned char f194;
+    unsigned char after_course_padding;
+    char f196[10];
+    unsigned short primary_player_car_id;
+    unsigned short secondary_player_car_id;
+    char player_car_records[96];
+    char f204[96];
+    ReplayHeaderCopyBlock copy_src;
+    char before_frame_rate_padding[9];
+    unsigned char f32f;
+    unsigned char f330;
+    unsigned char f331;
+    unsigned char f332;
+    unsigned char before_slot_meta_padding;
+    unsigned char f334;
+    unsigned char f335;
+    unsigned char f336;
+    unsigned char f337;
+} ReplaySessionHeader;
+
+extern int replay_mode;
+extern int frame_rate_mode;
+extern short g_gtmain_race_lap_limit;
+extern unsigned char g_gtmain_configured_car_count;
+extern unsigned char current_course;
+extern unsigned char g_gtmain_course_ranking_idx;
+extern short g_gtmain_player_car_ids[];
+extern signed char g_gtmain_player_car_slot_meta[];
+extern short g_gtmain_ai_car_packed_ids[];
+extern char g_gtmain_player_car_records[];
+extern char g_gtmain_p2_car_record[];
+extern char g_gtmain_session_settings[];
+extern unsigned char g_gtmain_active_event_kind;
+extern int g_gtmain_active_stage_phase;
+extern char g_gtmain_replay_primary_buf[];
+extern char g_gtmain_car_param_db_buf[];
+
+void init_race_car_specs(char *buf, int start_kind, int game_mode, int opponent_table);
+void set_speed_test_title(int test_idx);
+void license_set_title(void);
+int run_race_loop(void);
+void set_race_result_headings(int session);
+void load_race_sfx_bank(int bank_index);
+
+int run_replay_session(void)
+{
+    ReplaySessionHeader *r = (ReplaySessionHeader *)g_gtmain_replay_primary_buf;
+
+    total_time_ms = r->f000;
+    crt_memcpy(g_gtmain_lap_times_ms, r->f004, 400);
+    current_course = ((ReplaySessionHeader *)g_gtmain_replay_primary_buf)->f194;
+    crt_memcpy(g_gtmain_ai_car_packed_ids, r->f196, 10);
+    g_gtmain_player_car_ids[0] = ((ReplaySessionHeader *)g_gtmain_replay_primary_buf)->primary_player_car_id;
+    g_gtmain_player_car_ids[1] = ((ReplaySessionHeader *)g_gtmain_replay_primary_buf)->secondary_player_car_id;
+    crt_memcpy(g_gtmain_player_car_records, r->player_car_records, 96);
+    crt_memcpy(g_gtmain_p2_car_record, r->f204, 96);
+#if defined(VERSION_US) || defined(VERSION_EU)
+    {
+        ReplayHeaderCopyBlock *dst = (ReplayHeaderCopyBlock *)((char *)r - 232);
+        *dst = r->copy_src;
+    }
+#else
+    {
+        ReplayHeaderCopyBlock *dst = (ReplayHeaderCopyBlock *)((char *)r - 228);
+        *dst = r->copy_src;
+    }
+#endif
+    frame_rate_mode = r->f32f;
+    g_gtmain_active_event_kind = r->f331;
+    *(unsigned char *)g_gtmain_session_settings = r->f330;
+    *(unsigned char *)&g_gtmain_active_stage_phase = r->f332;
+    g_gtmain_player_car_slot_meta[0] = r->f334;
+    g_gtmain_player_car_slot_meta[3] = 1;
+    g_gtmain_configured_car_count = r->f336;
+    *(short *)&g_gtmain_race_lap_limit = r->f337;
+    load_race_sfx_bank(g_gtmain_active_event_kind == GAME_MODE_LICENSE);
+    set_race_result_headings(0);
+    if (*(unsigned char *)g_gtmain_session_settings == 1) {
+        g_gtmain_course_ranking_idx = arcade_course_ranking_index(current_course);
+    }
+    switch (g_gtmain_active_event_kind) {
+    case GAME_MODE_LICENSE:
+        license_set_title();
+        break;
+    case GAME_MODE_SPECIAL_EVENT:
+        set_speed_test_title(*(unsigned char *)&g_gtmain_active_stage_phase);
+        break;
+    }
+    init_race_car_specs(g_gtmain_car_param_db_buf, 3, g_gtmain_active_event_kind, r->f335);
+    replay_mode = 1;
+    return run_race_loop();
+}
+
+#include "start_kind.h"
+#include "heap.h"
+#include "gtmain_internal.h"
+
+#if defined(VERSION_US) || defined(VERSION_EU)
+extern char demo_replay;
+#endif
+extern char g_gtmain_session_settings[];
+
+void run_session(void)
+{
+    int kind;
+
+    heap_init();
+    init_session();
+    init_session_state();
+    load_race_sfx_bank(0);
+    kind = *(unsigned char *)&g_gtmain_session_settings;
+    next_exe = (int)"gtos.exe";
+#if defined(VERSION_US) || defined(VERSION_EU)
+    demo_replay = 0;
+#endif
+    switch (kind) {
+    case START_GTOS:
+        run_arcade_session();
+        break;
+    case START_GTMENU:
+        next_exe = (int)"gtmenu.exe";
+        run_gt_mode_session();
+        break;
+#if defined(VERSION_US) || defined(VERSION_EU)
+    case START_DEMO:
+        demo_replay = 1;
+#endif
+    case START_REPLAY:
+        run_replay_session();
+        break;
+    }
+}

@@ -45,3 +45,19 @@ void draw_championship_standings(int ot, int y, int rows, int totals_only)
         }
     }
 }
+
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+#include "gtmain_replay_course_names_jp.inc"
+#endif
+#include "car_camera_sort.inc"
+#include "car_render_lighting.inc"
+#include "car_model_draw.inc"
+#include "race_cars_draw.inc"
+#include "ghost_replay_update.inc"
+#include "course_car_lighting.inc"
+#if defined(VERSION_US) || defined(VERSION_EU)
+#include "replay_car_count_west.inc"
+#endif
+#include "race_car_models_load.inc"
+#include "trophy_models_load.inc"
+#include "championship_theme.inc"

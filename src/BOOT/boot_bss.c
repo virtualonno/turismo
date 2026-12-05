@@ -15,9 +15,7 @@ static struct OtNode g_boot_splash_ot_node;
 static unsigned char s_boot_splash_ot_cur_gap[4];
 
 asm("\t.globl\tg_boot_pad_input_state\n"
-    "\t.globl\tg_boot_splash_ot_node\n"
-    "\t.globl\tg_boot_splash_ot_cur\n"
-    "g_boot_splash_ot_cur = g_boot_splash_ot_node + 0x18\n");
+    "\t.globl\tg_boot_splash_ot_node\n");
 
 /* Primary 32 KiB GPU primitive buffer. */
 char g_boot_prim_buf_0[0x8000];

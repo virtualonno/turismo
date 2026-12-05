@@ -29,9 +29,8 @@ int mc_read_event_flags(int mode)
             status &= 0xf0;
             break;
         default:
-            goto done;
+            return status;
         }
     } while (status == 0);
-done:
     return status;
 }

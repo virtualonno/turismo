@@ -53,6 +53,7 @@ bss	group	bss
 	include	"BOOT/timer_seed.obj"
 	include	"BOOT/lcg_next.obj"
 	include	"BOOT/cd_io.obj"
+	include	"BOOT/iso_dir.obj"
 	include	"BOOT/ot_pool_clear.obj"
 	include	"common/disp_apply_envs.obj"
 	include	"BOOT/disp_reset_prim_buf.obj"

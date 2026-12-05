@@ -582,3 +582,562 @@ asm(
     "\t.globl\tg_gtos_opt_ctrl_2p_cursor_us\ng_gtos_opt_ctrl_2p_cursor_us = g_gtos_opt_ctrl_cfg_2p_menu + 1\n"
 );
 #endif
+
+#ifdef VERSION_WEST
+#if defined(VERSION_US) || defined(VERSION_EU)
+typedef union {
+    struct {
+        short x0, y0, x1, y1;
+    } point;
+    unsigned int words[2];
+} BarRect;
+
+int menu_gray_color(int);
+void *draw_rect_poly(unsigned int *, unsigned int *, unsigned int);
+
+void options_meter_bar_draw(unsigned int *ot, int x, int y, int brightness, int value)
+{
+    BarRect rect;
+    int i;
+    int filled = (value + 8) >> 4;
+    int bright = menu_gray_color(brightness);
+    int dim = menu_gray_color(brightness >> 2);
+
+    for (i = 0; i < 16; i++, x += 5) {
+        BarRect bounds = { { x, y + 2, x + 3, y + 13 } };
+        rect = bounds;
+        {
+            int color = dim;
+            if (i < filled)
+                color = bright;
+            draw_rect_poly(ot, rect.words, color);
+        }
+    }
+}
+#endif
+#endif
+
+/* Option screen: the first page, 2 Player Battle (laps, tire damage, handicap), Sound and Analog Controller. */
+#include "options.h"
+#include "gtos_internal.h"
+extern char *g_gtos_opt_tire_damage_labels[];
+extern char *g_gtos_opt_handicap_labels[];
+extern char *g_gtos_opt_2p_laps_labels[];
+int menu_palette_color(int index, int level);
+int menu_gray_color(int gray);
+#if defined(VERSION_US) || defined(VERSION_EU)
+int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness, int selected);
+#else
+int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness);
+#endif
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+
+extern char k_gtos_jp_opt_sound_label[];
+extern char k_gtos_jp_opt_analog_ctrl_label[];
+#if defined(VERSION_US) || defined(VERSION_EU)
+void options_meter_bar_draw(unsigned int *ot, int x, int y, int brightness, int value);
+#endif
+
+#if defined(VERSION_US) || defined(VERSION_EU)
+void option_draw_general_page(int screen, int x, int y, int brightness, short *layout, int selected)
+{
+    int half;
+    int headingX;
+    int valueX;
+    int option;
+    char *heading;
+
+    font_set_face(2);
+    half = brightness >> 1;
+    font_set_tint(menu_palette_color(14, half));
+    headingX = x - 141;
+    draw_spaced_text(screen, headingX, layout[49] - 16, k_gtos_str_2p_battle_jp, 0);
+    option = (*(struct Options **)g_gtos_options_ptr)->laps;
+    valueX = x + 40;
+    font_set_tint(menu_gray_color(half));
+    draw_spaced_text(screen, valueX, layout[49], g_gtos_opt_2p_laps_labels[option], 0);
+    option = (*(struct Options **)g_gtos_options_ptr)->tire_damage;
+    option_draw_choice_row(screen, x, layout[50], g_gtos_opt_tire_damage_labels, option, 3, brightness, selected == 1);
+    option = (*(struct Options **)g_gtos_options_ptr)->handicap;
+    option_draw_choice_row(screen, x, layout[51], g_gtos_opt_handicap_labels, option, 3, brightness, selected == 2);
+    font_set_face(2);
+    font_set_tint(menu_palette_color(4, half));
+    heading = k_gtos_jp_opt_sound_label;
+    draw_spaced_text(screen, headingX, layout[52] - 16, heading, 0);
+    options_meter_bar_draw(screen, valueX, layout[52], brightness, (*(struct Options **)g_gtos_options_ptr)->music);
+    options_meter_bar_draw(screen, valueX, layout[53], brightness, (*(struct Options **)g_gtos_options_ptr)->effect);
+    font_set_face(2);
+    font_set_tint(menu_palette_color(5, half));
+    draw_spaced_text(screen, headingX, layout[54] - 16, heading + 44, 0);
+    option = (*(struct Options **)g_gtos_options_ptr)->vibration;
+    option_draw_choice_row(screen, x, layout[54], g_gtos_opt_on_off_labels, option, 2, brightness, selected == 5);
+}
+#else
+void option_draw_general_page(int screen, int x, int y, int brightness, short *layout)
+{
+    int half;
+    int headingX;
+    int option;
+
+    font_set_face(2);
+    half = brightness >> 1;
+    font_set_tint(menu_palette_color(14, half));
+    headingX = x - 141;
+    draw_spaced_text(screen, headingX, layout[49] - 16, k_gtos_str_2p_battle_jp, 0);
+    option = (*(struct Options **)g_gtos_options_ptr)->laps;
+    font_set_tint(menu_gray_color(half));
+    draw_spaced_text(screen, x, layout[49], g_gtos_opt_2p_laps_labels[option], 0);
+    option = (*(struct Options **)g_gtos_options_ptr)->tire_damage;
+    option_draw_choice_row(screen, x, layout[50], g_gtos_opt_tire_damage_labels, option, 3, brightness);
+    option = (*(struct Options **)g_gtos_options_ptr)->handicap;
+    option_draw_choice_row(screen, x, layout[51], g_gtos_opt_handicap_labels, option, 3, brightness);
+    font_set_face(2);
+    font_set_tint(menu_palette_color(4, half));
+    draw_spaced_text(screen, headingX, layout[52] - 16, k_gtos_jp_opt_sound_label, 0);
+    option = (*(struct Options **)g_gtos_options_ptr)->music;
+    option_draw_choice_row(screen, x, layout[52], g_gtos_opt_on_off_labels, option, 2, brightness);
+    option = (*(struct Options **)g_gtos_options_ptr)->effect;
+    option_draw_choice_row(screen, x, layout[53], g_gtos_opt_on_off_labels, option, 2, brightness);
+    font_set_face(2);
+    font_set_tint(menu_palette_color(5, half));
+    draw_spaced_text(screen, headingX, layout[54] - 16, k_gtos_jp_opt_analog_ctrl_label, 0);
+    option = (*(struct Options **)g_gtos_options_ptr)->vibration;
+    option_draw_choice_row(screen, x, layout[54], g_gtos_opt_on_off_labels, option, 2, brightness);
+}
+#endif
+
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+/* Option screen: the screen's table and its View Status page (view position, chase view, course map, view volume). */
+#include "options.h"
+#include "gtos_internal.h"
+extern char *g_gtos_opt_view_pos_labels_jp[];
+extern char *g_gtos_opt_chase_view_labels_jp[];
+extern char k_gtos_jp_opt_view_status_label[];
+extern char g_gtos_strings_jp[];
+int option_screen_update(void);
+int option_screen_enter(void);
+int menu_screen_noop(void);
+void *g_gtos_options_screen[7] = {
+    (void *)0x200, g_gtos_strings_jp + 0x1408, (void *)option_screen_update, (void *)option_screen_draw,
+    (void *)option_screen_enter, (void *)menu_screen_noop, (void *)0x10,
+};
+
+int menu_palette_color(int index, int level);
+int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+
+int option_draw_view_page(int screen, int x, int unused, int brightness, short *layout)
+{
+    struct Options **options = (struct Options **)g_gtos_options_ptr;
+
+    font_set_face(2);
+    font_set_tint(menu_palette_color(2, brightness >> 1));
+    draw_spaced_text(screen, x - 141, layout[49] - 16, k_gtos_jp_opt_view_status_label, 0);
+    option_draw_choice_row(screen, x, layout[49], g_gtos_opt_view_pos_labels_jp, (*options)->view_position, 2, brightness);
+    option_draw_choice_row(screen, x, layout[50], g_gtos_opt_chase_view_labels_jp, (*options)->chase_view, 3, brightness);
+    option_draw_choice_row(screen, x, layout[51], g_gtos_opt_on_off_labels, (*options)->course_map, 2, brightness);
+    return option_draw_choice_row(screen, x, layout[52], (int *)g_gtos_opt_view_vol_cfg_jp.labels, option_view_volume_index((*options)->view_volume), 3, brightness);
+}
+#else
+/* Option screen, Western builds: the View Status page (view position, chase view, course map, view volume). */
+#if defined(VERSION_US) || defined(VERSION_EU)
+#include "options.h"
+
+extern char *g_gtos_opt_view_pos_labels_west[];
+extern char *g_gtos_opt_chase_view_labels_west[];
+extern struct OptViewVolCfgWest g_gtos_opt_view_vol_cfg_west;
+extern char g_gtos_view_status_heading_str[];
+extern char g_gtos_active_options_ptr[];
+int menu_palette_color(int index, int level);
+int option_view_volume_index(int volume);
+int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness, int selected);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+
+int option_draw_view_page_west(int screen, int x, int unused, int brightness, short *layout, int selected)
+{
+    struct Options **options = (struct Options **)g_gtos_active_options_ptr;
+
+    font_set_face(2);
+    font_set_tint(menu_palette_color(2, brightness >> 1));
+    draw_spaced_text(screen, x - 141, layout[49] - 16, g_gtos_view_status_heading_str, 0);
+    option_draw_choice_row(screen, x, layout[49], g_gtos_opt_view_pos_labels_west, (*options)->view_position, 3, brightness, selected == 0);
+    option_draw_choice_row(screen, x, layout[50], g_gtos_opt_chase_view_labels_west, (*options)->chase_view, 3, brightness, selected == 1);
+    option_draw_choice_row(screen, x, layout[51], g_gtos_opt_on_off_labels, (*options)->course_map, 2, brightness, selected == 2);
+    return option_draw_choice_row(screen, x, layout[52], (int *)&g_gtos_opt_view_vol_cfg_west, option_view_volume_index((*options)->view_volume), 3, brightness, selected == 3);
+}
+#endif
+#endif
+
+#include "gtos_internal.h"
+
+extern char *g_gtos_opt_page_titles[];
+extern signed char g_gtos_option_subpage_active;
+int menu_gray_color(int gray);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+int font_text_width_spaced(int font, char *str, int spacing);
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+
+void draw_pad_config_title(int mode, int screen, int x, int y, int brightness)
+{
+    int color;
+    char *title;
+
+    font_set_face(3);
+    switch (mode) {
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+        {
+            int result;
+            if (*(char *)&g_gtos_option_subpage_active == 0)
+                result = menu_pulse_color(brightness >> 1);
+            else
+                result = menu_gray_color(brightness >> 2);
+            color = result;
+        }
+        break;
+    default:
+        {
+            int result;
+            if (*(char *)&g_gtos_option_subpage_active == 0)
+                result = menu_pulse_color(brightness >> 1);
+            else
+                result = menu_gray_color(brightness >> 3);
+            color = result;
+        }
+        break;
+    }
+    font_set_tint(color);
+    title = g_gtos_opt_page_titles[mode];
+    draw_spaced_text(screen + 4, x - (font_text_width_spaced(3, title, 0) >> 1), y + 0x30, title, 0);
+}
+
+#include "scroll_menu.h"
+#include "gtos_internal.h"
+
+typedef struct PadProfile PadProfile;
+int menu_palette_color(int index, int level);
+int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+int font_text_width_spaced(int font, char *str, int spacing);
+void pad_config_draw_column(int ot, int col_x, int screen_y, int brightness, short *row_y, PadProfile *profile, int slot, int selected_row, int unused_edge_x, int edit_focus);
+void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, PadProfile *profile, int slot, int mode);
+void font_set_face(int font);
+void font_set_tint(unsigned int rgb);
+
+#if defined(VERSION_US)
+extern int g_gtos_opt_subpage_edit_mode_us;
+extern struct ScrollMenu *g_gtos_opt_page_menus[];
+extern char g_gtos_opt_analog_1p_cursor_us, g_gtos_opt_analog_2p_cursor_us, g_gtos_opt_ctrl_2p_cursor_us;
+extern unsigned char g_gtos_us_ctrl_profiles_buf[];
+extern char g_gtos_us_dpad_assign_hint[];
+void option_draw_general_page(int screen, int x, int y, int brightness, short *layout, int selected);
+int option_draw_view_page_west(int screen, int x, int unused, int brightness, short *layout, int selected);
+#define draw_first option_draw_general_page
+#define draw_second option_draw_view_page_west
+#define mode_flag (*(char *)&g_gtos_opt_subpage_edit_mode_us)
+#define choices g_gtos_opt_page_menus
+#define first_choice g_gtos_opt_analog_1p_cursor_us
+#define second_choice g_gtos_opt_analog_2p_cursor_us
+#define default_choice g_gtos_opt_ctrl_2p_cursor_us
+#define descriptions g_gtos_us_ctrl_profiles_buf
+#define player_labels (g_gtos_us_dpad_assign_hint + 65)
+#elif defined(VERSION_EU)
+extern char g_gtos_opt_subpage_edit_mode_eu;
+extern struct ScrollMenu *g_gtos_opt_page_menus[];
+extern char g_gtos_opt_analog_1p_cursor_eu, g_gtos_opt_analog_2p_cursor_eu, g_gtos_opt_ctrl_2p_cursor_eu;
+extern unsigned char g_gtos_eu_ctrl_profiles_buf[];
+extern char g_gtos_eu_dpad_assign_hint[];
+struct LanguageOption {
+    int id;
+    char *label;
+};
+extern struct ScrollMenu g_gtos_opt_bgm_menu_eu;
+int menu_gray_color(int gray);
+int menu_pulse_channel(int channel, int scale);
+enum {
+    OPTION_PAGE_PULSE_LANGUAGE = 3
+};
+#define draw_first option_draw_general_page
+#define draw_second option_draw_view_page_west
+#define mode_flag g_gtos_opt_subpage_edit_mode_eu
+#define choices g_gtos_opt_page_menus
+#define first_choice g_gtos_opt_analog_1p_cursor_eu
+#define second_choice g_gtos_opt_analog_2p_cursor_eu
+#define default_choice g_gtos_opt_ctrl_2p_cursor_eu
+#define descriptions g_gtos_eu_ctrl_profiles_buf
+#define player_labels (g_gtos_eu_dpad_assign_hint + 65)
+#else
+extern signed char g_gtos_option_subpage_active;
+extern struct ScrollMenu *g_gtos_opt_page_menus[];
+extern char g_gtos_opt_analog_1p_cursor_jp, g_gtos_opt_analog_2p_cursor_jp, g_gtos_opt_ctrl_cfg_2p_cursor_jp;
+extern unsigned char g_gtos_pad_cfg_profiles[];
+extern char k_gtos_jp_opt_dpad_assign_hint[], k_gtos_jp_opt_player1_label[], k_gtos_jp_opt_player2_label[];
+void option_draw_general_page(int screen, int x, int y, int brightness, short *layout);
+int option_draw_view_page(int screen, int x, int unused, int brightness, short *layout);
+#define draw_first option_draw_general_page
+#define draw_second option_draw_view_page
+#define mode_flag (*(char *)&g_gtos_option_subpage_active)
+#define choices g_gtos_opt_page_menus
+#define first_choice g_gtos_opt_analog_1p_cursor_jp
+#define second_choice g_gtos_opt_analog_2p_cursor_jp
+#define default_choice g_gtos_opt_ctrl_cfg_2p_cursor_jp
+#define descriptions g_gtos_pad_cfg_profiles
+#endif
+
+void option_draw_page(int mode, int screen, int x, int y, int state, int brightness)
+{
+    char *choice;
+    short layout[76];
+
+    switch (mode) {
+#ifdef VERSION_EU
+    case 5:
+        {
+            int i, width;
+
+            draw_pad_config_title(mode, screen, x, y, brightness);
+            font_set_face(1);
+            width = 0;
+            for (i = 0; i < 10; i++) {
+                i = font_text_width_spaced(1, ((struct LanguageOption *)g_gtos_opt_bgm_menu_eu.items)[i].label, 0);
+                if (width < i)
+                    width = i;
+            }
+            {
+                int half_b;
+                signed char *sel;
+                int half_w;
+
+                i = 0;
+                half_b = brightness >> 1;
+                sel = &g_gtos_opt_bgm_menu_eu.selected;
+                half_w = width >> 1;
+                for (; i < 10; i++) {
+                    font_set_tint(menu_gray_color(half_b));
+                    if (i == *sel)
+                        font_set_tint(menu_gray_color(menu_pulse_channel(OPTION_PAGE_PULSE_LANGUAGE, half_b)));
+                    draw_spaced_text(screen, x - half_w, y + 94 + i * 12, ((struct LanguageOption *)((struct ScrollMenu *)(sel - 1))->items)[i].label, 0);
+                }
+            }
+        }
+        break;
+#endif
+    case 3:
+        draw_pad_config_title(mode, screen, x, y, brightness);
+        negcon_calib_draw(screen, x, y + 64, brightness, first_choice, descriptions, 0, mode_flag);
+        break;
+    case 4:
+        draw_pad_config_title(mode, screen, x, y, brightness);
+        negcon_calib_draw(screen, x, y + 64, brightness, second_choice, descriptions + 41, 1, mode_flag);
+        break;
+    case 0:
+    case 1:
+    case 2:
+        choice = (char *)choices[mode];
+        draw_pad_config_title(mode, screen, x, y, brightness);
+        switch (mode) {
+        case 0:
+            scroll_menu_draw(screen + 4, (struct ScrollMenu *)choice, x - 130, y + 94, state, brightness, 1, (ScrollMenuLayout *)layout);
+#if defined(VERSION_US) || defined(VERSION_EU)
+            draw_first(screen, x, y, brightness, layout, choice[1]);
+#else
+            draw_first(screen, x, y, brightness, layout);
+#endif
+            break;
+        case 1:
+            scroll_menu_draw(screen + 4, (struct ScrollMenu *)choice, x - 130, y + 94, state, brightness, mode, (ScrollMenuLayout *)layout);
+#if defined(VERSION_US) || defined(VERSION_EU)
+            draw_second(screen, x, y, brightness, layout, choice[1]);
+#else
+            draw_second(screen, x, y, brightness, layout);
+#endif
+            break;
+        case 2:
+        default:
+            font_set_face(2);
+            font_set_tint(menu_palette_color(7, brightness >> 1));
+#if defined(VERSION_US) || defined(VERSION_EU)
+            draw_spaced_text(screen, x - 140, y + 208, player_labels, 0);
+            {
+                int offset = font_text_width_spaced(2, player_labels + 5, 0) - 140;
+                draw_spaced_text(screen, x - offset, y + 208, player_labels + 5, 0);
+            }
+#else
+            draw_spaced_text(screen, x - 140, y + 208, k_gtos_jp_opt_player1_label, 0);
+            {
+                int offset = font_text_width_spaced(2, k_gtos_jp_opt_player2_label, 0) - 140;
+                draw_spaced_text(screen, x - offset, y + 208, k_gtos_jp_opt_player2_label, 0);
+            }
+#endif
+            font_set_face(1);
+            if (mode_flag == 1) {
+                font_set_tint(menu_palette_color(2, brightness >> 1));
+#if defined(VERSION_US) || defined(VERSION_EU)
+                draw_spaced_text(screen, x - (font_text_width_spaced(1, player_labels - 65, 0) >> 1), y + 44, player_labels - 65, 0);
+#else
+                draw_spaced_text(screen, x - (font_text_width_spaced(1, k_gtos_jp_opt_dpad_assign_hint, 0) >> 1), y + 44, k_gtos_jp_opt_dpad_assign_hint, 0);
+#endif
+            }
+            scroll_menu_draw(screen + 4, (struct ScrollMenu *)choice, x, y + 45, state, brightness, 1, (ScrollMenuLayout *)layout);
+#if defined(VERSION_US) || defined(VERSION_EU)
+            pad_config_draw_column(screen, x - 102, y, brightness, layout, descriptions, 0, choice[1], x - 128, mode_flag);
+            pad_config_draw_column(screen, x + 86, y, brightness, layout, descriptions + 41, 1, default_choice, x + 128, mode_flag);
+#else
+            pad_config_draw_column(screen, x - 94, y, brightness, layout, descriptions, 0, choice[1], x - 128, mode_flag);
+            pad_config_draw_column(screen, x + 78, y, brightness, layout, descriptions + 41, 1, default_choice, x + 128, mode_flag);
+#endif
+            break;
+        }
+        break;
+    }
+}
+
+#include "menu_list.h"
+#include "scroll_menu.h"
+#include "gtos_internal.h"
+/* Option screen: draw handler; lays out the option menu, draws the shown pages and the window. */
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+extern struct MenuList s_opt_page_carousel_hdr;
+void draw_menu_background(int ot, int x, int y, int r, int g, int b);
+void option_draw_page(int mode, int screen, int x, int y, int state, int brightness);
+void font_set_mode(int code);
+
+int option_screen_draw(int screen, int x, int y, int state, int brightness)
+{
+    struct Info shown;
+    int page;
+    int page_x;
+    char next;
+    int next_x;
+
+    font_set_mode(0);
+    menu_list_draw(&shown, screen + 8, &s_opt_page_carousel_hdr, x + 0xa0, y + 0x3d, brightness, 1);
+    page = shown.current;
+    page_x = shown.x;
+    option_draw_page(page, screen, page_x, y, state, shown.alpha);
+    next = shown.previous;
+    if (next >= 0) {
+        next_x = shown.prev_x;
+        option_draw_page(next, screen, next_x, y, state, shown.prev_alpha);
+    }
+    draw_menu_background(screen + 0x3e80, x, y, brightness, brightness, brightness);
+    return 0;
+}
+#else
+/* Keep int g/b here: unsigned char parameters add an andi 0xff at the call site. */
+void draw_menu_background(int ot, int x, int y, int r, int g, int b);
+void font_set_mode(int code);
+extern struct MenuList s_opt_page_carousel_hdr;
+void option_draw_page(int mode, int screen, int x, int y, int state, int brightness);
+
+int option_screen_draw_west(int screen, int x, int y, int state, int brightness)
+{
+    struct Info shown;
+    int page;
+    int page_x;
+    char next;
+    int next_x;
+    int color;
+
+    font_set_mode(0);
+    menu_list_draw(&shown, screen + 8, &s_opt_page_carousel_hdr, x + 0xa0, y + 0x3d, brightness, 1);
+    page = shown.current;
+    page_x = shown.x;
+    option_draw_page(page, screen, page_x, y, state, shown.alpha);
+    next = shown.previous;
+    if (next >= 0) {
+        next_x = shown.prev_x;
+        option_draw_page(next, screen, next_x, y, state, shown.prev_alpha);
+    }
+    draw_menu_background(screen + 0x3e80, x, y, color, color, color);
+    return 0;
+}
+#endif
+
+/* Entering the option screen: points the options at their place in the save data, resets the page carousel and starts its music. */
+
+#ifndef VERSION_US
+#include <sys/types.h>
+#include <stdio.h>
+#include "options.h"
+extern signed char g_gtos_option_subpage_active;
+extern char g_gtos_options_ptr[];
+extern char g_gtos_save_game_ram[];
+#ifdef VERSION_EU
+extern BgmMenuItem g_gtos_opt_bgm_items_eu[];
+extern struct ScrollMenu g_gtos_opt_bgm_menu_eu;
+int music_track_count(void);
+int music_track_title_eu(int);
+#endif
+void shell_xa_play(int track_id);
+void menu_list_reset(struct MenuList *list);
+
+int option_screen_enter(void)
+{
+#ifdef VERSION_EU
+    int count;
+    int i;
+    BgmMenuItem *items;
+
+    count = music_track_count();
+    g_gtos_opt_bgm_menu_eu.count = 10;
+    if (count > 26) {
+        count = 26;
+    }
+    items = g_gtos_opt_bgm_items_eu;
+    for (i = 0; i < count; i++) {
+        items[i].label = (char *)music_track_title_eu(i);
+    }
+    *(char *)&g_gtos_option_subpage_active = 0;
+    *(struct Options **)g_gtos_options_ptr = (struct Options *)(g_gtos_save_game_ram + 27416);
+    menu_list_reset(&s_opt_page_carousel_hdr);
+    shell_xa_play(7);
+    return 0;
+#else
+    short base;
+    int view_volume;
+    struct Options *options;
+
+    /* preserves g_gtos_save_game_ram base address materialization before printf */
+    base = (int)g_gtos_save_game_ram;
+    view_volume = ((struct Options *)(g_gtos_save_game_ram + 27416))->view_volume;
+    options = (struct Options *)(g_gtos_save_game_ram + 27416);
+    printf("view volume %d\n", view_volume);
+    *(char *)&g_gtos_option_subpage_active = 0;
+    *(struct Options **)g_gtos_options_ptr = options;
+    menu_list_reset(&s_opt_page_carousel_hdr);
+    shell_xa_play(7);
+    return 0;
+#endif
+}
+#endif
+
+#ifdef VERSION_US
+#ifdef VERSION_US
+struct MenuList;
+extern struct MenuList s_opt_page_carousel_hdr;
+extern int g_gtos_opt_subpage_edit_mode_us;
+extern char g_gtos_active_options_ptr[];
+extern char g_gtos_us_options_struct_buf[];
+struct MenuList;
+void shell_xa_play(int track_id);
+void menu_list_reset(struct MenuList *list);
+
+int options_enter_us(void)
+{
+    *(char *)&g_gtos_opt_subpage_edit_mode_us = 0;
+    *(int *)&g_gtos_active_options_ptr = (int)g_gtos_us_options_struct_buf;
+    menu_list_reset(&s_opt_page_carousel_hdr);
+    shell_xa_play(7);
+    return 0;
+}
+#endif
+#endif

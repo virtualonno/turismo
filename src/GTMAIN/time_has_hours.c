@@ -135,3 +135,11 @@ void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade
     SWL_OFF(ot_next, p, 2);
     *pp = p + 1;
 }
+
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+#include "font_text_width.inc"
+#endif
+
+#include "call_draw_callback.inc"
+
+#include "menu_draw_screen.inc"

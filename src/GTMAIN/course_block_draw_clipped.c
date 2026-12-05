@@ -2024,15 +2024,10 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                 te = &tt[ti >> 18];
                                 if (near_z < 0) near_z = -near_z;
                             }
-                            {
-                                unsigned int ath;
-                                ath = te->area_thresh;
-                                __asm__ volatile ("" : "=r"(ath) : "0"(ath));
-                                sz2 = pass_opz_first + near_z;
-                                uvp = te->lo;
-                                if (ath < (unsigned int)sz2) {
-                                    uvp = te->hi;
-                                }
+                            uvp = te->lo;
+                            sz2 = pass_opz_first + near_z;
+                            if (te->area_thresh < (unsigned int)sz2) {
+                                uvp = te->hi;
                             }
                             c1 = poly->rgb1;
                             c2 = poly->rgb2;

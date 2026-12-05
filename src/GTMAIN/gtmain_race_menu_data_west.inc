@@ -1,4 +1,6 @@
 /* Western race menu records and the labels in the localized string arena. */
+#include "menu.h"
+#include "gt_screen_descriptor.h"
 extern char g_gtmain_str_menu_records[], g_gtmain_str_menu_start[], g_gtmain_str_menu_ghost[], k_gtmain_empty_label_str[];
 extern char g_gtmain_str_congratulations[];
 extern char k_osk_end_key_str[];
@@ -159,6 +161,3 @@ char g_gtmain_license_result_assets_loaded[4] = { 0 };
 char *license_acquired_titles[3] = { g_gtmain_str_congratulations + 0x18, g_gtmain_str_congratulations + 0x32, g_gtmain_str_congratulations + 0x4c };
 char k_gtmain_license_result_medal_palettes[8] = { 4, 1, 21, 1, 20, 1, 19, 1 };
 char license_acquired_title_palettes[3][2] = { { 0, 3 }, { 6, 3 }, { 2, 3 } };
-asm("\t.globl g_gtmain_race_grid_screen_desc\ng_gtmain_race_grid_screen_desc = g_gtmain_race_grid_menu_screen + 16\n"
-    "\t.globl g_gtmain_qm_challenge_title_ptr\ng_gtmain_qm_challenge_title_ptr = g_gtmain_qm_challenge_screen + 4\n"
-    "\t.globl g_gtmain_challenge_records_title_ptr\ng_gtmain_challenge_records_title_ptr = g_gtmain_challenge_records_screen + 4\n");

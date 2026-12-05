@@ -3,6 +3,7 @@
 
 #include "gtzip.h"
 #include "gtos_state.h"
+#include "ordering_table.h"
 #include "pad_bindings.h"
 
 /* Shared program globals. */
@@ -25,7 +26,7 @@ extern int g_boot_prim_buf_base[2];
 extern unsigned int *g_boot_prim_buf_cur;
 extern int g_boot_prim_buf_size;
 extern int g_boot_splash_frame_timer;
-extern int g_boot_splash_ot_cur;
+extern struct OtNode g_boot_splash_ot_node;
 extern int g_boot_splash_stage_idx;
 
 /* Shared program routines. */

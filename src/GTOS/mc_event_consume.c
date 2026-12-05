@@ -31,11 +31,10 @@ int mc_event_consume(int mode)
             result &= 0xf0;
             break;
         default:
-            goto done;
+            return result;
         }
         if (result)
             break;
     }
-done:
     return result;
 }

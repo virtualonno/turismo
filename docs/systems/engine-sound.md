@@ -36,11 +36,11 @@ Each car carries two engine-layer state blocks (`eng1` at `car + 0x848` and `eng
 
 ## Five-Layer Per-Car Race Audio Mixer (`src/GTMAIN/race_audio_banks.c`)
 
-Every race tick, `update_all_car_audio` (`src/GTMAIN/race_audio_banks.c`) walks the camera-distance-sorted car list `g_gtmain_car_render_sort_head` (built during `draw_race_cars` via `sort_car_by_camera_distance`, `src/GTMAIN/car_camera_sort.c`) and calls `update_car_audio(0x1F800000, car, idx, prio)` with **`prio` starting at `8` and incrementing by `+5` per car** (`8, 13, 18, 23, ...`), so closer cars outrank distant cars in the 24-voice SPU pool:
+Every race tick, `update_all_car_audio` (`src/GTMAIN/race_audio_banks.c`) walks the camera-distance-sorted car list `g_gtmain_car_render_sort_head` (built during `draw_race_cars` via `sort_car_by_camera_distance`, `src/GTMAIN/car_camera_sort.inc`) and calls `update_car_audio(0x1F800000, car, idx, prio)` with **`prio` starting at `8` and incrementing by `+5` per car** (`8, 13, 18, 23, ...`), so closer cars outrank distant cars in the 24-voice SPU pool:
 
 ### Distance Attenuation, Doppler Scaling, and Stereo Panning
 
-- **Inverse-distance volume (`sort_car_by_camera_distance`, `src/GTMAIN/car_camera_sort.c`):** Computes `scale = num / ((dist >> 16) + 1)` clamped to `0x4000`, using `num = 0x80000` for player cars and all cars during replays, vs `num = 0x18000` (silenced to `0` below `0x400`) for AI cars during live racing.
+- **Inverse-distance volume (`sort_car_by_camera_distance`, `src/GTMAIN/car_camera_sort.inc`):** Computes `scale = num / ((dist >> 16) + 1)` clamped to `0x4000`, using `num = 0x80000` for player cars and all cars during replays, vs `num = 0x18000` (silenced to `0` below `0x400`) for AI cars during live racing.
 - **Doppler equation (`update_car_audio`, `src/GTMAIN/race_audio_banks.c`):** For AI cars and replay cameras (`!is_player || replay == 1`), projects car velocity `v_car` and camera velocity `v_cam` onto the normalized camera-to-car vector and computes:
   ```c
   pitch = ((c_sound + v_cam) << 12) / (c_sound + v_car);

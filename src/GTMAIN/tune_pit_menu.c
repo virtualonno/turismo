@@ -1,4 +1,5 @@
 #include "menu_scroll.h"
+#include "gt_screen_descriptor.h"
 #include "tune_setting.h"
 #include "gtmain_internal.h"
 #include "choice.h"
@@ -12,7 +13,8 @@ void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade, int h
 
 struct GTScreenDescriptor;
 extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
-extern char g_gtmain_entry_grid_screen_desc[];
+/* The race grid and qualifying details use the same screen descriptor. */
+extern struct GTScreenDescriptor g_gtmain_entry_grid_screen_desc, tune_details_screen;
 void choice_open_first(Choice *choice);
 void choice_open_second(Choice *choice);
 int choice_input(Choice *choice, unsigned short *pad);
@@ -165,7 +167,7 @@ int tune_pit_input(void)
                 break;
             case PIT_ROW_GRID:
                 menu_play_sfx(4);
-                menu_stack_push((struct GTScreenDescriptor *)g_gtmain_entry_grid_screen_desc);
+                menu_stack_push(&g_gtmain_entry_grid_screen_desc);
                 ret = 3;
                 break;
             case PIT_ROW_EXIT:
@@ -229,7 +231,6 @@ extern int g_gtmain_pit_menu_exit_help_ptr;
 extern int g_gtmain_pit_screen_title_ptr;
 extern struct MenuChoice g_gtmain_pit_choice_start_confirm;
 extern struct MenuChoice g_gtmain_pit_choice_exit_confirm;
-extern int g_gtmain_entry_grid_title_ptr;
 void scroll_menu_reset_gtmain(struct ScrollMenu *menu);
 
 extern char k_gtmain_pit_str_entry_list[];
@@ -255,7 +256,7 @@ int tune_pit_init(void)
     set_part_masks();
 #if defined(VERSION_US) || defined(VERSION_EU)
     g_gtmain_pit_screen_title_ptr = (int)(g_gtmain_pitmenu_locale_text_bank + 0x43);
-    g_gtmain_entry_grid_title_ptr = (int)(g_gtmain_pitmenu_locale_text_bank + 0x12);
+    g_gtmain_entry_grid_screen_desc.title = (g_gtmain_pitmenu_locale_text_bank + 0x12);
     *(int *)&g_gtmain_pit_choice_start_confirm = (int)(g_gtmain_str_start_qualify_prompt + 0x1c);
     *(int *)&g_gtmain_pit_choice_exit_confirm = (int)(g_gtmain_str_start_qualify_prompt + 0x57);
     g_gtmain_pit_menu_start_label_ptr = (int)(g_gtmain_str_start_qualify_prompt + 0x151);
@@ -266,7 +267,7 @@ int tune_pit_init(void)
     g_gtmain_pit_menu_grid_help_ptr = (int)(g_gtmain_pitmenu_locale_text_bank + 0x442);
     if (mode == 0) {
         g_gtmain_pit_screen_title_ptr = (int)(g_gtmain_pitmenu_locale_text_bank + 0x26);
-        g_gtmain_entry_grid_title_ptr = (int)g_gtmain_pitmenu_locale_text_bank;
+        tune_details_screen.title = g_gtmain_pitmenu_locale_text_bank;
         *(int *)&g_gtmain_pit_choice_start_confirm = (int)g_gtmain_str_start_qualify_prompt;
         *(int *)&g_gtmain_pit_choice_exit_confirm = (int)(g_gtmain_str_start_qualify_prompt + 0x3b);
         g_gtmain_pit_menu_start_label_ptr = (int)(g_gtmain_str_start_qualify_prompt + 0x137);
@@ -277,7 +278,7 @@ int tune_pit_init(void)
     }
 #else
     g_gtmain_pit_screen_title_ptr = (int)k_gtmain_jp_race_pit_title;
-    g_gtmain_entry_grid_title_ptr = (int)k_gtmain_jp_race_grid_title;
+    g_gtmain_entry_grid_screen_desc.title = k_gtmain_jp_race_grid_title;
     *(int *)&g_gtmain_pit_choice_start_confirm = (int)k_gtmain_str_confirm_start_race;
     *(int *)&g_gtmain_pit_choice_exit_confirm = (int)k_gtmain_str_confirm_exit_champ;
     g_gtmain_pit_menu_start_label_ptr = (int)k_gtmain_pit_str_start_race;
@@ -288,7 +289,7 @@ int tune_pit_init(void)
     g_gtmain_pit_menu_grid_help_ptr = (int)k_gtmain_jp_help_check_grid;
     if (mode == 0) {
         g_gtmain_pit_screen_title_ptr = (int)k_gtmain_jp_qualify_pit_title;
-        g_gtmain_entry_grid_title_ptr = (int)k_gtmain_jp_qualify_entry_title;
+        tune_details_screen.title = k_gtmain_jp_qualify_entry_title;
         *(int *)&g_gtmain_pit_choice_start_confirm = (int)k_gtmain_str_confirm_start_qualify;
         *(int *)&g_gtmain_pit_choice_exit_confirm = (int)k_gtmain_str_confirm_skip_qualify;
         g_gtmain_pit_menu_start_label_ptr = (int)k_gtmain_str_pit_start_qualify;

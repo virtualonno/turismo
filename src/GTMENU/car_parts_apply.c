@@ -99,7 +99,6 @@ void apply_part_commands(char *dst_base, char *src_base, unsigned int *cmds, str
         cmds++;
     }
 }
-asm("\t.rdata\n\t.align\t2\n\t.word\t0\n\t.text\n");
 
 
 static unsigned int k_gtmenu_partcmd_adjustment[7] = { 0x01000057, 0x01000488, 0x01000889, 0x01500c45, 0x01003d18, 0x0100407c, 0x00000000 };

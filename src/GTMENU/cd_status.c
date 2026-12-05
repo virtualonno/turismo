@@ -150,7 +150,6 @@ static void cd_toc_sync_cb(unsigned char status, unsigned char *res)
         g_gtmenu_cd_probe_fsm_state = state;
     }
 }
-asm("\t.rdata\n\t.align\t2\n\t.word\t0\n\t.text\n");
 
 int cd_check_disc_ready(void)
 {
@@ -207,7 +206,6 @@ int cd_check_disc_ready(void)
 ExitCriticalSection();
     return state;
 }
-asm("\t.rdata\n\t.align\t2\n\t.word\t0\n\t.text\n");
 
 int cd_is_idle_gtmenu(void)
 {
@@ -226,5 +224,5 @@ int cd_read_wait(void)
 {
     do {
     } while (cd_is_idle_gtmenu() == 0);
-    return g_gtmenu_cd_error_state;
+    return *(ISR_VOLATILE unsigned char *)&g_gtmenu_cd_error_state;
 }

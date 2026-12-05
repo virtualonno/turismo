@@ -10,7 +10,7 @@ union GtosPrimaryGpuPktPool {
 };
 
 union GtosSystemDatSlot {
-    unsigned char raw[0x3ffc];
+    unsigned char raw[0x3ff8];
     struct {
         unsigned char hdr_00[0x0c];
         short count_0c;
@@ -29,14 +29,14 @@ union GtosSystemDatSlot {
         void *xa_tracks;
         void *bgm_titles;
         void *stream_movies;
-        unsigned char payload[0x3fb8];
+        unsigned char payload[0x3fb4];
     } fields;
 };
 
 BSS_ASSERT(sizeof(struct BssGpuQueueEntry[4]) == 0x180);
 BSS_ASSERT(sizeof(struct BssSpuReqQueue) == 20);
 BSS_ASSERT(sizeof(union GtosPrimaryGpuPktPool) == 0x10000);
-BSS_ASSERT(sizeof(union GtosSystemDatSlot) == 0x3ffc);
+BSS_ASSERT(sizeof(union GtosSystemDatSlot) == 0x3ff8);
 BSS_ASSERT(BSS_OFFSETOF(union GtosSystemDatSlot, fields.stream_movies) == 0x40);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -470,7 +470,7 @@ struct GtosHiBssWest {
     unsigned char crt_dtor_list__[0x4];
     union GtosSystemDatSlot system_dat_buf;
 };
-BSS_ASSERT(sizeof(struct GtosHiBssWest) == 0x13e7ec);
+BSS_ASSERT(sizeof(struct GtosHiBssWest) == 0x13e7e8);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, g_gtos_loc_strings_buf) == 0x0);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, gpu_queue) == 0x14f0);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, spu_rq) == 0x1670);
@@ -714,7 +714,7 @@ struct GtosHiBssJp {
     unsigned char crt_dtor_list__[0xc];
     union GtosSystemDatSlot system_dat_buf;
 };
-BSS_ASSERT(sizeof(struct GtosHiBssJp) == 0x13dddc);
+BSS_ASSERT(sizeof(struct GtosHiBssJp) == 0x13ddd8);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, g_crt_main_argc) == 0x0);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, gpu_queue) == 0x20);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, spu_rq) == 0x1b0);

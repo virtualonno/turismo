@@ -33,12 +33,6 @@ enum {
     SCROLL_ITEM_BAR_FIT = 14
 };
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-#ifndef GTMAIN_JP_CUP_LABELS
-const char g_gtos_cup_pad[4] = "";
-#include "gtos_cup_labels_jp.inc"
-#endif
-#endif
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
