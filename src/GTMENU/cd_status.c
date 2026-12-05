@@ -4,7 +4,6 @@
 #include "cd_directory.h"
 #include "cd_read_async.h"
 #include "cd_toc.h"
-#include "psx_hw.h"
 #include "gtmenu_internal.h"
 
 /* CD sync callback while idle: keeps the interrupt and status, and runs the
@@ -209,7 +208,7 @@ ExitCriticalSection();
 
 int cd_is_idle_gtmenu(void)
 {
-    return (unsigned char)(*(ISR_VOLATILE unsigned char *)&g_gtmenu_cd_active_op == 0);
+    return (unsigned char)(*(unsigned char *)&g_gtmenu_cd_active_op == 0);
 }
 /* Start reading size bytes from a disc sector into dst. */
 
@@ -224,5 +223,5 @@ int cd_read_wait(void)
 {
     do {
     } while (cd_is_idle_gtmenu() == 0);
-    return *(ISR_VOLATILE unsigned char *)&g_gtmenu_cd_error_state;
+    return g_gtmenu_cd_error_state;
 }

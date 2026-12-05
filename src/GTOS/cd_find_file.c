@@ -99,7 +99,7 @@ void cd_read_start(void *buf, int lba, int size)
 
 int cd_is_idle(void)
 {
-    return (unsigned char)(*(ISR_VOLATILE unsigned char *)&cd_pending_cmd == 0);
+    return (unsigned char)(*(unsigned char *)&cd_pending_cmd == 0);
 }
 
 void cd_idle_sync_cb(unsigned char intr, int *result);

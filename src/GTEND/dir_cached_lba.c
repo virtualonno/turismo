@@ -3,7 +3,6 @@
 #include <libapi.h>
 #include <libcd.h>
 #include "gt_crt.h"
-#include "psx_hw.h"
 #include "gtend_internal.h"
 
 int dir_cached_lba(char *path)
@@ -66,7 +65,7 @@ unsigned char *dir_find_record(char *name, int is_dir, unsigned char *buf)
 
 int cd_is_idle(void)
 {
-    return *(ISR_VOLATILE unsigned char *)&g_gtend_cd_cmd_state == 0;
+    return g_gtend_cd_cmd_state == 0;
 }
 
 /* Blocking CD read: start an asynchronous read and wait for it to finish. */
@@ -125,11 +124,11 @@ int cd_lz_wait_sector(void)
     }
     ExitCriticalSection();
     for (;;) {
-        if (*(ISR_VOLATILE int *)&g_cd_ring_queued_cnt != 0) {
+        if (g_cd_ring_queued_cnt != 0) {
             return 0;
         }
         if (cd_is_idle() != 0) {
-            if (*(ISR_VOLATILE unsigned char *)&g_gtend_cd_error_code == 4) {
+            if (g_gtend_cd_error_code == 4) {
                 return -1;
             }
             cd_set_sector_cb(cd_lz_sector_cb);
@@ -149,8 +148,8 @@ int cd_lz_wait_sector(void)
     if (ready_count == 0) {
         do {
             poll_status = cd_is_idle();
-        } while (poll_status == 0 && *(ISR_VOLATILE int *)&g_cd_ring_queued_cnt == 0);
-        ready_count = *(ISR_VOLATILE int *)&g_cd_ring_queued_cnt;
+        } while (poll_status == 0 && g_cd_ring_queued_cnt == 0);
+        ready_count = g_cd_ring_queued_cnt;
     }
     if (ready_count != 0) {
         EnterCriticalSection();

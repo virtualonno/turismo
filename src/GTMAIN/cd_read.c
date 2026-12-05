@@ -1,7 +1,6 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include <libcd.h>
-#include "psx_hw.h"
 #include "gtmain_internal.h"
 
 enum {
@@ -13,7 +12,7 @@ enum {
 
 int cd_read_is_idle(void)
 {
-    return (unsigned char)(*(ISR_VOLATILE unsigned char *)&g_gtmain_cd_active_cmd_state == GTMAIN_CD_CMD_IDLE);
+    return (unsigned char)(*(unsigned char *)&g_gtmain_cd_active_cmd_state == GTMAIN_CD_CMD_IDLE);
 }
 
 int cd_copy_sector_cb(void);
@@ -45,7 +44,7 @@ int cd_read_wait(void)
 {
     do {
     } while (cd_read_is_idle() == 0);
-    return *(ISR_VOLATILE unsigned char *)&g_gtmain_cd_status_code;
+    return *(unsigned char *)&g_gtmain_cd_status_code;
 }
 
 int cd_read_finish(void)
