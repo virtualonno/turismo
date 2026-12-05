@@ -4,6 +4,7 @@ void load_menu_page(char *page_name);
 
 #ifdef VERSION_WEST
 #define bgm_switch bgm_change_west
+void bgm_change_west(int idx);
 void page_set_hifi_locked(int);
 int get_race_trophy(int);
 #define LICENSE_MENU_BGM 3

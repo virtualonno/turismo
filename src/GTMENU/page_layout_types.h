@@ -69,7 +69,7 @@ typedef struct {
     PageFontState font;
     unsigned short f5C;
     unsigned short bottom;
-    unsigned char pad60[0x0C];
+    unsigned char after_bottom_padding[0x0C];
     void *f6C;
     unsigned char after_link_padding[0x08];
     unsigned short f78;

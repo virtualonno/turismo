@@ -1692,6 +1692,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                                     GTE_NCLIP();
                                                     ((PktFT4 *)subdiv_cp)->w.xy0 = xy1;
                                                     ((PktFT4 *)subdiv_cp)->w.rgb0 = rgb;
+                                                    /* GPU packet memory ordering barrier */
                                                     __asm__ volatile ("" : : : "memory");
                                                     {
                                                         unsigned int nxt = 9;

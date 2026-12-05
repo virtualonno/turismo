@@ -17,7 +17,6 @@ static const struct {
     "Xth Session ---"
 };
 
-int g_gtmain_result_heading_width = 36;
 char *g_gtmain_ordinal_suffix_table[] = {
     g_gtmain_str_ordinal_1st_base, g_gtmain_str_ordinal_1st_base + 4, g_gtmain_str_ordinal_1st_base + 8,
     g_gtmain_str_ordinal_1st_base + 12, g_gtmain_str_ordinal_1st_base + 16, g_gtmain_str_ordinal_1st_base + 20

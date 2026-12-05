@@ -5,14 +5,8 @@
 #include <libetc.h>
 #include <libgte.h>
 #include <libgpu.h>
+#define GPU_37_TPAGE
 #include "gpu_int.h"
-
-#undef getTPage
-#define getTPage(tp, abr, x, y) \
-	((GetGraphType() == 1 || GetGraphType() == 2) ? \
-	 ((((tp) & 0x3) << 9) | (((abr) & 0x3) << 7) | (((y) & 0x300) >> 3) | (((x) & 0x3ff) >> 6)) : \
-	 ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | \
-	 (((y) & 0x200) << 2)))
 
 #undef dumpTPage
 #define dumpTPage(tpage) \

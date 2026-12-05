@@ -2,8 +2,8 @@
 
 int cd_read_default_sector_cb(void);
 
-/* Continues k_gtend_mdec_vlc_table_base across the linked .data layout. */
-static unsigned int s_gtend_mdec_vlc_table_tail[704] = {
+/* MDEC VLC Huffman lookup table (704 words, indexed from lz = 1 via -0x100 bias). */
+unsigned int k_gtend_mdec_vlc_table[704] = {
     0x14000002, 0x14000002, 0x14000002, 0x14000002,
     0x14000002, 0x14000002, 0x14000002, 0x14000002,
     0x140003fe, 0x140003fe, 0x140003fe, 0x140003fe,

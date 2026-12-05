@@ -158,7 +158,6 @@ void setup_car_entries(void)
 
 /* How far a car's body reaches ahead of its position. */
 
-/* The car model's dimensions: front scaled by 2^(shift - 12). */
 
 int car_model_front_overhang(struct CarSlotData *data)
 {

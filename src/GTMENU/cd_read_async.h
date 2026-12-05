@@ -60,8 +60,10 @@ extern unsigned char g_gtmenu_cd_mode_param[];
 extern int g_gtmenu_cd_last_status_word;
 extern int g_gtmenu_cd_cur_sector_lba;
 
+typedef int (*CdSectorCb)(void);
+
 int cd_read_default_sector_cb(void);
 void cd_read_start_lba(int sector);
-int (*cd_set_sector_cb(int (*cb)(void)))(void);
+CdSectorCb cd_set_sector_cb(CdSectorCb cb);
 
 #endif

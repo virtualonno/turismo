@@ -155,7 +155,6 @@ static struct PartEntry k_gtmenu_part_dispatch_table[24] = {
     { PART_DISPATCH_TURBO, PART_TABLE_TURBO, k_gtmenu_partcmd_torque_curve },
     { PART_DISPATCH_END, 0, 0 },
 };
-asm("\t.globl\tk_gtmenu_part_carid_off_biased\nk_gtmenu_part_carid_off_biased = k_gtmenu_part_dispatch_table + 0xb1\n");
 
 void build_tuned_car_spec(CarSpec *dst, TuneCar *settings, struct DbHdr *db)
 {

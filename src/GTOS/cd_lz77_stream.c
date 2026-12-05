@@ -1,6 +1,7 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include <libcd.h>
+#include "psx_hw.h"
 #include "gtos_internal.h"
 
 int cd_lz_sector_cb(void)
@@ -46,11 +47,11 @@ int cd_lz_wait_sector(void)
     }
     ExitCriticalSection();
     for (;;) {
-        if (g_cd_ring_queued_cnt != 0) {
+        if (*(ISR_VOLATILE int *)&g_cd_ring_queued_cnt != 0) {
             return 0;
         }
         if (cd_is_idle() != 0) {
-            if (g_gtos_cd_drive_ready_state == 4) {
+            if (*(ISR_VOLATILE unsigned char *)&g_gtos_cd_drive_ready_state == 4) {
                 return -1;
             }
             cd_set_sector_cb((int)cd_lz_sector_cb);
@@ -73,8 +74,8 @@ int cd_lz_wait_sector(void)
     }
     do {
         idle = cd_is_idle();
-    } while (idle == 0 && g_cd_ring_queued_cnt == 0);
-    if (g_cd_ring_queued_cnt != 0) {
+    } while (idle == 0 && *(ISR_VOLATILE int *)&g_cd_ring_queued_cnt == 0);
+    if (*(ISR_VOLATILE int *)&g_cd_ring_queued_cnt != 0) {
 consume_sector:
         EnterCriticalSection();
         g_cd_ring_queued_cnt -= 0x1;

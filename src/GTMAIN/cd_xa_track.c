@@ -28,8 +28,13 @@ extern short g_gtmain_spu_cd_volume;
 void xa_set_cd_volume_shift(int shift)
 {
     short *spu;
-    int v = g_gtmain_spu_cd_volume >> shift;
-    __asm__ volatile("" : "=r"(spu) : "0"((short *)0x1f801c00));
+    int v;
+
+    v = g_gtmain_spu_cd_volume;
+    do {
+        spu = (short *)0x1f801c00;
+    } while (0);
+    v >>= shift;
     spu[216] = v;
     spu[217] = v;
 }

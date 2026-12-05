@@ -411,9 +411,7 @@ void camera_update_driver(RaceCamera *cam)
             }
         }
         result = view;
-        if (view) {
-            view = result;
-        }
+        view = result;
         cam->chase_view = result;
         cam->chase_view_cur = result;
         if (result <= 0)

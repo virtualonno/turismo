@@ -185,7 +185,7 @@ ExitCriticalSection();
     return state;
 }
 
-asm("\t.rdata\n\t.word\t0\n");
+asm("\t.rdata\n\t.word\t0\n\t.text\n");
 
 /* ISO 9660 volume descriptor types and PVD root directory record offset. */
 #define ISO_VD_PRIMARY          1
@@ -234,10 +234,11 @@ static int iso_dir_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == ISO_VD_PRIMARY) {
-                    int lba = ((const DirRec *)(p + ISO_PVD_ROOT_REC_OFFSET))->lba;
-                    ent = g_boot_cd_root_dir_buf;
-                    g_boot_cd_lba = lba;
-                    __asm__ volatile("" : : : "memory");
+                    do {
+                        int lba = ((const DirRec *)(p + ISO_PVD_ROOT_REC_OFFSET))->lba;
+                        ent = g_boot_cd_root_dir_buf;
+                        g_boot_cd_lba = lba;
+                    } while (0);
                     g_boot_cd_dir_path_cursor = g_boot_cd_dir_path_buf;
                     state = ISO_DIR_WALK_PATH;
                     if (ent != 0) {
@@ -264,9 +265,9 @@ static int iso_dir_sector_cb(void)
                 *dst = 0;
                 ent = iso_dir_find_entry(name, 1, buf);
                 if (ent != 0) {
-                    g_boot_cd_lba = ((const DirRec *)ent)->lba;
-                    /* kept: orders independent global stores in GCC 2.7.2 */
-                    __asm__ volatile("" : : : "memory");
+                    do {
+                        g_boot_cd_lba = ((const DirRec *)ent)->lba;
+                    } while (0);
                     g_boot_cd_dir_read_buf = g_boot_cd_sector_buf;
                     break;
                 }

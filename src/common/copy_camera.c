@@ -19,11 +19,12 @@ void copy_camera(CopyCameraTarget *ctx, CopyCameraSource *cam)
     ctx->m2[2] = w0; w0 = cam->m2[4];
     ctx->m2[3] = w1; ctx->m2[4] = w0;
     w0 = cam->near_z; w1 = cam->far_z;
-    ctx->near_z = w0; ctx->far_z = w1;
+    do {
+        ctx->near_z = w0; ctx->far_z = w1;
+    } while (0);
     w0 = cam->center_x; w1 = cam->center_y;
     w0 <<= 16;
     ctx->screen_center_x = w0;
-    __asm__("" : : : "memory");
     w1 <<= 16;
     ctx->screen_center_y = w1;
     w1 = cam->proj_dist; w0 = cam->viewport_w;

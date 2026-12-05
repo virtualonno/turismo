@@ -103,7 +103,7 @@ Note the exact bit recurrence: each step shifts `crc` left, conditionally XORs p
 ## Custom MDEC Bitstream Frame (`src/GTEND/mdec_decode_bitstream.c`)
 
 `GTEND` decodes custom video frames into PlayStation MDEC RLE blocks using the GTE's `LZCS`/`LZCR` leading-zero count hardware registers (`mtc2 $30`, `mfc2 $31`):
-- **Header (10 bytes, 5 `u16`s):**
+- **Header (10 bytes, 5 16-bit unsigned words):**
   - `in_hdr[0..1]`: copied verbatim to `out[0..1]` (`out[0] << 2` gives the output byte budget padded with `0xFE00` end-of-block words).
   - `in_hdr[2..3]`: frame width and height in pixels; macroblock count is `((w + 15) >> 4) * ((h + 15) >> 4) * 6` (six 8×8 blocks per 16×16 macroblock).
   - `in_hdr[4]`: compressed byte length of the split DC coefficient buffer immediately following at `in_hdr + 5`.
@@ -179,7 +179,7 @@ Loaded into a 16 KiB buffer (`g_system_dat_buf`) by `load_system_dat` / `system_
 
 | Offset (from file start) | Size | Field (`SystemDat`) | Description |
 | ---: | ---: | --- | --- |
-| `+0x00` | `12` B | `id[12]` | `"@(#)GTENV\0"` + version `u16` `0x0001`. |
+| `+0x00` | `12` B | `id[12]` | `"@(#)GTENV\0"` + 16-bit version `0x0001`. |
 | `+0x0C` | `10` B | `course_count`, `car_count`, `extra_u16_count`, `music_count`, `movie_count` (`5 × s16`) | Sub-table record counts (`car_count` = `338` JP / `344` US / `344` EU). |
 | `+0x16` | `2` B | `after_movie_count_padding` | Alignment padding. |
 | `+0x18` | `48` B | 12 runtime pointer slots | Fixed up sequentially in place starting at 4-byte-aligned offset `0x48` (every sub-table start aligns up to 4 bytes; the on-disc slot bytes are overwritten at load time and are not valid host pointers on disc): `course_codes` (`course_count` length-prefixed strings), `course_info` (`course_count × 16` B), `course_names`, `car_codes` (`car_count × 6 + 32` B), `car_colors` (`car_count` pair records), `car_names`, `extra_u16_table` (`extra_u16_count × 2` B — comparative evidence from pre-release demo `SYSTEM.ENV` links this 40-entry table to `arcade.car.list`, though that is not an original C field name), `music_codes`, `music_tracks` (`music_count × 8` B), `music_titles`, `movie_clips` (`movie_count × 8` B, `(offset, sectors)` pairs in `STREAM.DAT`), and `env_strings` (NUL-terminated `KEY=VALUE` strings queried by `crt_getenv`). |
@@ -215,8 +215,8 @@ Verified from `load_menu_page` (`src/GTMENU/flush_menu_frames.c`) and `parse_tag
 - **Header:** `0x10`-byte binary header skipped before token parsing (`p += 0x10`).
 - **Token Stream:** Terminated by `0x00`. Each opcode byte encodes `closing = (byte & 0x80) != 0` and `tag_id = byte & 0x7F`. `load_menu_page` dispatches **23 explicit non-text opcode cases** (`0x01` `<A>`, `0x05` `<AREA>`, `0x09` `<BASEFONT>`, `0x0D` `<BODY>`, `0x0E` `<BR>`, `0x0F` `<CAPTION>`, `0x17` `<DIV>`, `0x18` `<DL>`, `0x1B` `<FONT>`, `0x1C` `<H*>`, `0x1E` `<FRAMESET>`, `0x27` `<HR>`, `0x29` `<IMG>`, `0x2F` `<MAP>`, `0x33` `<OL>`, `0x34` skip-byte, `0x35` `<P>`, `0x3A` `<LI>`, `0x40` `<TABLE>`, `0x41` `<TD>`, `0x44` `<TH>`, `0x46` `<TR>`, `0x49` `<UL>`), **plus** inline text opcode `0x42` (`read_page_string`), **plus** a default 1-byte node path for any other opcode.
 - **Tag Payloads (tag-specific, not uniform):** Many opening tags carry an 8-bit or 16-bit attribute presence bitmask followed by only present attributes (little-endian `s16`, 24-bit RGB `read_u24_le`, or length-prefixed strings), **but `<AREA>` (`0x05`, `src/GTMENU/page_tag_parse.c`) does not use an attribute mask**. Its exact binary read order is:
-  1. `u8` opcode (`0x05`),
-  2. `u8 shape` (`1` = `AREA_RECT`, `2` = `AREA_CIRCLE`),
+  1. 8-bit opcode (`0x05`),
+  2. 8-bit `shape` (`1` = `AREA_RECT`, `2` = `AREA_CIRCLE`),
   3. dummy `s16` (read and discarded),
   4. geometry: for `AREA_RECT`, four `s16`s `(left, top, right, bottom)` stored in `coords.s[0..3]`; for `AREA_CIRCLE`, three `s16`s `(cx, cy, radius)` stored in `coords.s[2], coords.s[3], coords.s[0]`,
   5. length-prefixed `href` string (`read_page_string`).

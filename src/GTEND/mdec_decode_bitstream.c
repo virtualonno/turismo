@@ -1,7 +1,7 @@
 /* Decodes a compressed MDEC macroblock bitstream into run-level tokens using GTE LZCS/LZCR. */
 #include "gtend_internal.h"
 
-extern unsigned int k_gtend_mdec_vlc_table_base[];
+extern unsigned int k_gtend_mdec_vlc_table[];
 void *gtzip_decompress(void *, void *, int);
 
 void mdec_decode_bitstream(unsigned short *in_hdr, unsigned short *out)
@@ -63,7 +63,7 @@ void mdec_decode_bitstream(unsigned short *in_hdr, unsigned short *out)
                 *dst++ = v;
             } else {
                 int lz;
-                __asm__ ("mfc2 %0, $31" : "=r"(lz));
+                __asm__ volatile ("mfc2 %0, $31" : "=r"(lz));
                 tbl_off = lz << 8;
                 if ((buf >> 23) == 0) {
                     bits -= 9;
@@ -85,7 +85,7 @@ void mdec_decode_bitstream(unsigned short *in_hdr, unsigned short *out)
                     continue;
                 }
                 tbl_off += (buf >> (23 - lz)) & 0xfc;
-                val = *(unsigned int *)((char *)k_gtend_mdec_vlc_table_base + tbl_off);
+                val = *(unsigned int *)(((char *)k_gtend_mdec_vlc_table - 0x100) + tbl_off);
                 dst++;
                 n = val >> 26;
                 dst[-1] = val;

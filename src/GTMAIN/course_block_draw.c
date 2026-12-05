@@ -1105,7 +1105,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                     int c0;
                                     int c1;
                                     {
-                                        int sum01;
+                                        int edge_sum;
                                         int c2;
                                         int c3;
                                         int mid;
@@ -1113,11 +1113,11 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                         c1 = ctx->scratch.subdiv_v[1].pos.s.vx;
                                         c2 = ctx->scratch.subdiv_v[2].pos.s.vx;
                                         c3 = ctx->scratch.subdiv_v[3].pos.s.vx;
-                                        sum01 = c0 + c1;
-                                        mid = (sum01 + c2 + c3) >> 2;
+                                        edge_sum = c0 + c1;
+                                        mid = (edge_sum + c2 + c3) >> 2;
                                         ctx->scratch.subdiv_v[4].pos.s.vx = mid;
-                                        sum01 >>= 1;
-                                        ctx->scratch.subdiv_v[5].pos.s.vx = sum01;
+                                        edge_sum >>= 1;
+                                        ctx->scratch.subdiv_v[5].pos.s.vx = edge_sum;
                                         c1 = (c1 + c2) >> 1;
                                         c2 = (c2 + c3) >> 1;
                                         c3 = (c3 + c0) >> 1;
@@ -1128,11 +1128,11 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                         c1 = ctx->scratch.subdiv_v[1].pos.s.vy;
                                         c2 = ctx->scratch.subdiv_v[2].pos.s.vy;
                                         c3 = ctx->scratch.subdiv_v[3].pos.s.vy;
-                                        sum01 = c0 + c1;
-                                        mid = (sum01 + c2 + c3) >> 2;
+                                        edge_sum = c0 + c1;
+                                        mid = (edge_sum + c2 + c3) >> 2;
                                         ctx->scratch.subdiv_v[4].pos.s.vy = mid;
-                                        sum01 >>= 1;
-                                        ctx->scratch.subdiv_v[5].pos.s.vy = sum01;
+                                        edge_sum >>= 1;
+                                        ctx->scratch.subdiv_v[5].pos.s.vy = edge_sum;
                                         c1 = (c1 + c2) >> 1;
                                         c2 = (c2 + c3) >> 1;
                                         c3 = (c3 + c0) >> 1;
@@ -1143,11 +1143,11 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                         c1 = ctx->scratch.subdiv_v[1].pos.s.vz;
                                         c2 = ctx->scratch.subdiv_v[2].pos.s.vz;
                                         c3 = ctx->scratch.subdiv_v[3].pos.s.vz;
-                                        sum01 = c0 + c1;
-                                        mid = (sum01 + c2 + c3) >> 2;
+                                        edge_sum = c0 + c1;
+                                        mid = (edge_sum + c2 + c3) >> 2;
                                         ctx->scratch.subdiv_v[4].pos.s.vz = mid;
-                                        sum01 >>= 1;
-                                        ctx->scratch.subdiv_v[5].pos.s.vz = sum01;
+                                        edge_sum >>= 1;
+                                        ctx->scratch.subdiv_v[5].pos.s.vz = edge_sum;
                                         c1 = (c1 + c2) >> 1;
                                         c2 = (c2 + c3) >> 1;
                                         c3 = (c3 + c0) >> 1;

@@ -48,9 +48,9 @@ int cursor_snap_nearest_rect(int x, int y)
         int cx = g_gtmenu_nav_rects[i].x + g_gtmenu_nav_rects[i].w / 2;
         int cy = g_gtmenu_nav_rects[i].y + g_gtmenu_nav_rects[i].h / 2;
         int dx, dy, m, d;
-        /* kept: the plain form compiles differently */
-        __asm__ volatile("");
-        dx = x - cx;
+        do {
+            dx = x - cx;
+        } while (0);
         dy = y - cy;
         if (dx < 0) dx = -dx;
         if (dy < 0) dy = -dy;
@@ -62,8 +62,6 @@ int cursor_snap_nearest_rect(int x, int y)
             closest = d;
         }
     }
-    /* kept: extends x live range past the loop to preserve register assignment */
-    __asm__("" : : "r"(x));
     if (best == -1) {
         return -1;
     }

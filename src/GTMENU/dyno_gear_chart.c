@@ -8,14 +8,14 @@ void build_engine_curve(CarSpec *car, EngineCurve *eng, void *extra);
 void build_transmission_spec(TransmissionCarSpec *car, Transmission *trans, EngineCurve *eng, int unused);
 void build_gear_chart(Transmission *trans, EngineCurve *eng, GearChart *chart);
 
-static void compute_car_gear_chart(void *spec, void *gear_chart)
+static void compute_car_gear_chart(void *spec, GearChart *gear_chart)
 {
     char trans[160];
     char engine[176];
 
     build_engine_curve(spec, (EngineCurve *)engine, 0);
     build_transmission_spec(spec, (Transmission *)trans, (EngineCurve *)engine, 0);
-    build_gear_chart((Transmission *)trans, (EngineCurve *)engine, (GearChart *)gear_chart);
+    build_gear_chart((Transmission *)trans, (EngineCurve *)engine, gear_chart);
 }
 
 /* A car's dyno curve and gear chart from its spec; returns its peak power. */

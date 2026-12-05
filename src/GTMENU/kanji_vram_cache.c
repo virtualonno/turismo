@@ -14,7 +14,7 @@ void init_kanji_vram_cache(RECT *rect, unsigned int clut_xy)
     struct MenuBoundingRect clut_r, tex_r, page_rect;
     register KanjiVramCacheBuf *tb __asm__("$6");
     KanjiVramCacheBuf *tb_arg;
-    register unsigned short cx __asm__("$2");
+    unsigned short cx;
     unsigned char *data;
     unsigned short cy;
 
@@ -30,17 +30,17 @@ void init_kanji_vram_cache(RECT *rect, unsigned int clut_xy)
     tex_r = page_rect;
     glyph_cache_init(&g_gtmenu_glyph_cache_state.cache);
     tb = &g_gtmenu_glyph_cache_state;
-    tb_arg = tb;
     cx = clut_r.x;
-    __asm__("" : "=r"(tb_arg), "=r"(cx) : "0"(tb_arg), "1"(cx));
+    tb_arg = tb;
+    __asm__("" : "=r"(tb_arg) : "0"(tb_arg));
     data = tb->data;
-    __asm__("" : "=r"(data) : "0"(data));
     tb->cache.next = data;
+    __asm__("" : "=r"(data) : "0"(data), "r"(cx));
     tb->cache.entry_pool = data;
     tb->cache.pixels = data + 8192;
     cy = clut_r.y;
-    __asm__("" : "=r"(cy) : "0"(cy) : "memory");
-    tb->cache.tex.half.clut = ((short)cx >> 4) | (cy << 6);
+    /* kept: one-pass block keeps the CLUT halfword store ordered after the cy load. */
+    do { tb->cache.tex.half.clut = ((short)cx >> 4) | (cy << 6); } while (0);
     glyph_cache_set_rect(&tb_arg->cache, (GlyphVramRect *)&tex_r);
     LoadImage((RECT *)&clut_r, (unsigned long *)k_gtmenu_grayscale_clut16);
     DrawSync(0);

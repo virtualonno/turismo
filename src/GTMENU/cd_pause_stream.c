@@ -239,9 +239,9 @@ static void cd_read_abort(void)
     ExitCriticalSection();
 }
 
-int (*cd_set_sector_cb(int (*cb)(void)))(void)
+CdSectorCb cd_set_sector_cb(CdSectorCb cb)
 {
-    int (*prev)(void);
+    CdSectorCb prev;
 
     prev = g_gtmenu_cd_driver_state.sector_cb;
     if (cb == 0) {

@@ -6,6 +6,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <kernel.h>
+#include <libapi.h>
 #include <libspu.h>
 
 #include "spu_int.h"

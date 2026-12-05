@@ -424,9 +424,6 @@ asm("\t.globl\tk_gtmain_car_part_field_offsets\nk_gtmain_car_part_field_offsets 
     "\t.globl\tk_gtos_part_cat23_setting_off\nk_gtos_part_cat23_setting_off = k_gtos_part_field_offset_table + 36\n"
     "\t.globl\tk_gtos_part_paired_setting_off\nk_gtos_part_paired_setting_off = k_gtos_part_field_offset_table + 44\n"
     "\t.globl\tk_gtos_part_owned_bitmap_offs\nk_gtos_part_owned_bitmap_offs = k_gtos_part_field_offset_table + 62\n"
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-    "\t.globl\tk_gtos_mdec_vlc_biased_base\nk_gtos_mdec_vlc_biased_base = k_gtos_part_field_offset_table + 124\n"
-#endif
 );
 
 int k_gtos_exe_chain_stack_top = (int)0x801fff00u;
@@ -442,7 +439,6 @@ VideoModeInfo k_gtos_video_mode_presets[8] = {
     { 0x0001, 640, 480, 0, 0, { 0x01e0, 0x0280, 0x0020, 0x03ff, 0x03ff } },
     { 0x0001, 640, 512, 0, 0, { 0x0000, 0x0000, 0x0000, 0x03ff, 0x03ff } },
 };
-asm("\t.globl\tk_gtos_mdec_vlc_biased_base\nk_gtos_mdec_vlc_biased_base = k_gtos_video_mode_presets + 4\n");
 #else
 VideoModeInfo k_gtos_video_mode_presets[7] = {
     { 0x0000, 256, 240, 256, 0, { 0x00f0, 0x0200, 0x0010, 0x00ff, 0x0000 } },

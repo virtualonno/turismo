@@ -25,8 +25,13 @@ int cd_idle_sync_callback(unsigned char intr, int *result)
 void spu_set_cd_vol_shift(int shift)
 {
     short *spu;
-    int v = g_gtend_cd_audio_volume >> shift;
-    __asm__ volatile("" : "=r"(spu) : "0"((short *)0x1f801c00));
+    int v;
+
+    v = g_gtend_cd_audio_volume;
+    do {
+        spu = (short *)0x1f801c00;
+    } while (0);
+    v >>= shift;
     spu[216] = v;
     spu[217] = v;
 }

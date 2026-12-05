@@ -12,6 +12,7 @@ int license_description_scroll_limit(int desc_id);
 #elif defined(VERSION_EU)
 extern void *g_gtmain_eu_ot_cur_prio2_hud;
 extern char g_gtmain_eu_str_license_at[];
+int license_description_scroll_limit(int desc_id);
 #else
 extern const char g_gtmain_transmission_at[4], g_gtmain_transmission_mt[4];
 extern void *g_gtmain_ot_cur_prio2_hud;

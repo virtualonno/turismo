@@ -319,4 +319,11 @@ typedef struct {
 #define PSX_SWL(val, ptr, off) \
     __asm__ volatile ("swl %0, " PSX_XSTR_(off) "(%1)" : : "r"(val), "r"(ptr) : "memory")
 
+/* Volatile qualifier for interrupt-mutated state polled in same-unit wait loops. */
+#if !defined(__GNUC__) || __GNUC__ >= 3
+#define ISR_VOLATILE volatile
+#else
+#define ISR_VOLATILE
+#endif
+
 #endif /* PSX_HW_H */

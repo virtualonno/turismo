@@ -10,6 +10,7 @@ int exec_image(u_long *src, u_long stack)
     u_long *p;
     u_long *q;
     int n;
+    /* BIOS call ABI: PS1 kernel A0(0x43) vector is dispatched via $t2 ($10). */
     register int (*bios)(struct EXEC *, int, int) __asm__("$10");
 
     p = src;

@@ -3,6 +3,7 @@
  */
 #include <sys/types.h>
 #include <kernel.h>
+#include <libapi.h>
 #include <stdio.h>
 #include <libcd.h>
 

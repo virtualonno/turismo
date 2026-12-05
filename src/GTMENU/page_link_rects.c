@@ -83,7 +83,7 @@ void draw_cached_glyph(unsigned short code, P_TAG *ot, unsigned int xy, unsigned
         glyph_expand_1bpp_4bpp(bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->palette, cache->stride);
 
     if (g_gtmenu_page_parse_flags.flags & 0x20000)
-        offset = *(int *)&g_gtmenu_page_parse_flags.after_flags_padding[76];
+        offset = g_gtmenu_page_parse_flags.glyph_italic_slant;
 
     texture = cache->tex.word;
     if (mode == 1) {

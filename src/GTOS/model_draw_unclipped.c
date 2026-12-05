@@ -346,6 +346,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     ModelVert *v3;
                     GTE_LOAD_V012(v1, v2, v0);
                     verts = ctx->verts;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     sh_15_cur = sh_14_w0;
                     GTE_RTPT();
@@ -366,12 +367,14 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     sh_f4sh_ft3v = (ModelVert *)(int)ctx->pos_shift;
                     GTE_RTPS();
                     sh_g4_ft3_w0 = poly->nidx1;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     v2 = MODEL_V2(verts, sh_14_w0);
                     GTE_LWC2(6, poly->rgb);
                     z_opz = w1 >> 31;
                     GTE_MFC2(19, sz4);
                     env_flag = ctx->env_mask;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     cmp = sz1 < sz2;
                     GTE_NCLIP();
@@ -530,6 +533,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     ModelVert *v3;
                     GTE_LOAD_V012(v1, v2, v0);
                     verts = ctx->verts;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     quad_cur_w0 = sh_g4_ft3_w0;
                     GTE_RTPT();
@@ -550,12 +554,14 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     sh_14_w0 = ctx->pos_shift;
                     GTE_RTPS();
                     sh_v1_ot = (void *)poly->nidx1;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     v2 = MODEL_V2(verts, sh_g4_ft3_w0);
                     GTE_LWC2(6, poly->rgb0);
                     z_opz = w1 >> 31;
                     GTE_MFC2(19, sz4);
                     env_flag = ctx->env_mask;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     cmp = sz1 < sz2;
                     GTE_NCLIP();
@@ -753,6 +759,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                     PolyFT3Pkt *cp = (PolyFT3Pkt *)ctx->sub_cur;
                                     unsigned int rgb;
                                     unsigned int clut;
+                                    /* GTE hardware memory ordering barrier */
                                     __asm__ volatile ("" : : : "memory");
                                     env_flag = 7;
                                     rgb = ctx->sub_rgb0;
@@ -959,6 +966,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     GTE_SWC2_V(1, ctx->sub_verts[1].pos.w.zp);
                     GTE_LOAD_V2(v0);
                     verts = ctx->verts;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     cur_w0 = (unsigned int)pass_v2;
                     GTE_RTPT();
@@ -979,12 +987,14 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     shift = ctx->pos_shift;
                     GTE_RTPS();
                     w2 = poly->nidx1;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     v2 = MODEL_V2(verts, (unsigned int)pass_v2);
                     GTE_LWC2(6, poly->rgb0);
                     z_mode = w1 >> 31;
                     GTE_MFC2(19, sz4);
                     pass_env_flag = ctx->env_mask;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     cmp = sz1 < sz2;
                     GTE_NCLIP();
@@ -1143,6 +1153,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                     {
                                         PolyFT3Pkt *cp = (PolyFT3Pkt *)ctx->sub_cur;
                                         unsigned int clut;
+                                        /* GTE hardware memory ordering barrier */
                                         __asm__ volatile ("" : : : "memory");
                                         shift = 7;
                                         LWL_OFF(clut, ctx, 165);
@@ -1251,6 +1262,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                                                     max_d = ctx->sub_max_d;
                                                     GTE_MFC2(24, area2);
                                                     thresh = ctx->sub_thresh;
+                                                    /* GTE hardware memory ordering barrier */
                                                     __asm__ volatile ("" : : : "memory");
                                                     diff = area1 - area2;
                                                     GTE_SWC2(13, cp->w.sxy1);
@@ -1459,6 +1471,7 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     ModelVert *v3;
                     GTE_LOAD_V012(v1, v2, v0);
                     verts = ctx->verts;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     quad_cur_w0 = sh_g4_ft3_w0;
                     GTE_RTPT();
@@ -1479,12 +1492,14 @@ void model_draw_unclipped(struct Model *model, ModelRenderCtx *ctx_arg)
                     sh_depth_shift = ctx->pos_shift;
                     GTE_RTPS();
                     sh_v1_ot = (void *)poly->nidx1;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     v2 = MODEL_V2(verts, sh_g4_ft3_w0);
                     GTE_LWC2(6, poly->rgb0);
                     z_opz = w1 >> 31;
                     GTE_MFC2(19, sz4);
                     env_flag = ctx->env_mask;
+                    /* GTE hardware memory ordering barrier */
                     __asm__ volatile ("" : : : "memory");
                     cmp = sz1 < sz2;
                     GTE_NCLIP();

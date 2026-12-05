@@ -137,7 +137,6 @@ void arcade_load_assets(void)
 #if defined(VERSION_US) || defined(VERSION_EU)
     {
         unsigned char *table_base = CFG_BASE;
-        /* kept: preserves shared base register for table_base[61] in US/EU */
         __asm__ volatile ("" : "=r"(table_base) : "0"(table_base));
         if (table_base[61] == 0) {
             MENU_SPRITES[0] = MENU_SPRITES[10];

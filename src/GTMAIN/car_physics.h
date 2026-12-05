@@ -105,12 +105,12 @@ typedef struct {
     unsigned short rev_limit;   /* rpm */
     unsigned short idle_rpm;
     int engine_brake_slope;
-    int pad108;
+    int after_engine_brake_padding;
     short turbo_center[2];
     int turbo_spool_rate[2];
     int turbo_scale[2];
     short has_turbo;
-    short pad122;
+    short after_has_turbo_padding;
     SuspSpec susp_f;
     SuspSpec susp_r;
     int top_speed;

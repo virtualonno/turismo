@@ -25,6 +25,9 @@ extern long StartPAD2(void);
 extern void StopPAD2(void);
 extern void SysEnqIntRP(int priority, void *chain);
 extern void SysDeqIntRP(int priority, void *chain);
+extern int EnterCriticalSection(void);
+extern void ExitCriticalSection(void);
+extern void ChangeClearPAD(long val);
 
 extern long SendPAD(char *buf1, long len1, char *buf2, long len2);
 

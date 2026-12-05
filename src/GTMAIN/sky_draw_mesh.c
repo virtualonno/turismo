@@ -198,14 +198,15 @@ int clip_poly_ft(void *);
     unsigned int u0 = (uv0); \
     unsigned int u1 = (uv1); \
     unsigned int u2 = (uv2); \
-    (c)->clip_clut_tp = u1; \
-    SWL_OFF(u0, (c), 165); \
-    (c)->clip_v[0].u = ((u0 << 7) & 0x7f80) | 0x40; \
-    (c)->clip_v[0].v = ((u0 >> 1) & 0x7f80) | 0x40; \
-    (c)->clip_v[1].u = ((u1 << 7) & 0x7f80) | 0x40; \
-    (c)->clip_v[1].v = ((u1 >> 1) & 0x7f80) | 0x40; \
-    (c)->clip_v[2].v = ((u2 >> 1) & 0x7f80) | 0x40; \
-    __asm__ ("" : "=r"(u2) : "0"(u2) : "memory"); \
+    do { \
+        (c)->clip_clut_tp = u1; \
+        SWL_OFF(u0, (c), 165); \
+        (c)->clip_v[0].u = ((u0 << 7) & 0x7f80) | 0x40; \
+        (c)->clip_v[0].v = ((u0 >> 1) & 0x7f80) | 0x40; \
+        (c)->clip_v[1].u = ((u1 << 7) & 0x7f80) | 0x40; \
+        (c)->clip_v[1].v = ((u1 >> 1) & 0x7f80) | 0x40; \
+        (c)->clip_v[2].v = ((u2 >> 1) & 0x7f80) | 0x40; \
+    } while (0); \
     (c)->clip_v[2].u = ((u2 << 7) & 0x7f80) | 0x40; \
 } while (0)
 

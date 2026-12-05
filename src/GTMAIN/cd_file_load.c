@@ -177,11 +177,11 @@ int cd_lz_wait_sector(void)
     }
     ExitCriticalSection();
     for (;;) {
-        if (g_cd_ring_queued_cnt != 0) {
+        if (*(ISR_VOLATILE int *)&g_cd_ring_queued_cnt != 0) {
             return 0;
         }
         if (cd_read_is_idle() != 0) {
-            if (g_gtmain_cd_status_code_us == 4) {
+            if (*(ISR_VOLATILE unsigned char *)&g_gtmain_cd_status_code_us == 4) {
                 return -1;
             }
             cd_set_sector_cb(cd_lz_sector_cb);
@@ -200,8 +200,8 @@ int cd_lz_wait_sector(void)
     if (buffered == 0) {
         do {
             v2 = cd_read_is_idle();
-        } while (v2 == 0 && g_cd_ring_queued_cnt == 0);
-        if (g_cd_ring_queued_cnt == 0) {
+        } while (v2 == 0 && *(ISR_VOLATILE int *)&g_cd_ring_queued_cnt == 0);
+        if (*(ISR_VOLATILE int *)&g_cd_ring_queued_cnt == 0) {
             return -1;
         }
     }

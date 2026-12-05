@@ -3,6 +3,7 @@
  */
 #include <sys/types.h>
 #include <kernel.h>
+#include <libapi.h>
 #include <libetc.h>
 #include <libspu.h>
 

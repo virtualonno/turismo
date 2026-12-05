@@ -63,7 +63,7 @@ To unpack Polyphony's custom compressed video frames into PlayStation MDEC run-l
 2. Decompresses the planar DC coefficient stream via forward LZSS (`gtzip_decompress`, `src/common/gtzip_decompress.c`) into `blocks` high bytes followed by `blocks` low bytes, interleaving `(*dc_hi++ << 8) | *dc_lo++` at the start of each 8×8 block.
 3. Decodes AC coefficients from a 32-bit bit buffer:
    - Leading `1` (`(int)buf < 0`): top 3 bits `< 6` emits `0xFE00` end-of-block (2 bits); `6` emits `+1` (`0x0001`, 3 bits); `7` emits `-1` (`0x03FF`, 3 bits).
-   - Leading `0`: GTE `LZCS`/`LZCR` computes `lz`; `lz == 5` reads a raw 16-bit escaped RLE word after 6 prefix bits; `(buf >> 23) == 0` consumes 9 zero bits and indexes the extended table; otherwise indexes 64-word-per-`lz` table `k_gtend_mdec_vlc_table_base` (`val >> 26` = bit length, low 16 bits = MDEC word).
+   - Leading `0`: GTE `LZCS`/`LZCR` computes `lz`; `lz == 5` reads a raw 16-bit escaped RLE word after 6 prefix bits; `(buf >> 23) == 0` consumes 9 zero bits and indexes the extended table; otherwise indexes 64-word-per-`lz` table `k_gtend_mdec_vlc_table` via `-0x100` bias (`val >> 26` = bit length, low 16 bits = MDEC word).
 4. Pads remaining words up to `out[0] << 2` bytes with `0xFE00`.
 
 ## Staff Credits Layout, Scroll Timing, and Regional Pacing

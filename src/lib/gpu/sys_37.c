@@ -2,9 +2,9 @@
  * Sony 3.7 Unix LIBGPU:SYS (sys.c 1.129) with a 64-entry command queue
  * (GPU_QUE_SIZE = 64).
  */
-#undef SDK_RELEASE
-#define SDK_RELEASE 370
-#define GPU_QUE_SIZE 64
+#undef GPU_37_SDK_RELEASE
+#define GPU_37_SDK_RELEASE 370
+#define GPU_37_QUE_SIZE 64
 
 /*
  * GPU control, drawing/display environments, command queue, and DMA transfer.
@@ -43,37 +43,37 @@ static u_long get_cs(short x, short y);
 static u_long get_ce(short x, short y);
 static u_long get_ofs(short x, short y);
 static u_long get_tw(RECT *tw);
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 static int get_dx(DISPENV *de);
 #endif
 static void set_alarm(void);
 static int get_alarm(void);
 static int _version(int mode);
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 static void _restore_que(void);
 #endif
 
 #include "gpu.h"
 
 /* "Ps", a byte that differs by library, then five more; nothing reads them */
-#if SDK_RELEASE >= 430
+#if GPU_37_SDK_RELEASE >= 430
 static u_long gpu_id[2] = { 0x25077350, 0x0043539b };
-#elif SDK_RELEASE >= 420
+#elif GPU_37_SDK_RELEASE >= 420
 static u_long gpu_id[2] = { 0x21077350, 0x004238ad };
-#elif SDK_RELEASE >= 410
+#elif GPU_37_SDK_RELEASE >= 410
 static u_long gpu_id[2] = { 0x19077350, 0x114085b3 };
-#elif SDK_RELEASE >= 400
+#elif GPU_37_SDK_RELEASE >= 400
 static u_long gpu_id[2] = { 0x15077350, 0x0040899c };
 #else
 static u_long gpu_id[2] = { 0x0c077350, 0x00379cda };
 #endif
 
 static GpuJumpTable jtb = {
-#if SDK_RELEASE >= 430
+#if GPU_37_SDK_RELEASE >= 430
 	"$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp yos $",
-#elif SDK_RELEASE >= 420
+#elif GPU_37_SDK_RELEASE >= 420
 	"$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp $",
-#elif SDK_RELEASE >= 410
+#elif GPU_37_SDK_RELEASE >= 410
 	"$Id: sys.c,v 1.135 1997/09/02 13:37:26 noda Exp $",
 #else
 	"$Id: sys.c,v 1.129 1996/12/25 03:36:20 noda Exp $",
@@ -86,7 +86,7 @@ static GpuJumpTable *gpu = &jtb;
 
 int (*GPU_printf)() = printf;
 
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 struct {
 #else
 static struct {
@@ -98,20 +98,20 @@ static struct {
 	short	w, h;		/* frame buffer size */
 	volatile int syncflag;	/* a command queued since the last draw sync */
 	void	(*drawsync)();	/* DrawSyncCallback */
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 	DRAWENV	draw;
 #else
 	volatile DRAWENV draw;
 #endif
 	volatile DISPENV disp;
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 } GEnv = { 0 };
 #define env GEnv
 #else
 } env = { 0 };
 #endif
 
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 static int vram_width[] = { 1024, 1024, 1024 };
 static int vram_height[] = { 512, 512, 1024 };
 #else
@@ -142,7 +142,7 @@ int ResetGraph(int mode)
 	return gpu->reset(1);
 }
 
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 int SetGraphReverse(int mode)
 {
 	u_char old = env.reverse;
@@ -182,7 +182,7 @@ int SetGraphQueue(int mode)
 	return old;
 }
 
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 int GetGraphType(void)
 {
 	return env.version;
@@ -247,7 +247,7 @@ int ClearImage(RECT *rect, u_char r, u_char g, u_char b)
 
 int ClearImage2(RECT *rect, u_char r, u_char g, u_char b)
 {
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 	checkRECT("ClearImage2", rect);
 #else
 	checkRECT("ClearImage", rect);
@@ -281,9 +281,9 @@ int MoveImage(RECT *rect, int x, int y)
 }
 
 static u_long term[5] = { GPU_DMA_TAG(4, GPU_DMA_END), 0, 0, 0, 0 };
-#if SDK_RELEASE >= 420
+#if GPU_37_SDK_RELEASE >= 420
 static u_long term2[5] = { 0, GP0_VRAM_BLIT, 0, 0, 0x00010002 };
-#elif SDK_RELEASE >= 410
+#elif GPU_37_SDK_RELEASE >= 410
 static u_long term2[5] = { 0, GP0_VRAM_BLIT, 0, 0, 0x00000002 };
 #endif
 
@@ -296,7 +296,7 @@ u_long *ClearOTag(u_long *ot, int n)
 		setaddr(ot, ot + 1);
 		ot++;
 	}
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 	term2[0] = GPU_DMA_TAG(4, term);
 	*ot = (u_long)term2 & GPU_ADDR_MASK;
 #else
@@ -310,7 +310,7 @@ u_long *ClearOTagR(u_long *ot, int n)
 	if (env.debug >= 2)
 		GPU_printf("ClearOTagR(%08x,%d)...\n", ot, n);
 	gpu->otc(ot, n);
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 	term2[0] = GPU_DMA_TAG(4, term);
 	*ot = (u_long)term2 & GPU_ADDR_MASK;
 #else
@@ -341,7 +341,7 @@ DRAWENV *PutDrawEnv(DRAWENV *de)
 	SetDrawEnv2(&de->dr_env, de);
 	de->dr_env.tag |= GPU_DMA_END;
 	gpu->addque2(gpu->cwc, &de->dr_env, sizeof(DR_ENV), 0);
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 	memcpy(&env.draw, de, sizeof(DRAWENV));
 #else
 	env.draw = *de;
@@ -356,7 +356,7 @@ void DrawOTagEnv(u_long *p, DRAWENV *de)
 	SetDrawEnv2(&de->dr_env, de);
 	setaddr(&de->dr_env, p);
 	gpu->addque2(gpu->cwc, &de->dr_env, sizeof(DR_ENV), 0);
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 	memcpy(&env.draw, de, sizeof(DRAWENV));
 #else
 	env.draw = *de;
@@ -365,7 +365,7 @@ void DrawOTagEnv(u_long *p, DRAWENV *de)
 
 DRAWENV *GetDrawEnv(DRAWENV *de)
 {
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 	memcpy(de, &env.draw, sizeof(DRAWENV));
 #else
 	*de = env.draw;
@@ -373,7 +373,7 @@ DRAWENV *GetDrawEnv(DRAWENV *de)
 	return de;
 }
 
-#if SDK_RELEASE >= 420
+#if GPU_37_SDK_RELEASE >= 420
 static u_short disp_hrange[2][5][2] = {
 	{ { 590, 3150 }, { 600, 3160 }, { 539, 3227 }, { 615, 3175 }, { 620, 3180 } },
 	{ { 610, 3170 }, { 624, 3184 }, { 560, 3248 }, { 635, 3195 }, { 640, 3200 } },
@@ -381,22 +381,18 @@ static u_short disp_hrange[2][5][2] = {
 static u_char disp_hstep[5] = { 10, 8, 7, 5, 4 };
 #endif
 
-#define cmpRECT(a, b) \
-	(((volatile RECT *)(a))->x != (b)->x || ((volatile RECT *)(a))->y != (b)->y || \
-	 ((volatile RECT *)(a))->w != (b)->w || ((volatile RECT *)(a))->h != (b)->h)
-
 DISPENV *PutDispEnv(DISPENV *de)
 {
 	u_long mode = GP1_DISP_MODE;
 	int hs, he, vs, ve;
 	int fits;
-#if SDK_RELEASE >= 420
+#if GPU_37_SDK_RELEASE >= 420
 	int hres, dw;
 #endif
 
 	if (env.debug >= 2)
 		GPU_printf("PutDispEnv(%08x)...\n", de);
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 	gpu->ctl(GP1_DISP_START | (de->disp.y & 0x3ff) << 10 | de->disp.x & 0x3ff);
 #else
 	gpu->ctl(env.version == 1 || env.version == 2 ?
@@ -404,7 +400,7 @@ DISPENV *PutDispEnv(DISPENV *de)
 		GP1_DISP_START | ((de->disp.y & 0x3ff) << 10 | de->disp.x & 0x3ff));
 #endif
 
-#if SDK_RELEASE >= 420
+#if GPU_37_SDK_RELEASE >= 420
 	if (*(u_long *)&env.disp.isinter != *(u_long *)&de->isinter ||
 	    env.disp.disp.x != de->disp.x || env.disp.disp.y != de->disp.y ||
 	    env.disp.disp.w != de->disp.w || env.disp.disp.h != de->disp.h) {
@@ -509,7 +505,7 @@ DISPENV *PutDispEnv(DISPENV *de)
 		gpu->ctl(mode);
 	}
 #endif
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 	memcpy(&env.disp, de, sizeof(DISPENV));
 #else
 	env.disp = *de;
@@ -519,7 +515,7 @@ DISPENV *PutDispEnv(DISPENV *de)
 
 DISPENV *GetDispEnv(DISPENV *de)
 {
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 	memcpy(de, &env.disp, sizeof(DISPENV));
 #else
 	*de = env.disp;
@@ -560,7 +556,7 @@ void SetPriority(DR_PRIO *p, int pbc, int pbw)
 	p->code[1] = 0;
 }
 
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 void SetDrawStp(DR_STP *p, int pbw)
 {
 	setlen(p, 2);
@@ -601,7 +597,7 @@ void SetDrawEnv(DR_ENV *dr_env, DRAWENV *de)
 		p[n++] = GP0_TILE | de->b0 << 16 | de->g0 << 8 | de->r0;
 		p[n++] = *(u_long *)&clip.x;
 		p[n++] = *(u_long *)&clip.w;
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 		clip.x += de->ofs[0];
 		clip.y += de->ofs[1];
 #endif
@@ -636,7 +632,7 @@ static void SetDrawEnv2(DR_ENV *dr_env, DRAWENV *de)
 			p[n++] = GP0_TILE | de->b0 << 16 | de->g0 << 8 | de->r0;
 			p[n++] = *(u_long *)&clip.x;
 			p[n++] = *(u_long *)&clip.w;
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 			clip.x += de->ofs[0];
 			clip.y += de->ofs[1];
 #endif
@@ -651,7 +647,7 @@ static void SetDrawEnv2(DR_ENV *dr_env, DRAWENV *de)
 
 static u_long get_mode(int dfe, int dtd, u_short tpage)
 {
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 	if (env.version == 1 || env.version == 2)
 		return GP0_DRAW_MODE | (dtd ? GP0_MODE_2M_DTD : 0) |
 			(dfe ? GP0_MODE_2M_DFE : 0) | (tpage & GP0_MODE_2M_TPAGE_MASK);
@@ -665,7 +661,7 @@ static u_long get_cs(short x, short y)
 {
 	limitRange(x, 0, env.w - 1);
 	limitRange(y, 0, env.h - 1);
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 	if (env.version == 1 || env.version == 2)
 		return GP0_DRAW_AREA_TL | (y & 0xfff) << 12 | x & 0xfff;
 	else
@@ -677,7 +673,7 @@ static u_long get_ce(short x, short y)
 {
 	limitRange(x, 0, env.w - 1);
 	limitRange(y, 0, env.h - 1);
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 	if (env.version == 1 || env.version == 2)
 		return GP0_DRAW_AREA_BR | (y & 0xfff) << 12 | x & 0xfff;
 	else
@@ -687,7 +683,7 @@ static u_long get_ce(short x, short y)
 
 static u_long get_ofs(short x, short y)
 {
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 	if (env.version == 1 || env.version == 2)
 		return GP0_DRAW_OFFSET | (y & 0xfff) << 12 | x & 0xfff;
 	else
@@ -709,7 +705,7 @@ static u_long get_tw(RECT *tw)
 	return 0;
 }
 
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 static int get_dx(DISPENV *de)
 {
 	switch (env.version) {
@@ -733,7 +729,7 @@ static volatile u_long *DMA6_BCR = (u_long *)DMA6_BCR_ADDR;
 static volatile u_long *DMA6_CHCR = (u_long *)DMA6_CHCR_ADDR;
 static volatile u_long *DMA_DPCR = (u_long *)DMA_DPCR_ADDR;
 
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 volatile u_long _qlog[4] = { 0 };
 #endif
 volatile int _qin = 0;
@@ -745,7 +741,7 @@ static int alarm_time = 0;
 static int alarm_count = 0;
 
 static u_char ctlbuf[256];
-volatile GpuQueueEntry _que[GPU_QUE_SIZE];
+volatile GpuQueueEntry _que[GPU_37_QUE_SIZE];
 
 static u_long _status(void)
 {
@@ -933,7 +929,7 @@ static int _addque2(void (*func)(), u_long *param, int size, u_long value)
 		do {
 		} while (!(*GPU_STATUS & GPUSTAT_CMD_READY));
 		(*func)(param, value);
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 		_qlog[0] = (u_long)func;
 		_qlog[1] = (u_long)param;
 		_qlog[2] = value;
@@ -968,7 +964,7 @@ static int _exeque(void)
 		while (!(*GPU_STATUS & GPUSTAT_CMD_READY))
 			;
 		(*_que[_qout].func)(_que[_qout].param, _que[_qout].value);
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 		_qlog[0] = (u_long)_que[_qout].func;
 		_qlog[1] = (u_long)_que[_qout].param;
 		_qlog[2] = _que[_qout].value;
@@ -1043,14 +1039,14 @@ static int get_alarm(void)
 {
 	if (alarm_time < VSync(-1) || alarm_count++ > GPU_ALARM_LIMIT) {
 		*GPU_STATUS;
-#if SDK_RELEASE >= 420
+#if GPU_37_SDK_RELEASE >= 420
 		printf("GPU timeout:que=%d,stat=%08x,chcr=%08x,madr=%08x\n",
 			(_qin - _qout) & GPU_QUE_MASK, *GPU_STATUS, *DMA2_CHCR, *DMA2_MADR);
 #else
 		printf("GPU timeout:que=%d,stat=%08x,chcr=%08x,madr=%08x,",
 			(_qin - _qout) & GPU_QUE_MASK, *GPU_STATUS, *DMA2_CHCR, *DMA2_MADR);
 #endif
-#if SDK_RELEASE < 410
+#if GPU_37_SDK_RELEASE < 410
 		printf("func=(%08x)(%08x,%08x)\n", _qlog[0], _qlog[1], _qlog[2]);
 #endif
 		reset_mask = SetIntrMask(0);
@@ -1071,7 +1067,7 @@ static int _version(int mode)
 	if ((*GPU_DATA & GPU_INFO_MASK) != 2) {
 		*GPU_DATA = GP0_DRAW_MODE | GP0_MODE_2M_DFE | (*GPU_STATUS & GPUSTAT_2M_DRAW_MODE_MASK);
 		*GPU_DATA;
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 		return 0;
 #else
 		if (!(*GPU_STATUS & GPUSTAT_2M_DFE))
@@ -1083,7 +1079,7 @@ static int _version(int mode)
 #endif
 	}
 	if (!(mode & 8))
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 		return 1;
 	*GPU_STATUS = GP1_EXT_VRAM;
 	return 2;
@@ -1094,7 +1090,7 @@ static int _version(int mode)
 #endif
 }
 
-#if SDK_RELEASE >= 410
+#if GPU_37_SDK_RELEASE >= 410
 int LoadImage2(RECT *rect, u_long *p)
 {
 	checkRECT("LoadImage2", rect);

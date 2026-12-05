@@ -603,6 +603,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
 
                 GTE_LOAD_V012(sh_vert_b, sh_vert_a, sh_22_v0_area);
                 verts = ctx->verts;
+                /* GTE hardware memory ordering barrier */
                 __asm__ volatile ("" : : : "memory");
                 tri_cur_w0 = w0;
                 GTE_RTPT();
@@ -880,6 +881,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
 
             GTE_LOAD_V012(v2, v1, v0);
             verts = ctx->verts;
+            /* GTE hardware memory ordering barrier */
             __asm__ volatile ("" : : : "memory");
             poly_w0 = w0;
             GTE_RTPT();
@@ -1014,6 +1016,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 GTE_SWC2_V(1, ctx->u304.clip.v[1].pos.w.zp);
                 GTE_LOAD_V2(v0);
                 sh_quad_verts = ctx->verts;
+                /* GTE hardware memory ordering barrier */
                 __asm__ volatile ("" : : : "memory");
                 cur_w0 = sh_quad_w0;
                 GTE_RTPT();
@@ -1178,6 +1181,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 int c2;
                 GTE_LOAD_V012(v2, v1, v0);
                 verts = ctx->verts;
+                /* GTE hardware memory ordering barrier */
                 __asm__ volatile ("" : : : "memory");
                 tri_cur_w0 = w0;
                 GTE_RTPT();
@@ -1186,6 +1190,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 v0 = &verts[w0 & 0x1ff];
                 v1 = &verts[(w0 >> 9) & 0x1ff];
                 v2 = &verts[(w0 >> 18) & 0x1ff];
+                /* GTE hardware memory ordering barrier */
                 __asm__ volatile ("" : : : "memory");
                 sh_17_ptr = (ModelPolyF4 *)(ctx->ot);
                 shift = ctx->pos_shift;
@@ -1646,6 +1651,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 GTE_SWC2_V(1, ctx->u304.clip.v[1].pos.w.zp);
                 GTE_LOAD_V2(sh_vert_a);
                 sh_quad_verts = ctx->verts;
+                /* GTE hardware memory ordering barrier */
                 __asm__ volatile ("" : : : "memory");
                 cur_w0 = sh_quad_w0;
                 GTE_RTPT();
@@ -2173,6 +2179,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             unsigned int uv0, uv1, uv2;
             GTE_LOAD_V012(v2, v1, v0);
             verts = ctx->verts;
+            /* GTE hardware memory ordering barrier */
             __asm__ volatile ("" : : : "memory");
             cur_w0 = w0;
             GTE_RTPT();
@@ -2181,6 +2188,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             v0 = &verts[w0 & 0x1ff];
             v1 = &verts[(w0 >> 9) & 0x1ff];
             v2 = &verts[(w0 >> 18) & 0x1ff];
+            /* GTE hardware memory ordering barrier */
             __asm__ volatile ("" : : : "memory");
             sh_ot_poly = ctx->ot;
             shift = ctx->pos_shift;
@@ -2318,6 +2326,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             GTE_SWC2_V(1, ctx->u304.clip.v[1].pos.w.zp);
             GTE_LOAD_V2(sh_vert_a);
             sh_quad_verts = ctx->verts;
+            /* GTE hardware memory ordering barrier */
             __asm__ volatile ("" : : : "memory");
             cur_w0 = sh_quad_w0;
             GTE_RTPT();

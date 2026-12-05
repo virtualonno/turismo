@@ -56,10 +56,11 @@ static int cd_dir_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == ISO_VOLUME_PRIMARY) {
-                    int lba = p->root.lba;
-                    ent = cd_dir_root_buf;
-                    g_gtmenu_cd_cur_sector_lba = lba;
-                    __asm__ volatile("" : : : "memory");
+                    do {
+                        int lba = p->root.lba;
+                        ent = cd_dir_root_buf;
+                        g_gtmenu_cd_cur_sector_lba = lba;
+                    } while (0);
                     cd_dir_path_next = g_gtmenu_cd_dir_cached_path;
                     state = CD_DIR_WALK_PATH;
                     if (ent != 0) {
@@ -86,8 +87,9 @@ static int cd_dir_sector_cb(void)
                 *dst = 0;
                 ent = cd_dir_find_entry(name, 1, buf);
                 if (ent != 0) {
-                    g_gtmenu_cd_cur_sector_lba = ent->lba;
-                    __asm__ volatile("" : : : "memory");
+                    do {
+                        g_gtmenu_cd_cur_sector_lba = ent->lba;
+                    } while (0);
                     cd_dir_read_buf = g_gtmenu_cd_dir_sector_buf;
                     break;
                 }

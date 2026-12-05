@@ -42,10 +42,11 @@ static int dir_lookup_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == 1) {
-                    int lba = p->root.lba;
-                    ent = dir_root_buf;
-                    g_gtend_cd_read_lba = lba;
-                    __asm__ volatile("" : : : "memory");
+                    do {
+                        int lba = p->root.lba;
+                        ent = dir_root_buf;
+                        g_gtend_cd_read_lba = lba;
+                    } while (0);
                     dir_path_next = g_gtend_iso_cached_path;
                     state = DIR_LOOKUP_PATH;
                     if (ent != 0) {
@@ -72,8 +73,9 @@ static int dir_lookup_sector_cb(void)
                 *dst = 0;
                 ent = dir_find_record(name, 1, buf);
                 if (ent != 0) {
-                    g_gtend_cd_read_lba = ent->lba;
-                    __asm__ volatile("" : : : "memory");
+                    do {
+                        g_gtend_cd_read_lba = ent->lba;
+                    } while (0);
                     dir_read_buf = g_gtend_iso_dir_sector_buf;
                     break;
                 }

@@ -132,10 +132,10 @@ void car_corner_course_span(CarPhys *car, int *out_min, int *out_max)
 struct CarPhys;
 int car_set_drive_mode(struct CarPhys *car, int mode);
 
-void race_ctrl_abort(int car)
+void race_ctrl_abort(struct CarPhys *car)
 {
     g_gtmain_race_ctrl_state.state = RACE_CTRL_ABORTED;
-    car_set_drive_mode((struct CarPhys *)car, DRIVE_MODE_5);
+    car_set_drive_mode(car, DRIVE_MODE_5);
 }
 
 enum {
@@ -198,18 +198,18 @@ int race_ctrl_check_car(CarPhys *car)
 
     offtrack = car_count_offtrack_wheels((struct OfftrackWheelCar *)car);
     if (offtrack == 4) {
-        race_ctrl_abort((int)car);
+        race_ctrl_abort(car);
         return 4;
     }
     if (car->impact > 0x400) {
-        race_ctrl_abort((int)car);
+        race_ctrl_abort(car);
         return 5;
     }
     switch (g_gtmain_race_ctrl_state.mode) {
     case RC_CHK_MODE_STOP_ZONE:
         car_corner_course_span(car, &rear, &front);
         if (front > g_gtmain_race_ctrl_state.limit) {
-            race_ctrl_abort((int)car);
+            race_ctrl_abort(car);
             return 3;
         }
         if (g_gtmain_race_ctrl_state.state != RACE_CTRL_RUNNING) {
@@ -231,7 +231,7 @@ int race_ctrl_check_car(CarPhys *car)
             return 0;
         }
         if (offtrack != 0) {
-            race_ctrl_abort((int)car);
+            race_ctrl_abort(car);
             return 4;
         }
 #ifdef VERSION_EU

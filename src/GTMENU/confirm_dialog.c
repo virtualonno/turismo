@@ -141,7 +141,6 @@ void confirm_draw(void)
         power_before = get_power_before_part();
         power_after = get_power_after_part();
 #if defined(VERSION_US) || defined(VERSION_EU)
-        /* kept: prevents GCC from scheduling power_before/power_after compare across y setup in US/EU */
         __asm__ volatile ("");
 #ifdef VERSION_EU
         y = 0x130;

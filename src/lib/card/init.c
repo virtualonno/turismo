@@ -3,6 +3,7 @@
  */
 #include <sys/types.h>
 #include <kernel.h>
+#include <libapi.h>
 #include "card_int.h"
 
 #if SDK_RELEASE >= 420

@@ -42,10 +42,11 @@ int iso_dir_walk_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == 1) {
-                    int lba = (*(struct { int w; } __attribute__((packed)) *)(p + 158)).w;
-                    ent = g_gtmain_iso_root_dir_buf;
-                    g_gtmain_cd_read_lba = lba;
-                    __asm__ volatile("" : : : "memory");
+                    do {
+                        int lba = (*(struct { int w; } __attribute__((packed)) *)(p + 158)).w;
+                        ent = g_gtmain_iso_root_dir_buf;
+                        g_gtmain_cd_read_lba = lba;
+                    } while (0);
                     g_gtmain_iso_path_cursor = g_gtmain_iso_path_buf;
                     state = ISO_WALK_DIR;
                     if (ent != 0) {
@@ -72,8 +73,9 @@ int iso_dir_walk_sector_cb(void)
                 *dst = 0;
                 ent = iso_find_dir_entry(name, 1, buf);
                 if (ent != 0) {
-                    g_gtmain_cd_read_lba = (*(struct { int w; } __attribute__((packed)) *)(ent + 2)).w;
-                    __asm__ volatile("" : : : "memory");
+                    do {
+                        g_gtmain_cd_read_lba = (*(struct { int w; } __attribute__((packed)) *)(ent + 2)).w;
+                    } while (0);
                     g_gtmain_iso_active_sector_buf = g_iso_sector_buf;
                     break;
                 }

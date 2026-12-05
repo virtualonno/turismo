@@ -58,7 +58,9 @@ typedef struct PageNodeList {
 /* The page parser's state: while it is inside a table cell, nodes go to that cell. */
 typedef struct {
     unsigned int flags;
-    unsigned char after_flags_padding[140];
+    unsigned char after_flags_padding[76];
+    int glyph_italic_slant;
+    unsigned char after_italic_slant_padding[60];
     PageNode *table;
     PageCell *cell;
     unsigned char before_table_cursor_padding[8];

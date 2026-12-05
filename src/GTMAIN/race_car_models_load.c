@@ -23,7 +23,6 @@ int load_race_car_models(void)
 
     g_gtmain_total_entrant_slots = 6;
     n = g_gtmain_configured_car_count;
-    /* kept: adding and subtracting n prevents CSE from folding s + 10098/10102 into a constant symbol relocation */
     s = (unsigned char *)(((unsigned)g_gtmain_session_settings + n) - n);
     g_gtmain_active_car_count = n;
 #if defined(VERSION_US) || defined(VERSION_EU)

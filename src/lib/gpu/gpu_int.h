@@ -98,9 +98,26 @@ extern int GetGraphType(void);
 /* ClearImage2 packs its DFE flag in bit 31 of the colour */
 #define CLR_FLAG_DFE		0x80000000
 
-/* sys.c supplies the power-of-two queue size. */
+/* sys.c / sys_37.c supply the power-of-two queue size. */
+#ifdef GPU_37_QUE_SIZE
+#define GPU_QUE_MASK		(GPU_37_QUE_SIZE - 1)
+#else
 #define GPU_QUE_MASK		(GPU_QUE_SIZE - 1)
+#endif
 #define GPU_ALARM_VSYNC		240
 #define GPU_ALARM_LIMIT		0xf0000
+
+#define cmpRECT(a, b) \
+	(((volatile RECT *)(a))->x != (b)->x || ((volatile RECT *)(a))->y != (b)->y || \
+	 ((volatile RECT *)(a))->w != (b)->w || ((volatile RECT *)(a))->h != (b)->h)
+
+#ifdef GPU_37_TPAGE
+#undef getTPage
+#define getTPage(tp, abr, x, y) \
+	((GetGraphType() == 1 || GetGraphType() == 2) ? \
+	 ((((tp) & 0x3) << 9) | (((abr) & 0x3) << 7) | (((y) & 0x300) >> 3) | (((x) & 0x3ff) >> 6)) : \
+	 ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | \
+	 (((y) & 0x200) << 2)))
+#endif
 
 #endif /* _GPU_INT_H_ */

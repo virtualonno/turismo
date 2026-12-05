@@ -69,7 +69,7 @@ void show_loading_screen_west(void)
     video_set_mode(1);
 #endif
     crt_memset(&config, 0, sizeof(config));
-    config.draw = draw_loading_banner;
+    config.draw = (void (*)())draw_loading_banner;
     config.update = loading_banner_tick;
     config.is_done = loading_banner_done;
     video_set_vsync_interval(1);

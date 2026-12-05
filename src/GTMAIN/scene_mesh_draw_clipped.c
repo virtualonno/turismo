@@ -672,6 +672,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                                     GTE_NCLIP();
                                     spkt->xy0 = xy1;
                                     spkt->rgb0 = rgb;
+                                    /* GPU packet memory ordering barrier */
                                     __asm__ volatile ("" : : : "memory");
                                     {
                                         int pkt_len_quad = 9;
@@ -729,7 +730,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
 
 CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
 {
-    volatile int nofog_spill;
+    int nofog_spill;
     unsigned int pass_o0;
     unsigned int *pass_ot;
     Vec3Word *pass_v2_ft4_gt4;
@@ -1120,6 +1121,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             fog = 0;
                             if (nofog == 0)
                                 fog = ctx->fog_lut[pass_z];
+                            /* kept: volatile color load stays ordered after the fog lookup. */
                             c0 = *(volatile unsigned int *)&(poly->rgb[0]);
                             SMC_LD_RGB3_AND_IR0(c0, poly->rgb[1], poly->rgb[2], fog);
                             ot_shared = ctx->ot.b;
@@ -1792,7 +1794,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
             GTE_MFC2(18, sz2);
             GTE_MFC2(19, sz3);
             pass_r25 = (int)(cur_hdr << 1);
-            nofog_spill = w1 & 0x400;
+            { int *slot = &nofog_spill; *slot = w1 & 0x400; }
             GTE_RTPS();
             pass_v2_ft4_gt4 = &verts[(pass_r14 >> 20) & 0x3ff];
             SMC_QUAD_MINMAX_Z_B(minz, maxz, sz2, sz3, opz1);
@@ -1832,7 +1834,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                         SMC_SWC2_AFTER(14, ctx->vbuf.subdiv_v[3].sxy.w, lt4k);
                         if (!lt4k) z = 4095;
                         {
-                            register int nf_val __asm__("$23") = nofog_spill;
+                            register int nf_val __asm__("$23") = *(int *)&nofog_spill;
                             fog = 0;
                             if (nf_val == 0)
                                 fog = pass_fog_lut[z];
@@ -2003,6 +2005,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                         fog = 0;
                         if (nofog == 0)
                             fog = ctx->fog_lut[pass_z_s];
+                        /* kept: volatile color load stays ordered after the fog lookup. */
                         c0 = *(volatile unsigned int *)&(((ScenePolyGT3 *)pass_r10)->rgb0);
                         SMC_LD_RGB3_AND_IR0(c0, ((ScenePolyGT3 *)pass_r10)->rgb1, ((ScenePolyGT3 *)pass_r10)->rgb2, fog);
                         ot_shared = ctx->ot.b;

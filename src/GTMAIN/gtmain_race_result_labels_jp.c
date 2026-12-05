@@ -38,8 +38,6 @@ const char g_gtmain_replay_label[8] = "Replay";
 const char k_gtmain_hud_finish_label[8] = "Finish";
 const char k_gtmain_hud_start_label[8] = "START";
 
-int g_gtmain_result_heading_width = 36;
-
 const char *g_gtmain_ordinal_suffix_table[4] = {
     g_gtmain_ordinal_st,
     g_gtmain_ordinal_nd,

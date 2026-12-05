@@ -35,7 +35,8 @@ int vs_result_init(void)
     int winner;
     struct ResultMenu *menu = &RESULT_MENU;
 
-    __asm__("" : "=r"(screen) : "0"(&vs_result_screen));
+    screen = &vs_result_screen + 1;
+    --screen;
 #if defined(VERSION_US) || defined(VERSION_EU)
     text = g_gtmain_loc_string_block + 0x76a;
     screen->title = text;

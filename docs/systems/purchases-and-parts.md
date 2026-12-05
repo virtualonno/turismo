@@ -61,8 +61,8 @@ Keep three indexing quantities distinct in `CARINF.DAT` (`include/part_table.h`,
 ### Applying Part Rows to a Runtime Spec (`apply_part_commands`, `include/part_table.h:25-40`)
 
 **The shop database row is not the physics spec.** To build a car's runtime `CarSpec`, `build_tuned_car_spec` copies the base `SPEC` row and executes a table of packed 32-bit commands via `apply_part_commands(car, row, cmds, db)`:
-- **Bits `31..24` (opcode):** `1` = copy field(s) from the part row into `CarSpec` (`PART_CMD_COPY`); `2` = percentage-scale an existing `CarSpec` `u8`/`u16` by `*(u8 *)(row + src) / 100` (`PART_CMD_SCALE_U8` / `PART_CMD_SCALE_U16`); `0` = `PART_CMD_END`.
-- **Bits `23..20` (size / sub-op):** Selects copy width (`0: u8`, `1: u16`, `2: u32`, `3..8: 6–19 B` blocks, `9/10`: tire compound/load subtables) or scale width (`0: u8`, `1: u16`).
+- **Bits `31..24` (opcode):** `1` = copy field(s) from the part row into `CarSpec` (`PART_CMD_COPY`); `2` = percentage-scale an existing `CarSpec` `unsigned char`/`unsigned short` field by `*(unsigned char *)(row + src) / 100` (`PART_CMD_SCALE_U8` / `PART_CMD_SCALE_U16`); `0` = `PART_CMD_END`.
+- **Bits `23..20` (size / sub-op):** Selects copy width (`0`: 1 byte, `1`: 2 bytes, `2`: 4 bytes, `3..8`: 6–19 B blocks, `9/10`: tire compound/load subtables) or scale width (`0`: 1 byte, `1`: 2 bytes).
 - **Bits `19..10` (10-bit source offset)** and **bits `9..0` (10-bit destination offset):** Locate the source byte inside the `CARINF.DAT` part row and the target byte inside the runtime `CarSpec`.
 
 ### Filtering, Dyno Preview, Mutual Exclusions, and Regional Rules

@@ -24,6 +24,7 @@ int mc_choice_input(unsigned short *pad, Choice *dialog)
 #include "choice.h"
 
 extern char g_gtos_us_mc_op_allow_cancel;
+int choice_input_gtos(signed char *state, unsigned short *pad);
 
 int mc_choice_input(unsigned short *pad, Choice *choice)
 {

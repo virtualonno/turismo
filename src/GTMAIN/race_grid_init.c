@@ -212,10 +212,12 @@ void init_race_state(void)
         int inactive_timer = -1;
         int event_kind;
         unsigned char *session;
-        /* kept: o1_sched_hf base-address sharing barrier */
         event_kind = *(unsigned char *)&g_gtmain_active_event_kind;
         g_gtmain_finish_phase_timer = inactive_timer;
-        __asm__ volatile ("" : "=r"(session) : "0"((unsigned char *)g_gtmain_session_settings), "r"(event_kind));
+        session = (unsigned char *)g_gtmain_session_settings;
+        if (!session) {
+            session = (unsigned char *)g_gtmain_session_settings;
+        }
         g_gtmain_finish_phase = 0;
         if (event_kind == 4 && session[4] == 1 && session[5] == 6) {
             g_gtmain_active_car_count = 2;
@@ -257,8 +259,9 @@ void init_race_state(void)
                 car->f01c = g_gtmain_replay_primary_input_stream;
                 reset_car_buffer(g_gtmain_replay_primary_input_stream, mode);
                 slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[0].ctrl_idx;
-                /* kept: o1_s_nr_hf folds base without barrier into 4 separate lui/lbu loads */
-                __asm__ ("" : "=r"(slot_p) : "0"(slot_p));
+                if (!slot_p) {
+                    slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[0].ctrl_idx;
+                }
                 tbl_idx = slot_p[0];
                 assist_mode = slot_p[1];
                 extra_ctrl = slot_p[2];
@@ -271,8 +274,9 @@ void init_race_state(void)
         case 1:
             {
                 slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[1].ctrl_idx;
-                /* kept: o1_s_nr_hf folds base without barrier into 4 separate lui/lbu loads */
-                __asm__ ("" : "=r"(slot_p) : "0"(slot_p));
+                if (!slot_p) {
+                    slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[1].ctrl_idx;
+                }
                 tbl_idx = slot_p[0];
                 assist_mode = slot_p[1];
                 extra_ctrl = slot_p[2];

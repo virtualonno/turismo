@@ -52,7 +52,7 @@ void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out)
                     v = 1;
                 *out_p++ = v;
             } else {
-                __asm__ ("mfc2 %0, $31" : "=r"(n));
+                __asm__ volatile ("mfc2 %0, $31" : "=r"(n));
                 t = n << 8;
                 if ((bits >> 23) == 0) {
                     left -= 9;

@@ -466,14 +466,13 @@ int page_widget_get_active(void);
 
 static int page_widget_check_active(struct PageWidgetState *widget)
 {
-    int ret = 0;
+    int active = 0;
 
-    if ((widget->flags & 0xf0) == 0) {
-        __asm__("" : "=r"(ret) : "0"(ret));
-        page_widget_get_active();
-        return ret;
-    }
-    return 0;
+    if (widget->flags & 0xf0)
+        return 0;
+    if (page_widget_get_active())
+        return active;
+    return active;
 }
 
 int page_widget_rect_count_eu(void)

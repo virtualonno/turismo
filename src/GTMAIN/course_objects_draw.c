@@ -285,7 +285,7 @@ void draw_course_objects(void *scratch, unsigned int mask)
     g_gpu_pkt_ptr = ctx->primitive;
 }
 
-static int k_gtmain_scene_bucket_strides[7] = { 12, 12, 20, 24, 24, 24, 32 };
+static int k_gtmain_scene_bucket_strides[8] = { 12, 12, 20, 24, 24, 24, 32, 36 };
 
 typedef struct {
     int base;

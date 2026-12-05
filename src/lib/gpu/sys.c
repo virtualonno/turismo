@@ -374,10 +374,6 @@ static u_short disp_hrange[2][5][2] = {
 static u_char disp_hstep[5] = { 10, 8, 7, 5, 4 };
 #endif
 
-#define cmpRECT(a, b) \
-	(((volatile RECT *)(a))->x != (b)->x || ((volatile RECT *)(a))->y != (b)->y || \
-	 ((volatile RECT *)(a))->w != (b)->w || ((volatile RECT *)(a))->h != (b)->h)
-
 DISPENV *PutDispEnv(DISPENV *de)
 {
 	u_long mode = GP1_DISP_MODE;

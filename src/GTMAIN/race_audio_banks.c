@@ -287,11 +287,9 @@ void spu_enable_audio_west(void)
 
     g_sfx_master_volume = (g_gtmain_west_sfx_volume << 14) / 255;
     g_gtmain_spu_cd_volume_us = (g_gtmain_west_bgm_volume * 32767) / 255;
-    /* kept: stops sched1 hoisting the SPU base load into the multiply delay */
-    __asm__ __volatile__("");
-    spu = (volatile unsigned short *)0x1F801C00;
-    /* kept: prevents CSE from folding 0x1F801C00 + 426 into an absolute address */
-    __asm__("" : "=r"(spu) : "0"(spu));
+    do {
+        spu = (unsigned short *)0x1f801c00;
+    } while (0);
     spu[213] = (spu[213] & ~4) | 1;
 }
 #else
@@ -299,12 +297,15 @@ extern short g_gtmain_spu_cd_volume;
 
 void spu_enable_audio(void)
 {
-    volatile unsigned short *spu = (volatile unsigned short *)0x1F801C00;
+    unsigned short *spu;
+    unsigned int v;
 
-    /* kept: prevents CSE from folding 0x1F801C00 + 426 into an absolute address */
-    __asm__("" : "=r"(spu) : "0"(spu));
-    g_gtmain_spu_cd_volume = 0x7FFF;
-    spu[213] = (spu[213] & ~4) | 1;
+    do {
+        spu = (volatile unsigned short *)0x1f801c00;
+    } while (0);
+    v = spu[213];
+    g_gtmain_spu_cd_volume = 0x7fff;
+    spu[213] = (v & ~4) | 1;
 }
 #endif
 

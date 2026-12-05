@@ -66,7 +66,7 @@ Installed on the VSync callback chain, `sound_update` (`src/sound/sound_update.c
 
 ## Custom 16-Track `"SEQG"` Sequencer (`GTOS`, `GTMENU`, `GTMAIN`)
 
-Menu and dealership background music (separate from CD-XA race tracks, and omitted from `GTEND`) runs on Polyphony's custom `"SEQG"` sequencer (`include/sequence_bank.h`, `include/sequencer.h`, `src/GTOS/sequence.h`, `src/sound/seq_update.c`, `src/sound/seq_play.c`):
+Menu and dealership background music (separate from CD-XA race tracks, and omitted from `GTEND`) runs on Polyphony's custom `"SEQG"` sequencer (`include/sequence_bank.h`, `include/sequencer.h`, `src/sound/seq_update.c`, `src/sound/seq_play.c`):
 - **Bank format (`SeqBank`, magic `0x47514553` `"SEQG"`):** Holds `SeqHdr` entries with `vol`, `tempo`, and `tracks[16]` pointers relocated by `seq_bank_relocate` (`src/sound/seq_play.c`, `src/sound/seq_bank_relocate.c`).
 - **Timing & 25 software slots (`seq_update`, `src/sound/seq_update.c`; `seq_driver_init`, `src/sound/seq_init.c`):** Maintains a linked list of active `GtosSequence` instances, advancing each via `step = 480000000 / rate` (480 PPQN in microseconds) against `tempo`, with Bresenham linear volume faders (`GtosSeqFade`) per sequence and master, and **25** `struct GtosSeqSlot` software note-tracking slots (handling note gate-off, live pitch bend `(bend * range) >> 5`, and live volume/pan updates; these 25 software handles are separate from the PlayStation's 24 hardware SPU voices).
 - **Compact track bytecode (`seq_step_tracks`, `src/sound/seq_update.c`):** Uses 7-bit variable-length delta times (`0x80` continuation bit) and opcodes:
