@@ -2,6 +2,7 @@
 #include <libspu.h>
 #include "gtend_internal.h"
 #include "gtos_state.h"
+#include "psx_hw.h"
 void spu_set_transfer_mode(int mode);
 
 typedef struct {
@@ -24,11 +25,12 @@ void gtosExit(GtosSpuState *state)
     state->magic = GTOS_STATE_MAGIC;
     state->elapsed_seconds += elapsed;
     state->checksum = gtos_state_checksum(state, (unsigned long)&((GtosSpuState *)0)->checksum);
-    for (i = 0; i < 24; ++i) {
-        volatile SpuVoiceRegisters *voices = (volatile SpuVoiceRegisters *)0x1f801c00;
-        voices[i].volumeRight = 0;
-        voices[i].volumeLeft = 0;
-    }
+    i = 0;
+    do {
+        volatile SpuVoiceRegisters *voice = (volatile SpuVoiceRegisters *)SPU_REG_BASE + i++;
+        voice->volumeRight = 0;
+        voice->volumeLeft = 0;
+    } while (i < 24);
     spu_set_transfer_addr(0x2000);
     spu_set_transfer_mode(SPU_TRANSFER_BY_DMA);
     SpuWrite((unsigned char *)state, sizeof(*state));

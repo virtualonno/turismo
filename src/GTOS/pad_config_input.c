@@ -2,6 +2,7 @@
 #include "pad_bind_actions.h"
 #include "pad_config.h"
 #include "player_pad.h"
+#include "pad_mgr.h"
 #include "gtos_internal.h"
 #include "texture_sprite.h"
 /* Received wire-layout button masks in PadState.held / PadState.trig. */
@@ -80,6 +81,7 @@ void menu_play_sfx(int index);
 
 void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
 {
+    PlayerPadBindings *maps = (PlayerPadBindings *)bindings;
     int kind = g_gtos_pad_cfg_dev_kind[port];
     int key;
 
@@ -97,7 +99,7 @@ void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
     switch (kind) {
     case PAD_DEV_DIGITAL:
         if (key > 0) {
-            if (pad_bind_digital_action(action, key, (PadActionMap *)(bindings + 1)) != 0) {
+            if (pad_bind_digital_action(action, key, (PadActionMap *)&maps->digital) != 0) {
                 menu_play_sfx(5);
             } else {
                 menu_play_sfx(6);
@@ -107,11 +109,11 @@ void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
     case PAD_DEV_ANALOG:
         if (key != 0) {
             if (key < 0) {
-                if (pad_cycle_analog_axis(action, key, (AnalogBindings *)(bindings + 26)) != 0) {
+                if (pad_cycle_analog_axis(action, key, (AnalogBindings *)&maps->analog) != 0) {
                     menu_play_sfx(5);
                 }
             } else {
-                if (pad_bind_analog_action(action, key, (AnalogBindings *)(bindings + 26)) != 0) {
+                if (pad_bind_analog_action(action, key, (AnalogBindings *)&maps->analog) != 0) {
                     menu_play_sfx(5);
                 } else {
                     menu_play_sfx(6);
@@ -122,11 +124,11 @@ void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
     case PAD_DEV_NEGCON:
         if (key != 0) {
             if (key < 0) {
-                if (pad_toggle_negcon_steer(action, key, (PadActionMap *)(bindings + 10)) != 0) {
+                if (pad_toggle_negcon_steer(action, key, (PadActionMap *)&maps->negcon) != 0) {
                     menu_play_sfx(5);
                 }
             } else {
-                if (pad_bind_negcon_action(action, key, (PadActionMap *)(bindings + 10)) != 0) {
+                if (pad_bind_negcon_action(action, key, (PadActionMap *)&maps->negcon) != 0) {
                     menu_play_sfx(5);
                 } else {
                     menu_play_sfx(6);
@@ -476,7 +478,6 @@ static void pad_draw_button_icon(int code, int ot, int x, int y, int alpha, int 
     }
 }
 
-extern char k_gtos_str_exit_jp[];
 extern char k_gtos_jp_opt_default_label[];
 
 void pad_config_draw_column(int ot, int col_x, int screen_y, int brightness, short *row_y, PadProfile *profile, int slot, int selected_row, int unused_edge_x, int edit_focus)

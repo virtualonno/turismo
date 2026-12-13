@@ -75,3 +75,4 @@ int main(int argc, char **argv)
 }
 
 struct CdLoadReq g_boot_cd_load_req;
+void (*g_boot_frame_vblank_cb)(void);

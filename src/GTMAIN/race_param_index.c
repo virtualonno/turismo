@@ -1,3 +1,4 @@
+#include "race_setup.h"
 #include "gtmain_internal.h"
 #include "gt_crt.h"
 
@@ -12,9 +13,9 @@ typedef struct {
 
 int g_gtmain_car_render_sort_head = 0;
 
-char g_gtmain_default_race_params[32] = {
-    100, 100, 100, 100, 100, 100, 100, 100,
-    100, 100, 100, 100, 100, 100, 100, 100,
+struct RaceParameters g_gtmain_default_race_params = {
+    { 100, 100, 100, 100 }, { 100, 100, 100, 100 },
+    { 100, 100, 100, 100 }, { 100, 100, 100, 100 },
     100, 1,
 };
 

@@ -19,20 +19,16 @@ void format_power(char *text, int value, char *suffix)
         started = 1;
     }
     digit = value / 100;
-    if ((digit <= 0) & (started == 0))
-        goto tens;
-    *text++ = '0' + digit;
-    value -= digit * 100;
-    started = 1;
-
-tens:
+    if (((digit <= 0) & (started == 0)) == 0) {
+        *text++ = '0' + digit;
+        value -= digit * 100;
+        started = 1;
+    }
     digit = value / 10;
-    if ((digit <= 0) & (started == 0))
-        goto ones;
-    *text++ = '0' + digit;
-    value -= digit * 10;
-
-ones:
+    if (((digit <= 0) & (started == 0)) == 0) {
+        *text++ = '0' + digit;
+        value -= digit * 10;
+    }
     *text++ = '0' + value;
     crt_strcpy(text, suffix);
 }

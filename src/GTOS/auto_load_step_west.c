@@ -47,19 +47,10 @@ void auto_load_poll_card(void)
     }
 }
 
-#ifdef VERSION_US
-extern int g_gtos_autoload_timer_us, g_gtos_autoload_step_us;
-extern unsigned char g_gtos_autoload_result_us;
-#define AL_TIMER (*(unsigned char *)&g_gtos_autoload_timer_us)
-#define AL_RESULT g_gtos_autoload_result_us
-#define AL_STEP (*(unsigned char *)&g_gtos_autoload_step_us)
-#else
-extern int g_gtos_autoload_timer_us, g_gtos_autoload_step_us;
-extern unsigned char g_gtos_autoload_result_eu;
-#define AL_TIMER (*(unsigned char *)&g_gtos_autoload_timer_us)
-#define AL_RESULT g_gtos_autoload_result_eu
-#define AL_STEP (*(unsigned char *)&g_gtos_autoload_step_us)
-#endif
+static unsigned char autoload_timer[1];
+static unsigned char autoload_result;
+static unsigned char autoload_step[1];
+static signed char autoload_display_state;
 
 #define MC g_gtos_mc_op_ctx
 
@@ -79,17 +70,17 @@ int auto_load_step(void)
     const char *error;
     int i;
 
-    if (AL_TIMER) {
-        AL_TIMER--;
-        return AL_RESULT;
+    if (autoload_timer[0]) {
+        autoload_timer[0]--;
+        return autoload_result;
     }
 
-    switch (AL_STEP) {
+    switch (autoload_step[0]) {
     case AL_STAGE_INIT_SLOT:
         MC.port = 0;
         mc_select_port(0);
         mc_step();
-        AL_STEP = AL_STAGE_FIND_FILE;
+        autoload_step[0] = AL_STAGE_FIND_FILE;
         MC.status = AL_MC_STAT_BUSY;
         printf("AUTO LOAD : set slot 1\n");
         break;
@@ -102,9 +93,9 @@ int auto_load_step(void)
             printf("AUTO LOAD : not OK slot 1(check).\n");
             error = "AUTO LOAD : not OK slot 1.\n";
             ret = 1;
-            AL_STEP = AL_STAGE_FINISH;
-            AL_RESULT = ret;
-            AL_TIMER = 60;
+            autoload_step[0] = AL_STAGE_FINISH;
+            autoload_result = ret;
+            autoload_timer[0] = 60;
             break;
         case AL_MC_STAT_OK:
             MC.num_files = mc_list_files((struct DIRENTRY *)mc->entries);
@@ -113,9 +104,9 @@ int auto_load_step(void)
                 if (strcmp(mc->filename, mc->entries[i].name) == 0) {
                     printf("  file found.\n");
                     mc->blocks = (mc->entries[i].size + 8191) / 8192;
-                    AL_STEP = AL_STAGE_LOAD_FILE;
-                    AL_RESULT = 2;
-                    AL_TIMER = 2;
+                    autoload_step[0] = AL_STAGE_LOAD_FILE;
+                    autoload_result = 2;
+                    autoload_timer[0] = 2;
                     ret = 2;
                     goto done;
                 }
@@ -143,18 +134,18 @@ int auto_load_step(void)
                     printf("AUTO LOAD : ok.\n");
                     ret = 3;
                     apply_volume();
-                    AL_STEP = AL_STAGE_FINISH;
-                    AL_RESULT = 3;
-                    AL_TIMER = 60;
+                    autoload_step[0] = AL_STAGE_FINISH;
+                    autoload_result = 3;
+                    autoload_timer[0] = 60;
                     break;
                 }
             }
         }
         printf(error);
         ret = 5;
-        AL_STEP = AL_STAGE_FINISH;
-        AL_RESULT = ret;
-        AL_TIMER = 60;
+        autoload_step[0] = AL_STAGE_FINISH;
+        autoload_result = ret;
+        autoload_timer[0] = 60;
         break;
     default:
         ret = 4;
@@ -169,16 +160,10 @@ done:
 #include "memory_card_state.h"
 #include "region.h"
 
-extern int g_gtos_autoload_timer_us;
-extern int g_gtos_autoload_step_us;
 extern int g_gtos_mc_busy_vsync_cb;
 extern char g_gtos_mc_save_area[];
 extern struct MemoryCardState g_gtos_mc_op_ctx;
 void mc_init_save_header(void);
-
-enum {
-    MC_AUTOLOAD_MODE_GAME = 0
-};
 
 int mc_setup_auto_load(void)
 {
@@ -189,8 +174,8 @@ int mc_setup_auto_load(void)
     card->is_load = 1;
     card->mode = MC_AUTOLOAD_MODE_GAME;
     card->filename = SAVE_PRODUCT_CODE;
-    *(char *)&g_gtos_autoload_timer_us = 0;
-    *(char *)&g_gtos_autoload_step_us = 0;
+    autoload_timer[0] = 0;
+    autoload_step[0] = 0;
     mc_init_save_header();
     g_gtos_mc_busy_vsync_cb = 0;
     return 0;
@@ -208,7 +193,6 @@ struct MenuContext;
 extern struct MenuContext *g_gtos_active_menu_ctx;
 extern void *g_gtos_lang_select_screen_us[7];
 extern struct GTScreenDescriptor g_gtos_exit_screen;
-extern signed char g_gtos_autoload_display_state_us;
 extern unsigned char g_gtos_us_selected_language;
 extern char g_gtos_lang_select_skip_flag;
 extern const char k_gtos_lang_screen_empty_title_us[];
@@ -246,7 +230,7 @@ int auto_load_update(void)
 
     if (((struct InputState *)g_gtos_active_menu_ctx)->active != 0) {
         int res = auto_load_step();
-        g_gtos_autoload_display_state_us = res;
+        autoload_display_state = res;
         if (res == AUTO_LOAD_DONE) {
             if (g_gtos_lang_select_skip_flag != 0) {
                 ret = 3;
@@ -274,7 +258,7 @@ int auto_load_draw(unsigned int *ot, int x, int y, int draw_state, int fade)
     font_set_face(2);
     font_set_mode(0);
     first = g_gtos_loc_str_autoload_base_us;
-    switch (g_gtos_autoload_display_state_us) {
+    switch (autoload_display_state) {
     case AUTOLOAD_DISP_CHECKING:
         second = first + 143;
         break;
@@ -496,14 +480,14 @@ void language_select_load(void)
     file = "arcade2.file";
     name = crt_getenv((int)file);
     index = (CarcadeIndex *)archive_read_header((char *)name, &base, g_gtos_eu_mc_save_area, 0x1000);
-    size = index->entries[22].f8;
+    size = index->entries[22].unpacked_size;
     path = crt_getenv((int)file);
     tim = g_gtos_eu_shared_scratch_buf;
     align = -4;
     archive_read_entry((char *)path, (struct ArchiveHeader *)index, base, 22, tim, size + 3 & align);
     load_tim((int *)tim, 0xff0300, -1, 0x300, -1, 1);
     entry = (g_gtos_eu_selected_language << 1) + 11;
-    size = index->entries[entry].f8;
+    size = index->entries[entry].unpacked_size;
     text_path = crt_getenv((int)file);
     archive_read_entry((char *)text_path, (struct ArchiveHeader *)index, base, entry, g_gtos_localized_text_buf, size + 3 & align);
 }

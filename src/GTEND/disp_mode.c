@@ -5,8 +5,6 @@
 #include "gtend_internal.h"
 #include "ot_layer.h"
 
-extern DispState g_gtend_disp;
-
 void disp_set_vsync_mode(int mode)
 {
     g_gtend_disp.vsync = mode;
@@ -14,8 +12,6 @@ void disp_set_vsync_mode(int mode)
 
 /* Draw list: insert a layer by priority and share out the tables again;
    0 when its entries would not fit. */
-
-extern OtPool g_gtend_ot_pool_state;
 
 int ot_layer_add(OtLayer *layer)
 {
@@ -59,7 +55,6 @@ int ot_layer_add(OtLayer *layer)
 }
 
 /* Display: shows or masks the display and records the requested state. */
-
 
 void disp_set_mask(int on)
 {

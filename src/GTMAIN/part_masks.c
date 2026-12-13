@@ -1,3 +1,4 @@
+#include "car_record.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtmain_internal.h"
@@ -36,11 +37,7 @@ void set_car_part(int category, int part)
     }
 }
 
-extern unsigned char k_gtmain_car_part_slot_offsets[];
 struct CarParts;
-extern struct CarParts *g_gtmain_tune_car_record_ptr;
-extern int g_gtmain_tune_owned_parts_ptr;
-extern char g_gtmain_car_param_db_buf[];
 int gtmain_part_fits_car(int car_id, int category, int part, int db);
 int part_owned_bits(int owned, int category);
 
@@ -53,7 +50,7 @@ int check_part(char *setting, int category)
     int result;
     int byte;
 
-    if (((unsigned char *)g_gtmain_tune_car_record_ptr)[0x5f] != 0 && category != 0x22)
+    if (g_gtmain_tune_car_record_ptr->special_model != 0 && category != PART_TABLE_TIRES)
         return 0;
     part = *(unsigned short *)(setting + (k_gtmain_car_part_slot_offsets - 15)[category]);
     if (part == 0)

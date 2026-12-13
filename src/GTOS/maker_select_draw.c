@@ -1,10 +1,10 @@
+#include "gtos_internal.h"
 #include "arcade_bonus.h"
 /* Maker select screen, Japan: draw handler for the maker menu. */
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 struct MenuHdr;
 struct ScrollMenu;
 struct ScrollMenuLayout;
-extern struct MenuHdr g_gtos_maker_scroll_menu_jp;
 void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int bright, int record_layout, struct ScrollMenuLayout *layout);
 
 int maker_select_draw(int ot, int x, int y, int state, int brightness)

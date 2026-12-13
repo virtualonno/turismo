@@ -1,3 +1,4 @@
+#include "part_table.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 #include "car_setup.h"
@@ -21,15 +22,15 @@ int find_carcode_index(int code)
 int find_car_db_entry(const char *name, void *data, int group, int checkFlag)
 {
     char *base = data;
-    struct CarDbSectionEntry *groups = (struct CarDbSectionEntry *)(base + 16);
+    struct DbEnt *groups = ((struct DbHdr *)data)->ents;
     struct EntryList *list;
     struct NameEntry *names;
     struct CarDbGroupEntry *entries;
     int count;
     int i = 0;
 
-    list = (struct EntryList *)(base + groups[group].offset);
-    base += groups[13].offset;
+    list = (struct EntryList *)(base + groups[group].off);
+    base += groups[PART_TABLE_CAR].off;
     names = ((struct NameList *)base)->entries;
     count = list->count;
     entries = list->entries;

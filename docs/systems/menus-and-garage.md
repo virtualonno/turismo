@@ -41,14 +41,14 @@ Simulation Mode screens — world map (`map.htm`), home (`home.htm`), memory-car
 | `0x01` | `parse_tag_anchor` (`src/GTMENU/page_tag_parse.c`) | `<A>` link anchor (`href`, `name`) |
 | `0x05` | `parse_tag_area` (`src/GTMENU/page_tag_parse.c`) | `<AREA>` imagemap hotspot / back-page / widget hook (`RECT` / `CIRCLE`) |
 | `0x09`, `0x1B` | `parse_tag_basefont`, `parse_tag_font` | Base and inline font sizing/styling |
-| `0x0D` | `parse_tag_body` (`parse_tag_body.c`) | `<BODY>` background image (`set_page_background_image`) or 24-bit `bgcolor` / text / link colors |
+| `0x0D` | `parse_tag_body` (`src/GTMENU/page_tags.c`) | `<BODY>` background image (`set_page_background_image`) or 24-bit `bgcolor` / text / link colors |
 | `0x0E`, `0x27`, `0x35` | `parse_tag_br`, `parse_tag_hr`, `parse_tag_paragraph` | Line breaks, horizontal rules, paragraphs |
 | `0x17`, `0x1C`, `0x1E` | `parse_tag_div`, `parse_tag_heading`, `parse_tag_frameset` | Block alignment, headings, frameset layout |
 | `0x18`, `0x33`, `0x3A`, `0x49` | `parse_tag_dl`, `parse_tag_ol`, `parse_tag_list_item`, `parse_tag_ul` | Definition, ordered, and unordered lists |
-| `0x29` | `parse_tag_img` (`src/GTMENU/parse_tag_br.c`) | `<IMG>` sprite/image element with alignment flags (`0x08`..`0x80`) and optional `usemap` tag |
+| `0x29` | `parse_tag_img` (`src/GTMENU/page_tags.c`) | `<IMG>` sprite/image element with alignment flags (`0x08`..`0x80`) and optional `usemap` tag |
 | `0x2F` | `parse_tag_map` | `<MAP>` imagemap group container |
 | `0x34` | *(skip-byte case)* | Advances past one opcode payload byte |
-| `0x40`, `0x41`, `0x44`, `0x46`, `0x0F` | `parse_tag_table` (`parse_tag_table.c`), `parse_tag_td`, `parse_tag_th`, `parse_tag_tr`, `parse_tag_caption` | Tables with `border`, `cellpad`, `cellspace`, up to 20 column/row `dims[20]`, and per-cell `bg_color` |
+| `0x40`, `0x41`, `0x44`, `0x46`, `0x0F` | `parse_tag_table` (`src/GTMENU/page_tags.c`), `parse_tag_td`, `parse_tag_th`, `parse_tag_tr`, `parse_tag_caption` | Tables with `border`, `cellpad`, `cellspace`, up to 20 column/row `dims[20]`, and per-cell `bg_color` |
 | `0x42` | `read_page_string` (`src/GTMENU/page_tag_table_parse.c`) -> `append_page_text` | Length-prefixed inline text run |
 
 Parsed elements form a singly linked `PageNode` list (`src/GTMENU/page_node.h`) carrying typed nodes (`PAGE_NODE_TEXT = 0x8000`, `PAGE_NODE_IMAGE = 0x8001`, `PAGE_NODE_TABLE = 0x8004`, `PAGE_NODE_BOX = 0x8005`, `PAGE_NODE_SPACED_BREAK = 0x803D`). While inside a table cell (`PAGE_PARSE_IN_CELL = 0x200`), parsed nodes append into the active `PageCell` (`src/GTMENU/page_table.h`) rather than the top-level document list.

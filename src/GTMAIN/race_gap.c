@@ -1,12 +1,11 @@
 /* Race gap text and its display lifetime. */
 
+#include "gtmain_internal.h"
 #include "car_physics.h"
 #include "race_gap.h"
 #include "race_timing.h"
 #include "gt_crt.h"
 
-extern char gap_text[];
-extern int frame_rate;
 char *format_race_time(char *buf, unsigned int time_ms);
 
 extern char g_gtmain_car_slots[];

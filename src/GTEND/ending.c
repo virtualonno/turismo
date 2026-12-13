@@ -1,4 +1,5 @@
 #include "credits.h"
+#include "gt_render.h"
 #include "gtend_internal.h"
 #include "player_pad.h"
 #include <sys/types.h>
@@ -15,6 +16,7 @@
 void add_textured_rect(void *ot, unsigned int xy, unsigned int wh, unsigned short uv0,
                        unsigned int duv, unsigned int tpage, unsigned int clut, unsigned int color)
 {
+    struct TextureDelta { short u; unsigned short v; };
     POLY_FT4 *p;
     int x0, w, u0, y0, du, h, tex_v;
     unsigned int ft4_cmd, col, dv, ot_next, link;
@@ -28,20 +30,20 @@ void add_textured_rect(void *ot, unsigned int xy, unsigned int wh, unsigned shor
     u0 >>= 16;
     ft4_cmd = GP0_POLY_FT4_RAW_CMD;
     y0 = xy >> 16;
-    du = ((short *)&duv)[0];
+    du = ((struct TextureDelta *)&duv)->u;
     col = *(unsigned int *)&color;
     h = wh >> 16;
     tp = tpage;
     cl = clut;
     tex_v = uv0 >> 16;
-    dv = ((unsigned short *)&duv)[1];
+    dv = ((struct TextureDelta *)&duv)->v;
 
     p = (POLY_FT4 *)g_gtend_prim_buf_cur;
     g_gtend_prim_buf_cur = (unsigned int *)(p + 1);
     link = (unsigned int)p << 8;
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot));
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(link), "r"(ot) : "memory");
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
+    LWL_OFF(ot_next, ot, 2);
+    SWL_OFF(link, ot, 2);
+    SWL_OFF(ot_next, p, 2);
 
     setlen(p, 9);
     *(unsigned int *)&p->r0 = col ^ ft4_cmd;
@@ -55,7 +57,7 @@ void add_textured_rect(void *ot, unsigned int xy, unsigned int wh, unsigned shor
    and out with the roll, the credit rectangles; sets the done flag when the fade-out ends. */
 #include "ot_layer.h"
 
-extern OtLayer g_gtend_ending_ot_layer;
+static OtLayer g_gtend_ending_ot_layer;
 extern unsigned int g_gtend_movie_frame_count;
 extern int g_gtend_ending_done;
 extern int credits_fade;
@@ -190,7 +192,6 @@ void cd_set_speed_mode(unsigned char mode);
 void ending_movie_init(void);
 void ending_movie_open(int movie);
 void disp_set_vsync_mode(int);
-int ot_layer_add(OtLayer *layer);
 void disp_set_mask(int on);
 void disp_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b);
 void ending_pad_reset(void);
@@ -207,7 +208,7 @@ void ending_run(void)
     credits_reset();
     g_gtend_pad_repeat_cfg.delay = 30;
     g_gtend_pad_repeat_cfg.repeat = 10;
-    ot_pool_init((unsigned long *)g_gtend_ot_buffer, (unsigned long *)(g_gtend_ot_buffer + 0x80), 32);
+    ot_pool_init((unsigned long *)g_gtend_ot_buffer, &((unsigned long *)g_gtend_ot_buffer)[32], 32);
     prim_buf_init((int)g_gtend_gpu_packet_pool, (int)(g_gtend_gpu_packet_pool + 0x4000), 0x4000);
 #if defined(VERSION_EU)
     disp_set_mode(46);
@@ -268,12 +269,10 @@ static int s_gtend_draw_timer_pending = 0;
 int g_gtend_draw_timer_ticks = 0;
 /* 4-byte zero word in .data after g_gtend_draw_timer_ticks across all three regional builds. */
 static int s_gtend_draw_timer_pad = 0;
-extern int g_gtend_draw_timer_event;
+static int g_gtend_draw_timer_event;
 extern int g_gtend_frame_loop_vsync_total;
 extern FrameLoop *g_gtend_active_frame_loop;
 extern int g_gtend_frame_vblank_count;
-void vsync_list_add(CbNode *node);
-void vsync_list_remove(CbNode *node);
 
 static void frame_loop_draw_sync_noop(void)
 {
@@ -324,7 +323,7 @@ int frame_loop_run(FrameLoop *loop)
     *(int *)vblank_ptr = 0;
     vsync_node[2] = (int)frame_loop_vsync_handler;
     vsync_node[3] = 0;
-    vsync_list_add((CbNode *)vsync_node);
+    vsync_list_add((VSyncNode *)vsync_node);
     VSync(0);
     disp_reset_envs();
     DrawSyncCallback((int)frame_loop_draw_sync_noop);
@@ -377,7 +376,7 @@ int frame_loop_run(FrameLoop *loop)
         *(int *)vblank_ptr = 0;
     }
     DrawSync(0);
-    vsync_list_remove((CbNode *)vsync_node);
+    vsync_list_remove((VSyncNode *)vsync_node);
     StopRCnt(RCntCNT2);
     event_disable_close(g_gtend_draw_timer_event);
     DrawSyncCallback(0);

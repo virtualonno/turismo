@@ -1,13 +1,9 @@
+#include "gtmain_internal.h"
 #include "car_physics.h"
 #include "total_time.h"
 #include "lap_times.h"
 
-extern char g_gtmain_lap_time_text_buf[];
-extern short g_gtmain_race_lap_limit;
 extern char g_gtmain_car_slots[];
-extern int g_gtmain_p1_battle_finish_time;
-extern int g_gtmain_p2_battle_finish_time;
-extern int frame_rate;
 void race_finish();
 void update_total_record(int time);
 void update_fastest_lap(int time);

@@ -1,5 +1,6 @@
 #include <sys/types.h>
 #include <stdio.h>
+#include "gtos_state.h"
 #include "gt_crt.h"
 #include "gt_render.h"
 #include "replay_file.h"
@@ -21,9 +22,9 @@ int replay_fat_find_free(ReplayFileHeader *buf, int sector)
 void replay_dir_set_entry(char *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode,
                           int course, int time, int exec_mode, int mode_detail, int edc)
 {
-    char *dir = card_buf + 512;
-    int off = slot * 52;
-    struct ReplayDirEntry *entry = (struct ReplayDirEntry *)(dir + off + 8);
+    char *dir = (char *)&((ReplayFileHeader *)card_buf)->dir;
+    int off = slot * sizeof(ReplayDirEntry);
+    ReplayDirEntry *entry = (ReplayDirEntry *)(dir + off + offsetof(ReplayDir, entries));
 
     entry->first_block = first_block;
     entry->blocks = blocks;
@@ -34,7 +35,7 @@ void replay_dir_set_entry(char *card_buf, int slot, int first_block, int blocks,
     entry->exec_mode = exec_mode;
     entry->mode_detail = mode_detail;
     entry->edc = edc;
-    crt_strcpy(dir + (off + 8), name);
+    crt_strcpy(dir + (off + offsetof(ReplayDir, entries)), name);
 }
 
 /* Replay directory: sets one replay's name. */
@@ -156,11 +157,11 @@ void replay_dir_replace(int card_buf, int name, int size, int idx, int car_id, i
 
 int mc_replay_get_block(char *buf, int entry_idx, int step)
 {
-    struct Sub *p = (struct Sub *)(buf + 512);
-    int cur = p->items[entry_idx].next;
+    ReplayDir *p = &((ReplayFileHeader *)buf)->dir;
+    int cur = p->entries[entry_idx].first_block;
     int i;
     for (i = 0; i < step; i++) {
-        cur = p->tbl[cur];
+        cur = p->fat[cur];
         if (cur == -1) {
             return -1;
         }

@@ -67,7 +67,7 @@ Compressed `@(#)GT-ARC` entries use the same forward LZ77 token format without a
 
 ## Persistent Cross-Executable State (`GtosSpuState`)
 
-Declared in `include/gtos_state.h` and transferred across every executable transition via PlayStation SPU RAM across byte addresses **`[0x2000, 0xD3BF]` inclusive** (`0xB3C0` = `46,016` bytes on all three builds; `src/BOOT/cd_load_store.c`, `src/GTEND/credits_init.c`, `src/GTEND/gtos_state_save.c`). All offsets below are measured from the base of the `GtosSpuState` record:
+Declared in `include/gtos_state.h` and transferred across every executable transition via PlayStation SPU RAM across byte addresses **`[0x2000, 0xD3BF]` inclusive** (`0xB3C0` = `46,016` bytes on all three builds; `src/BOOT/cd_load_store.c`, `src/GTEND/credits_layout_build.c`, `src/GTEND/gtos_state_save.c`). All offsets below are measured from the base of the `GtosSpuState` record:
 
 | Offset (JP) | Offset (US / EU) | Size | Field |
 | --- | --- | ---: | --- |
@@ -76,7 +76,7 @@ Declared in `include/gtos_state.h` and transferred across every executable trans
 | `+0xB394` | `+0xB398` | `4` B | `checksum`: 32-bit EDC computed over half-open byte range **`[0, offsetof(checksum))`** (`0xB394` B JP / `0xB398` B US & EU; `src/BOOT/pad_vsync.c`). |
 | `+0xB398` | `+0xB39C` | `0x28` B (JP) / `0x24` B (US/EU) | `pad`: trailing bytes transferred to and from SPU RAM to round the DMA to `0xB3C0` bytes; not covered by the EDC and not required by the loader to be zero. |
 
-On load (`src/GTEND/credits_init.c`), if either `state->magic != GTOS_STATE_MAGIC` or `state->checksum != expected`, the loader zeroes all `0xB3C0` bytes **and immediately reinstates `state->magic = GTOS_STATE_MAGIC`**.
+On load (`src/GTEND/credits_layout_build.c`), if either `state->magic != GTOS_STATE_MAGIC` or `state->checksum != expected`, the loader zeroes all `0xB3C0` bytes **and immediately reinstates `state->magic = GTOS_STATE_MAGIC`**.
 
 ### Shared 32-Bit EDC Recurrence (`src/BOOT/pad_vsync.c`)
 
@@ -175,7 +175,7 @@ MENU_RAW.ARC (loaded into RAM at g_gtmenu_raw_arc_base)
 
 ## System Environment File (`SYSTEM.DAT` / `@(#)GTENV`)
 
-Loaded into a 16 KiB buffer (`g_system_dat_buf`) by `load_system_dat` / `system_dat_load` (`src/common/load_system_dat.c`, `src/GTEND/credits_init.c`). File sizes are `14,568` B (JP), `14,768` B (US), and `14,832` B (EU).
+Loaded into a 16 KiB buffer (`g_system_dat_buf`) by `load_system_dat` / `system_dat_load` (`src/common/load_system_dat.c`, `src/GTEND/credits_layout_build.c`). File sizes are `14,568` B (JP), `14,768` B (US), and `14,832` B (EU).
 
 | Offset (from file start) | Size | Field (`SystemDat`) | Description |
 | ---: | ---: | --- | --- |

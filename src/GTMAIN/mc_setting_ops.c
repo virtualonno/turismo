@@ -37,7 +37,7 @@ struct SettingCar {
 
 void setting_store_slot(char *save, int slot)
 {
-    struct SettingEntry *settings = (struct SettingEntry *)(save + 0x200);
+    struct SettingEntry *settings = ((struct SettingData *)save)->entries;
 
     *(struct SettingCar *)settings[slot].data = *(struct SettingCar *)g_gtmain_tune_car_record_ptr;
     crt_strcpy(settings[slot].name, g_gtmain_setting_name_input_buf);

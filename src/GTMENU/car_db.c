@@ -6,6 +6,9 @@
 #include "used_car_lot.h"
 #include "gtmenu_internal.h"
 
+static int g_gtmenu_car_db_ptr;
+static int g_gtmenu_used_car_lot_ptr;
+
 void gtmenu_cleanup(void)
 {
     page_layout_free();

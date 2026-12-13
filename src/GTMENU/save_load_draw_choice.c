@@ -5,8 +5,6 @@ typedef struct {
 } SaveLoadOptionBox;
 
 struct PulseState;
-extern char g_gtmenu_saveload_opt_boxes[];
-extern struct PulseState g_gtmenu_saveload_pulse_state;
 
 void pulse_box(int ot, int box, struct PulseState *state);
 int darken_box(int ot, int box, int level);

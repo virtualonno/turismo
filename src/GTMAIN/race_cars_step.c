@@ -32,20 +32,21 @@ void update_car_vibration(CarSlot *car)
         switch (driver) {
         case VIB_DRIVER_P1:
             port = 0;
-            goto vibrate;
+            break;
         case VIB_DRIVER_P2:
             port = 4;
-vibrate: ;
-            level = car->phys.vibration_level;
-            finish = g_gtmain_finish_phase;
-            on = car->phys.vibration_on;
-            if (finish != 0) {
-                level = 0;
-                on = 0;
-            }
-            pad_set_actuator(port, on, level);
             break;
+        default:
+            return;
         }
+        level = car->phys.vibration_level;
+        finish = g_gtmain_finish_phase;
+        on = car->phys.vibration_on;
+        if (finish != 0) {
+            level = 0;
+            on = 0;
+        }
+        pad_set_actuator(port, on, level);
     }
 }
 
@@ -209,7 +210,7 @@ void update_car_render_pose(CarSlot *car)
 
     phys = &car->phys;
     {
-        int *m = (volatile int *)car->pose[0].m;
+        const int *m = (const int *)car->pose[0].m;
         int raw_z = car->phys.cfg.c418;
         int m_init = m[0];
         z_off = -raw_z;
@@ -257,13 +258,14 @@ void update_car_render_pose(CarSlot *car)
     car->pose[1].pos.z = qz;
 
     for (i = 0; i < 4; i++) {
+        struct OffsetWords { int xy, z; };
         int comp, w0e;
 
         comp = wp->comp;
         w0e = wp->w0e;
         wl->offset.vy = w0e - comp;
         __asm__ volatile (".set noreorder; lwc2 $0, %0; lwc2 $1, %1; .set reorder"
-                          : : "m"(((int *)&wl->offset)[0]), "m"(((int *)&wl->offset)[1]));
+                          : : "m"(((struct OffsetWords *)&wl->offset)->xy), "m"(((struct OffsetWords *)&wl->offset)->z));
         GTE_RTV0_SF0();
         GTE_MFC2(25, dx);
         GTE_MFC2(26, dy);

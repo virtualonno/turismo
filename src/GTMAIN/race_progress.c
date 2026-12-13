@@ -176,7 +176,6 @@ extern int g_gtmain_gap_sector_lap_prio[8];
 
 struct OfftrackWheelCar;
 
-
 int race_ctrl_check_car(CarPhys *car)
 {
     int offtrack;
@@ -297,7 +296,6 @@ void race_timing_reset(void)
 /* Lap timing: a car's lap-line, gap-point and distance-checkpoint crossings, and the
    per-gap-point table of crossing times of the cars on the leading lap. */
 
-
 extern int g_gtmain_gap_sector_lap_prio[8], g_gtmain_gap_sector_write_cnt[8], g_gtmain_gap_sector_read_idx[8];
 extern int g_gtmain_gap_sector_times[8][6], g_gtmain_gap_sector_car_ids[8][6];
 void race_on_sector_delta_noop();
@@ -336,10 +334,6 @@ void race_record_gap_crossing(CarPhys *car, int lap, int gap, unsigned int time,
 
 extern unsigned char g_gtmain_lap_record_enable;
 extern unsigned char g_gtmain_distance_checkpoint_enable;
-extern int g_gtmain_race_clock_ticks;
-extern int frame_rate_mode;
-extern int *g_gtmain_track_nodes_ptr;
-extern unsigned char g_gtmain_active_event_kind;
 void record_distance_checkpoint(int player, int index, int value);
 void record_lap(int car, int lap, int race_time, int lap_time);
 #if !defined(VERSION_US) && !defined(VERSION_EU)
@@ -612,8 +606,6 @@ void update_race_progress(int car_slots, int count)
         }
     }
 }
-
-extern short start_countdown_seconds;
 
 void race_clock_tick(void)
 {

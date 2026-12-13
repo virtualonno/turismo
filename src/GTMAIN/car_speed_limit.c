@@ -51,7 +51,7 @@ void car_init_speed_limit(CarCfg *cfg, int update)
         break;
     }
     d = (FMUL(cfg->brake_torque_f, cfg->inv_tire_radius[0]) + FMUL(cfg->brake_torque_r, cfg->inv_tire_radius[1])) * 2;
-    cfg->c4cc = ((long long)x << 12) / d;
+    cfg->inv_brake_decel = ((long long)x << 12) / d;
     if (update) {
         car_calc_top_speed(cfg);
     }

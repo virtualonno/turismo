@@ -4,11 +4,11 @@
 #include <sys/types.h>
 
 /* Index of carcade.dat ("@(#)GT-ARC"). Entry offsets are sector-aligned;
-   size and f8 are the packed and unpacked byte counts. */
+   size and unpacked_size are the packed and unpacked byte counts. */
 typedef struct {
     u_long offset;
     int size;
-    int f8;
+    int unpacked_size;
 } CarcadeEntry;
 
 typedef struct {
@@ -57,11 +57,11 @@ struct MenuHdr {
 };
 
 struct CarcadeSlot {
-    int f0;
-    int f4;
-    int f8;
-    int f12;
-    signed char f16;
+    int texture_addr;
+    int texture_unpacked_size;
+    int model_addr;
+    int model_unpacked_size;
+    signed char ready;
     char pad[3];
 };
 

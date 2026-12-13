@@ -8,6 +8,12 @@ typedef struct ResourceNameIndex {
     char *lines[1]; /* Backing storage extends this array. */
 } ResourceNameIndex;
 
+/* The image and page archives each reserve 1200 name pointers. */
+typedef union {
+    ResourceNameIndex index;
+    struct { int count, unused; char *lines[1200]; } storage;
+} MenuResourceNames;
+
 void build_resource_name_index(ResourceNameIndex *index, char *buf);
 int find_resource_name(ResourceNameIndex *index, char *name);
 

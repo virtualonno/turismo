@@ -3,9 +3,9 @@
 #include "gt_crt.h"
 #include "gt_phys_math.h"
 #include "input_stream.h"
+#include "psx_hw.h"
 #include "gtmain_internal.h"
 
-extern short g_gtmain_active_car_count;
 extern char g_gtmain_car_slots[];
 extern int g_gtmain_ai_rank_pace_table[];
 void race_standings_init(CarSlot *cars, int count);
@@ -21,25 +21,15 @@ void init_race_cars(void)
     for (i = 0; i < g_gtmain_active_car_count; i++) {
         CarPhys *p = &((CarSlot *)g_gtmain_car_slots)[i].phys;
         p->idx = i;
-        p->f69f = course_line_pit_entry(i);
+        p->pit_entry_index = course_line_pit_entry(i);
         if (p->ai_pace_scale == -1) {
             p->ai_pace_scale = g_gtmain_ai_rank_pace_table[p->rank];
         }
     }
 }
 
-/* Tire temperature presets: the tune bytes the tire tables turn into temperature limits. */
-
-typedef struct {
-    unsigned char a0;
-    unsigned char a1;
-    unsigned char a2;
-    unsigned char a3;
-    unsigned char a4;
-    unsigned char a5;
-    unsigned char a6;
-} TuneBytes;
-extern TuneBytes g_gtmain_tire_temp_tune_bytes;
+/* Tire temperature presets: the tune bytes (offset +9 in g_gtmain_boost_and_tire_tune_bytes)
+   that the tire tables turn into temperature limits. */
 
 enum {
     TIRE_HEAT_LEVEL_NORMAL = 1,
@@ -50,31 +40,31 @@ void set_tire_temperature_level(int level)
 {
     switch (level) {
     case TIRE_HEAT_LEVEL_NORMAL:
-        g_gtmain_tire_temp_tune_bytes.a3 = 5;
-        g_gtmain_tire_temp_tune_bytes.a5 = 30;
-        g_gtmain_tire_temp_tune_bytes.a0 = 35;
-        g_gtmain_tire_temp_tune_bytes.a4 = 10;
-        g_gtmain_tire_temp_tune_bytes.a2 = 13;
-        g_gtmain_tire_temp_tune_bytes.a6 = 15;
-        g_gtmain_tire_temp_tune_bytes.a1 = 25;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 3] = 5;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 5] = 30;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 0] = 35;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 4] = 10;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 2] = 13;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 6] = 15;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 1] = 25;
         break;
     case TIRE_HEAT_LEVEL_FAST:
-        g_gtmain_tire_temp_tune_bytes.a3 = 3;
-        g_gtmain_tire_temp_tune_bytes.a5 = 15;
-        g_gtmain_tire_temp_tune_bytes.a0 = 18;
-        g_gtmain_tire_temp_tune_bytes.a4 = 10;
-        g_gtmain_tire_temp_tune_bytes.a2 = 13;
-        g_gtmain_tire_temp_tune_bytes.a6 = 15;
-        g_gtmain_tire_temp_tune_bytes.a1 = 25;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 3] = 3;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 5] = 15;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 0] = 18;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 4] = 10;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 2] = 13;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 6] = 15;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 1] = 25;
         break;
     default:
-        g_gtmain_tire_temp_tune_bytes.a3 = 0;
-        g_gtmain_tire_temp_tune_bytes.a5 = 0;
-        g_gtmain_tire_temp_tune_bytes.a0 = 0;
-        g_gtmain_tire_temp_tune_bytes.a4 = 0;
-        g_gtmain_tire_temp_tune_bytes.a2 = 0;
-        g_gtmain_tire_temp_tune_bytes.a6 = 0;
-        g_gtmain_tire_temp_tune_bytes.a1 = 0;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 3] = 0;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 5] = 0;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 0] = 0;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 4] = 0;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 2] = 0;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 6] = 0;
+        g_gtmain_boost_and_tire_tune_bytes[9 + 1] = 0;
         break;
     }
 }
@@ -203,7 +193,7 @@ void calc_downforce(CarCfg *cfg, int speed, int *front, int *rear)
 }
 
 /* Packs the control record's throttle (low nibble) and brake (high nibble)
-   into car->f7ae, each 0..15: an analog value's high byte capped at 15, or 15 when digital. */
+   into car->pedal_levels, each 0..15: an analog value's high byte capped at 15, or 15 when digital. */
 
 struct CarPedalCtrl {
     unsigned short flags;
@@ -217,10 +207,10 @@ void car_set_pedal_levels(CarPhys *car, struct CarPedalCtrl *ctrl)
     int value;
     int level;
 
-    car->f7ae = 0;
+    car->pedal_levels = 0;
     if ((ctrl->flags & 2) == 0) {
         if (ctrl->throttle != 0) {
-            car->f7ae = 0xf;
+            car->pedal_levels = 0xf;
         }
     } else {
         value = (unsigned short)ctrl->throttle << 0x10;
@@ -229,12 +219,12 @@ void car_set_pedal_levels(CarPhys *car, struct CarPedalCtrl *ctrl)
             if (level > 0xf) {
                 level = 0xf;
             }
-            car->f7ae |= level;
+            car->pedal_levels |= level;
         }
     }
     if ((ctrl->flags & 4) == 0) {
         if (ctrl->brake != 0) {
-            car->f7ae |= 0xf0;
+            car->pedal_levels |= 0xf0;
         }
     } else {
         value = (unsigned short)ctrl->brake << 0x10;
@@ -243,7 +233,7 @@ void car_set_pedal_levels(CarPhys *car, struct CarPedalCtrl *ctrl)
             if (level > 0xf) {
                 level = 0xf;
             }
-            car->f7ae |= level << 4;
+            car->pedal_levels |= level << 4;
         }
     }
 }
@@ -254,13 +244,13 @@ void car_set_ai_pedal_flags(CarPhys *car)
     int f14;
 
     f10 = car->throttle_pedal;
-    car->f7ae = 0;
+    car->pedal_levels = 0;
     if (f10 != 0) {
-        car->f7ae = 0xf;
+        car->pedal_levels = 0xf;
     }
     f14 = car->f14;
     if (f14 != 0) {
-        car->f7ae |= 0xf0;
+        car->pedal_levels |= 0xf0;
     }
 }
 
@@ -268,7 +258,7 @@ void car_set_ai_pedal_flags(CarPhys *car)
 
 void car_clear_pedal_flags(CarPhys *car)
 {
-    car->f7ae = 0;
+    car->pedal_levels = 0;
 }
 
 extern int g_gtmain_slipstream_min_drag_q12;
@@ -285,12 +275,12 @@ void car_cache_step_deltas(CarSlot *cars, int count);
 static __inline__ int update_slipstream(CarPhys *phys)
 {
     if (phys->slipstream_in != 0) {
-        phys->slipstream += (phys->slipstream_in * (*(int *)0x1f800000 / 16)) / 4096;
+        phys->slipstream += (phys->slipstream_in * (SCRATCH_STEP_TIME / 16)) / 4096;
         if (phys->slipstream > 4096) {
             phys->slipstream = 4096;
         }
     } else {
-        phys->slipstream -= *(int *)0x1f800000 / 64;
+        phys->slipstream -= SCRATCH_STEP_TIME / 64;
         if (phys->slipstream < 0) {
             phys->slipstream = 0;
         }
@@ -309,14 +299,14 @@ void update_car_physics(CarSlot *cars, int count)
         CarSlot *slot = &cars[i];
         CarPhys *phys = &slot->phys;
         slot->phys.flag_698 = flag;
-        if (slot->phys.timer_22 != 0) {
-            slot->phys.timer_22--;
+        if (slot->phys.impact_timer != 0) {
+            slot->phys.impact_timer--;
         }
         if (phys->timer_0c != 0) {
             phys->timer_0c--;
         }
-        if (phys->timer_7ad != 0 && phys->timer_7ad != 0xff) {
-            phys->timer_7ad--;
+        if (phys->notice_timer != 0 && phys->notice_timer != 0xff) {
+            phys->notice_timer--;
         }
         car_update_time_step(phys);
     }
@@ -327,7 +317,7 @@ void update_car_physics(CarSlot *cars, int count)
         CarCfg *cfg = &slot->phys.cfg;
         int spd, q;
 
-        *(int *)0x1f800000 = slot->phys.dt;
+        SCRATCH_STEP_TIME = slot->phys.dt;
         spd = slot->phys.fwd_speed;
         if (spd < 0) {
             spd = -spd;
@@ -346,9 +336,9 @@ void update_car_physics(CarSlot *cars, int count)
     for (i = 0; i < count; i++) {
         CarSlot *slot = &cars[i];
         CarPhys *phys;
-        slot->phys.f690 = curve_eval_i32((char *)slot + 0x230, slot->phys.engine_speed);
+        slot->phys.full_throttle_torque = curve_eval_i32((char *)slot + 0x230, slot->phys.engine_speed);
         phys = &slot->phys;
-        phys->f694 = MUL_FX12(slot->phys.cfg.engine_brake_slope, slot->phys.engine_speed);
+        phys->engine_brake_torque = MUL_FX12(slot->phys.cfg.engine_brake_slope, slot->phys.engine_speed);
     }
 
     update_car_wheel_loads(cars, count);
@@ -367,17 +357,16 @@ void update_car_physics(CarSlot *cars, int count)
             decode_car_controls(ctrl_buf, (PlayerPad *)g_gtmain_p1_pad_state + 2, CTRL_STREAM_RECORD_A, cars[i].input);
             break;
         case CAR_CTRL_REPLAY_ONCE:
-            if (input_stream_ended(cars[i].input) == 0) {
-                goto replay_pad;
+            if (input_stream_ended(cars[i].input) != 0) {
+                cars[i].flags &= ~1;
+                break;
             }
-            cars[i].flags &= ~1;
-            break;
+            /* fall through */
         case CAR_CTRL_REPLAY:
-        replay_pad:
             decode_car_controls(ctrl_buf, (PlayerPad *)g_gtmain_p1_pad_state + 1, CTRL_STREAM_PLAY, cars[i].input);
             break;
         }
-        *(int *)0x1f800000 = phys->dt;
+        SCRATCH_STEP_TIME = phys->dt;
         switch (phys->state) {
         case CAR_PHYS_PLAYER:
             if (phys->drive_mode == DRIVE_RACE || phys->timer_0c != 0) {
@@ -409,21 +398,20 @@ void car_update_body_pose(CarPhys *car)
     CarCfg *cfg = &car->cfg;
     int z_l, z_r, fz;
 
-    z_l = car->w[0].ground_height + FMUL32(car->w[2].ground_height - car->w[0].ground_height, cfg->c14);
-    z_r = car->w[1].ground_height + FMUL32(car->w[3].ground_height - car->w[1].ground_height, cfg->c14);
+    z_l = car->w[0].ground_height + FMUL32(car->w[2].ground_height - car->w[0].ground_height, cfg->rear_weight_ratio);
+    z_r = car->w[1].ground_height + FMUL32(car->w[3].ground_height - car->w[1].ground_height, cfg->rear_weight_ratio);
 
     car->body_pos[0] = car->pos[0];
     car->body_pos[1] = car->pos[1];
     fz = car->w[0].ground_height + car->w[1].ground_height;
     car->body_pos[2] = (z_l + z_r) / 2;
 
-    car->ground_pitch = atan2_long((fz - (car->w[2].ground_height + car->w[3].ground_height)) / 2, cfg->c10);
-    car->ground_roll = atan2_long(z_l - z_r, cfg->c12);
+    car->ground_pitch = atan2_long((fz - (car->w[2].ground_height + car->w[3].ground_height)) / 2, cfg->wheelbase);
+    car->ground_roll = atan2_long(z_l - z_r, cfg->mean_track);
     build_euler_basis(car->body_axis_x, car->body_axis_y, car->body_axis_z, car->ground_pitch, car->ground_roll, car->yaw);
 }
 
 extern const int k_gtmain_yaw_spring_stiffness_tbl[];
-extern int k_gtmain_yaw_damping_gain_tbl[];
 
 void update_car_suspensions(CarSlot *cars, int count);
 void car_update_feedback(CarPhys *car);
@@ -451,7 +439,7 @@ void update_car_body_poses(CarSlot *cars, int count)
         int damp_term = sub->body_yaw_vel;
         int a, b;
 
-        damp_term *= k_gtmain_yaw_damping_gain_tbl[idx];
+        damp_term *= (k_gtmain_yaw_spring_stiffness_tbl + 3)[idx];
         if (damp_term < 0) {
             damp_term += 4095;
         }
@@ -489,14 +477,14 @@ void update_car_body_poses(CarSlot *cars, int count)
             int z_l, z_r, fz, a, b;
 
             a = sub->w[2].ground_height - sub->w[0].ground_height;
-            a *= cfg->c14;
+            a *= cfg->rear_weight_ratio;
             if (a < 0) {
                 a += 4095;
             }
             z_l = (a >> 12) + sub->w[0].ground_height;
 
             b = sub->w[3].ground_height - sub->w[1].ground_height;
-            b *= cfg->c14;
+            b *= cfg->rear_weight_ratio;
             if (b < 0) {
                 b += 4095;
             }
@@ -507,8 +495,8 @@ void update_car_body_poses(CarSlot *cars, int count)
             fz = sub->w[0].ground_height + sub->w[1].ground_height;
             sub->body_pos[2] = (z_l + z_r) / 2;
 
-            sub->ground_pitch = atan2_long((fz - (sub->w[2].ground_height + sub->w[3].ground_height)) / 2, cfg->c10);
-            sub->ground_roll = atan2_long(z_l - z_r, cfg->c12);
+            sub->ground_pitch = atan2_long((fz - (sub->w[2].ground_height + sub->w[3].ground_height)) / 2, cfg->wheelbase);
+            sub->ground_roll = atan2_long(z_l - z_r, cfg->mean_track);
             build_euler_basis(sub->body_axis_x, sub->body_axis_y, sub->body_axis_z, sub->ground_pitch, sub->ground_roll, sub->yaw);
         }
     }
@@ -521,4 +509,3 @@ void update_car_body_poses(CarSlot *cars, int count)
 const int k_gtmain_yaw_spring_stiffness_tbl[7] = {
     0x3c000, 0x1e000, 0xa000, 0xa000, 0xa000, 0x5000, 0,
 };
-asm("\t.globl\tk_gtmain_yaw_damping_gain_tbl\nk_gtmain_yaw_damping_gain_tbl = k_gtmain_yaw_spring_stiffness_tbl + 12\n");

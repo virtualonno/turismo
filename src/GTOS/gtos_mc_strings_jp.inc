@@ -11,194 +11,192 @@ char k_gtos_mc_jp_str_yes[] = "Yes";
 char k_gtos_mc_jp_str_no[] = "No";
 char k_gtos_mc_jp_str_card1[] = "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa3\xb1";
 char k_gtos_mc_jp_str_card2[] = "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa3\xb2";
-char k_gtos_mc_jp_str_select_slot_prompt[28] = {
-    165, 185, 165, 237, 165, 195, 165, 200, 164, 242, 193, 170, 194, 242, 164, 183, 164, 198, 178,
-    188, 164, 181, 164, 164, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_mc_slot1[28] = {
-    0xa5, 0xe1, 0xa5, 0xe2, 0xa5, 0xea, 0xa1, 0xbc, 0xa5, 0xab, 0xa1, 0xbc, 0xa5, 0xc9, 0xa5, 0xb9,
-    0xa5, 0xed, 0xa5, 0xc3, 0xa5, 0xc8, 0xa3, 0xb1, 0x00, 0x00, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_mc_slot2[28] = {
-    0xa5, 0xe1, 0xa5, 0xe2, 0xa5, 0xea, 0xa1, 0xbc, 0xa5, 0xab, 0xa1, 0xbc, 0xa5, 0xc9, 0xa5, 0xb9,
-    0xa5, 0xed, 0xa5, 0xc3, 0xa5, 0xc8, 0xa3, 0xb2, 0x00, 0x00, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_select_other_slot[20] = {
-    0xc2, 0xbe, 0xa4, 0xce, 0xa5, 0xb9, 0xa5, 0xed, 0xa5, 0xc3, 0xa5, 0xc8, 0xa4, 0xf2, 0xc1, 0xaa,
-    0xc2, 0xf2, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_searching[16] = { 184, 161, 186, 247, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0, 0, 0 };
-char k_gtos_mc_jp_str_no_card[32] = {
-    165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201, 164, 172, 164, 162, 164,
-    234, 164, 222, 164, 187, 164, 243, 161, 163, 0, 0, 0, 0,
-};
-char k_gtos_mc_jp_str_card_corrupted[32] = {
-    165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201, 164, 172, 178, 245, 164,
-    236, 164, 198, 164, 164, 164, 222, 164, 185, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_card_unformatted[48] = {
-    165, 213, 165, 169, 161, 188, 165, 222, 165, 195, 165, 200, 164, 181, 164, 236, 164, 198, 164,
-    164, 164, 202, 164, 164, 165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201,
-    164, 199, 164, 185, 161, 163, 0, 0, 0, 0,
-};
-char k_gtos_mc_jp_str_format_confirm[24] = {
-    165, 213, 165, 169, 161, 188, 165, 222, 165, 195, 165, 200, 164, 183, 164, 222, 164, 185, 164,
-    171, 161, 169, 0, 0,
-};
-char k_gtos_mc_jp_str_formatting[24] = {
-    165, 213, 165, 169, 161, 188, 165, 222, 165, 195, 165, 200, 195, 230, 164, 199, 164, 185, 161,
-    163, 0, 0, 0, 0,
-};
-char k_gtos_mc_jp_str_format_failed[32] = {
-    165, 213, 165, 169, 161, 188, 165, 222, 165, 195, 165, 200, 164, 203, 188, 186, 199, 212, 164,
-    183, 164, 222, 164, 183, 164, 191, 161, 163, 0, 0, 0, 0,
-};
-char k_gtos_mc_jp_str_format_action[20] = {
-    0xa5, 0xd5, 0xa5, 0xa9, 0xa1, 0xbc, 0xa5, 0xde, 0xa5, 0xc3, 0xa5, 0xc8, 0xa4, 0xb9, 0xa4, 0xeb,
-    0x00, 0x00, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_insufficient_blocks[28] = {
-    182, 245, 164, 173, 165, 214, 165, 237, 165, 195, 165, 175, 164, 172, 194, 173, 164, 234, 164,
-    222, 164, 187, 164, 243, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_save_failed[24] = {
-    165, 187, 161, 188, 165, 214, 164, 203, 188, 186, 199, 212, 164, 183, 164, 222, 164, 183, 164,
-    191, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_save_again_confirm[28] = {
-    0xa4, 0xe2, 0xa4, 0xa6, 0xb0, 0xec, 0xc5, 0xd9, 0xa5, 0xbb, 0xa1, 0xbc, 0xa5, 0xd6, 0xa4, 0xb7,
-    0xa4, 0xde, 0xa4, 0xb9, 0xa4, 0xab, 0xa1, 0xa9, 0x00, 0x00, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_game_data_exists[40] = {
-    0xa5, 0xb2, 0xa1, 0xbc, 0xa5, 0xe0, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf, 0xa4, 0xac, 0xa4, 0xb9,
-    0xa4, 0xc7, 0xa4, 0xcb, 0xc2, 0xb8, 0xba, 0xdf, 0xa4, 0xb7, 0xa4, 0xc6, 0xa4, 0xa4, 0xa4, 0xde,
-    0xa4, 0xb9, 0xa1, 0xa3, 0x00, 0x00, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_overwrite_confirm[20] = {
-    190, 229, 189, 241, 164, 173, 164, 183, 164, 222, 164, 185, 164, 171, 161, 169, 0, 0, 0,
-    0,
-};
-char k_gtos_mc_jp_str_saving[16] = {
-    165, 187, 161, 188, 165, 214, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_save_complete[24] = {
-    165, 187, 161, 188, 165, 214, 180, 176, 206, 187, 164, 183, 164, 222, 164, 183, 164, 191, 161,
-    163, 0, 0, 0, 0,
-};
-char k_gtos_mc_rename_complete_status_jp[20] = {
-    202, 209, 185, 185, 180, 176, 206, 187, 164, 183, 164, 222, 164, 183, 164, 191, 161, 163, 0,
-    0,
-};
-char k_gtos_mc_jp_str_delete_complete[20] = {
-    186, 239, 189, 252, 180, 176, 206, 187, 164, 183, 164, 222, 164, 183, 164, 191, 161, 163, 0,
-    0,
-};
-char k_gtos_mc_jp_str_retry_save[16] = {
-    0xa5, 0xbb, 0xa1, 0xbc, 0xa5, 0xd6, 0xa4, 0xb7, 0xa4, 0xca, 0xa4, 0xaa, 0xa4, 0xb9, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_cancel[8] = { 0xc3, 0xe6, 0xbb, 0xdf, 0x00, 0x00, 0x00, 0x00 };
-char k_gtos_mc_jp_str_load_confirm[24] = {
-    165, 237, 161, 188, 165, 201, 188, 194, 185, 212, 164, 183, 164, 222, 164, 185, 164, 171, 161,
-    169, 0, 0, 0, 0,
-};
-char k_gtos_mc_jp_str_load_action[12] = { 0xa5, 0xed, 0xa1, 0xbc, 0xa5, 0xc9, 0xa4, 0xb9, 0xa4, 0xeb, 0x00, 0x00 };
-char k_gtos_mc_jp_str_no_replay_data[32] = {
-    165, 234, 165, 215, 165, 236, 165, 164, 165, 199, 161, 188, 165, 191, 164, 172, 164, 162, 164,
-    234, 164, 222, 164, 187, 164, 243, 161, 163, 0, 0, 0, 0,
-};
-char k_gtos_mc_jp_str_no_setting_data[36] = {
-    0xa5, 0xbb, 0xa5, 0xc3, 0xa5, 0xc6, 0xa5, 0xa3, 0xa5, 0xf3, 0xa5, 0xb0, 0xa5, 0xc7, 0xa1, 0xbc,
-    0xa5, 0xbf, 0xa4, 0xac, 0xa4, 0xa2, 0xa4, 0xea, 0xa4, 0xde, 0xa4, 0xbb, 0xa4, 0xf3, 0xa1, 0xa3,
-    0x00, 0x00, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_no_game_data[28] = {
-    0xa5, 0xb2, 0xa1, 0xbc, 0xa5, 0xe0, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf, 0xa4, 0xac, 0xa4, 0xa2,
-    0xa4, 0xea, 0xa4, 0xde, 0xa4, 0xbb, 0xa4, 0xf3, 0xa1, 0xa3, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_load_failed[24] = {
-    165, 237, 161, 188, 165, 201, 164, 203, 188, 186, 199, 212, 164, 183, 164, 222, 164, 183, 164,
-    191, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_replay_data_invalid[36] = {
-    0xa5, 0xea, 0xa5, 0xd7, 0xa5, 0xec, 0xa5, 0xa4, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf, 0xa4, 0xac,
-    0xc0, 0xb5, 0xa4, 0xb7, 0xa4, 0xaf, 0xa4, 0xa2, 0xa4, 0xea, 0xa4, 0xde, 0xa4, 0xbb, 0xa4, 0xf3,
-    0xa1, 0xa3, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_setting_data_invalid[40] = {
-    0xa5, 0xbb, 0xa5, 0xc3, 0xa5, 0xc6, 0xa5, 0xa3, 0xa5, 0xf3, 0xa5, 0xb0, 0xa5, 0xc7, 0xa1, 0xbc,
-    0xa5, 0xbf, 0xa4, 0xac, 0xc0, 0xb5, 0xa4, 0xb7, 0xa4, 0xaf, 0xa4, 0xa2, 0xa4, 0xea, 0xa4, 0xde,
-    0xa4, 0xbb, 0xa4, 0xf3, 0xa1, 0xa3, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_game_data_invalid[36] = {
-    0xa5, 0xb2, 0xa1, 0xbc, 0xa5, 0xe0, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf, 0xa4, 0xac, 0xc0, 0xb5,
-    0xa4, 0xb7, 0xa4, 0xaf, 0xa4, 0xa2, 0xa4, 0xea, 0xa4, 0xde, 0xa4, 0xbb, 0xa4, 0xf3, 0xa1, 0xa3,
-    0x00, 0x00, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_load_again_confirm[28] = {
-    0xa4, 0xe2, 0xa4, 0xa6, 0xb0, 0xec, 0xc5, 0xd9, 0xa5, 0xed, 0xa1, 0xbc, 0xa5, 0xc9, 0xa4, 0xb7,
-    0xa4, 0xde, 0xa4, 0xb9, 0xa4, 0xab, 0xa1, 0xa9, 0x00, 0x00, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_loading[16] = {
-    165, 237, 161, 188, 165, 201, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_load_complete[24] = {
-    165, 237, 161, 188, 165, 201, 180, 176, 206, 187, 164, 183, 164, 222, 164, 183, 164, 191, 161,
-    163, 0, 0, 0, 0,
-};
-char k_gtos_mc_jp_str_retry_load[16] = {
-    0xa5, 0xed, 0xa1, 0xbc, 0xa5, 0xc9, 0xa4, 0xb7, 0xa4, 0xca, 0xa4, 0xaa, 0xa4, 0xb9, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_cancelled[16] = {
-    195, 230, 187, 223, 164, 183, 164, 222, 164, 183, 164, 191, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_checking_card[32] = {
-    165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201, 165, 193, 165, 167, 165,
-    195, 165, 175, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_do_not_remove_card[44] = {
-    165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201, 164, 242, 200, 180, 164,
-    173, 186, 185, 164, 183, 164, 183, 164, 202, 164, 164, 164, 199, 178, 188, 164, 181, 164, 164,
-    161, 163, 0, 0, 0, 0,
-};
-char k_gtos_mc_jp_str_finish[8] = { 0xbd, 0xaa, 0xce, 0xbb, 0x00, 0x00, 0x00, 0x00 };
-char k_gtos_mc_jp_str_checking_data[24] = {
-    165, 199, 161, 188, 165, 191, 164, 242, 196, 180, 164, 217, 164, 198, 164, 164, 164, 222, 164,
-    185, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_replay_data_error[28] = {
-    165, 234, 165, 215, 165, 236, 165, 164, 165, 199, 161, 188, 165, 191, 164, 172, 176, 219, 190,
-    239, 164, 199, 164, 185, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_setting_data_error[32] = {
-    0xa5, 0xbb, 0xa5, 0xc3, 0xa5, 0xc6, 0xa5, 0xa3, 0xa5, 0xf3, 0xa5, 0xb0, 0xa5, 0xc7, 0xa1, 0xbc,
-    0xa5, 0xbf, 0xa4, 0xac, 0xb0, 0xdb, 0xbe, 0xef, 0xa4, 0xc7, 0xa4, 0xb9, 0xa1, 0xa3, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_game_data_error[28] = {
-    0xa5, 0xb2, 0xa1, 0xbc, 0xa5, 0xe0, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf, 0xa4, 0xac, 0xb0, 0xdb,
-    0xbe, 0xef, 0xa4, 0xc7, 0xa4, 0xb9, 0xa1, 0xa3, 0x00, 0x00, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_recheck_confirm[28] = {
-    164, 226, 164, 166, 176, 236, 197, 217, 196, 180, 164, 217, 196, 190, 164, 183, 164, 222, 164,
-    185, 164, 171, 161, 169, 0, 0, 0, 0,
-};
-char k_gtos_mc_jp_str_retry[12] = { 0xa4, 0xe4, 0xa4, 0xea, 0xc4, 0xbe, 0xa4, 0xb9, 0x00, 0x00, 0x00, 0x00 };
-char k_gtos_mc_jp_str_setting_data_corrupt[36] = {
-    0xa5, 0xbb, 0xa5, 0xc3, 0xa5, 0xc6, 0xa5, 0xa3, 0xa5, 0xf3, 0xa5, 0xb0, 0xa5, 0xc7, 0xa1, 0xbc,
-    0xa5, 0xbf, 0xa4, 0xac, 0xb2, 0xf5, 0xa4, 0xec, 0xa4, 0xc6, 0xa4, 0xa4, 0xa4, 0xde, 0xa4, 0xb9,
-    0xa1, 0xa3, 0x00, 0x00,
-};
-char k_gtos_mc_jp_str_replay_data_corrupt[32] = {
-    165, 234, 165, 215, 165, 236, 165, 164, 165, 199, 161, 188, 165, 191, 164, 172, 178, 245, 164,
-    236, 164, 198, 164, 164, 164, 222, 164, 185, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_overwrite_as_new_confirm[36] = {
-    191, 183, 181, 172, 165, 199, 161, 188, 165, 191, 164, 200, 164, 183, 164, 198, 190, 229, 189,
-    241, 164, 173, 164, 183, 164, 222, 164, 185, 164, 171, 161, 169, 0, 0, 0, 0,
-};
-char k_gtos_mc_jp_str_overwrite[12] = { 0xbe, 0xe5, 0xbd, 0xf1, 0xa4, 0xad, 0xa4, 0xb9, 0xa4, 0xeb, 0x00, 0x00 };
-char k_gtos_mc_jp_str_deleting_corrupt_data[36] = {
-    178, 245, 164, 236, 164, 198, 164, 164, 164, 235, 165, 199, 161, 188, 165, 191, 164, 242, 186,
-    239, 189, 252, 164, 183, 164, 198, 164, 164, 164, 222, 164, 185, 161, 163, 0, 0,
-};
-char k_gtos_mc_jp_str_deleting[16] = { 186, 239, 189, 252, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0, 0, 0 };
-char k_gtos_mc_jp_str_renaming[16] = { 202, 209, 185, 185, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0, 0, 0 };
+/* EUC-JP: "スロットを選択して下さい。" */
+char k_gtos_mc_jp_str_select_slot_prompt[28] =
+    "\xa5\xb9\xa5\xed\xa5\xc3\xa5\xc8\xa4\xf2\xc1\xaa\xc2\xf2\xa4\xb7"
+    "\xa4\xc6\xb2\xbc\xa4\xb5\xa4\xa4\xa1\xa3";
+/* EUC-JP: "メモリーカードスロット１" */
+char k_gtos_mc_jp_str_mc_slot1[28] =
+    "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa5\xb9"
+    "\xa5\xed\xa5\xc3\xa5\xc8\xa3\xb1";
+/* EUC-JP: "メモリーカードスロット２" */
+char k_gtos_mc_jp_str_mc_slot2[28] =
+    "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa5\xb9"
+    "\xa5\xed\xa5\xc3\xa5\xc8\xa3\xb2";
+/* EUC-JP: "他のスロットを選択" */
+char k_gtos_mc_jp_str_select_other_slot[20] =
+    "\xc2\xbe\xa4\xce\xa5\xb9\xa5\xed\xa5\xc3\xa5\xc8\xa4\xf2\xc1\xaa"
+    "\xc2\xf2";
+/* EUC-JP: "検索中です。" */
+char k_gtos_mc_jp_str_searching[16] = "\xb8\xa1\xba\xf7\xc3\xe6\xa4\xc7\xa4\xb9\xa1\xa3";
+/* EUC-JP: "メモリーカードがありません。" */
+char k_gtos_mc_jp_str_no_card[32] =
+    "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa4\xac"
+    "\xa4\xa2\xa4\xea\xa4\xde\xa4\xbb\xa4\xf3\xa1\xa3";
+/* EUC-JP: "メモリーカードが壊れています。" */
+char k_gtos_mc_jp_str_card_corrupted[32] =
+    "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa4\xac"
+    "\xb2\xf5\xa4\xec\xa4\xc6\xa4\xa4\xa4\xde\xa4\xb9\xa1\xa3";
+/* EUC-JP: "フォーマットされていないメモリーカードです。" */
+char k_gtos_mc_jp_str_card_unformatted[48] =
+    "\xa5\xd5\xa5\xa9\xa1\xbc\xa5\xde\xa5\xc3\xa5\xc8\xa4\xb5\xa4\xec"
+    "\xa4\xc6\xa4\xa4\xa4\xca\xa4\xa4\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc"
+    "\xa5\xab\xa1\xbc\xa5\xc9\xa4\xc7\xa4\xb9\xa1\xa3";
+/* EUC-JP: "フォーマットしますか？" */
+char k_gtos_mc_jp_str_format_confirm[24] =
+    "\xa5\xd5\xa5\xa9\xa1\xbc\xa5\xde\xa5\xc3\xa5\xc8\xa4\xb7\xa4\xde"
+    "\xa4\xb9\xa4\xab\xa1\xa9";
+/* EUC-JP: "フォーマット中です。" */
+char k_gtos_mc_jp_str_formatting[24] =
+    "\xa5\xd5\xa5\xa9\xa1\xbc\xa5\xde\xa5\xc3\xa5\xc8\xc3\xe6\xa4\xc7"
+    "\xa4\xb9\xa1\xa3";
+/* EUC-JP: "フォーマットに失敗しました。" */
+char k_gtos_mc_jp_str_format_failed[32] =
+    "\xa5\xd5\xa5\xa9\xa1\xbc\xa5\xde\xa5\xc3\xa5\xc8\xa4\xcb\xbc\xba"
+    "\xc7\xd4\xa4\xb7\xa4\xde\xa4\xb7\xa4\xbf\xa1\xa3";
+/* EUC-JP: "フォーマットする" */
+char k_gtos_mc_jp_str_format_action[20] = "\xa5\xd5\xa5\xa9\xa1\xbc\xa5\xde\xa5\xc3\xa5\xc8\xa4\xb9\xa4\xeb";
+/* EUC-JP: "空きブロックが足りません。" */
+char k_gtos_mc_jp_str_insufficient_blocks[28] =
+    "\xb6\xf5\xa4\xad\xa5\xd6\xa5\xed\xa5\xc3\xa5\xaf\xa4\xac\xc2\xad"
+    "\xa4\xea\xa4\xde\xa4\xbb\xa4\xf3\xa1\xa3";
+/* EUC-JP: "セーブに失敗しました。" */
+char k_gtos_mc_jp_str_save_failed[24] =
+    "\xa5\xbb\xa1\xbc\xa5\xd6\xa4\xcb\xbc\xba\xc7\xd4\xa4\xb7\xa4\xde"
+    "\xa4\xb7\xa4\xbf\xa1\xa3";
+/* EUC-JP: "もう一度セーブしますか？" */
+char k_gtos_mc_jp_str_save_again_confirm[28] =
+    "\xa4\xe2\xa4\xa6\xb0\xec\xc5\xd9\xa5\xbb\xa1\xbc\xa5\xd6\xa4\xb7"
+    "\xa4\xde\xa4\xb9\xa4\xab\xa1\xa9";
+/* EUC-JP: "ゲームデータがすでに存在しています。" */
+char k_gtos_mc_jp_str_game_data_exists[40] =
+    "\xa5\xb2\xa1\xbc\xa5\xe0\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xac\xa4\xb9"
+    "\xa4\xc7\xa4\xcb\xc2\xb8\xba\xdf\xa4\xb7\xa4\xc6\xa4\xa4\xa4\xde"
+    "\xa4\xb9\xa1\xa3";
+/* EUC-JP: "上書きしますか？" */
+char k_gtos_mc_jp_str_overwrite_confirm[20] = "\xbe\xe5\xbd\xf1\xa4\xad\xa4\xb7\xa4\xde\xa4\xb9\xa4\xab\xa1\xa9";
+/* EUC-JP: "セーブ中です。" */
+char k_gtos_mc_jp_str_saving[16] = "\xa5\xbb\xa1\xbc\xa5\xd6\xc3\xe6\xa4\xc7\xa4\xb9\xa1\xa3";
+/* EUC-JP: "セーブ完了しました。" */
+char k_gtos_mc_jp_str_save_complete[24] =
+    "\xa5\xbb\xa1\xbc\xa5\xd6\xb4\xb0\xce\xbb\xa4\xb7\xa4\xde\xa4\xb7"
+    "\xa4\xbf\xa1\xa3";
+/* EUC-JP: "変更完了しました。" */
+char k_gtos_mc_rename_complete_status_jp[20] =
+    "\xca\xd1\xb9\xb9\xb4\xb0\xce\xbb\xa4\xb7\xa4\xde\xa4\xb7\xa4\xbf"
+    "\xa1\xa3";
+/* EUC-JP: "削除完了しました。" */
+char k_gtos_mc_jp_str_delete_complete[20] =
+    "\xba\xef\xbd\xfc\xb4\xb0\xce\xbb\xa4\xb7\xa4\xde\xa4\xb7\xa4\xbf"
+    "\xa1\xa3";
+/* EUC-JP: "セーブしなおす" */
+char k_gtos_mc_jp_str_retry_save[16] = "\xa5\xbb\xa1\xbc\xa5\xd6\xa4\xb7\xa4\xca\xa4\xaa\xa4\xb9";
+/* EUC-JP: "中止" */
+char k_gtos_mc_jp_str_cancel[8] = "\xc3\xe6\xbb\xdf";
+/* EUC-JP: "ロード実行しますか？" */
+char k_gtos_mc_jp_str_load_confirm[24] =
+    "\xa5\xed\xa1\xbc\xa5\xc9\xbc\xc2\xb9\xd4\xa4\xb7\xa4\xde\xa4\xb9"
+    "\xa4\xab\xa1\xa9";
+/* EUC-JP: "ロードする" */
+char k_gtos_mc_jp_str_load_action[12] = "\xa5\xed\xa1\xbc\xa5\xc9\xa4\xb9\xa4\xeb";
+/* EUC-JP: "リプレイデータがありません。" */
+char k_gtos_mc_jp_str_no_replay_data[32] =
+    "\xa5\xea\xa5\xd7\xa5\xec\xa5\xa4\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xac"
+    "\xa4\xa2\xa4\xea\xa4\xde\xa4\xbb\xa4\xf3\xa1\xa3";
+/* EUC-JP: "セッティングデータがありません。" */
+char k_gtos_mc_jp_str_no_setting_data[36] =
+    "\xa5\xbb\xa5\xc3\xa5\xc6\xa5\xa3\xa5\xf3\xa5\xb0\xa5\xc7\xa1\xbc"
+    "\xa5\xbf\xa4\xac\xa4\xa2\xa4\xea\xa4\xde\xa4\xbb\xa4\xf3\xa1\xa3";
+/* EUC-JP: "ゲームデータがありません。" */
+char k_gtos_mc_jp_str_no_game_data[28] =
+    "\xa5\xb2\xa1\xbc\xa5\xe0\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xac\xa4\xa2"
+    "\xa4\xea\xa4\xde\xa4\xbb\xa4\xf3\xa1\xa3";
+/* EUC-JP: "ロードに失敗しました。" */
+char k_gtos_mc_jp_str_load_failed[24] =
+    "\xa5\xed\xa1\xbc\xa5\xc9\xa4\xcb\xbc\xba\xc7\xd4\xa4\xb7\xa4\xde"
+    "\xa4\xb7\xa4\xbf\xa1\xa3";
+/* EUC-JP: "リプレイデータが正しくありません。" */
+char k_gtos_mc_jp_str_replay_data_invalid[36] =
+    "\xa5\xea\xa5\xd7\xa5\xec\xa5\xa4\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xac"
+    "\xc0\xb5\xa4\xb7\xa4\xaf\xa4\xa2\xa4\xea\xa4\xde\xa4\xbb\xa4\xf3"
+    "\xa1\xa3";
+/* EUC-JP: "セッティングデータが正しくありません。" */
+char k_gtos_mc_jp_str_setting_data_invalid[40] =
+    "\xa5\xbb\xa5\xc3\xa5\xc6\xa5\xa3\xa5\xf3\xa5\xb0\xa5\xc7\xa1\xbc"
+    "\xa5\xbf\xa4\xac\xc0\xb5\xa4\xb7\xa4\xaf\xa4\xa2\xa4\xea\xa4\xde"
+    "\xa4\xbb\xa4\xf3\xa1\xa3";
+/* EUC-JP: "ゲームデータが正しくありません。" */
+char k_gtos_mc_jp_str_game_data_invalid[36] =
+    "\xa5\xb2\xa1\xbc\xa5\xe0\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xac\xc0\xb5"
+    "\xa4\xb7\xa4\xaf\xa4\xa2\xa4\xea\xa4\xde\xa4\xbb\xa4\xf3\xa1\xa3";
+/* EUC-JP: "もう一度ロードしますか？" */
+char k_gtos_mc_jp_str_load_again_confirm[28] =
+    "\xa4\xe2\xa4\xa6\xb0\xec\xc5\xd9\xa5\xed\xa1\xbc\xa5\xc9\xa4\xb7"
+    "\xa4\xde\xa4\xb9\xa4\xab\xa1\xa9";
+/* EUC-JP: "ロード中です。" */
+char k_gtos_mc_jp_str_loading[16] = "\xa5\xed\xa1\xbc\xa5\xc9\xc3\xe6\xa4\xc7\xa4\xb9\xa1\xa3";
+/* EUC-JP: "ロード完了しました。" */
+char k_gtos_mc_jp_str_load_complete[24] =
+    "\xa5\xed\xa1\xbc\xa5\xc9\xb4\xb0\xce\xbb\xa4\xb7\xa4\xde\xa4\xb7"
+    "\xa4\xbf\xa1\xa3";
+/* EUC-JP: "ロードしなおす" */
+char k_gtos_mc_jp_str_retry_load[16] = "\xa5\xed\xa1\xbc\xa5\xc9\xa4\xb7\xa4\xca\xa4\xaa\xa4\xb9";
+/* EUC-JP: "中止しました。" */
+char k_gtos_mc_jp_str_cancelled[16] = "\xc3\xe6\xbb\xdf\xa4\xb7\xa4\xde\xa4\xb7\xa4\xbf\xa1\xa3";
+/* EUC-JP: "メモリーカードチェック中です。" */
+char k_gtos_mc_jp_str_checking_card[32] =
+    "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa5\xc1"
+    "\xa5\xa7\xa5\xc3\xa5\xaf\xc3\xe6\xa4\xc7\xa4\xb9\xa1\xa3";
+/* EUC-JP: "メモリーカードを抜き差ししないで下さい。" */
+char k_gtos_mc_jp_str_do_not_remove_card[44] =
+    "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa4\xf2"
+    "\xc8\xb4\xa4\xad\xba\xb9\xa4\xb7\xa4\xb7\xa4\xca\xa4\xa4\xa4\xc7"
+    "\xb2\xbc\xa4\xb5\xa4\xa4\xa1\xa3";
+/* EUC-JP: "終了" */
+char k_gtos_mc_jp_str_finish[8] = "\xbd\xaa\xce\xbb";
+/* EUC-JP: "データを調べています。" */
+char k_gtos_mc_jp_str_checking_data[24] =
+    "\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xf2\xc4\xb4\xa4\xd9\xa4\xc6\xa4\xa4"
+    "\xa4\xde\xa4\xb9\xa1\xa3";
+/* EUC-JP: "リプレイデータが異常です。" */
+char k_gtos_mc_jp_str_replay_data_error[28] =
+    "\xa5\xea\xa5\xd7\xa5\xec\xa5\xa4\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xac"
+    "\xb0\xdb\xbe\xef\xa4\xc7\xa4\xb9\xa1\xa3";
+/* EUC-JP: "セッティングデータが異常です。" */
+char k_gtos_mc_jp_str_setting_data_error[32] =
+    "\xa5\xbb\xa5\xc3\xa5\xc6\xa5\xa3\xa5\xf3\xa5\xb0\xa5\xc7\xa1\xbc"
+    "\xa5\xbf\xa4\xac\xb0\xdb\xbe\xef\xa4\xc7\xa4\xb9\xa1\xa3";
+/* EUC-JP: "ゲームデータが異常です。" */
+char k_gtos_mc_jp_str_game_data_error[28] =
+    "\xa5\xb2\xa1\xbc\xa5\xe0\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xac\xb0\xdb"
+    "\xbe\xef\xa4\xc7\xa4\xb9\xa1\xa3";
+/* EUC-JP: "もう一度調べ直しますか？" */
+char k_gtos_mc_jp_str_recheck_confirm[28] =
+    "\xa4\xe2\xa4\xa6\xb0\xec\xc5\xd9\xc4\xb4\xa4\xd9\xc4\xbe\xa4\xb7"
+    "\xa4\xde\xa4\xb9\xa4\xab\xa1\xa9";
+/* EUC-JP: "やり直す" */
+char k_gtos_mc_jp_str_retry[12] = "\xa4\xe4\xa4\xea\xc4\xbe\xa4\xb9";
+/* EUC-JP: "セッティングデータが壊れています。" */
+char k_gtos_mc_jp_str_setting_data_corrupt[36] =
+    "\xa5\xbb\xa5\xc3\xa5\xc6\xa5\xa3\xa5\xf3\xa5\xb0\xa5\xc7\xa1\xbc"
+    "\xa5\xbf\xa4\xac\xb2\xf5\xa4\xec\xa4\xc6\xa4\xa4\xa4\xde\xa4\xb9"
+    "\xa1\xa3";
+/* EUC-JP: "リプレイデータが壊れています。" */
+char k_gtos_mc_jp_str_replay_data_corrupt[32] =
+    "\xa5\xea\xa5\xd7\xa5\xec\xa5\xa4\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xac"
+    "\xb2\xf5\xa4\xec\xa4\xc6\xa4\xa4\xa4\xde\xa4\xb9\xa1\xa3";
+/* EUC-JP: "新規データとして上書きしますか？" */
+char k_gtos_mc_jp_str_overwrite_as_new_confirm[36] =
+    "\xbf\xb7\xb5\xac\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xc8\xa4\xb7\xa4\xc6"
+    "\xbe\xe5\xbd\xf1\xa4\xad\xa4\xb7\xa4\xde\xa4\xb9\xa4\xab\xa1\xa9";
+/* EUC-JP: "上書きする" */
+char k_gtos_mc_jp_str_overwrite[12] = "\xbe\xe5\xbd\xf1\xa4\xad\xa4\xb9\xa4\xeb";
+/* EUC-JP: "壊れているデータを削除しています。" */
+char k_gtos_mc_jp_str_deleting_corrupt_data[36] =
+    "\xb2\xf5\xa4\xec\xa4\xc6\xa4\xa4\xa4\xeb\xa5\xc7\xa1\xbc\xa5\xbf"
+    "\xa4\xf2\xba\xef\xbd\xfc\xa4\xb7\xa4\xc6\xa4\xa4\xa4\xde\xa4\xb9"
+    "\xa1\xa3";
+/* EUC-JP: "削除中です。" */
+char k_gtos_mc_jp_str_deleting[16] = "\xba\xef\xbd\xfc\xc3\xe6\xa4\xc7\xa4\xb9\xa1\xa3";
+/* EUC-JP: "変更中です。" */
+char k_gtos_mc_jp_str_renaming[16] = "\xca\xd1\xb9\xb9\xc3\xe6\xa4\xc7\xa4\xb9\xa1\xa3";

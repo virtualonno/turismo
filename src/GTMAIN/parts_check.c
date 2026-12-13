@@ -1,5 +1,6 @@
 #include <sys/types.h>
 #include <stdio.h>
+#include "car_setup.h"
 #include "gtmain_internal.h"
 static char k_gtmain_setting_check_part_categories[32] = {
     0x22, 0x00, 0x10, 0x00, 0x11, 0x00, 0x21, 0x00, 0x1f, 0x00, 0x20, 0x00, 0x14, 0x00, 0x23, 0x00,
@@ -35,17 +36,17 @@ int check_car_parts(unsigned short *target)
         goto read_part;
     }
 
-    if (target[15] != ((unsigned short *)g_gtmain_tune_car_record_ptr)[15])
+    if (target[15] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[13])
         same = 0;
-    if (target[17] != ((unsigned short *)g_gtmain_tune_car_record_ptr)[17])
+    if (target[17] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[15])
         same = 0;
-    if (target[2] != ((unsigned short *)g_gtmain_tune_car_record_ptr)[2])
+    if (target[2] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[0])
         same = 0;
-    if (target[6] != ((unsigned short *)g_gtmain_tune_car_record_ptr)[6])
+    if (target[6] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[4])
         same = 0;
-    if (target[8] != ((unsigned short *)g_gtmain_tune_car_record_ptr)[8])
+    if (target[8] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[6])
         same = 0;
-    if (target[12] != ((unsigned short *)g_gtmain_tune_car_record_ptr)[12])
+    if (target[12] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[10])
         same = 0;
     return -(same ^ 1) & -2;
 }

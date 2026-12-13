@@ -21,12 +21,7 @@ int carcade_begin_read(void)
     return 1;
 }
 
-extern signed char k_gtos_carcade_maker_base_entries[];
-extern char g_gtos_car_preview_selected[];
-extern signed char g_gtos_car_preview_stage[];
 extern struct CarcadeSlot g_gtos_carcade_slots[][4];
-extern int g_gtos_carcade_p2_stage_buf;
-extern int g_gtos_carcade_p1_stage_buf;
 
 void carcade_prepare_maker_slots(int selection, int bank)
 {
@@ -52,17 +47,17 @@ void carcade_prepare_maker_slots(int selection, int bank)
     offset = bank * sizeof(g_gtos_carcade_slots[0]);
     do {
         struct CarcadeSlot *slot = (struct CarcadeSlot *)(offset + (int)slotBase);
-        slot->f0 = buffer;
+        slot->texture_addr = buffer;
         archive = *archiveBase;
-        slot->f4 = archive->entries[index].f8;
+        slot->texture_unpacked_size = archive->entries[index].unpacked_size;
         buffer += archive->entries[index].size;
         buffer = (buffer + 3) & mask;
-        slot->f8 = buffer;
-        slot->f12 = archive->entries[index + 1].f8;
+        slot->model_addr = buffer;
+        slot->model_unpacked_size = archive->entries[index + 1].unpacked_size;
         buffer += archive->entries[index + 1].size;
         buffer = (buffer + 3) & mask;
         index += 2;
-        slot->f16 = 0;
+        slot->ready = 0;
         offset += sizeof(*slot);
     } while (++i < 4);
     g_gtos_car_preview_selected[bank] = 0;

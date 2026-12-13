@@ -76,7 +76,6 @@ void draw_race_status_banner(int ot, int y, RenderContext *context)
 {
     int index;
     int color;
-    int offset;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
     if (g_gtmain_finish_phase != STATUS_BANNER_PHASE_RUNNING)
@@ -109,9 +108,8 @@ void draw_race_status_banner(int ot, int y, RenderContext *context)
     if (index >= 0) {
         font_set_face(RACE_FONT_12);
         font_set_tint(color);
-        offset = index * 8;
-        font_print_string(ot, *(short *)((char *)g_gtmain_track_banner_labels + offset), y,
-                     *(int *)((char *)&g_gtmain_track_banner_text_base + offset));
+        font_print_string(ot, g_gtmain_track_banner_labels[index].x, y,
+                     (int)g_gtmain_track_banner_labels[index].text);
 #if defined(VERSION_US) || defined(VERSION_EU)
         hide_lap_checkpoint_time();
 #endif
@@ -119,6 +117,7 @@ void draw_race_status_banner(int ot, int y, RenderContext *context)
 }
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
+#include "car_physics.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 #include "race_font.h"
@@ -132,13 +131,14 @@ void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 /* Draws a car's race position: the rank (car +0x6c9, 1-based) in font 3,
    its ordinal suffix in font 2, and the box behind them. */
-void draw_race_position(int ot, int x, int y, short *box, char *car)
+void draw_race_position(int ot, int x, int y, short *box, char *car_raw)
 {
+    CarSlot *car = (CarSlot *)car_raw;
     int position;
     int suffix;
     char text[32];
 
-    position = car[0x6c9];
+    position = car->phys.rank;
     if (position >= 4) {
         suffix = 4;
     } else {
@@ -175,6 +175,7 @@ void draw_player_race_position(int ot, int car, int unused)
 #endif
 
 #if defined(VERSION_US) || defined(VERSION_EU)
+#include "car_physics.h"
 #include "race_font.h"
 extern char *g_gtmain_ordinal_suffix_table[];
 void font_set_face(int font);
@@ -182,13 +183,14 @@ void font_set_tint(unsigned int rgb);
 int font_print_string(int ot, int x, int y, int text);
 void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
-void draw_race_position(int ot, int x, int y, short *box, char *car)
+void draw_race_position(int ot, int x, int y, short *box, char *car_raw)
 {
+    CarSlot *car = (CarSlot *)car_raw;
     int position;
     char *ordinal;
     char text[2];
 
-    position = car[0x6c9];
+    position = car->phys.rank;
     if (position != 0) {
         position -= 1;
     }
@@ -457,24 +459,18 @@ int font_print_string(int ot, int x, int y, int text);
 
 static void draw_race_label_by_index(int ot, int y, int color, int index)
 {
-    int offset;
-
     font_set_face(RACE_FONT_12);
     font_set_tint(color);
-    offset = index << 3;
-    font_print_string(ot, *(short *)((char *)g_gtmain_track_banner_labels + offset), y, *(int *)((char *)&g_gtmain_track_banner_text_base + offset));
+    font_print_string(ot, g_gtmain_track_banner_labels[index].x, y, (int)g_gtmain_track_banner_labels[index].text);
 }
 
 extern struct RaceResultLabel g_gtmain_race_caption_labels[];
 
 void draw_caption(int ot, int y, int color, int index)
 {
-    int offset;
-
     font_set_face(RACE_FONT_24);
     font_set_tint(color);
-    offset = index << 3;
-    font_print_string(ot, *(short *)((char *)g_gtmain_race_caption_labels + offset), y, *(int *)((int)&g_gtmain_race_caption_text_base + offset));
+    font_print_string(ot, g_gtmain_race_caption_labels[index].x, y, (int)g_gtmain_race_caption_labels[index].text);
 }
 
 void draw_race_times(int ot)
@@ -526,9 +522,9 @@ void draw_course_map(int ot, int x, int y)
                 if (car->flags & 1) {
                     int dx, dy, sx, sy;
                     active++;
-                    dx = (((short *)&car->pose[0].pos.x)[1] * 163 >> 12) + 48;
+                    dx = ((car->pose[0].pos.x >> 16) * 163 >> 12) + 48;
                     sx = x + dx;
-                    dy = (((short *)&car->pose[0].pos.z)[1] * 163 >> 12) - 48;
+                    dy = ((car->pose[0].pos.z >> 16) * 163 >> 12) - 48;
                     sy = y - dy;
                     marker->outline.x0 = sx - 2;
                     marker->outline.y0 = sy - 2;
@@ -702,7 +698,7 @@ void draw_start_countdown(int ot, int y)
             font_printf(ot, 0x97, y, (int)g_gtmain_decimal_format, seconds);
 #endif
         } else {
-            font_print_string(ot, ((short *)g_gtmain_race_caption_labels)[0], y, ((char **)g_gtmain_race_caption_labels)[1]);
+            font_print_string(ot, g_gtmain_race_caption_labels[0].x, y, (int)g_gtmain_race_caption_labels[0].text);
         }
     }
 }
@@ -759,8 +755,8 @@ void draw_race_title_countdown(int ot, int y, int caption)
 
         font_set_face(RACE_FONT_24);
         font_set_tint(0x808080);
-        x = *(short *)((char *)g_gtmain_race_caption_labels + caption * 8);
-        text = *(int *)((char *)&g_gtmain_race_caption_text_base + caption * 8);
+        x = g_gtmain_race_caption_labels[caption].x;
+        text = (int)g_gtmain_race_caption_labels[caption].text;
         font_print_string(ot, x, y, text);
         y += 44;
     } else {

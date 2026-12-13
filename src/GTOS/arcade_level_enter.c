@@ -4,7 +4,6 @@
 #include "menu_list.h"
 
 struct MenuHdr;
-extern struct MenuHdr g_gtos_arcade_difficulty_menu;
 struct ScrollMenu;
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 void scroll_menu_set_selected(struct ScrollMenu *menu, int selected);
@@ -29,7 +28,6 @@ int arcade_level_return(void)
 /* Maker Selection screen: per-frame handler, and the model list Machine Selection shows. */
 
 struct MenuHdr;
-extern struct MenuHdr g_gtos_maker_scroll_menu_jp;
 extern char g_gtos_machine_select_screen[];
 int machine_select_items[12] = { 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0 };
 struct MenuList g_gtos_machine_select_list = { 4, 0, 256, 48, 0, (char *)machine_select_items, 0, 0, 0, 0 };

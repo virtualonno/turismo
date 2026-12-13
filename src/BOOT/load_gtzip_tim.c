@@ -13,4 +13,6 @@ void load_gtzip_tim(int clut_xy, int image_xy, GtZip *zip)
     load_tim(tim, clut_xy, -1, image_xy, -1, 1);
 }
 
+int s_boot_pad_active_pad_id;
+int g_boot_cd_param;
 unsigned char g_boot_cd_com;

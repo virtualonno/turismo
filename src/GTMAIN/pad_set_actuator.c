@@ -1,10 +1,10 @@
+#include "pad_mgr.h"
 #include "gtmain_internal.h"
 
 void pad_set_actuator(int port, int small_motor, int large_motor)
 {
-    char *base = g_gtmain_pad_driver_state;
-    char *p = (port << 3) + base;
-    p[0x13] = small_motor;
-    p[0x14] = large_motor;
-    p[0x12] = 1;
+    PadMgr *mgr = (PadMgr *)g_gtmain_pad_driver_state;
+    mgr->slots[port].v0 = small_motor;
+    mgr->slots[port].v1 = large_motor;
+    mgr->slots[port].dirty = 1;
 }

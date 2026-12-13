@@ -11,7 +11,6 @@ extern char g_gtos_eu_ctrl_steering_label[];
 #define GAUGE_LABELS g_gtos_eu_ctrl_steering_label
 #else
 extern char k_gtos_jp_ctrl_handle_label[];
-extern char k_gtos_jp_ctrl_not_avail_label[];
 #endif
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
@@ -99,17 +98,13 @@ void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, i
 }
 
 #if defined(VERSION_US)
-extern char g_gtos_us_ctrl_gauge_sublabels[];
 #define GAUGE_LABELS g_gtos_us_ctrl_steering_label
 #define GAUGE_SUBLABELS g_gtos_us_ctrl_gauge_sublabels
 #elif defined(VERSION_EU)
-extern char g_gtos_eu_ctrl_gauge_sublabels[];
 #define GAUGE_LABELS g_gtos_eu_ctrl_steering_label
 #define GAUGE_SUBLABELS g_gtos_eu_ctrl_gauge_sublabels
 #else
 extern char k_gtos_jp_ctrl_center_label[];
-extern char k_gtos_jp_ctrl_margin_label[];
-extern char k_gtos_jp_ctrl_max_label[];
 #endif
 
 int menu_pulse_channel(int channel, int scale);

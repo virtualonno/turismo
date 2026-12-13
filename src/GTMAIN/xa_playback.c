@@ -5,7 +5,6 @@
 
 /* XA streaming: play the set range from its start, restarting a stream already running. */
 
-extern unsigned char g_gtmain_xa_pending_request;
 int xa_can_start(int state);
 int cd_poll_disc_ready(void);
 void xa_set_cd_callbacks(void);

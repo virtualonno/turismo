@@ -76,6 +76,10 @@ int system_dat_load(char *path, void *buf, int size)
     return 1;
 }
 
+#if !defined(VERSION_US) && !defined(VERSION_EU)
+static int g_gtend_stream_dat_lba;
+#endif
+
 int cd_find_file(char *name, CdlFILE *file);
 
 void stream_dat_locate(void)

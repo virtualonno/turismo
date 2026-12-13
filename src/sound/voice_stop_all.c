@@ -15,7 +15,7 @@ void voice_stop_all(void)
     struct Voice *v;
 
     g_sound_initialized = 0;
-    for (i = 0, v = g_sound_voices; i < 24; i++, v++) {
+    for (i = 0, v = g_sound_voice_state.voices; i < 24; i++, v++) {
         v->dirty = 2;
         v->vol.word = 0;
         v->stop = 1;

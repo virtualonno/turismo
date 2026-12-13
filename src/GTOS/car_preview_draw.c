@@ -3,6 +3,7 @@
 #include "camera_view.h"
 #include "car_model_render.h"
 #include "gt_render.h"
+#include "psx_hw.h"
 #include "gtos_internal.h"
 
 void camera_build_frustum(void *);
@@ -35,7 +36,7 @@ void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     CamCfg cfg;
     CamCfg *cfgp = &cfg;
     VECTOR offset;
-    CarPreviewScratch *sp = (CarPreviewScratch *)0x1f800000;
+    CarPreviewScratch *sp = (CarPreviewScratch *)PSX_SCRATCHPAD_ADDR;
     ObjXform *obj = &sp->obj_xf;
 
     cfg.x0 = 0;
@@ -88,7 +89,7 @@ void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     vec_sub((VECTOR *)sp->obj_xf.pos, (VECTOR *)sp->obj_xf.pos, &offset);
     sp->flip_cull = 0;
     sp->ot = (unsigned int *)ot;
-    car_body_render((CarBodyRenderCtx *)sp, (CarLodTable *)((char *)car + 60), 1);
+    car_body_render((CarBodyRenderCtx *)sp, (CarLodTable *)&((struct ModelSet *)car)->count, 1);
 }
 
 struct CarPreviewPose {

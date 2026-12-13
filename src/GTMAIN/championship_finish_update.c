@@ -1,12 +1,6 @@
 #include "gtmain_internal.h"
 #include "car_physics.h"
 
-extern short g_gtmain_finish_phase_timer;
-extern short g_gtmain_finish_phase;
-extern unsigned char g_gtmain_session_exit_code;
-extern char g_gtmain_mirror_render_enable;
-extern int replay_mode;
-extern int frame_rate;
 void finish_input_recording(void);
 void snapshot_race_standings(void);
 void sort_championship_standings(void);
@@ -103,9 +97,7 @@ void championship_finish_update(void)
     g_gtmain_finish_phase_timer = count;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_loc_string_block[];
-#else
+#ifndef VERSION_WEST
 const unsigned char replay_label[8] = "REPLAY";
 const unsigned char next_label[8] = "NEXT";
 #endif
@@ -141,10 +133,7 @@ void championship_result_draw(void *ot, int page, int prompt)
     draw_choice_footer_bar(ot);
 }
 
-extern void *g_gtmain_ot_cur_prio2_hud;
 extern char g_gtmain_car_slots[];
-extern int g_gtmain_active_stage_phase;
-extern unsigned char g_gtmain_active_series_or_license_class;
 void draw_wheel_icon(unsigned int *ot, int x, int y, CarSlot *car);
 void draw_lap_time_banner(void);
 void draw_caption(int ot, int y, int color, int index);

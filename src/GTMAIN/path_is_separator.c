@@ -31,20 +31,23 @@ char *path_resolve(char *dst, const char *src)
     if (len != 1) {
         p[len++] = '/';
     }
-    started = 0;
-    while ((c = *src) != 0) {
+    for (started = 0; (c = *src) != 0; started = 1) {
         if (path_is_separator(c)) {
             if (!started) {
                 p[0] = '/';
                 len = 1;
             }
             src++;
-        } else if (c == '.') {
+            continue;
+        }
+        if (c == '.') {
             c = src[1];
             if (c == 0) {
                 src++;
+                continue;
             } else if (path_is_separator(c)) {
                 src += 2;
+                continue;
             } else if (c == '.') {
                 if (!path_is_separator(src[2])) {
                     break;
@@ -56,27 +59,23 @@ char *path_resolve(char *dst, const char *src)
                     }
                 }
                 src += 3;
-            } else {
-                goto copy;
-            }
-        } else {
-        copy:
-            while ((c = *src) != 0) {
-                if (len >= 124) {
-                    errno = 78;
-                    return 0;
-                }
-                src++;
-                if (c == '\\') {
-                    c = '/';
-                }
-                p[len++] = c;
-                if (c == '/') {
-                    break;
-                }
+                continue;
             }
         }
-        started = 1;
+        while ((c = *src) != 0) {
+            if (len >= 124) {
+                errno = 78;
+                return 0;
+            }
+            src++;
+            if (c == '\\') {
+                c = '/';
+            }
+            p[len++] = c;
+            if (c == '/') {
+                break;
+            }
+        }
     }
     p[len] = 0;
     errno = 0;

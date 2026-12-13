@@ -8,6 +8,12 @@
 #include <libapi.h>
 #include "cd_read_async.h"
 
+static unsigned char **g_cd_ring_ptrs;
+static unsigned char *g_cd_ring_cur_dst;
+static int g_cd_ring_write_idx;
+static int g_cd_ring_queued_cnt;
+static int g_cd_ring_rem_sectors;
+
 /* Look up a disc file by path in the ISO 9660 directory and fill in its CdlFILE. */
 
 extern unsigned char g_gtmenu_cd_disc_ready_state;
@@ -143,30 +149,25 @@ int cd_lz_wait_sector(void)
 {
     int buffered;
     int idle;
-    int result;
 
     buffered = g_cd_ring_queued_cnt;
     idle = 0;
-    if (buffered != 0) {
-        goto consume_sector;
+    if (buffered == 0) {
+        do {
+            idle = cd_is_idle_gtmenu();
+        } while (idle == 0 && g_cd_ring_queued_cnt == 0);
+        if (g_cd_ring_queued_cnt == 0)
+            return -1;
     }
-    do {
-        idle = cd_is_idle_gtmenu();
-    } while (idle == 0 && g_cd_ring_queued_cnt == 0);
-    if (g_cd_ring_queued_cnt != 0) {
-consume_sector:
-        EnterCriticalSection();
-        g_cd_ring_queued_cnt -= 0x1;
-        ExitCriticalSection();
-        if (idle != 0 && g_cd_ring_rem_sectors != 0) {
-            cd_read_start_lba(g_gtmenu_cd_cur_sector_lba);
-            result = 0;
-        } else {
-            result = 0;
-        }
-    } else {
-        result = -1;
+    EnterCriticalSection();
+    g_cd_ring_queued_cnt -= 0x1;
+    ExitCriticalSection();
+    if (idle != 0 && g_cd_ring_rem_sectors != 0) {
+        cd_read_start_lba(g_gtmenu_cd_cur_sector_lba);
     }
-    return result;
+    return 0;
 }
 #endif
+
+#define CD_RING_STATIC_STORAGE
+#include "cd_read_lz_stream.inc"

@@ -1,6 +1,5 @@
 #include "gt_screen_descriptor.h"
 #include "gtmain_internal.h"
-extern struct GTScreenDescriptor speed_test_results_screen;
 
 /* The max-speed test's result screen: the run's top speed and its rank among the records. */
 int show_max_speed_result(int speed, int rank, int records)

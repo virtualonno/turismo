@@ -11,8 +11,6 @@
 
 /* Speed-test results screen update: turns the car, steps the timed reveal and,
    on a button press, goes to name entry for a ranked result. */
-extern struct GTScreenDescriptor name_entry_screen;
-extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 
 enum {
     SPEED_TEST_STEP_TITLE_SFX = 0,
@@ -73,29 +71,13 @@ int speed_test_result_update(void)
 extern char g_gtmain_fmt_speed_kmh[];
 #endif
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char k_gtmain_str_result[];
-extern char k_gtmain_str_you_get_new_record[];
 extern char k_gtmain_str_time[];
-extern char k_gtmain_str_ranking[];
 extern char k_gtmain_str_max_speed[];
-extern char k_gtmain_str_out_of_ranking[];
-extern char k_gtmain_fmt_rank_th[];
-extern char k_gtmain_str_ordinal_1st[];
-extern char k_gtmain_str_ordinal_2nd[];
-extern char k_gtmain_str_ordinal_3rd[];
-#endif
-extern struct GTScreenDescriptor speed_test_results_screen;
-extern char k_gtmain_empty_label_str[];
-extern short g_gtmain_player_car_ids[];
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_loc_string_block[];
-extern char *g_gtmain_west_rank_ordinal_ptrs[];
 #endif
 void result_start_music(int mode);
 int car_name_by_index(int car_index);
 char *format_race_time(char *buf, unsigned int time_ms);
 
-extern char k_gtmain_podium_rank_color_table[][4];
 void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int slide, int record, int lap, int alternate);
 void draw_text_slide_in_fast(int ctx, int x, int y, char *text, int brightness, int frames, int color);
 void result_draw_names(int ot, int x, int y, int brightness);
@@ -243,7 +225,6 @@ int speed_test_result_init(void)
    confirming writes the name into the new records, and its drawing. */
 KbState name_entry_keyboard = { 0, 0, { 0, 0 }, 0, 0xffff, 3, 0, 0 };
 void keyboard_draw(int ot, KbState *edit, int x, int y, int shade);
-
 
 enum {
     NAME_ENTRY_KB_CANCEL = -2,
@@ -421,12 +402,6 @@ int name_entry_init(void)
     return 0;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_str_results_title[];
-#else
-extern char k_gtmain_str_result[];
-#endif
-
 int result_update(void);
 int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int fade);
 int result_screen_init(void);
@@ -487,7 +462,6 @@ struct GTScreenDescriptor name_entry_screen = {
 };
 
 extern char g_gtmain_menu_work_area[];
-extern struct GTScreenDescriptor g_gtmain_menu_root_screen_desc;
 
 int race_menu_run_loop_eu(void);
 int race_menu_run_loop(void);

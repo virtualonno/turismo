@@ -45,14 +45,17 @@ typedef struct {
 
 int movie_ring_read_sector(MovieRing *s)
 {
-    int raw[10];
+    union {
+        int words[10];
+        unsigned short shorts[20];
+    } raw;
     StrHdr *hdr;
     unsigned int m0, m1;
 
-    CdGetSector(raw, 10);
-    m0 = ((unsigned short *)raw)[4];
-    m1 = ((unsigned short *)raw)[5];
-    hdr = (StrHdr *)&raw[2];
+    CdGetSector(raw.words, 10);
+    m0 = raw.shorts[4];
+    m1 = raw.shorts[5];
+    hdr = (StrHdr *)&raw.words[2];
     if (!(m0 == 0x160 && m1 == 0x5349)) {
         return 0;
     }

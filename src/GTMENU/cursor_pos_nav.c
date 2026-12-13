@@ -6,8 +6,6 @@
 #include "gtmenu_internal.h"
 
 #ifndef VERSION_US
-extern short g_gtmenu_pointer_x;
-extern short g_gtmenu_pointer_y;
 int cursor_hit_test_rects(int x, int y);
 
 int move_cursor_pos(short x, short y)
@@ -19,8 +17,6 @@ int move_cursor_pos(short x, short y)
 #endif
 
 /* Cursor navigation: save the cursor position in the current rect list. */
-
-extern NavRectState g_gtmenu_nav_rect_state;
 
 void save_cursor_rect_pos(short x, short y)
 {

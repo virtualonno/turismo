@@ -1,3 +1,4 @@
+#include "replay_record.h"
 #include "game_mode.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
@@ -33,7 +34,7 @@ int game_data_pack(int dst_buf)
 
 int replay_block_byte_size(char *replay)
 {
-    return ((unsigned short *)replay)[0x34c / 2] + 0x356 & -4;
+    return ((Replay *)replay)->length + 0x356 & -4;
 }
 
 int replay_total_byte_size(void)
@@ -42,8 +43,8 @@ int replay_total_byte_size(void)
     int size = replay_block_byte_size((char *)data);
     int extra = 0;
 
-    if (data[817] == 2)
-        extra = replay_block_byte_size((char *)(data + 9044));
+    if (((Replay *)data)->mode == GAME_MODE_2P_BATTLE)
+        extra = replay_block_byte_size((char *)(data + sizeof(Replay)));
     return size + extra;
 }
 
@@ -51,7 +52,7 @@ int replay_total_byte_size(void)
 
 void copy_replay_buffer(char *dst, char *src, int len)
 {
-    crt_memset(dst, 0, 0x2354);
+    crt_memset(dst, 0, sizeof(Replay));
     crt_memcpy(dst, src, len);
 }
 
@@ -68,7 +69,7 @@ void load_as_replay(char *buf, int unused)
 {
     int n = replay_block_byte_size(buf);
     copy_replay_buffer(g_gtmain_replay_primary_buf, buf, n);
-    if ((unsigned char)buf[817] == 2) {
+    if (((Replay *)buf)->mode == GAME_MODE_2P_BATTLE) {
         buf += n;
         copy_replay_buffer(g_gtmain_replay_ghost_buf, buf, replay_block_byte_size(buf));
     }
@@ -80,7 +81,7 @@ void save_replay_buffer(char *dst)
     int n = replay_block_byte_size(src);
     crt_memcpy(dst, src, n);
     if (g_gtmain_replay_primary_event_kind == GAME_MODE_2P_BATTLE) {
-        int n2 = replay_block_byte_size(g_gtmain_replay_primary_buf + 9044);
-        crt_memcpy(dst + n, g_gtmain_replay_primary_buf + 9044, n2);
+        int n2 = replay_block_byte_size(g_gtmain_replay_primary_buf + sizeof(Replay));
+        crt_memcpy(dst + n, g_gtmain_replay_primary_buf + sizeof(Replay), n2);
     }
 }

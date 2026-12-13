@@ -13,7 +13,7 @@
 #include "system_dat.h"
 
 #include "cd_directory.h"
-extern char g_gtmenu_west_cd_root_buf[];
+static char g_gtmenu_west_cd_root_buf[0x800];
 extern unsigned char g_gtmenu_gtos_player_state[];
 void load_notices_dat();
 void gtmenu_sound_init();

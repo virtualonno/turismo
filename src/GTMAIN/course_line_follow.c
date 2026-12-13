@@ -1,5 +1,6 @@
 #include "car_physics.h"
 #include "course_line.h"
+#include "ai_params.h"
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
 
@@ -30,15 +31,15 @@ static void course_line_update_target_speed(CarPhys *car)
     CarCfg *cfg = &car->cfg;
     CourseLineWaypoint *segs = lh->segs;
 
-    car->f77a = car->f77b;
+    car->f77a = car->next_segment_type;
     car->f77c = car->f780;
     if (car->line_seg != count) {
-        car->f77b = segs[car->line_seg].f00;
+        car->next_segment_type = segs[car->line_seg].segment_type;
     } else {
-        car->f77b = COURSE_LINE_SEG_STRAIGHT;
+        car->next_segment_type = COURSE_LINE_SEG_STRAIGHT;
     }
 
-    switch (car->f77b) {
+    switch (car->next_segment_type) {
     case COURSE_LINE_SEG_STRAIGHT:
         car->f780 = cfg->top_speed;
         break;
@@ -87,9 +88,9 @@ static void course_line_update_target_speed(CarPhys *car)
                 }
             }
             sq = fixed_sqrt(v, 6);
-            idx = FMUL((short)((Sub6AC *)car->f6ac)->f02, (unsigned int)sq) + ((Sub6AC *)car->f6ac)->f04;
+            idx = FMUL((short)((AiParams *)car->f6ac)->corner_speed_scale, (unsigned int)sq) + ((AiParams *)car->f6ac)->corner_speed_bias;
             car->f780 = idx;
-            mode = ((CourseLineRubberbandMode *)&g_gtmain_ai_rubberband_mode)->mode;
+            mode = g_gtmain_boost_and_tire_tune_bytes[2];
             if (mode == 1) {
                 car->f780 = FMUL((short)car->ai_speed_catchup, idx);
             } else if (mode == 2) {
@@ -156,7 +157,7 @@ int course_line_sample(int line_idx, int hint_idx, int pos, int *out_x, int *out
         }
     }
 
-    if (segs[i0].f00 == COURSE_LINE_SEG_STRAIGHT) {
+    if (segs[i0].segment_type == COURSE_LINE_SEG_STRAIGHT) {
         int x0 = segs[i0].x;
         int dx = segs[i1].x - x0;
         int y0 = segs[i0].y;
@@ -254,13 +255,13 @@ void course_line_sync_waypoint(CarPhys *car)
         }
     }
     if (car->line_seg == 0) {
-        car->f77b = COURSE_LINE_SEG_STRAIGHT;
+        car->next_segment_type = COURSE_LINE_SEG_STRAIGHT;
     } else {
         int prev = car->line_seg + n - 1;
         while (prev >= n) {
             prev -= n;
         }
-        car->f77b = (unsigned char)secs[prev].f00;
+        car->next_segment_type = (unsigned char)secs[prev].segment_type;
     }
     course_line_update_target_speed(car);
 }
@@ -286,7 +287,7 @@ static void course_line_sync_open(CarPhys *car)
             break;
         }
     }
-    car->f77b = COURSE_LINE_SEG_STRAIGHT;
+    car->next_segment_type = COURSE_LINE_SEG_STRAIGHT;
     car->f77a = COURSE_LINE_BRAKE_NONE;
     v = sub->top_speed;
     car->f780 = v;
@@ -327,7 +328,7 @@ void course_line_check_braking(CarPhys *car, int unused)
     if (car->f77a == COURSE_LINE_BRAKE_FROM_STRAIGHT || car->f77a == COURSE_LINE_BRAKE_FROM_CORNER) {
         return;
     }
-    if (car->f77b == COURSE_LINE_SEG_STRAIGHT) {
+    if (car->next_segment_type == COURSE_LINE_SEG_STRAIGHT) {
         return;
     }
     if (car->fwd_speed <= car->f780) {
@@ -346,7 +347,7 @@ void course_line_check_braking(CarPhys *car, int unused)
         inv_dec = 0x1000000 / (((((short)sum >> 2) * cfg->peak_grip_accel) / 4096) << 1);
     }
 
-    dec = cfg->c4cc;
+    dec = cfg->inv_brake_decel;
     if (dec >= inv_dec) {
         dec = inv_dec;
         car->brake_grip_ratio = 4096;
@@ -355,7 +356,7 @@ void course_line_check_braking(CarPhys *car, int unused)
     }
 
     req_dist = FMUL(brk_energy, dec);
-    grip_val = ((Sub6AC *)car->f6ac)->f00;
+    grip_val = ((AiParams *)car->f6ac)->brake_grip_scale;
     req_dist = (int)(((long long)req_dist << 12) / grip_val);
     car->brake_grip_ratio = (car->brake_grip_ratio * grip_val) / 4096;
     if (car->brake_grip_ratio > 4096) {
@@ -414,11 +415,9 @@ int car_set_drive_mode(CarPhys *car, int mode)
         car->ai_recovery_state = 0;
     case DRIVE_FINISHED:
     default:
-        if (car->drive_mode == DRIVE_PIT_IN)
-            goto rejoin;
-        if (car->drive_mode == DRIVE_PIT_STOP || car->drive_mode == DRIVE_PIT_OUT) {
+        if (car->drive_mode == DRIVE_PIT_IN ||
+            (car->drive_mode == DRIVE_PIT_STOP || car->drive_mode == DRIVE_PIT_OUT)) {
     case DRIVE_MODE_5:
-        rejoin:
             line = course_line_pick(6);
             car_set_line((int)car, line);
         } else if (car->state == DRIVE_CAR_STATE_PLAYER &&
@@ -568,7 +567,7 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
             return;
         }
         {
-            int target = entries[car->f69f].course_dist - 0x140000;
+            int target = entries[car->pit_entry_index].course_dist - 0x140000;
             if (prev_dist < target && cur_dist >= target) {
                 if (car->fwd_speed <= 0x1e8fb) {
                     car_set_drive_mode(car, DRIVE_PIT_STOP);
@@ -601,7 +600,7 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
                     worn++;
                 }
             }
-            target = entries[car->f69f].course_dist;
+            target = entries[car->pit_entry_index].course_dist;
             if (worn != 0 && prev_dist < target && cur_dist >= target) {
                 car_reset(car);
                 if (g_gtmain_pit_menu_stage_flag != 0) {
@@ -615,7 +614,7 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
                 car->flags_3a &= 0xfb;
             }
 #else
-            int target = entries[car->f69f].course_dist;
+            int target = entries[car->pit_entry_index].course_dist;
             if (prev_dist < target && cur_dist >= target) {
                 car_reset(car);
                 if (g_gtmain_pit_menu_stage_flag != 0) {
@@ -661,7 +660,7 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
                 car->flags_3a &= 0xf7;
             } else if (cur_dist >= warn_dist) {
                 if (lap_done == 0) {
-                    if ((car->f7ae & 0xf) == 15) {
+                    if ((car->pedal_levels & 0xf) == 15) {
                         car_set_notice(car, 5, 0);
                     } else {
                         car_set_notice(car, 4, 0);

@@ -4,7 +4,7 @@
 #include "ot_layer.h"
 #include "gtend_internal.h"
 
-OtPool g_gtend_ot_pool_state;
+GtendOtPool g_gtend_ot_pool_state;
 
 void ot_pool_setup(unsigned long *ot0, unsigned long *ot1, unsigned int limit)
 {

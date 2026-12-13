@@ -144,19 +144,20 @@ int tune_part_summary_input(void)
             switch (ret = setup_page_select(
                         (struct SetupPage *)tune_group_menu(*kind),
                         (PadState *)input->selection)) {
-            case SCROLL_MENU_CANCEL:
-                goto back;
             case SCROLL_MENU_NONE:
                 if (input->pressed & 0x400) {
                     menu_play_sfx(1);
                     result = 5;
                     menu_stack_replace(&tune_setup_screen);
                     *state = 0;
-                } else if (input->pressed & 0x80) {
-                back:
-                    menu_play_sfx(3);
-                    *(char *)&g_gtmain_tune_submenu_state = 0;
+                    break;
                 }
+                if (!(input->pressed & 0x80))
+                    break;
+                /* fall through */
+            case SCROLL_MENU_CANCEL:
+                menu_play_sfx(3);
+                *(char *)&g_gtmain_tune_submenu_state = 0;
                 break;
             default:
                 index = ret;

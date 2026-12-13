@@ -41,7 +41,7 @@ void car_wheels_render(char *ctx, WheelSpec *spec, int bank_in, int steer, int s
         } else {
             yaw += 1024;
         }
-        rotation_from_yxz((short *)(ctx + 960), (short)yaw, (short)pitch, (short)bank);
+        rotation_from_yxz(((WheelTransformCtx *)ctx)->wheel.mat, (short)yaw, (short)pitch, (short)bank);
         wheel_apply_matrix((WheelTransformCtx *)ctx, aspect);
         px = wp->vx;
         py = wp->vy;

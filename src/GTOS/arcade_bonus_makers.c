@@ -1,3 +1,4 @@
+#include "gtos_internal.h"
 #include "arcade_bonus.h"
 #include "arcade_unlock.h"
 #include "menu_list.h"
@@ -22,8 +23,6 @@ int arcade_bonus_maker_count(void)
 
 /* Arcade Mode Ending Movie unlock: every arcade entry from 4 to 11 has all three of its
    results at 2 or more. */
-
-extern unsigned char g_gtmain_arcade_records_bss[];
 
 int arcade_ending_unlocked(void)
 {

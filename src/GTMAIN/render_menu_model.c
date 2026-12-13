@@ -6,6 +6,7 @@
 #include "gtmain_internal.h"
 #include "camera_view.h"
 #include "gt_render.h"
+#include "psx_hw.h"
 
 void set_camera(RenderCtx *ctx, CameraPose *cam);
 void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb);
@@ -39,7 +40,7 @@ void render_menu_model(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     MenuModelCameraCfg cfg;
     CameraPose *cfgp = &cfg.pose;
     VECTOR offset;
-    ScratchCtx3C6 *sp = (ScratchCtx3C6 *)0x1f800000;
+    ScratchCtx3C6 *sp = (ScratchCtx3C6 *)PSX_SCRATCHPAD_ADDR;
     ObjXform *obj = &sp->obj_xf;
 
     cfg.pose.view.x0 = 0;

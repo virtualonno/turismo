@@ -3,10 +3,6 @@
 #include "race_timing.h"
 #include "gtmain_internal.h"
 
-extern short lap_time_display_frames;
-extern int g_gtmain_race_clock_ticks;
-extern short g_gtmain_race_lap_limit;
-extern short g_gtmain_finish_phase;
 extern short g_gtmain_car0_lap_count;
 extern char g_gtmain_car_slots[];
 

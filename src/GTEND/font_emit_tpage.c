@@ -1,6 +1,7 @@
 #include "psx_hw.h"
 #include "gtend_internal.h"
 #include "font_glyph.h"
+#include "gt_render.h"
 /* Links a texture page command for the font's page (halfword 5 of its state) after
    ot, keeping GPUSTAT's dither and draw-to-display bits; returns the packet. */
 
@@ -70,9 +71,9 @@ void font_render_string(BitmapFontState *fs, void *ot, int x, int y, char *s)
             p->h = gh;
             p->uv = w0;
             p->tpage = clut;
-            __asm__ volatile("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(cur_ot));
-            __asm__ volatile("swl %0, 2(%1)" : : "r"(link), "r"(cur_ot) : "memory");
-            __asm__ volatile("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
+            LWL_OFF(ot_next, cur_ot, 2);
+            SWL_OFF(link, cur_ot, 2);
+            SWL_OFF(ot_next, p, 2);
             p++;
         }
         row = kerns[c];

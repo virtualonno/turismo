@@ -1,5 +1,6 @@
 #include "font_glyph.h"
 #include "gtmain_internal.h"
+#include "gt_render.h"
 
 static void font_draw_text_spaced(BitmapFontState *font, void *ot, int x, int y, char *text, int spacing)
 {
@@ -43,7 +44,7 @@ static void font_draw_text_spaced(BitmapFontState *font, void *ot, int x, int y,
             packet->tpage = tpage;
             sh = (unsigned int)packet << 8;
             __asm__ volatile("lwl %0, 0(%1)" : "=r"(link) : "r"((char *)head + 2));
-            __asm__ volatile("swl %0, 2(%1)" : : "r"(sh), "r"(head) : "memory");
+            SWL_OFF(sh, head, 2);
             __asm__ volatile("swl %0, 0(%1)" : : "r"(link), "r"((char *)packet + 2) : "memory");
             packet++;
         }

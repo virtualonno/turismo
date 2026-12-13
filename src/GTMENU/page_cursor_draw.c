@@ -116,7 +116,6 @@ int hit_test_cursor(void)
 
 static short saved_x[2] = {0, 0};
 static short saved_y[2] = {0, 0};
-extern int g_gtmenu_bg_redraw_flag;
 struct CursorState {
     char lead_padding[24];
     unsigned char bg_saved;
@@ -196,7 +195,6 @@ void store_cursor_pos(int x, int y, int by_field)
     }
 }
 
-extern PageBounds g_gtmenu_page_default_bounds;
 extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
 void draw_link_underline(void *ot, PageLinkUnderlineRect r);
@@ -217,7 +215,7 @@ void draw_page_text(void *ot, PageTextDrawNode **node_p)
     }
     (*node_p)->flags |= 0x80000000;
 
-    if (*g_gtmenu_page_cursor_state.f68 == 0x8001) {
+    if (*g_gtmenu_page_cursor_state.prev_node_type == 0x8001) {
         apply_text_align();
     }
 
@@ -226,7 +224,7 @@ void draw_page_text(void *ot, PageTextDrawNode **node_p)
     r.y = g_gtmenu_page_cursor_state.cur_y;
 
     if (g_gtmenu_page_cursor_state.flags & 0x100) {
-        g_gtmenu_page_cursor_state.cur_color = g_gtmenu_page_cursor_state.link_color;
+        g_gtmenu_page_cursor_state.cur_color = g_gtmenu_page_cursor_state.active_link_color;
     }
 
     while ((*node_p)->text[idx] != 0) {
@@ -249,7 +247,7 @@ void draw_page_text(void *ot, PageTextDrawNode **node_p)
 
             if (g_gtmenu_page_cursor_state.flags & 0x100) {
                 draw_link_underline(ot, r);
-                add_page_link_rect(*(struct PageLinkRectBounds *)&r, (struct PageLinkSource *)g_gtmenu_page_cursor_state.f64);
+                add_page_link_rect(*(struct PageLinkRectBounds *)&r, (struct PageLinkSource *)g_gtmenu_page_cursor_state.link_source);
             }
             if (g_gtmenu_page_cursor_state.flags & 0x40000) {
                 draw_link_underline(ot, r);
@@ -261,7 +259,7 @@ void draw_page_text(void *ot, PageTextDrawNode **node_p)
                 r.y = g_gtmenu_page_cursor_state.cur_y;
             } else if (g_gtmenu_page_cursor_state.flags & 0x38) {
                 g_gtmenu_page_cursor_state.flags &= ~0x38;
-                g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.f72;
+                g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.image_bottom;
                 r.y = g_gtmenu_page_cursor_state.cur_y;
                 g_gtmenu_page_cursor_state.font.left = g_gtmenu_page_default_bounds.left;
                 g_gtmenu_page_cursor_state.cur_x = g_gtmenu_page_default_bounds.left;
@@ -282,12 +280,12 @@ void draw_page_text(void *ot, PageTextDrawNode **node_p)
     if (g_gtmenu_page_cursor_state.flags & 0x100) {
         draw_link_underline(ot, r);
         g_gtmenu_page_cursor_state.cur_color = saved_color;
-        add_page_link_rect(*(struct PageLinkRectBounds *)&r, (struct PageLinkSource *)g_gtmenu_page_cursor_state.f64);
+        add_page_link_rect(*(struct PageLinkRectBounds *)&r, (struct PageLinkSource *)g_gtmenu_page_cursor_state.link_source);
     }
     if (g_gtmenu_page_cursor_state.flags & 0x40000) {
         draw_link_underline(ot, r);
     }
-    if (*g_gtmenu_page_cursor_state.f68 == 0x8001 && (g_gtmenu_page_cursor_state.f6C->flags & 0x40)) {
+    if (*g_gtmenu_page_cursor_state.prev_node_type == 0x8001 && (g_gtmenu_page_cursor_state.last_image->flags & 0x40)) {
         g_gtmenu_page_cursor_state.font.right = g_gtmenu_page_default_bounds.right;
     }
     g_gtmenu_page_cursor_state.flags &= ~0x20;
@@ -298,9 +296,7 @@ typedef struct {
     PageCursorPoint pos;
 } PageLinkAreaAnchor;
 
-
 int load_mdec_image(void *path, RECT *rect);
-void draw_page_rect(unsigned int *ot, unsigned int color, PageRect r);
 PageCursorPoint load_page_tim_tex(ImgNode *node, int clut_xy, int img_xy);
 PageCursorPoint draw_page_cached_image(void *ot, PageImage *image);
 

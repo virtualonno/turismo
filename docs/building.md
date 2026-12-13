@@ -72,17 +72,15 @@ Alongside the default `-O1` scheduled `-mhard-float` baseline and secondary `-O2
 
 | Recipe | Flags | Observed Role / Mechanism |
 | --- | --- | --- |
-| **Default (`o1_s_nr_hf`)** | `-O1 -fschedule-insns -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char` | Primary baseline covering the vast majority of `BOOT`, `GTEND`, `GTMENU`, `src/common/`, and non-UI `GTMAIN`/`GTOS` units. |
-| **`o2_hf`** | `-O2 -mhard-float -G0 -mmips-as -fsigned-char` | Secondary `-O2` zone covering the UI layer, MDEC decoders, `src/crt_start.c`, mini-CRT (`crt_getcwd.c`, `crt_strlcpy.c`), and remaining `-O2` units (`200` units). |
-| **`o1_s2_hf`** | `-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char` | Post-reload scheduling only (`18` units: frustum culling, `clip_poly_*`, `course_block_matrix.c`, `draw_rect_outline.c`, etc.). |
-| **`o1_s_nr_hf_fa`** | `-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char` | Minimal `-fforce-addr` exceptions on the `-O1` baseline (`21` units). |
-| **`o2_hf_fa`** | `-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char` | Minimal `-fforce-addr` exceptions on the `-O2` zone (`17` `GTMAIN`/`GTOS` units). |
-| **`o2_hf_fa_nr`** | `-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char` | `-O2 -mhard-float -fforce-addr` without post-loop CSE rerun (`3` units). |
+| **Default (`o1_s_nr_hf`)** | `-O1 -fschedule-insns -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char` | Primary baseline covering the vast majority of `BOOT`, `GTEND`, `GTMENU`, `src/common/`, and non-UI `GTMAIN`/`GTOS` units (including the 3D renderers). |
+| **`o2_hf`** | `-O2 -mhard-float -G0 -mmips-as -fsigned-char` | Secondary `-O2` zone covering the UI layer, MDEC decoders, `src/crt_start.c`, mini-CRT (`crt_getcwd.c`, `crt_strlcpy.c`), and remaining `-O2` units (`174` units). |
+| **`o1_s2_hf`** | `-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char` | Post-reload scheduling only (`15` units: frustum culling, `clip_poly_*`, `course_block_matrix.c`, `draw_rect_outline.c`, etc.). |
+| **`o1_s_nr_hf_fa`** | `-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char` | Single `-fforce-addr` exception on the `-O1` baseline (`1` unit). |
+| **`o2_hf_fa`** | `-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char` | Minimal `-fforce-addr` exceptions on the `-O2` zone (`11` `GTMAIN`/`GTOS` units). |
+| **`o2_hf_fa_nr`** | `-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char` | `-O2 -mhard-float -fforce-addr` without post-loop CSE rerun (`1` unit). |
 | **`o2_hf_nosr_nr`** | `-O2 -fno-strength-reduce -fno-rerun-cse-after-loop -mhard-float -G0 -mmips-as -fsigned-char` | Historic GCC 2.7.2 `-fno-strength-reduce` + `-fno-rerun-cse-after-loop` recipe matching the merged `src/GTMAIN/championship_standings_draw.c` TU across JP, US, and EU (`1` unit). |
-| **`o1_sched`** | `-O1 -fschedule-insns -fschedule-insns2 -frerun-cse-after-loop -fsigned-char -G0 -mmips-as` | Remaining `-frerun-cse-after-loop` units (`15` units). |
-| **`o1_s_nr_sf`** | `-O1 -fschedule-insns -fschedule-insns2 -G0 -mmips-as -fsigned-char` | Soft-float-sensitive renderers and units awaiting C refactoring off `-msoft-float` (`13` units). |
-| **`o2_sf_orig`** | `-O2 -G0 -mmips-as -fsigned-char` | Minimal `-O2` soft-float exceptions (`3` units). |
-| **`o1_s_nr_sf_fa`** | `-O1 -fschedule-insns -fschedule-insns2 -fforce-addr -fsigned-char -G0 -mmips-as` | Single soft-float `-fforce-addr` exception (`src/GTMENU/load_background_image.c`). |
+| **`o2_sf_orig`** | `-O2 -G0 -mmips-as -fsigned-char` | Minimal `-O2` soft-float exceptions (`2` units). |
+| **`crt_exit` / `crt_ctors` / `crt_tail` / `crt_cursor`** | `-O2 -mhard-float -G0 -mmips-as -fsigned-char` (`-O00` asflags; `-fno-schedule-insns2` for `ctors.c`; `-membedded-pic` for `text_tail.c`; IDO 7.1 for `sprintf_cursor.c`) | Pure-C mini-CRT exit, global constructors/destructors, and runtime state units under `src/crt/` (`5` units). |
 | **`libgcc2`** | `-O2 -G0 -fsigned-char` (assembled with `aspsx-2.67-win32`, divide checks enabled) | `src/crt/libgcc2.c` (`__negdi2`, `__udivmoddi4`). |
 
 Key byte-deciding compiler, assembler, and hardware-operation habits:

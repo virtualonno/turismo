@@ -15,7 +15,6 @@ void menu_list_reset(struct MenuList *list);
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtos_car_spec_sprite_idx_04;
 extern char g_gtos_car_spec_sprite_idx_06;
-extern unsigned char g_gtos_us_selected_language;
 #endif
 
 enum {

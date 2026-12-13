@@ -4,8 +4,6 @@
 #include "disp_state.h"
 #include "gtend_internal.h"
 
-extern DispState g_gtend_disp;
-
 void disp_draw_ot(int back)
 {
     DispState *state = &g_gtend_disp;

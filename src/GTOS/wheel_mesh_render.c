@@ -1,5 +1,6 @@
 #include <sys/types.h>
 #include <libgte.h>
+#include <libgpu.h>
 #include <inline_c.h>
 #include "camera_view.h"
 #include "car_model_render.h"
@@ -120,7 +121,7 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
         unsigned int code = 0x2d000000;
         unsigned int tag = 0x09000000;
         unsigned int *ot = ctx->ot;
-        unsigned short shift = ctx->pos_shift;
+        int shift = ctx->pos_shift;
         int flip = ctx->flip;
         unsigned int *pkt = g_gpu_pkt_ptr;
         unsigned int w0 = *verts;
@@ -174,8 +175,8 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
             w5 = verts[13];
             pkt[1] = code;
             pkt[0] = tag;
-            ((unsigned short *)pkt)[7] = clut_or_sz;
-            ((unsigned short *)pkt)[11] = tpage;
+            ((POLY_FT4 *)pkt)->clut = clut_or_sz;
+            ((POLY_FT4 *)pkt)->tpage = tpage;
             if (flip == 0) {
                 opz1 = -opz1;
             }
@@ -190,7 +191,8 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
                 if (opz2 >= 0) {
                     unsigned int *ot_e;
                     int vis;
-                    sz1 = (sz1 << shift) >> 15;
+                    sz1 = (int)((unsigned int)sz1 << shift);
+                    sz1 >>= 15;
                     if (sz1 >= 4096) {
                         sz1 = 4095;
                     }

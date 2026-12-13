@@ -2,7 +2,7 @@
 #include <libgte.h>
 #include <libetc.h>
 #include <libgpu.h>
-#include "callback.h"
+#include "vsync_node.h"
 #include "display.h"
 #include "frame_loop.h"
 #include "ordering_table.h"
@@ -82,8 +82,6 @@ void disp_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, uns
 
 /* Ordering-table pool: links a node in by priority if its slice still fits, then lays the pool out again. */
 
-extern struct OtPool g_ot_pool_state;
-
 int ot_pool_insert(struct OtNode *node)
 {
     int inserted;
@@ -160,16 +158,15 @@ int frame_loop_vsync_cb(void)
 extern FrameLoop *g_gtos_frame_loop_desc;
 #ifdef VERSION_WEST
 void frame_loop_nop_cb(void);
-#else
 #endif
-void vsync_cb_register(CbNode *node);
+void vsync_cb_register(VSyncNode *node);
 
 int frame_loop_exec(FrameLoop *loop)
 {
     int *vsyncs;
     int (*vsync)(void);
     DispState *ds;
-    CbNode node;
+    VSyncNode node;
     int vsync_wait;
     int result;
 

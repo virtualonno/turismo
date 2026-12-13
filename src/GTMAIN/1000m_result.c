@@ -1,6 +1,5 @@
 #include "gt_screen_descriptor.h"
 #include "gtmain_internal.h"
-extern struct GTScreenDescriptor speed_test_results_screen;
 
 int show_1000m_result(int time, int rank, int records)
 {

@@ -148,36 +148,36 @@ Every subsystem guide under `docs/systems/` is indexed here by the question it a
 | `GTMAIN` regional `main` entry | `src/GTMAIN/gtmain_entry.c` (`main`, dispatching JP/US/EU startup) |
 | Boot sequence & `GTOS.EXE` preload | `src/BOOT/main.c`, `src/BOOT/splash.c`, `src/BOOT/shuffle.c`, `src/BOOT/cd_load_store.c` |
 | Stack-trampoline BIOS `Exec` handoff | `src/BOOT/start_program.c`, `src/common/exec_image.c`, `src/GTMAIN/gtmain_shutdown.c` |
-| Persistent SPU-RAM state (`GtosSpuState`) | `include/gtos_state.h`, `src/BOOT/cd_load_store.c`, `src/BOOT/pad_vsync.c`, `src/GTEND/credits_init.c`, `src/GTEND/gtos_state_save.c` |
+| Persistent SPU-RAM state (`GtosSpuState`) | `include/gtos_state.h`, `src/BOOT/cd_load_store.c`, `src/BOOT/pad_vsync.c`, `src/GTEND/credits_layout_build.c`, `src/GTEND/gtos_state_save.c` |
 | Forward LZ77 (`@(#)GT-ZIP`) & streaming LZSS | `src/common/gtzip_unpack.c`, `src/common/gtzip_decompress.c`, `src/common/cd_read_lz_stream.c` |
 | In-house IDO 7.1 24-voice sound driver | `src/sound/sound_init.c`..`src/sound/voice_start.s`, `include/spu_voice.h`, `src/sound/engine_sound.c` |
 | GTE 3D mesh, COP2 & hardware headers | `include/gte_inline.h`, `include/psx_hw.h`, `include/gt_render.h`, `include/gt_mesh_render.h`, `src/GTMAIN/course_block_draw.c`, `scene_mesh_draw.c`, `scene_mesh_draw_clipped.c` |
-| Assembly units & hardware operations | [assembly.md](assembly.md) (24 non-library `.s` code units, 60 SDK `.s` units, 11 asset `.s` wrappers) |
+| Assembly units & hardware operations | [assembly.md](assembly.md) (19 non-library `.s` code units, 60 SDK `.s` units, 11 asset `.s` wrappers) |
 | Suspension, collision, drivetrain & pits | `include/gt_phys_math.h`, `src/GTMAIN/car_suspension.c`, `src/GTMAIN/car_collision.c`, `src/GTMAIN/tire_slip_physics.c`, `src/GTMAIN/car_build_transmission.c`, `src/GTMAIN/car_update_time_step.c`, `src/GTMAIN/course_line_follow.c` |
-| Dealership purchases & tuning part tables | `src/GTMENU/carinfo_offer.c`, `src/GTMENU/car_power_calc.c`, `include/part_table.h` |
+| Dealership purchases & tuning part tables | `src/GTMENU/carinfo_overlay.c`, `src/GTMENU/car_power_calc.c`, `include/part_table.h` |
 | GTMENU ordering-table pool | `src/GTMENU/ot_pool.h` |
 | Shell menu & memory-card records | `include/memory_card_state.h` (wrapped by `src/GTOS/memory_card_state.h`), `src/GTOS/menu_list.h`, `src/GTOS/menu_command.h`, `include/texture_sprite.h` |
 | Controller polling, neGcon & `LIBPAD` | `src/BOOT/pad_vsync.c`, `src/lib/libpad/padmain.c`, `src/lib/libpad/padcmd.c` |
 | Custom 4-entry `LIBGPU:SYS` & JP `GTEND` 3.7 GPU | `src/lib/gpu/sys.c`, `src/lib/gpu/sys_37.c`, `src/lib/gpu/ext_37.c`, `src/lib/gpu/prim_37.c` |
-| Polyphony mini-CRT & global ctors/dtors | `include/gt_crt.h`, `include/heap.h`, `src/crt/exit.s`, `src/crt/exit_gtend.s`, `src/crt/_exit.s`, `src/GTMAIN/gtmain_exit.s`, `src/crt/heap.c`, `src/common/heap_init_region.c`..`src/common/heap_split_block.c` |
+| Polyphony mini-CRT & global ctors/dtors | `include/gt_crt.h`, `include/heap.h`, `src/crt/exit.c`, `src/crt/ctors.c`, `src/crt/_exit.s`, `src/crt/heap.c`, `src/common/heap_init_region.c`..`src/common/heap_split_block.c` |
 | GTE `LZCS` MDEC video decoder | `src/GTEND/mdec_decode_bitstream.c` |
 
 ## Source Tree Overview
 
-The tree holds **`1,204`** C translation units (`1,158` non-library + `46` in `src/lib/`, plus `37` per-program `.inc` source fragments included into merged multi-function translation units), `95` assembly files (`24` non-library code units, `11` `.data`-only asset wrappers, and `60` Sony Runtime Library `.s` units), `89` shared headers and `9` shared `.inc` source fragments under `include/`, and five per-program internal headers (`src/BOOT/boot_internal.h`, `src/GTOS/gtos_internal.h`, `src/GTMENU/gtmenu_internal.h`, `src/GTMAIN/gtmain_internal.h`, `src/GTEND/gtend_internal.h`).
+The tree holds **`1,153`** C translation units (`1,107` non-library + `46` in `src/lib/`, plus `37` per-program `.inc` source fragments included into merged multi-function translation units), `90` assembly files (`19` non-library code units, `11` `.data`-only asset wrappers, and `60` Sony Runtime Library `.s` units), `95` shared headers and `13` shared `.inc` source fragments under `include/`, and five per-program internal headers (`src/BOOT/boot_internal.h`, `src/GTOS/gtos_internal.h`, `src/GTMENU/gtmenu_internal.h`, `src/GTMAIN/gtmain_internal.h`, `src/GTEND/gtend_internal.h`).
 
 | Directory | Contents |
 | --- | --- |
 | `src/start.s`, `src/crt_start.c` | Startup assembly (`0x80010000`–`0x8001008C`) and C init (`0x8001008C`, `1` `.c` + `1` `.s`) shared by all 15 executables. |
-| `src/common/` | `66` shared `.c` units compiled once per target build and linked directly across multiple executables (the `5` shared `heap_*.c` allocator units — `heap_alloc.c`, `heap_free.c`, `heap_init_region.c` (also defining `heap_init`), `heap_merge_next.c`, `heap_split_block.c` — plus `matrix_ops.c`, `gte_matrix.c`, `exec_image.c`, `gtzip_unpack.c`, `gtzip_decompress.c`, `clip_poly_flat.c`, `gt_trig_tables.c`, `spu_set_transfer_mode.c`, `spu_set_transfer_addr.c`, `table_row.c`, and shared TIM/display/font/math/pad/memory-card/camera/XA helpers). |
+| `src/common/` | `73` shared `.c` units compiled once per target build and linked directly across multiple executables (the `5` shared `heap_*.c` allocator units — `heap_alloc.c`, `heap_free.c`, `heap_init_region.c` (also defining `heap_init`), `heap_merge_next.c`, `heap_split_block.c` — plus `matrix_ops.c`, `gte_matrix.c`, `exec_image.c`, `gtzip_unpack.c`, `gtzip_decompress.c`, `clip_poly_flat.c`, `gt_trig_tables.c`, `spu_set_transfer_mode.c`, `spu_set_transfer_addr.c`, `table_row.c`, and shared TIM/display/font/math/pad/memory-card/camera/XA helpers). |
 | `src/sound/` | `23` shared C units (`20` SGI IDO C 7.1 code modules + `3` lookup-table C units) and `8` handwritten CPU-side MIPS assembly voice-driver units forming the deduplicated in-house 24-voice sound driver linked by `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND`. |
-| `include/` | `89` shared headers (`gt_crt.h`, `heap.h`, `region.h`, `gtos_state.h`, `gte_inline.h`, `psx_hw.h`, `gt_render.h`, `gt_phys_math.h`, `spu_voice.h`, and domain/library headers) plus `9` shared `.inc` source fragments included into cross-program translation units. |
-| `src/BOOT/` | `43` `.c` units, `1` `.s` asset wrapper, and `src/BOOT/boot_internal.h`: bootloader, splash display (unified `src/BOOT/splash_draw.c`), CD/ISO loader (`cd_io.c`, `iso_dir.c`), SPU state writer, and `start_program`. |
-| `src/GTOS/` | `283` `.c` units, `6` `.s` units (`5` asset wrappers + `matrix_shift_left.s`), and `src/GTOS/gtos_internal.h`: system shell, Arcade/Sim hub, memory-card and replay screens. |
-| `src/GTMENU/` | `236` `.c` units, `3` `.s` units (`2` asset wrappers + `matrix_shift_left.s`), and `src/GTMENU/gtmenu_internal.h`: binary HTML menu engine, dealerships, garage, tuning shops, and ordering-table pool. |
-| `src/GTMAIN/` | `427` `.c` units, `9` `.s` units (`2` lens-flare renderers, `4` mini-CRT string routines, `gtmain_matrix_shift_left.s`, `gtmain_exit.s`, `gtmain_fonts.s`), and `src/GTMAIN/gtmain_internal.h`: race engine, 3D mesh renderer, physics, drivetrain, AI, pit logic, replays, and shared mini-CRT units. |
-| `src/GTEND/` | `76` `.c` units, `2` `.s` asset wrappers, and `src/GTEND/gtend_internal.h`: ending sequence, streaming LZSS, GTE `LZCS` MDEC decoder, and credits renderer. |
-| `src/crt/` | `3` `.c` + `5` `.s` units: Polyphony's mini-CRT and prebuilt `libgcc.a` exit carriers (`exit.s`, `exit_gtos.s`, `exit_gtmenu.s`, `exit_gtend.s`, `_exit.s`, `heap.c`, `libgcc2.c`, `ctor_pad.c`). |
+| `include/` | `95` shared headers (`gt_crt.h`, `heap.h`, `region.h`, `gtos_state.h`, `gte_inline.h`, `psx_hw.h`, `gt_render.h`, `gt_phys_math.h`, `spu_voice.h`, and domain/library headers) plus `13` shared `.inc` source fragments included into cross-program translation units. |
+| `src/BOOT/` | `33` `.c` units, `1` `.s` asset wrapper, and `src/BOOT/boot_internal.h`: bootloader, splash display (unified `src/BOOT/splash.c`), CD/ISO loader (`cd_io.c`, `iso_dir.c`), SPU state writer, and `start_program`. |
+| `src/GTOS/` | `272` `.c` units, `6` `.s` units (`5` asset wrappers + `matrix_shift_left.s`), and `src/GTOS/gtos_internal.h`: system shell, Arcade/Sim hub, memory-card and replay screens. |
+| `src/GTMENU/` | `207` `.c` units, `3` `.s` units (`2` asset wrappers + `matrix_shift_left.s`), and `src/GTMENU/gtmenu_internal.h`: binary HTML menu engine, dealerships, garage, tuning shops, and ordering-table pool. |
+| `src/GTMAIN/` | `416` `.c` units, `8` `.s` units (`2` lens-flare renderers, `4` mini-CRT string routines, `gtmain_matrix_shift_left.s`, `gtmain_fonts.s`), and `src/GTMAIN/gtmain_internal.h`: race engine, 3D mesh renderer, physics, drivetrain, AI, pit logic, replays, and shared mini-CRT units. |
+| `src/GTEND/` | `69` `.c` units, `2` `.s` asset wrappers, and `src/GTEND/gtend_internal.h`: ending sequence, streaming LZSS, GTE `LZCS` MDEC decoder, and credits renderer. |
+| `src/crt/` | `13` `.c` + `1` `.s` units: Polyphony's mini-CRT and global constructor/destructor units (`exit.c`, `ctors.c`, `guard.c`, `guard_padding.c`, `state.c`, `state_boot.c`, `atexit_state.c`, `format_state.c`, `sprintf_cursor.c`, `text_tail.c`, `heap.c`, `libgcc2.c`, `ctor_pad.c`, and BIOS stub `_exit.s`). |
 | `src/lib/` | `46` `.c` + `60` `.s` units: reconstructed Sony PsyQ Runtime Library modules (`api`, `c2`, `card`, `cd`, `etc`, `gpu`, `gte`, `libpad`, `libsn`, `press`, `snd`, `spu`). |
 
 ### Translation-Unit Boundary Classes

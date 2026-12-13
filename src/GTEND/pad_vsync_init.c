@@ -4,6 +4,7 @@
 #include <libetc.h>
 #include <libgpu.h>
 #include "gt_crt.h"
+#include "pad_mgr.h"
 #include "vsync_list.h"
 #include "gtend_internal.h"
 #include "player_pad.h"
@@ -17,14 +18,14 @@ void PadStartCom(void);
 void pad_init(void)
 {
     crt_memset(&g_gtend_pad_mgr_buf, 0, 0x60);
-    PadInitDirect((unsigned char *)g_gtend_pad_dma_bufs, (unsigned char *)(g_gtend_pad_dma_bufs + 64));
+    PadInitDirect(((PadDmaBuffers *)g_gtend_pad_dma_bufs)->port[0], ((PadDmaBuffers *)g_gtend_pad_dma_bufs)->port[1]);
     PadStartCom();
 }
 
 /* The vertical-blank routine list: started empty with the tick counters cleared,
    and kept in ascending prio as routines are added. */
 
-CbNode *g_gtend_vsync_cb_list_head = 0;
+VSyncNode *g_gtend_vsync_cb_list_head = 0;
 int g_gtend_vsync_cb_initialized = 0;
 void vsync_list_dispatch_gtend(void);
 
@@ -42,11 +43,11 @@ int vsync_list_init(int mode)
     return 0;
 }
 
-void vsync_list_add(CbNode *node)
+void vsync_list_add(VSyncNode *node)
 {
-    CbNode **link;
-    CbNode *cur;
-    CbNode *prev;
+    VSyncNode **link;
+    VSyncNode *cur;
+    VSyncNode *prev;
     unsigned int prio;
 
     EnterCriticalSection();

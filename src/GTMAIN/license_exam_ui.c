@@ -26,10 +26,6 @@ void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 int font_print_string(int ot, int x, int y, int text);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_license_title_buf[];
-#endif
-
 void draw_license_title(int ot)
 {
     font_set_face(RACE_FONT_24);
@@ -40,10 +36,6 @@ void draw_license_title(int ot)
     font_print_string(ot, 0x10, 0x10, (int)g_gtmain_jp_license_title_buf);
 #endif
 }
-
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char g_gtmain_jp_license_exam_label[];
-#endif
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 int font_string_width(int font, char *s);
@@ -118,8 +110,6 @@ char g_gtmain_default_pedal_axis_cal[4] = { 0, (char)255, 0, 0 };
 #endif
 #if defined(VERSION_US) || defined(VERSION_EU)
 unsigned char g_gtmain_license_ui_phase = 0;
-#else
-extern unsigned char g_gtmain_license_ui_phase;
 #endif
 #if defined(VERSION_US) || defined(VERSION_EU)
 signed char license_scroll_reverse = 0;
@@ -130,7 +120,6 @@ asm("\t.globl g_gtmain_license_ui_choice\n"
 #if defined(VERSION_US) || defined(VERSION_EU)
 signed char g_gtmain_license_desc_scroll_row = 0;
 #else
-extern signed char g_gtmain_license_desc_scroll_row;
 asm("\t.extern\tg_gtmain_license_ui_phase, 1\n"
     "\t.extern\tg_gtmain_license_desc_scroll_row, 1\n");
 #endif
@@ -141,7 +130,6 @@ asm("\t.extern\tg_gtmain_license_ui_phase, 1\n"
 #define SCROLL_STEP 18
 #endif
 
-extern signed char g_gtmain_license_ui_choice;
 extern short g_gtmain_license_at_btn_rect[4], g_gtmain_license_mt_btn_rect[4];
 
 void init_glyph_cache(void);
@@ -242,7 +230,6 @@ int license_cursor_colour(int code)
 }
 
 extern unsigned short g_gtmain_p1_pad_held;
-extern signed char g_gtmain_license_desc_scroll_max;
 
 int license_screen_input(void)
 {
@@ -302,11 +289,6 @@ struct LicenseTestInfo *current_license_test(void)
 }
 
 extern char g_gtmain_car_slots[];
-extern char g_gtmain_p1_camera_state[];
-extern short g_gtmain_finish_phase;
-extern char g_gtmain_pause_active;
-extern signed char g_gtmain_license_test_outcome;
-extern short g_gtmain_race_lap_limit;
 void camera_set_mode(void *, RaceCamera *, unsigned int);
 
 enum {
@@ -344,7 +326,7 @@ void start_license_test(void)
         target = 5;
         break;
     }
-    race_ctrl_init(mode, (CarPhys *)(car + 40), target, limit);
+    race_ctrl_init(mode, &((CarSlot *)car)->phys, target, limit);
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -355,8 +337,6 @@ asm("\t.globl g_gtmain_license_desc_scroll_max\ng_gtmain_license_desc_scroll_max
 signed char g_gtmain_license_desc_scroll_subpx = 0;
 signed char g_gtmain_license_desc_scroll_vel = 0;
 #else
-extern signed char g_gtmain_license_desc_scroll_subpx;
-extern signed char g_gtmain_license_desc_scroll_vel;
 asm("\t.extern\tg_gtmain_license_desc_scroll_vel, 1\n");
 #endif
 #if defined(VERSION_US) || defined(VERSION_EU)

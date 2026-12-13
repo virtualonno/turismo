@@ -1,9 +1,14 @@
 #include <stdio.h>
+
+#ifndef offsetof
+#define offsetof(type, member) ((unsigned long)&((type *)0)->member)
+#endif
 #include "car_physics.h"
 #include "clear_ot.h"
 #include "gt_crt.h"
 #include "input_stream.h"
 #include "race_entry.h"
+#include "replay_session_state.h"
 #include "region.h"
 #include "vector_math.h"
 #include "gtmain_internal.h"
@@ -138,6 +143,10 @@ typedef struct {
     unsigned char tail_padding;
 } RaceInitPlayerRecord;
 
+typedef struct {
+    RaceInitPlayerRecord player[2];
+} RacePlayers;
+
 extern int g_gtmain_replay_flag_alias;
 extern int g_gtmain_fps_mode_alias;
 extern int g_gtmain_frame_rate_alias;
@@ -219,7 +228,7 @@ void init_race_state(void)
             session = (unsigned char *)g_gtmain_session_settings;
         }
         g_gtmain_finish_phase = 0;
-        if (event_kind == 4 && session[4] == 1 && session[5] == 6) {
+        if (event_kind == 4 && session[offsetof(GameState, car.id)] == 1 && session[offsetof(GameState, car.colour)] == 6) {
             g_gtmain_active_car_count = 2;
             g_gtmain_entry1_model_ptr = 0;
         }
@@ -258,14 +267,14 @@ void init_race_state(void)
             {
                 car->f01c = g_gtmain_replay_primary_input_stream;
                 reset_car_buffer(g_gtmain_replay_primary_input_stream, mode);
-                slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[0].ctrl_idx;
+                slot_p = &((RacePlayers *)g_gtmain_player_car_records)->player[0].ctrl_idx;
                 if (!slot_p) {
-                    slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[0].ctrl_idx;
+                    slot_p = &((RacePlayers *)g_gtmain_player_car_records)->player[0].ctrl_idx;
                 }
                 tbl_idx = slot_p[0];
                 assist_mode = slot_p[1];
                 extra_ctrl = slot_p[2];
-                odometer = ((RaceInitPlayerRecord *)(slot_p - (sizeof(RaceInitPlayerRecord) - 4)))->odometer;
+                odometer = ((RaceInitPlayerRecord *)(slot_p - offsetof(RaceInitPlayerRecord, ctrl_idx)))->odometer;
                 ctrl_type = (mode == 1) ? 5 : 2;
                 ghost_flag = 0;
                 driver_kind = 1;
@@ -273,15 +282,15 @@ void init_race_state(void)
             break;
         case 1:
             {
-                slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[1].ctrl_idx;
+                slot_p = &((RacePlayers *)g_gtmain_player_car_records)->player[1].ctrl_idx;
                 if (!slot_p) {
-                    slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[1].ctrl_idx;
+                    slot_p = &((RacePlayers *)g_gtmain_player_car_records)->player[1].ctrl_idx;
                 }
                 tbl_idx = slot_p[0];
                 assist_mode = slot_p[1];
                 extra_ctrl = slot_p[2];
-                odometer = ((RaceInitPlayerRecord *)(slot_p - (sizeof(RaceInitPlayerRecord) - 4)))->odometer;
-                switch (((unsigned char *)g_gtmain_session_settings)[1]) {
+                odometer = ((RaceInitPlayerRecord *)(slot_p - offsetof(RaceInitPlayerRecord, ctrl_idx)))->odometer;
+                switch (((GameState *)g_gtmain_session_settings)->sub) {
                 case 2:
                     car->f01c = g_gtmain_replay_ghost_input_stream;
                     reset_car_buffer(g_gtmain_replay_ghost_input_stream, mode);

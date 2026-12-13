@@ -8,16 +8,13 @@ extern PitSprite g_gtos_tune_tab_icon_sprs[];
 extern struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[];
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern short g_gtmain_pit_font_clut_a;
-extern int g_gtmain_pit_font_clut_b;
 #else
 typedef struct {
     char pad[61];
     unsigned char lang;
 } LangCfg;
 
-extern char g_gtmain_runtime_lang_cfg[];
 extern char g_gtmain_pitmenu_locale_text_bank[];
-extern int g_gtmain_eu_language_index;
 unsigned char g_pitmenu_lang_uv[4][5][2] = {
     { { 0x00, 0x00 }, { 0x70, 0x00 }, { 0x00, 0x10 }, { 0x00, 0x20 }, { 0x90, 0x10 } },
     { { 0x90, 0x20 }, { 0x00, 0x30 }, { 0x70, 0x30 }, { 0x00, 0x40 }, { 0x90, 0x40 } },

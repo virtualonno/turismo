@@ -1,24 +1,16 @@
+#include "gtmain_internal.h"
 #include "pause_menu.h"
 #include "player_pad.h"
 #include "race_font.h"
 
-extern char g_gtmain_pause_selected_idx;
-extern char g_gtmain_pause_item_count;
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern unsigned char *g_gtmain_pause_active_list_ptr;
 #else
 extern char **g_gtmain_pause_active_list_ptr;
 #endif
-extern int replay_mode;
-extern unsigned char g_gtmain_session_exit_code;
-extern char g_gtmain_pause_active;
 void play_race_sfx(int sfx_id);
 
-extern char g_gtmain_p1_pad_state[];
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_p2_pad_state[];
-extern unsigned char g_gtmain_ghost_visibility_flag;
-extern unsigned char g_gtmain_us_active_event_kind;
 #ifdef VERSION_EU
 int pause_check_pads_eu(void);
 #else
@@ -238,14 +230,10 @@ void update_pause_menu(void)
 /* Pause menu and Ghost setting. */
 
 extern RECT g_gtmain_pause_menu_box;
-extern short g_gtmain_finish_phase;
-extern int g_gtmain_ot_cur_prio1_overlay;
 extern char g_gtmain_pause_blink_frame;
 #ifdef VERSION_WEST
 extern char *g_gtmain_us_pause_label_table[8];
-extern char g_gtmain_locale_text_bank_off_on[];
 int crt_sprintf_gtos_alias(char *, const char *, ...);
-#else
 #endif
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);

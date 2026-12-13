@@ -5,7 +5,12 @@
 typedef struct {
     short vol_l;
     short vol_r;
-    short pad[6];
+    unsigned short pitch;
+    unsigned short ssa;
+    unsigned short adsr1;
+    unsigned short adsr2;
+    unsigned short envx;
+    unsigned short rpt;
 } SpuVoiceReg;
 
 /* SPU voice driver descriptors and per-voice state. */

@@ -5,8 +5,6 @@
 #include "disp_state.h"
 #include "gtmenu_internal.h"
 
-extern DispState g_disp_state;
-
 void disp_reset_ot(int target_buf)
 {
     DispState *v = &g_disp_state;

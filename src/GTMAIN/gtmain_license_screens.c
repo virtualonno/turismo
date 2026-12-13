@@ -3,9 +3,7 @@
 #include "gt_screen_descriptor.h"
 #include "gtmain_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_license_title_buf[];
-#else
+#ifndef VERSION_WEST
 extern char g_gtmain_jp_license_title_buf[];
 #endif
 

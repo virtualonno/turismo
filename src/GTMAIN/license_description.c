@@ -1,21 +1,18 @@
+#include "gtmain_internal.h"
 #include "license_description.h"
 #include "license_test_info.h"
 /* License test description display and scroll limit. */
 
-extern signed char g_gtmain_license_desc_scroll_max;
 void draw_license_briefing_screen(int ot, int at_label, int mt_label, int desc_text);
 
 #ifdef VERSION_US
-extern void *g_gtmain_us_ot_cur_prio2_hud;
 extern char g_gtmain_us_str_license_at[];
 int license_description_scroll_limit(int desc_id);
 #elif defined(VERSION_EU)
-extern void *g_gtmain_eu_ot_cur_prio2_hud;
 extern char g_gtmain_eu_str_license_at[];
 int license_description_scroll_limit(int desc_id);
 #else
 extern const char g_gtmain_transmission_at[4], g_gtmain_transmission_mt[4];
-extern void *g_gtmain_ot_cur_prio2_hud;
 int license_description_scroll_limit(int *lines);
 #endif
 
@@ -42,11 +39,6 @@ void draw_license_test_description(void)
 #endif
 }
 
-#ifdef VERSION_US
-#elif defined(VERSION_EU)
-#else
-#endif
-
 int draw_license_transmission_select(void)
 {
     int text;
@@ -69,8 +61,6 @@ int draw_license_transmission_select(void)
     return limit;
 }
 
-extern short g_gtmain_finish_phase;
-extern char g_gtmain_car_staging_buf_1[];
 struct MenuGlyphCache;
 void glyph_cache_flush(struct MenuGlyphCache *cache);
 

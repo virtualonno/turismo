@@ -1,14 +1,10 @@
 /* Enter handler for the Course Selection screen. */
+#include "gtos_internal.h"
 #include "arcade_unlock.h"
 #include "menu_list.h"
 #include "region.h"
 
-extern unsigned char g_gtos_course_movie_ids_normal_west[];
 extern char g_gtos_course_unlock_flags_west[];
-extern struct MenuList g_gtos_course_list_normal_west;
-extern unsigned char g_gtos_course_movie_ids_hifi_west[];
-extern struct MenuList g_gtos_course_list_hifi_west;
-extern signed char g_gtos_main_menu_dest_id;
 void course_movie_init(void);
 void course_movie_select(int clip_id);
 void course_load_preview_tim(int entry);

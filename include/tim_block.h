@@ -10,4 +10,13 @@ typedef struct TimBlock {
     unsigned short h;
 } TimBlock;
 
+/* A CLUT, when present, precedes the image block. */
+typedef struct {
+    unsigned int id;
+    unsigned int flags;
+    TimBlock first;
+} TimFile;
+
+#define TIM_HAS_CLUT 8
+
 #endif

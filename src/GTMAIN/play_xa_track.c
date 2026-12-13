@@ -76,7 +76,6 @@ void play_finish_track(void)
     play_xa_track(v2, 0);
 }
 
-extern char g_gtmain_race_bgm_shuffle_bag[];
 void load_car_banks(void);
 struct Shuffle;
 unsigned char shuffle_next(struct Shuffle *shuffle);

@@ -2,6 +2,8 @@
 #include "gtend_internal.h"
 
 extern unsigned int k_gtend_mdec_vlc_table[];
+/* Each leading-zero count selects a row of 64 decode words, starting at count 1. */
+#define VLC_ROW_BYTES (64 * sizeof(unsigned int))
 void *gtzip_decompress(void *, void *, int);
 
 void mdec_decode_bitstream(unsigned short *in_hdr, unsigned short *out)
@@ -85,7 +87,7 @@ void mdec_decode_bitstream(unsigned short *in_hdr, unsigned short *out)
                     continue;
                 }
                 tbl_off += (buf >> (23 - lz)) & 0xfc;
-                val = *(unsigned int *)(((char *)k_gtend_mdec_vlc_table - 0x100) + tbl_off);
+                val = *(unsigned int *)((char *)k_gtend_mdec_vlc_table + (tbl_off - VLC_ROW_BYTES));
                 dst++;
                 n = val >> 26;
                 dst[-1] = val;

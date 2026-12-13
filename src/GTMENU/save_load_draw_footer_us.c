@@ -7,7 +7,6 @@ void draw_text_in_box(int ot, struct MenuBounds *box, int color, char *text);
 int save_load_darken_choices(int ot);
 
 #ifdef VERSION_US
-extern char g_gtmenu_us_loc_mc_checking_str[];
 
 int save_load_draw_checking_us(int ot)
 {
@@ -64,7 +63,6 @@ const char save_confirm_htm[20] = "save-confirm.htm";
 const char save_htm[12] = "save.htm";
 
 struct PulseState;
-extern struct PulseState g_gtmenu_saveload_pulse_state;
 
 void menu_font_select(int);
 void menu_font_set_color(int);

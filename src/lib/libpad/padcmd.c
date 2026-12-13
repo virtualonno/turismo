@@ -4,6 +4,17 @@
  */
 #include "pad_int.h"
 
+/* Configuration replies carry the mode or actuator fields after four bytes. */
+typedef struct {
+    unsigned char header[4];
+    unsigned char high, low;
+} PadModeReply;
+
+typedef struct {
+    unsigned char header[4];
+    unsigned char function, subfunction, size, current;
+} PadActuatorReply;
+
 static unsigned char *combCursor;
 
 static void sendActInfo(PadState *pad);
@@ -62,8 +73,8 @@ int _padRecvAtLoadInfo(PadState *pad)
         unsigned int high, low;
 
         rx = pad->rxBuffer;
-        high = rx[4] << 8;
-        low = rx[5];
+        high = ((PadModeReply *)rx)->high << 8;
+        low = ((PadModeReply *)rx)->low;
         pad->infoIndex = 0;
         pad->modeExtendedId = low + high;
         break;
@@ -149,7 +160,7 @@ static int recvActInfo(PadState *pad)
         unsigned short *modes = pad->modeIds;
         unsigned char *rx = pad->rxBuffer;
 
-        modes[idx] = (rx[4] << 8) + rx[5];
+        modes[idx] = (((PadModeReply *)rx)->high << 8) + ((PadModeReply *)rx)->low;
         if (++pad->infoIndex >= pad->modeCount) {
             pad->infoIndex = 0;
             break;
@@ -158,11 +169,11 @@ static int recvActInfo(PadState *pad)
     }
     case 3: {
         unsigned char idx = pad->infoIndex;
-        unsigned char *rx = pad->rxBuffer;
+        PadActuatorReply *rx = (PadActuatorReply *)pad->rxBuffer;
         PadActuator *act = &pad->actuators[idx];
         int subfunction;
 
-        act->function = rx[4];
+        act->function = rx->function;
         act->subfunction = pad->rxBuffer[5] & 0x7f;
         act->size = pad->rxBuffer[6];
         act->current = pad->rxBuffer[7];

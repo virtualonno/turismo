@@ -54,7 +54,6 @@ int draw_license_result_screen(void)
     return draw_license_header_bars(ot);
 }
 
-extern void *g_gtmain_ot_cur_prio2_hud;
 extern char g_gtmain_car_slots[];
 void draw_meter(int ctx, int x, int y, char *car);
 void draw_lap_time_banner(void);
@@ -123,7 +122,6 @@ struct LicenseProgress {
 extern struct LicenseProgress g_gtmain_license_progress;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char *g_gtmain_lic_desc_ptrs[];
 char **g_gtmain_license_title_ptrs[3] = {
     &g_gtmain_lic_desc_ptrs[0], &g_gtmain_lic_desc_ptrs[9], &g_gtmain_lic_desc_ptrs[18],
 };
@@ -230,7 +228,6 @@ const char g_lic_class_b[4] = "B";
 extern const char *k_gtmain_license_class_codes[3];
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_license_title_buf[];
 extern char g_gtmain_str_license_prefix[];
 #else
 extern char g_gtmain_jp_license_title_buf[16];
@@ -250,16 +247,9 @@ void license_set_title(void)
 
 /* Car, course and run settings for the selected license test. */
 
-
-extern unsigned char current_course;
-extern short g_gtmain_player_car_entry;
-extern unsigned char g_gtmain_player_car_color;
 extern unsigned char g_gtmain_player_car_option_b3;
 extern unsigned char g_gtmain_player_car_option_b4;
 extern unsigned char g_gtmain_player_car_option_b5;
-extern unsigned char g_gtmain_configured_car_count;
-extern char g_gtmain_car_param_db_buf[];
-extern short g_gtmain_race_lap_limit;
 
 void init_license_test(void)
 {

@@ -1,3 +1,4 @@
+#include "psx_hw.h"
 #include "angle_delta.h"
 #include "car_physics.h"
 #include "course_line.h"
@@ -35,9 +36,7 @@ typedef struct {
     SpadCar car[6];
 } SpadSusp;
 
-#define SPAD ((SpadSusp *)0x1f800000)
-
-extern CourseLineTbl *g_gtmain_course_line_tbl_ptr;
+#define SPAD ((SpadSusp *)PSX_SCRATCHPAD_ADDR)
 
 void update_car_suspensions(CarSlot *cars, int count)
 {
@@ -155,8 +154,7 @@ void update_car_suspensions(CarSlot *cars, int count)
                 int h = pit_jack_lift_height(car->timer_0c, &mode);
                 if (car_apply_body_height_floor(car, h) != 0) {
                     if (mode == 2) {
-                        int off = car->f69f * 40;
-                        int target = ((int *)((char *)g_gtmain_course_line_tbl_ptr->lines[4] + off))[10];
+                        int target = g_gtmain_course_line_tbl_ptr->lines[4]->segs[car->pit_entry_index].angle;
                         int dy = angle_delta(target, car->yaw);
                         if (dy != 0) {
                             int step = (SPAD->dt * 341) / 65536;
@@ -241,7 +239,7 @@ void update_car_suspensions(CarSlot *cars, int count)
 
                 /* heave / vertical impulse */
                 dv_s = FMUL32_16(
-                    FMUL(SPAD->car[i].spring_f[0] + SPAD->car[i].spring_f[1] + SPAD->car[i].spring_f[2] + SPAD->car[i].spring_f[3], cfg->c30),
+                    FMUL(SPAD->car[i].spring_f[0] + SPAD->car[i].spring_f[1] + SPAD->car[i].spring_f[2] + SPAD->car[i].spring_f[3], cfg->inv_sprung_mass),
                     SPAD->dt);
                 for (k = 0; k < 3; k++) {
                     car->vel[k] += FMUL32(car->axis_z[k], dv_s);
@@ -249,7 +247,7 @@ void update_car_suspensions(CarSlot *cars, int count)
                 old_vz = (car->vel[2] -= FMUL32_16(SPAD->dt, 40141));
 
                 dv_d = FMUL32_16(
-                    FMUL(SPAD->car[i].damper_f[0] + SPAD->car[i].damper_f[1] + SPAD->car[i].damper_f[2] + SPAD->car[i].damper_f[3], cfg->c30),
+                    FMUL(SPAD->car[i].damper_f[0] + SPAD->car[i].damper_f[1] + SPAD->car[i].damper_f[2] + SPAD->car[i].damper_f[3], cfg->inv_sprung_mass),
                     SPAD->dt);
                 for (k = 0; k < 3; k++) {
                     car->vel[k] += FMUL32(car->axis_z[k], dv_d);
@@ -332,15 +330,15 @@ void update_car_suspensions(CarSlot *cars, int count)
 
                     avg_f = (d0 + d1) / 2;
                     avg_r = (d2 + d3) / 2;
-                    side_l = d0 + FMUL32(d2 - d0, cfg->c14);
-                    side_r = d1 + FMUL32(d3 - d1, cfg->c14);
+                    side_l = d0 + FMUL32(d2 - d0, cfg->rear_weight_ratio);
+                    side_r = d1 + FMUL32(d3 - d1, cfg->rear_weight_ratio);
 
                     if (side_l != 0 || side_r != 0) {
                         if (side_l > side_r) {
-                            car->roll += atan2_long(side_l - side_r, cfg->c12);
+                            car->roll += atan2_long(side_l - side_r, cfg->mean_track);
                             dz = side_r / 2;
                         } else if (side_l < side_r) {
-                            car->roll += atan2_long(side_l - side_r, cfg->c12);
+                            car->roll += atan2_long(side_l - side_r, cfg->mean_track);
                             dz = side_l / 2;
                         } else {
                             dz = side_l / 2;
@@ -349,10 +347,10 @@ void update_car_suspensions(CarSlot *cars, int count)
                     if (avg_f != 0 || avg_r != 0) {
                         short dz2;
                         if (avg_f > avg_r) {
-                            car->pitch += atan2_long(avg_f - avg_r, cfg->c10);
+                            car->pitch += atan2_long(avg_f - avg_r, cfg->wheelbase);
                             dz2 = avg_r / 2;
                         } else if (avg_f < avg_r) {
-                            car->pitch += atan2_long(avg_f - avg_r, cfg->c10);
+                            car->pitch += atan2_long(avg_f - avg_r, cfg->wheelbase);
                             dz2 = avg_f / 2;
                         } else {
                             dz2 = avg_f / 2;
@@ -497,7 +495,7 @@ typedef struct {
     char after_hit_normal_padding[12];
 } WallProbe;
 
-#define SCRATCH_WALL_PROBES ((WallProbe *)0x1f800004)
+#define SCRATCH_WALL_PROBES ((WallProbe *)(PSX_SCRATCHPAD_ADDR + sizeof(int)))
 
 int car_probe_wall_hits(CarPhys *car, int *out_t, int *out_idx)
 {

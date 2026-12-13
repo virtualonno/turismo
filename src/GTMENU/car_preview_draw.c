@@ -1,10 +1,15 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include "gt_render.h"
+#include "psx_hw.h"
 #include "camera_view.h"
 #include "car_model_render.h"
+#include "car_model_load.h"
 #include "rotary_car.h"
 #include "shadow_render_ctx.h"
+#include "car_db.h"
+#include "garage_car.h"
+#include "gtmenu_internal.h"
 
 typedef struct {
     char lead_padding[18];
@@ -17,18 +22,11 @@ typedef struct {
 } CarPreviewModel;
 
 extern short g_gtmenu_showroom_color_idx;
-extern short g_gtmenu_showroom_car_yaw;
 extern short g_gtmenu_showroom_cam_pitch;
-extern short g_gtmenu_showroom_cam_zoom;
-extern char g_gtmenu_showroom_render_active;
 extern int g_gtmenu_showroom_car_shine;
 extern short k_gtmenu_identity_rot_mat[];
-extern short gt_sin_tbl[];
 extern short k_gtmenu_rcos_table[];
-extern CarPreviewSlot g_gtmenu_car_preview_slots[16];
-extern struct CarPreviewViewportRect g_gtmenu_car_preview_viewport;
-extern int g_gtmenu_car_preview_flags;
-extern unsigned int *g_gpu_pkt_ptr;
+extern CarModelLoadEntry g_gtmenu_car_preview_slots[16];
 
 int get_car_preview_ot_us(void);
 void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
@@ -51,7 +49,7 @@ int car_preview_draw(int preview_slot)
     CamCfg cfg;
     CamCfg *cfgp = &cfg;
     int *pos = cfg.pos;
-    ScratchCtx *sp = (ScratchCtx *)0x1f800000;
+    ScratchCtx *sp = (ScratchCtx *)PSX_SCRATCHPAD_ADDR;
     CarPreviewModel *car;
     int ot_base = get_car_preview_ot_us();
 
@@ -66,12 +64,14 @@ int car_preview_draw(int preview_slot)
         int i;
         unsigned short clut;
         int car_y;
+        const short *rotation;
 
         {
-            int y = (short)g_gtmenu_car_preview_viewport.y;
-            unsigned short x = g_gtmenu_car_preview_viewport.x;
-            short w = (short)g_gtmenu_car_preview_viewport.w;
-            int h = g_gtmenu_car_preview_viewport.h;
+            const struct CarPreviewViewportRect *view = &g_gtmenu_car_preview_viewport;
+            int y = (short)view->y;
+            unsigned short x = view->x;
+            short w = (short)view->w;
+            int h = view->h;
             cfg.margin_x = 16;
             cfg.margin_y = 16;
             cfg.x1 = x + w;
@@ -92,8 +92,8 @@ int car_preview_draw(int preview_slot)
         pos[2] = -0xc0000;
         rotate_vector_long(pos, (int *)cfg.rot, pos);
         camera_build_view_rotation((char *)cfgp, k_gtmenu_identity_rot_mat);
-        set_camera((RenderCtx *)0x1f800000, (CameraPose *)cfgp);
-        set_depth_cue((struct DepthCueContext *)0x1f800000, 0, 256, 0);
+        set_camera((RenderCtx *)PSX_SCRATCHPAD_ADDR, (CameraPose *)cfgp);
+        set_depth_cue((struct DepthCueContext *)PSX_SCRATCHPAD_ADDR, 0, 256, 0);
 
         {
             unsigned int h = sp->dist;
@@ -105,7 +105,7 @@ int car_preview_draw(int preview_slot)
             __asm__ volatile ("ctc2 %0, $25" : : "r"(ofy));
         }
 
-        clut = g_gtmenu_car_preview_slots[g_gtmenu_showroom_color_idx].clut;
+        clut = g_gtmenu_car_preview_slots[g_gtmenu_showroom_color_idx].pal_idx;
         sp->env_clut_tp = 0x003f7968;
         sp->env_mask = g_gtmenu_car_preview_flags;
         sp->env_shift = 6;
@@ -115,19 +115,19 @@ int car_preview_draw(int preview_slot)
         sp->uv_clut_base = clut << 16;
         transform_init((PlacementTransform *)&sp->obj_x);
 
-        car = (CarPreviewModel *)g_gtmenu_car_preview_slots[0].car;
+        car = (CarPreviewModel *)g_gtmenu_car_preview_slots[0].model_ptr;
         car_y = (car->y_hi - car->y_lo) << 4;
         sp->flip_cull = 0;
         sp->ot = (void *)ot_base;
         sp->obj_y = car_y;
-        draw_car_body_3d((CarBodyRenderCtx *)0x1f800000, (CarLodTable *)&car->body, 1);
+        draw_car_body_3d((CarBodyRenderCtx *)PSX_SCRATCHPAD_ADDR, (CarLodTable *)&car->body, 1);
 
-        sp->clut = g_gtmenu_car_preview_slots[g_gtmenu_showroom_color_idx].clut;
-        sp->tpage = g_gtmenu_car_preview_slots[g_gtmenu_showroom_color_idx].tpage;
-        draw_car_wheels_3d((CarBodyRenderCtx *)0x1f800000, (WheelSpec *)car, 0, 0, 0);
+        sp->clut = g_gtmenu_car_preview_slots[g_gtmenu_showroom_color_idx].pal_idx;
+        sp->tpage = g_gtmenu_car_preview_slots[g_gtmenu_showroom_color_idx].tex_idx;
+        draw_car_wheels_3d((CarBodyRenderCtx *)PSX_SCRATCHPAD_ADDR, (WheelSpec *)car, 0, 0, 0);
 
         sp->obj_y = 0;
-        car_shadow_render((ShadowRenderCtx *)0x1f800000, (struct ShadowMesh *)car->shadow);
+        car_shadow_render((ShadowRenderCtx *)PSX_SCRATCHPAD_ADDR, (struct ShadowMesh *)car->shadow);
 
         rotation_from_yxz(cfg.rot, 0, g_gtmenu_showroom_cam_pitch, 0);
         pos[0] = 0;
@@ -137,7 +137,7 @@ int car_preview_draw(int preview_slot)
         camera_build_view_rotation((char *)cfgp, k_gtmenu_identity_rot_mat);
 
         mat_p = cfg.cam_mat;
-        ot_disc = (unsigned int *)(ot_base + 512);
+        ot_disc = &((unsigned int *)ot_base)[128];
         nx = pos[0];
         ny = pos[1];
         nz = pos[2];
@@ -201,8 +201,9 @@ int car_preview_draw(int preview_slot)
             "c2 0x180001\n\t"
             ".set reorder"
             : : "r"(0));
-        nx = ((short *)k_gtmenu_identity_rot_mat)[10] >> shift;
-        nz = ((short *)k_gtmenu_identity_rot_mat)[1034] >> shift;
+        rotation = k_gtmenu_identity_rot_mat;
+        nx = rotation[10] >> shift;
+        nz = rotation[1034] >> shift;
         nx &= 0xffff;
         GTE_MFC2(14, c_sxy);
         __asm__ volatile (
@@ -214,8 +215,8 @@ int car_preview_draw(int preview_slot)
             "c2 0x180001\n\t"
             ".set reorder"
             : : "r"(nx), "r"(nz));
-        nx = ((short *)k_gtmenu_identity_rot_mat)[74] >> shift;
-        nz = ((short *)k_gtmenu_identity_rot_mat)[1098] >> shift;
+        nx = rotation[74] >> shift;
+        nz = rotation[1098] >> shift;
         pkt = g_gpu_pkt_ptr;
         nx &= 0xffff;
         GTE_MFC2(14, prev_sxy);
@@ -258,7 +259,7 @@ int car_preview_draw(int preview_slot)
             pkt[6] = prev_sxy;
             sh = (unsigned int)pkt << 8;
             __asm__ volatile ("lwl %0, %1" : "=r"(ot_next) : "m"(((char *)ot_disc)[2]));
-            __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot_disc) : "memory");
+            SWL_OFF(sh, ot_disc, 2);
             __asm__ volatile ("swl %0, %1" : : "r"(ot_next), "m"(((char *)pkt)[2]) : "memory");
             pkt += 7;
         } while (i <= 4096);
@@ -266,4 +267,53 @@ int car_preview_draw(int preview_slot)
         g_gpu_pkt_ptr = pkt;
         emit_tpage_prim(ot_disc, 544);
     }
+}
+
+char g_gtmenu_showroom_render_active = 0;
+int g_gtmenu_showroom_car_shine = 0;
+
+static void car_preview_set_visible(int visible)
+{
+    g_gtmenu_showroom_render_active = visible;
+}
+
+extern struct MenuCarRequest g_gtmenu_showroom_car_req;
+void *garage_get_car(int slot_index);
+int garage_get_current_car(void);
+void car_preview_set_color_gtmenu(int car_slot, int color_idx);
+struct MenuCarRequest;
+int car_preview_open_gtmenu(struct MenuCarRequest *request, struct CarPreviewViewportRect r, int racing_mod, int load_flags);
+
+void car_preview_load_current_car(struct CarPreviewViewportRect *rect)
+{
+    CarDbEntry *entry;
+    char *mode;
+    GarageCar *car;
+    struct MenuCarRequest *request;
+
+    entry = car_db_get_table(13)->entries;
+    mode = &g_gtmenu_showroom_car_req.mode;
+    *mode = 2;
+    if (garage_get_current_car() >= 0) {
+        car = garage_get_car(garage_get_current_car());
+        entry += car->code & 0xfff;
+        request = (struct MenuCarRequest *)(mode - sizeof(request->prefix));
+        request->entry = entry->code;
+        request->index = car->code & 0xfff;
+        car_preview_open_gtmenu((struct MenuCarRequest *)request, *rect, car->racing_modification != 0, 0);
+        car_preview_set_color_gtmenu(0, car->code >> 12);
+        g_gtmenu_showroom_car_shine = car->dirt;
+#if defined(VERSION_US)
+        car_logo_load(entry->code);
+#elif defined(VERSION_EU)
+        car_logo_load(entry->code);
+#else
+        car_logo_load(entry->code);
+#endif
+    }
+}
+
+void car_preview_set_dirt(int dirt_level)
+{
+    g_gtmenu_showroom_car_shine = dirt_level;
 }

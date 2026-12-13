@@ -44,4 +44,8 @@ struct MemoryCardState {
     int draw_func;
 };
 
+enum {
+    MC_AUTOLOAD_MODE_GAME = 0
+};
+
 #endif

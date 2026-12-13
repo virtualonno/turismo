@@ -13,7 +13,6 @@ void step_title_animation(void)
     g_gtmain_title_anim_blink_parity = (g_gtmain_title_anim_blink_parity + 1) & 1;
 }
 
-extern char g_gtmain_jp_license_exam_label[];
 void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 int menu_gray_color(int level);
 void font_set_tint(unsigned int rgb);

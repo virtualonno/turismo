@@ -8,7 +8,6 @@ enum {
     PAD_STATE_STABLE = 6
 };
 
-extern unsigned short k_gtmain_dualshock_act_align_0;
 int PadGetState(int port);
 int PadInfoAct(int port, int actuator, int request);
 void PadSetAct(int port, unsigned char *values, int count);
@@ -67,7 +66,6 @@ int player_pad_update_actuators(PadMgr *mgr, int port, int idx)
 /* Polls both pad ports: refreshes each connected pad's actuators (all four on
  * a multitap) and returns the connected and multitap bits. */
 
-extern unsigned char g_pad_snapshot_buf[];
 int player_pad_update_actuators(PadMgr *mgr, int port, int idx);
 
 /* do-while loop form preserves GCC 2.7.2 induction and register allocation */

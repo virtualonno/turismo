@@ -590,15 +590,20 @@ void vs_read_card(VsState *vs)
         break;
     }
     case VS_CHECK_DATA: {
-        unsigned char *hdr = g_gtmenu_vs_save_buf_ptr + 512;
-        VsGarage *garage = (VsGarage *)(g_gtmenu_vs_save_buf_ptr + 524);
+        struct VsSaveFile {
+            unsigned char title_frames[512];
+            unsigned char header[12];
+            VsGarage garage;
+        } *file = (struct VsSaveFile *)g_gtmenu_vs_save_buf_ptr;
+        unsigned char *hdr = file->header;
+        VsGarage *garage = &file->garage;
         if (save_checksum_ok(hdr) == 0) {
             __asm__("");
             state = VS_CARD_ERROR;
             error = VS_ERROR_CORRUPT;
         } else {
-            save_unpack_car_ids(g_gtmenu_vs_save_buf_ptr + 512);
-            crt_memcpy(&vs->garages[player], garage, 11080);
+            save_unpack_car_ids(((struct VsSaveFile *)g_gtmenu_vs_save_buf_ptr)->header);
+            crt_memcpy(&vs->garages[player], garage, sizeof(*garage));
             if (garage->count == 0) {
                 state = VS_CARD_ERROR;
                 error = VS_ERROR_NO_CARS;

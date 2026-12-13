@@ -90,16 +90,17 @@ int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
     if (btn & 0x9000) {
         r = -2;
     } else {
-        if (btn & 0x6000) {
-            if ((*(char *)(((char *)m->items) + (cur << 3)) & 0x40) == 0) {
-                r = cur;
-                goto done;
+        do {
+            if (btn & 0x6000) {
+                if ((*(char *)(((char *)m->items) + (cur << 3)) & 0x40) == 0) {
+                    r = cur;
+                    break;
+                }
+                menu_play_sfx(6);
             }
-            menu_play_sfx(6);
-        }
-        cur = menu_step_value(p[2] | p[4], cur, m->count, 16, 64, 0, m->wrap);
-        m->selected = cur;
+            cur = menu_step_value(p[2] | p[4], cur, m->count, 16, 64, 0, m->wrap);
+            m->selected = cur;
+        } while (0);
     }
-done:
     return r;
 }

@@ -100,19 +100,20 @@ int tune_setup_input_us(void)
             kind = (char *)&g_gtmain_us_tune_category_index;
             index = setup_page_select((struct SetupPage *)tune_setup_page(*kind), (PadState *)input->selection);
             switch (index) {
-            case SCROLL_MENU_CANCEL:
-                goto back;
             case SCROLL_MENU_NONE:
                 if (input->pressed & 0x800) {
                     menu_play_sfx(1);
                     result = 6;
                     menu_stack_replace(&g_gtmain_change_parts_screen_desc);
                     state->active = 0;
-                } else if (input->pressed & 0x80) {
-                back:
-                    menu_play_sfx(3);
-                    ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->active = 0;
+                    break;
                 }
+                if (!(input->pressed & 0x80))
+                    break;
+                /* fall through */
+            case SCROLL_MENU_CANCEL:
+                menu_play_sfx(3);
+                ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->active = 0;
                 break;
             default:
                 switch (*kind) {
@@ -188,7 +189,7 @@ int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)
     int list_color;
     char *state;
     int picking;
-    int page;
+    char *page;
     int in_page;
     char page_shown;
 
@@ -210,13 +211,13 @@ int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)
     state = g_gtmain_us_tune_sub_active;
     picking = *state == 0;
     tune_icon_menu_draw(ot, entry - 13, x + 0x20, list_y, fb_y, shade, picking);
-    page = tune_setup_page(selection);
+    page = (char *)tune_setup_page(selection);
     in_page = *state;
     setup_page_draw(ot, page, x + 0x40, list_y, fb_y, shade, in_page);
     page_shown = *state;
 
     if (page_shown) {
-        tune_help_text_draw(ot, setup_help_pages[selection][((char *)page)[1]], x, y, shade);
+        tune_help_text_draw(ot, setup_help_pages[selection][page[1]], x, y, shade);
     } else {
         tune_help_text_draw(ot, (int)g_gtmain_us_str_tune_setup_help, x, y, shade);
     }

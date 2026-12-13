@@ -8,16 +8,12 @@
 #include "frame_loop.h"
 #include "vsync_hook.h"
 
-extern DispState g_boot_disp;
-
 void disp_set_vsync(int vsync_mode)
 {
     g_boot_disp.vsync = vsync_mode;
 }
 
 /* Sets both draw environments' background clear flag and colour. */
-
-
 
 void disp_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b)
 {
@@ -31,8 +27,6 @@ void disp_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, uns
         disp->draw[i].b0 = b;
     }
 }
-
-extern struct OtPool g_boot_ot_pool_state;
 
 int boot_ot_insert(struct OtNode *node)
 {
@@ -86,8 +80,6 @@ void frame_loop_vsync_cb(void)
 
 /* The boot frame loop: runs a FrameLoop's callbacks once per frame, double-buffered,
    paced by a VSync hook that counts vblanks. */
-
-
 
 int boot_frame_loop_run(FrameLoop *loop)
 {
@@ -184,3 +176,7 @@ int boot_frame_loop_run(FrameLoop *loop)
     vsync_remove_hook(&hook);
     return done;
 }
+
+unsigned int g_boot_pad_mgr_state[25];
+int g_boot_session_vsync_ticks;
+int g_boot_global_vsync_ticks;

@@ -14,7 +14,6 @@ void gtmenu_submit_frame(void)
     glyph_cache_flush((MenuGlyphCache *)vram_cache);
 }
 
-extern int g_gtmenu_exit_flags;
 void flush_menu_frames(void);
 void menu_frame_step(int buffer_select);
 void disp_draw_ot(int back);

@@ -9,35 +9,9 @@ union GtosPrimaryGpuPktPool {
     } split;
 };
 
-union GtosSystemDatSlot {
-    unsigned char raw[0x3ff8];
-    struct {
-        unsigned char hdr_00[0x0c];
-        short count_0c;
-        short count_0e;
-        short count_10;
-        short bgm_count;
-        unsigned char hdr_14[0x04];
-        void *course_codes;
-        unsigned char hdr_1c[0x04];
-        void *table_20;
-        void *car_codes;
-        void *car_colors;
-        void *car_names;
-        unsigned char hdr_30[0x04];
-        void *bgm_codes;
-        void *xa_tracks;
-        void *bgm_titles;
-        void *stream_movies;
-        unsigned char payload[0x3fb4];
-    } fields;
-};
-
 BSS_ASSERT(sizeof(struct BssGpuQueueEntry[4]) == 0x180);
 BSS_ASSERT(sizeof(struct BssSpuReqQueue) == 20);
 BSS_ASSERT(sizeof(union GtosPrimaryGpuPktPool) == 0x10000);
-BSS_ASSERT(sizeof(union GtosSystemDatSlot) == 0x3ff8);
-BSS_ASSERT(BSS_OFFSETOF(union GtosSystemDatSlot, fields.stream_movies) == 0x40);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 struct GtosHiBssWest {
@@ -468,9 +442,8 @@ struct GtosHiBssWest {
     char g_gtmain_shared_kanji_cache_end[0x6f04];
     unsigned char crt_ctor_list__[0xc];
     unsigned char crt_dtor_list__[0x4];
-    union GtosSystemDatSlot system_dat_buf;
 };
-BSS_ASSERT(sizeof(struct GtosHiBssWest) == 0x13e7e8);
+BSS_ASSERT(sizeof(struct GtosHiBssWest) == 0x13a7f0);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, g_gtos_loc_strings_buf) == 0x0);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, gpu_queue) == 0x14f0);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, spu_rq) == 0x1670);
@@ -493,7 +466,6 @@ BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, g_gtos_gpu_pkt_pool1) == 0x1020ac)
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, g_gtos_eu_mc_save_area) == 0x1120ac);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, g_gtos_mc_draw_cb) == 0x131558);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, g_gtmain_shared_kanji_cache_end) == 0x1338dc);
-BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssWest, system_dat_buf) == 0x13a7f0);
 static struct GtosHiBssWest s_gtos_hi_bss;
 #else
 struct GtosHiBssJp {
@@ -712,9 +684,8 @@ struct GtosHiBssJp {
     char g_gtmain_shared_kanji_cache_end[0x6f00];
     unsigned char crt_ctor_list__[0xc];
     unsigned char crt_dtor_list__[0xc];
-    union GtosSystemDatSlot system_dat_buf;
 };
-BSS_ASSERT(sizeof(struct GtosHiBssJp) == 0x13ddd8);
+BSS_ASSERT(sizeof(struct GtosHiBssJp) == 0x139de0);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, g_crt_main_argc) == 0x0);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, gpu_queue) == 0x20);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, spu_rq) == 0x1b0);
@@ -737,7 +708,6 @@ BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, g_gtos_gpu_pkt_pool1) == 0x101698);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, g_gtos_mc_save_area) == 0x111698);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, g_gtos_mc_draw_cb) == 0x130b44);
 BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, g_gtmain_shared_kanji_cache_end) == 0x132ec8);
-BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, system_dat_buf) == 0x139de0);
 static struct GtosHiBssJp s_gtos_hi_bss;
 #endif
 
@@ -1179,19 +1149,6 @@ asm(
     "\t.globl\tg_gtmain_shared_kanji_cache_end\ng_gtmain_shared_kanji_cache_end = s_gtos_hi_bss + 0x1338dc\n"
     "\t.globl\t__CTOR_LIST__\n__CTOR_LIST__ = s_gtos_hi_bss + 0x13a7e0\n"
     "\t.globl\t__DTOR_LIST__\n__DTOR_LIST__ = s_gtos_hi_bss + 0x13a7ec\n"
-    "\t.globl\tg_system_dat_buf\ng_system_dat_buf = s_gtos_hi_bss + 0x13a7f0\n"
-    "\t.globl\tg_gtos_sysdat_buf\ng_gtos_sysdat_buf = g_system_dat_buf\n"
-    "\t.globl\tg_gtos_sysdat_course_count\ng_gtos_sysdat_course_count = g_system_dat_buf + 0x0c\n"
-    "\t.globl\tg_gtos_sysdat_car_count\ng_gtos_sysdat_car_count = g_system_dat_buf + 0x0e\n"
-    "\t.globl\tg_gtos_sysdat_bgm_count\ng_gtos_sysdat_bgm_count = g_system_dat_buf + 0x12\n"
-    "\t.globl\tg_gtos_sysdat_course_codes\ng_gtos_sysdat_course_codes = g_system_dat_buf + 0x18\n"
-    "\t.globl\tg_gtos_sysdat_car_names\ng_gtos_sysdat_car_names = g_system_dat_buf + 0x20\n"
-    "\t.globl\tg_gtos_sysdat_car_codes\ng_gtos_sysdat_car_codes = g_system_dat_buf + 0x24\n"
-    "\t.globl\tg_gtos_sysdat_car_colors\ng_gtos_sysdat_car_colors = g_system_dat_buf + 0x28\n"
-    "\t.globl\tg_gtos_us_sysdat_car_names\ng_gtos_us_sysdat_car_names = g_system_dat_buf + 0x2c\n"
-    "\t.globl\tg_gtos_sysdat_bgm_codes\ng_gtos_sysdat_bgm_codes = g_system_dat_buf + 0x34\n"
-    "\t.globl\tg_gtos_sysdat_xa_tracks\ng_gtos_sysdat_xa_tracks = g_system_dat_buf + 0x38\n"
-    "\t.globl\tg_gtos_sysdat_stream_movies\ng_gtos_sysdat_stream_movies = g_system_dat_buf + 0x40\n"
 #elif defined(VERSION_EU)
     "\t.globl\tg_gtos_loc_strings_buf\ng_gtos_loc_strings_buf = s_gtos_hi_bss\n"
     "\t.globl\tg_gtos_localized_text_buf\ng_gtos_localized_text_buf = g_gtos_loc_strings_buf\n"
@@ -1607,7 +1564,6 @@ asm(
     "\t.globl\tg_gtmain_shared_kanji_cache_end\ng_gtmain_shared_kanji_cache_end = s_gtos_hi_bss + 0x1338dc\n"
     "\t.globl\t__CTOR_LIST__\n__CTOR_LIST__ = s_gtos_hi_bss + 0x13a7e0\n"
     "\t.globl\t__DTOR_LIST__\n__DTOR_LIST__ = s_gtos_hi_bss + 0x13a7ec\n"
-    "\t.globl\tg_system_dat_buf\ng_system_dat_buf = s_gtos_hi_bss + 0x13a7f0\n"
     "\t.globl\tg_gtos_eu_mc_slot1_choice_str\ng_gtos_eu_mc_slot1_choice_str = g_gtos_loc_strings_buf + 0x073\n"
     "\t.globl\tg_gtos_eu_mc_slot2_choice_str\ng_gtos_eu_mc_slot2_choice_str = g_gtos_loc_strings_buf + 0x080\n"
     "\t.globl\tg_gtos_eu_mc_change_slot_choice_str\ng_gtos_eu_mc_change_slot_choice_str = g_gtos_loc_strings_buf + 0x08d\n"
@@ -1625,20 +1581,6 @@ asm(
     "\t.globl\tg_gtos_eu_mc_complete_choice_str\ng_gtos_eu_mc_complete_choice_str = g_gtos_loc_strings_buf + 0x4c8\n"
     "\t.globl\tg_gtos_eu_mc_try_again_choice_str\ng_gtos_eu_mc_try_again_choice_str = g_gtos_loc_strings_buf + 0x562\n"
     "\t.globl\tg_gtos_eu_mc_overwrite_choice_str\ng_gtos_eu_mc_overwrite_choice_str = g_gtos_loc_strings_buf + 0x5d9\n"
-    "\t.globl\tg_gtos_sysdat_buf\ng_gtos_sysdat_buf = g_system_dat_buf\n"
-    "\t.globl\tg_gtos_sysdat_car_count\ng_gtos_sysdat_car_count = g_system_dat_buf + 0x0c\n"
-    "\t.globl\tg_gtos_sysdat_course_count\ng_gtos_sysdat_course_count = g_system_dat_buf + 0x0e\n"
-    "\t.globl\tg_gtos_sysdat_bgm_count\ng_gtos_sysdat_bgm_count = g_system_dat_buf + 0x12\n"
-    "\t.globl\tg_gtos_sysdat_course_codes\ng_gtos_sysdat_course_codes = g_system_dat_buf + 0x18\n"
-    "\t.globl\tg_gtos_sysdat_car_names\ng_gtos_sysdat_car_names = g_system_dat_buf + 0x18\n"
-    "\t.globl\tg_gtos_eu_sysdat_course_names\ng_gtos_eu_sysdat_course_names = g_system_dat_buf + 0x20\n"
-    "\t.globl\tg_gtos_sysdat_car_codes\ng_gtos_sysdat_car_codes = g_system_dat_buf + 0x24\n"
-    "\t.globl\tg_gtos_sysdat_car_colors\ng_gtos_sysdat_car_colors = g_system_dat_buf + 0x28\n"
-    "\t.globl\tg_gtos_eu_sysdat_car_names\ng_gtos_eu_sysdat_car_names = g_system_dat_buf + 0x2c\n"
-    "\t.globl\tg_gtos_sysdat_bgm_codes\ng_gtos_sysdat_bgm_codes = g_system_dat_buf + 0x34\n"
-    "\t.globl\tg_gtos_sysdat_xa_tracks\ng_gtos_sysdat_xa_tracks = g_system_dat_buf + 0x38\n"
-    "\t.globl\tg_gtos_eu_sysdat_bgm_titles\ng_gtos_eu_sysdat_bgm_titles = g_system_dat_buf + 0x3c\n"
-    "\t.globl\tg_gtos_sysdat_stream_movies\ng_gtos_sysdat_stream_movies = g_system_dat_buf + 0x40\n"
 #else
     "\t.globl\tg_crt_main_argc\ng_crt_main_argc = s_gtos_hi_bss\n"
     "\t.globl\tg_crt_main_argv\ng_crt_main_argv = s_gtos_hi_bss + 0x4\n"
@@ -1836,18 +1778,5 @@ asm(
     "\t.globl\tg_gtmain_shared_kanji_cache_end\ng_gtmain_shared_kanji_cache_end = s_gtos_hi_bss + 0x132ec8\n"
     "\t.globl\t__CTOR_LIST__\n__CTOR_LIST__ = s_gtos_hi_bss + 0x139dc8\n"
     "\t.globl\t__DTOR_LIST__\n__DTOR_LIST__ = s_gtos_hi_bss + 0x139dd4\n"
-    "\t.globl\tg_system_dat_buf\ng_system_dat_buf = s_gtos_hi_bss + 0x139de0\n"
-    "\t.globl\tg_gtos_sysdat_buf\ng_gtos_sysdat_buf = g_system_dat_buf\n"
-    "\t.globl\tg_gtos_sysdat_course_count\ng_gtos_sysdat_course_count = s_gtos_hi_bss + 0x139dec\n"
-    "\t.globl\tg_gtos_sysdat_car_count\ng_gtos_sysdat_car_count = s_gtos_hi_bss + 0x139dee\n"
-    "\t.globl\tg_gtos_sysdat_bgm_count\ng_gtos_sysdat_bgm_count = s_gtos_hi_bss + 0x139df2\n"
-    "\t.globl\tg_gtos_sysdat_course_codes\ng_gtos_sysdat_course_codes = s_gtos_hi_bss + 0x139df8\n"
-    "\t.globl\tg_gtos_sysdat_course_names\ng_gtos_sysdat_course_names = s_gtos_hi_bss + 0x139e00\n"
-    "\t.globl\tg_gtos_sysdat_car_codes\ng_gtos_sysdat_car_codes = s_gtos_hi_bss + 0x139e04\n"
-    "\t.globl\tg_gtos_sysdat_car_colors\ng_gtos_sysdat_car_colors = s_gtos_hi_bss + 0x139e08\n"
-    "\t.globl\tg_gtos_sysdat_car_names\ng_gtos_sysdat_car_names = s_gtos_hi_bss + 0x139e0c\n"
-    "\t.globl\tg_gtos_sysdat_bgm_codes\ng_gtos_sysdat_bgm_codes = s_gtos_hi_bss + 0x139e14\n"
-    "\t.globl\tg_gtos_sysdat_xa_tracks\ng_gtos_sysdat_xa_tracks = s_gtos_hi_bss + 0x139e18\n"
-    "\t.globl\tg_gtos_sysdat_stream_movies\ng_gtos_sysdat_stream_movies = s_gtos_hi_bss + 0x139e20\n"
 #endif
 );

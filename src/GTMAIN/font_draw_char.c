@@ -2,8 +2,8 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "font_glyph.h"
+#include "gt_render.h"
 
-extern BitmapFontState g_gtmain_font_state;
 extern unsigned int *g_gpu_pkt_ptr;
 
 int font_draw_char(int ch_arg)
@@ -47,10 +47,9 @@ int font_draw_char(int ch_arg)
         int py = y + ((metrics >> 8) & 0xff) - 4;
 #endif
         GlyphPacket *p = (GlyphPacket *)g_gpu_pkt_ptr;
-        /* Direct global accesses (not fs->) preserve retail lui/lw/sw addressing. */
-        void *ot = g_gtmain_font_state.ot;
-        unsigned int rgb_code = g_gtmain_font_state.color;
-        unsigned short clut = g_gtmain_font_state.clut;
+        void *ot = fs->ot;
+        unsigned int rgb_code = fs->color;
+        unsigned short clut = fs->clut;
         unsigned int ot_next;
         unsigned int link;
 
@@ -71,9 +70,9 @@ int font_draw_char(int ch_arg)
          * Keep the split lwl/swl/swl form with explicit memory contracts. */
         link = (unsigned int)p << 8;
         __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot) : "memory");
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(link), "r"(ot) : "memory");
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
-        g_gtmain_font_state.ot = p;
+        SWL_OFF(link, ot, 2);
+        SWL_OFF(ot_next, p, 2);
+        fs->ot = p;
         g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     }
     fs->cursor_x = cursor + pitch;

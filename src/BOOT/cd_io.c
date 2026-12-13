@@ -35,15 +35,9 @@ enum {
     BOOT_CD_TOC_OP_PAUSE = 33
 };
 
-extern unsigned char g_boot_cd_intr_status;
-extern unsigned char g_boot_cd_err_code;
-extern unsigned char g_boot_cd_io_state;
-extern unsigned char g_boot_cd_init_phase;
-extern unsigned char g_boot_cd_disc_type;
 unsigned char g_boot_cd_toc_track = 0;    /* BCD track for CdlGetTD; 0: the lead-out */
 int g_boot_cd_toc_mode = 0;                /* CdlSetmode parameter */
 int g_boot_cd_toc_loc = 0x200;             /* CdlSetloc parameter: 00:02:00, the first sector */
-extern int g_boot_cd_result;
 extern struct Toc g_boot_cd_toc_entries[104];
 int cd_reset_disc_state(void);
 unsigned int bcd_to_uint(unsigned int bcd);

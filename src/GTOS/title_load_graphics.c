@@ -1,16 +1,56 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include <libpress.h>
 #include "gtos_internal.h"
 
+/* MDEC still pictures: a picture is VLC-decoded, then the MDEC decodes it in
+   16-pixel 24-bit columns, each loaded into VRAM from the DecDCTout callback. */
+
+static u_long *g_gtos_still_slice_buf;
+static int g_gtos_still_slice_words;
+static volatile int g_gtos_still_slices_remaining;
+static RECT g_gtos_still_upload_rect;
+
+static void load_image_slice(void)
+{
+    LoadImage(&g_gtos_still_upload_rect, g_gtos_still_slice_buf);
+    g_gtos_still_upload_rect.x += 24;
+    DrawSync(0);
+    g_gtos_still_slices_remaining = g_gtos_still_slices_remaining - 1;
+    if (g_gtos_still_slices_remaining != 0) {
+        DecDCTout(g_gtos_still_slice_buf, g_gtos_still_slice_words);
+    }
+}
+
+void decode_image(u_short *data, RECT *rect)
+{
+    u_long *rl;
+    int height;
+    u_short y;
+    u_long slice[5760];
+
+    rl = (u_long *)g_gtos_mdec_still_rl_buf;
+    g_gtos_still_slice_buf = slice;
+    height = (rect->h + 15) & ~15;
+    g_gtos_still_slices_remaining = (rect->w + 15) >> 4;
+    g_gtos_still_upload_rect.x = rect->x;
+    y = rect->y;
+    g_gtos_still_upload_rect.w = 24;
+    g_gtos_still_upload_rect.y = y;
+    g_gtos_still_slice_words = height * 12;
+    g_gtos_still_upload_rect.h = rect->h;
+    mdec_vlc_decode(data, rl);
+    DecDCTReset(1);
+    DecDCToutCallback(load_image_slice);
+    DecDCTin(rl, 1);
+    DecDCTout(g_gtos_still_slice_buf, g_gtos_still_slice_words);
+    do {
+    } while (g_gtos_still_slices_remaining != 0);
+    DecDCToutCallback(0);
+}
+
 extern int g_gtos_title_btn_vram_rects_y_jp;
-#if defined(VERSION_US)
-extern char g_gtos_us_shared_scratch_buf[];
-#elif defined(VERSION_EU)
-extern char g_gtos_eu_shared_scratch_buf[];
-#else
-extern char g_gtos_jp_shared_scratch_buf[];
-#endif
 void decode_image(u_short *data, RECT *rect);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -81,7 +121,7 @@ void title_load_graphics(void)
 #endif
     struct TitleHeader {
         int lead_reserved[4];
-        struct TitleEntry entry[12];
+        struct TitleEntry entry[40];
     };
     RECT rect;
     int i;
@@ -101,7 +141,7 @@ void title_load_graphics(void)
         rect.y = ((i >> 2) & 3) * 160;
         rect.w = 160;
         rect.h = 160;
-        decode_image((int)(archive + ((struct TitleHeader *)archive)->entry[(i)].offset), (int)&rect);
+        decode_image((u_short *)(archive + ((struct TitleHeader *)archive)->entry[i].offset), &rect);
     } while (++i < 12);
 
     i = 0;
@@ -118,17 +158,25 @@ void title_load_graphics(void)
     lower = TITLE_TILES;
     do {
         RECT *tile;
-        int tileOffset = i * sizeof(RECT);
-        rect.x = *(short *)(tileOffset + (int)TITLE_RECTS);
-        rect.y = *(short *)(tileOffset + (int)&TITLE_RECTS[0].y);
+        int units, blocks;
+        int frame;
+
+        rect.x = TITLE_RECTS[i].x;
+        rect.y = TITLE_RECTS[i].y;
         rect.w = 224;
         rect.h = 40;
-        decode_image((int)(archive + ((struct TitleHeader *)archive)->entry[(*(unsigned char *)(((i << 2) + (i << 1)) * 2 + (int)upper + TITLE_LANGUAGE))].offset), (int)&rect);
-        tile = (RECT *)(tileOffset + (int)TITLE_RECTS);
+        frame = (upper + ((i << 2) + (i << 1)) * 2)[TITLE_LANGUAGE];
+        decode_image((u_short *)(archive + ((struct TitleHeader *)archive)->entry[frame].offset), &rect);
+        tile = &TITLE_RECTS[i];
         StoreImage(tile, (u_long *)((i + 4) * 27840 + images));
         DrawSync(0);
-        decode_image((int)(archive + ((struct TitleHeader *)archive)->entry[(*(unsigned char *)(((i << 1) + i) * 4 + (int)lower + TITLE_LANGUAGE))].offset), (int)&rect);
-        StoreImage(tile, (u_long *)(i * 27840 + images));
+        frame = (lower + i * 12)[TITLE_LANGUAGE];
+        decode_image((u_short *)(archive + ((struct TitleHeader *)archive)->entry[frame].offset), &rect);
+        /* Each 27840-byte slot spans 29 * 15 blocks of 64 bytes. */
+        units = i * 29;
+        blocks = units << 4;
+        blocks -= units;
+        StoreImage(tile, (u_long *)((blocks << 6) + images));
         DrawSync(0);
     } while (++i < 4);
 #else

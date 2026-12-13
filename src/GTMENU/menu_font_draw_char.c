@@ -1,9 +1,14 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+
+#ifndef offsetof
+#define offsetof(type, member) ((unsigned long)&((type *)0)->member)
+#endif
 #include "menu_font.h"
 #include "gtmenu_internal.h"
 #include <strings.h>
+#include "gt_render.h"
 
 extern unsigned char g_gtmenu_ascii_font_state[];
 extern int g_gtmenu_ascii_font_pen_x;
@@ -66,9 +71,9 @@ int menu_font_draw_char(int ch)
         *(unsigned short *)&p->u0 = uv_size;
         p->clut = clut;
         link = (unsigned int)p << 8;
-        __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot));
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(link), "r"(ot) : "memory");
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
+        LWL_OFF(ot_next, ot, 2);
+        SWL_OFF(link, ot, 2);
+        SWL_OFF(ot_next, p, 2);
         ((MenuFont *)g_gtmenu_ascii_font_state)->ot = p;
         g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     }
@@ -135,9 +140,9 @@ int menu_font_draw_amount_char(char ch)
         {
             unsigned int ot_next;
             unsigned int _sh = (unsigned int)p << 8;
-            __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(tail));
-            __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(tail) : "memory");
-            __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
+            LWL_OFF(ot_next, tail, 2);
+            SWL_OFF(_sh, tail, 2);
+            SWL_OFF(ot_next, p, 2);
         }
         font->ot = p;
         g_gpu_pkt_ptr = (unsigned int *)(p + 1);
@@ -238,8 +243,8 @@ void menu_font_set_color(int color)
     bc = b / 100;
     rgb = (rc | (gc << 8) | (bc << 16)) << 8;
     /* kept: swl at byte 2 writes bytes 0..2, the colour, and leaves the primitive code in byte 3; no C form found emits it */
-    __asm__ ("swl %1, 0(%2)" : "=m"(((unsigned char *)&g_gtmenu_ascii_font_color)[2]) : "r"(rgb), "r"((unsigned char *)&g_gtmenu_ascii_font_color + 2));
-    __asm__ ("swl %1, 0(%2)" : "=m"(((unsigned char *)&g_gtmenu_kanji_font_rgb)[2]) : "r"(rgb), "r"((unsigned char *)&g_gtmenu_kanji_font_rgb + 2));
+    __asm__ ("swl %1, 0(%2)" : "=m"(*((unsigned char *)&g_gtmenu_ascii_font_color + offsetof(CVECTOR, b))) : "r"(rgb), "r"((unsigned char *)&g_gtmenu_ascii_font_color + offsetof(CVECTOR, b)));
+    __asm__ ("swl %1, 0(%2)" : "=m"(*((unsigned char *)&g_gtmenu_kanji_font_rgb + offsetof(CVECTOR, b))) : "r"(rgb), "r"((unsigned char *)&g_gtmenu_kanji_font_rgb + offsetof(CVECTOR, b)));
 }
 
 int menu_font_line_height(int font_id)

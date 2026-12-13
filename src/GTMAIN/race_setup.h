@@ -60,6 +60,22 @@ struct TireTemperatureTune {
     unsigned char warn_grip_loss;
 };
 
+/* load_race_params copies one 32-byte row into the setup before physics_init_tables.
+   The four multiplier arrays use the same drivetrain order as ai_drive. */
+struct RaceParameters {
+    unsigned char front_tire_grip_mult[4];
+    unsigned char rear_tire_grip_mult[4];
+    unsigned char corner_speed_mult[4];
+    unsigned char brake_grip_mult[4];
+    unsigned char ai_handicap;
+    unsigned char corner_speed_mult_adds; /* corner_speed_mult shifts the offset, not the speed */
+    unsigned char catchup[7];
+    struct TireTemperatureTune tire_temperature;
+};
+
+extern struct RaceParameters g_gtmain_event_race_params_tbl[88];
+extern struct RaceParameters g_gtmain_default_race_params;
+
 /* Indexed by drivetrain: FF, FR and MR, RR, AWD. The fields physics_init_tables does not
    read are read by other units through their own symbols. */
 struct RaceSetupBlock {
@@ -69,14 +85,7 @@ struct RaceSetupBlock {
     struct AiDriveSrc ai_drive_src[4];
     struct PlayerControls controls[2];
     unsigned char after_controls_padding[3];
-    unsigned char front_tire_grip_mult[4];
-    unsigned char rear_tire_grip_mult[4];
-    unsigned char corner_speed_mult[4];
-    unsigned char brake_grip_mult[4];
-    unsigned char ai_handicap;
-    unsigned char corner_speed_mult_adds; /* corner_speed_mult shifts the offset, not the speed */
-    unsigned char catchup[7];
-    struct TireTemperatureTune tire_temperature;
+    struct RaceParameters event;
     struct AiDriveParams ai_drive[4];
 };
 

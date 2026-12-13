@@ -4,7 +4,7 @@
 #include "gt_crt.h"
 #include "gtos_internal.h"
 
-extern int k_gtos_exe_chain_stack_top;
+extern void *k_gtos_exe_chain_stack_top;
 int exec_image();
 
 int exec_boot_image(void *image)

@@ -17,8 +17,6 @@ struct ScrollListObject *scroll_list_alloc_gtmenu(void)
     return list;
 }
 
-extern char g_gtmenu_scroll_list_focused;
-
 int scroll_list_deactivate(void)
 {
     int prev_handler;

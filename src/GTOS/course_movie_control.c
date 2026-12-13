@@ -35,7 +35,6 @@ enum {
 
 extern unsigned short g_gtos_course_movie_vram_xy_jp[];
 extern char g_gtos_preview_movie_dec_buf[];
-extern char g_gtos_preview_movie_active;
 void course_movie_restart();
 int movie_poll_status();
 void movie_vlc_then_decode(int x, int y);
@@ -52,7 +51,7 @@ void course_movie_update(void)
         --count;
         *(char *)&g_gtos_preview_movie_delay = count;
         if (count == 0)
-            goto restart;
+            course_movie_restart();
         return;
     }
 
@@ -68,7 +67,6 @@ void course_movie_update(void)
         break;
     case COURSE_MOVIE_DONE:
     case COURSE_MOVIE_ERROR:
-    restart:
         course_movie_restart();
         break;
     }

@@ -88,26 +88,43 @@ void draw_arrow_left(int ot, int x, int y, int color)
     draw_flat_triangle(ot, xy, color);
 }
 
-static void emit_gouraud_quad(char *ot, unsigned int *xy, struct GpuRgba *rgb)
+typedef union {
+    struct GpuRgba rgba;
+    unsigned int word;
+} GpuRgbaWord;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int xy0;
+    struct GpuRgba rgb1;
+    unsigned int xy1;
+    struct GpuRgba rgb2;
+    unsigned int xy2;
+    struct GpuRgba rgb3;
+    unsigned int xy3;
+} PolyG4Pkt;
+
+static void emit_gouraud_quad(char *ot, unsigned int *xy, GpuRgbaWord *rgb)
 {
     unsigned int **pp = &g_gpu_pkt_ptr;
-    unsigned int *p = *pp;
+    PolyG4Pkt *p = (PolyG4Pkt *)*pp;
     unsigned int prev_link;
     unsigned int p8;
-    p[0] = 0x08000000;
-    p[2] = xy[0];
-    p[1] = *(unsigned int *)&rgb[0];
-    p[4] = xy[1];
-    *(struct GpuRgba *)&p[3] = rgb[1];
-    p[6] = xy[2];
-    *(struct GpuRgba *)&p[5] = rgb[2];
-    p[8] = xy[3];
-    *(struct GpuRgba *)&p[7] = rgb[3];
+    p->tag = 0x08000000;
+    p->xy0 = xy[0];
+    p->rgb0 = rgb[0].word;
+    p->xy1 = xy[1];
+    p->rgb1 = rgb[1].rgba;
+    p->xy2 = xy[2];
+    p->rgb2 = rgb[2].rgba;
+    p->xy3 = xy[3];
+    p->rgb3 = rgb[3].rgba;
     p8 = (unsigned int)p << 8;
     LWL_OFF(prev_link, ot + 2, 0);
     SWL_OFF(p8, ot, 2);
     SWL_OFF(prev_link, p, 2);
-    *pp = p + 9;
+    *pp = (unsigned int *)(p + 1);
 }
 
 /* Adds a POLY_G4 rectangle shaded from (r0,g0,b0) along its top edge to

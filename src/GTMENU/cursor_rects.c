@@ -2,10 +2,6 @@
 #include "nav_rect.h"
 #include "gtmenu_internal.h"
 
-extern NavRectState g_gtmenu_nav_rect_state;
-extern int g_gtmenu_cursor_cur_x;
-extern int g_gtmenu_cursor_cur_y;
-
 static void init_cursor_rect_list(void)
 {
     crt_memset(g_gtmenu_nav_rect_state.def.rects, 0, 400);
@@ -19,8 +15,6 @@ struct CursorRectListBuf {
     int count;
     int data[1];
 };
-extern NavRect *g_gtmenu_nav_rects;
-extern int g_gtmenu_nav_rect_count;
 
 void set_cursor_rect_list(struct CursorRectListBuf *rect_list)
 {
@@ -98,7 +92,6 @@ typedef struct {
     short y;
 } PointerPos;
 
-extern short g_gtmenu_pointer_x;
 int cursor_snap_nearest_rect(int x, int y);
 
 static int snap_cursor_to_rect(int idx)

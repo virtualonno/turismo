@@ -69,7 +69,7 @@ void tune_number_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
 {
     int xy = (x & 0xffff) | (y << 16);
     struct TuneSpriteEntry *s = &g_gtmain_tuning_digit_and_cursor_sprites[sprite_idx];
-    add_sprite_prim(ot, xy, s->fc, s->f8, color);
+    add_sprite_prim(ot, xy, s->uvclut, s->wh, color);
 }
 
 extern struct TuneSpriteEntry g_gtmain_frontend_icon_sprites[];
@@ -129,7 +129,7 @@ void tune_value_sprites_draw(unsigned int *ot, int x, int y, int shade, int valu
         goto draw;
     }
     s = &g_gtmain_frontend_icon_sprites[tile];
-    add_sprite_prim(ot, (px & 0xffff) | (y << 16), s->fc, s->f8, color);
+    add_sprite_prim(ot, (px & 0xffff) | (y << 16), s->uvclut, s->wh, color);
     x -= 10;
 draw:
     i = 0;
@@ -236,15 +236,14 @@ void tune_value_text_draw(unsigned int *ot, int x, int y, int value, int places,
         break;
     case TUNE_UNIT_NONE:
     default:
-        goto done;
+        add_tpage_prim(ot, 552);
+        return;
     }
     sprite = &g_gtmain_frontend_icon_sprites[tile];
-    add_sprite_prim(ot, (unsigned short)iconX | (y << 16), sprite->fc, sprite->f8, color);
-done:
+    add_sprite_prim(ot, (unsigned short)iconX | (y << 16), sprite->uvclut, sprite->wh, color);
     add_tpage_prim(ot, 552);
 }
 
-extern int g_gtmain_pit_font_clut_b;
 void draw_bitmap_font_text(int ot, int text, int x, int y, unsigned short clut, int shade);
 int bitmap_font_text_width(unsigned char *text);
 
@@ -296,7 +295,6 @@ extern char k_gtmain_jp_help_change_parts[];
 extern char k_gtmain_jp_help_save_setting[];
 extern char k_gtmain_jp_help_load_setting[];
 extern char k_gtmain_jp_help_setting_return[];
-extern char k_gtmain_pit_str_return[];
 extern char k_gtmain_jp_qualify_pit_title[];
 #else
 extern char k_gtmain_mc_files_free_fmt[], g_rpl_lbl_4[], g_gtmain_pitmenu_locale_text_bank[];
@@ -372,9 +370,6 @@ extern char k_gtmain_replay_str_test_course[];
 #endif
 /* Draws the first car's name and the course name as two centred text lines. */
 
-extern unsigned char current_course;
-extern short g_gtmain_player_car_ids[];
-extern unsigned char g_gtmain_active_event_kind;
 char *strip_arcade_course_prefix(char *name);
 int menu_palette_color(int index, int level);
 int car_name_by_index(int car_index);

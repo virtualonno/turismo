@@ -4,6 +4,7 @@
 #include "gt_crt.h"
 #include "race_font.h"
 #include "gtmain_internal.h"
+#include "gt_render.h"
 
 extern int g_gtmain_font_ot_ptr;
 
@@ -97,7 +98,7 @@ extern unsigned char g_gtmain_font_color_hi_bytes[];
 
 void font_set_tint(unsigned int rgb)
 {
-    __asm__ volatile ("swl %0, 0(%1)" : : "r"(rgb << 8), "r"(g_gtmain_font_color_hi_bytes) : "memory");
+    SWL_OFF(rgb << 8, g_gtmain_font_color_hi_bytes, 0);
 }
 
 static int font_mono_string_width(int mode, const char *str)

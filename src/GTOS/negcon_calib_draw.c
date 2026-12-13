@@ -40,7 +40,6 @@ extern char k_gtos_jp_ctrl_steer_max_prompt[];
 extern char k_gtos_jp_ctrl_steer_opp_max_prompt[];
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtos_loc_strings_buf[];
 char *k_gtos_analog_calib_help_table[8] = {
     g_gtos_loc_strings_buf + 0x2127, g_gtos_loc_strings_buf + 0x2178, g_gtos_loc_strings_buf + 0x214b, g_gtos_loc_strings_buf + 0x21d4,
     g_gtos_loc_strings_buf + 0x21a7, g_gtos_loc_strings_buf + 0x222b, g_gtos_loc_strings_buf + 0x2204, g_gtos_loc_strings_buf + 0x225d,
@@ -79,9 +78,7 @@ extern char g_gtos_eu_ctrl_push_r_hint[];
 #define STR_EXIT g_gtos_eu_ctrl_exit_label
 #define STR_HINT g_gtos_eu_ctrl_push_r_hint
 #else
-extern char k_gtos_jp_car_stat_accel_label[];
 extern char k_gtos_jp_ctrl_brake_label[];
-extern char k_gtos_str_exit_jp[];
 extern char k_gtos_jp_ctrl_push_r_hint[];
 #define STR_ACCEL k_gtos_jp_car_stat_accel_label
 #define STR_BRAKE k_gtos_jp_ctrl_brake_label
@@ -296,7 +293,7 @@ static int demo_replay_update(void)
     notify:
             result = MENU_ACTION_POP;
             menu_play_sfx(sound);
-            goto done;
+            break;
         default:
             menu_play_sfx(5);
             i = 0;
@@ -323,7 +320,6 @@ static int demo_replay_update(void)
             return MENU_ACTION_PUSH;
         }
     }
-done:
     return result;
 }
 

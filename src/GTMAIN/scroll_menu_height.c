@@ -30,16 +30,17 @@ int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
     if (buttons & 0x9000) {
         result = SCROLL_MENU_CANCEL;
     } else {
-        if (buttons & 0x6000) {
-            if ((((unsigned char *)m->items)[current << 3] & 0x40) == 0) {
-                result = current;
-                goto done;
+        do {
+            if (buttons & 0x6000) {
+                if ((((unsigned char *)m->items)[current << 3] & 0x40) == 0) {
+                    result = current;
+                    break;
+                }
+                menu_play_sfx(6);
             }
-            menu_play_sfx(6);
-        }
-        current = menu_step_cursor(keys[2] | keys[4], current, m->count, 16, 64, 0, m->wrap);
-        m->selected = current;
+            current = menu_step_cursor(keys[2] | keys[4], current, m->count, 16, 64, 0, m->wrap);
+            m->selected = current;
+        } while (0);
     }
-done:
     return result;
 }

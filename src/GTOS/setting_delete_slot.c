@@ -42,8 +42,6 @@ int setting_slot_valid(int item)
 #include <string.h>
 #include "setting.h"
 
-extern int g_gtos_current_car_setting_ptr;
-
 int setting_load_slot(struct SettingData *settings, int index)
 {
     if (index < SETTING_SLOTS) {

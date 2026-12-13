@@ -2,8 +2,8 @@
 #include "menu_event.h"
 #include "gtmenu_internal.h"
 
-extern volatile short carwash_spin;
-extern volatile short carwash_frames;
+extern short carwash_spin;
+extern short carwash_frames;
 short g_gtmenu_carwash_dirt_level = 0;
 short g_gtmenu_carwash_dirt_step = 0;
 int g_gtmenu_carwash_active_flag = 0;
@@ -20,20 +20,20 @@ void carwash_event(MenuEvent *event);
 void carwash_open(void)
 {
     GarageCar *car;
-    volatile int *slot;
-    int previousCallback;
+    struct CallbackSlot { void (*callback)(MenuEvent *); } *slot;
+    void (*previousCallback)(MenuEvent *);
 
     if (garage_get_current_car() < 0) {
         *(char *)&g_gtmenu_carwash_active_flag = 0;
     } else {
         *(char *)&g_gtmenu_carwash_active_flag = 1;
     }
-    slot = (volatile int *)&g_gtmenu_active_event_handler;
-    previousCallback = *slot;
+    slot = (struct CallbackSlot *)&g_gtmenu_active_event_handler;
+    previousCallback = slot->callback;
     carwash_spin = 5;
     carwash_frames = 0;
-    *slot = (int)carwash_event;
-    g_gtmenu_carwash_prev_handler = previousCallback;
+    slot->callback = carwash_event;
+    g_gtmenu_carwash_prev_handler = (int)previousCallback;
 
     car = (GarageCar *)garage_get_car(garage_get_current_car());
     g_gtmenu_carwash_dirt_level = car->dirt;

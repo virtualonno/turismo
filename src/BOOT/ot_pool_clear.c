@@ -5,8 +5,6 @@
 #include <libgpu.h>
 #include "boot_internal.h"
 
-extern struct OtPool g_boot_ot_pool_state;
-
 void ot_pool_clear(int idx)
 {
     struct OtNode *node;

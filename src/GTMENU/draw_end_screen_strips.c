@@ -3,6 +3,13 @@
 #include "display_loop.h"
 #include "gt_crt.h"
 
+/* Upload a TIM to the given CLUT and pixel positions in VRAM. */
+
+void upload_tim_default(int clut_xy, int pixel_xy, int *tim)
+{
+    upload_tim_image(tim, clut_xy, -1, pixel_xy, -1, 1);
+}
+
 void draw_end_screen_strips(unsigned int *ot, int xy, unsigned int uv, int tpage)
 {
     int x;
@@ -18,11 +25,11 @@ void draw_end_screen_strips(unsigned int *ot, int xy, unsigned int uv, int tpage
     emit_tpage_prim(ot, (tpage + 2) | 0x2c0);
 }
 
-extern int g_gtmenu_end_screen_ot_cur;
+static struct OtNode end_screen_ot;
 
 void end_screen_draw(int ot)
 {
-    draw_end_screen_strips(g_gtmenu_end_screen_ot_cur, 0, 0x3fe80000, 0xa);
+    draw_end_screen_strips(end_screen_ot.cur, 0, 0x3fe80000, 0xa);
 }
 
 int g_gtmenu_end_screen_ticks = 0;
@@ -36,8 +43,6 @@ int end_screen_is_done(void)
 {
     return (unsigned char)(g_gtmenu_end_screen_ticks < 0x1f4) ^ 1;
 }
-
-extern int g_gtmenu_end_screen_ot_slice[];
 
 #ifdef VERSION_EU
 void disp_set_vsync_mode(int);
@@ -59,7 +64,7 @@ static void run_end_screen(char *work_mem)
     disp_set_video_mode(1);
 #endif
     disp_reset_and_apply();
-    gtmenu_ot_init((u_long *)work_mem, (u_long *)(work_mem + 8), 2);
+    gtmenu_ot_init((u_long *)work_mem, &((u_long *)work_mem)[2], 2);
     prim_buf_init(work_mem + 16, work_mem + 1040, 1024);
     disp_begin_frame(0);
     crt_memset(&hooks, 0, sizeof(hooks));
@@ -72,9 +77,9 @@ static void run_end_screen(char *work_mem)
     disp_set_vsync_mode(1);
 #endif
     disp_set_clear_color(1, 0, 0, 0);
-    g_gtmenu_end_screen_ot_slice[0] = 0;
-    g_gtmenu_end_screen_ot_slice[1] = 2;
-    gtmenu_ot_insert((struct OtNode *)&g_gtmenu_end_screen_ot_slice[-2]);
+    end_screen_ot.prio = 0;
+    end_screen_ot.len = 2;
+    gtmenu_ot_insert(&end_screen_ot);
     disp_set_mask(0);
     run_display_loop(&hooks);
 }

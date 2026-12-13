@@ -21,11 +21,11 @@ void sound_flush_voices(void)
     int i;
 
     g_sound_tick_count++;
-    spu = (struct SpuRegs *)0x1f801c00;
+    spu = (struct SpuRegs *)SPU_REG_BASE;
     dirty_mask = 0;
     koff_mask = 0;
     kon_mask = 0;
-    v = g_sound_voices;
+    v = g_sound_voice_state.voices;
     bit = 1;
     for (i = 0; i < 24; i++, v++) {
         if (v->lock != 2) {
@@ -71,7 +71,7 @@ void sound_flush_voices(void)
             }
         }
     }
-    v = g_sound_voices;
+    v = g_sound_voice_state.voices;
     if (koff_mask != 0) {
         spu->koff_lo = koff_mask;
         spu->koff_hi = koff_mask >> 16;
@@ -111,7 +111,7 @@ void sound_flush_voices(void)
     }
     if (g_sound_voice_state.dirty_rev != 0) {
         unsigned int rev_mask = 0;
-        v = g_sound_voices;
+        v = g_sound_voice_state.voices;
         bit = 1;
         for (i = 0; i < 24; i++, v++, bit <<= 1) {
             if (v->rev != 0) {

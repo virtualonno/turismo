@@ -1,7 +1,5 @@
+#include "gtmenu_internal.h"
 #include "gt_crt.h"
-
-extern int g_gtmenu_car_logo_active_idx;
-extern char g_gtmenu_jp_loaded_logo_name[];
 
 void car_logo_reset(void)
 {

@@ -464,26 +464,26 @@ typedef struct {
 } ReplayHeaderCopyBlock;
 
 typedef struct {
-    int f000;
-    char f004[400];
-    unsigned char f194;
+    int total_time_ms;
+    int lap_times_ms[LAP_TIME_CAPACITY];
+    unsigned char course;
     unsigned char after_course_padding;
-    char f196[10];
+    short ai_car_packed_ids[5];
     unsigned short primary_player_car_id;
     unsigned short secondary_player_car_id;
     char player_car_records[96];
-    char f204[96];
+    char p2_car_record[96];
     ReplayHeaderCopyBlock copy_src;
     char before_frame_rate_padding[9];
-    unsigned char f32f;
-    unsigned char f330;
-    unsigned char f331;
-    unsigned char f332;
+    unsigned char frame_rate_mode;
+    unsigned char start_kind;
+    unsigned char event_kind;
+    unsigned char stage_phase;
     unsigned char before_slot_meta_padding;
-    unsigned char f334;
-    unsigned char f335;
-    unsigned char f336;
-    unsigned char f337;
+    unsigned char player_grid_slot;
+    unsigned char opponent_table;
+    unsigned char car_count;
+    unsigned char lap_limit;
 } ReplaySessionHeader;
 
 extern int replay_mode;
@@ -514,14 +514,14 @@ int run_replay_session(void)
 {
     ReplaySessionHeader *r = (ReplaySessionHeader *)g_gtmain_replay_primary_buf;
 
-    total_time_ms = r->f000;
-    crt_memcpy(g_gtmain_lap_times_ms, r->f004, 400);
-    current_course = ((ReplaySessionHeader *)g_gtmain_replay_primary_buf)->f194;
-    crt_memcpy(g_gtmain_ai_car_packed_ids, r->f196, 10);
+    total_time_ms = r->total_time_ms;
+    crt_memcpy(g_gtmain_lap_times_ms, r->lap_times_ms, sizeof(r->lap_times_ms));
+    current_course = ((ReplaySessionHeader *)g_gtmain_replay_primary_buf)->course;
+    crt_memcpy(g_gtmain_ai_car_packed_ids, r->ai_car_packed_ids, sizeof(r->ai_car_packed_ids));
     g_gtmain_player_car_ids[0] = ((ReplaySessionHeader *)g_gtmain_replay_primary_buf)->primary_player_car_id;
     g_gtmain_player_car_ids[1] = ((ReplaySessionHeader *)g_gtmain_replay_primary_buf)->secondary_player_car_id;
     crt_memcpy(g_gtmain_player_car_records, r->player_car_records, 96);
-    crt_memcpy(g_gtmain_p2_car_record, r->f204, 96);
+    crt_memcpy(g_gtmain_p2_car_record, r->p2_car_record, 96);
 #if defined(VERSION_US) || defined(VERSION_EU)
     {
         ReplayHeaderCopyBlock *dst = (ReplayHeaderCopyBlock *)((char *)r - 232);
@@ -533,14 +533,14 @@ int run_replay_session(void)
         *dst = r->copy_src;
     }
 #endif
-    frame_rate_mode = r->f32f;
-    g_gtmain_active_event_kind = r->f331;
-    *(unsigned char *)g_gtmain_session_settings = r->f330;
-    *(unsigned char *)&g_gtmain_active_stage_phase = r->f332;
-    g_gtmain_player_car_slot_meta[0] = r->f334;
+    frame_rate_mode = r->frame_rate_mode;
+    g_gtmain_active_event_kind = r->event_kind;
+    *(unsigned char *)g_gtmain_session_settings = r->start_kind;
+    *(unsigned char *)&g_gtmain_active_stage_phase = r->stage_phase;
+    g_gtmain_player_car_slot_meta[0] = r->player_grid_slot;
     g_gtmain_player_car_slot_meta[3] = 1;
-    g_gtmain_configured_car_count = r->f336;
-    *(short *)&g_gtmain_race_lap_limit = r->f337;
+    g_gtmain_configured_car_count = r->car_count;
+    *(short *)&g_gtmain_race_lap_limit = r->lap_limit;
     load_race_sfx_bank(g_gtmain_active_event_kind == GAME_MODE_LICENSE);
     set_race_result_headings(0);
     if (*(unsigned char *)g_gtmain_session_settings == 1) {
@@ -554,7 +554,7 @@ int run_replay_session(void)
         set_speed_test_title(*(unsigned char *)&g_gtmain_active_stage_phase);
         break;
     }
-    init_race_car_specs(g_gtmain_car_param_db_buf, 3, g_gtmain_active_event_kind, r->f335);
+    init_race_car_specs(g_gtmain_car_param_db_buf, 3, g_gtmain_active_event_kind, r->opponent_table);
     replay_mode = 1;
     return run_race_loop();
 }

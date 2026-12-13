@@ -19,7 +19,7 @@ typedef struct PageWidget {
 typedef struct PageWidgetList {
     PageWidget *head;
     PageWidget *tail;
-    int tail_reserved; /* cleared by page_widgets_reset */
+    PageWidget *hovered;
 } PageWidgetList;
 
 /* A widget's box as passed to page_widget_alloc: two words, (x,y) then (w,h). */
@@ -28,7 +28,7 @@ typedef struct PageWidgetBox {
     int wh;
 } PageWidgetBox;
 
-/* Return value of widget creation routines (4-byte struct returned via sret). */
+/* What a widget creation routine returns: the scroll list it built, or 0. */
 typedef struct {
     ScrollList *list;
 } CreatedList;

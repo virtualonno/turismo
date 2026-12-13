@@ -1,3 +1,4 @@
+#include "psx_hw.h"
 #include "pad_int.h"
 
 static int padIntCase0(PadState *info);
@@ -7,7 +8,7 @@ static int padIntCase3(PadState *info);
 static int padIntCase4(PadState *info);
 
 static int s_rem_bytes = 0;
-static volatile unsigned char *s_sio0_data = (volatile unsigned char *)0x1f801040;
+static volatile unsigned char *s_sio0_data = (volatile unsigned char *)SIO0_REG_BASE;
 #ifndef LIBPAD_PRE42
 static int s_send_auto_res = 0;
 #endif

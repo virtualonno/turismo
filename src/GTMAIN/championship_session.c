@@ -83,16 +83,14 @@ void run_championship_session(void)
             update_car_dirt_level();
             if (result == 4)
                 return;
-            if (result == 7)
-                goto skip;
+        }
+        if (result != 7) {
             store_race_record(0);
             award_race_credits(0);
             start[0] = start[2];
-            goto ready;
+        } else {
+            g_gtmain_player_car_slot_meta[0] = 5;
         }
-        skip:
-        g_gtmain_player_car_slot_meta[0] = 5;
-    ready:
         reset_loaded_cars();
         reorder_championship_grid();
         printf("Start Position = %d, %d, %d\n", start[0], start[2], start[1]);

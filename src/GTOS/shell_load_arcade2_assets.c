@@ -4,11 +4,8 @@
 #include "carcade.h"
 #include "gtos_internal.h"
 
-extern struct CarcadeTexHdr g_gtos_p1_car_tex_buf;
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern unsigned char g_gtos_us_selected_language;
 extern char g_gtos_localized_course_str_buf[];
-extern char g_gtos_loc_strings_buf[];
 #endif
 
 int cd_load_file_retry(char *, int, int, int);
@@ -55,8 +52,6 @@ void shell_load_arcade2_assets(int replay)
     if (replay)
         cd_load_file_retry("replay.dat", (int)g_gtos_arcade_archive_buf, 0, 0);
 }
-
-extern struct GTScreenDescriptor g_gtos_root_screen;
 
 void option_screen_run(void)
 {

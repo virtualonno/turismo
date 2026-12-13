@@ -38,13 +38,6 @@ const char *exe_names[] = {
 #endif
 };
 extern GtosSpuState gtos_state;
-#if defined(VERSION_US)
-extern char g_gtos_us_shared_scratch_buf[];
-#elif defined(VERSION_EU)
-extern char g_gtos_eu_shared_scratch_buf[];
-#else
-extern char g_gtos_jp_shared_scratch_buf[];
-#endif
 void gtosExit(GtosSpuState *state);
 
 #if defined(VERSION_US) || defined(VERSION_EU)

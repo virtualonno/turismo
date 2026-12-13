@@ -2,6 +2,7 @@
 #define CAR_SETUP_H
 
 #include <sys/types.h>
+#include "damper.h"
 
 /* Car-parameter database tables (CARINF.DAT) for a car and its fitted parts.
  * Retail sub-table tags (@(#)): 13 SPEC, 14 ADJUST, 15 BALANCE, 16 BRAKE,
@@ -66,13 +67,6 @@ typedef struct SetupRange {
     u_char min;
     u_char max;
 } SetupRange;
-
-typedef struct Damper {
-    u_char f1_bump;
-    u_char f1_rev;
-    u_char f2_bump;
-    u_char f2_rev;
-} Damper;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #define CAR_SETUP_TAIL_PAD_16_20 0x10

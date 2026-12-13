@@ -353,7 +353,7 @@ static CamPreset k_gtmain_replay_cam_presets[6] = {
 
 void camera_update_replay_angle(char *cam)
 {
-    camera_place_car_angle(cam, cam[0x100], 164);
+    camera_place_car_angle(cam, ((RaceCamera *)cam)->replay_angle, 164);
 }
 
 /* Race camera behind the driven car: one control looks back while held, another steps the
@@ -493,7 +493,7 @@ void camera_orbit_car(RaceCamera *cam)
 
 void camera_update_car(char *cam)
 {
-    switch (cam[0xfd]) {
+    switch (((RaceCamera *)cam)->car_mode) {
     case 0:
         camera_update_driver(cam);
         break;

@@ -20,7 +20,6 @@ extern char g_gtmenu_us_default_pulse_state[];
 extern char g_gtmenu_eu_default_pulse_state[];
 #define DEFAULT_PULSE_STATE g_gtmenu_eu_default_pulse_state
 #else
-extern char g_gtmenu_default_pulse_state[];
 #define DEFAULT_PULSE_STATE g_gtmenu_default_pulse_state
 #endif
 

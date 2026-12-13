@@ -1,7 +1,6 @@
 /* Ordering-table pool: the last tag of one of the two tables. */
+#include "gtos_internal.h"
 #include "ordering_table.h"
-
-extern struct OtPool g_ot_pool_state;
 
 u_long *ot_pool_tail(int idx)
 {

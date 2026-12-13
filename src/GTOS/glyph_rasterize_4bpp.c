@@ -2,6 +2,11 @@
 
 extern unsigned short k_kanji_nibble_aa_lut[16];
 
+/* Twelve pixels packed two per byte, six from each accumulator. */
+typedef struct {
+    unsigned char left[3], right[3];
+} GlyphRow4bpp;
+
 void glyph_rasterize_4bpp(unsigned char *dst, const unsigned short *src, int stride)
 {
     unsigned int prevRight, prevLeft;
@@ -62,42 +67,42 @@ void glyph_rasterize_4bpp(unsigned char *dst, const unsigned short *src, int str
             hi = (a >> 1) & 0x1f0;
             if (hi == 0x100)
                 hi = 0xf0;
-            dst[0] = lo | hi;
+            ((GlyphRow4bpp *)dst)->left[0] = lo | hi;
             lo = (a >> 10) & 31;
             if (lo == 16)
                 lo = 15;
             hi = (a >> 11) & 0x1f0;
             if (hi == 0x100)
                 hi = 0xf0;
-            dst[1] = lo | hi;
+            ((GlyphRow4bpp *)dst)->left[1] = lo | hi;
             lo = (a >> 20) & 31;
             if (lo == 16)
                 lo = 15;
             hi = (a >> 21) & 0x1f0;
             if (hi == 0x100)
                 hi = 0xf0;
-            dst[2] = lo | hi;
+            ((GlyphRow4bpp *)dst)->left[2] = lo | hi;
             lo = b & 31;
             if (lo == 16)
                 lo = 15;
             hi = (b >> 1) & 0x1f0;
             if (hi == 0x100)
                 hi = 0xf0;
-            dst[3] = lo | hi;
+            ((GlyphRow4bpp *)dst)->right[0] = lo | hi;
             lo = (b >> 10) & 31;
             if (lo == 16)
                 lo = 15;
             hi = (b >> 11) & 0x1f0;
             if (hi == 0x100)
                 hi = 0xf0;
-            dst[4] = lo | hi;
+            ((GlyphRow4bpp *)dst)->right[1] = lo | hi;
             lo = (b >> 20) & 31;
             if (lo == 16)
                 lo = 15;
             hi = (b >> 21) & 0x1f0;
             if (hi == 0x100)
                 hi = 0xf0;
-            dst[5] = lo | hi;
+            ((GlyphRow4bpp *)dst)->right[2] = lo | hi;
             dst += stride;
         }
         phase = (phase - 1) & 3;

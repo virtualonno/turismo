@@ -1,3 +1,4 @@
+#include "psx_hw.h"
 #include <sys/types.h>
 #include <libapi.h>
 #include <libcd.h>
@@ -23,8 +24,6 @@ int cd_default_sync_cb(int intr_status, int cd_result)
     return cd_result;
 }
 
-extern short g_gtmain_spu_cd_volume;
-
 void xa_set_cd_volume_shift(int shift)
 {
     short *spu;
@@ -32,11 +31,11 @@ void xa_set_cd_volume_shift(int shift)
 
     v = g_gtmain_spu_cd_volume;
     do {
-        spu = (short *)0x1f801c00;
+        spu = (short *)SPU_REG_BASE;
     } while (0);
     v >>= shift;
-    spu[216] = v;
-    spu[217] = v;
+    spu[SPU_REG_CDVOL_L] = v;
+    spu[SPU_REG_CDVOL_R] = v;
 }
 
 void iso_dir_cache_reset(void);

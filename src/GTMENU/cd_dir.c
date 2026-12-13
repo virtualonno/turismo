@@ -1,3 +1,4 @@
+#include "iso9660.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include <libetc.h>
@@ -167,7 +168,7 @@ void *cd_dir_find_entry(char *name, int is_dir, unsigned char *dir)
     cur = dir;
     end = cur + 2048;
     while (1) {
-        rec_len = cur[0];
+        rec_len = ((DirRec *)cur)->len;
         next = cur + rec_len;
         if (next >= end) {
             break;
@@ -175,7 +176,7 @@ void *cd_dir_find_entry(char *name, int is_dir, unsigned char *dir)
         if (rec_len == 0) {
             return 0;
         }
-        if (cur[32] == len && strncmp(buf, cur + 33, len) == 0) {
+        if (((DirRec *)cur)->name_len == len && strncmp(buf, ((DirRec *)cur)->name, len) == 0) {
             return cur;
         }
         cur = next;

@@ -4,6 +4,7 @@
 #include <scroll_menu.h>
 #include "menu_list.h"
 #include "options.h"
+#include "gtos_state.h"
 #include "bgm_menu_item.h"
 
 int menu_gray_color(int gray);
@@ -54,7 +55,7 @@ extern signed char g_gtos_opt_page_carousel_anim;
 extern signed char g_gtos_option_subpage_active;
 extern struct MenuContext *g_gtos_active_menu_ctx;
 extern char g_gtos_options_ptr[];
-extern unsigned char g_gtos_pad_cfg_profiles[];
+extern PadProfileSlot g_gtos_pad_cfg_profiles[];
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtos_loc_strings_buf[];
@@ -388,7 +389,7 @@ int option_screen_update(void)
             default:
                 switch (s_opt_page_carousel_hdr.selected) {
                 case 3:
-                    if (negcon_calib_enter(0, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[0]) != 0) {
+                    if (negcon_calib_enter(0, &g_gtos_pad_cfg_profiles[0]) != 0) {
                         OPT_FLAGS |= 0x20;
                         menu_play_sfx(5);
                         scroll_menu_reset_gtos(&g_gtos_opt_analog_1p_menu);
@@ -400,7 +401,7 @@ int option_screen_update(void)
                     }
                     break;
                 case 4:
-                    if (negcon_calib_enter(1, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[1]) != 0) {
+                    if (negcon_calib_enter(1, &g_gtos_pad_cfg_profiles[1]) != 0) {
                         OPT_FLAGS |= 0x20;
                         menu_play_sfx(5);
                         scroll_menu_reset_gtos(&OPT_ANALOG_2P_MENU);
@@ -495,8 +496,8 @@ int option_screen_update(void)
                         break;
                     }
                 }
-                pad_config_apply_input(g_gtos_opt_ctrl_cfg_1p_menu.selected, &menu->pad[0], 0, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[0]);
-                pad_config_apply_input(g_gtos_opt_ctrl_cfg_2p_menu.selected, &menu->pad[1], 1, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[1]);
+                pad_config_apply_input(g_gtos_opt_ctrl_cfg_1p_menu.selected, &menu->pad[0], 0, &g_gtos_pad_cfg_profiles[0]);
+                pad_config_apply_input(g_gtos_opt_ctrl_cfg_2p_menu.selected, &menu->pad[1], 1, &g_gtos_pad_cfg_profiles[1]);
                 break;
             case 0:
             case 1:
@@ -522,19 +523,19 @@ int option_screen_update(void)
                 }
                 break;
             case 3:
-                g_gtos_opt_analog_1p_menu.selected = negcon_calib_move_cursor(g_gtos_opt_analog_1p_menu.selected, &menu->pad[0], 0, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[0]);
-                g_gtos_opt_analog_1p_menu.selected = negcon_calib_move_cursor(g_gtos_opt_analog_1p_menu.selected, &menu->pad[1], 0, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[0]);
+                g_gtos_opt_analog_1p_menu.selected = negcon_calib_move_cursor(g_gtos_opt_analog_1p_menu.selected, &menu->pad[0], 0, &g_gtos_pad_cfg_profiles[0]);
+                g_gtos_opt_analog_1p_menu.selected = negcon_calib_move_cursor(g_gtos_opt_analog_1p_menu.selected, &menu->pad[1], 0, &g_gtos_pad_cfg_profiles[0]);
                 scroll_menu_sync_previous_gtos(&g_gtos_opt_analog_1p_menu);
-                if (negcon_calib_update(g_gtos_opt_analog_1p_menu.selected, &menu->pad[0], &menu->pad[1], 0, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[0]) < 0) {
+                if (negcon_calib_update(g_gtos_opt_analog_1p_menu.selected, &menu->pad[0], &menu->pad[1], 0, &g_gtos_pad_cfg_profiles[0]) < 0) {
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                 }
                 break;
             case 4:
-                OPT_ANALOG_2P_MENU.selected = negcon_calib_move_cursor(OPT_ANALOG_2P_MENU.selected, &menu->pad[0], 1, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[1]);
-                OPT_ANALOG_2P_MENU.selected = negcon_calib_move_cursor(OPT_ANALOG_2P_MENU.selected, &menu->pad[1], 1, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[1]);
+                OPT_ANALOG_2P_MENU.selected = negcon_calib_move_cursor(OPT_ANALOG_2P_MENU.selected, &menu->pad[0], 1, &g_gtos_pad_cfg_profiles[1]);
+                OPT_ANALOG_2P_MENU.selected = negcon_calib_move_cursor(OPT_ANALOG_2P_MENU.selected, &menu->pad[1], 1, &g_gtos_pad_cfg_profiles[1]);
                 scroll_menu_sync_previous_gtos(&OPT_ANALOG_2P_MENU);
-                if (negcon_calib_update(OPT_ANALOG_2P_MENU.selected, &menu->pad[1], &menu->pad[0], 1, &((PadProfileSlot *)g_gtos_pad_cfg_profiles)[1]) < 0) {
+                if (negcon_calib_update(OPT_ANALOG_2P_MENU.selected, &menu->pad[1], &menu->pad[0], 1, &g_gtos_pad_cfg_profiles[1]) < 0) {
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                 }
@@ -715,7 +716,6 @@ void option_draw_general_page(int screen, int x, int y, int brightness, short *l
 extern char *g_gtos_opt_view_pos_labels_jp[];
 extern char *g_gtos_opt_chase_view_labels_jp[];
 extern char k_gtos_jp_opt_view_status_label[];
-extern char g_gtos_strings_jp[];
 int option_screen_update(void);
 int option_screen_enter(void);
 int menu_screen_noop(void);
@@ -878,7 +878,7 @@ enum {
 extern signed char g_gtos_option_subpage_active;
 extern struct ScrollMenu *g_gtos_opt_page_menus[];
 extern char g_gtos_opt_analog_1p_cursor_jp, g_gtos_opt_analog_2p_cursor_jp, g_gtos_opt_ctrl_cfg_2p_cursor_jp;
-extern unsigned char g_gtos_pad_cfg_profiles[];
+extern PadProfileSlot g_gtos_pad_cfg_profiles[];
 extern char k_gtos_jp_opt_dpad_assign_hint[], k_gtos_jp_opt_player1_label[], k_gtos_jp_opt_player2_label[];
 void option_draw_general_page(int screen, int x, int y, int brightness, short *layout);
 int option_draw_view_page(int screen, int x, int unused, int brightness, short *layout);
@@ -889,7 +889,7 @@ int option_draw_view_page(int screen, int x, int unused, int brightness, short *
 #define first_choice g_gtos_opt_analog_1p_cursor_jp
 #define second_choice g_gtos_opt_analog_2p_cursor_jp
 #define default_choice g_gtos_opt_ctrl_cfg_2p_cursor_jp
-#define descriptions g_gtos_pad_cfg_profiles
+#define descriptions ((unsigned char *)g_gtos_pad_cfg_profiles)
 #endif
 
 void option_draw_page(int mode, int screen, int x, int y, int state, int brightness)
@@ -924,7 +924,7 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
                     font_set_tint(menu_gray_color(half_b));
                     if (i == *sel)
                         font_set_tint(menu_gray_color(menu_pulse_channel(OPTION_PAGE_PULSE_LANGUAGE, half_b)));
-                    draw_spaced_text(screen, x - half_w, y + 94 + i * 12, ((struct LanguageOption *)((struct ScrollMenu *)(sel - 1))->items)[i].label, 0);
+                    draw_spaced_text(screen, x - half_w, y + 94 + i * 12, ((struct LanguageOption *)((struct ScrollMenu *)(sel - offsetof(struct ScrollMenu, selected)))->items)[i].label, 0);
                 }
             }
         }
@@ -1069,8 +1069,6 @@ int option_screen_draw_west(int screen, int x, int y, int state, int brightness)
 #include <stdio.h>
 #include "options.h"
 extern signed char g_gtos_option_subpage_active;
-extern char g_gtos_options_ptr[];
-extern char g_gtos_save_game_ram[];
 #ifdef VERSION_EU
 extern BgmMenuItem g_gtos_opt_bgm_items_eu[];
 extern struct ScrollMenu g_gtos_opt_bgm_menu_eu;
@@ -1079,6 +1077,9 @@ int music_track_title_eu(int);
 #endif
 void shell_xa_play(int track_id);
 void menu_list_reset(struct MenuList *list);
+
+/* Save RAM begins at elapsed_seconds, after the SPU handoff header. */
+#define SAVE_OPTIONS_OFFSET (offsetof(GtosSpuState, view_volume) - offsetof(GtosSpuState, elapsed_seconds))
 
 int option_screen_enter(void)
 {
@@ -1097,7 +1098,7 @@ int option_screen_enter(void)
         items[i].label = (char *)music_track_title_eu(i);
     }
     *(char *)&g_gtos_option_subpage_active = 0;
-    *(struct Options **)g_gtos_options_ptr = (struct Options *)(g_gtos_save_game_ram + 27416);
+    *(struct Options **)g_gtos_options_ptr = (struct Options *)(g_gtos_save_game_ram + SAVE_OPTIONS_OFFSET);
     menu_list_reset(&s_opt_page_carousel_hdr);
     shell_xa_play(7);
     return 0;
@@ -1108,8 +1109,8 @@ int option_screen_enter(void)
 
     /* preserves g_gtos_save_game_ram base address materialization before printf */
     base = (int)g_gtos_save_game_ram;
-    view_volume = ((struct Options *)(g_gtos_save_game_ram + 27416))->view_volume;
-    options = (struct Options *)(g_gtos_save_game_ram + 27416);
+    view_volume = ((struct Options *)(g_gtos_save_game_ram + SAVE_OPTIONS_OFFSET))->view_volume;
+    options = (struct Options *)(g_gtos_save_game_ram + SAVE_OPTIONS_OFFSET);
     printf("view volume %d\n", view_volume);
     *(char *)&g_gtos_option_subpage_active = 0;
     *(struct Options **)g_gtos_options_ptr = options;

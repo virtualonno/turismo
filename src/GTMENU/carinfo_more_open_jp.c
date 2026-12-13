@@ -15,7 +15,7 @@ extern char g_gtmenu_jp_carinfo_page2_htm[];
 extern char g_gtmenu_jp_carinfo_page3_htm[];
 extern void (*g_gtmenu_active_event_handler)(MenuEvent *);
 extern unsigned short g_gtmenu_prev_page_id;
-extern volatile unsigned short g_gtmenu_cur_page_id;
+extern unsigned short g_gtmenu_cur_page_id;
 
 struct CarDb;
 struct CarDb *car_db_get_table(int idx);
@@ -31,14 +31,14 @@ void carinfo_more_open_jp(const unsigned short *car, int page, char option)
     const char *name = (const char *)(offset + base);
 
     if (name[4] != 'r' && name[1] != '-') {
-        volatile int *handler = (volatile int *)&g_gtmenu_active_event_handler;
-        int previous = *handler;
+        struct CallbackSlot { void (*callback)(MenuEvent *); } *handler = (struct CallbackSlot *)&g_gtmenu_active_event_handler;
+        void (*previous)(MenuEvent *) = handler->callback;
         unsigned short previousPage;
 
         *(short *)&g_gtmenu_carinfo_more_ret_page = page;
         *(char *)&g_gtmenu_carinfo_more_option = option;
         g_gtmenu_carinfo_more_car = car;
-        g_gtmenu_jp_carinfo_prev_handler = previous;
+        g_gtmenu_jp_carinfo_prev_handler = (int)previous;
         crt_strcpy(g_gtmenu_jp_carinfo_page1_htm, "ci");
         crt_strcat(g_gtmenu_jp_carinfo_page1_htm, name);
         crt_strcpy(g_gtmenu_jp_carinfo_page2_htm, g_gtmenu_jp_carinfo_page1_htm);
@@ -50,7 +50,7 @@ void carinfo_more_open_jp(const unsigned short *car, int page, char option)
         crt_strcat(g_gtmenu_jp_carinfo_page3_htm, ".htm");
         car_preview_set_pitch_gtmenu(-10);
         previousPage = g_gtmenu_cur_page_id;
-        *handler = (int)carinfo_more_event;
+        handler->callback = carinfo_more_event;
         g_gtmenu_cur_page_id = 48;
         g_gtmenu_prev_page_id = previousPage;
         load_menu_page(g_gtmenu_jp_carinfo_page1_htm);

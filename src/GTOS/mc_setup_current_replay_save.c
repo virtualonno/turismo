@@ -16,7 +16,7 @@ static void mc_setup_current_replay_save(void (*vsync_func)(void), void (*draw_f
 {
     int mode_detail = 0;
     int size = replay_total_size();
-    int time = *(int *)&replays[0];
+    int time = replays[0].time;
     int car_id = g_gtos_replay_hdr_car_id;
     int course = g_gtos_replay_hdr_course_id;
     int mode = g_gtos_replay_hdr_game_mode;
@@ -41,7 +41,10 @@ static void mc_setup_current_replay_save(void (*vsync_func)(void), void (*draw_f
 static void mc_set_draw_callback_gtos(int draw_func)
 {
     /* The card operation state follows the save data area. */
-    struct MemoryCardState *card = (struct MemoryCardState *)(g_gtos_mc_save_area + 0x1f000);
+    struct CardWork {
+        char save_area[0x1f000];
+        struct MemoryCardState state;
+    } *work = (struct CardWork *)g_gtos_mc_save_area;
 
-    card->draw_func = draw_func;
+    work->state.draw_func = draw_func;
 }

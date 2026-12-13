@@ -16,4 +16,6 @@ void init_gold_silver_entries(RecordEntry *entries, int *times)
     }
 }
 
+/* Primary and secondary 32 KiB GPU primitive buffers (COMMON hash order: buf_0 < buf_1). */
+char g_boot_prim_buf_0[0x8000];
 char g_boot_prim_buf_1[0x8000];

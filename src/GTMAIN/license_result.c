@@ -75,11 +75,13 @@ struct LicenseAcquiredState {
     char after_blink_parity_align;
     short title_anim_countdown;
     char before_spin_object_gap[12];
-    char spin_object[22];
+    struct {
+        short rx, ry, rz;
+        char remaining[16];
+    } spin_object;
 };
 
 struct GTScreenDescriptor;
-extern struct GTScreenDescriptor g_gtmain_license_session_screen;
 extern struct GTScreenDescriptor g_gtmain_license_award_screen;
 extern struct GTScreenDescriptor g_gtmain_license_name_entry_screen;
 extern char g_gtmain_quick_menu_state[];
@@ -131,13 +133,8 @@ int license_result_update(void)
     return ret;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char k_gtmain_str_press_any_button[];
-#endif
 extern char k_gtmain_license_result_medal_palettes[];
-#if defined(VERSION_US)
-extern char g_gtmain_str_press_any_button[];
-#elif defined(VERSION_EU)
+#ifdef VERSION_EU
 extern char g_gtmain_eu_str_press_any_button[];
 #endif
 void draw_license_header(void *ot, int x, int y, int alpha);
@@ -220,10 +217,6 @@ extern char k_gtmain_str_failed[];
 struct SpinObject;
 void pad_info_act_gtos_alias(struct SpinObject *obj);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_loc_string_block[];
-#endif
-
 int license_result_init(void)
 {
     int state;
@@ -274,13 +267,6 @@ int license_result_init(void)
     menu_bgm_play(track);
     return 0;
 }
-
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_str_congratulations[];
-#endif
-
-asm("\t.extern\tg_gtmain_license_award_screen, 28\n");
 
 struct LicenseData {
     char pad[5];
@@ -358,7 +344,6 @@ int license_name_entry_init(void)
 
 /* Licence-acquired screen: steps its timer and title, and after 90 frames a button press leaves it. */
 
-
 int license_acquired_update(void)
 {
     struct InputState *input = (struct InputState *)g_gtmain_menu_runner_ptr;
@@ -368,7 +353,7 @@ int license_acquired_update(void)
 
     menu_bgm_poll();
     state = (struct LicenseAcquiredState *)g_gtmain_quick_menu_state;
-    spin_object_update(state->spin_object, 0);
+    spin_object_update((struct SpinObjUpdate *)&state->spin_object, 0);
     result = 0;
     if (input->active) {
         step_title_animation();
@@ -402,16 +387,9 @@ int license_acquired_update(void)
 
 /* Licence-acquired screen: draws the licence title, the press-a-button prompt and the spinning image. */
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char k_gtmain_str_press_any_button[];
-#endif
 extern char *license_acquired_titles[];
 extern char license_acquired_title_palettes[][2];
 int menu_pulse_color(int level);
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_str_press_any_button[];
-#endif
 
 int license_acquired_draw(int xbuf, int x, int y, int unused, int brightness)
 {
@@ -439,7 +417,7 @@ int license_acquired_draw(int xbuf, int x, int y, int unused, int brightness)
         font_print_string(xbuf, x - ((offset >> 1) - center), y + 204, (int)prompt);
     }
     if (state->show_image == 1) {
-        spin_object_draw((int)state->spin_object, xbuf, x + 160, y + 120, 0x8000,
+        spin_object_draw((int)&state->spin_object, xbuf, x + 160, y + 120, 0x8000,
                       (int)g_gtmain_car_staging_buf_2, 9, 0x4018, 6, 0x7fd3, 0x122, 64, 64);
     }
     return 0;
@@ -454,8 +432,8 @@ int license_acquired_init(void)
 
     ((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->timer = 0;
     ((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->show_image = 1;
-    pad_info_act_gtos_alias((int)((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->spin_object);
-    ((short *)((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->spin_object)[0] += 0x400;
+    pad_info_act_gtos_alias((int)&((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->spin_object);
+    ((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->spin_object.rx += 0x400;
     menu_bgm_stop();
     menu_bgm_play(0xf);
     return 0;

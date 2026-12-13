@@ -3,8 +3,9 @@
 
 /* Computer-driver speed-interpolated steering/throttle parameters. */
 typedef struct {
-    int lead_padding;
-    int pre_gain_padding;
+    short brake_grip_scale;
+    short corner_speed_scale;
+    int corner_speed_bias;
     short f08;
     short f0a;
     short f0c;

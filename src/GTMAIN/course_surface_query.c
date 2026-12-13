@@ -8,9 +8,10 @@ void query_course_surface(struct SurfaceQuery *query)
     unsigned int *poly;
     unsigned int flags;
 
-    query->sector = update_course_sector(query->sector, query->pos);
-    first = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[query->sector];
-    node = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[query->sector];
+    unsigned short sector = update_course_sector(query->sector, query->pos);
+    query->sector = sector;
+    first = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[sector];
+    node = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[sector];
     if (!(poly = find_surface_polygon((CourseMap *)node, query->pos)) &&
         !(poly = find_surface_polygon((CourseMap *)(node = node->next), query->pos)) &&
         !(poly = find_surface_polygon((CourseMap *)(node = first->prev), query->pos))) {

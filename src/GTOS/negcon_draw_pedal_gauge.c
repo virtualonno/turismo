@@ -4,15 +4,9 @@
 
 extern TextureSprite k_gtos_analog_gauge_cursor_sprite;
 #if defined(VERSION_US)
-extern char g_gtos_us_ctrl_gauge_sublabels[];
 #define ADJUST_LABELS g_gtos_us_ctrl_gauge_sublabels
 #elif defined(VERSION_EU)
-extern char g_gtos_eu_ctrl_gauge_sublabels[];
 #define ADJUST_LABELS g_gtos_eu_ctrl_gauge_sublabels
-#else
-extern char k_gtos_jp_ctrl_margin_label[];
-extern char k_gtos_jp_ctrl_max_label[];
-extern char k_gtos_jp_ctrl_not_avail_label[];
 #endif
 
 int menu_palette_color(int index, int level);

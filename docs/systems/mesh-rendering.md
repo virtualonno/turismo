@@ -13,7 +13,7 @@ Following one road block inside `draw_course_blocks` (`src/GTMAIN/course_blocks_
 1. **Read visibility entry:** From `g_gtmain_track_nodes_ptr->block[g_gtmain_active_vis_block_idx]`, read a 16-bit entry `e` from `blk->vis`.
 2. **Separate kind and index:** `kind = e >> 14` (2-bit draw class) and `index = e & 0x3FFF` (14-bit block index).
 3. **Accumulate object mask before culling:** OR the block's object-visibility bits into the 32-bit trackside object mask **before** testing whether the block's bounding box survives frustum culling.
-4. **Frustum reject / clip classification (`frustum_cull_points`, `src/GTMAIN/frustum_cull_points.c`):** Transform the 8 corners of `CourseBox` (`box[0]` for main view, `box[1]` for mirror). Nonzero low-word AND bits (`r & 0x1F`) trivially reject the block; zero high-word OR bits (`(r >> 16) & 0x3F == 0`) route to the unclipped list (`list[0]`), nonzero OR bits route to the clipped list (`list[1]`), and distant `kind == 3` blocks route to `list[2]` — each bucket bounded to **64 entries**.
+4. **Frustum reject / clip classification (`frustum_cull_points`, `src/common/frustum_cull_points.c`):** Transform the 8 corners of `CourseBox` (`box[0]` for main view, `box[1]` for mirror). Nonzero low-word AND bits (`r & 0x1F`) trivially reject the block; zero high-word OR bits (`(r >> 16) & 0x3F == 0`) route to the unclipped list (`list[0]`), nonzero OR bits route to the clipped list (`list[1]`), and distant `kind == 3` blocks route to `list[2]` — each bucket bounded to **64 entries**.
 5. **Dispatch per-polygon packet emission:**
    - `list[0]` -> `draw_course_block` (`src/GTMAIN/course_block_draw.c`).
    - `list[1]` -> `draw_course_block_clipped` (`src/GTMAIN/course_block_draw_clipped.c`), performing 3D camera-space backface culling (`CLIP_BACKFACE_TEST`) and near/frustum polygon clipping (`clip_poly_*`).
@@ -40,7 +40,7 @@ Following one road block inside `draw_course_blocks` (`src/GTMAIN/course_blocks_
 1. Loads camera frustum (`set_camera`, `camera_set_frustum` in `src/common/camera_frustum.c`, using GTE `LZCS`/`LZCR` to compute `scale_log2 = 31 - lz`) and programs GTE `H` (`$26`), `OFX` (`$24`), and `OFY` (`$25`).
 2. Draws the sky (`draw_sky`), course blocks (`draw_course_blocks`), trackside objects (`draw_course_objects`), race cars (`draw_race_cars`), smoke particles (`draw_smoke_particles`), split-screen HUD/scissor area if applicable, and — when in forward bumper view with mirror enabled — the rear-view mirror (`draw_rear_view_mirror`, `src/GTMAIN/race_frame_loop.c`, rendering a `110×32` flipped-Z viewport into `g_gtmain_ot_cur_prio4_mirror` via `draw_sky_backdrop`, `draw_course_blocks(..., 1)`, and `draw_mirror_cars`).
 
-### GTE-Accelerated Frustum Culling (`frustum_cull_points`, `src/GTMAIN/frustum_cull_points.c`)
+### GTE-Accelerated Frustum Culling (`frustum_cull_points`, `src/common/frustum_cull_points.c`)
 
 Polyphony loads the four side frustum plane normals into the GTE's **Light Matrix** (`$8..$12`) and **Color Matrix** (`$16..$20`):
 - Each corner transforms via `GTE_RTPS` (`c2 0x180001`), multiplies against the Light Matrix (`GTE_LLIR`, `c2 0x4be012`) for left/right plane signs and against the Color Matrix (`GTE_LCV1`, `c2 0x4ce012`) for top/bottom plane signs (`include/gte_inline.h`), alongside near-Z comparison (`z < near_z`) and GTE `FLAG` sign overflow.

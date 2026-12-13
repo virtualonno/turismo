@@ -15,4 +15,8 @@ typedef struct {
     int vsync;              /* a flip's wait: 0 none, 1 VSync(0), else VSync(vsync) */
 } DispState;
 
+extern DispState g_boot_disp;
+extern DispState g_gtend_disp;
+extern DispState g_disp_state;
+
 #endif

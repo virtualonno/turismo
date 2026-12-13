@@ -181,7 +181,7 @@ void setting_slider_row_draw(unsigned int *ot, short *meter, int x, int y, int i
         draw_rect_poly(ot + 1, &right, fill);
         outline = menu_palette_color(4, intensity);
     }
-    tune_value_sprites_draw(ot, x + 134, y + 3, intensity, value - meter[6], ((char *)meter)[10], ((unsigned char *)meter)[11] >> 4);
+    tune_value_sprites_draw(ot, x + 134, y + 3, intensity, value - meter[6], ((SettingSlider *)meter)->precision, ((SettingSlider *)meter)->flags >> 4);
     t = (font_text_width_spaced(2, (int)label, 0) >> 1) - 36;
     pos = x - t;
     font_set_tint(shade);
@@ -302,7 +302,6 @@ void setting_slider_list_draw(unsigned int *ot, SettingSliderList *list, int x, 
     }
 }
 
-extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 struct ReplayMenuItem {
     int flags;
     char *label;
@@ -976,7 +975,6 @@ static struct ScrollMenu arcade_maker_panels[2] = {
 static struct MenuScreen g_gtmain_demo_replay_menu_screen = {
     0x200, (char *)g_rpl_title, demo_replay_input, demo_replay_draw, demo_replay_init, demo_replay_init, 0x13,
 };
-
 
 void draw_replay_picture(int ot, int x, int y, int r, int g, int b)
 {

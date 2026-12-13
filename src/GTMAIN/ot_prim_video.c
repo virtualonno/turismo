@@ -2,8 +2,6 @@
 #include "video.h"
 #include "gtmain_internal.h"
 
-extern struct OtPool g_ot_pool_state;
-
 void ot_pool_rebuild(void)
 {
     u_long *ot0 = g_ot_pool_state.ot[0];

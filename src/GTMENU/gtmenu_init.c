@@ -1,17 +1,10 @@
+#include "gtmenu_internal.h"
 #include "gt_crt.h"
+#include "gtos_state.h"
 #include "menu_event.h"
 #include "nav_rect.h"
 
-extern char g_gtmenu_cursor_clip_rects[];
-extern void (*g_gtmenu_active_event_handler)(MenuEvent *);
 extern void menu_default_event(MenuEvent *event);
-extern unsigned int g_gtmenu_unlock_flags;
-extern unsigned short g_gtmenu_return_entry_mode;
-extern unsigned char g_gtmenu_gtos_player_state[];
-extern int g_gtmenu_nav_rects_built;
-extern int g_gtmenu_nav_rect_count;
-extern NavRect *g_gtmenu_nav_rects;
-extern short g_gtmenu_title_idle_frames;
 
 #ifdef VERSION_US
 void gtmenu_load_files(void);
@@ -29,10 +22,10 @@ void open_menu_entry_page(int entry_mode);
 void gtmenu_init(void)
 {
     int mode;
-    unsigned char *base;
+    GtosSpuState *base;
 
     mode = 4;
-    base = g_gtmenu_gtos_player_state;
+    base = (GtosSpuState *)g_gtmenu_gtos_player_state;
     crt_memset(g_gtmenu_cursor_clip_rects, 0, 32);
 #ifdef VERSION_US
     gtmenu_load_files();
@@ -49,7 +42,7 @@ void gtmenu_init(void)
     if ((g_gtmenu_unlock_flags & 0x10c40037U) != 0) {
         mode = g_gtmenu_return_entry_mode;
     } else {
-        ((unsigned int *)base)[27624 / 4] |= 0x10c40037U;
+        base->unlock_flags |= 0x10c40037U;
     }
     g_gtmenu_nav_rects_built = 0;
     g_gtmenu_nav_rect_count = 0;

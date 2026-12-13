@@ -1,3 +1,4 @@
+#include "system_dat.h"
 /* Entry point: starts the libraries, restores the state block from SPU RAM, loads system.dat and enters the main loop. */
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 
@@ -13,11 +14,10 @@
 
 const char s_system_dat[] = "system.dat";
 extern short cd_audio_volume;
-extern CbNode sound_node;
+static CbNode sound_node;
 extern GtosSpuState gtos_state;
 extern char g_gtos_exec_launch_kind;
 extern signed char g_gtos_exec_arcade_mode;
-extern char g_gtos_sysdat_buf[];
 
 void sound_vsync();
 void fade_to_black();
@@ -46,6 +46,7 @@ void spu_set_reverb_volume(int l, int r);
 int main(int argc, char **argv)
 {
     char *stateBase;
+    unsigned char *opening_played;
 
     ResetCallback();
     CdInit();
@@ -60,12 +61,9 @@ int main(int argc, char **argv)
     vsync_list_init(1);
     mc_events_open();
     gtosInit(&gtos_state);
-    {
-        void (**cb)(void) = &sound_node.fn;
-        cb[0] = sound_vsync;
-        ((int *)cb)[1] = -1;
-        vsync_cb_register(&sound_node);
-    }
+    sound_node.fn = sound_vsync;
+    sound_node.prio = -1;
+    vsync_cb_register(&sound_node);
     seq_driver_init();
     sound_set_rate(60);
     seq_set_rate(60);
@@ -75,14 +73,15 @@ int main(int argc, char **argv)
     g_gtos_exec_arcade_mode = 0;
     pad_config_init_default(stateBase - 116);
     pad_config_init_default(stateBase - 75);
-    system_data_load(s_system_dat, g_gtos_sysdat_buf, 16384);
+    system_data_load(s_system_dat, g_system_dat_buf, 16384);
     stream_file_locate();
     load_sfx_bank(0);
     music_file_init();
     spu_set_cd_enable(1);
     cd_audio_volume = 32767;
-    if (((unsigned char *)stateBase)[-27576] == 0) {
-        ((unsigned char *)stateBase)[-27576] = 1;
+    opening_played = (unsigned char *)stateBase - 27576;
+    if (*opening_played == 0) {
+        *opening_played = 1;
         fade_to_black();
         play_opening_movie();
     }
@@ -114,11 +113,10 @@ extern int sample_volume;
 extern short cd_audio_volume;
 extern unsigned int g_crt_heap_cur;
 extern HeapBlock *g_crt_heap_end;
-extern CbNode sound_node;
+static CbNode sound_node;
 extern GtosSpuState gtos_state;
 extern char g_gtos_exec_launch_kind;
 extern signed char g_gtos_exec_arcade_mode;
-extern char g_gtos_sysdat_buf[];
 
 struct PadConfig;
 void seq_set_master_volume(unsigned short vol);
@@ -163,6 +161,7 @@ void apply_volume(void)
 int main(int argc, char **argv)
 {
     char *stateBase;
+    unsigned char *opening_played;
     unsigned int area = (unsigned int)g_crt_heap_end;
     unsigned int size = g_crt_heap_cur;
     unsigned int end = area + size;
@@ -185,12 +184,9 @@ int main(int argc, char **argv)
     vsync_list_init(1);
     mc_events_open();
     gtosInit(&gtos_state);
-    {
-        void (**cb)(void) = &sound_node.fn;
-        cb[0] = sound_vsync;
-        ((int *)cb)[1] = -1;
-        vsync_cb_register(&sound_node);
-    }
+    sound_node.fn = sound_vsync;
+    sound_node.prio = -1;
+    vsync_cb_register(&sound_node);
     seq_driver_init();
 #ifdef VERSION_EU
     sound_set_rate(50);
@@ -206,13 +202,14 @@ int main(int argc, char **argv)
     g_gtos_exec_arcade_mode = 0;
     pad_config_init_default(stateBase - 114);
     pad_config_init_default(stateBase - 73);
-    system_data_load(s_system_dat, g_gtos_sysdat_buf, 16384);
+    system_data_load(s_system_dat, g_system_dat_buf, 16384);
     stream_file_locate();
     load_sfx_bank(0);
     music_file_init();
     spu_set_cd_enable(1);
-    if (((unsigned char *)stateBase)[-27576] == 0) {
-        ((unsigned char *)stateBase)[-27576] = 1;
+    opening_played = (unsigned char *)stateBase - 27576;
+    if (*opening_played == 0) {
+        *opening_played = 1;
         fade_to_black();
         play_opening_movie();
     }

@@ -12,7 +12,10 @@ void setting_save_gear_ratios(void)
 
     gears = *(char *)&tune_setting_selection - 1;
     for (i = 0; i < gears; i++) {
-        ((TuneCar *)g_gtmain_tune_car_record_ptr)->gear_ratio[i] = g_gtmain_slider_gear_ratios[i].value;
+        struct CarParts **record = &g_gtmain_tune_car_record_ptr;
+        TuneCar *car = (TuneCar *)*record;
+        SettingItem *slider = &g_gtmain_slider_gear_ratios[i];
+        car->gear_ratio[i] = slider->value;
     }
     ((TuneCar *)g_gtmain_tune_car_record_ptr)->gear_ratio[7] = g_gtmain_slider_gear_ratios[gears].value;
 }

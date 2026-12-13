@@ -20,3 +20,5 @@ void prim_buf_init(int buf0, int buf1, int size)
     g_boot_prim_buf_base[1] = buf1;
     g_boot_prim_buf_size = size;
 }
+
+char *g_boot_cd_read_dst;

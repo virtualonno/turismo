@@ -7,7 +7,7 @@
         "complete_code_percent": 100.0,
         "complete_data": 86768,
         "complete_data_percent": 100.0,
-        "complete_units": 96,
+        "complete_units": 89,
         "fuzzy_match_percent": 100.0,
         "matched_code": 54732,
         "matched_code_percent": 100.0,
@@ -18,7 +18,7 @@
         "total_code": 54732,
         "total_data": 86768,
         "total_functions": 380,
-        "total_units": 96
+        "total_units": 89
       },
       "name": "SCPS_100.45"
     },
@@ -29,7 +29,7 @@
         "complete_code_percent": 100.0,
         "complete_data": 285952,
         "complete_data_percent": 100.0,
-        "complete_units": 389,
+        "complete_units": 384,
         "fuzzy_match_percent": 100.0,
         "matched_code": 233060,
         "matched_code_percent": 100.0,
@@ -40,7 +40,7 @@
         "total_code": 233060,
         "total_data": 285952,
         "total_functions": 1059,
-        "total_units": 389
+        "total_units": 384
       },
       "name": "GTOS.EXE"
     },
@@ -51,7 +51,7 @@
         "complete_code_percent": 100.0,
         "complete_data": 138076,
         "complete_data_percent": 100.0,
-        "complete_units": 366,
+        "complete_units": 342,
         "fuzzy_match_percent": 100.0,
         "matched_code": 252912,
         "matched_code_percent": 100.0,
@@ -62,7 +62,7 @@
         "total_code": 252912,
         "total_data": 138076,
         "total_functions": 1225,
-        "total_units": 366
+        "total_units": 342
       },
       "name": "GTMENU.EXE"
     },
@@ -73,7 +73,7 @@
         "complete_code_percent": 100.0,
         "complete_data": 134696,
         "complete_data_percent": 100.0,
-        "complete_units": 562,
+        "complete_units": 558,
         "fuzzy_match_percent": 100.0,
         "matched_code": 499352,
         "matched_code_percent": 100.0,
@@ -84,7 +84,7 @@
         "total_code": 499352,
         "total_data": 134696,
         "total_functions": 1702,
-        "total_units": 562
+        "total_units": 558
       },
       "name": "GTMAIN.EXE"
     },
@@ -95,7 +95,7 @@
         "complete_code_percent": 100.0,
         "complete_data": 56220,
         "complete_data_percent": 100.0,
-        "complete_units": 130,
+        "complete_units": 126,
         "fuzzy_match_percent": 100.0,
         "matched_code": 79308,
         "matched_code_percent": 100.0,
@@ -106,7 +106,7 @@
         "total_code": 79308,
         "total_data": 56220,
         "total_functions": 561,
-        "total_units": 130
+        "total_units": 126
       },
       "name": "GTEND.EXE"
     },
@@ -117,7 +117,7 @@
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
-        "complete_units": 1192,
+        "complete_units": 1148,
         "fuzzy_match_percent": 100.0,
         "matched_code": 871476,
         "matched_code_percent": 100.0,
@@ -128,7 +128,7 @@
         "total_code": 871476,
         "total_data": 0,
         "total_functions": 3255,
-        "total_units": 1192
+        "total_units": 1148
       },
       "name": "Game"
     },
@@ -182,7 +182,7 @@
     "complete_code_percent": 100.0,
     "complete_data": 701712,
     "complete_data_percent": 100.0,
-    "complete_units": 1543,
+    "complete_units": 1499,
     "fuzzy_match_percent": 100.0,
     "matched_code": 1119364,
     "matched_code_percent": 100.0,
@@ -193,7 +193,7 @@
     "total_code": 1119364,
     "total_data": 701712,
     "total_functions": 4927,
-    "total_units": 1543
+    "total_units": 1499
   },
   "units": [
     {
@@ -402,24 +402,34 @@
           "fuzzy_match_percent": 100.0,
           "name": "src/BOOT/active_pad_reset.c::active_pad_reset",
           "size": 52
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "active_pad_find",
+          "size": 164
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "src/BOOT/active_pad_reset.c::active_pad_poll",
+          "size": 128
         }
       ],
       "measures": {
-        "complete_code": 52,
+        "complete_code": 344,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 52,
+        "matched_code": 344,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 1,
+        "matched_functions": 3,
         "matched_functions_percent": 100.0,
-        "total_code": 52,
+        "total_code": 344,
         "total_data": 0,
-        "total_functions": 1,
+        "total_functions": 3,
         "total_units": 1
       },
       "metadata": {
@@ -433,82 +443,6 @@
         "source_path": "src/BOOT/active_pad_reset.c"
       },
       "name": "SCPS_100.45/src/BOOT/active_pad_reset.c"
-    },
-    {
-      "functions": [
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "active_pad_find",
-          "size": 164
-        }
-      ],
-      "measures": {
-        "complete_code": 164,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 164,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 164,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "SCPS_100.45",
-        "origin": "compiled",
-        "progress_categories": [
-          "SCPS_100.45",
-          "game"
-        ],
-        "source_path": "src/BOOT/active_pad_find.c"
-      },
-      "name": "SCPS_100.45/src/BOOT/active_pad_find.c"
-    },
-    {
-      "functions": [
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "src/BOOT/active_pad_poll.c::active_pad_poll",
-          "size": 128
-        }
-      ],
-      "measures": {
-        "complete_code": 128,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 128,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 128,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "SCPS_100.45",
-        "origin": "compiled",
-        "progress_categories": [
-          "SCPS_100.45",
-          "game"
-        ],
-        "source_path": "src/BOOT/active_pad_poll.c"
-      },
-      "name": "SCPS_100.45/src/BOOT/active_pad_poll.c"
     },
     {
       "functions": [
@@ -668,78 +602,12 @@
           "fuzzy_match_percent": 100.0,
           "name": "splash_fill_black",
           "size": 40
-        }
-      ],
-      "measures": {
-        "complete_code": 40,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 40,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 40,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "SCPS_100.45",
-        "origin": "compiled",
-        "progress_categories": [
-          "SCPS_100.45",
-          "game"
-        ],
-        "source_path": "src/BOOT/splash_fill_black.c"
-      },
-      "name": "SCPS_100.45/src/BOOT/splash_fill_black.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "draw_splash_page0",
           "size": 52
-        }
-      ],
-      "measures": {
-        "complete_code": 52,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 52,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 52,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "SCPS_100.45",
-        "origin": "compiled",
-        "progress_categories": [
-          "SCPS_100.45",
-          "game"
-        ],
-        "source_path": "src/BOOT/splash_page0.c"
-      },
-      "name": "SCPS_100.45/src/BOOT/splash_page0.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "draw_splash_page1",
@@ -749,40 +617,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "splash_crossfade",
           "size": 156
-        }
-      ],
-      "measures": {
-        "complete_code": 208,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 208,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 2,
-        "matched_functions_percent": 100.0,
-        "total_code": 208,
-        "total_data": 0,
-        "total_functions": 2,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "SCPS_100.45",
-        "origin": "compiled",
-        "progress_categories": [
-          "SCPS_100.45",
-          "game"
-        ],
-        "source_path": "src/BOOT/splash_page1.c"
-      },
-      "name": "SCPS_100.45/src/BOOT/splash_page1.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "splash_draw",
@@ -797,78 +632,12 @@
           "fuzzy_match_percent": 100.0,
           "name": "splash_is_done",
           "size": 68
-        }
-      ],
-      "measures": {
-        "complete_code": 320,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 320,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 3,
-        "matched_functions_percent": 100.0,
-        "total_code": 320,
-        "total_data": 0,
-        "total_functions": 3,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "SCPS_100.45",
-        "origin": "compiled",
-        "progress_categories": [
-          "SCPS_100.45",
-          "game"
-        ],
-        "source_path": "src/BOOT/splash_draw.c"
-      },
-      "name": "SCPS_100.45/src/BOOT/splash_draw.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "splash_vsync",
           "size": 32
-        }
-      ],
-      "measures": {
-        "complete_code": 32,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 32,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 32,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "SCPS_100.45",
-        "origin": "compiled",
-        "progress_categories": [
-          "SCPS_100.45",
-          "game"
-        ],
-        "source_path": "src/BOOT/splash_vsync.c"
-      },
-      "name": "SCPS_100.45/src/BOOT/splash_vsync.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "show_boot_splash",
@@ -876,21 +645,21 @@
         }
       ],
       "measures": {
-        "complete_code": 292,
+        "complete_code": 944,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 292,
+        "matched_code": 944,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 1,
+        "matched_functions": 9,
         "matched_functions_percent": 100.0,
-        "total_code": 292,
+        "total_code": 944,
         "total_data": 0,
-        "total_functions": 1,
+        "total_functions": 9,
         "total_units": 1
       },
       "metadata": {
@@ -1846,9 +1615,9 @@
           "SCPS_100.45",
           "game"
         ],
-        "source_path": "src/BOOT/disp_reset_prim_buf.c"
+        "source_path": "src/common/disp_reset_prim_buf.c"
       },
-      "name": "SCPS_100.45/src/BOOT/disp_reset_prim_buf.c"
+      "name": "SCPS_100.45/src/common/disp_reset_prim_buf.c"
     },
     {
       "functions": [
@@ -6039,40 +5808,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "opening_movie_flip_disp",
           "size": 132
-        }
-      ],
-      "measures": {
-        "complete_code": 132,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 132,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 132,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTOS.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTOS.EXE",
-          "game"
-        ],
-        "source_path": "src/GTOS/opening_movie_flip_disp.c"
-      },
-      "name": "GTOS.EXE/src/GTOS/opening_movie_flip_disp.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "opening_movie_vsync",
@@ -6087,40 +5823,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "vram_clear_screen",
           "size": 132
-        }
-      ],
-      "measures": {
-        "complete_code": 312,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 312,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 3,
-        "matched_functions_percent": 100.0,
-        "total_code": 312,
-        "total_data": 0,
-        "total_functions": 3,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTOS.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTOS.EXE",
-          "game"
-        ],
-        "source_path": "src/GTOS/opening_movie_vsync.c"
-      },
-      "name": "GTOS.EXE/src/GTOS/opening_movie_vsync.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "display_blank_and_clear",
@@ -6138,21 +5841,21 @@
         }
       ],
       "measures": {
-        "complete_code": 920,
+        "complete_code": 1364,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 920,
+        "matched_code": 1364,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 3,
+        "matched_functions": 7,
         "matched_functions_percent": 100.0,
-        "total_code": 920,
+        "total_code": 1364,
         "total_data": 0,
-        "total_functions": 3,
+        "total_functions": 7,
         "total_units": 1
       },
       "metadata": {
@@ -6363,47 +6066,14 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTOS/decode_image.c::load_image_slice",
+          "name": "src/GTOS/title_load_graphics.c::load_image_slice",
           "size": 144
         },
         {
           "fuzzy_match_percent": 100.0,
           "name": "decode_image",
           "size": 240
-        }
-      ],
-      "measures": {
-        "complete_code": 384,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 384,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 2,
-        "matched_functions_percent": 100.0,
-        "total_code": 384,
-        "total_data": 0,
-        "total_functions": 2,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTOS.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTOS.EXE",
-          "game"
-        ],
-        "source_path": "src/GTOS/decode_image.c"
-      },
-      "name": "GTOS.EXE/src/GTOS/decode_image.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "title_load_graphics",
@@ -6411,21 +6081,21 @@
         }
       ],
       "measures": {
-        "complete_code": 388,
+        "complete_code": 772,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 388,
+        "matched_code": 772,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 1,
+        "matched_functions": 3,
         "matched_functions_percent": 100.0,
-        "total_code": 388,
+        "total_code": 772,
         "total_data": 0,
-        "total_functions": 1,
+        "total_functions": 3,
         "total_units": 1
       },
       "metadata": {
@@ -6605,40 +6275,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "arcade_cursor_anim_tick",
           "size": 84
-        }
-      ],
-      "measures": {
-        "complete_code": 476,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 476,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 5,
-        "matched_functions_percent": 100.0,
-        "total_code": 476,
-        "total_data": 0,
-        "total_functions": 5,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTOS.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTOS.EXE",
-          "game"
-        ],
-        "source_path": "src/GTOS/arcade_car_table.c"
-      },
-      "name": "GTOS.EXE/src/GTOS/arcade_car_table.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "src/GTOS/arcade_mode.c::arcade_load_seq_bank",
@@ -6661,21 +6298,21 @@
         }
       ],
       "measures": {
-        "complete_code": 2412,
+        "complete_code": 2888,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 2412,
+        "matched_code": 2888,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 4,
+        "matched_functions": 9,
         "matched_functions_percent": 100.0,
-        "total_code": 2412,
+        "total_code": 2888,
         "total_data": 0,
-        "total_functions": 4,
+        "total_functions": 9,
         "total_units": 1
       },
       "metadata": {
@@ -9122,9 +8759,9 @@
           "GTOS.EXE",
           "game"
         ],
-        "source_path": "src/GTOS/mc_choice_input.c"
+        "source_path": "src/common/mc_choice_input.c"
       },
-      "name": "GTOS.EXE/src/GTOS/mc_choice_input.c"
+      "name": "GTOS.EXE/src/common/mc_choice_input.c"
     },
     {
       "functions": [
@@ -13225,9 +12862,9 @@
           "GTOS.EXE",
           "game"
         ],
-        "source_path": "src/GTOS/font_init.c"
+        "source_path": "src/common/font_init.c"
       },
-      "name": "GTOS.EXE/src/GTOS/font_init.c"
+      "name": "GTOS.EXE/src/common/font_init.c"
     },
     {
       "functions": [
@@ -15838,9 +15475,9 @@
           "GTOS.EXE",
           "game"
         ],
-        "source_path": "src/GTOS/frustum_test_points.c"
+        "source_path": "src/common/frustum_cull_points.c"
       },
-      "name": "GTOS.EXE/src/GTOS/frustum_test_points.c"
+      "name": "GTOS.EXE/src/common/frustum_cull_points.c"
     },
     {
       "functions": [
@@ -16086,24 +15723,29 @@
           "fuzzy_match_percent": 100.0,
           "name": "cd_lz_wait_sector",
           "size": 192
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_read_lz_stream",
+          "size": 768
         }
       ],
       "measures": {
-        "complete_code": 360,
+        "complete_code": 1128,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 360,
+        "matched_code": 1128,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 2,
+        "matched_functions": 3,
         "matched_functions_percent": 100.0,
-        "total_code": 360,
+        "total_code": 1128,
         "total_data": 0,
-        "total_functions": 2,
+        "total_functions": 3,
         "total_units": 1
       },
       "metadata": {
@@ -16117,44 +15759,6 @@
         "source_path": "src/GTOS/cd_lz77_stream.c"
       },
       "name": "GTOS.EXE/src/GTOS/cd_lz77_stream.c"
-    },
-    {
-      "functions": [
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "cd_read_lz_stream",
-          "size": 768
-        }
-      ],
-      "measures": {
-        "complete_code": 768,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 768,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 768,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTOS.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTOS.EXE",
-          "game"
-        ],
-        "source_path": "src/common/cd_read_lz_stream.c"
-      },
-      "name": "GTOS.EXE/src/common/cd_read_lz_stream.c"
     },
     {
       "functions": [
@@ -16795,9 +16399,9 @@
           "GTOS.EXE",
           "game"
         ],
-        "source_path": "src/GTOS/pad_sys_init.c"
+        "source_path": "src/common/pad_init_direct.c"
       },
-      "name": "GTOS.EXE/src/GTOS/pad_sys_init.c"
+      "name": "GTOS.EXE/src/common/pad_init_direct.c"
     },
     {
       "functions": [
@@ -17230,9 +16834,9 @@
           "GTOS.EXE",
           "game"
         ],
-        "source_path": "src/GTOS/pad_update.c"
+        "source_path": "src/common/pad_update.c"
       },
-      "name": "GTOS.EXE/src/GTOS/pad_update.c"
+      "name": "GTOS.EXE/src/common/pad_update.c"
     },
     {
       "functions": [
@@ -20732,14 +20336,14 @@
       "metadata": {
         "complete": true,
         "module_name": "GTOS.EXE",
-        "origin": "identified_external_member",
+        "origin": "compiled",
         "progress_categories": [
           "GTOS.EXE",
           "sdk"
         ],
-        "source_path": "src/crt/exit_gtos.s"
+        "source_path": "src/crt/exit.c"
       },
-      "name": "GTOS.EXE/src/crt/exit_gtos.s"
+      "name": "GTOS.EXE/src/crt/exit.c"
     },
     {
       "functions": [
@@ -24597,40 +24201,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "src/GTMENU/item_list.c::item_list_secondary",
           "size": 16
-        }
-      ],
-      "measures": {
-        "complete_code": 2752,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 2752,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 15,
-        "matched_functions_percent": 100.0,
-        "total_code": 2752,
-        "total_data": 0,
-        "total_functions": 15,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/item_list.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/item_list.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "game_day_set",
@@ -24650,40 +24221,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "used_car_cycle_index",
           "size": 108
-        }
-      ],
-      "measures": {
-        "complete_code": 172,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 172,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 4,
-        "matched_functions_percent": 100.0,
-        "total_code": 172,
-        "total_data": 0,
-        "total_functions": 4,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/game_day_ctrl.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/game_day_ctrl.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "shop_lists_init",
@@ -24701,7 +24239,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/shop_lists.c::shop_lists_reset",
+          "name": "src/GTMENU/item_list.c::shop_lists_reset",
           "size": 32
         },
         {
@@ -24721,7 +24259,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/shop_lists.c::garage_set_car_count",
+          "name": "src/GTMENU/item_list.c::garage_set_car_count",
           "size": 16
         },
         {
@@ -24751,7 +24289,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/shop_lists.c::shop_build_part_list",
+          "name": "src/GTMENU/item_list.c::shop_build_part_list",
           "size": 92
         },
         {
@@ -24776,21 +24314,21 @@
         }
       ],
       "measures": {
-        "complete_code": 1664,
+        "complete_code": 4588,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 1664,
+        "matched_code": 4588,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 18,
+        "matched_functions": 37,
         "matched_functions_percent": 100.0,
-        "total_code": 1664,
+        "total_code": 4588,
         "total_data": 0,
-        "total_functions": 18,
+        "total_functions": 37,
         "total_units": 1
       },
       "metadata": {
@@ -24801,9 +24339,9 @@
           "GTMENU.EXE",
           "game"
         ],
-        "source_path": "src/GTMENU/shop_lists.c"
+        "source_path": "src/GTMENU/item_list.c"
       },
-      "name": "GTMENU.EXE/src/GTMENU/shop_lists.c"
+      "name": "GTMENU.EXE/src/GTMENU/item_list.c"
     },
     {
       "functions": [
@@ -24849,40 +24387,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "gtmenu_sound_init",
           "size": 116
-        }
-      ],
-      "measures": {
-        "complete_code": 116,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 116,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 116,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/sound_init.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/sound_init.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "gtmenu_sound_quit",
@@ -24912,40 +24417,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "bgm_change",
           "size": 132
-        }
-      ],
-      "measures": {
-        "complete_code": 464,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 464,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 6,
-        "matched_functions_percent": 100.0,
-        "total_code": 464,
-        "total_data": 0,
-        "total_functions": 6,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/menu_audio.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/menu_audio.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "bgm_start",
@@ -24973,50 +24445,17 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/menu_bgm_vol.c::bgm_set_volume",
+          "name": "src/GTMENU/menu_audio.c::bgm_set_volume",
           "size": 16
         },
         {
           "fuzzy_match_percent": 100.0,
           "name": "sfx_set_volume",
           "size": 16
-        }
-      ],
-      "measures": {
-        "complete_code": 264,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 264,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 7,
-        "matched_functions_percent": 100.0,
-        "total_code": 264,
-        "total_data": 0,
-        "total_functions": 7,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/menu_bgm_vol.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/menu_bgm_vol.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/menu_sfx.c::sfx_trigger_voice",
+          "name": "src/GTMENU/menu_audio.c::sfx_trigger_voice",
           "size": 208
         },
         {
@@ -25026,21 +24465,21 @@
         }
       ],
       "measures": {
-        "complete_code": 460,
+        "complete_code": 1304,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 460,
+        "matched_code": 1304,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 2,
+        "matched_functions": 16,
         "matched_functions_percent": 100.0,
-        "total_code": 460,
+        "total_code": 1304,
         "total_data": 0,
-        "total_functions": 2,
+        "total_functions": 16,
         "total_units": 1
       },
       "metadata": {
@@ -25051,9 +24490,9 @@
           "GTMENU.EXE",
           "game"
         ],
-        "source_path": "src/GTMENU/menu_sfx.c"
+        "source_path": "src/GTMENU/menu_audio.c"
       },
-      "name": "GTMENU.EXE/src/GTMENU/menu_sfx.c"
+      "name": "GTMENU.EXE/src/GTMENU/menu_audio.c"
     },
     {
       "functions": [
@@ -25462,40 +24901,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "trade_select_car",
           "size": 148
-        }
-      ],
-      "measures": {
-        "complete_code": 148,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 148,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 148,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/trade_select_car.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/trade_select_car.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "trade_buy_car",
@@ -25505,78 +24911,12 @@
           "fuzzy_match_percent": 100.0,
           "name": "trade_draw_list_widget",
           "size": 48
-        }
-      ],
-      "measures": {
-        "complete_code": 336,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 336,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 2,
-        "matched_functions_percent": 100.0,
-        "total_code": 336,
-        "total_data": 0,
-        "total_functions": 2,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/trade_buy.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/trade_buy.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "trade_draw_car_info",
           "size": 432
-        }
-      ],
-      "measures": {
-        "complete_code": 432,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 432,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 432,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/trade_car_info.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/trade_car_info.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "trade_list_event",
@@ -25671,63 +25011,30 @@
           "fuzzy_match_percent": 100.0,
           "name": "trade_move_choice",
           "size": 96
-        }
-      ],
-      "measures": {
-        "complete_code": 2124,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 2124,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 19,
-        "matched_functions_percent": 100.0,
-        "total_code": 2124,
-        "total_data": 0,
-        "total_functions": 19,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/trade_screen.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/trade_screen.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/trade_state.c::trade_accept_start",
+          "name": "src/GTMENU/trade_screen.c::trade_accept_start",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/trade_state.c::trade_accept_retry",
+          "name": "src/GTMENU/trade_screen.c::trade_accept_retry",
           "size": 60
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/trade_state.c::trade_accept_buy",
+          "name": "src/GTMENU/trade_screen.c::trade_accept_buy",
           "size": 64
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/trade_state.c::trade_cancel_buy",
+          "name": "src/GTMENU/trade_screen.c::trade_cancel_buy",
           "size": 32
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/trade_state.c::trade_accept_continue",
+          "name": "src/GTMENU/trade_screen.c::trade_accept_continue",
           "size": 60
         },
         {
@@ -25767,21 +25074,21 @@
         }
       ],
       "measures": {
-        "complete_code": 1108,
+        "complete_code": 4148,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 1108,
+        "matched_code": 4148,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 12,
+        "matched_functions": 35,
         "matched_functions_percent": 100.0,
-        "total_code": 1108,
+        "total_code": 4148,
         "total_data": 0,
-        "total_functions": 12,
+        "total_functions": 35,
         "total_units": 1
       },
       "metadata": {
@@ -25792,9 +25099,9 @@
           "GTMENU.EXE",
           "game"
         ],
-        "source_path": "src/GTMENU/trade_state.c"
+        "source_path": "src/GTMENU/trade_screen.c"
       },
-      "name": "GTMENU.EXE/src/GTMENU/trade_state.c"
+      "name": "GTMENU.EXE/src/GTMENU/trade_screen.c"
     },
     {
       "functions": [
@@ -25976,40 +25283,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "carinfo_event",
           "size": 220
-        }
-      ],
-      "measures": {
-        "complete_code": 2112,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 2112,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 5,
-        "matched_functions_percent": 100.0,
-        "total_code": 2112,
-        "total_data": 0,
-        "total_functions": 5,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/carinfo_overlay.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/carinfo_overlay.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "set_car_model_rect",
@@ -26024,40 +25298,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "carinfo_draw",
           "size": 92
-        }
-      ],
-      "measures": {
-        "complete_code": 140,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 140,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 3,
-        "matched_functions_percent": 100.0,
-        "total_code": 140,
-        "total_data": 0,
-        "total_functions": 3,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/carinfo_viewport.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/carinfo_viewport.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "carinfo_open_list",
@@ -26100,21 +25341,21 @@
         }
       ],
       "measures": {
-        "complete_code": 2304,
+        "complete_code": 4556,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 2304,
+        "matched_code": 4556,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 8,
+        "matched_functions": 16,
         "matched_functions_percent": 100.0,
-        "total_code": 2304,
+        "total_code": 4556,
         "total_data": 0,
-        "total_functions": 8,
+        "total_functions": 16,
         "total_units": 1
       },
       "metadata": {
@@ -26125,9 +25366,9 @@
           "GTMENU.EXE",
           "game"
         ],
-        "source_path": "src/GTMENU/carinfo_offer.c"
+        "source_path": "src/GTMENU/carinfo_overlay.c"
       },
-      "name": "GTMENU.EXE/src/GTMENU/carinfo_offer.c"
+      "name": "GTMENU.EXE/src/GTMENU/carinfo_overlay.c"
     },
     {
       "functions": [
@@ -26385,40 +25626,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "draw_pal_letterbox",
           "size": 164
-        }
-      ],
-      "measures": {
-        "complete_code": 980,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 980,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 6,
-        "matched_functions_percent": 100.0,
-        "total_code": 980,
-        "total_data": 0,
-        "total_functions": 6,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/page_init.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/page_init.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "page_widget_alloc",
@@ -26436,7 +25644,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/page_widget_alloc.c::page_widget_create_one",
+          "name": "src/GTMENU/page_init.c::page_widget_create_one",
           "size": 344
         },
         {
@@ -26456,12 +25664,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/page_widget_alloc.c::page_widgets_add_vs",
+          "name": "src/GTMENU/page_init.c::page_widgets_add_vs",
           "size": 168
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/page_widget_alloc.c::page_widgets_add_trade",
+          "name": "src/GTMENU/page_init.c::page_widgets_add_trade",
           "size": 84
         },
         {
@@ -26471,7 +25679,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/page_widget_alloc.c::page_widgets_count",
+          "name": "src/GTMENU/page_init.c::page_widgets_count",
           "size": 44
         },
         {
@@ -26481,7 +25689,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/page_widget_alloc.c::page_widget_set_active",
+          "name": "src/GTMENU/page_init.c::page_widget_set_active",
           "size": 16
         },
         {
@@ -26491,7 +25699,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/page_widget_alloc.c::page_widget_check_active",
+          "name": "src/GTMENU/page_init.c::page_widget_check_active",
           "size": 68
         },
         {
@@ -26516,21 +25724,21 @@
         }
       ],
       "measures": {
-        "complete_code": 2272,
+        "complete_code": 3252,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 2272,
+        "matched_code": 3252,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 19,
+        "matched_functions": 25,
         "matched_functions_percent": 100.0,
-        "total_code": 2272,
+        "total_code": 3252,
         "total_data": 0,
-        "total_functions": 19,
+        "total_functions": 25,
         "total_units": 1
       },
       "metadata": {
@@ -26541,9 +25749,9 @@
           "GTMENU.EXE",
           "game"
         ],
-        "source_path": "src/GTMENU/page_widget_alloc.c"
+        "source_path": "src/GTMENU/page_init.c"
       },
-      "name": "GTMENU.EXE/src/GTMENU/page_widget_alloc.c"
+      "name": "GTMENU.EXE/src/GTMENU/page_init.c"
     },
     {
       "functions": [
@@ -27665,24 +26873,34 @@
           "fuzzy_match_percent": 100.0,
           "name": "draw_menu_page",
           "size": 72
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "src/GTMENU/draw_menu_page.c::submit_front_ot",
+          "size": 56
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "set_menu_draw_area",
+          "size": 52
         }
       ],
       "measures": {
-        "complete_code": 72,
+        "complete_code": 180,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 72,
+        "matched_code": 180,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 1,
+        "matched_functions": 3,
         "matched_functions_percent": 100.0,
-        "total_code": 72,
+        "total_code": 180,
         "total_data": 0,
-        "total_functions": 1,
+        "total_functions": 3,
         "total_units": 1
       },
       "metadata": {
@@ -27696,49 +26914,6 @@
         "source_path": "src/GTMENU/draw_menu_page.c"
       },
       "name": "GTMENU.EXE/src/GTMENU/draw_menu_page.c"
-    },
-    {
-      "functions": [
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/submit_front_ot.c::submit_front_ot",
-          "size": 56
-        },
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "set_menu_draw_area",
-          "size": 52
-        }
-      ],
-      "measures": {
-        "complete_code": 108,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 108,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 2,
-        "matched_functions_percent": 100.0,
-        "total_code": 108,
-        "total_data": 0,
-        "total_functions": 2,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/submit_front_ot.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/submit_front_ot.c"
     },
     {
       "functions": [
@@ -28226,40 +27401,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "alloc_secondary_ot_buffers",
           "size": 68
-        }
-      ],
-      "measures": {
-        "complete_code": 136,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 136,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 2,
-        "matched_functions_percent": 100.0,
-        "total_code": 136,
-        "total_data": 0,
-        "total_functions": 2,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/alloc_primary_ot_buffers.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/alloc_primary_ot_buffers.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "init_menu_ot_pools",
@@ -28272,21 +27414,21 @@
         }
       ],
       "measures": {
-        "complete_code": 292,
+        "complete_code": 428,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 292,
+        "matched_code": 428,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 2,
+        "matched_functions": 4,
         "matched_functions_percent": 100.0,
-        "total_code": 292,
+        "total_code": 428,
         "total_data": 0,
-        "total_functions": 2,
+        "total_functions": 4,
         "total_units": 1
       },
       "metadata": {
@@ -28468,43 +27610,10 @@
           "fuzzy_match_percent": 100.0,
           "name": "car_preview_draw",
           "size": 1400
-        }
-      ],
-      "measures": {
-        "complete_code": 1400,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 1400,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 1400,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/car_preview_draw.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/car_preview_draw.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTMENU/car_preview_current_car.c::car_preview_set_visible",
+          "name": "src/GTMENU/car_preview_draw.c::car_preview_set_visible",
           "size": 12
         },
         {
@@ -28519,21 +27628,21 @@
         }
       ],
       "measures": {
-        "complete_code": 252,
+        "complete_code": 1652,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 252,
+        "matched_code": 1652,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 3,
+        "matched_functions": 4,
         "matched_functions_percent": 100.0,
-        "total_code": 252,
+        "total_code": 1652,
         "total_data": 0,
-        "total_functions": 3,
+        "total_functions": 4,
         "total_units": 1
       },
       "metadata": {
@@ -28544,9 +27653,9 @@
           "GTMENU.EXE",
           "game"
         ],
-        "source_path": "src/GTMENU/car_preview_current_car.c"
+        "source_path": "src/GTMENU/car_preview_draw.c"
       },
-      "name": "GTMENU.EXE/src/GTMENU/car_preview_current_car.c"
+      "name": "GTMENU.EXE/src/GTMENU/car_preview_draw.c"
     },
     {
       "functions": [
@@ -29887,24 +28996,34 @@
           "fuzzy_match_percent": 100.0,
           "name": "load_archive_image",
           "size": 160
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "load_background_image",
+          "size": 504
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "load_and_draw_background_tim",
+          "size": 132
         }
       ],
       "measures": {
-        "complete_code": 1388,
+        "complete_code": 2024,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 1388,
+        "matched_code": 2024,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 6,
+        "matched_functions": 8,
         "matched_functions_percent": 100.0,
-        "total_code": 1388,
+        "total_code": 2024,
         "total_data": 0,
-        "total_functions": 6,
+        "total_functions": 8,
         "total_units": 1
       },
       "metadata": {
@@ -29918,82 +29037,6 @@
         "source_path": "src/GTMENU/page_background.c"
       },
       "name": "GTMENU.EXE/src/GTMENU/page_background.c"
-    },
-    {
-      "functions": [
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "load_background_image",
-          "size": 504
-        }
-      ],
-      "measures": {
-        "complete_code": 504,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 504,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 504,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/load_background_image.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/load_background_image.c"
-    },
-    {
-      "functions": [
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "load_and_draw_background_tim",
-          "size": 132
-        }
-      ],
-      "measures": {
-        "complete_code": 132,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 132,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 132,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/load_and_draw_background_tim.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/load_and_draw_background_tim.c"
     },
     {
       "functions": [
@@ -30130,40 +29173,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "parse_tag_body",
           "size": 340
-        }
-      ],
-      "measures": {
-        "complete_code": 340,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 340,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 340,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/parse_tag_body.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/parse_tag_body.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "parse_tag_br",
@@ -30223,40 +29233,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "parse_tag_paragraph",
           "size": 48
-        }
-      ],
-      "measures": {
-        "complete_code": 1700,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 1700,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 12,
-        "matched_functions_percent": 100.0,
-        "total_code": 1700,
-        "total_data": 0,
-        "total_functions": 12,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/parse_tag_br.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/parse_tag_br.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "parse_tag_table",
@@ -30264,21 +29241,21 @@
         }
       ],
       "measures": {
-        "complete_code": 344,
+        "complete_code": 2384,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 344,
+        "matched_code": 2384,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 1,
+        "matched_functions": 14,
         "matched_functions_percent": 100.0,
-        "total_code": 344,
+        "total_code": 2384,
         "total_data": 0,
-        "total_functions": 1,
+        "total_functions": 14,
         "total_units": 1
       },
       "metadata": {
@@ -30289,9 +29266,9 @@
           "GTMENU.EXE",
           "game"
         ],
-        "source_path": "src/GTMENU/parse_tag_table.c"
+        "source_path": "src/GTMENU/page_tags.c"
       },
-      "name": "GTMENU.EXE/src/GTMENU/parse_tag_table.c"
+      "name": "GTMENU.EXE/src/GTMENU/page_tags.c"
     },
     {
       "functions": [
@@ -30955,78 +29932,12 @@
           "fuzzy_match_percent": 100.0,
           "name": "append_page_image",
           "size": 180
-        }
-      ],
-      "measures": {
-        "complete_code": 984,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 984,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 7,
-        "matched_functions_percent": 100.0,
-        "total_code": 984,
-        "total_data": 0,
-        "total_functions": 7,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/page_stream_bg.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/page_stream_bg.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "append_page_spaced_break",
           "size": 144
-        }
-      ],
-      "measures": {
-        "complete_code": 144,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 144,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 144,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/page_break.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/page_break.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "begin_page_table",
@@ -31089,21 +30000,21 @@
         }
       ],
       "measures": {
-        "complete_code": 2152,
+        "complete_code": 3280,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 2152,
+        "matched_code": 3280,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 12,
+        "matched_functions": 20,
         "matched_functions_percent": 100.0,
-        "total_code": 2152,
+        "total_code": 3280,
         "total_data": 0,
-        "total_functions": 12,
+        "total_functions": 20,
         "total_units": 1
       },
       "metadata": {
@@ -31338,24 +30249,29 @@
           "fuzzy_match_percent": 100.0,
           "name": "alloc_page_link_rect",
           "size": 60
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "append_page_link_rect",
+          "size": 72
         }
       ],
       "measures": {
-        "complete_code": 920,
+        "complete_code": 992,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 920,
+        "matched_code": 992,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 4,
+        "matched_functions": 5,
         "matched_functions_percent": 100.0,
-        "total_code": 920,
+        "total_code": 992,
         "total_data": 0,
-        "total_functions": 4,
+        "total_functions": 5,
         "total_units": 1
       },
       "metadata": {
@@ -31369,44 +30285,6 @@
         "source_path": "src/GTMENU/page_link_rects.c"
       },
       "name": "GTMENU.EXE/src/GTMENU/page_link_rects.c"
-    },
-    {
-      "functions": [
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "append_page_link_rect",
-          "size": 72
-        }
-      ],
-      "measures": {
-        "complete_code": 72,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 72,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 72,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/append_page_link_rect.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/append_page_link_rect.c"
     },
     {
       "functions": [
@@ -33568,40 +32446,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "upload_tim_default",
           "size": 64
-        }
-      ],
-      "measures": {
-        "complete_code": 64,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 64,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 64,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMENU/upload_tim_default.c"
-      },
-      "name": "GTMENU.EXE/src/GTMENU/upload_tim_default.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "draw_end_screen_strips",
@@ -33634,21 +32479,21 @@
         }
       ],
       "measures": {
-        "complete_code": 660,
+        "complete_code": 724,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 660,
+        "matched_code": 724,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 6,
+        "matched_functions": 7,
         "matched_functions_percent": 100.0,
-        "total_code": 660,
+        "total_code": 724,
         "total_data": 0,
-        "total_functions": 6,
+        "total_functions": 7,
         "total_units": 1
       },
       "metadata": {
@@ -35900,24 +34745,29 @@
           "fuzzy_match_percent": 100.0,
           "name": "cd_lz_wait_sector",
           "size": 192
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_read_lz_stream",
+          "size": 768
         }
       ],
       "measures": {
-        "complete_code": 824,
+        "complete_code": 1592,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 824,
+        "matched_code": 1592,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 4,
+        "matched_functions": 5,
         "matched_functions_percent": 100.0,
-        "total_code": 824,
+        "total_code": 1592,
         "total_data": 0,
-        "total_functions": 4,
+        "total_functions": 5,
         "total_units": 1
       },
       "metadata": {
@@ -35931,44 +34781,6 @@
         "source_path": "src/GTMENU/cd_search_file.c"
       },
       "name": "GTMENU.EXE/src/GTMENU/cd_search_file.c"
-    },
-    {
-      "functions": [
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "cd_read_lz_stream",
-          "size": 768
-        }
-      ],
-      "measures": {
-        "complete_code": 768,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 768,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 768,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMENU.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMENU.EXE",
-          "game"
-        ],
-        "source_path": "src/common/cd_read_lz_stream.c"
-      },
-      "name": "GTMENU.EXE/src/common/cd_read_lz_stream.c"
     },
     {
       "functions": [
@@ -36601,9 +35413,9 @@
           "GTMENU.EXE",
           "game"
         ],
-        "source_path": "src/GTMENU/frustum_test_bbox.c"
+        "source_path": "src/common/frustum_cull_points.c"
       },
-      "name": "GTMENU.EXE/src/GTMENU/frustum_test_bbox.c"
+      "name": "GTMENU.EXE/src/common/frustum_cull_points.c"
     },
     {
       "functions": [
@@ -39443,14 +38255,14 @@
       "metadata": {
         "complete": true,
         "module_name": "GTMENU.EXE",
-        "origin": "identified_external_member",
+        "origin": "compiled",
         "progress_categories": [
           "GTMENU.EXE",
           "sdk"
         ],
-        "source_path": "src/crt/exit_gtmenu.s"
+        "source_path": "src/crt/exit.c"
       },
-      "name": "GTMENU.EXE/src/crt/exit_gtmenu.s"
+      "name": "GTMENU.EXE/src/crt/exit.c"
     },
     {
       "functions": [
@@ -45409,40 +44221,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "string_list_index",
           "size": 128
-        }
-      ],
-      "measures": {
-        "complete_code": 128,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 128,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 128,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMAIN.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMAIN.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMAIN/string_list_index.c"
-      },
-      "name": "GTMAIN.EXE/src/GTMAIN/string_list_index.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "arcade_course_ranking_index",
@@ -45460,21 +44239,21 @@
         }
       ],
       "measures": {
-        "complete_code": 212,
+        "complete_code": 340,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 212,
+        "matched_code": 340,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 3,
+        "matched_functions": 4,
         "matched_functions_percent": 100.0,
-        "total_code": 212,
+        "total_code": 340,
         "total_data": 0,
-        "total_functions": 3,
+        "total_functions": 4,
         "total_units": 1
       },
       "metadata": {
@@ -45485,9 +44264,9 @@
           "GTMAIN.EXE",
           "game"
         ],
-        "source_path": "src/GTMAIN/course_indices.c"
+        "source_path": "src/GTMAIN/string_list_index.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/course_indices.c"
+      "name": "GTMAIN.EXE/src/GTMAIN/string_list_index.c"
     },
     {
       "functions": [
@@ -46376,40 +45155,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "init_replay_header",
           "size": 568
-        }
-      ],
-      "measures": {
-        "complete_code": 568,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 568,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 568,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMAIN.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMAIN.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMAIN/replay_header_init.c"
-      },
-      "name": "GTMAIN.EXE/src/GTMAIN/replay_header_init.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "commit_replay_times",
@@ -46442,21 +45188,21 @@
         }
       ],
       "measures": {
-        "complete_code": 1096,
+        "complete_code": 1664,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 1096,
+        "matched_code": 1664,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 6,
+        "matched_functions": 7,
         "matched_functions_percent": 100.0,
-        "total_code": 1096,
+        "total_code": 1664,
         "total_data": 0,
-        "total_functions": 6,
+        "total_functions": 7,
         "total_units": 1
       },
       "metadata": {
@@ -46467,9 +45213,9 @@
           "GTMAIN.EXE",
           "game"
         ],
-        "source_path": "src/GTMAIN/replay_times_commit.c"
+        "source_path": "src/GTMAIN/replay_header_init.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/replay_times_commit.c"
+      "name": "GTMAIN.EXE/src/GTMAIN/replay_header_init.c"
     },
     {
       "functions": [
@@ -48178,40 +46924,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "init_player2_engine",
           "size": 32
-        }
-      ],
-      "measures": {
-        "complete_code": 1028,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 1028,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 8,
-        "matched_functions_percent": 100.0,
-        "total_code": 1028,
-        "total_data": 0,
-        "total_functions": 8,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMAIN.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMAIN.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMAIN/race_sfx.c"
-      },
-      "name": "GTMAIN.EXE/src/GTMAIN/race_sfx.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "src/GTMAIN/car_engines.c::init_ai_car_engine",
@@ -48224,21 +46937,21 @@
         }
       ],
       "measures": {
-        "complete_code": 180,
+        "complete_code": 1208,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 180,
+        "matched_code": 1208,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 2,
+        "matched_functions": 10,
         "matched_functions_percent": 100.0,
-        "total_code": 180,
+        "total_code": 1208,
         "total_data": 0,
-        "total_functions": 2,
+        "total_functions": 10,
         "total_units": 1
       },
       "metadata": {
@@ -48299,24 +47012,29 @@
           "fuzzy_match_percent": 100.0,
           "name": "load_engine_audio_bank",
           "size": 188
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "load_car_banks",
+          "size": 464
         }
       ],
       "measures": {
-        "complete_code": 1908,
+        "complete_code": 2372,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 1908,
+        "matched_code": 2372,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 9,
+        "matched_functions": 10,
         "matched_functions_percent": 100.0,
-        "total_code": 1908,
+        "total_code": 2372,
         "total_data": 0,
-        "total_functions": 9,
+        "total_functions": 10,
         "total_units": 1
       },
       "metadata": {
@@ -48330,44 +47048,6 @@
         "source_path": "src/GTMAIN/race_audio_banks.c"
       },
       "name": "GTMAIN.EXE/src/GTMAIN/race_audio_banks.c"
-    },
-    {
-      "functions": [
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "load_car_banks",
-          "size": 464
-        }
-      ],
-      "measures": {
-        "complete_code": 464,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 464,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 464,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTMAIN.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTMAIN.EXE",
-          "game"
-        ],
-        "source_path": "src/GTMAIN/car_banks.c"
-      },
-      "name": "GTMAIN.EXE/src/GTMAIN/car_banks.c"
     },
     {
       "functions": [
@@ -51344,9 +50024,9 @@
           "GTMAIN.EXE",
           "game"
         ],
-        "source_path": "src/GTMAIN/mc_choice_input.c"
+        "source_path": "src/common/mc_choice_input.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/mc_choice_input.c"
+      "name": "GTMAIN.EXE/src/common/mc_choice_input.c"
     },
     {
       "functions": [
@@ -57533,9 +56213,9 @@
           "GTMAIN.EXE",
           "game"
         ],
-        "source_path": "src/GTMAIN/font_init.c"
+        "source_path": "src/common/font_init.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/font_init.c"
+      "name": "GTMAIN.EXE/src/common/font_init.c"
     },
     {
       "functions": [
@@ -58123,9 +56803,9 @@
           "GTMAIN.EXE",
           "game"
         ],
-        "source_path": "src/GTMAIN/frustum_cull_points.c"
+        "source_path": "src/common/frustum_cull_points.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/frustum_cull_points.c"
+      "name": "GTMAIN.EXE/src/common/frustum_cull_points.c"
     },
     {
       "functions": [
@@ -62197,9 +60877,9 @@
           "GTMAIN.EXE",
           "game"
         ],
-        "source_path": "src/GTMAIN/pad_init_direct.c"
+        "source_path": "src/common/pad_init_direct.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/pad_init_direct.c"
+      "name": "GTMAIN.EXE/src/common/pad_init_direct.c"
     },
     {
       "functions": [
@@ -62495,9 +61175,9 @@
           "GTMAIN.EXE",
           "game"
         ],
-        "source_path": "src/GTMAIN/pad_update.c"
+        "source_path": "src/common/pad_update.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/pad_update.c"
+      "name": "GTMAIN.EXE/src/common/pad_update.c"
     },
     {
       "functions": [
@@ -67049,14 +65729,14 @@
       "metadata": {
         "complete": true,
         "module_name": "GTMAIN.EXE",
-        "origin": "identified_external_member",
+        "origin": "compiled",
         "progress_categories": [
           "GTMAIN.EXE",
           "sdk"
         ],
-        "source_path": "src/GTMAIN/gtmain_exit.s"
+        "source_path": "src/crt/exit.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/gtmain_exit.s"
+      "name": "GTMAIN.EXE/src/crt/exit.c"
     },
     {
       "functions": [
@@ -70536,40 +69216,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "ending_movie_begin",
           "size": 40
-        }
-      ],
-      "measures": {
-        "complete_code": 468,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 468,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 5,
-        "matched_functions_percent": 100.0,
-        "total_code": 468,
-        "total_data": 0,
-        "total_functions": 5,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTEND.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTEND.EXE",
-          "game"
-        ],
-        "source_path": "src/GTEND/ending_movie.c"
-      },
-      "name": "GTEND.EXE/src/GTEND/ending_movie.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "ending_movie_update",
@@ -70587,21 +69234,21 @@
         }
       ],
       "measures": {
-        "complete_code": 344,
+        "complete_code": 812,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 344,
+        "matched_code": 812,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 3,
+        "matched_functions": 8,
         "matched_functions_percent": 100.0,
-        "total_code": 344,
+        "total_code": 812,
         "total_data": 0,
-        "total_functions": 3,
+        "total_functions": 8,
         "total_units": 1
       },
       "metadata": {
@@ -70612,9 +69259,9 @@
           "GTEND.EXE",
           "game"
         ],
-        "source_path": "src/GTEND/ending_movie_update.c"
+        "source_path": "src/GTEND/ending_movie.c"
       },
-      "name": "GTEND.EXE/src/GTEND/ending_movie_update.c"
+      "name": "GTEND.EXE/src/GTEND/ending_movie.c"
     },
     {
       "functions": [
@@ -70844,40 +69491,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "credits_layout_build",
           "size": 1124
-        }
-      ],
-      "measures": {
-        "complete_code": 1124,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 1124,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 1124,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTEND.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTEND.EXE",
-          "game"
-        ],
-        "source_path": "src/GTEND/credits_layout_build.c"
-      },
-      "name": "GTEND.EXE/src/GTEND/credits_layout_build.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "credits_reset",
@@ -70900,21 +69514,21 @@
         }
       ],
       "measures": {
-        "complete_code": 1228,
+        "complete_code": 2352,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 1228,
+        "matched_code": 2352,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 4,
+        "matched_functions": 5,
         "matched_functions_percent": 100.0,
-        "total_code": 1228,
+        "total_code": 2352,
         "total_data": 0,
-        "total_functions": 4,
+        "total_functions": 5,
         "total_units": 1
       },
       "metadata": {
@@ -70925,9 +69539,9 @@
           "GTEND.EXE",
           "game"
         ],
-        "source_path": "src/GTEND/credits_init.c"
+        "source_path": "src/GTEND/credits_layout_build.c"
       },
-      "name": "GTEND.EXE/src/GTEND/credits_init.c"
+      "name": "GTEND.EXE/src/GTEND/credits_layout_build.c"
     },
     {
       "functions": [
@@ -71475,43 +70089,10 @@
           "fuzzy_match_percent": 100.0,
           "name": "font_printf_mono",
           "size": 88
-        }
-      ],
-      "measures": {
-        "complete_code": 188,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 188,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 4,
-        "matched_functions_percent": 100.0,
-        "total_code": 188,
-        "total_data": 0,
-        "total_functions": 4,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTEND.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTEND.EXE",
-          "game"
-        ],
-        "source_path": "src/GTEND/font_set_pos.c"
-      },
-      "name": "GTEND.EXE/src/GTEND/font_set_pos.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTEND/font_draw_string_mono.c::font_draw_string_mono",
+          "name": "src/GTEND/font_set_pos.c::font_draw_string_mono",
           "size": 112
         },
         {
@@ -71531,26 +70112,26 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "src/GTEND/font_draw_string_mono.c::font_measure_mono",
+          "name": "src/GTEND/font_set_pos.c::font_measure_mono",
           "size": 120
         }
       ],
       "measures": {
-        "complete_code": 480,
+        "complete_code": 668,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 480,
+        "matched_code": 668,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 5,
+        "matched_functions": 9,
         "matched_functions_percent": 100.0,
-        "total_code": 480,
+        "total_code": 668,
         "total_data": 0,
-        "total_functions": 5,
+        "total_functions": 9,
         "total_units": 1
       },
       "metadata": {
@@ -71561,9 +70142,9 @@
           "GTEND.EXE",
           "game"
         ],
-        "source_path": "src/GTEND/font_draw_string_mono.c"
+        "source_path": "src/GTEND/font_set_pos.c"
       },
-      "name": "GTEND.EXE/src/GTEND/font_draw_string_mono.c"
+      "name": "GTEND.EXE/src/GTEND/font_set_pos.c"
     },
     {
       "functions": [
@@ -72446,9 +71027,9 @@
           "GTEND.EXE",
           "game"
         ],
-        "source_path": "src/GTEND/disp_reset_prim_buf.c"
+        "source_path": "src/common/disp_reset_prim_buf.c"
       },
-      "name": "GTEND.EXE/src/GTEND/disp_reset_prim_buf.c"
+      "name": "GTEND.EXE/src/common/disp_reset_prim_buf.c"
     },
     {
       "functions": [
@@ -72693,24 +71274,29 @@
           "fuzzy_match_percent": 100.0,
           "name": "cd_lz_wait_sector",
           "size": 192
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cd_read_lz_stream",
+          "size": 768
         }
       ],
       "measures": {
-        "complete_code": 932,
+        "complete_code": 1700,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 932,
+        "matched_code": 1700,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 6,
+        "matched_functions": 7,
         "matched_functions_percent": 100.0,
-        "total_code": 932,
+        "total_code": 1700,
         "total_data": 0,
-        "total_functions": 6,
+        "total_functions": 7,
         "total_units": 1
       },
       "metadata": {
@@ -72724,44 +71310,6 @@
         "source_path": "src/GTEND/dir_cached_lba.c"
       },
       "name": "GTEND.EXE/src/GTEND/dir_cached_lba.c"
-    },
-    {
-      "functions": [
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "cd_read_lz_stream",
-          "size": 768
-        }
-      ],
-      "measures": {
-        "complete_code": 768,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 768,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 768,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "module_name": "GTEND.EXE",
-        "origin": "compiled",
-        "progress_categories": [
-          "GTEND.EXE",
-          "game"
-        ],
-        "source_path": "src/common/cd_read_lz_stream.c"
-      },
-      "name": "GTEND.EXE/src/common/cd_read_lz_stream.c"
     },
     {
       "functions": [

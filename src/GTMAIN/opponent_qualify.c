@@ -126,6 +126,7 @@ static void pack_opponent_entries(int *car_ids, int *colors, int count, int seed
     g_gtmain_race_rng_seed = seed;
 }
 
+#include "psx_hw.h"
 #if defined(VERSION_US) || defined(VERSION_EU)
 unsigned int timer_seed_west(void);
 #endif
@@ -142,7 +143,7 @@ void generate_opponent_lineup(int candidates, int count, int mode, int color_mod
 #if defined(VERSION_US) || defined(VERSION_EU)
         seed = timer_seed_west();
 #else
-        seed = *(volatile unsigned short *)0x1f801120;
+        seed = *(volatile unsigned short *)RCNT2_COUNT_ADDR;
 #endif
     }
     rng_state[0] = seed;
@@ -153,8 +154,6 @@ void generate_opponent_lineup(int candidates, int count, int mode, int color_mod
 
 /* Championship qualifying: computer cars' times spread in random pairs behind a base time. */
 
-extern int g_gtmain_race_rng_seed;
-extern short g_gtmain_total_entrant_slots;
 extern char g_gtmain_car_slots[];
 
 void generate_qualifying_times(int base_time)

@@ -2,6 +2,7 @@
 #include "gt_crt.h"
 #include "heap.h"
 #include "garage_save.h"
+#include "save_icons.h"
 
 #ifdef VERSION_US
 #define SAVE_LOAD_RETURN_TO_MENU save_load_return_to_menu
@@ -265,8 +266,6 @@ int save_load_check_card_ready(void)
     return 1;
 }
 
-extern void *g_gtmenu_saveload_buf_ptr;
-extern unsigned int g_gtmenu_unlock_flags;
 int game_day_get(void);
 void save_state_reset(void);
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -291,16 +290,21 @@ static void save_load_apply_loaded_data(void)
     }
 }
 
-extern unsigned short g_mc_port_state;
 static int save_load_goto_error();
 static void save_load_apply_loaded_data();
 int SAVE_LOAD_RETURN_TO_MENU();
 int save_checksum_ok(unsigned char *save);
 
-extern char k_gtmenu_mc_save_icon_data[];
 void save_pack_buffer(GarageSave *save);
 unsigned short jis_to_sjis(unsigned short jis);
 void *gtzip_decompress(void *, void *, int);
+
+struct SaveIconHeader {
+    unsigned short magic;
+    unsigned char icon, blocks;
+    unsigned char title[64];
+};
+
 #if defined(VERSION_US) || defined(VERSION_EU)
 
 void save_load_build_save_data(void)
@@ -319,11 +323,11 @@ void save_load_build_save_data(void)
         code = (title[i] << 8) | title[i + 1];
         code = jis_to_sjis(code & 0x7f7f);
         code &= 0xffff;
-        (save + i)[4] = code >> 8;
-        (save + i)[5] = code;
+        ((struct SaveIconHeader *)save)->title[i] = code >> 8;
+        ((struct SaveIconHeader *)save)->title[i + 1] = code;
         i += 2;
     }
-    gtzip_decompress(save + 0x60, k_gtmenu_mc_save_icon_data, 0x1a0);
+    gtzip_decompress(save + 0x60, k_gtmenu_mc_save_icon_data.game, 0x1a0);
     save_pack_buffer(g_gtmenu_saveload_buf_ptr + 0x200);
 }
 #else
@@ -344,12 +348,12 @@ void save_load_build_save_data(void)
     while ((unsigned int)i < strlen(name)) {
         const unsigned char *src = title + i;
         int code = (unsigned short)jis_to_sjis(((src[0] << 8) | src[1]) & 0x7f7f);
-        unsigned char *dest = save + i;
+        struct SaveIconHeader *dest = (struct SaveIconHeader *)(save + i);
         i += 2;
-        dest[4] = code >> 8;
-        dest[5] = code;
+        dest->title[0] = code >> 8;
+        dest->title[1] = code;
     }
-    gtzip_decompress(save + 0x60, k_gtmenu_mc_save_icon_data, 0x1a0);
+    gtzip_decompress(save + 0x60, k_gtmenu_mc_save_icon_data.game, 0x1a0);
     save_pack_buffer(g_gtmenu_saveload_buf_ptr + 0x200);
 }
 #endif
@@ -715,8 +719,6 @@ void save_load_open(int mode)
 }
 
 extern int g_gtmenu_saveload_prev_handler;
-extern unsigned short g_gtmenu_prev_page_id;
-extern unsigned short g_gtmenu_cur_page_id;
 void load_menu_page(char *page_name);
 
 int save_load_return_to_menu(void)

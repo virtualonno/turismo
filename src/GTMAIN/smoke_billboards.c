@@ -104,9 +104,9 @@ void init_smoke_particle(struct SmokeParticleInitState *particle)
 #define LINK_PRIM_TAG(ot, p) { \
     unsigned int _ot_next; \
     unsigned int _sh = (unsigned int)(p) << 8; \
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_ot_next) : "r"(ot)); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_ot_next), "r"(p) : "memory"); \
+    LWL_OFF(_ot_next, ot, 2); \
+    SWL_OFF(_sh, ot, 2); \
+    SWL_OFF(_ot_next, p, 2); \
 }
 
 struct Flare {
@@ -227,7 +227,7 @@ void draw_smoke_particles(void)
             p->r = shade;
             p->g = shade;
             p->b = shade;
-            __asm__ volatile ("swl %0, 37(%1)" : : "r"(w2), "r"(p) : "memory");
+            SWL_OFF(w2, p, 37);
             p->x0 = sx - size;
             p->y0 = sy - size;
             p->x1 = sx + size;
@@ -353,7 +353,7 @@ void *draw_billboard_polys(BillboardPolyCtx *ctx, void *poly_ptr, int count)
             pkt->uv0 = uv0;
             pkt->uv1 = uv1;
             pkt->uv2 = uv2;
-            __asm__ volatile ("swl %0, 37(%1)" : : "r"(uv2), "r"(pkt) : "memory");
+            SWL_OFF(uv2, pkt, 37);
             __asm__ volatile ("cfc2 %0, $31" : "=r"(flag));
             __asm__ volatile ("mfc2 %0, $17" : "=r"(sz1));
             __asm__ volatile ("mfc2 %0, $18" : "=r"(sz2));
@@ -386,9 +386,9 @@ void *draw_billboard_polys(BillboardPolyCtx *ctx, void *poly_ptr, int count)
                 ot_next = sxy0 & sz2; ot_next &= sz3; ot_next &= sz0; ot_next &= 0x80008000; if (ot_next == 0) {
                     unsigned int sh;
                     sh = (unsigned int)pkt << 8;
-                    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot_e));
-                    __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot_e) : "memory");
-                    __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(pkt) : "memory");
+                    LWL_OFF(ot_next, ot_e, 2);
+                    SWL_OFF(sh, ot_e, 2);
+                    SWL_OFF(ot_next, pkt, 2);
                     __asm__ volatile ("swc2 $22, %0" : "=m"(pkt->rgb));
                     pkt++;
                 }

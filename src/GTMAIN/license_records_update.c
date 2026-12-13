@@ -48,10 +48,8 @@ extern void *k_gtmain_license_tier_icons[];
 #define TIER_ICONS k_gtmain_license_tier_icons
 #endif
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_loc_string_block[];
 #define SESSION_FMT (g_gtmain_loc_string_block + 0x9a2)
 #else
-extern char k_gtmain_fmt_session_num[];
 #define SESSION_FMT k_gtmain_fmt_session_num
 #endif
 int license_test_names(void);
@@ -77,6 +75,7 @@ void draw_license_test_records(void *ot, int x, int y, int shade, int index, cha
     int i;
     int rank;
     int row;
+    ScrollMenuLayout *layout = (ScrollMenuLayout *)list;
     int top;
     int tone;
     int width;
@@ -109,7 +108,7 @@ void draw_license_test_records(void *ot, int x, int y, int shade, int index, cha
     draw_kanji_string(ot, x - indent, y + 66, names[index]);
 #endif
 
-    rank = list[2];
+    rank = layout->idx[0];
     if (rank >= 0) {
         icons = (Icon *)TIER_ICONS;
         tiers = 3;
@@ -117,8 +116,8 @@ void draw_license_test_records(void *ot, int x, int y, int shade, int index, cha
         flags = 1;
         i = 0;
         do {
-            top = *(short *)(list + 98 + i * 2);
-            tone = (unsigned char)list[i + 26];
+            top = layout->y[i];
+            tone = layout->alpha[i];
             row = tiers - rank;
             if (row <= 0) {
                 row = 1;
@@ -126,7 +125,7 @@ void draw_license_test_records(void *ot, int x, int y, int shade, int index, cha
             draw_sprite(row * 16 + (int)icons, ot, x - 107, top + 6, tone);
             draw_record_row(ot, rank, 8, x - 122, top - 5, tone, &entries[rank], entries[rank].time, car, flags, 0);
             i++;
-        } while ((rank = list[i + 2]) >= 0);
+        } while ((rank = layout->idx[i]) >= 0);
     }
 }
 
@@ -194,7 +193,6 @@ struct LicenseRecordsScrollList {
 };
 
 extern char g_gtmain_quick_menu_state[];
-extern char k_gtmain_empty_label_str[];
 
 int license_records_init(void)
 {
@@ -208,13 +206,13 @@ int license_records_init(void)
 
     g_gtmain_license_records_group_ptr = (RecordEntry (*)[LICENSE_TEST_RANKS])(g_gtmain_license_record_names + cfg->f6 * 0x700);
     for (i = 0; i < 8; i++) {
-        ((volatile struct RecordsTabBarItem *)cfg->items)[i].f0 = 3;
+        ((volatile struct RecordsTabBarItem *)cfg->items)[i].flags = 3;
     }
     tab_bar_reset((struct TabBarState *)m);
     m->items = cfg->items;
     m->count = 8;
-    m->f1 = n;
-    m->f0d = n;
+    m->selected = n;
+    m->previous = n;
     for (i = 0; i < 8; i++) {
         cfg->entries[i].flags = 8;
         cfg->entries[i].data = k_gtmain_empty_label_str;
@@ -229,8 +227,6 @@ int license_records_init(void)
 
 /* Shows a license test's result after the run and returns what the player chose next. */
 extern char g_gtmain_license_result_assets_loaded[];
-extern struct GTScreenDescriptor g_gtmain_license_session_screen;
-extern struct GTScreenDescriptor g_gtmain_menu_root_screen_desc;
 extern char g_gtmain_menu_work_area[];
 extern char g_gtmain_license_result_tim_buf[];
 
@@ -248,7 +244,6 @@ int license_result_init(void);
 int menu_screen_noop(void);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_license_title_buf[];
 void xa_init_stream_sector();
 #else
 extern char g_gtmain_jp_license_title_buf[];

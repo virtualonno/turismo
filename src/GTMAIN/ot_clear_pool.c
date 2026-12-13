@@ -4,8 +4,6 @@
 #include "ordering_table.h"
 #include "gtmain_internal.h"
 
-extern struct OtPool g_ot_pool_state;
-
 void ot_clear_pool(int pool_idx)
 {
     struct OtNode *p;

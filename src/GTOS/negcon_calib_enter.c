@@ -1,4 +1,5 @@
 #include "gtos_internal.h"
+#include "pad_mgr.h"
 #include "player_pad.h"
 
 enum {
@@ -20,8 +21,9 @@ enum {
     NEGCON_CALIB_ROW_WRAP_BOTTOM = 8
 };
 
-int negcon_calib_enter(int port, unsigned char *pad)
+int negcon_calib_enter(int port, unsigned char *pad_raw)
 {
+    PlayerPadBindings *pad = (PlayerPadBindings *)pad_raw;
     int btn_i;
     int btn_ii;
     int btn_l;
@@ -29,9 +31,9 @@ int negcon_calib_enter(int port, unsigned char *pad)
     if (g_gtos_pad_cfg_dev_kind[port] != 2) {
         return 0;
     }
-    btn_i = pad[12];
-    btn_ii = pad[13];
-    btn_l = pad[14];
+    btn_i = (unsigned char)pad->negcon.b[2];
+    btn_ii = (unsigned char)pad->negcon.b[3];
+    btn_l = (unsigned char)pad->negcon.b[4];
     if ((btn_i < 16) & (btn_ii < 16) & (btn_l < 16)) {
         return 0;
     }
@@ -48,16 +50,17 @@ int negcon_calib_enter(int port, unsigned char *pad)
 
 void menu_play_sfx(int index);
 
-int negcon_calib_move_cursor(int sel, PadState *pad, int slot, unsigned char *profile)
+int negcon_calib_move_cursor(int sel, PadState *pad, int slot, unsigned char *profile_raw)
 {
+    PlayerPadBindings *profile = (PlayerPadBindings *)profile_raw;
     int steer;
     int accel;
     int brake;
     int buttons;
 
-    steer = profile[12];
-    accel = profile[13];
-    brake = profile[14];
+    steer = (unsigned char)profile->negcon.b[2];
+    accel = (unsigned char)profile->negcon.b[3];
+    brake = (unsigned char)profile->negcon.b[4];
     switch (g_gtos_analog_calib_axis_mode) {
     case NEGCON_CALIB_ENTER_STEER_MIN:
     case NEGCON_CALIB_ENTER_STEER_MAX:

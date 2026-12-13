@@ -415,8 +415,8 @@ int battle_2p_draw(int ot, int x, int y, int state, int fade)
         ScreenRect t = { x0, y0, x1, y1 };
         rect = t;
     }
-    draw_rect_poly((unsigned int *)(ot + 0x1000), (unsigned int *)&rect, 0x02000000);
-    add_tpage_prim((unsigned int *)(ot + 0x1000), 0x200);
+    draw_rect_poly(&((unsigned int *)ot)[1024], (unsigned int *)&rect, 0x02000000);
+    add_tpage_prim(&((unsigned int *)ot)[1024], 0x200);
     return 0;
 }
 #endif
@@ -615,8 +615,8 @@ int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade)
         ScreenRect t = { x0, y0, x1, y1 };
         rect = t;
     }
-    draw_rect_poly((unsigned int *)(ot + 0x1000), (unsigned int *)&rect, 0x02000000);
-    add_tpage_prim((unsigned int *)(ot + 0x1000), 0x200);
+    draw_rect_poly(&((unsigned int *)ot)[1024], (unsigned int *)&rect, 0x02000000);
+    add_tpage_prim(&((unsigned int *)ot)[1024], 0x200);
     return 0;
 }
 #endif

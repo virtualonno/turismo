@@ -54,7 +54,6 @@ char *g_gtmain_us_pause_label_table[8] = {
 extern signed char g_gtmain_us_pad1_unplug_frames, g_gtmain_us_pad2_unplug_frames;
 extern int g_gtmain_us_replay_flag;
 extern char g_gtmain_us_pause_active;
-extern unsigned char g_gtmain_us_active_event_kind;
 int pad_connected(int);
 
 int pause_check_pads_us(void)

@@ -45,6 +45,9 @@ typedef struct BitmapFontState {
     short pitch;
 } BitmapFontState;
 
+extern BitmapFontState g_gtos_font_state;
+extern BitmapFontState g_gtmain_font_state;
+
 /* Bitfield-packed font atlas header initialized when uploading a 64x256 sheet. */
 typedef struct BitmapFontAtlas {
     int glyphs_reserved;

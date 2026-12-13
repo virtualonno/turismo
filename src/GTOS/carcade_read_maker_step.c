@@ -18,14 +18,14 @@ int carcade_read_maker_step(int maker, int player)
     case CARCADE_READING:
         switch (g_gtos_carcade_load_part) {
         case 0:
-            carcade_read_entry(g_gtos_carcade_load_slot * 2 + k_gtos_carcade_maker_base_entries[maker], g_gtos_carcade_slots[player][g_gtos_carcade_load_slot].f0);
+            carcade_read_entry(g_gtos_carcade_load_slot * 2 + k_gtos_carcade_maker_base_entries[maker], g_gtos_carcade_slots[player][g_gtos_carcade_load_slot].texture_addr);
             break;
         case 1:
         {
             int idx = g_gtos_carcade_load_slot;
             int p = idx * 2;
             int t = k_gtos_carcade_maker_base_entries[maker] + 1;
-            carcade_read_entry(p + t, g_gtos_carcade_slots[player][idx].f8);
+            carcade_read_entry(p + t, g_gtos_carcade_slots[player][idx].model_addr);
             break;
         }
         }
@@ -41,7 +41,7 @@ int carcade_read_maker_step(int maker, int player)
         case 1:
         {
             signed char *idx = &g_gtos_carcade_load_slot;
-            g_gtos_carcade_slots[player][*idx].f16 = 1;
+            g_gtos_carcade_slots[player][*idx].ready = 1;
             *sub = 0;
             (*idx)++;
             break;

@@ -1,9 +1,9 @@
 /* Player pad management: initialize repeat timers, resolve raw controller/multitap
  * packet buffers, and decode buttons, edges, and auto-repeat state. */
 #include "player_pad.h"
+#include "pad_mgr.h"
 
 extern KeyRepeat g_key_repeat_default;
-extern unsigned char g_pad_snapshot_buf[];
 void pad_buttons_clear(PadState *pad);
 void pad_buttons_update(PadState *pad, unsigned short buttons);
 int pad_repeat_step(KeyRepeat *timer, int pressed);
@@ -50,12 +50,13 @@ void player_pad_update(PadState *pad, unsigned char *buf)
         disconnected:
             pad_buttons_clear(pad);
             btn = 0;
-            goto update_repeat;
+            break;
         case PAD_TYPE_NEGCON:
             {
-                int analog_i = buf[5];
-                int analog_ii = buf[6];
-                int analog_l = buf[7];
+                PadPacket *pkt = (PadPacket *)buf;
+                int analog_i = pkt->analog[1];
+                int analog_ii = pkt->analog[2];
+                int analog_l = pkt->analog[3];
                 if (analog_i >= 0x68) {
                     btn |= 0x4000;
                 }
@@ -66,11 +67,11 @@ void player_pad_update(PadState *pad, unsigned char *buf)
                     btn |= 0x0400;
                 }
             }
+        default:
+            pad_buttons_update(pad, btn);
             break;
         }
     }
-    pad_buttons_update(pad, btn);
-update_repeat:
     mask = 0;
 #else
     unsigned short btn;
@@ -86,9 +87,10 @@ update_repeat:
         int raw = ~h;
         btn = raw;
         if ((buf[1] & 0xf0) == PAD_TYPE_NEGCON) {
-            int analog_i = buf[5];
-            int analog_ii = buf[6];
-            int analog_l = buf[7];
+            PadPacket *pkt = (PadPacket *)buf;
+            int analog_i = pkt->analog[1];
+            int analog_ii = pkt->analog[2];
+            int analog_l = pkt->analog[3];
             if (analog_i >= 0x68) {
                 btn = raw | 0x4000;
             }

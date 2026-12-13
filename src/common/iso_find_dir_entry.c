@@ -1,3 +1,4 @@
+#include "iso9660.h"
 #include <strings.h>
 
 extern unsigned char g_iso_sector_buf[];
@@ -32,7 +33,7 @@ unsigned char *iso_find_dir_entry(char *name, int is_dir, unsigned char *buf)
     p = buf;
     end = p + 2048;
     while (1) {
-        int rec_len = p[0];
+        int rec_len = ((DirRec *)p)->len;
         unsigned char *next = p + rec_len;
         if (next >= end) {
             break;
@@ -40,7 +41,7 @@ unsigned char *iso_find_dir_entry(char *name, int is_dir, unsigned char *buf)
         if (rec_len == 0) {
             return 0;
         }
-        if (p[32] == flen && strncmp(upper, (char *)(p + 33), flen) == 0) {
+        if (((DirRec *)p)->name_len == flen && strncmp(upper, ((DirRec *)p)->name, flen) == 0) {
             return p;
         }
         p = next;

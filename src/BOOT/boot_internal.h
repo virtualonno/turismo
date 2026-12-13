@@ -1,12 +1,14 @@
 #ifndef BOOT_INTERNAL_H
 #define BOOT_INTERNAL_H
 
+/* Globals and routines the boot program's units share with one another. */
+
 #include "gtzip.h"
 #include "gtos_state.h"
 #include "ordering_table.h"
 #include "pad_bindings.h"
+#include "player_pad.h"
 
-/* Shared program globals. */
 extern int g_boot_active_pad_port;
 extern unsigned char g_boot_cd_disc_type;
 extern unsigned char g_boot_cd_err_code;
@@ -21,16 +23,15 @@ extern int g_boot_cd_result;
 extern int (*g_boot_cd_sector_cb)(void);
 extern int g_boot_cd_setmode_param;
 extern GtosSpuStateBuf g_boot_gtos_state;
+extern struct OtPool g_boot_ot_pool_state;
+extern PadState g_boot_pad_input_state;
 extern unsigned int g_boot_pad_mgr_state[25];
 extern int g_boot_prim_buf_base[2];
 extern unsigned int *g_boot_prim_buf_cur;
 extern int g_boot_prim_buf_size;
 extern int g_boot_splash_frame_timer;
-extern struct OtNode g_boot_splash_ot_node;
 extern int g_boot_splash_stage_idx;
 
-/* Shared program routines. */
-struct Board;
 struct OtNode;
 
 int active_pad_find(void);
@@ -71,7 +72,7 @@ void disp_wait_vsync(void);
 void draw_splash_page0(int xy, unsigned int rgb);
 void draw_splash_page1(int xy, unsigned int rgb);
 void draw_splash_tiles(unsigned int *ot, int xy, unsigned int uv, int tpage_base, unsigned int rgb);
-void init_default_records(struct Board *board);
+void init_default_records(SaveRecords *board);
 void init_gtos_state_tables(void);
 int iso_dir_cache_lookup(char *dir_path);
 void *iso_dir_find_entry(char *name, int is_dir, unsigned char *dir);

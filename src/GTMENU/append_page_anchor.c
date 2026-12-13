@@ -7,7 +7,6 @@
 void append_page_anchor(PageNode **list, int color, char *name, char *tag)
 {
     PageNode *node;
-    PageParseState *state;
 
     node = new_page_node();
     node->data.image = alloc_page_data(sizeof(PageImage));
@@ -17,9 +16,8 @@ void append_page_anchor(PageNode **list, int color, char *name, char *tag)
     crt_strcpy(node->data.image->tag, tag);
     node->data.image->color = color;
     node->next = 0;
-    state = &g_gtmenu_page_parse_flags;
-    if ((state->flags & PAGE_PARSE_IN_CELL) != 0) {
-        append_page_node((PageNode **)&state->cell->head, node);
+    if ((g_gtmenu_page_parse_flags.flags & PAGE_PARSE_IN_CELL) != 0) {
+        append_page_node((PageNode **)&g_gtmenu_page_parse_flags.cell->head, node);
     } else {
         append_page_node(list, node);
     }

@@ -1,3 +1,4 @@
+#include "psx_hw.h"
 #include <sys/types.h>
 #include <libapi.h>
 #include <libcd.h>
@@ -5,8 +6,6 @@
 
 /* CdSyncCallback while the CD is idle: record the interrupt and status, and
    report an opened shell. */
-
-
 
 int cd_idle_sync_callback(unsigned char intr, int *result)
 {
@@ -29,11 +28,11 @@ void spu_set_cd_vol_shift(int shift)
 
     v = g_gtend_cd_audio_volume;
     do {
-        spu = (short *)0x1f801c00;
+        spu = (short *)SPU_REG_BASE;
     } while (0);
     v >>= shift;
-    spu[216] = v;
-    spu[217] = v;
+    spu[SPU_REG_CDVOL_L] = v;
+    spu[SPU_REG_CDVOL_R] = v;
 }
 
 int cd_read_finish_idle(void)
@@ -52,8 +51,6 @@ void cd_read_pause(void)
 
 /* A CD interrupt a read did not expect: on a disk error, records whether the
    shell was opened and stops the read. Returns the read's next state. */
-
-
 
 int cd_read_disk_error(int intr, int status)
 {
@@ -120,17 +117,7 @@ enum {
     GTEND_CD_REQ_STOP = 2
 };
 
-extern unsigned char cd_intr;
-extern unsigned char g_gtend_cd_pending_req;
-extern unsigned char g_gtend_cd_error_code;
-extern unsigned char g_gtend_cd_cmd_state;
 /* Array view matches original address materialization in cd_read_sync_callback. */
-extern unsigned char g_gtend_cd_mode_param[];
-extern int (*g_gtend_cd_sector_callback)(void);
-extern int g_gtend_cd_last_result;
-extern unsigned int g_gtend_cd_read_remain;
-extern int g_gtend_cd_read_lba;
-extern char *g_gtend_cd_read_dst_ptr;
 int cd_poll_disc_ready(void);
 static void cd_read_ready_callback(unsigned char, int *);
 
@@ -303,7 +290,6 @@ static void cd_read_abort(void)
     ExitCriticalSection();
 }
 
-
 int cd_set_sector_cb(int callback)
 {
     int prev_cb;
@@ -329,7 +315,6 @@ void cd_read_async(int dst, int lba, int size)
     cd_read_start_lba(lba);
 }
 
-
 int cd_read_wait(void)
 {
     do {
@@ -339,7 +324,6 @@ int cd_read_wait(void)
 
 /* Sets where the next CD read stores its data and how many bytes it takes;
    returns the length in 2048-byte sectors. */
-
 
 int cd_read_set_buffer(char *dst, int size)
 {

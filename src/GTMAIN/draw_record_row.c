@@ -129,10 +129,7 @@ void draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensit
     font_set_tint(menu_gray_color(intensity));
     maximum = x + 31;
     if ((flags & 3) == 0) {
-        /* kept: the plain form compiles differently. */
-        do {
-            font_print_string(ot, maximum, y + 12, name);
-        } while (0);
+        font_print_string(ot, maximum, y + 12, name);
     } else {
         draw_spaced_text(ot, maximum, y + 12, name, 1);
     }
@@ -149,7 +146,7 @@ void draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensit
     if (car >= 0) {
         font_set_face(RACE_FONT_8);
         font_set_tint(menu_palette_color(6, intensity));
-        label = (char *)car_name_by_index(car);
-        draw_spaced_text(ot, x + 46, y + 2, label, 0);
+        name = (char *)car_name_by_index(car);
+        draw_spaced_text(ot, x + 46, y + 2, name, 0);
     }
 }

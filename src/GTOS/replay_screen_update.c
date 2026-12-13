@@ -5,9 +5,7 @@
 
 /* Replay screen: update handler for its menu (load, edit title, delete, demonstration, exit). */
 static struct ScrollMenu replay_menu;
-extern struct GTScreenDescriptor g_gtos_mc_screen_desc;
 extern void *k_gtos_demo_replay_screen_desc[];
-extern struct GTScreenDescriptor g_gtos_exit_screen;
 /* Keep int g/b here: unsigned char parameters add an andi 0xff at the call sites. */
 void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 void shell_xa_poll(void);
@@ -82,7 +80,6 @@ int replay_screen_update(void)
     return result;
 }
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtos_loc_strings_buf[];
 unsigned char *g_gtos_replay_menu_desc_ptrs[5] = {
     (unsigned char *)(g_gtos_loc_strings_buf + 0x1ad2), (unsigned char *)(g_gtos_loc_strings_buf + 0x1ae6),
     (unsigned char *)(g_gtos_loc_strings_buf + 0x1b04), (unsigned char *)(g_gtos_loc_strings_buf + 0x1b29),
@@ -98,7 +95,6 @@ unsigned char *g_gtos_replay_menu_desc_ptrs[5] = {
     (void *)&k_gtos_jp_replay_watch_help, (void *)&k_gtos_jp_replay_rename_help, (void *)&k_gtos_jp_replay_delete_help, (void *)&k_gtos_jp_replay_demo_help,
     (void *)&k_gtos_jp_replay_exit_help,
 };
-extern char g_gtos_strings_jp[];
 struct ScrollMenuItem g_gtos_replay_menu_items_jp[5] = {
     { 0x0c, 0x05, g_gtos_strings_jp + 0x126c },
     { 0x0c, 0x00, g_gtos_strings_jp + 0x127c },

@@ -54,11 +54,6 @@ void gte_set_rot_neg_y(unsigned int *mat);
 void gte_load_clip_planes(unsigned int *ctx);
 unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 
-static inline int iabs(int v)
-{
-    return v < 0 ? -v : v;
-}
-
 static inline void pack_corner(CourseCtx *w, int k, int dx, int dz, int dy)
 {
     int m, sh, n;
@@ -114,20 +109,18 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
     int n0, n1, n2, mask, count, kind, e, c, i;
     int ox, oy, oz, w0, w1;
 
-    unsigned int *ot = table;
-    int mode = drawMode;
     CourseCtx *w = work;
 
     gte_set_translation(w, 0);
     gte_set_rot_neg_y(&w->m);
     gte_load_clip_planes(w);
     w->pkt = g_gpu_pkt_ptr;
-    w->ot = ot + 16;
+    w->ot = table + 16;
     w->tex = ((CourseRenderData *)g_gtmain_track_nodes_ptr)->tex;
     w->fog_lut = (unsigned short *)g_gtmain_course_fog_lut;
     w->half_cam_sin = (short)((unsigned short *)gt_sin_tbl)[((CourseCar *)g_gtmain_active_camera_ptr)->angle & 0xfff] / 2;
     w->half_cam_cos = (short)((unsigned short *)gt_sin_tbl)[(((CourseCar *)g_gtmain_active_camera_ptr)->angle & 0xfff) + 1024] / 2;
-    w->mode = mode;
+    w->mode = drawMode;
     n2 = 0;
     blk = ((CourseRenderData *)g_gtmain_track_nodes_ptr)->block[g_gtmain_active_vis_block_idx];
     n1 = 0;
@@ -144,7 +137,7 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
         blk = ((CourseRenderData *)g_gtmain_track_nodes_ptr)->block[e];
         mask |= blk->flags;
         vis++;
-        fill_corners(w, mode == 0 ? &blk->box[0] : &blk->box[1]);
+        fill_corners(w, drawMode == 0 ? &blk->box[0] : &blk->box[1]);
         r = frustum_cull_points(w, w->corner, 8);
         {
             enum {
@@ -210,23 +203,27 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
         w->lm.m[1][1] = m12;
         /* kept: sched1 loop-note boundary groups matrix word-0 load with row-2 stores */
         do {
-            w0 = ((int *)&w->m)[0];
+            const int *rm = (const int *)&w->m;
+            w0 = rm[0];
             c1 = w->m.m[2][1];
             c2 = w->m.m[2][2];
             w->lm.m[2][0] = c0;
             w->lm.m[2][2] = c1;
             w->lm.m[2][1] = c2;
         } while (0);
-        w1 = ((int *)&w->m)[1];
     }
-    __asm__ volatile ("ctc2 %0, $8" : : "r"(w0));
-    w0 = ((int *)&w->m)[2];
-    __asm__ volatile ("ctc2 %0, $9" : : "r"(w1));
-    w1 = ((int *)&w->m)[3];
-    __asm__ volatile ("ctc2 %0, $10" : : "r"(w0));
-    w0 = ((int *)&w->m)[4];
-    __asm__ volatile ("ctc2 %0, $11" : : "r"(w1));
-    __asm__ volatile ("ctc2 %0, $12" : : "r"(w0));
+    {
+        const int *rm = (const int *)&w->m;
+        w1 = rm[1];
+        __asm__ volatile ("ctc2 %0, $8" : : "r"(w0));
+        w0 = rm[2];
+        __asm__ volatile ("ctc2 %0, $9" : : "r"(w1));
+        w1 = rm[3];
+        __asm__ volatile ("ctc2 %0, $10" : : "r"(w0));
+        w0 = rm[4];
+        __asm__ volatile ("ctc2 %0, $11" : : "r"(w1));
+        __asm__ volatile ("ctc2 %0, $12" : : "r"(w0));
+    }
     {
         int x = w->x, y = w->y, z = w->z;
         int dx, dy, dz;
@@ -246,12 +243,12 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
     __asm__ volatile ("swc2 $10, %0" : "=m"(w->lv[1]));
     __asm__ volatile ("swc2 $11, %0" : "=m"(w->lv[2]));
     for (i = 0; i < n1; i++) {
-        draw_course_block_clipped(w, list[1][i], mode);
+        draw_course_block_clipped(w, list[1][i], drawMode);
     }
     for (i = 0; i < n0; i++) {
-        draw_course_block(w, list[0][i], mode);
+        draw_course_block(w, list[0][i], drawMode);
     }
-    if (mode == 0) {
+    if (drawMode == 0) {
         if (replay_mode == 1 && ctx->frame >= 0x183) {
             for (i = 0; i < n2; i++) {
                 draw_course_block(w, list[2][i], 0);
@@ -265,7 +262,7 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
     g_gpu_pkt_ptr = w->pkt;
     if (g_gtmain_dbg_course_stats_flag) {
         font_set_face(RACE_FONT_6);
-        font_printf(g_gtmain_ot_cur_prio2_hud, 16, mode == 0 ? 8 : 16, "V:%2d C:%2d L:%2d B:%2d M:%08X",
+        font_printf(g_gtmain_ot_cur_prio2_hud, 16, drawMode == 0 ? 8 : 16, "V:%2d C:%2d L:%2d B:%2d M:%08X",
                       n0, n1, n2, count, mask);
     }
     return mask;

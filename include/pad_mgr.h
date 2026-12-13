@@ -13,6 +13,18 @@ typedef struct {
     unsigned char type_count[16];   /* slots holding each pad type (the type byte's high nibble) */
 } PadMgr;
 
+/* PadInitDirect receives one packet buffer for each physical port. */
+typedef struct {
+    unsigned char port[2][64];
+} PadDmaBuffers;
+
+/* Both programs latch the two 64-byte receive buffers before scanning. */
+extern unsigned char g_pad_snapshot_buf[128];
+extern char g_gtos_pad_dma_bufs[];
+extern char g_gtos_pad_mgr_state[];
+extern char g_gtmain_pad_dma_buf[];
+extern char g_gtmain_pad_driver_state[];
+
 struct AnalogControllerBindings {
     char b[15];
 };

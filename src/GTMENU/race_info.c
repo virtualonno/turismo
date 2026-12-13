@@ -63,7 +63,6 @@ int race_info_command(void)
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmenu_us_loc_str_buf[];
 char *k_gtmenu_prize_rank_labels[7] = {
     g_gtmenu_us_loc_str_buf + 0x9b, g_gtmenu_us_loc_str_buf + 0xa0, g_gtmenu_us_loc_str_buf + 0xa5, g_gtmenu_us_loc_str_buf + 0xaa,
     g_gtmenu_us_loc_str_buf + 0xaf, g_gtmenu_us_loc_str_buf + 0xb4, g_gtmenu_us_loc_str_buf + 0xb9,
@@ -307,8 +306,6 @@ void race_info_draw(int ot)
 
 /* The race-info screen's event handler: draw, or close on triangle/square and act on circle/cross. */
 
-
-
 void race_info_event(MenuEvent *event)
 {
     switch (event->type) {
@@ -330,7 +327,6 @@ void race_info_event(MenuEvent *event)
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 static const char s_race_info_htm[16] = "RACE-INFO.HTM";
 #endif
-
 
 void race_info_open(int page_id)
 {

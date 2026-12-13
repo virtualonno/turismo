@@ -2,7 +2,6 @@
 #include <stddef.h>
 #include "font_glyph.h"
 
-extern BitmapFontState g_gtos_font_state;
 extern int g_gtos_font_ot_tail;
 void *add_tpage(unsigned short *font, void *ot);
 void font_set_pos(int, int);

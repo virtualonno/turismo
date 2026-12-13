@@ -14,7 +14,6 @@ extern PageLayout g_gtmenu_page_layout;
 
 void draw_page_nodes(void *ot, PageNode **head);
 void draw_page_text(void *ot, PageTextDrawNode **node_p);
-void draw_page_rect(unsigned int *ot, unsigned int color, PageRect r);
 void measure_page_table(LayoutTable **table);
 void draw_page_table_borders(void *ot, PageTableBorderLayout **table_p);
 
@@ -134,8 +133,8 @@ void draw_page_box(u_long *ot, PageBox *box)
         unsigned int ot_next;
         unsigned int link = (unsigned int)p << 8;
         __asm__ volatile ("lwl %0, 2(%1)" : "=&r"(ot_next) : "r"(ot) : "memory");
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(link), "r"(ot) : "memory");
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
+        SWL_OFF(link, ot, 2);
+        SWL_OFF(ot_next, p, 2);
     }
     setlen(p, 3);
     p->rgbc = color | 0x62000000;
@@ -146,13 +145,11 @@ void draw_page_box(u_long *ot, PageBox *box)
 }
 
 typedef struct {
-    unsigned short f0;
-    unsigned short f2;
+    unsigned short w;
+    unsigned short h;
 } PageFontDimensions;
 
 extern PageFontDimensions g_gtmenu_page_saved_font_size;
-extern PageBounds g_gtmenu_page_default_bounds;
-extern PageBodyFontConfig g_gtmenu_page_body_font_cfg;
 extern PageFontDimensions g_gtmenu_page_h1_font_size;
 extern PageFontDimensions g_gtmenu_page_h2_font_size;
 extern PageFontDimensions g_gtmenu_page_h3_font_size;
@@ -161,10 +158,10 @@ extern PageFontDimensions g_gtmenu_page_h5_font_size;
 
 #define SET_FONT(src)                      \
     do {                                   \
-        g_gtmenu_page_saved_font_size.f0 = g_gtmenu_page_cursor_state.font.w; \
-        g_gtmenu_page_saved_font_size.f2 = g_gtmenu_page_cursor_state.font.h; \
-        g_gtmenu_page_cursor_state.font.w = (src).f0;      \
-        g_gtmenu_page_cursor_state.font.h = (src).f2;      \
+        g_gtmenu_page_saved_font_size.w = g_gtmenu_page_cursor_state.font.w; \
+        g_gtmenu_page_saved_font_size.h = g_gtmenu_page_cursor_state.font.h; \
+        g_gtmenu_page_cursor_state.font.w = (src).w;      \
+        g_gtmenu_page_cursor_state.font.h = (src).h;      \
     } while (0)
 
 void apply_page_tag(TagNode *node)
@@ -210,8 +207,8 @@ void apply_page_tag(TagNode *node)
         case PAGE_TAG_CENTER:
             g_gtmenu_page_cursor_state.flags &= ~1;
             if (g_gtmenu_page_cursor_state.cur_x != left) {
-                if (*g_gtmenu_page_cursor_state.f68 == 0x8001) {
-                    g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.f72;
+                if (*g_gtmenu_page_cursor_state.prev_node_type == 0x8001) {
+                    g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.image_bottom;
                 } else {
                     g_gtmenu_page_cursor_state.cur_y = line_h + g_gtmenu_page_cursor_state.cur_y;
                 }
@@ -227,15 +224,15 @@ void apply_page_tag(TagNode *node)
         case PAGE_TAG_H4:
         case PAGE_TAG_H5:
         case PAGE_TAG_H6:
-            g_gtmenu_page_cursor_state.font.w = g_gtmenu_page_saved_font_size.f0;
-            g_gtmenu_page_cursor_state.font.h = g_gtmenu_page_saved_font_size.f2;
+            g_gtmenu_page_cursor_state.font.w = g_gtmenu_page_saved_font_size.w;
+            g_gtmenu_page_cursor_state.font.h = g_gtmenu_page_saved_font_size.h;
             break;
         }
     } else {
         switch (code & 0x7f) {
         case PAGE_TAG_PARAGRAPH:
-            if (*g_gtmenu_page_cursor_state.f68 == 0x8001) {
-                g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.f72;
+            if (*g_gtmenu_page_cursor_state.prev_node_type == 0x8001) {
+                g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.image_bottom;
             } else if (g_gtmenu_page_cursor_state.cur_x != left) {
                 g_gtmenu_page_cursor_state.cur_y += (short)line_h * 2;
             } else {
@@ -245,8 +242,8 @@ void apply_page_tag(TagNode *node)
             g_gtmenu_page_cursor_state.cur_x = left;
             break;
         case PAGE_TAG_BR:
-            if (*g_gtmenu_page_cursor_state.f68 == 0x8001) {
-                g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.f72;
+            if (*g_gtmenu_page_cursor_state.prev_node_type == 0x8001) {
+                g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.image_bottom;
             } else {
                 g_gtmenu_page_cursor_state.cur_y = line_h + g_gtmenu_page_cursor_state.cur_y;
             }
@@ -254,8 +251,8 @@ void apply_page_tag(TagNode *node)
             g_gtmenu_page_cursor_state.cur_x = left;
             break;
         case PAGE_TAG_DT:
-            if (g_gtmenu_page_cursor_state.cur_y <= g_gtmenu_page_cursor_state.f72) {
-                g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.f72;
+            if (g_gtmenu_page_cursor_state.cur_y <= g_gtmenu_page_cursor_state.image_bottom) {
+                g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.image_bottom;
                 g_gtmenu_page_cursor_state.font.left = g_gtmenu_page_default_bounds.left;
                 g_gtmenu_page_cursor_state.font.right = g_gtmenu_page_default_bounds.right;
                 left = g_gtmenu_page_default_bounds.left;
@@ -265,8 +262,8 @@ void apply_page_tag(TagNode *node)
             g_gtmenu_page_cursor_state.cur_x = left;
             break;
         case PAGE_TAG_DD:
-            if (g_gtmenu_page_cursor_state.cur_y <= g_gtmenu_page_cursor_state.f72) {
-                g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.f72;
+            if (g_gtmenu_page_cursor_state.cur_y <= g_gtmenu_page_cursor_state.image_bottom) {
+                g_gtmenu_page_cursor_state.cur_y = g_gtmenu_page_cursor_state.image_bottom;
                 g_gtmenu_page_cursor_state.font.left = g_gtmenu_page_default_bounds.left;
                 g_gtmenu_page_cursor_state.font.right = g_gtmenu_page_default_bounds.right;
                 left = g_gtmenu_page_default_bounds.left;
@@ -296,7 +293,7 @@ void apply_page_tag(TagNode *node)
             g_gtmenu_page_cursor_state.flags |= 1;
             break;
         case PAGE_TAG_TR:
-            g_gtmenu_page_cursor_state.font.left = ((PageFontState *)g_gtmenu_page_cursor_state.f6C)->left;
+            g_gtmenu_page_cursor_state.font.left = ((PageFontState *)g_gtmenu_page_cursor_state.last_image)->left;
             break;
         case PAGE_TAG_H1:
             SET_FONT(g_gtmenu_page_h1_font_size);
@@ -314,8 +311,8 @@ void apply_page_tag(TagNode *node)
             SET_FONT(g_gtmenu_page_h5_font_size);
             break;
         case PAGE_TAG_H6:
-            g_gtmenu_page_saved_font_size.f0 = g_gtmenu_page_cursor_state.font.w;
-            g_gtmenu_page_saved_font_size.f2 = g_gtmenu_page_cursor_state.font.h;
+            g_gtmenu_page_saved_font_size.w = g_gtmenu_page_cursor_state.font.w;
+            g_gtmenu_page_saved_font_size.h = g_gtmenu_page_cursor_state.font.h;
             g_gtmenu_page_cursor_state.font.w = g_gtmenu_page_body_font_cfg.w;
             g_gtmenu_page_cursor_state.font.h = g_gtmenu_page_body_font_cfg.h;
             break;

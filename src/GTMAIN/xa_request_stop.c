@@ -2,7 +2,6 @@
 #include "xa_stream.h"
 #include "gtmain_internal.h"
 
-extern unsigned char g_gtmain_xa_pending_request;
 void xa_request_stop(void)
 {
     g_gtmain_xa_pending_request = XA_REQUEST_STOP;

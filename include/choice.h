@@ -10,6 +10,9 @@ typedef struct Choice {
     signed char countdown;
 } Choice;
 
+extern char g_gtos_mc_op_allow_cancel;
+extern char g_gtmain_mc_choice_allow_cancel;
+
 void choice_open_first(Choice *choice);
 void choice_open_second(Choice *choice);
 int choice_input(Choice *choice, unsigned short *pad);

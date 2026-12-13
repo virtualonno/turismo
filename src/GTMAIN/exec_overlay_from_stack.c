@@ -5,7 +5,7 @@
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
-extern unsigned int k_gtmain_exec_stack_top;
+extern void *k_gtmain_exec_stack_top;
 int exec_image();
 
 int exec_overlay_from_stack(int exe)

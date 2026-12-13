@@ -1,8 +1,9 @@
 #include "gtmain_internal.h"
+#include "psx_hw.h"
 
 void *font_emit_tpage(unsigned short *font, void *ot)
 {
-    unsigned int gpu_stat = *(volatile unsigned int *)0x1f801814;
+    unsigned int gpu_stat = *(volatile unsigned int *)GPU_STATUS_ADDR;
     unsigned int cmd = (font[5] | (gpu_stat & 0x600)) | 0xe1000000;
     unsigned int *p = g_gpu_pkt_ptr;
     p[0] = 0x01000000;

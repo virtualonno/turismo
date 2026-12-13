@@ -3,7 +3,6 @@
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern signed char g_gtmain_gamefont_loaded_page;
-extern BitmapFontState g_gtmain_font_state;
 
 int cd_load_file_retry(char *, int, int, int);
 void font_upload_sheet(BitmapFontAtlas *info, unsigned int page, void *src);

@@ -24,4 +24,11 @@ typedef struct {
     CarAssetTexBlock blk1;
 } CarTexFile;
 
+/* VRAM halfwords following the header: a texture page and one CLUT per paint. */
+typedef struct {
+    CarTexFile header;
+    unsigned short image[256][64];
+    unsigned short clut[0][4][64];
+} CarTexture;
+
 #endif /* CAR_MODEL_LOAD_H */

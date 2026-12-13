@@ -5,10 +5,7 @@
 #include <libetc.h>
 
 #ifdef VERSION_EU
-extern int g_gtmenu_lang_unit_mode;
 extern int g_gtmenu_eu_raw_arc_base;
-#else
-extern int g_gtmenu_raw_arc_base;
 #endif
 
 void sound_vsync_install();

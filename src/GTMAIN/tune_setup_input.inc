@@ -98,19 +98,20 @@ int tune_setup_input(void)
             kind = (char *)&g_gtmain_setup_selected_category;
             index = setup_page_select((struct SetupPage *)tune_setup_page(*kind), (PadState *)input->selection);
             switch (index) {
-            case SCROLL_MENU_CANCEL:
-                goto back;
             case SCROLL_MENU_NONE:
                 if (input->pressed & 0x800) {
                     menu_play_sfx(1);
                     result = 6;
                     menu_stack_replace((struct GTScreenDescriptor *)&g_gtmain_change_parts_screen_desc);
                     state->active = 0;
-                } else if (input->pressed & 0x80) {
-                back:
-                    menu_play_sfx(3);
-                    ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->active = 0;
+                    break;
                 }
+                if (!(input->pressed & 0x80))
+                    break;
+                /* fall through */
+            case SCROLL_MENU_CANCEL:
+                menu_play_sfx(3);
+                ((struct TuneSetupMenuState *)&g_gtmain_tune_submenu_state)->active = 0;
                 break;
             default:
                 switch (*kind) {

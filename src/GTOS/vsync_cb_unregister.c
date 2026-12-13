@@ -1,14 +1,14 @@
 #include <sys/types.h>
 #include <libapi.h>
-#include "callback.h"
+#include "vsync_node.h"
 #include "gtos_internal.h"
-extern CbNode *g_gtos_vsync_cb_head;
+extern VSyncNode *g_gtos_vsync_cb_head;
 
-void vsync_cb_unregister(CbNode *cb_node)
+void vsync_cb_unregister(VSyncNode *cb_node)
 {
-    CbNode *prev;
-    CbNode *next;
-    CbNode **prev_next;
+    VSyncNode *prev;
+    VSyncNode *next;
+    VSyncNode **prev_next;
 
     EnterCriticalSection();
     prev = cb_node->prev;

@@ -3,8 +3,6 @@
 #include <libgpu.h>
 #include "disp_state.h"
 
-extern DispState g_disp_state;
-
 void disp_put_disp_env(int use_back)
 {
     DispState *ds = &g_disp_state;

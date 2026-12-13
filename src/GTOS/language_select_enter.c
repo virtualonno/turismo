@@ -41,14 +41,14 @@ void language_select_load(void)
     file = "arcade2.file";
     name = crt_getenv((int)file);
     index = (CarcadeIndex *)archive_read_header((char *)name, &base, g_gtos_eu_mc_save_area, 0x1000);
-    size = index->entries[22].f8;
+    size = index->entries[22].unpacked_size;
     path = crt_getenv((int)file);
     tim = g_gtos_eu_shared_scratch_buf;
     align = -4;
     archive_read_entry((char *)path, (struct ArchiveHeader *)index, base, 22, tim, size + 3 & align);
     load_tim((int *)tim, 0xff0300, -1, 0x300, -1, 1);
     entry = (g_gtos_eu_selected_language << 1) + 11;
-    size = index->entries[entry].f8;
+    size = index->entries[entry].unpacked_size;
     text_path = crt_getenv((int)file);
     archive_read_entry((char *)text_path, (struct ArchiveHeader *)index, base, entry, g_gtos_localized_text_buf, size + 3 & align);
 }

@@ -36,3 +36,5 @@ void *add_dr_tpage(unsigned int *ot, unsigned short tpage)
     g_boot_prim_buf_cur = prim + 2;
     return prim;
 }
+
+int g_boot_cd_lba;

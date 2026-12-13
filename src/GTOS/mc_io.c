@@ -47,7 +47,7 @@ char *mc_format_path_gtos(char *dst, char *name)
     return dst;
 }
 
-extern int g_gtos_mc_open_fd;
+static int g_gtos_mc_open_fd;
 
 int mc_open_file_gtos(int filename, int flags)
 {

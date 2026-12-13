@@ -6,10 +6,7 @@
 #include "result_menu.h"
 #include "gtmain_internal.h"
 
-extern struct GTScreenDescriptor name_entry_screen;
 asm("\t.extern\tname_entry_screen, 28\n");
-
-extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 
 int result_update(void)
 {

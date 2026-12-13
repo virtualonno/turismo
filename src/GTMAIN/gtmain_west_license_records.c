@@ -1,10 +1,10 @@
 /* Western license/menu screen records that close license_result_menu's data,
  * ahead of g_pitmenu_lang_uv (Japan holds them in gtmain_jp_strings.s). */
 
+#include "gtmain_internal.h"
 #include "gt_screen_descriptor.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_str_congratulations[];
 extern char g_gtmain_str_enter_your_name[];
 extern char g_gtmain_str_menu_records[];
 int license_acquired_update();

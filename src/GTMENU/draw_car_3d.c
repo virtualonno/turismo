@@ -1,7 +1,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <inline_c.h>
-#include "gte_inline.h"
+#include "gt_render.h"
 #include "camera_view.h"
 #include "model_lod.h"
 #include "car_model_render.h"
@@ -89,7 +89,7 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
         gte_ldlzc(m);
         gte_nop();
         gte_nop();
-        __asm__ volatile ("mfc2 %0, $31" : "=r"(lzc));
+        GTE_MFC2(31, lzc);
     }
 
     s = model->shift + 1;
@@ -120,22 +120,21 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
 
     cam_mat = p1->cam_mat;
     gte_set_rot_neg_y(cam_mat);
-    __asm__ volatile ("lwc2 $0, 280(%0)" : : "r"(p2));
-    __asm__ volatile ("lwc2 $1, 284(%0)" : : "r"(p2));
+    GTE_LWC2(0, *(int *)&p2->rel_svec.vx);
+    GTE_LWC2(1, *(int *)&p2->rel_svec.vz);
     GTE_RTV0();
-    __asm__ volatile (
-        "swc2 $9, 84(%0)\n\t"
-        "swc2 $10, 88(%0)\n\t"
-        "swc2 $11, 92(%0)"
-        : : "r"(p1) : "memory");
+    GTE_SWC2_V(9, p1->cam_trans[0]);
+    GTE_SWC2_V(10, p1->cam_trans[1]);
+    GTE_SWC2_V(11, p1->cam_trans[2]);
     {
         int tx, ty;
-        tx = *(volatile int *)&p1->cam_trans[0];
+        /* Read both words before starting the pipelined GTE upload. */
+        tx = p1->cam_trans[0];
         ty = p1->cam_trans[1];
-        __asm__ volatile ("ctc2 %0, $5" : : "r"(tx));
+        GTE_CTC2_MEM(5, tx);
         tx = p1->cam_trans[2];
-        __asm__ volatile ("ctc2 %0, $6" : : "r"(ty));
-        __asm__ volatile ("ctc2 %0, $7" : : "r"(tx));
+        GTE_CTC2(6, ty);
+        GTE_CTC2(7, tx);
     }
 
     env_mat = ms->env_mat;
@@ -204,36 +203,38 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
         {
             int ox = ctx->gte_off_x;
             int oy = ctx->gte_off_y;
-            __asm__ volatile ("ctc2 %0, $13" : : "r"(ox));
-            __asm__ volatile ("ctc2 %0, $14" : : "r"(oy));
+            GTE_CTC2(13, ox);
+            GTE_CTC2(14, oy);
         }
         {
-            unsigned int mat_pair_a, mat_pair_b;
-            mat_pair_b = *(volatile unsigned int *)&ctx->u936.ms.env_mat[0];
-            mat_pair_a = *(volatile unsigned int *)&ctx->u936.ms.env_mat[2];
-            __asm__ volatile ("ctc2 %0, $8" : : "r"(mat_pair_b));
-            mat_pair_b = *(volatile unsigned int *)&ctx->u936.ms.env_mat[4];
-            __asm__ volatile ("ctc2 %0, $9" : : "r"(mat_pair_a));
-            mat_pair_a = *(volatile unsigned int *)&ctx->u936.ms.env_mat[6];
-            __asm__ volatile ("ctc2 %0, $10" : : "r"(mat_pair_b));
-            mat_pair_b = *(volatile unsigned int *)&ctx->u936.ms.env_mat[8];
-            __asm__ volatile ("ctc2 %0, $11" : : "r"(mat_pair_a));
-            __asm__ volatile ("ctc2 %0, $12" : : "r"(mat_pair_b));
+            const unsigned int *mat = (const unsigned int *)ctx->u936.ms.env_mat;
+            unsigned int even, odd;
+            even = mat[0];
+            odd = mat[1];
+            GTE_CTC2_MEM(8, even);
+            even = mat[2];
+            GTE_CTC2(9, odd);
+            odd = mat[3];
+            GTE_CTC2(10, even);
+            even = mat[4];
+            GTE_CTC2(11, odd);
+            GTE_CTC2(12, even);
         }
     }
 
     {
-        unsigned int mat_pair_a, mat_pair_b;
-        mat_pair_b = *(volatile unsigned int *)&p1->mv_mat[0];
-        mat_pair_a = *(volatile unsigned int *)&p1->mv_mat[2];
-        __asm__ volatile ("ctc2 %0, $0" : : "r"(mat_pair_b));
-        mat_pair_b = *(volatile unsigned int *)&p1->mv_mat[4];
-        __asm__ volatile ("ctc2 %0, $1" : : "r"(mat_pair_a));
-        mat_pair_a = *(volatile unsigned int *)&p1->mv_mat[6];
-        __asm__ volatile ("ctc2 %0, $2" : : "r"(mat_pair_b));
-        mat_pair_b = *(volatile unsigned int *)&p1->mv_mat[8];
-        __asm__ volatile ("ctc2 %0, $3" : : "r"(mat_pair_a));
-        __asm__ volatile ("ctc2 %0, $4" : : "r"(mat_pair_b));
+        const unsigned int *mat = (const unsigned int *)p1->mv_mat;
+        unsigned int even, odd;
+        even = mat[0];
+        odd = mat[1];
+        GTE_CTC2_MEM(0, even);
+        even = mat[2];
+        GTE_CTC2(1, odd);
+        odd = mat[3];
+        GTE_CTC2(2, even);
+        even = mat[4];
+        GTE_CTC2(3, odd);
+        GTE_CTC2(4, even);
     }
 
     ms->model = model;

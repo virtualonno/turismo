@@ -32,7 +32,7 @@
  * setting_list_us.c and setting_list_eu.c with regional symbol macros. */
 #include <sys/types.h>
 #include <stdio.h>
-#include "setting.h"
+#include "card_lists.h"
 #include "scroll_menu.h"
 #include "menu_input.h"
 
@@ -70,10 +70,10 @@ void SL_LOAD_BUILD(char *buf)
 
     SL_DELETE_MODE = 0;
     SL_PENDING_FLAG = 0;
-    SL_COMPAT_FLAGS = (signed char *)(buf + 17376);
-    cars = (struct SettingEntry *)(buf + 512);
+    SL_COMPAT_FLAGS = ((struct SettingListBuffer *)buf)->flags;
+    cars = ((struct SettingListBuffer *)buf)->file.entries;
     SL_DATA_PTR = cars;
-    entries = (struct ScrollMenuItem *)(buf + 16384);
+    entries = ((struct SettingListBuffer *)buf)->items;
     SL_ENTRIES = entries;
 
     printf("\nFILE ALL SIZE = 0x%x\n", 14436);
@@ -199,10 +199,10 @@ void SL_SAVE_BUILD(char *buffer)
 
     SL_OPS[1] = 0;
     SL_OPS[2] = 0;
-    SL_COMPAT_FLAGS = (signed char *)(buffer + 0x43e0);
-    setting = (struct SettingEntry *)(buffer + 0x200);
+    SL_COMPAT_FLAGS = ((struct SettingListBuffer *)buffer)->flags;
+    setting = ((struct SettingListBuffer *)buffer)->file.entries;
     SL_DATA_PTR = setting;
-    list = (struct ScrollMenuItem *)(buffer + 0x4000);
+    list = ((struct SettingListBuffer *)buffer)->items;
     SL_ENTRIES = list;
     printf("\nFILE ALL SIZE = %x\n", 0x3864);
     printf("SETTING DATA TOP : %x\n", setting);

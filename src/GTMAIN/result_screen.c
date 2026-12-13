@@ -237,6 +237,8 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
 int result_screen_init(void)
 {
     struct ResultMenu *state = (struct ResultMenu *)g_gtmain_menu_work_area;
+    char **title_ptr = &result_screen.title;
+    struct ScrollMenu *scroll;
     int record = state->new_record & 1;
     unsigned int best = 0;
     int i;
@@ -256,12 +258,12 @@ int result_screen_init(void)
 #if defined(VERSION_US) || defined(VERSION_EU)
     {
         char *title = g_gtmain_str_results_title;
-        result_screen.title = title;
+        *title_ptr = title;
         if (state->new_record)
             result_screen.title = title + 10;
     }
 #else
-    result_screen.title = k_gtmain_str_result;
+    *title_ptr = k_gtmain_str_result;
     if (state->new_record)
         result_screen.title = k_gtmain_str_you_get_new_record;
 #endif
@@ -275,12 +277,13 @@ int result_screen_init(void)
             state->lap_record[i] = 1;
     }
     format_race_time(state->total_text, state->total);
-    state->scroll.count = state->lap_count;
+    scroll = &state->scroll;
+    scroll->count = state->lap_count;
     i = 3;
     if (i >= state->lap_count)
         i = state->lap_count;
-    state->scroll.rows = i;
-    scroll_menu_reset_gtmain(&state->scroll);
+    scroll->rows = i;
+    scroll_menu_reset_gtmain(scroll);
     printf("record %d\n", state->new_record);
     printf("laps %d\n", state->lap_count);
     result_start_music(state->mode);

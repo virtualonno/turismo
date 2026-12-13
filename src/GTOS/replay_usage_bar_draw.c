@@ -19,7 +19,6 @@ typedef struct {
 
 extern char k_gtos_jp_mc_need_sector_fmt[];
 extern char k_gtos_jp_mc_files_free_sector_fmt[];
-extern short g_gtos_replay_need_sectors;
 
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);

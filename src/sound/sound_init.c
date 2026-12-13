@@ -10,7 +10,7 @@ void spu_set_transfer_mode(int mode);
 void sound_init(void)
 {
     if (g_sound_initialized == 0) {
-        volatile struct SpuRegs *spu = (volatile struct SpuRegs *)0x1f801c00;
+        volatile struct SpuRegs *spu = (volatile struct SpuRegs *)SPU_REG_BASE;
         SpuInit();
         spu->mvol_l = 0x3fff;
         spu->mvol_r = 0x3fff;

@@ -38,7 +38,8 @@ typedef struct RaceCamera {
     signed char car_mode; /* 1 during the start countdown, 2 orbiting the car */
     char in_car;
     char look_back;
-    unsigned char after_look_back_padding[2];
+    signed char replay_angle;
+    unsigned char after_replay_angle_padding;
     short chase_view;     /* the chase view the pad selects; 0 is from the car */
     short chase_view_cur; /* the chase view shown, stepping toward chase_view */
     short proj_dist;      /* camera_set_projection's distance */

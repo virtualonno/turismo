@@ -9,9 +9,9 @@
 
 #define ADD_PRIM_SH(ot, p, sh) { \
     unsigned int ot_next_word; \
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next_word) : "r"(ot)); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next_word), "r"(p) : "memory"); \
+    LWL_OFF(ot_next_word, ot, 2); \
+    SWL_OFF(sh, ot, 2); \
+    SWL_OFF(ot_next_word, p, 2); \
 }
 
 #define GTE_LD_IR0(fog) __asm__ volatile ("mtc2 %0, $8" : : "r"(fog))
@@ -120,7 +120,7 @@ static inline void *subdiv_ft3(SceneMeshRenderCtx *sc)
     SceneSubVert *vp;
     SceneSubVert *c2, *c1, *c0;
     int i;
-    int ft3_words;
+    int index_or_words;
     depth = 0;
     stk = sc->subdiv_stk;
     {
@@ -155,14 +155,15 @@ tri_top:
         unsigned int rgb;
         unsigned int clut;
         unsigned int tpage;
+        int edge;
         int prev;
         __asm__ volatile ("" : "=r"(cp) : "0"(cp));
-        ft3_words = 7;
+        index_or_words = 7;
         rgb = sc->clip_rgb;
         LWL_OFF(clut, sc, 165);
         tpage = sc->clip_tex.w;
         __asm__ volatile ("" : "=r"(tpage) : "0"(tpage));
-        i = 2;
+        edge = 2;
         prev = 1;
         do {
             SceneSubVert *vm;
@@ -170,7 +171,7 @@ tri_top:
             unsigned int uv_c, next_sh;
             int area;
             int vm_off;
-            va = stk[i];
+            va = stk[edge];
             if (prev < 0) prev = 2;
             vm_off = prev << 4;
             vm = (SceneSubVert *)((char *)vp + vm_off);
@@ -178,7 +179,7 @@ tri_top:
             GTE_LWC2(12, va->sxy);
             GTE_LWC2(13, vm->sxy);
             GTE_LWC2(14, vb->sxy);
-            setlen(cp, ft3_words);
+            setlen(cp, index_or_words);
             LWR_NEW(uv_c, vb, 2);
             GTE_NCLIP();
             LWR_OFF(clut, va, 2);
@@ -197,16 +198,15 @@ tri_top:
                 sc->subdiv_last = cp;
                 cp++;
             }
-            i--;
-            prev = i - 1;
-        } while (i >= 0);
+            edge--;
+            prev = edge - 1;
+        } while (edge >= 0);
         sc->clip_pkt_out = cp;
     }
     i = 3;
     do {
         int prev;
-        ft3_words = 3;
-        __asm__ volatile ("" : "=r"(ft3_words) : "0"(ft3_words));
+        index_or_words = 3;
         prev = i - 1;
         if (i >= 0) {
             do {
@@ -214,9 +214,9 @@ tri_top:
                 unsigned int clut;
                 unsigned int tpage;
                 int area;
-                register int max_d __asm__("$7");
+                int max_d;
                 int thresh;
-                if (i == ft3_words) {
+                if (i == index_or_words) {
                     c0 = &vp[0];
                     c1 = &vp[1];
                     c2 = &vp[2];
@@ -277,8 +277,8 @@ tri_top:
                 }
             } while (i >= 0);
         }
-        depth--;
-        i = sc->subdiv_idx[depth];
+        index_or_words = --depth;
+        i = sc->subdiv_idx[index_or_words];
         stk -= 3;
         vp -= 3;
     } while (depth >= 0);
@@ -294,6 +294,13 @@ tri_top:
     return sc->clip_pkt_out;
 }
 
+/* Load both high halves for the LWR merges with UVs: LWL puts the
+ * low half (CLUT) on top, while a plain word load keeps the texture page. */
+#define LOAD_SUBDIV_TEX(page, clut, word) do { \
+    __asm__ volatile ("lwl %0, %1" : "=&r"(clut) : "m"(((const unsigned char *)&(word))[1])); \
+    (page) = (word); \
+} while (0)
+
 static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
 {
     int earea;
@@ -304,9 +311,8 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
         unsigned short clut_s = sc->clip_tex.h.uv;
         unsigned short tpage_s = sc->clip_tex.h.attr;
         unsigned int mask = 0x00ffffff;
-        unsigned int tag_hi = 0x09000000;
-        unsigned int base_tag;
-        base_tag = ((unsigned int)q & mask) | tag_hi;
+        unsigned int base_tag = (unsigned int)q & mask;
+        base_tag |= 0x09000000;
         q[0].tag = base_tag + 40;
         q[1].tag = base_tag + 80;
         q[2].tag = base_tag + 120;
@@ -509,7 +515,7 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
         SceneSubVert **stk;
         int i;
         unsigned int sub4_r3;
-        GpuPolyFT4 *cp_l2;
+        union { unsigned int tri_mask; GpuPolyFT4 *pkt; } quad;
         goto quad_init;
     quad_push:
         sc->subdiv_idx[depth] = i;
@@ -525,7 +531,7 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
         {
             void *hd;
             unsigned int r0;
-            cp_l2 = (GpuPolyFT4 *)0xf7ffffff;
+            quad.tri_mask = ~(8u << 24);
             depth = 0;
             stk = sc->subdiv_stk;
             vp = &sc->subdiv_v[4];
@@ -537,7 +543,7 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
             r0 = sc->clip_rgb;
             sc->subdiv_last = hd;
             sc->clip_pkt_out = hd;
-            sc->subdiv_rgb = r0 & (unsigned int)cp_l2;
+            sc->subdiv_rgb = r0 & quad.tri_mask;
         }
     quad_top:
         {
@@ -611,13 +617,11 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
         {
             GpuPolyFT3 *cp = (GpuPolyFT3 *)sc->clip_pkt_out;
             int ft3_words;
-            unsigned int clut;
             unsigned int tpage;
+            unsigned int clut;
             __asm__ volatile ("" : "=r"(cp) : "0"(cp));
             ft3_words = 7;
-            LWL_OFF(clut, sc, 165);
-            tpage = sc->clip_tex.w;
-            __asm__ volatile ("" : "=r"(tpage) : "0"(tpage));
+            LOAD_SUBDIV_TEX(tpage, clut, sc->clip_tex.w);
             area = 3;
             do {
                 SceneSubVert *va = stk[0];
@@ -685,50 +689,50 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
                         GTE_LWC2(12, c1->sxy);
                         GTE_LWC2(13, c0->sxy);
                         GTE_LWC2(14, c2->sxy);
-                        cp_l2 = (GpuPolyFT4 *)sc->clip_pkt_out;
+                        quad.pkt = (GpuPolyFT4 *)sc->clip_pkt_out;
                         {
                             unsigned int rgb0 = sc->clip_rgb;
                             GTE_NCLIP();
-                            cp_l2->rgb0 = rgb0;
+                            quad.pkt->rgb0 = rgb0;
                         }
                         LWL_OFF(clut, sc, 165);
                         tpage = sc->clip_tex.w;
                         LWR_OFF(clut, c1, 2);
                         LWR_OFF(tpage, c0, 2);
-                        cp_l2->uv0.w = clut;
-                        cp_l2->uv1.w = tpage;
+                        quad.pkt->uv0.w = clut;
+                        quad.pkt->uv1.w = tpage;
                         LWR_NEW(uv2, c2, 2);
                         GTE_MFC2(24, area1);
                         GTE_LWC2(12, c3->sxy);
                         LWR_NEW(uv3, c3, 2);
-                        cp_l2->uv2.w = uv2;
+                        quad.pkt->uv2.w = uv2;
                         {
                             unsigned int sxy1 = c1->sxy;
                             GTE_NCLIP();
-                            cp_l2->uv3.w = uv3;
-                            cp_l2->xy0 = sxy1;
+                            quad.pkt->uv3.w = uv3;
+                            quad.pkt->xy0 = sxy1;
                             sxy1 = 9;
-                            setlen(cp_l2, sxy1);
-                            SWL_OFF((unsigned int)(cp_l2 + 1) << 8, cp_l2, 2);
+                            setlen(quad.pkt, sxy1);
+                            SWL_OFF((unsigned int)(quad.pkt + 1) << 8, quad.pkt, 2);
                         }
                         sub4_r3 = sc->subdiv_max_depth;
                         GTE_MFC2(24, area2);
                         area = sc->subdiv_thresh;
                         __asm__ volatile ("" : "=r"(area) : "0"(area));
                         area2 = area1 - area2;
-                        GTE_ST_SXY1(cp_l2->xy1);
+                        GTE_ST_SXY1(quad.pkt->xy1);
                         if (area2 < 0) area2 = -area2;
                         if (area2 >= area) {
                             sub4_r3 = depth < (int)sub4_r3;
                             if (sub4_r3) goto quad_push;
                         }
-                        GTE_ST_SXY2_V(cp_l2->xy2);
-                        GTE_ST_SXY0_V(cp_l2->xy3);
+                        GTE_ST_SXY2_V(quad.pkt->xy2);
+                        GTE_ST_SXY0_V(quad.pkt->xy3);
                         {
                             GpuPolyFT4 *np;
                             prev = i - 1;
-                            np = cp_l2 + 1;
-                            sc->subdiv_last = cp_l2;
+                            np = quad.pkt + 1;
+                            sc->subdiv_last = quad.pkt;
                             sc->clip_pkt_out = np;
                         }
                     }
@@ -760,7 +764,6 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
     int pass_cull;
     unsigned int pass_cur_hdr;
     unsigned int pass_w1;
-    int pass_z3;
     unsigned int pass_c0;
     int pass_hdr_sh_q;
     int pass_bias_q;
@@ -826,7 +829,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     GTE_ST_SXY1(pkt->x1);
                     if (cmp == hdr_sh) z0 = z2;
                     __asm__ volatile ("");
-                    z0 = (z0 << shift) >> 13;
+                    z0 <<= shift;
+                    z0 >>= 13;
                     cmp = z0 < 4096;
                     GTE_ST_SXY2(pkt->x0);
                     if (!cmp) z0 = 4095;
@@ -905,7 +909,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 GTE_NCLIP();
                 pass_bias_q = -pass_hdr_sh_q;
                 if (cmp == pass_hdr_sh_q) z0 = pass_z3_s;
-                z0 = (z0 << shift) >> 13;
+                z0 <<= shift;
+                z0 >>= 13;
                 cmp = z0 < 4096;
                 pass_bias_q &= 0x60;
                 if (!cmp) z0 = 4095;
@@ -954,6 +959,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
         v1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
         v2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
         while (pass_cnt_g3_gt3 != 0) {
+            ScenePolyG3 *g3 = (ScenePolyG3 *)pass_w1;
             unsigned int cur_hdr;
             unsigned int w1;
             int hdr_sh;
@@ -965,8 +971,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             pass_cnt_g3_gt3--;
             cur_hdr = pass_hdr_ft3pkt;
             GTE_RTPT();
-            pass_hdr_ft3pkt = ((ScenePolyG3 *)pass_w1)[1].hdr;
-            w1 = ((ScenePolyG3 *)pass_w1)->flags;
+            pass_hdr_ft3pkt = g3[1].hdr;
+            w1 = g3->flags;
             v0 = &verts[pass_hdr_ft3pkt & 0x3ff];
             v1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
             v2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
@@ -977,7 +983,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             {
                 int pkt_len = 6;
                 __asm__ volatile ("" : "=r"(pkt_len) : "0"(pkt_len));
-                pass_c0 = ((ScenePolyG3 *)pass_w1)->rgb[0];
+                pass_c0 = g3->rgb[0];
                 GTE_MFC2(24, cull);
                 GTE_MFC2(17, z0);
                 cull &= (int)cur_hdr;
@@ -997,7 +1003,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 GTE_ST_SXY1(((POLY_G3 *)pass_z3_s)->x1);
                 if (cmp == hdr_sh) z0 = z2;
                 __asm__ volatile ("");
-                z0 = (z0 << shift) >> 13;
+                z0 <<= shift;
+                z0 >>= 13;
                 cmp = z0 < 4096;
                 GTE_ST_SXY2(((POLY_G3 *)pass_z3_s)->x0);
                 if (!cmp) z0 = 4095;
@@ -1083,7 +1090,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 GTE_NCLIP();
                 pass_bias_q = -pass_hdr_sh_q;
                 if (cmp == pass_hdr_sh_q) z0 = z3;
-                z0 = (z0 << shift) >> 13;
+                z0 <<= shift;
+                z0 >>= 13;
                 cmp = z0 < 4096;
                 pass_bias_q &= 0x60;
                 if (!cmp) z0 = 4095;
@@ -1190,7 +1198,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     GTE_ST_SXY1(((GpuPolyFT3 *)pass_hdr_ft3pkt)->xy1);
                     if (cmp == hdr_sh) pass_cull = z2;
                     __asm__ volatile ("");
-                    pass_cull = (pass_cull << shift) >> 13;
+                    pass_cull <<= shift;
+                    pass_cull >>= 13;
                     cmp = pass_cull < 4096;
                     GTE_ST_SXY2(((GpuPolyFT3 *)pass_hdr_ft3pkt)->xy0);
                     if (!cmp) pass_cull = 4095;
@@ -1253,6 +1262,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
 
     /* 6. POLY_FT4 */
     {
+        int z3;
         int count = mesh->n_ft4;
         ScenePolyFT4 *p = (ScenePolyFT4 *)ctx->poly_ptr;
         if ((unsigned short)count != 0) {
@@ -1303,13 +1313,14 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 nofog = w1 & 0x400;
                 if (cmp == pass_hdr_sh_q) z0 = z2;
                 v2 = &verts[(hdr >> 20) & 0x3ff];
-                GTE_LD_RGB_RD_SZ2(p->rgb, pass_z3);
+                GTE_LD_RGB_RD_SZ2(p->rgb, z3);
                 pass_cull = (int)pass_cur_hdr & opz1;
-                cmp = z0 < pass_z3;
+                cmp = z0 < z3;
                 GTE_NCLIP();
                 pass_opz_first = -pass_hdr_sh_q;
-                if (cmp == pass_hdr_sh_q) z0 = pass_z3;
-                z0 = (z0 << shift) >> 13;
+                if (cmp == pass_hdr_sh_q) z0 = z3;
+                z0 <<= shift;
+                z0 >>= 13;
                 cmp = z0 < 4096;
                 pass_opz_first &= 0x60;
                 if (!cmp) z0 = 4095;
@@ -1439,7 +1450,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     GTE_ST_SXY1(pkt->xy1);
                     if (cmp == hdr_sh) z0 = z2;
                     __asm__ volatile ("");
-                    z0 = (z0 << shift) >> 13;
+                    z0 <<= shift;
+                    z0 >>= 13;
                     cmp = z0 < 4096;
                     GTE_ST_SXY2(pkt->xy0);
                     if (!cmp) z0 = 4095;
@@ -1456,7 +1468,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                         uv0 = p->uv0;
                         uv1 = p->uv1;
                         uv2 = p->uv2;
-                        __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next_word) : "r"(ot_e));
+                        LWL_OFF(ot_next_word, ot_e, 2);
                         __asm__ volatile ("swl %1, 2(%2)" : "=m"(*ot_e) : "r"(psh), "r"(ot_e));
                         pkt->uv0 = uv0;
                         __asm__ ("swl %1, 2(%2)" : "=m"(pkt->tag) : "r"(ot_next_word), "r"(pkt));
@@ -1535,7 +1547,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 GTE_NCLIP();
                 pass_bias_q = -pass_hdr_sh_q;
                 if (cmp == pass_hdr_sh_q) z0 = pass_z3_s;
-                z0 = (z0 << shift) >> 13;
+                z0 <<= shift;
+                z0 >>= 13;
                 cmp = z0 < 4096;
                 pass_bias_q &= 0x60;
                 if (!cmp) z0 = 4095;

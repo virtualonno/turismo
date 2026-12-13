@@ -296,21 +296,14 @@ int clear_information_draw(int ot, int x, int y, int state, int fade)
         short y0 = y + 182;
         short x1 = x + 299;
         short y1 = y + 199;
-        ScreenRect t = { x0, y0, x1, y1 };
+        ScreenRect t;
+        t.x0 = x0;
+        t.y0 = y0;
+        t.x1 = x1;
+        t.y1 = y1;
         rect = t;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
-    {
-        int table;
-        /* kept: raises ot global-alloc priority above hoisted alpha >> 1 so ot stays in $s6 */
-        do {
-            table = ot;
-        } while (0);
-        draw_rect_outline((void *)table, (int *)&rect, menu_palette_color(14, alpha >> 1));
-    }
-#else
     draw_rect_outline((void *)ot, (int *)&rect, menu_palette_color(14, alpha >> 1));
-#endif
 
     alpha = fade;
     if (arcade_hifi_unlocked() == 1) {

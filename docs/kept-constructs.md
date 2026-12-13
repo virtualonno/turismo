@@ -1,7 +1,7 @@
 # Constructs the original's bytes need
 
 Some routines in this source keep C constructs or compiler constraints that ordinary C would not
-write — for example, `int unused[4];` in `src/BOOT/region_screen.c` (`show_region_screen`) to
+write — for example, `int unused[4];` in `src/BOOT/splash.c` (`show_region_screen`) to
 preserve an empty US stub's 16-byte stack frame. Each entry below stays because tested plainer
 forms compiled to different bytes under the pinned compiler (which is a negative result about what
 was tried, not a proof that no plainer C exists). Keep three categories distinct: an empty compiler
@@ -10,14 +10,16 @@ ordinary scheduling, and hardware COP2/GTE instructions (`include/gte_inline.h`,
 have hardware effects and are not compiler-steering debt. The first list records entries with an
 established cause; the second keeps entries whose cause is not yet established.
 
-305 constructs in 82 routines: 136 whose cause is established and 169 whose cause is not.
+252 constructs in 77 routines: 86 whose cause is established and 166 whose cause is not.
 
 ## What the original has, and why
 
 The original's frame keeps room for a local that no instruction touches: the source declares the local and does not use it. (19)
 
-- `src/BOOT/region_screen.c`, `show_region_screen`: `int unused[4];`
+- `src/BOOT/splash.c`, `show_region_screen`: `int unused[4];`
   This unused local gives the routine its 16-byte stack frame.
+- `src/GTMAIN/car_engines.c`, `init_car_engine`: `int unused[2];`
+  GCC 2.7.2 assigns an unused two-word automatic array a stack slot during RTL expansion without emitting body instructions, reserving the original routine's extra eight bytes of stack frame.
 - `src/GTMAIN/course_fog_lut.c`, `build_course_fog_lut`: `char unused[8];`
   GCC allocates the unused automatic array during expand and rounds the local area to eight bytes.
 - `src/GTMAIN/course_objects_draw.c`, `draw_course_objects`: `char unused[8];`
@@ -28,8 +30,6 @@ The original's frame keeps room for a local that no instruction touches: the sou
   GCC 2.7.2 assigns the unused two-halfword automatic array a stack slot during RTL expansion without emitting body instructions, preserving the original 8-byte stack frame layout.
 - `src/GTMAIN/race_grid_init.c`, `place_car_on_grid`: `int stack_pad[2];`
   Preserves the 48-byte stack frame without a volatile scalar.
-- `src/GTMAIN/race_sfx.c`, `init_car_engine`: `int unused[2];`
-  GCC 2.7.2 assigns an unused two-word automatic array a stack slot during RTL expansion without emitting body instructions, reserving the original routine's extra eight bytes of stack frame.
 - `src/GTMAIN/setup_part_dispatch.c`, `setup_load_gear_ratios`: `int pad[2];`
   GCC 2.7.2 reserves a frame slot for the existing unused aggregate local; it remains a frame-layout stand-in pending recovery of the original locals.
 - `src/GTMAIN/tune_icon_menu_reset.c`, `setup_row_gears_draw`: `SetupRowBounds unused;`
@@ -59,58 +59,45 @@ Both arms of a test are the same statements: the compiler keeps one copy of them
 
 - `src/GTMAIN/car_proximity.c`, `car_update_proximity`: `if (dy < dz) { dist = dx + ((dy + dz) >> 2); if (dist > 0x64000) return 0; } else { dist = dx + ((dy + dz) >> 2); if (dist > 0x64000) return 0; }`
   An extra assignment keeps the distance temporary from looking single-set to the first instruction scheduler so the large constant load is not hoisted to the top of the block.
-- `src/GTMAIN/tire_slip_physics.c`, `car_calc_drivetrain`: `if (lat > 0) {`
+- `src/GTMAIN/tire_slip_physics.c`, `car_calc_drivetrain`: `PHYS_SCRATCH->car[idx].axle[0].drive = FMUL(diff, torque);`
   Keeping both identical lateral-acceleration arms preserves the original branch layout and register schedule in GCC 2.7.2 where collapsing the test alters the emitted instructions.
 - `src/GTMENU/menu_font_draw_char.c`, `menu_font_draw_amount_char`: `if (mode == 0) { if (ch == ',') advance = 10; else advance = font->pitch - 2; } else { if (ch == ',') advance = 10; else advance = font->pitch - 2; }`
   Keeping both identical branches on mode == 0 preserves the original font-identifier load and branch layout that GCC 2.7.2 at -O1 does not collapse across separate nested conditionals.
 
-One source serves every build: a construct that compiles to nothing in one build does work in another. (2)
-
-- `src/GTMAIN/license_records_update.c`, `draw_license_test_records`: `int half;`; `int indent;`
-  The layout temporaries indent and half are referenced in another regional build arm of this shared routine.
-
-A loop that runs once whose body alone compiles differently; kept because the target bytes require the loop structure, without claiming whether the original source wrote the loop explicitly or expanded a macro. (9)
+A loop that runs once whose body alone compiles differently; kept because the target bytes require the loop structure, without claiming whether the original source wrote the loop explicitly or expanded a macro. (5)
 
 - `src/GTMAIN/course_blocks_draw.c`, `draw_course_blocks`: `do { m11 = w->m.m[1][1]; m12 = w->m.m[1][2]; c0 = w->m.m[2][0]; } while (0);`
   Single-iteration do-while blocks around m10, m11, and w0 keep GCC 2.7.2 loop-note scheduling boundaries between the matrix halfword loads, stores, and word loads.
-- `src/GTMAIN/draw_record_row.c`, `draw_record_row`: `do { font_print_string(ot, maximum, y + 12, name); } while (0);`
-  A single-iteration do-while wrapper around the name-render call preserves loop-depth weighting at global register allocation even though the constant-false backedge emits no instructions.
-- `src/GTMAIN/frustum_cull_points.c`, `frustum_cull_points`: `do { or_mask = 0; and_mask = ~0u; } while (0);`
-  Raise loop-depth weighting on or_mask/and_mask so they beat screen_and in global-alloc.
 - `src/GTMENU/cursor_move.c`, `cursor_snap_nearest_rect`: `do { dx = x - cx; } while (0);`
   Wrapping the horizontal distance subtraction in a single-iteration do-while block preserves loop-note scheduling and register liveness across the loop so GCC 2.7.2 emits the original order and register allocation without either inline-assembly barrier.
-- `src/GTMENU/frustum_test_bbox.c`, `frustum_cull_points`: `do { or_mask = 0; and_mask = ~0u; } while (0);`
-  Raise loop-depth weighting on or_mask/and_mask so they beat screen_and in global-alloc.
 - `src/GTMENU/kanji_vram_cache.c`, `init_kanji_vram_cache`: `do { tb->cache.tex.half.clut = ((short)cx >> 4) | (cy << 6); } while (0);`
   One-pass block keeps the CLUT halfword store ordered after the cy load.
-- `src/GTOS/clear_information.c`, `clear_information_draw`: `do { table = ot; } while (0);`
-  Raises ot global-alloc priority above hoisted alpha >> 1 so ot stays in $s6.
-- `src/GTOS/frustum_test_points.c`, `frustum_cull_points`: `do { or_mask = 0; and_mask = ~0u; } while (0);`
-  Raise loop-depth weighting on or_mask/and_mask so they beat screen_and in global-alloc.
 - `src/common/copy_camera.c`, `copy_camera`: `do { ctx->near_z = w0; ctx->far_z = w1; } while (0);`
   Wrapping the near_z and far_z stores in a single-iteration do-while block introduces a loop-note boundary so GCC 2.7.2 schedules both center-coordinate shifts and stores in the original order without an inline-assembly barrier.
+- `src/common/frustum_cull_points.c`, `frustum_cull_points`: `do { or_mask = 0; and_mask = ~0u; } while (0);`
+  Raise loop-depth weighting on or_mask/and_mask so they beat screen_and in global-alloc.
 
 A jump the original takes where every loop and conditional tried compiles differently. (1)
 
 - `src/GTOS/clear_information.c`, `clear_info_draw_course_card`: `goto nextColumn;`
   Backward goto nextColumn inside a single-iteration do-while(0) keeps loop weighting active for register allocation while preventing the loop optimizer from hoisting per-column fade and sprite base calculations.
 
-A statement or declaration that leaves no instruction of its own but decides which registers hold the routine's values or the order of its instructions. (27)
+A statement or declaration that leaves no instruction of its own but decides which registers hold the routine's values or the order of its instructions. (18)
 
 - `src/GTMAIN/course_block_draw_clipped.c`, `draw_course_block_clipped`: `int flg;`; `unsigned int uv0;`
-  Volatile rgb0 casts and explicit flg and uv0 locals preserve packed packet stores and register lifetimes, while empty, tied, and $23-clobbering barriers prevent GCC 2.7.2 loop hoisting, sched2 reordering across GTE saves, and $s7 spill rematerialization drift.
+  Explicit flg and uv0 locals preserve register lifetimes while the remaining empty and tied asm barriers prevent GCC 2.7.2 loop hoisting and sched2 reordering across GTE saves in the clipped course passes.
 - `src/GTMAIN/course_block_matrix.c`, `setup_course_block_matrix`: `volatile long *lt;`
-  Qualifying the translation pointer as volatile prevents GCC 2.7.2 sched2 from hoisting loads across preceding GTE coprocessor instructions, while the tied, volatile, and dead-input empty asm barriers preserve the original sched2 instruction order and local-alloc register weights.
-- `src/GTMENU/carinfo_more_open_jp.c`, `carinfo_more_open_jp`: `volatile int *handler = (volatile int *)&g_gtmenu_active_event_handler;`
-  Routing the event-handler update through a volatile int pointer stops GCC 2.7.2 CSE from folding the access into separate %hi/%lo symbol references and changing the store sequence.
-- `src/GTOS/clip_poly_gouraud.c`, `clip_poly_g`: `*(volatile unsigned char *)&pkt[7]`; `*(volatile unsigned int *)&q->rgb3`; `*(volatile unsigned int *)&va->rgb.w`; `*(volatile unsigned int *)&va->sxy`
-  The zero-input nop GTE opcode triggers the dead zero move before LCV0, the out_base barrier raises out_base priority above plane in global-alloc, and the empty volatile barriers stop backward sched2 from hoisting shift-and-byte-store chains or pointer moves ahead of pkt and rgb packet writes.
+  Qualifying the translation pointer as volatile keeps the translation loads and matrix preparation in their original order across the geometry coprocessor transfers.
+- `src/GTMAIN/license_records_update.c`, `draw_license_test_records`: `int half;`; `int indent;`
+  The layout temporaries indent and half are referenced in another regional build arm of this shared routine.
+- `src/GTOS/clip_poly_gouraud.c`, `clip_poly_g`: `*(volatile unsigned char *)&pkt[7]`; `*(volatile unsigned int *)&q->rgb3`
+  The remaining empty and tied asm barriers preserve out_base allocation priority over plane and stop GCC 2.7.2 backward sched2 from hoisting shift-and-byte-store chains ahead of pkt and rgb packet writes.
 - `src/GTOS/model_draw_clipped.c`, `model_draw_clipped`: `int j;`; `int n_near;` (2 places); `int sw;` (2 places)
-  The pass locals and $23-clobbering and tied memory barriers prevent GCC 2.7.2 backward sched2 from hoisting address calculations and flag loads ahead of dependent ctx packet stores and preserve $s7 register reservation across environment-mapped passes.
-- `src/GTOS/model_draw_unclipped.c`, `model_draw_unclipped`: `*(volatile unsigned int *)&poly->nidx0`; `*(volatile unsigned int *)&poly->nidx1`; `*(volatile unsigned int *)&v3->w.xy` (4 places); `*(volatile unsigned int *)&v3->w.zp` (4 places); `unsigned int cur_w0;`
-  Volatile ctx, poly, and tex vertex and packet word accesses preserve intact 32-bit loads and stores, and the empty memory and tied sh_p1 barriers prevent GCC 2.7.2 backward sched2 from hoisting pointer increments and UV loads ahead of dependent polygon stores.
+  Pass-scoped locals and the remaining tied and empty memory barriers prevent GCC 2.7.2 backward sched2 from hoisting address calculations and flag loads ahead of dependent ctx packet stores in clipped model passes.
+- `src/GTOS/model_draw_unclipped.c`, `model_draw_unclipped`: `*(volatile unsigned int *)&poly->nidx0`; `*(volatile unsigned int *)&poly->nidx1`; `unsigned int cur_w0;`
+  Keeping volatile word accesses on ctx, cp, and poly together with cur_w0 and sh_p1 ordering fences preserves intact 32-bit vertex and packet transfers in the original sequence.
 - `src/common/clip_poly_flat.c`, `clip_poly_flat`: `*(volatile unsigned int *)&q->rgb`; `*(volatile unsigned int *)&q->sxy1`
-  The zero-input nop GTE opcode reproduces the dead zero move before LCV0, the ctc2 extra input balances global-alloc priority so v1 outranks ctx, the out_base and sh_outp_vb barriers preserve global-alloc priority over plane and anchor vert_pool ahead of out_p++ in backward sched2, and volatile rgb and sxy1 packet accesses keep intact word stores.
+  Keeping volatile word stores on q->rgb and q->sxy1 alongside the clipping fences preserves intact 32-bit packet writes and the original polygon clipping sequence.
 - `src/common/spu_set_transfer_mode.c`, `spu_set_transfer_mode`: `if ((unsigned int)mode >= 2) { trans_mode = 0; }`
   Repeating the unsigned range check keeps the comparison predicate live across basic blocks until jump2 folds it, letting GCC 2.7.2 global-alloc preserve the original register assignments.
 
@@ -118,8 +105,8 @@ A test or loop the compiler removes whose presence still shapes the code around 
 
 - `src/GTMAIN/menu_stack_push.c`, `menu_step_slide_transition`: `if (runner->slide_x < 0) { runner->slide = MENU_SCREEN_SLIDE_NONE; }`
   GCC 2.7.2 jump2 cross-jumps the horizontal and vertical slide-reset tails onto one shared store, so removing or making the horizontal test unconditional alters the branch to that shared tail.
-- `src/GTMAIN/race_grid_init.c`, `init_race_state`: `if (!session) { session = (unsigned char *)g_gtmain_session_settings; }`; `if (!slot_p) { slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[0].ctrl_idx; }`; `if (!slot_p) { slot_p = &((RaceInitPlayerRecord *)g_gtmain_player_car_records)[1].ctrl_idx; }`
-  Redundant null-checks on the non-null session and player-record base pointers keep GCC 2.7.2 from folding their field accesses into separate absolute symbol addresses; jump optimization deletes the impossible branches, eliminating all three inline-assembly barriers.
+- `src/GTMAIN/race_grid_init.c`, `init_race_state`: `if (!session) { session = (unsigned char *)g_gtmain_session_settings; }`; `if (!slot_p) { slot_p = &((RacePlayers *)g_gtmain_player_car_records)->player[0].ctrl_idx; }`; `if (!slot_p) { slot_p = &((RacePlayers *)g_gtmain_player_car_records)->player[1].ctrl_idx; }`
+  Redundant null-checks on the non-null session and player-record base pointers keep GCC 2.7.2 from folding their field accesses into separate absolute symbol addresses; jump optimization deletes the impossible branches.
 - `src/GTMAIN/spu_set_cd_audio_enable.c`, `spu_set_cd_audio_enable`: `do { en = en != 0; } while (0);`
   Normalizing en inside a single-iteration do-while block separates the SPU base-register initialization from the register load so GCC 2.7.2 keeps the base pointer in a register instead of folding an absolute address, eliminating the inline-assembly barrier.
 - `src/GTOS/menu_pulse_accent_rgb.c`, `menu_slide_step`: `if (menu->slide_x < 0) { menu->slide = MENU_SCREEN_SLIDE_NONE; }`
@@ -132,28 +119,20 @@ A declaration nothing uses whose presence still changes how the compiler lays ou
 - `src/GTOS/fixed_sqrt.c`, `fixed_sqrt`: `int scratch[2];`
   GCC 2.7.2 reserves eight local stack bytes for the unused automatic array during RTL expansion, keeping the original stack-adjustment delay slots instead of folding the leaf routine frameless.
 
-An operation and its inverse that compute nothing, which the original's code still reflects. (46)
+An operation and its inverse that compute nothing, which the original's code still reflects. (12)
 
-- `src/GTMAIN/course_block_draw.c`, `draw_course_block`: `*(volatile unsigned int *)&p->rgb0` (2 places)
-  Volatile rgb0 word casts preserve intact 32-bit packet color writes, explicit register pins hold p0, gt3_tag, and s01 where reload and global-alloc reassign registers at peak 24-GPR pressure, and tied value barriers prevent loop-invariant hoisting and sched2 load-ALU reordering across GTE transfers.
-- `src/GTMAIN/course_block_draw_clipped.c`, `draw_course_block_clipped`: `*(volatile unsigned int *)&poly->rgb0` (2 places)
-  Volatile rgb0 casts and explicit flg and uv0 locals preserve packed packet stores and register lifetimes, while empty, tied, and $23-clobbering barriers prevent GCC 2.7.2 loop hoisting, sched2 reordering across GTE saves, and $s7 spill rematerialization drift.
 - `src/GTMAIN/render_shadow_mesh.c`, `car_shadow_render`: `*(volatile int *)&mesh->bbox_max`; `*(volatile int *)&mesh->bbox_min`
-  Volatile word loads on bbox_min and bbox_max keep the paired x and y words loaded intact before extracting coordinates, while the empty asm fences preserve instruction scheduling around geometry coprocessor waits.
-- `src/GTMAIN/scene_mesh_draw_clipped.c`, `draw_scene_mesh_clipped`: `*(volatile unsigned int *)&(((ScenePolyGT3 *)pass_r10)->rgb0)`; `*(volatile unsigned int *)&(poly->rgb[0])`
-  Volatile color load stays ordered after the fog lookup.
-- `src/GTMENU/cursor_history_set.c`, `init_input`: `*(volatile unsigned short *)&r.h`; `*(volatile unsigned short *)&r.w`
-  Qualified volatile reads of the inset width and height prevent GCC 2.7.2 CSE from reusing the pre-store values and preserve both original stack halfword loads.
-- `src/GTMENU/draw_car_3d.c`, `draw_car_body_3d`: `*(volatile int *)&model->bbox_max`; `*(volatile int *)&model->bbox_min`; `*(volatile int *)&p1->cam_trans[0]`; `*(volatile unsigned int *)&ctx->u936.ms.env_mat[0]`; `*(volatile unsigned int *)&ctx->u936.ms.env_mat[2]`; `*(volatile unsigned int *)&ctx->u936.ms.env_mat[4]`; `*(volatile unsigned int *)&ctx->u936.ms.env_mat[6]`; `*(volatile unsigned int *)&ctx->u936.ms.env_mat[8]`; `*(volatile unsigned int *)&p1->mv_mat[0]`; `*(volatile unsigned int *)&p1->mv_mat[2]`; `*(volatile unsigned int *)&p1->mv_mat[4]`; `*(volatile unsigned int *)&p1->mv_mat[6]`; `*(volatile unsigned int *)&p1->mv_mat[8]`
-  Volatile word casts on bbox_min, bbox_max, cam_trans, mv_mat, and env_mat force intact paired 32-bit word loads across GTE register transfers and prevent GCC 2.7.2 CSE and sched2 from splitting or hoisting the matrix loads.
-- `src/GTOS/car_body_render.c`, `car_body_render`: `*(volatile int *)&model->bbox_max`; `*(volatile int *)&model->bbox_min`; `*(volatile int *)&p1->cam_trans[0]`; `*(volatile unsigned int *)&ctx->u936.ms.env_mat[0]`; `*(volatile unsigned int *)&ctx->u936.ms.env_mat[2]`; `*(volatile unsigned int *)&ctx->u936.ms.env_mat[4]`; `*(volatile unsigned int *)&ctx->u936.ms.env_mat[6]`; `*(volatile unsigned int *)&ctx->u936.ms.env_mat[8]`; `*(volatile unsigned int *)&p1->mv_mat[0]`; `*(volatile unsigned int *)&p1->mv_mat[2]`; `*(volatile unsigned int *)&p1->mv_mat[4]`; `*(volatile unsigned int *)&p1->mv_mat[6]`; `*(volatile unsigned int *)&p1->mv_mat[8]`
-  Volatile word casts on bbox_min, bbox_max, cam_trans, mv_mat, and env_mat force intact paired 32-bit word loads across GTE register transfers and prevent GCC 2.7.2 CSE and sched2 from splitting or hoisting the matrix loads.
+  Volatile word loads on bbox_min and bbox_max keep the paired x and y words loaded intact before extracting coordinates, while the empty asm fences preserve instruction scheduling around GTE waits.
+- `src/GTMENU/draw_car_3d.c`, `draw_car_body_3d`: `*(volatile int *)&model->bbox_max`; `*(volatile int *)&model->bbox_min`
+  Reading the bounding-box corners as volatile 32-bit words keeps each coordinate pair loaded in one word rather than split halfwords.
+- `src/GTOS/car_body_render.c`, `car_body_render`: `*(volatile int *)&model->bbox_max`; `*(volatile int *)&model->bbox_min`
+  Reading the bounding-box corners as volatile 32-bit words keeps each coordinate pair loaded in one word rather than split halfwords.
 - `src/GTOS/car_shadow_render.c`, `car_shadow_render`: `*(volatile int *)&mesh->bbox_max`; `*(volatile int *)&mesh->bbox_min`
-  Volatile word loads on bbox_min and bbox_max keep the paired x and y words loaded intact before extracting coordinates, while the empty asm fences preserve instruction scheduling around geometry coprocessor waits.
-- `src/GTOS/model_draw_unclipped.c`, `model_draw_unclipped`: `*(void * volatile *)&ctx->sub_head`; `*(volatile unsigned char *)&vp[1].uv.b.u`; `*(volatile unsigned char *)&vp[1].uv.b.v`; `*(volatile unsigned char *)&vp[4].uv.b.u`; `*(volatile unsigned char *)&vp[4].uv.b.v`; `*(volatile unsigned int *)&cp->w.rgb0`; `*(volatile unsigned int *)&cp->w.uv2`; `*(volatile unsigned int *)&ctx->sub_rgb0`
-  Volatile ctx, poly, and tex vertex and packet word accesses preserve intact 32-bit loads and stores, and the empty memory and tied sh_p1 barriers prevent GCC 2.7.2 backward sched2 from hoisting pointer increments and UV loads ahead of dependent polygon stores.
+  Volatile word loads on bbox_min and bbox_max keep the paired x and y words loaded intact before extracting coordinates, while the empty asm fences preserve instruction scheduling around GTE waits.
+- `src/GTOS/model_draw_unclipped.c`, `model_draw_unclipped`: `*(void * volatile *)&ctx->sub_head`; `*(volatile unsigned int *)&cp->w.rgb0`; `*(volatile unsigned int *)&cp->w.uv2`; `*(volatile unsigned int *)&ctx->sub_rgb0`
+  Keeping volatile word accesses on ctx, cp, and poly together with cur_w0 and sh_p1 ordering fences preserves intact 32-bit vertex and packet transfers in the original sequence.
 
-A declaration or form the original's code needs: each plainer one tried compiles differently. (21)
+A declaration or form the original's code needs: each plainer one tried compiles differently. (20)
 
 - `src/GTEND/stream_dat_locate.c`, `stream_dat_select_movie`: `clip = (MovieClip *)(movie * (int)sizeof(MovieClip) + (int)((SystemDat *)g_system_dat_buf)->movie_clips);`
   Offset + base integer add keeps clip in $a0.
@@ -167,9 +146,9 @@ A declaration or form the original's code needs: each plainer one tried compiles
   Emitting a file-scope .extern size directive for g_gtmain_menu_work_area before the routine prevents GNU assembler GP-relaxation fragments from inserting a load-delay nop after the byte load.
 - `src/GTMENU/carinfo_overlay.c`, at file scope: `void car_preview_rotate_yaw(int yaw_delta);`
   The definition takes unsigned short; that prototype compiles differently here.
-- `src/GTMENU/menu_font_draw_char.c`, `menu_font_set_color`: `__asm__ ("swl %1, 0(%2)" : "=m"(((unsigned char *)&g_gtmenu_ascii_font_color)[2]) : "r"(rgb), "r"((unsigned char *)&g_gtmenu_ascii_font_color + 2));`
+- `src/GTMENU/menu_font_draw_char.c`, `menu_font_set_color`: `__asm__ ("swl %1, 0(%2)" : "=m"(*((unsigned char *)&g_gtmenu_ascii_font_color + offsetof(CVECTOR, b))) : "r"(rgb), "r"((unsigned char *)&g_gtmenu_ascii_font_color + offsetof(CVECTOR, b)));`
   Swl at byte 2 writes bytes 0..2, the colour, and leaves the primitive code in byte 3; no C form found emits it.
-- `src/GTMENU/page_widget_alloc.c`, `page_widget_alloc`: `*(PageWidgetBox *)&widget->x = *box;`
+- `src/GTMENU/page_init.c`, `page_widget_alloc`: `*(PageWidgetBox *)&widget->x = *box;`
   Copying a halfword-aligned RECT gives four halfword moves, not these two words.
 - `src/GTOS/clip_poly_ft.c`, `clip_poly_ft`: `__asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));`; `{`
   Unused zero input triggers the dead move $25, $0 emitted before LCV0.
@@ -181,9 +160,7 @@ A declaration or form the original's code needs: each plainer one tried compiles
   The infinite loop with an internal break keeps the exit test at the top of the loop; a plain while loop causes GCC 2.7.2 jump optimization to copy the exit test below the loop body.
 - `src/GTOS/pad_act_update_port.c`, `pad_act_poll_all`: `int bufs;`
   As a pointer, the sum puts the base first in the addu.
-- `src/GTOS/pad_update.c`, `gtos_pad_update`: `if ((one << slot) & present) {`
-  With a literal 1, combine rewrites the test as (present >> slot) & 1.
-- `src/common/clip_poly_flat.c`, `clip_poly_flat`: `__asm__ volatile ("ctc2 %0, $10" : : "r"(w1), "r"(sh_v1_head));`; `__asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));`
+- `src/common/clip_poly_flat.c`, `clip_poly_flat`: `__asm__ volatile ("ctc2 %0, $10" : : "r"(w1), "r"(v1));`; `__asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));`
   Balance global-alloc priority so v1 beats ctx ($a3 vs $t0).
 - `src/lib/cd/sys.c`, at file scope: `extern u_char CD_status;`
   Declaring extern u_char CD_status causes the PSX SDK 3.7 compiler to emit an unsigned byte load matching the retail library object, whereas the signed int definition emits a word load.
@@ -198,23 +175,28 @@ An explicit register pin (`__asm__` register specifier on a declaration) that fo
   Explicit register pins on dist_sq, spd0, and spd1 prevent GCC 2.7.2 global-alloc from reassigning saved registers under peak pressure in the AI steering and braking branches.
 - `src/GTMAIN/ai_drive_race.c`, `ai_sample_lookahead`: `register int dx __asm__("$5");`; `register int dy __asm__("$4");`
   Global-alloc priority puts ay/min in $a0/$a1 before dx/dy without pins.
+- `src/GTMAIN/championship_standings_draw.c`, `sort_car_by_camera_distance`: `register int dx __asm__("$4");`
+  Pinning dx to $4 preserves GCC 2.7.2 register allocation across the camera-distance calculation after removing the dz pin.
 - `src/GTMAIN/course_block_draw.c`, `draw_course_block`: `register CourseBlockSubdivVert *p0 __asm__("$6") = stk[0];`; `register unsigned int gt3_tag __asm__("$23") = 0x09000000;`; `register unsigned int s01 __asm__("$3");`
-  Volatile rgb0 word casts preserve intact 32-bit packet color writes, explicit register pins hold p0, gt3_tag, and s01 where reload and global-alloc reassign registers at peak 24-GPR pressure, and tied value barriers prevent loop-invariant hoisting and sched2 load-ALU reordering across GTE transfers.
+  Explicit register pins on p0, gt3_tag, and s01 preserve GCC 2.7.2 reload and global-alloc assignments under peak 24-GPR pressure, and the remaining tied and empty asm barriers prevent loop-invariant hoisting and sched2 load-ALU reordering across GTE transfers.
 - `src/GTMAIN/scene_mesh_draw.c`, `draw_scene_mesh`: `register unsigned int cur_hdr __asm__("$3");`
-  Pinning cur_hdr to $3 preserves packet-header allocation across passes, while the tied pkt_len barrier and empty volatile barrier stop GCC 2.7.2 loop-invariant hoisting of packet-length constants and preserve instruction scheduling.
+  Pinning cur_hdr to $3 preserves packet-header allocation across passes, while the remaining tied and empty asm barriers stop GCC 2.7.2 loop-invariant hoisting and preserve instruction scheduling around GTE transfers.
 - `src/GTMAIN/scene_mesh_draw_clipped.c`, `draw_scene_mesh_clipped`: `register int nf_val __asm__("$23") = *(int *)&nofog_spill;`; `register int rtpt_flag __asm__("$17");`
-- `src/GTMAIN/wheel_contacts.c`, `update_wheel_contacts`: `register int amp __asm__("$2") = wheel->ripple_amp;`
-  Pinned register locals and direct query access preserve the register assignment and load placement around the wheel ripple division, though the exact original source form is still open.
+  Explicit register pins on rtpt_flag and nf_val and the remaining tied and empty asm barriers preserve load order and register assignment across clipped scene mesh passes around GTE vertex saves.
 - `src/GTMENU/kanji_vram_cache.c`, `init_kanji_vram_cache`: `register KanjiVramCacheBuf *tb __asm__("$6");`
 - `src/common/draw_rect_outline.c`, `draw_rect_outline`: `register int y0 __asm__("$4") = w0 >> 16;`
   Pinning y0 to $4 preserves GCC 2.7.2 register allocation across the packed coordinate unpack and LINE_F2 vertex stores.
 - `src/common/exec_image.c`, `exec_image`: `register int (*bios)(struct EXEC *, int, int) __asm__("$10");`
   Pinning bios to $10 implements the PlayStation BIOS A(0x43) vector dispatch convention ($t2 = 0xa0, $t1 = 0x43) inside the stack-copied Exec trampoline while main RAM is overwritten.
 
-An empty inline assembly barrier or tied-operand steering shim that emits no instruction of its own and exists only to constrain the compiler. (154)
+An empty inline assembly barrier or tied-operand steering shim that emits no instruction of its own and exists only to constrain the compiler. (151)
 
-- `src/GTMAIN/course_block_draw.c`, `draw_course_block`: `__asm__ volatile ("" : "=r"(clut) : "0"(clut));`; `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(hd_cp) : "0"(hd_cp));`; `__asm__ volatile ("" : "=r"(pass_i6) : "0"(pass_i6));`; `__asm__ volatile ("" : "=r"(pass_subdiv_depth) : "0"(pass_subdiv_depth));`; `__asm__ volatile ("" : "=r"(pass_uv0_8) : "0"(pass_uv0_8));`; `__asm__ volatile ("" : "=r"(q) : "0"(q));`; `__asm__ volatile ("" : "=r"(tpage) : "0"(tpage));`
-- `src/GTMAIN/course_block_draw_clipped.c`, `draw_course_block_clipped`: `__asm__ ("" : "=r"(near_z) : "0"(near_z));`; `__asm__ ("" : "=r"(pass_count_flg) : "0"(pass_count_flg));`; `__asm__ ("" : "=r"(pass_flg_near_z) : "0"(pass_flg_near_z));`; `__asm__ ("" : "=r"(pass_ft4_nz_scr_h) : "0"(pass_ft4_nz_scr_h));`; `__asm__ ("" : : : "$23");`; `__asm__ volatile ("" : "=r"(ath) : "0"(ath));` (2 places); `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(idx) : "0"(idx));` (4 places); `__asm__ volatile ("" : "=r"(pass_ft3_flg_tpage) : "0"(pass_ft3_flg_tpage));`; `__asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));`; `__asm__ volatile ("" : "=r"(verts) : "0"(verts));` (2 places); `__asm__ volatile ("" : "=r"(verts_shared_p) : "0"(verts_shared_p));` (2 places); `__asm__ volatile ("" : : : "memory");`; `__asm__ volatile ("");` (4 places)
+- `src/GTMAIN/championship_standings_draw.c`, `load_race_car_models`: `__asm__("" : : "r"(q));`
+  The input-only empty asm on q keeps the advanced pointer live across the call so GCC 2.7.2 combine does not fold the page advance into the argument copy.
+- `src/GTMAIN/championship_standings_draw.c`, `tint_car_palette`: `__asm__ ("" : "=r"(texel) : "0"(texel), "r"(&s[x]));`
+  Tied empty asm on the load temp (output texel, inputs '0'(texel) and 'r'(&s[x])) blocks cse.c's set-swap and combine's load-into-copy merge.
+- `src/GTMAIN/course_block_draw.c`, `draw_course_block`: `__asm__ volatile ("" : "=r"(clut) : "0"(clut));`; `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(hd_cp) : "0"(hd_cp));`; `__asm__ volatile ("" : "=r"(pass_i6) : "0"(pass_i6));`; `__asm__ volatile ("" : "=r"(q) : "0"(q));`; `__asm__ volatile ("" : "=r"(tpage) : "0"(tpage));`
+- `src/GTMAIN/course_block_draw_clipped.c`, `draw_course_block_clipped`: `__asm__ ("" : "=r"(near_or_height) : "0"(near_or_height));`; `__asm__ ("" : "=r"(near_z) : "0"(near_z));`; `__asm__ ("" : "=r"(pass_count_flg) : "0"(pass_count_flg));`; `__asm__ ("" : "=r"(pass_flg_near_z) : "0"(pass_flg_near_z));`; `__asm__ ("" : : : "$23");`; `__asm__ volatile ("" : "=r"(ath) : "0"(ath));` (2 places); `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(idx) : "0"(idx));` (4 places); `__asm__ volatile ("" : "=r"(verts) : "0"(verts));` (4 places); `__asm__ volatile ("" : : : "memory");`; `__asm__ volatile ("");` (4 places)
 - `src/GTMAIN/course_block_matrix.c`, `setup_course_block_matrix`: `__asm__ ("" : "=r"(k4) : "0"(k4), "r"(k5));`; `__asm__ ("" : "=r"(lm) : "0"(lm), "r"(s));`; `__asm__ ("" : "=r"(q1) : "0"(q1), "r"(k2));`; `__asm__ ("" : : "r"(b0), "r"(b1));`; `__asm__ ("" : : "r"(l0), "r"(l1), "r"(l1), "r"(l1));`; `__asm__ volatile ("");`
   Same backward sched2 priority inversion on row 1.
 - `src/GTMAIN/prize_screens.c`, `prize_result_init`: `__asm__("" : "=r"(menu) : "0"(&g_gtmain_prize_credit_screen));`
@@ -223,10 +205,9 @@ An empty inline assembly barrier or tied-operand steering shim that emits no ins
   Block sched2 from hoisting m[1] ahead of -c418 across the 3-cycle load-use delay.
 - `src/GTMAIN/render_shadow_mesh.c`, `car_shadow_render`: `__asm__ ("" : "=r"(qv) : "0"(qv));`; `__asm__ ("" : "=r"(v) : "0"(v));`; `__asm__ ("" : : "r"(ot));`; `__asm__ ("" : : "r"(shift));`; `__asm__ ("" : : "r"(sz3));`; `__asm__ volatile ("");` (3 places)
 - `src/GTMAIN/scene_mesh_draw.c`, `draw_scene_mesh`: `__asm__ volatile ("" : "=r"(pkt_len) : "0"(pkt_len));` (3 places); `__asm__ volatile ("");` (8 places)
-  Pinning cur_hdr to $3 preserves packet-header allocation across passes, while the tied pkt_len barrier and empty volatile barrier stop GCC 2.7.2 loop-invariant hoisting of packet-length constants and preserve instruction scheduling.
-- `src/GTMAIN/scene_mesh_draw_clipped.c`, `draw_scene_mesh_clipped`: `__asm__ volatile ("" : "=r"(flg) : "0"(flg));`; `__asm__ volatile ("" : "=r"(ot_shared) : "0"(ot_shared));` (3 places); `__asm__ volatile ("" : "=r"(pass_flg) : "0"(pass_flg));`; `__asm__ volatile ("" : "=r"(pass_o0) : "0"(pass_o0));`; `__asm__ volatile ("" : "=r"(pass_r14) : "0"(pass_r14));` (2 places); `__asm__ volatile ("" : "=r"(pass_vert_off) : "0"(pass_vert_off));` (2 places); `__asm__ volatile ("" : "=r"(spkt) : "0"(spkt));`; `__asm__ volatile ("" : "=r"(tpage_hi) : "0"(tpage_hi));`; `__asm__ volatile ("" : "=r"(vert_byte_off) : "0"(vert_byte_off));`; `__asm__ volatile ("" : "=r"(verts) : "0"(verts));` (4 places)
+- `src/GTMAIN/scene_mesh_draw_clipped.c`, `draw_scene_mesh_clipped`: `__asm__ volatile ("" : "=r"(flg) : "0"(flg));`; `__asm__ volatile ("" : "=r"(ot_shared) : "0"(ot_shared));` (3 places); `__asm__ volatile ("" : "=r"(pass_flg) : "0"(pass_flg));`; `__asm__ volatile ("" : "=r"(pass_o0) : "0"(pass_o0));`; `__asm__ volatile ("" : "=r"(pass_r14) : "0"(pass_r14));` (2 places); `__asm__ volatile ("" : "=r"(spkt) : "0"(spkt));`; `__asm__ volatile ("" : "=r"(vert_byte_off) : "0"(vert_byte_off));`; `__asm__ volatile ("" : "=r"(vertex_offset) : "0"(vertex_offset));` (2 places); `__asm__ volatile ("" : "=r"(verts) : "0"(verts));` (4 places)
 - `src/GTMAIN/sky_draw_mesh.c`, `draw_sky_mesh`: `__asm__ volatile ("" : : "r"(0));` (4 places)
-  Zero-input barriers inside SKY_QUAD_LOOP preserve the four dead zero moves across quad passes.
+  Zero-input barriers inside SKY_QUAD_LOOP preserve the four dead zero moves across quad passes where plain loop-boundary rewrites drop them.
 - `src/GTMAIN/tex_table_load_tims.c`, `tex_table_load_tims`: `__asm__ ("" : : "r" (name), "r" (i * 20));`
   The input-only empty barrier keeps both name and the 20-byte stride live across the pointer arithmetic so GCC 2.7.2 preserves the original loop induction register assignment and add order.
 - `src/GTMAIN/tune_icon_menu_reset.c`, `setup_page_draw`: `__asm__ ("" : "=r"(y) : "0"(y) : "memory");`
@@ -246,8 +227,8 @@ An empty inline assembly barrier or tied-operand steering shim that emits no ins
 - `src/GTOS/clip_poly_gouraud.c`, `clip_poly_gt`: `__asm__ ("" : "=r"(out_p) : "0"(out_p), "r"(new_v));`; `__asm__ ("" : : "r"(out_base), "r"(out_base));`; `__asm__ volatile ("");` (5 places)
   Anchor vert_pool load ahead of out_p++ in backward sched2.
 - `src/GTOS/model_draw_clipped.c`, `model_draw_clipped`: `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(tpage) : "0"(tpage));` (2 places); `__asm__ volatile ("" : : : "memory");` (9 places); `__asm__ volatile ("" : : : "memory", "$23");` (3 places); `__asm__ volatile ("");`
-  The pass locals and $23-clobbering and tied memory barriers prevent GCC 2.7.2 backward sched2 from hoisting address calculations and flag loads ahead of dependent ctx packet stores and preserve $s7 register reservation across environment-mapped passes.
+  Pass-scoped locals and the remaining tied and empty memory barriers prevent GCC 2.7.2 backward sched2 from hoisting address calculations and flag loads ahead of dependent ctx packet stores in clipped model passes.
 - `src/GTOS/model_draw_unclipped.c`, `model_draw_unclipped`: `__asm__ volatile ("" : "=r"(sh_p1) : "0"(sh_p1));` (2 places); `__asm__ volatile ("" : : : "memory");` (15 places)
-  Volatile ctx, poly, and tex vertex and packet word accesses preserve intact 32-bit loads and stores, and the empty memory and tied sh_p1 barriers prevent GCC 2.7.2 backward sched2 from hoisting pointer increments and UV loads ahead of dependent polygon stores.
-- `src/common/clip_poly_flat.c`, `clip_poly_flat`: `__asm__ ("" : "=r"(sh_outp_vb) : "0"(sh_outp_vb), "r"(new_v));`; `__asm__ ("" : : "r"(out_base), "r"(out_base));`; `__asm__ volatile ("");` (2 places)
+  Keeping volatile word accesses on ctx, cp, and poly together with cur_w0 and sh_p1 ordering fences preserves intact 32-bit vertex and packet transfers in the original sequence.
+- `src/common/clip_poly_flat.c`, `clip_poly_flat`: `__asm__ ("" : "=r"(out_p) : "0"(out_p), "r"(new_v));`; `__asm__ ("" : : "r"(out_base), "r"(out_base));`; `__asm__ volatile ("");` (2 places)
   Anchor vert_pool load ahead of out_p++ in backward sched2.

@@ -11,11 +11,13 @@ void begin_page_anchor(MenuNode *node)
 {
     MenuPayload *data = node->data;
     PageAnchorState *state;
+    MenuNode **pending;
 
     if (!data->active) {
         data->active = -1;
         state = (PageAnchorState *)&g_gtmenu_page_parse_flags;
-        state->pending = node;
+        pending = &state->pending;
+        *pending = node;
         state->flags |= 0x100;
     }
 }

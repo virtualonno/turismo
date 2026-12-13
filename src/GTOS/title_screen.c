@@ -11,16 +11,11 @@ int title_screen_done(void)
     return g_gtos_title_exit_flag;
 }
 
-extern int g_gtos_title_cursor_blink_frame;
 extern int g_gtos_title_cursor_index;
 extern int g_gtos_title_idle_demo_timer;
-extern int g_gtos_title_exit_flag;
 extern KeyRepeat g_key_repeat_default;
-extern struct OtNode g_gtos_title_ot_node;
+static struct OtNode g_gtos_title_ot_node;
 extern char g_gtos_title_next_action;
-extern char g_gtos_ot_double_buf[];
-extern unsigned char g_gtos_gpu_pkt_pool0[3][0x10000];
-extern char g_gtos_gpu_pkt_pool1[];
 
 void start_demo(void);
 void reset_pad(void);
@@ -47,7 +42,7 @@ retry:
 #endif
     g_key_repeat_default.delay = 30;
     g_key_repeat_default.repeat = 10;
-    ot_init_buffers((u_long *)g_gtos_ot_double_buf, (u_long *)(g_gtos_ot_double_buf + 0x5000), 0x1400);
+    ot_init_buffers((u_long *)g_gtos_ot_double_buf, &((u_long *)g_gtos_ot_double_buf)[0x1400], 0x1400);
     prim_buf_init((char *)g_gtos_gpu_pkt_pool0, g_gtos_gpu_pkt_pool1, 0x10000);
 #ifdef VERSION_US
     disp_init_mode(22);
@@ -102,7 +97,6 @@ void display_mask_off(void)
 }
 
 #ifdef VERSION_US
-extern unsigned char g_gtos_us_selected_language;
 extern unsigned char g_gtos_us_boot_resume_target;
 extern char g_gtos_us_menu_entered_flag;
 #define g_gtos_title_next_action g_gtos_us_boot_resume_target
@@ -110,7 +104,6 @@ extern char g_gtos_us_menu_entered_flag;
 #define g_gtos_title_cursor_index g_gtos_title_cursor_index
 #define REGION_MODE g_gtos_us_selected_language
 #elif defined(VERSION_EU)
-extern unsigned char g_gtos_eu_selected_language;
 extern unsigned char g_gtos_eu_boot_resume_target;
 extern char g_gtos_eu_menu_entered_flag;
 #define g_gtos_title_next_action g_gtos_eu_boot_resume_target

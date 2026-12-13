@@ -132,7 +132,6 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
     int sh_n_code;
     void *sh_v1_head;
     int sh_dr_tail;
-    int sh_code_cm0;
     int ret;
     int count;
     int clip_and;
@@ -145,7 +144,8 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
     int plane;
     unsigned int mask;
 
-    __asm__ volatile (".set noreorder; lwc2 $0, 324(%0); lwc2 $1, 328(%0); .set reorder" : : "r"(ctx));
+    __asm__ volatile (".set noreorder; lwc2 $0, %0; lwc2 $1, %1; .set reorder"
+                      : : "m"(ctx->verts[0].pos.w[0]), "m"(ctx->verts[0].pos.w[1]));
     clip_or = 0;
     clip_and = -1;
     GTE_RTPS();
@@ -168,6 +168,7 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
 
     while (count != 0) {
         int vx, vy, vz;
+        unsigned int code;
         int dl, dt, db;
 
         GTE_MFC2(9, vx);
@@ -187,14 +188,14 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
         /* kept: unused zero input triggers the dead move $25, $0 emitted before LCV0 */
         __asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));
 
-        sh_code_cm0 = (unsigned int)vz >> 31;
+        code = (unsigned int)vz >> 31;
         vp->dist[0] = vz;
         vp->dist[1] = dl;
         if (dl < 0)
-            sh_code_cm0 |= 2;
+            code |= 2;
         vp->dist[2] = sh_dr_tail;
         if (sh_dr_tail < 0)
-            sh_code_cm0 |= 4;
+            code |= 4;
 
         GTE_MFC2(9, dt);
         GTE_MFC2(10, db);
@@ -206,13 +207,13 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
 
         vp[-1].dist[3] = dt;
         if (dt < 0)
-            sh_code_cm0 |= 8;
+            code |= 8;
         vp[-1].dist[4] = db;
         if (db < 0)
-            sh_code_cm0 |= 0x10;
-        vp[-1].outcode = sh_code_cm0;
-        clip_or |= sh_code_cm0;
-        clip_and &= sh_code_cm0;
+            code |= 0x10;
+        vp[-1].outcode = code;
+        clip_or |= code;
+        clip_and &= code;
     }
 
     ctx->clip_or = clip_or;
@@ -276,7 +277,7 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
                         vp = (GouraudClipVert *)(int)((GouraudClipVert *)sh_v1_head)->dist[plane];
                         diff = d0 - (int)vp;
                         if (d0 != 0) {
-                            int w0;
+                            int w0, w1, cm0;
                             int h, nz;
                             int db;
                             unsigned int ncode;
@@ -286,27 +287,27 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
                             GTE_MTC2(0, 0);
                             GTE_MTC2(1, 4096);
                             w0 = v0->pos.w[0];
-                            sh_code_cm0 = ((GouraudClipVert *)sh_v1_head)->pos.w[0];
+                            w1 = ((GouraudClipVert *)sh_v1_head)->pos.w[0];
                             GTE_RTPS();
 
                             GTE_CTC2(8, w0);
-                            GTE_CTC2(10, sh_code_cm0);
+                            GTE_CTC2(10, w1);
                             w0 &= 0xffff0000;
-                            sh_code_cm0 &= 0xffff;
-                            w0 |= sh_code_cm0;
+                            w1 &= 0xffff;
+                            w0 |= w1;
                             GTE_CTC2(9, w0);
                             w0 = v0->pos.w[1];
-                            sh_code_cm0 = ((GouraudClipVert *)sh_v1_head)->pos.w[1];
+                            w1 = ((GouraudClipVert *)sh_v1_head)->pos.w[1];
                             GTE_CTC2_MEM(11, w0);
-                            GTE_CTC2(12, sh_code_cm0);
+                            GTE_CTC2(12, w1);
 
                             h = ctx->geom_screen;
-                            GTE_MFC2(24, sh_code_cm0);
+                            GTE_MFC2(24, w1);
                             GTE_CTC2(26, h);
-                            sh_code_cm0 >>= 4;
+                            w1 >>= 4;
                             {
-                                int vxy1 = (4096 - sh_code_cm0) & 0xffff;
-                                w0 = sh_code_cm0;
+                                int vxy1 = (4096 - w1) & 0xffff;
+                                w0 = w1;
                                 __asm__ volatile (".set noreorder; mtc2 %1, $2; mtc2 %0, $3; .set reorder"
                                                   : "=r"(w0) : "r"(vxy1), "0"(w0));
                             }
@@ -320,7 +321,7 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
                             GTE_MFC2(9, w0);
                             GTE_MFC2(10, vp);
                             GTE_MFC2(11, nz);
-                            GTE_MTC2(8, sh_code_cm0);
+                            GTE_MTC2(8, w1);
                             new_v->pos.s.x = w0;
                             if (plane == 0)
                                 nz = ctx->near_z;
@@ -328,24 +329,24 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
                             new_v->pos.s.z = nz;
                             GTE_CTC2(4, 4096);
                             GTE_LOAD_V0(new_v);
-                            sh_code_cm0 = ctx->color_mat[0];
+                            cm0 = ctx->color_mat[0];
                             vp = (GouraudClipVert *)ctx->color_mat[1];
                             GTE_RTPS();
 
                             GTE_LOAD_MAT5(ctx->light_mat, 8, 9, 10, 11, 12);
 
-                            GTE_CTC2(16, sh_code_cm0);
+                            GTE_CTC2(16, cm0);
                             GTE_SWC2_NR(14, new_v->sxy);
                             GTE_CTC2(17, vp);
-                            sh_code_cm0 = ctx->color_mat[2];
+                            cm0 = ctx->color_mat[2];
                             vp = (GouraudClipVert *)ctx->color_mat[3];
                             GTE_LLV0();
 
-                            GTE_CTC2_MEM(18, sh_code_cm0);
-                            sh_code_cm0 = ctx->color_mat[4];
+                            GTE_CTC2_MEM(18, cm0);
+                            cm0 = ctx->color_mat[4];
                             GTE_CTC2(19, vp);
-                            GTE_CTC2(20, sh_code_cm0);
-                            GTE_MFC2_NR(9, sh_code_cm0);
+                            GTE_CTC2(20, cm0);
+                            GTE_MFC2_NR(9, cm0);
                             GTE_MFC2(10, vp);
                             out_base = ctx->list_in;
                             out_p[-1] = new_v;
@@ -364,10 +365,10 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
                             }
                             GTE_MFC2_NR(9, w0);
                             GTE_MFC2(10, db);
-                            ncode = (sh_code_cm0 < 0) ? 2 : 0;
+                            ncode = (cm0 < 0) ? 2 : 0;
                             GTE_DPCS();
 
-                            new_v->dist[1] = sh_code_cm0;
+                            new_v->dist[1] = cm0;
                             new_v->dist[2] = (int)vp;
                             if ((int)vp < 0)
                                 ncode |= 4;
@@ -445,8 +446,8 @@ int clip_poly_g(GouraudClipPolyCtx *ctx)
                 /* kept: prevent backward sched2 from sinking head++/tail-- below va loads */
                 __asm__ volatile ("");
                 {
-                    unsigned int c = *(volatile unsigned int *)&va->rgb.w;
-                    unsigned int s = *(volatile unsigned int *)&va->sxy;
+                    unsigned int s = va->sxy;
+                    unsigned int c = va->rgb.w;
                     q->rgb1 = c;
                     q->sxy1 = s;
                 }
@@ -521,7 +522,6 @@ restore:
 
 int clip_poly_gt(GouraudClipPolyCtx *ctx)
 {
-    int sh_code_cm0;
     int ret;
     int count;
     int clip_and;
@@ -534,7 +534,8 @@ int clip_poly_gt(GouraudClipPolyCtx *ctx)
     int plane;
     unsigned int mask;
 
-    __asm__ volatile (".set noreorder; lwc2 $0, 324(%0); lwc2 $1, 328(%0); .set reorder" : : "r"(ctx));
+    __asm__ volatile (".set noreorder; lwc2 $0, %0; lwc2 $1, %1; .set reorder"
+                      : : "m"(ctx->verts[0].pos.w[0]), "m"(ctx->verts[0].pos.w[1]));
     clip_or = 0;
     clip_and = -1;
     GTE_RTPS();
@@ -557,6 +558,7 @@ int clip_poly_gt(GouraudClipPolyCtx *ctx)
 
     while (count != 0) {
         int vx, vy, vz;
+        unsigned int code;
         int dl, dr, dt, db;
 
         GTE_MFC2(9, vx);
@@ -576,14 +578,14 @@ int clip_poly_gt(GouraudClipPolyCtx *ctx)
         /* kept: unused zero input triggers the dead move $25, $0 emitted before LCV0 */
         __asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));
 
-        sh_code_cm0 = (unsigned int)vz >> 31;
+        code = (unsigned int)vz >> 31;
         vp->dist[0] = vz;
         vp->dist[1] = dl;
         if (dl < 0)
-            sh_code_cm0 |= 2;
+            code |= 2;
         vp->dist[2] = dr;
         if (dr < 0)
-            sh_code_cm0 |= 4;
+            code |= 4;
 
         GTE_MFC2(9, dt);
         GTE_MFC2(10, db);
@@ -595,13 +597,13 @@ int clip_poly_gt(GouraudClipPolyCtx *ctx)
 
         vp[-1].dist[3] = dt;
         if (dt < 0)
-            sh_code_cm0 |= 8;
+            code |= 8;
         vp[-1].dist[4] = db;
         if (db < 0)
-            sh_code_cm0 |= 0x10;
-        vp[-1].outcode = sh_code_cm0;
-        clip_or |= sh_code_cm0;
-        clip_and &= sh_code_cm0;
+            code |= 0x10;
+        vp[-1].outcode = code;
+        clip_or |= code;
+        clip_and &= code;
     }
 
     ctx->clip_or = clip_or;
@@ -664,7 +666,7 @@ int clip_poly_gt(GouraudClipPolyCtx *ctx)
                         vp = (GouraudClipVert *)(int)v1->dist[plane];
                         diff = d0 - (int)vp;
                         if (d0 != 0) {
-                            int w0;
+                            int w0, w1, cm0;
                             int h, nz;
                             int db;
                             unsigned int ncode;
@@ -674,27 +676,27 @@ int clip_poly_gt(GouraudClipPolyCtx *ctx)
                             GTE_MTC2(0, 0);
                             GTE_MTC2(1, 4096);
                             w0 = v0->pos.w[0];
-                            sh_code_cm0 = v1->pos.w[0];
+                            w1 = v1->pos.w[0];
                             GTE_RTPS();
 
                             GTE_CTC2(8, w0);
-                            GTE_CTC2(10, sh_code_cm0);
+                            GTE_CTC2(10, w1);
                             w0 &= 0xffff0000;
-                            sh_code_cm0 &= 0xffff;
-                            w0 |= sh_code_cm0;
+                            w1 &= 0xffff;
+                            w0 |= w1;
                             GTE_CTC2(9, w0);
                             w0 = v0->pos.w[1];
-                            sh_code_cm0 = v1->pos.w[1];
+                            w1 = v1->pos.w[1];
                             GTE_CTC2_MEM(11, w0);
-                            GTE_CTC2(12, sh_code_cm0);
+                            GTE_CTC2(12, w1);
 
                             h = ctx->geom_screen;
-                            GTE_MFC2(24, sh_code_cm0);
+                            GTE_MFC2(24, w1);
                             GTE_CTC2(26, h);
-                            sh_code_cm0 >>= 4;
+                            w1 >>= 4;
                             {
-                                int vxy1 = (4096 - sh_code_cm0) & 0xffff;
-                                w0 = sh_code_cm0;
+                                int vxy1 = (4096 - w1) & 0xffff;
+                                w0 = w1;
                                 __asm__ volatile (".set noreorder; mtc2 %1, $2; mtc2 %0, $3; .set reorder"
                                                   : "=r"(w0) : "r"(vxy1), "0"(w0));
                             }
@@ -718,7 +720,7 @@ int clip_poly_gt(GouraudClipPolyCtx *ctx)
                             GTE_MFC2_NR(9, w0);
                             GTE_MFC2(10, vp);
                             GTE_MFC2(11, nz);
-                            GTE_MTC2(8, sh_code_cm0);
+                            GTE_MTC2(8, w1);
                             new_v->pos.s.x = w0;
                             if (plane == 0)
                                 nz = ctx->near_z;
@@ -734,24 +736,24 @@ int clip_poly_gt(GouraudClipPolyCtx *ctx)
                                 new_v->uv.s.u = nu;
                                 new_v->uv.s.v = nv;
                             }
-                            sh_code_cm0 = ctx->color_mat[0];
+                            cm0 = ctx->color_mat[0];
                             vp = (GouraudClipVert *)ctx->color_mat[1];
                             GTE_RTPS();
 
                             GTE_LOAD_MAT5(ctx->light_mat, 8, 9, 10, 11, 12);
 
-                            GTE_CTC2(16, sh_code_cm0);
+                            GTE_CTC2(16, cm0);
                             GTE_SWC2_NR(14, new_v->sxy);
                             GTE_CTC2(17, vp);
-                            sh_code_cm0 = ctx->color_mat[2];
+                            cm0 = ctx->color_mat[2];
                             vp = (GouraudClipVert *)ctx->color_mat[3];
                             GTE_LLV0();
 
-                            GTE_CTC2_MEM(18, sh_code_cm0);
-                            sh_code_cm0 = ctx->color_mat[4];
+                            GTE_CTC2_MEM(18, cm0);
+                            cm0 = ctx->color_mat[4];
                             GTE_CTC2(19, vp);
-                            GTE_CTC2(20, sh_code_cm0);
-                            GTE_MFC2_NR(9, sh_code_cm0);
+                            GTE_CTC2(20, cm0);
+                            GTE_MFC2_NR(9, cm0);
                             GTE_MFC2(10, vp);
                             out_base = ctx->list_in;
                             out_p[-1] = new_v;
@@ -771,10 +773,10 @@ int clip_poly_gt(GouraudClipPolyCtx *ctx)
                             }
                             GTE_MFC2_NR(9, w0);
                             GTE_MFC2(10, db);
-                            ncode = (sh_code_cm0 < 0) ? 2 : 0;
+                            ncode = (cm0 < 0) ? 2 : 0;
                             GTE_DPCS();
 
-                            new_v->dist[1] = sh_code_cm0;
+                            new_v->dist[1] = cm0;
                             new_v->dist[2] = (int)vp;
                             if ((int)vp < 0)
                                 ncode |= 4;

@@ -23,10 +23,6 @@ void course_movie_frame_done(void)
 }
 
 extern Movie g_gtos_preview_movie_ctx;
-extern char g_gtos_preview_movie_ring_q[];
-extern char g_gtos_preview_movie_active;
-extern int g_gtos_preview_movie_dct_buf;
-extern int g_gtos_preview_movie_rl_buf;
 void movie_init(Movie *movie, int is24);
 void movie_set_ring(int capacity, u_long **frames);
 void movie_set_rl_buffers(u_long *buf0, u_long *buf1);

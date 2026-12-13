@@ -134,7 +134,7 @@ int draw_car_model(struct CarModelRenderCtx *out, struct CarRenderInput *in, int
         out->location = location;
         out->flags = in->flags;
         i = 0;
-    loop: {
+        do {
             int steering, heading, angle;
             if (!(i & 2)) {
                 steering = -in->steer;
@@ -156,8 +156,7 @@ int draw_car_model(struct CarModelRenderCtx *out, struct CarRenderInput *in, int
             in->wheels[i].pos = out->wheel;
             wheel_mesh_render((struct RenderCtx *)out, in->wheels[i].scale << 4, detail);
             i++;
-        }
-        if (i < 4) goto loop;
+        } while (i < 4);
     }
     if ((unsigned int)result < 2) {
         out->placement = in->farPlacement;

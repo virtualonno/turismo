@@ -1,3 +1,9 @@
+static unsigned char **g_cd_ring_ptrs;
+static unsigned char *g_cd_ring_cur_dst;
+static int g_cd_ring_write_idx;
+static int g_cd_ring_queued_cnt;
+static int g_cd_ring_rem_sectors;
+
 #include <sys/types.h>
 #include <libapi.h>
 #include <libcd.h>
@@ -32,8 +38,6 @@ int cd_lz_sector_cb(void)
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern unsigned char g_gtos_cd_drive_ready_state;
-extern int g_gtos_cd_read_cur_lba;
 int cd_is_idle();
 void cd_read_start_lba(int start_lba);
 int cd_set_sector_cb(int);
@@ -64,30 +68,25 @@ int cd_lz_wait_sector(void)
 {
     int queued;
     int idle;
-    int result;
 
     queued = g_cd_ring_queued_cnt;
     idle = 0;
-    if (queued != 0) {
-        goto consume_sector;
+    if (queued == 0) {
+        do {
+            idle = cd_is_idle();
+        } while (idle == 0 && g_cd_ring_queued_cnt == 0);
+        if (g_cd_ring_queued_cnt == 0)
+            return -1;
     }
-    do {
-        idle = cd_is_idle();
-    } while (idle == 0 && g_cd_ring_queued_cnt == 0);
-    if (g_cd_ring_queued_cnt != 0) {
-consume_sector:
-        EnterCriticalSection();
-        g_cd_ring_queued_cnt -= 0x1;
-        ExitCriticalSection();
-        if (idle != 0 && g_cd_ring_rem_sectors != 0) {
-            cd_read_start_lba(g_gtos_cd_read_cur_lba);
-            result = 0;
-        } else {
-            result = 0;
-        }
-    } else {
-        result = -1;
+    EnterCriticalSection();
+    g_cd_ring_queued_cnt -= 0x1;
+    ExitCriticalSection();
+    if (idle != 0 && g_cd_ring_rem_sectors != 0) {
+        cd_read_start_lba(g_gtos_cd_read_cur_lba);
     }
-    return result;
+    return 0;
 }
 #endif
+
+#define CD_RING_STATIC_STORAGE
+#include "cd_read_lz_stream.inc"

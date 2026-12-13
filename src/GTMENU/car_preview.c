@@ -5,7 +5,7 @@
 #include "rotary_car.h"
 #include "gtmenu_internal.h"
 
-extern CarPreviewSlot g_gtmenu_car_preview_slots[16];
+extern CarModelLoadEntry g_gtmenu_car_preview_slots[16];
 extern char g_gtmenu_car_model_mem_buf[];
 int get_car_color_count_gtmenu(int car_index);
 int load_car_slots(CarModelLoadEntry *slots, int count, void **bufs, void *tex_buf);
@@ -16,16 +16,16 @@ static void load_car_preview_slots(int car_index, int load_flags)
     char *ptr;
     int i;
     int v;
-    CarPreviewSlot *p;
+    CarModelLoadEntry *p;
 
     for (i = 0; i < 16; i++) {
-        g_gtmenu_car_preview_slots[i].color_index = i;
-        g_gtmenu_car_preview_slots[i].car_index = car_index;
+        g_gtmenu_car_preview_slots[i].color = i;
+        g_gtmenu_car_preview_slots[i].id = car_index;
     }
     ptr = g_gtmenu_car_model_mem_buf;
     v = get_car_color_count_gtmenu(car_index);
     p = g_gtmenu_car_preview_slots;
-    load_car_slots((CarModelLoadEntry *)p, v, (void **)&ptr, buf);
+    load_car_slots(p, v, (void **)&ptr, buf);
     g_gtmenu_showroom_cam_zoom = 900;
     g_gtmenu_showroom_car_yaw = -100;
     g_gtmenu_car_preview_flags = 0x10000000;

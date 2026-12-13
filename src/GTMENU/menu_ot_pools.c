@@ -2,43 +2,60 @@
 #include "ot_pool.h"
 #include "gtmenu_internal.h"
 
+void alloc_primary_ot_buffers(void)
+{
+    g_gtmenu_ot_pool_cfg.a = heap_alloc(g_gtmenu_ot_pool_cfg.count * 4);
+    g_gtmenu_ot_pool_cfg.b = heap_alloc(g_gtmenu_ot_pool_cfg.count * 4);
+}
+
+extern struct OtPoolAllocCfg g_gtmenu_pkt_pool_cfg;
+
+void alloc_secondary_ot_buffers(void)
+{
+    g_gtmenu_pkt_pool_cfg.a = heap_alloc(g_gtmenu_pkt_pool_cfg.count * 4);
+    g_gtmenu_pkt_pool_cfg.b = heap_alloc(g_gtmenu_pkt_pool_cfg.count * 4);
+}
+
 void init_menu_ot_pools(int ot_len, int prim_buf_size)
 {
-    int *p;
+    /* The three layer nodes precede the OT and primitive buffer configs. */
+    struct OtPoolAllocCfg *ot = &g_gtmenu_ot_pool_cfg;
+    struct OtPoolAllocCfg *prim = ot + 1;
+    struct OtNode *node;
 
-    p = (int *)&g_gtmenu_ot_pool_cfg;
-    p[0] = ot_len;
+    g_gtmenu_ot_pool_cfg.count = ot_len;
     alloc_primary_ot_buffers();
-    gtmenu_ot_init((u_long *)p[1], (u_long *)p[2], p[0]);
-    p[3] = prim_buf_size;
+    gtmenu_ot_init(g_gtmenu_ot_pool_cfg.a, g_gtmenu_ot_pool_cfg.b, g_gtmenu_ot_pool_cfg.count);
+    prim->count = prim_buf_size;
     alloc_secondary_ot_buffers();
-    prim_buf_init((char *)p[4], (char *)p[5], p[3]);
-    p[-18] = 1;
-    p[-19] = 0;
-    gtmenu_ot_insert((struct OtNode *)&p[-21]);
-    p[-11] = 1024;
-    p[-12] = 1;
-    gtmenu_ot_insert((struct OtNode *)&p[-14]);
-    p[-4] = 128;
-    p[-5] = 2;
-    gtmenu_ot_insert((struct OtNode *)&p[-7]);
+    prim_buf_init(prim->a, prim->b, prim->count);
+
+    node = (struct OtNode *)ot - 3;
+    node->len = 1;
+    node->prio = 0;
+    gtmenu_ot_insert(node);
+    node = (struct OtNode *)ot - 2;
+    node->len = 1024;
+    node->prio = 1;
+    gtmenu_ot_insert(node);
+    node = (struct OtNode *)ot - 1;
+    node->len = 128;
+    node->prio = 2;
+    gtmenu_ot_insert(node);
 }
 
 extern char g_gtmenu_ot_layer2_node[];
 extern char g_gtmenu_ot_layer1_node[];
 extern char g_gtmenu_ot_layer0_node[];
-extern int g_gtmenu_ot_pool_bufs[];
+extern void *g_gtmenu_ot_pool_bufs[];
 
 static void free_menu_ot_pools(void)
 {
-    int *p;
-
     gtmenu_ot_remove((struct OtNode *)g_gtmenu_ot_layer2_node);
     gtmenu_ot_remove((struct OtNode *)g_gtmenu_ot_layer1_node);
     gtmenu_ot_remove((struct OtNode *)g_gtmenu_ot_layer0_node);
-    p = &g_gtmenu_ot_pool_bufs[4];
-    heap_free(p[0]);
-    heap_free(p[-1]);
-    heap_free(p[-3]);
-    heap_free(p[-4]);
+    heap_free(g_gtmenu_ot_pool_bufs[4]);
+    heap_free(g_gtmenu_ot_pool_bufs[3]);
+    heap_free(g_gtmenu_ot_pool_bufs[1]);
+    heap_free(g_gtmenu_ot_pool_bufs[0]);
 }

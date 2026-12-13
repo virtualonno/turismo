@@ -6,8 +6,6 @@
 
 /* Puts the front (back 0) or back buffer's drawing environment. */
 
-extern DispState g_gtend_disp;
-
 void disp_put_draw_env(int use_back)
 {
     DispState *ds = &g_gtend_disp;

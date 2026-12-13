@@ -8,6 +8,4 @@
 #define DISP_BACK 1
 #define DISP_BOTH 2
 
-extern DispState g_disp_state;
-
 #endif

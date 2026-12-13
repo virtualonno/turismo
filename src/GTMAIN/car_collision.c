@@ -1,3 +1,4 @@
+#include "step_scratch.h"
 #include "car_physics.h"
 #include "car_pose.h"
 #include "gt_phys_math.h"
@@ -5,10 +6,6 @@
 
 /* Per-step car readouts: speed in the car's own axes, the speedometer and
  * rpm, wheel spin angles, and the pad's vibration, skid volume and smoke. */
-
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
-extern int frame_rate;
 
 void car_update_local_velocities(CarSlot *cars, int count)
 {
@@ -129,9 +126,9 @@ void car_update_feedback(CarPhys *car)
 
     base_vib = drive_vib + resist_vib;
 
-    if (car->timer_22 == frame_rate || car->impact_peak < car->impact) {
+    if (car->impact_timer == frame_rate || car->impact_peak < car->impact) {
         car->impact_peak = car->impact;
-    } else if (car->timer_22 < (frame_rate * 3) / 5) {
+    } else if (car->impact_timer < (frame_rate * 3) / 5) {
         car->impact_peak = 0;
     }
 
@@ -249,7 +246,7 @@ void car_update_feedback(CarPhys *car)
     if (vib > 255) vib = 255;
     car->vibration_level = vib;
     car->vibration_on = 0;
-    if (car->timer_22 > (frame_rate * 4) / 5) {
+    if (car->impact_timer > (frame_rate * 4) / 5) {
         car->vibration_on = 1;
     }
 
@@ -329,7 +326,6 @@ void car_wall_hit_response(CarPhys *car)
 void car_scale_step_delta(CarPhys *car, int *delta, int factor);
 
 /* Scratchpad: each car's step delta {x, z, height, yaw}. */
-#define SCRATCH_STEP_DELTA ((int (*)[4])0x1f8000b4)
 
 #if defined(VERSION_US)
 #define start_countdown_seconds g_gtmain_us_countdown_secs
@@ -491,7 +487,6 @@ static void car_update_wall_collision(CarPhys *car, int *delta)
     }
 }
 
-
 void car_collision_project_corners(CarSlot *cars, int count);
 void car_collision_detect_pairs(CarSlot *cars, int count);
 void car_collision_reproject_hits(CarSlot *cars, int count);
@@ -508,7 +503,7 @@ void update_car_collisions(CarSlot *entries, int count)
         car_clear_proximity(&entries[i].phys);
     }
     for (i = 0; i < count; i++) {
-        car_update_wall_collision(&entries[i].phys, SCRATCH_STEP_DELTA[i]);
+        car_update_wall_collision(&entries[i].phys, STEP_SCRATCH->delta[i]);
     }
     car_collision_project_corners(entries, count);
     car_collision_detect_pairs(entries, count);
@@ -526,8 +521,8 @@ void update_car_collisions(CarSlot *entries, int count)
             if (car->impact > 0x1000) {
                 car->impact = 0x1000;
             }
-            if (car->timer_22 < frame_rate * 3 / 5) {
-                car->timer_22 = frame_rate;
+            if (car->impact_timer < frame_rate * 3 / 5) {
+                car->impact_timer = frame_rate;
             }
         }
     }

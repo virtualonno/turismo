@@ -145,7 +145,7 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
         text_y = y + 9;
         str1 = title;
         str2 = str1;
-        goto after_type;
+        break;
     case REPLAY_SLOT_NEW_OK:
     case REPLAY_SLOT_NEW_FULL:
         title = k_gtmain_eu_mc_new_file_label;
@@ -153,21 +153,20 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
         text_y = y + 9;
         str1 = title;
         str2 = str1;
-        goto after_type;
+        break;
     case REPLAY_SLOT_EXIT:
         title = k_gtmain_eu_mc_exit_label;
         text_x = x - (font_string_width(2, title) >> 1);
         text_y = y + 9;
         str1 = title;
         str2 = str1;
-        goto after_type;
+        break;
     case REPLAY_SLOT_OK:
     case REPLAY_SLOT_DISABLED:
-        break;
-    }
-    {
-        int f26, f28, f29;
-        unsigned int f27;
+    default:
+        {
+            int f26, f28, f29;
+            unsigned int f27;
             title = list->entries[index].name;
             crt_strcpy(car_name, (char *)car_name_by_index(list->entries[index].car_id));
             f29 = list->entries[index].course;
@@ -230,8 +229,9 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
             text_x = x - 136;
             text_y = y;
             has_detail = 1;
+        }
+        break;
     }
-after_type:
 
     if (*(unsigned char *)g_gtmain_replay_list_delete_timer == 0 && (flags & 1)) {
         int pulse = menu_pulse_channel(PULSE_CH_R, alpha);
@@ -305,16 +305,17 @@ after_type:
             box.s.y0 = by0;
             entry_box = box;
         }
-        if (style < 5) {
-            if (style >= 3) {
-                col = ((((alpha_bg * 63) >> 7) & 0xff) << 8) | ((((alpha_bg * 79) >> 7) & 0xff) << 16) | 0x02000000;
-                draw_rect_poly(ctx, &entry_box, col);
-                goto done_bg;
-            }
+        switch (style) {
+        case 3:
+        case 4:
+            col = ((((alpha_bg * 63) >> 7) & 0xff) << 8) | ((((alpha_bg * 79) >> 7) & 0xff) << 16) | 0x02000000;
+            draw_rect_poly(ctx, &entry_box, col);
+            break;
+        default:
+            col = (((alpha_bg * 63) >> 7) & 0xff) | ((((alpha_bg * 31) >> 7) & 0xff) << 8) | 0x02000000;
+            draw_rect_poly(ctx, &entry_box, col);
+            break;
         }
-        col = (((alpha_bg * 63) >> 7) & 0xff) | ((((alpha_bg * 31) >> 7) & 0xff) << 8) | 0x02000000;
-        draw_rect_poly(ctx, &entry_box, col);
-    done_bg:;
     }
     add_tpage_prim(ctx, 544);
 }

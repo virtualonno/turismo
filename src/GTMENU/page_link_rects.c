@@ -8,6 +8,7 @@
 #include "link_area.h"
 #include "page_node.h"
 #include "gtmenu_internal.h"
+#include "gt_render.h"
 
 int rect_contains_point(RECT r, short px, short py)
 {
@@ -43,7 +44,7 @@ int link_area_hit(struct LinkArea *area, int origin, int x, int y)
             py = (short)y;
             top = (unsigned int)origin >> 16;
             if (py >= top + area->coords.u[1] && py < top + area->coords.u[3]) {
-                goto hit;
+                hit = 1;
             }
         }
         break;
@@ -52,7 +53,6 @@ int link_area_hit(struct LinkArea *area, int origin, int x, int y)
         dy = (int)((y - (((unsigned int)origin >> 16) + area->coords.u[3])) << 16) >> 16;
         radius = area->coords.u[0];
         if (radius * radius >= dx * dx + dy * dy) {
-        hit:
             hit = 1;
         }
         break;
@@ -117,9 +117,9 @@ void draw_cached_glyph(unsigned short code, P_TAG *ot, unsigned int xy, unsigned
     {
         unsigned int ot_next;
         unsigned int _sh = (unsigned int)p << 8;
-        __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot));
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot) : "memory");
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
+        LWL_OFF(ot_next, ot, 2);
+        SWL_OFF(_sh, ot, 2);
+        SWL_OFF(ot_next, p, 2);
     }
     setlen(p, 9);
     *(unsigned int *)&p->r0 = color;
@@ -148,4 +148,20 @@ int alloc_page_link_rect(void)
     rect = heap_alloc(0x30);
     crt_memset(rect, 0, 0x30);
     return rect;
+}
+
+struct PageLinkRectState {
+    int pad[11];
+    struct PageLinkRectNode *head;
+    struct PageLinkRectNode *tail;
+};
+
+void append_page_link_rect(struct PageLinkRectNode *node)
+{
+    if (g_gtmenu_page_link_rects.tail != 0) {
+        ((struct PageLinkRectState *)&g_gtmenu_page_parse_flags)->tail->next = node;
+        g_gtmenu_page_link_rects.tail = node;
+    } else {
+        g_gtmenu_page_link_rects.head = g_gtmenu_page_link_rects.tail = node;
+    }
 }

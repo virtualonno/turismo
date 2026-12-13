@@ -14,6 +14,7 @@ extern short g_gtmenu_pointer_min_x, g_gtmenu_pointer_min_y, g_gtmenu_pointer_ma
 
 void init_input(void)
 {
+    RECT *clips = (RECT *)g_gtmenu_cursor_clip_rects;
     RECT r;
     unsigned short w, h, x, y;
 
@@ -24,16 +25,15 @@ void init_input(void)
     r.x = r.y = 0;
     g_gtmenu_pointer_y = 154;
     r.w = g_gtmenu_input_viewport_dims[12][0] - 32;
-    /* volatile halfword reads prevent CSE across clip-rect writes */
-    w = *(volatile unsigned short *)&r.w;
     r.h = g_gtmenu_input_viewport_dims[12][1] - 32;
-    h = *(volatile unsigned short *)&r.h;
-    ((RECT *)g_gtmenu_cursor_clip_rects)[0] = r;
+    clips[0] = r;
+    w = r.w;
+    h = r.h;
     r.w = g_gtmenu_input_viewport_dims[0][0];
     x = (unsigned short)r.x;
     r.h = g_gtmenu_input_viewport_dims[0][1];
     y = (unsigned short)r.y;
-    ((RECT *)g_gtmenu_cursor_clip_rects)[1] = r;
+    clips[1] = r;
     g_gtmenu_pointer_min_x = x;
     g_gtmenu_pointer_min_y = y;
     g_gtmenu_pointer_max_x = x + w - 1;

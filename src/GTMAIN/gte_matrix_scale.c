@@ -5,8 +5,20 @@
 #include "model_lod.h"
 #include "psx_hw.h"
 
+typedef struct {
+    int w[5];
+} MatrixWords;
+
+typedef struct {
+    int xy;
+    int z;
+} ScaleWords;
+
 void matrix_scale_vec(MATRIX *dst, MATRIX *src, SVECTOR *scale)
 {
+    MatrixWords *dst_w = (MatrixWords *)dst;
+    MatrixWords *src_w = (MatrixWords *)src;
+    ScaleWords *scale_w = (ScaleWords *)scale;
     int factor;
     int w0, w1, w2, w3;
     int scale_z;
@@ -14,9 +26,9 @@ void matrix_scale_vec(MATRIX *dst, MATRIX *src, SVECTOR *scale)
     int middle;
     int m12;
 
-    factor = ((int *)scale)[0];
-    w0 = ((int *)src)[0];
-    w1 = ((int *)src)[1];
+    factor = scale_w->xy;
+    w0 = src_w->w[0];
+    w1 = src_w->w[1];
     high = w0 >> 16;
     __asm__ volatile (
         ".set noreorder\n\t"
@@ -30,12 +42,12 @@ void matrix_scale_vec(MATRIX *dst, MATRIX *src, SVECTOR *scale)
     factor >>= 16;
     GTE_GPF12();
 
-    w2 = ((int *)src)[2];
-    w3 = ((int *)src)[3];
+    w2 = src_w->w[2];
+    w3 = src_w->w[3];
     high = w2 >> 16;
-    GTE_SWC2_V(9, *(int *)&dst->m[0][0]);
+    GTE_SWC2_V(9, dst_w->w[0]);
     GTE_MFC2(10, middle);
-    GTE_SWC2_V(11, *(int *)&dst->m[0][2]);
+    GTE_SWC2_V(11, dst_w->w[1]);
     __asm__ volatile (
         ".set noreorder\n\t"
         "mtc2 %0, $8\n\t"
@@ -45,13 +57,13 @@ void matrix_scale_vec(MATRIX *dst, MATRIX *src, SVECTOR *scale)
         ".set reorder"
         : : "r"(factor), "r"(w1), "r"(w2), "r"(high));
     dst->m[0][1] = middle;
-    scale_z = ((int *)scale)[1];
+    scale_z = scale_w->z;
     GTE_GPF12();
 
     high = w3 >> 16;
-    src = (MATRIX *)((int *)src)[4];
+    src = (MATRIX *)src_w->w[4];
     GTE_MFC2(9, middle);
-    GTE_SWC2_V(10, *(int *)&dst->m[1][1]);
+    GTE_SWC2_V(10, dst_w->w[2]);
     GTE_MFC2(11, m12);
     __asm__ volatile (
         ".set noreorder\n\t"
@@ -65,9 +77,9 @@ void matrix_scale_vec(MATRIX *dst, MATRIX *src, SVECTOR *scale)
     dst->m[1][2] = m12;
     GTE_GPF12();
 
-    GTE_SWC2_V(9, *(int *)&dst->m[2][0]);
+    GTE_SWC2_V(9, dst_w->w[3]);
     GTE_MFC2(10, middle);
-    GTE_SWC2_V(11, *(int *)&dst->m[2][2]);
+    GTE_SWC2_V(11, dst_w->w[4]);
     dst->m[2][1] = middle;
 }
 

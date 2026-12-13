@@ -4,8 +4,6 @@
 #include "disp_state.h"
 #include "boot_internal.h"
 
-extern DispState g_boot_disp;
-
 void disp_put_disp_env(int use_back)
 {
     DispState *v = &g_boot_disp;
@@ -18,7 +16,6 @@ void disp_put_disp_env(int use_back)
     }
     PutDispEnv(&v->disp[idx]);
 }
-
 
 void disp_put_draw_env(int use_back)
 {

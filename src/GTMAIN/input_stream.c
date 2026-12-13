@@ -129,23 +129,23 @@ void input_stream_put_run(struct InputStream *stream)
         repeat >>= 3;
         high = 0;
         mid = 0;
-        if (repeat <= 0x1fffff) {
-            if (repeat >= 0x4000) {
-                high = 0xc0;
-                goto three;
+        do {
+            if (repeat <= 0x1fffff) {
+                if (repeat >= 0x4000) {
+                    high = 0xc0;
+                } else if (repeat >= 0x80) {
+                    mid = 0x80;
+                    goto two;
+                } else {
+                    break;
+                }
+            } else {
+                *p++ = (repeat >> 24) | 0xe0;
             }
-            if (repeat >= 0x80) {
-                mid = 0x80;
-                goto two;
-            }
-            goto one;
-        }
-        *p++ = (repeat >> 24) | 0xe0;
-    three:
-        *p++ = (repeat >> 16) | high;
-    two:
-        *p++ = (repeat >> 8) | mid;
-    one:
+            *p++ = (repeat >> 16) | high;
+        two:
+            *p++ = (repeat >> 8) | mid;
+        } while (0);
         *p++ = repeat;
     }
     n = p - base;

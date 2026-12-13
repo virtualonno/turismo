@@ -33,12 +33,12 @@ void init_string_table_ptrs(struct PackedPointerTable *tab)
 
 int get_car_color_count_gtmenu(int car_index)
 {
-    return *(unsigned char *)packed_u16_list_at(g_gtmenu_sysdat_car_colors_ptr, car_index);
+    return *(unsigned char *)packed_u16_list_at(((SystemDat *)g_system_dat_buf)->car_colors, car_index);
 }
 
 int get_car_color_table(int car_idx)
 {
-    return (int)packed_u16_list_at(g_gtmenu_sysdat_car_colors_ptr, car_idx);
+    return (int)packed_u16_list_at(((SystemDat *)g_system_dat_buf)->car_colors, car_idx);
 }
 
 struct CarColorKeyEntry {

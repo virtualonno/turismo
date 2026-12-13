@@ -10,7 +10,7 @@
 #include "psx_hw.h"
 #include "gtmain_internal.h"
 
-extern char g_gtmain_main_vsync_node[];
+extern struct VSyncHandler g_gtmain_main_vsync_node;
 void gtmain_audio_tick(void);
 void pad_init_direct(void);
 int vsync_system_init(int mode);
@@ -32,8 +32,6 @@ void load_msg_dat(void);
 
 void gtmain_init(void)
 {
-    struct VSyncHandler *node;
-
     ResetCallback();
     CdInit();
     sound_init();
@@ -50,10 +48,9 @@ void gtmain_init(void)
     mc_open_events();
     *(volatile unsigned short *)RCNT2_TARGET_ADDR = 0xffff;
     gtosInit((GtosSpuState *)g_gtmain_runtime_lang_cfg);
-    node = (struct VSyncHandler *)g_gtmain_main_vsync_node;
-    node->fn = gtmain_audio_tick;
-    node->prio = -1;
-    vsync_list_add((char *)node - 8);
+    g_gtmain_main_vsync_node.fn = gtmain_audio_tick;
+    g_gtmain_main_vsync_node.prio = -1;
+    vsync_list_add((struct VSyncNode *)((char *)&g_gtmain_main_vsync_node - 8));
     seq_driver_init();
 #ifdef VERSION_EU
     sound_set_rate(50);

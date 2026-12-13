@@ -48,9 +48,10 @@ int keyboard_input_update(KbState *kb, int pad_arg)
     int pos;
     char *str;
 
+    unsigned short *pad = (unsigned short *)pad_arg;
     ret = -1;
     i = 16;
-    buttons = ((unsigned short *)pad_arg)[2] | ((unsigned short *)pad_arg)[4];
+    buttons = pad[2] | pad[4];
     if (kb->width != 0) {
         kb->pos = menu_step_value(buttons, kb->pos, kb->len + 1, 0x400, 0x800, 0, 0);
     }
@@ -67,7 +68,7 @@ int keyboard_input_update(KbState *kb, int pad_arg)
     if (kb->col == 15 && kb->row == KEYBOARD_LAST_CHAR_ROW) {
         kb->col = 14;
     }
-    buttons = ((unsigned short *)pad_arg)[2];
+    buttons = pad[2];
     len = kb->len;
     pos = kb->pos;
     str = kb->str;
@@ -105,7 +106,7 @@ int keyboard_input_update(KbState *kb, int pad_arg)
         if ((buttons & 0x1000) && kb->width != 0) {
             ret = -2;
         }
-        if ((((unsigned short *)pad_arg)[2] | ((unsigned short *)pad_arg)[4]) & 0x8000) {
+        if ((pad[2] | pad[4]) & 0x8000) {
             if (pos == 0) {
                 menu_play_sfx(6);
             } else {

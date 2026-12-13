@@ -1,4 +1,5 @@
 #include "gtmain_internal.h"
+#include "gt_render.h"
 
 typedef struct {
     unsigned int w0;
@@ -111,7 +112,7 @@ void *draw_course_billboards(BillboardRenderCtx *ctx, void *poly_ptr, int count)
             pkt->uv0 = uv0;
             pkt->uv1 = uv1;
             pkt->uv2 = uv2;
-            __asm__ volatile ("swl %0, 37(%1)" : : "r"(uv2), "r"(pkt) : "memory");
+            SWL_OFF(uv2, pkt, 37);
             __asm__ volatile ("cfc2 %0, $31" : "=r"(flag));
             __asm__ volatile ("mfc2 %0, $17" : "=r"(sz1));
             __asm__ volatile ("mfc2 %0, $18" : "=r"(sz2));
@@ -146,9 +147,9 @@ void *draw_course_billboards(BillboardRenderCtx *ctx, void *poly_ptr, int count)
                     unsigned int sh;
                     __asm__ volatile ("swc2 $22, %0" : "=m"(pkt->rgb));
                     sh = (unsigned int)pkt << 8;
-                    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot_e));
-                    __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot_e) : "memory");
-                    __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(pkt) : "memory");
+                    LWL_OFF(ot_next, ot_e, 2);
+                    SWL_OFF(sh, ot_e, 2);
+                    SWL_OFF(ot_next, pkt, 2);
                     pkt++;
                 }
             }

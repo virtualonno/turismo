@@ -110,16 +110,6 @@ int cd_read_retry_async(void)
     return 2;
 }
 
-extern unsigned char cd_last_intr;
-extern unsigned char g_gtmain_xa_pending_request;
-extern unsigned char g_gtmain_cd_status_code;
-extern unsigned char g_gtmain_cd_active_cmd_state;
-extern unsigned char cd_mode[];
-extern int (*g_gtmain_cd_ready_handler)(void);
-extern int g_gtmain_cd_last_status;
-extern unsigned int g_gtmain_cd_read_rem_bytes;
-extern int g_gtmain_cd_read_lba;
-extern char *g_gtmain_cd_read_dst_ptr;
 int cd_poll_disc_ready(void);
 static void cd_read_ready_cb_gtmain(unsigned char intr, int *result);
 
@@ -203,7 +193,6 @@ static void cd_read_sync_cb_gtmain(unsigned char intr, int *result)
     }
     g_gtmain_cd_active_cmd_state = state;
 }
-
 
 static void cd_read_ready_cb_gtmain(unsigned char intr, int *result)
 {

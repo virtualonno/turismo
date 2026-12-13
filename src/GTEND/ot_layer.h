@@ -20,6 +20,9 @@ typedef struct GtendOtPool {
     unsigned int used;
     unsigned int limit;
 } GtendOtPool;
-typedef GtendOtPool OtPool;
+
+extern GtendOtPool g_gtend_ot_pool_state;
+
+int ot_layer_add(OtLayer *layer);
 
 #endif

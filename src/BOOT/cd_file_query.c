@@ -7,7 +7,6 @@
 
 /* Looks up a disc file by path in the ISO 9660 directory and fills in its CdlFILE. */
 
-extern unsigned char g_boot_cd_disc_type;
 extern void *g_boot_cd_root_dir_buf;
 extern unsigned char g_boot_cd_sector_buf[];
 int cd_is_idle();
@@ -103,3 +102,6 @@ int cd_is_idle(void)
 {
     return (unsigned char)(*(unsigned char *)&g_boot_cd_io_state == 0);
 }
+
+char g_boot_pad_dma_buf[0x80];
+unsigned char g_boot_pad_poll_buf[0x80];

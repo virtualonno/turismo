@@ -101,11 +101,12 @@ typedef struct TuneIconScrollMenu {
     signed char anim_timer;
 } TuneIconScrollMenu;
 
+/* Packed-word view of the PitSprite records loaded by load_pit_menu_assets. */
 struct TuneSpriteEntry {
-    int f0;
-    int f4;
-    int f8;
-    int fc;
+    int used_page_u;
+    int v_pad;
+    int wh;
+    int uvclut;
 };
 
 typedef struct {

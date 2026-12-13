@@ -1,7 +1,13 @@
+#include "system_dat.h"
 #include <sys/types.h>
 #include <libcd.h>
-#include "system_dat_def.h"
 #include "gtos_internal.h"
+
+#ifdef VERSION_WEST
+extern int g_gtos_stream_dat_base_lba;
+#else
+static int g_gtos_stream_dat_base_lba;
+#endif
 
 int cd_find_file(const char *name, CdlFILE *file);
 
@@ -16,14 +22,12 @@ void stream_file_locate(void)
 
 /* Movie: streams one clip of STREAM.DAT, its sectors taken from SYSTEM.DAT's clip table. */
 
-extern int g_gtos_sysdat_stream_movies;   /* MovieClip * */
-
 void movie_select_clip(int clip)
 {
     MovieClip *entry;
 
     /* explicit shift-add preserves exact entry pointer computation */
-    entry = (MovieClip *)((clip << 3) + g_gtos_sysdat_stream_movies);
+    entry = &GTOS_SYSTEM_DAT->movie_clips[clip];
     movie_set_sectors(entry->sector_offset + g_gtos_stream_dat_base_lba, entry->sector_count);
 }
 

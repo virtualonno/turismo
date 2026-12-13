@@ -51,7 +51,6 @@ extern short g_gtmain_brake_rise_rate[2];
 extern short g_gtmain_brake_fall_rate[2];
 extern short g_gtmain_handbrake_rise_rate[2];
 extern short g_gtmain_handbrake_fall_rate[2];
-extern int frame_rate;
 
 static void physics_unpack_constants(void);
 
@@ -242,24 +241,24 @@ void physics_init_tables(int unused)
     }
 
     for (i = 0; i < 4; i++) {
-        if (g_gtmain_race_setup_block.corner_speed_mult_adds == 0) {
-            g_gtmain_race_setup_block.ai_drive[i].corner_speed_gain = (g_gtmain_race_setup_block.ai_drive[i].corner_speed_gain * g_gtmain_race_setup_block.corner_speed_mult[i]) / 100;
-            g_gtmain_race_setup_block.ai_drive[i].corner_speed_offset = (g_gtmain_race_setup_block.ai_drive[i].corner_speed_offset * g_gtmain_race_setup_block.corner_speed_mult[i]) / 100;
+        if (g_gtmain_race_setup_block.event.corner_speed_mult_adds == 0) {
+            g_gtmain_race_setup_block.ai_drive[i].corner_speed_gain = (g_gtmain_race_setup_block.ai_drive[i].corner_speed_gain * g_gtmain_race_setup_block.event.corner_speed_mult[i]) / 100;
+            g_gtmain_race_setup_block.ai_drive[i].corner_speed_offset = (g_gtmain_race_setup_block.ai_drive[i].corner_speed_offset * g_gtmain_race_setup_block.event.corner_speed_mult[i]) / 100;
         } else {
-            g_gtmain_race_setup_block.ai_drive[i].corner_speed_offset += (g_gtmain_race_setup_block.corner_speed_mult[i] - 100) * 1138;
+            g_gtmain_race_setup_block.ai_drive[i].corner_speed_offset += (g_gtmain_race_setup_block.event.corner_speed_mult[i] - 100) * 1138;
         }
-        g_gtmain_race_setup_block.ai_drive[i].brake_grip = (g_gtmain_race_setup_block.ai_drive[i].brake_grip * g_gtmain_race_setup_block.brake_grip_mult[i]) / 100;
+        g_gtmain_race_setup_block.ai_drive[i].brake_grip = (g_gtmain_race_setup_block.ai_drive[i].brake_grip * g_gtmain_race_setup_block.event.brake_grip_mult[i]) / 100;
     }
 
-    if (g_gtmain_race_setup_block.tire_temperature.max_temperature != 0 && g_gtmain_race_setup_block.tire_temperature.warn_temperature < g_gtmain_race_setup_block.tire_temperature.max_temperature &&
-        g_gtmain_race_setup_block.tire_temperature.warn_grip_loss < g_gtmain_race_setup_block.tire_temperature.hot_grip_loss && g_gtmain_race_setup_block.tire_temperature.pit_grip_thresh < g_gtmain_race_setup_block.tire_temperature.hot_grip_loss) {
-        g_gtmain_tire_temp_max = g_gtmain_race_setup_block.tire_temperature.max_temperature * 10000;
-        g_gtmain_tire_hot_grip_loss_q12 = (g_gtmain_race_setup_block.tire_temperature.hot_grip_loss << 12) / 100;
-        g_gtmain_tire_pit_grip_thresh_q12 = ((100 - g_gtmain_race_setup_block.tire_temperature.pit_grip_thresh) << 12) / 100;
-        g_gtmain_tire_temp_cold_min = (-g_gtmain_race_setup_block.tire_temperature.min_temperature) * 10000;
-        *(int *)g_gtmain_tire_cold_grip_loss_q12 = (g_gtmain_race_setup_block.tire_temperature.cold_grip_loss << 12) / 100;
-        g_gtmain_tire_temp_warn_thresh = g_gtmain_race_setup_block.tire_temperature.warn_temperature * 10000;
-        g_gtmain_tire_warn_grip_loss_q12 = (g_gtmain_race_setup_block.tire_temperature.warn_grip_loss << 12) / 100;
+    if (g_gtmain_race_setup_block.event.tire_temperature.max_temperature != 0 && g_gtmain_race_setup_block.event.tire_temperature.warn_temperature < g_gtmain_race_setup_block.event.tire_temperature.max_temperature &&
+        g_gtmain_race_setup_block.event.tire_temperature.warn_grip_loss < g_gtmain_race_setup_block.event.tire_temperature.hot_grip_loss && g_gtmain_race_setup_block.event.tire_temperature.pit_grip_thresh < g_gtmain_race_setup_block.event.tire_temperature.hot_grip_loss) {
+        g_gtmain_tire_temp_max = g_gtmain_race_setup_block.event.tire_temperature.max_temperature * 10000;
+        g_gtmain_tire_hot_grip_loss_q12 = (g_gtmain_race_setup_block.event.tire_temperature.hot_grip_loss << 12) / 100;
+        g_gtmain_tire_pit_grip_thresh_q12 = ((100 - g_gtmain_race_setup_block.event.tire_temperature.pit_grip_thresh) << 12) / 100;
+        g_gtmain_tire_temp_cold_min = (-g_gtmain_race_setup_block.event.tire_temperature.min_temperature) * 10000;
+        *(int *)g_gtmain_tire_cold_grip_loss_q12 = (g_gtmain_race_setup_block.event.tire_temperature.cold_grip_loss << 12) / 100;
+        g_gtmain_tire_temp_warn_thresh = g_gtmain_race_setup_block.event.tire_temperature.warn_temperature * 10000;
+        g_gtmain_tire_warn_grip_loss_q12 = (g_gtmain_race_setup_block.event.tire_temperature.warn_grip_loss << 12) / 100;
     } else {
         g_gtmain_tire_temp_max = 0;
         g_gtmain_tire_hot_grip_loss_q12 = 0;
@@ -439,7 +438,7 @@ void car_calc_drivetrain(CarPhys *car, int idx)
         }
 
         if (car->clutch_state == CLUTCH_ENGAGED) {
-            torque = FMUL32(car_engine_torque(car), spec->c444[car->gear]);
+            torque = FMUL32(car_engine_torque(car), spec->total_ratio[car->gear]);
             if (car->gear == 0) {
                 torque = -torque;
             }
@@ -545,7 +544,7 @@ void car_calc_drivetrain(CarPhys *car, int idx)
             if (car->gear == 0) {
                 cl_t = -cl_t;
             }
-            torque = FMUL(cl_t, spec->c444[car->gear]);
+            torque = FMUL(cl_t, spec->total_ratio[car->gear]);
 
             switch (spec->drivetrain) {
                 case DRIVETRAIN_FRONT:
@@ -699,23 +698,23 @@ void car_integrate_axle_speed(CarPhys *car, int idx, int axle)
         v = -(PHYS_SCRATCH->car[idx].axle[axle].drive_force + PHYS_SCRATCH->car[idx].axle[axle].brake_force);
         v = FMUL(cfg->tire_radius[axle], v) + PHYS_SCRATCH->car[idx].axle[axle].drive;
         gear = car->gear;
-        v = ((long long)v << 12) / cfg->c444[gear];
-        v = FMUL(v << 10, cfg->c49c[gear]);
+        v = ((long long)v << 12) / cfg->total_ratio[gear];
+        v = FMUL(v << 10, cfg->inv_inertia[gear]);
         v = FMUL_16(v, PHYS_SCRATCH->step_time);
         car->axle_fwd_speed[axle] += FMUL(cfg->tire_radius[axle], v);
     } else if (car->axle_flags[axle] & 4) {
         v = -(PHYS_SCRATCH->car[idx].axle[axle].drive_force + PHYS_SCRATCH->car[idx].axle[axle].brake_force);
         v = FMUL(cfg->tire_radius[axle], v) + PHYS_SCRATCH->car[idx].axle[axle].drive;
-        v = ((long long)v << 12) / cfg->c444[car->gear];
-        v = ((long long)v << 12) / cfg->c498[axle];
+        v = ((long long)v << 12) / cfg->total_ratio[car->gear];
+        v = ((long long)v << 12) / cfg->wheel_inertia[axle];
         v = FMUL_16(v, PHYS_SCRATCH->step_time);
         car->axle_fwd_speed[axle] += FMUL(cfg->tire_radius[axle], v);
     }
 
     if (car->axle_flags[axle] & 2) {
         v = PHYS_SCRATCH->car[idx].axle[axle].brake;
-        v = ((long long)v << 12) / cfg->c444[car->gear];
-        v = ((long long)v << 12) / cfg->c498[axle];
+        v = ((long long)v << 12) / cfg->total_ratio[car->gear];
+        v = ((long long)v << 12) / cfg->wheel_inertia[axle];
         v = FMUL_16(v, PHYS_SCRATCH->step_time);
         v = FMUL(cfg->tire_radius[axle], v);
         if (car->axle_fwd_speed[axle] > 0) {
@@ -804,7 +803,6 @@ void car_update_gearbox(CarPhys *car, int idx)
 }
 
 /* Adds the push of a wall hit, along the wall's normal, to a car's force sums. */
-
 
 void car_apply_collision_force(CarPhys *car, int idx)
 {
@@ -907,9 +905,8 @@ void car_integrate_longitudinal(CarPhys *car, int idx)
     }
 }
 
-/* Looks up each axle's w32 from its first wheel's slip through the car's
+/* Looks up each axle's lateral_slip_limit from its first wheel's slip through the car's
  * front and rear curves, and sets it on both wheels of the axle. */
-
 
 void car_update_wheel_grip(CarPhys *car)
 {
@@ -921,11 +918,11 @@ void car_update_wheel_grip(CarPhys *car)
     front_slip = car->w[0].slip;
     front = curve_table_lookup((char *)car + 0x42c, front_slip);
     rear_slip = car->w[2].slip;
-    car->w[1].w32 = front;
-    car->w[0].w32 = front;
+    car->w[1].lateral_slip_limit = front;
+    car->w[0].lateral_slip_limit = front;
     rear = curve_table_lookup((char *)car + 0x450, rear_slip);
-    car->w[3].w32 = rear;
-    car->w[2].w32 = rear;
+    car->w[3].lateral_slip_limit = rear;
+    car->w[2].lateral_slip_limit = rear;
 }
 
 int tire_curve_eval_angle(int curve, int angle)
@@ -999,7 +996,6 @@ int car_find_peak_slip_angle(CarCfg *cfg)
 /* Works out each wheel's load for the step: its force through the car's
  * front and rear load curves, scaled by the roll factor and the surface grip. */
 
-
 static void car_calc_wheel_loads(CarPhys *car)
 {
     CarCfg *cfg;
@@ -1012,26 +1008,26 @@ static void car_calc_wheel_loads(CarPhys *car)
     cfg = &car->cfg;
     roll = car->roll;
     tilt = roll - car->ground_roll;
-    load[4] = car->cfg.c41c - tilt;
+    load[4] = car->cfg.camber_f - tilt;
     if (load[4] < 0) {
         load[4] = -load[4];
     }
-    load[5] = cfg->c41c + tilt;
+    load[5] = cfg->camber_f + tilt;
     if (load[5] < 0) {
         load[5] = -load[5];
     }
-    load[6] = cfg->c41e - tilt;
+    load[6] = cfg->camber_r - tilt;
     if (load[6] < 0) {
         load[6] = -load[6];
     }
-    load[7] = cfg->c41e + tilt;
+    load[7] = cfg->camber_r + tilt;
     if (load[7] < 0) {
         load[7] = -load[7];
     }
-    load[4] = (short)curve_table_lookup(cfg->camber_grip_curve_f, ((short *)load)[8]);
-    load[5] = (short)curve_table_lookup(cfg->camber_grip_curve_f, ((short *)load)[10]);
-    load[6] = (short)curve_table_lookup(cfg->camber_grip_curve_r, ((short *)load)[12]);
-    load[7] = (short)curve_table_lookup(cfg->camber_grip_curve_r, ((short *)load)[14]);
+    load[4] = (short)curve_table_lookup(cfg->camber_grip_curve_f, (short)load[4]);
+    load[5] = (short)curve_table_lookup(cfg->camber_grip_curve_f, (short)load[5]);
+    load[6] = (short)curve_table_lookup(cfg->camber_grip_curve_r, (short)load[6]);
+    load[7] = (short)curve_table_lookup(cfg->camber_grip_curve_r, (short)load[7]);
     load[0] = car->w[0].force_total;
     load[1] = car->w[1].force_total;
     load[2] = car->w[2].force_total;
@@ -1132,7 +1128,7 @@ void car_calc_cornering_forces(CarPhys *car)
             val = FMUL(car->slip_weight[0], tire_curve_eval_angle((int)cfg->slip_angle_curve_f, angle_delta(car->steer_angle, ang)));
             slip[0] = slip[1] = val;
             for (i = 0; i < 2; i++) {
-                int max_s = car->w[i].w32;
+                int max_s = car->w[i].lateral_slip_limit;
                 if (slip[i] > max_s) {
                     slip[i] = max_s;
                 } else if (slip[i] < -max_s) {
@@ -1146,7 +1142,7 @@ void car_calc_cornering_forces(CarPhys *car)
             val = FMUL(car->slip_weight[0], tire_curve_eval_angle((int)cfg->slip_angle_curve_f, angle_delta(car->steer_angle + 2048, ang)));
             slip[0] = slip[1] = val;
             for (i = 0; i < 2; i++) {
-                int max_s = car->w[i].w32;
+                int max_s = car->w[i].lateral_slip_limit;
                 if (slip[i] > max_s) {
                     slip[i] = max_s;
                 } else if (slip[i] < -max_s) {
@@ -1169,7 +1165,7 @@ void car_calc_cornering_forces(CarPhys *car)
             val = FMUL(car->slip_weight[1], tire_curve_eval_angle((int)cfg->slip_angle_curve_r, angle_delta(0, ang)));
             slip[2] = slip[3] = val;
             for (i = 2; i < 4; i++) {
-                int max_s = car->w[i].w32;
+                int max_s = car->w[i].lateral_slip_limit;
                 if (slip[i] > max_s) {
                     slip[i] = max_s;
                 } else if (slip[i] < -max_s) {
@@ -1183,7 +1179,7 @@ void car_calc_cornering_forces(CarPhys *car)
             val = FMUL(car->slip_weight[1], tire_curve_eval_angle((int)cfg->slip_angle_curve_r, angle_delta(2048, ang)));
             slip[2] = slip[3] = val;
             for (i = 2; i < 4; i++) {
-                int max_s = car->w[i].w32;
+                int max_s = car->w[i].lateral_slip_limit;
                 if (slip[i] > max_s) {
                     slip[i] = max_s;
                 } else if (slip[i] < -max_s) {
@@ -1229,7 +1225,6 @@ int calc_low_speed_lateral_damping(int fwd_speed, int lat_speed)
 
 /* Computes each tyre's lateral force from its axle's side speed, scaled by
  * wheel slip, surface grip and load, and sums it per axle. */
-
 
 void car_calc_lateral_forces(CarPhys *car, int idx)
 {
@@ -1309,7 +1304,7 @@ void car_integrate_yaw_and_lateral(CarPhys *car, int idx)
         car->lat_accel = 0;
         return;
     }
-    car->yaw_vel = FMUL_16(FMUL(FMUL(front, cfg->c0c) - FMUL(rear, cfg->c0e), cfg->c60), SCRATCH_STEP_TIME) + car->yaw_vel;
+    car->yaw_vel = FMUL_16(FMUL(FMUL(front, cfg->c0c) - FMUL(rear, cfg->c0e), cfg->inv_yaw_inertia), SCRATCH_STEP_TIME) + car->yaw_vel;
     if (car->yaw_vel > 4096) {
         car->yaw_vel = 4096;
     } else if (car->yaw_vel < -4096) {
@@ -1329,7 +1324,7 @@ void car_integrate_world_velocity(CarPhys *car)
         return;
     }
     if (car->airborne == 0) {
-        if (*(int *)&car->slip_weight[0] == 0 && (unsigned int)(car->fwd_speed + 1137) < 2275 && (*(int *)&car->axle_flags[0] & 0x202) != 0) {
+        if (*(int *)car->slip_weight == 0 && (unsigned int)(car->fwd_speed + 1137) < 2275 && (*(int *)car->axle_flags & 0x202) != 0) {
             car->yaw_vel = 0;
             car->vel[0] = 0;
             car->vel[1] = 0;
@@ -1354,7 +1349,6 @@ void car_integrate_world_velocity(CarPhys *car)
         }
     }
 }
-
 
 void car_update_tire_wear(CarPhys *car)
 {
@@ -1449,8 +1443,6 @@ void car_update_tire_wear(CarPhys *car)
         }
     }
 }
-
-
 
 void step_car_dynamics(CarSlot *cars, int count)
 {

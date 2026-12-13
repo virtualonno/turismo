@@ -161,6 +161,64 @@ enum {
     AI_SPEED_PIT_APPROACH = 4
 };
 
+static inline void ai_update_lane(CarPhys *car, int allow_lane_change)
+{
+    if (car->line != 3) {
+        if (car->lane_blocked != 0 && allow_lane_change) {
+            int cur = car->line;
+            int next_line;
+            if (car->lane_clear[1] == 0) {
+                next_line = course_line_toward_2(cur);
+                if (next_line != -1) {
+                    car_set_line((int)car, next_line);
+                    return;
+                }
+            }
+            if (car->lane_clear[2] == 0) {
+                next_line = course_line_toward_1(cur);
+                if (next_line != -1) {
+                    car_set_line((int)car, next_line);
+                    return;
+                }
+            }
+        }
+        if (allow_lane_change) {
+            if (car->lane_clear[0] + car->lane_clear[1] + car->lane_clear[2] + car->lane_clear[3] + car->lane_clear[4] == 0) {
+                int next_line = course_line_rejoin(car->line);
+                if (next_line != -1) {
+                    car_set_line((int)car, next_line);
+                }
+            } else {
+                int b7 = car->lane_clear[3];
+                int b8 = car->lane_clear[4];
+                int both = (b7 != 0 && b8 != 0);
+                int either = (b7 != 0 || b8 != 0);
+                if (either && !both) {
+                    int lmode = car->line;
+                    int next_line;
+                    if (b7 != 0) {
+                        next_line = course_line_toward_1(lmode);
+                        if (next_line != -1) {
+                            car_set_line((int)car, next_line);
+                            return;
+                        }
+                    }
+                    if (b8 != 0) {
+                        next_line = course_line_toward_2(lmode);
+                        if (next_line != -1) {
+                            car_set_line((int)car, next_line);
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        if (car->lane_clear[3] != 0 && car->lane_clear[1] != 0) {
+            car->throttle = car->throttle / 2;
+        }
+    }
+}
+
 void ai_drive_race(CarPhys *car, int car_idx)
 {
     int throttle_mode = 0;
@@ -354,12 +412,12 @@ void ai_drive_race(CarPhys *car, int car_idx)
 
     if (car->state == 2 || car->drive_mode != DRIVE_RACE) {
         if (car->steer_angle < steer_target) {
-            car->steer_angle += (sub->steer_rate * *(int *)0x1f800000) / 65536;
+            car->steer_angle += (sub->steer_rate * SCRATCH_STEP_TIME) / 65536;
             if (car->steer_angle > steer_target) {
                 car->steer_angle = steer_target;
             }
         } else if (car->steer_angle > steer_target) {
-            car->steer_angle -= (sub->steer_rate * *(int *)0x1f800000) / 65536;
+            car->steer_angle -= (sub->steer_rate * SCRATCH_STEP_TIME) / 65536;
             if (car->steer_angle < steer_target) {
                 car->steer_angle = steer_target;
             }
@@ -425,37 +483,22 @@ void ai_drive_race(CarPhys *car, int car_idx)
             int track_len = *g_gtmain_track_nodes_ptr;
             PitEntry *entries = pit->entries;
             int pit_count = pit->count;
+            short lap_limit;
+            int max_laps, lap;
 
             if (pos < track_len / 2) {
                 pos += track_len;
             }
-            {
-                int lap_limit = g_gtmain_race_lap_limit;
-                if (lap_limit != 0) {
-                    int max_laps = lap_limit;
-                    unsigned int half = (unsigned int)(*g_gtmain_track_nodes_ptr) >> 1;
-                    int lap = car->lap;
-                    if ((unsigned int)car->course_dist < half) {
-                        if (lap >= max_laps + 1) {
-                            goto check_lap_pit_flag;
-                        }
-                        goto pit_ok;
-                    } else {
-                        if (lap < max_laps) {
-                            goto pit_ok;
-                        }
-                    }
-check_lap_pit_flag:
-                    if ((car->flags_3a & 2) == 0) {
-                        spd0 = car->f77c;
-                        spd1 = car->f780;
-                        spd_mode = car->f77a;
-                        goto pit_done;
-                    }
-                }
-            }
-pit_ok:
-            if (g_gtmain_tire_temp_max != 0) {
+            lap_limit = g_gtmain_race_lap_limit;
+            if (lap_limit != 0 &&
+                (max_laps = lap_limit, lap = car->lap,
+                 (unsigned int)car->course_dist < ((unsigned int)*g_gtmain_track_nodes_ptr >> 1)
+                     ? lap >= max_laps + 1 : lap >= max_laps) &&
+                (car->flags_3a & 2) == 0) {
+                spd0 = car->f77c;
+                spd1 = car->f780;
+                spd_mode = car->f77a;
+            } else if (g_gtmain_tire_temp_max != 0) {
                 if (pos < entries[1].pos) {
                     spd0 = 0x21e54;
                     if (car->f77c < spd0) {
@@ -482,7 +525,6 @@ pit_ok:
                 spd1 = car->f780;
                 spd_mode = car->f77a;
             }
-pit_done:
             allow_lane_change = 0;
         }
 
@@ -540,61 +582,7 @@ pit_done:
             break;
         }
 
-        if (car->line != 3) {
-            if (car->lane_blocked != 0 && allow_lane_change) {
-                int cur = car->line;
-                int next_line;
-                if (car->lane_clear[1] == 0) {
-                    next_line = course_line_toward_2(cur);
-                    if (next_line != -1) {
-                        car_set_line((int)car, next_line);
-                        goto done_lane;
-                    }
-                }
-                if (car->lane_clear[2] == 0) {
-                    next_line = course_line_toward_1(cur);
-                    if (next_line != -1) {
-                        car_set_line((int)car, next_line);
-                        goto done_lane;
-                    }
-                }
-            }
-            if (allow_lane_change) {
-                if (car->lane_clear[0] + car->lane_clear[1] + car->lane_clear[2] + car->lane_clear[3] + car->lane_clear[4] == 0) {
-                    int next_line = course_line_rejoin(car->line);
-                    if (next_line != -1) {
-                        car_set_line((int)car, next_line);
-                    }
-                } else {
-                    int b7 = car->lane_clear[3];
-                    int b8 = car->lane_clear[4];
-                    int both = (b7 != 0 && b8 != 0);
-                    int either = (b7 != 0 || b8 != 0);
-                    if (either && !both) {
-                        int lmode = car->line;
-                        int next_line;
-                        if (b7 != 0) {
-                            next_line = course_line_toward_1(lmode);
-                            if (next_line != -1) {
-                                car_set_line((int)car, next_line);
-                                goto done_lane;
-                            }
-                        }
-                        if (b8 != 0) {
-                            next_line = course_line_toward_2(lmode);
-                            if (next_line != -1) {
-                                car_set_line((int)car, next_line);
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            if (car->lane_clear[3] != 0 && car->lane_clear[1] != 0) {
-                car->throttle = car->throttle / 2;
-            }
-        }
-done_lane:
+        ai_update_lane(car, allow_lane_change);
         car->throttle_pedal = car->throttle;
         car->f14 = car->brake_front;
         car_apply_tcs(car);

@@ -3,6 +3,7 @@
 
 #include "font_glyph.h"
 #include "pad_mgr.h"
+#include "gtos_state.h"
 
 typedef struct {
     int type;
@@ -13,14 +14,10 @@ typedef struct {
 extern unsigned char cd_intr;
 extern int (*cd_ready_hook)();
 extern int credits_fade;
-extern int credits_first;
-extern int credits_hold;
 extern int credits_phase;
-extern int credits_scroll;
 extern int dir_lba;
 extern char *dir_path_next;
 extern void *dir_root_buf;
-extern char ending_pad[];
 extern char font0_glyphs[];
 extern unsigned int *font0_kerns[];
 extern char font1_glyphs[];
@@ -40,11 +37,6 @@ extern unsigned char g_gtend_cd_probe_phase;
 extern char *g_gtend_cd_read_dst_ptr;
 extern int g_gtend_cd_read_lba;
 extern unsigned int g_gtend_cd_read_remain;
-extern unsigned char * *g_cd_ring_ptrs;
-extern int g_cd_ring_queued_cnt;
-extern int g_cd_ring_rem_sectors;
-extern int g_cd_ring_write_idx;
-extern unsigned char *g_cd_ring_cur_dst;
 extern int (*g_gtend_cd_sector_callback)(void);
 extern unsigned char g_cd_lz_abort;
 extern int g_gtend_credits_item_count;
@@ -56,6 +48,8 @@ extern int g_gtend_gpu_pkt_buf_size;
 extern int g_gtend_gpu_pkt_bufs_buf[];
 extern char g_gtend_iso_cached_path[];
 extern unsigned char g_gtend_iso_dir_sector_buf[];
+extern GtosSpuStateBuf g_gtend_gtos_state;
+extern char g_gtend_movie_play[];  /* [0] playing, [1] frames until start */
 extern void *g_gtend_movie_ring_bufs[4];
 extern void *g_gtend_movie_rl_buf;
 extern char *g_gtend_movie_slice_buf;
@@ -66,8 +60,9 @@ extern unsigned char g_gtend_pad_packets[][64];
 extern unsigned int *g_gtend_prim_buf_cur;
 extern int g_gtend_session_vsync_ticks;
 extern int g_sound_initialized;
-extern unsigned char g_sound_reverb_active;
+#if defined(VERSION_US) || defined(VERSION_EU)
 extern int g_gtend_stream_dat_lba;
+#endif
 extern unsigned char g_gtend_xa_cd_mode;
 extern int g_gtend_xa_current_lba;
 extern int g_gtend_xa_end_lba;
@@ -78,7 +73,6 @@ extern int g_gtend_xa_sector_mask;
 extern int g_gtend_xa_start_lba;
 extern char g_system_dat_buf[];
 extern CreditSourceEntry k_gtend_credits_source_table[];
-extern int movie_area;
 
 /* Shared program routines. */
 struct MdecSlice;

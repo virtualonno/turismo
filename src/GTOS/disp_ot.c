@@ -29,8 +29,6 @@ void disp_clear_ot(int which)
 
 /* Ordering-table pool: lays the nodes' slices out over both tables in list order. */
 
-extern struct OtPool g_ot_pool_state;
-
 void ot_pool_layout(void)
 {
     u_long *ot0 = g_ot_pool_state.ot[0];

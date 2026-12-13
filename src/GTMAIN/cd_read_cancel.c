@@ -1,7 +1,6 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include "gtmain_internal.h"
-extern unsigned char g_gtmain_xa_pending_request;
 enum {
     GTMAIN_CD_CANCEL_NONE = 0,
     GTMAIN_CD_CANCEL_STOP = 2

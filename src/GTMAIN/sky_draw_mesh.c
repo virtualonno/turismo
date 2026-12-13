@@ -194,7 +194,7 @@ int clip_poly_ft(void *);
     ".set noreorder\n\tlwc2 $2, %0\n\tlwc2 $3, %1\n\t.set reorder" \
     : : "m"(*(unsigned int *)&(v)->vx), "m"(*(unsigned int *)&(v)->vz))
 
-#define COPY_UV3(c, uv0, uv1, uv2) do { \
+#define COPY_UV3(c, uv0, uv1, uv2) { \
     unsigned int u0 = (uv0); \
     unsigned int u1 = (uv1); \
     unsigned int u2 = (uv2); \
@@ -208,7 +208,7 @@ int clip_poly_ft(void *);
         (c)->clip_v[2].v = ((u2 >> 1) & 0x7f80) | 0x40; \
     } while (0); \
     (c)->clip_v[2].u = ((u2 << 7) & 0x7f80) | 0x40; \
-} while (0)
+}
 
 #define COPY_GT4_ATTRS(c, pkt) do { \
     (c)->clip_v[0].rgb = (pkt)->rgb0; \
@@ -241,21 +241,21 @@ int clip_poly_ft(void *);
     unsigned int _sh = (unsigned int)(pkt) << 8; \
     (pkt)->xy1 = (p_xy1); \
     (pkt)->xy2 = (p_xy2); \
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_tmp) : "r"(ot)); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_tmp), "r"(pkt) : "memory"); \
+    LWL_OFF(_tmp, ot, 2); \
+    SWL_OFF(_sh, ot, 2); \
+    SWL_OFF(_tmp, pkt, 2); \
 }
 
-#define SKY_ADD_PRIM_4(ot, pkt, p_xy1, p_xy2, p_xy3) do { \
+#define SKY_ADD_PRIM_4(ot, pkt, p_xy1, p_xy2, p_xy3) { \
     unsigned int _tmp; \
     unsigned int _sh = (unsigned int)(pkt) << 8; \
     (pkt)->xy1 = (p_xy1); \
     (pkt)->xy2 = (p_xy2); \
     (pkt)->xy3 = (p_xy3); \
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_tmp) : "r"(ot)); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_tmp), "r"(pkt) : "memory"); \
-} while (0)
+    LWL_OFF(_tmp, ot, 2); \
+    SWL_OFF(_sh, ot, 2); \
+    SWL_OFF(_tmp, pkt, 2); \
+}
 
 #define SKY_TRI_LOOP(SkyType, PktType, count_expr, y_cap, clip_setup, clip_fn) do { \
     int count = (count_expr); \
@@ -294,8 +294,8 @@ int clip_poly_ft(void *);
             UNPACK_SKY_V1(sv1, verts, w0); \
             UNPACK_SKY_V2(v2, verts, w1); \
             flags = w0 >> 24; \
-            __asm__ volatile ("cfc2 %0, $26" : "=r"(h)); \
-            __asm__ volatile ("cfc2 %0, $31" : "=r"(flg)); \
+            GTE_CFC2(26, h); \
+            GTE_CFC2(31, flg); \
             h_half = (int)((unsigned int)h >> 1); \
             h = (unsigned int)h < 1024; \
             if (flg < 0) { \
@@ -373,14 +373,14 @@ int clip_poly_ft(void *);
                 } \
             } \
             { \
-                int sxy0, sxy1, hi, mask, odd; \
+                int sxy0, sxy1, pair_mask, mask, odd; \
                 GTE_MFC2(12, sxy0); \
                 GTE_MFC2(13, sxy1); \
                 GTE_MFC2(14, flg); \
-                hi = 0x80008000; \
-                mask = sxy0 & sxy1 & flg; \
+                pair_mask = sxy0 & sxy1; \
+                mask = pair_mask & flg; \
                 odd = cur_flags & 1; \
-                if ((mask & hi) == 0) { \
+                if ((mask & 0x80008000) == 0) { \
                     unsigned int *ot = ctx->ot; \
                     pkt->xy0 = sxy0; \
                     if (odd == 0) ot += 1; \
@@ -429,7 +429,7 @@ int clip_poly_ft(void *);
             v3a = ((unsigned int *)v3)[0]; \
             v3b = ((unsigned int *)v3)[1]; \
             UNPACK_SKY_V0(sv0, verts, w0); \
-            __asm__ volatile ("cfc2 %0, $31" : "=r"(flg)); \
+            GTE_CFC2(31, flg); \
             GTE_MFC2(17, z1); \
             GTE_MFC2(17, z2); \
             GTE_MFC2(18, z3); \
@@ -442,8 +442,8 @@ int clip_poly_ft(void *);
             UNPACK_SKY_V1(sv1, verts, w0); \
             UNPACK_SKY_V2(v2, verts, w1); \
             UNPACK_SKY_V3(v3, verts, w1); \
-            __asm__ volatile ("cfc2 %0, $31" : "=r"(flg2)); \
-            __asm__ volatile ("cfc2 %0, $26" : "=r"(h)); \
+            GTE_CFC2(31, flg2); \
+            GTE_CFC2(26, h); \
             clip_flags = flg | flg2; \
             h_small = (unsigned int)h < 1024; \
             if (clip_flags < 0) { \
@@ -593,9 +593,9 @@ static inline void emit_sky_backdrop_tri(unsigned int *ot, unsigned int col, Sky
     unsigned int prev_link, sh;
     g_gpu_pkt_ptr = (unsigned int *)p + 5;
     sh = (unsigned int)p << 8;
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(prev_link) : "r"(ot));
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot) : "memory");
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(prev_link), "r"(p) : "memory");
+    LWL_OFF(prev_link, ot, 2);
+    SWL_OFF(sh, ot, 2);
+    SWL_OFF(prev_link, p, 2);
     p->len = 4;
     p->xy0 = sub->v[a];
     p->xy1 = sub->v[b];
@@ -609,9 +609,9 @@ static inline void emit_sky_backdrop_quad(unsigned int *ot, unsigned int col, Sk
     unsigned int prev_link, sh;
     g_gpu_pkt_ptr = (unsigned int *)p + 6;
     sh = (unsigned int)p << 8;
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(prev_link) : "r"(ot));
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot) : "memory");
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(prev_link), "r"(p) : "memory");
+    LWL_OFF(prev_link, ot, 2);
+    SWL_OFF(sh, ot, 2);
+    SWL_OFF(prev_link, p, 2);
     p->len = 5;
     p->xy0 = sub->v[a];
     p->xy1 = sub->v[b];

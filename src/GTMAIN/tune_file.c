@@ -142,7 +142,6 @@ int tune_file_draw(int ot, int x, int y, int fb_y, int shade)
 /* Tune file menu init: the last row reads Return, or Start with the cursor on it in mode 2. */
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern char k_gtmain_str_start[];
-extern char k_gtmain_pit_str_return[];
 #endif
 extern int g_gtmain_tune_file_return_label_ptr;
 extern int g_gtmain_tune_file_menu_cursor;

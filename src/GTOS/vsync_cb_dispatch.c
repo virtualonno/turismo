@@ -1,13 +1,13 @@
-#include "callback.h"
+#include "vsync_node.h"
 #include "gtos_internal.h"
-extern CbNode *g_gtos_vsync_cb_head;
+extern VSyncNode *g_gtos_vsync_cb_head;
 
 void vsync_cb_dispatch(void)
 {
-    CbNode *p = g_gtos_vsync_cb_head;
+    VSyncNode *p = g_gtos_vsync_cb_head;
 
     while (p != 0) {
-        CbNode *next = p->next;
+        VSyncNode *next = p->next;
         if (p->fn != 0) {
             p->fn();
         }

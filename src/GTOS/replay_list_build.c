@@ -1,21 +1,12 @@
 #include "mc_screen_enums.h"
 #include "replay_file.h"
-#include "scroll_menu.h"
+#include "card_lists.h"
 #include "gtos_internal.h"
 
 #ifndef VERSION_US
 #ifndef VERSION_EU
 #include <stdio.h>
 
-extern char g_gtos_replay_list_menu_state[];
-extern struct ScrollMenuItem *g_gtos_replay_list_items;
-extern short g_gtos_replay_need_sectors;
-extern signed char g_gtos_replay_list_dirty;
-extern signed char g_gtos_replay_delete_chord;
-extern int g_gtos_replay_delete_tint;
-extern int g_gtos_replay_normal_mode;
-extern int g_gtos_replay_delete_filter;
-extern char g_gtos_replay_delete_anim[];
 extern char *g_gtos_replay_header_ptr, *g_gtos_replay_card_buf_ptr;
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 int scroll_menu_sync_previous_gtos(struct ScrollMenu *menu);
@@ -35,10 +26,10 @@ int replay_list_build(char *buffer, int size, int mode, int execMode, int course
     *(char *)&g_gtos_replay_normal_mode = 0;
     g_gtos_replay_delete_anim[0] = 0;
     g_gtos_replay_card_buf_ptr = buffer;
-    g_gtos_replay_header_ptr = buffer + 512;
-    g_gtos_replay_list_items = (struct ScrollMenuItem *)(buffer + 0x1e000);
+    g_gtos_replay_header_ptr = (char *)&((ReplayFileHeader *)buffer)->dir;
+    g_gtos_replay_list_items = ((struct ReplayListBuffer *)buffer)->items;
     g_gtos_replay_need_sectors = size / 128;
-    header = (ReplayDir *)(buffer + 512);
+    header = &((ReplayFileHeader *)buffer)->dir;
     freeBlocks = header->total_blocks - header->used_blocks;
     count = header->count;
     for (; i < count; ++i) {
@@ -106,17 +97,9 @@ int replay_list_build(char *buffer, int size, int mode, int execMode, int course
 
 #ifdef VERSION_US
 struct ReplayHeader;
-extern char g_gtos_replay_list_menu_state[];
 extern int g_gtos_opt_flags_or_replay_entries;
-extern short g_gtos_replay_need_sectors;
 extern signed char g_gtos_replay_has_new_slot_us;
-extern int g_gtos_replay_delete_mode_us;
-extern int g_gtos_replay_delete_tint_us;
-extern int g_gtos_replay_delete_confirm_us;
-extern int g_gtos_replay_dim_ineligible_us;
-extern unsigned char g_gtos_replay_delete_anim_us;
 extern char *g_gtos_us_replay_work_buf_ptr;
-extern struct ReplayHeader *g_gtos_us_replay_header_ptr;
 
 #define RLB_FUNC             replay_list_build
 #define RLB_MENU             g_gtos_replay_list_menu_state
@@ -136,17 +119,9 @@ extern struct ReplayHeader *g_gtos_us_replay_header_ptr;
 
 #ifdef VERSION_EU
 struct ReplayHeader;
-extern char g_gtos_replay_list_menu_state[];
-extern int g_gtos_replay_list_entries_eu;
 extern short g_gtos_replay_required_blocks_eu;
 extern signed char g_gtos_replay_has_new_slot_eu;
-extern int g_gtos_replay_delete_mode_eu;
-extern int g_gtos_replay_delete_tint_eu;
-extern int g_gtos_replay_delete_confirm_eu;
-extern int g_gtos_replay_dim_ineligible_eu;
-extern char g_gtos_replay_delete_anim_eu[];
 extern char *g_gtos_eu_replay_work_buf_ptr;
-extern struct ReplayHeader *g_gtos_eu_replay_header_ptr;
 
 #define RLB_FUNC             replay_list_build
 #define RLB_MENU             g_gtos_replay_list_menu_state
@@ -167,7 +142,7 @@ extern struct ReplayHeader *g_gtos_eu_replay_header_ptr;
 #include "menu_context.h"
 #include "player_pad.h"
 #include "replay_file.h"
-#include "scroll_menu.h"
+#include "card_lists.h"
 #include "gtos_internal.h"
 /* Replay list: the memory card's replays as a scroll menu, the selected one's
    prompt, the delete-mode prompt and the card usage bar. */
@@ -180,8 +155,6 @@ struct ReplayMenuLayout {
     short y[24];
     short pad[3];
 };
-
-extern char k_gtos_replay_delete_prompt_negcon[];
 
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
@@ -273,12 +246,12 @@ void replay_blocks_init(char *buf, int max_blocks)
     short *slot;
 
     g_gtos_replay_card_buf_ptr = buf;
-    *header = buf + 512;
+    *header = (char *)&((ReplayFileHeader *)buf)->dir;
     g_gtos_replay_max_blocks = max_blocks;
     g_gtos_replay_alloc_blocks = 2;
     ((ReplayFileHeader *)buf)->dir.used_blocks = 0;
-    buf[512] = 0;
-    slot = (short *)(*header + 3336);
+    ((ReplayFileHeader *)buf)->dir.count = 0;
+    slot = ((ReplayDir *)*header)->fat;
     for (i = 0; i < 1024; i++) {
         *slot++ = 1024;
     }
@@ -298,8 +271,9 @@ int mc_select_replay_blocks(PadState *pad)
     if (buttons & 0x6000) {
         char **hp = &g_gtos_replay_header_ptr;
 
-        (*hp)[1] = n;
-        ((ReplayDir *)*hp)->total_blocks = (((unsigned char *)*hp)[1] << 6) - 47;
+        /* The byte after count holds the allocated card blocks. */
+        ((ReplayDir *)*hp)->after_count_padding = n;
+        ((ReplayDir *)*hp)->total_blocks = (((ReplayDir *)*hp)->after_count_padding << 6) - 47;
         sel = *blocks;
     }
     if (buttons & 0x9000) {

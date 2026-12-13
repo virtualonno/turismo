@@ -88,7 +88,6 @@ extern char k_gtos_jp_record_total_label[];
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern char k_gtos_jp_record_fastest_lap_label[];
 #endif
-extern unsigned char g_gtmain_arcade_records_bss[];
 extern char g_gtos_arcade_tt_records[];
 extern char g_gtos_arcade_hifi_records[];
 
@@ -165,20 +164,18 @@ void course_draw_card(int ot, int x, int y, int fade, int idx, int drawFlag, int
         int p;
         p = (int)((unsigned)sum << 31) < 0;
         add_sprite_prim(
-            (unsigned int *)(ot + 8),
+            &((unsigned int *)ot)[2],
             xy,
             ((p * 5) << 12) | ((((p * 16 + 896) >> 4) | 0x7dc0) << 16),
             0x005000a0,
             col);
-        add_tpage_prim((unsigned int *)(ot + 8), 570);
+        add_tpage_prim(&((unsigned int *)ot)[2], 570);
     }
 }
 
 /* Arcade course select: draws the course list and the selected course's card and picture,
    with the course movie's frame when one is showing. */
 
-extern struct MenuList g_gtos_course_list_normal_west;
-extern struct MenuList g_gtos_course_list_hifi_west;
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
 
 int course_select_draw(int ot, int x, int y, int fb_y, int fade)

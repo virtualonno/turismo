@@ -26,13 +26,14 @@ void set_pause_menu_items(void *table);
 
 void run_arcade_session(void)
 {
+    GameState *session = (GameState *)g_gtmain_session_settings;
     int menu_arg;
     int r;
 
     load_race_sfx_bank(0);
-    ((GameState *)g_gtmain_session_settings)->save.tag = g_gtmain_arcade_replay_tag;
-    current_course = (unsigned char)g_gtmain_session_settings[4];
-    switch ((unsigned char)g_gtmain_session_settings[1]) {
+    session->save.tag = g_gtmain_arcade_replay_tag;
+    current_course = session->car.id;
+    switch (session->sub) {
     case 0:
         current_course = find_arcade_course_index(current_course);
         g_gtmain_course_ranking_idx = arcade_course_ranking_index(current_course);
@@ -45,7 +46,7 @@ void run_arcade_session(void)
         g_gtmain_player_car_slot_meta[0] = 5;
         reset_loaded_cars();
         menu_arg = 1;
-        *(short *)&g_gtmain_race_lap_limit = 2;
+        g_gtmain_race_lap_limit = 2;
         g_gtmain_configured_car_count = 6;
         g_gtmain_session_settings[2] = 1;
         load_arcade_records();
@@ -69,7 +70,7 @@ void run_arcade_session(void)
     case 1:
         current_course = find_arcade_course_index(current_course);
         g_gtmain_course_ranking_idx = arcade_course_ranking_index(current_course);
-        *(short *)&g_gtmain_race_lap_limit = 2;
+        g_gtmain_race_lap_limit = 2;
         g_gtmain_configured_car_count = 1;
         validate_ghost_replay();
         clear_opponent_lineup();
@@ -105,12 +106,13 @@ void run_arcade_session(void)
         run_race_loop();
         goto time_attack_quick_menu;
 
-    case 2:
-        g_gtmain_player_car_slot_meta[0] = 0;
-        g_gtmain_player_car_slot_meta[3] = 1;
+    case 2: {
+        signed char *slots = g_gtmain_player_car_slot_meta;
+        slots[0] = 0;
+        slots[3] = 1;
         select_2p_course();
         g_gtmain_configured_car_count = 2;
-        *(short *)&g_gtmain_race_lap_limit = g_gtmain_selectable_lap_counts[g_gtmain_arcade_2p_lap_index];
+        g_gtmain_race_lap_limit = g_gtmain_selectable_lap_counts[g_gtmain_arcade_2p_lap_index];
         clear_opponent_lineup();
         init_race_car_specs(g_gtmain_car_param_db_buf, 1, 2, 3);
         reset_loaded_course();
@@ -132,12 +134,12 @@ void run_arcade_session(void)
         replay_mode = 1;
         run_race_loop();
         goto battle_2p_quick_menu;
-
+    }
     case 6:
         frame_rate_mode = 1;
         g_gtmain_session_settings[1] = 1;
         g_gtmain_course_ranking_idx = hifi_course_ranking_index(current_course);
-        *(short *)&g_gtmain_race_lap_limit = 2;
+        g_gtmain_race_lap_limit = 2;
         validate_ghost_replay();
         g_gtmain_configured_car_count = 1;
         clear_opponent_lineup();

@@ -33,7 +33,6 @@ void spu_enable_audio_west(void);
 void load_font_page(int);
 void show_loading_screen_west(void);
 #else
-extern char g_gtmain_race_bgm_shuffle_bag[];
 extern char g_gtmain_replay_bgm_shuffle_bag[];
 void spu_enable_audio(void);
 void shuffle_init(char *, int);

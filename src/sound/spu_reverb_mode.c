@@ -48,13 +48,13 @@ int spu_set_reverb_mode(int mode, ...)
             p[7] = fb / 127;
         }
     }
-    spu = (unsigned short *)0x1f801c00;
+    spu = (unsigned short *)SPU_REG_BASE;
     spu[194] = 0;
     spu[195] = 0;
     spu[213] &= ~0x80;
     spu[209] = k_spu_reverb_base_addrs[m];
     src = (unsigned int *)g_spu_reverb_presets[m];
-    dst = (unsigned short *)0x1f801dc0;
+    dst = (unsigned short *)SPU_REVERB_REG_BASE;
     n = 4;
     while (n--) {
         unsigned int w0 = src[0];
@@ -79,7 +79,7 @@ int spu_set_reverb_mode(int mode, ...)
 
 void spu_set_reverb_enable(int on)
 {
-    volatile struct SpuRegs *spu = (volatile struct SpuRegs *)0x1f801c00;
+    volatile struct SpuRegs *spu = (volatile struct SpuRegs *)SPU_REG_BASE;
     unsigned int v = spu->cnt;
     v &= 0xff7f;
     v |= (on & 1) << 7;

@@ -14,8 +14,6 @@ void gtmenu_ot_draw(int buf_idx)
     DrawOTag(ot);
 }
 
-extern DispState g_disp_state;
-
 /* Wait out a flip as the display state asks: not at all, one VSync(0), or VSync(vsync). */
 void disp_wait_vsync(void)
 {

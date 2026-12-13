@@ -87,7 +87,7 @@ int tune_part_summary_draw(int ot, int x, int y, int phase, int shade)
     int list_color;
     char *state;
     int picking;
-    int group;
+    char *group;
     int in_group;
     char group_shown;
 
@@ -109,13 +109,13 @@ int tune_part_summary_draw(int ot, int x, int y, int phase, int shade)
     state = g_gtmain_eu_tune_sub_active;
     picking = *state == 0;
     tune_icon_menu_draw(ot, entry - 13, x + 0x20, list_y, phase, shade, picking);
-    group = tune_group_menu(selection);
+    group = (char *)tune_group_menu(selection);
     in_group = *state;
     setup_page_draw(ot, group, x + 0x40, list_y, phase, shade, in_group);
     group_shown = *state;
 
     if (group_shown) {
-        tune_help_text_draw(ot, (int)k_gtmain_tune_group_help_tables[selection][((char *)group)[1]], x, y, shade);
+        tune_help_text_draw(ot, (int)k_gtmain_tune_group_help_tables[selection][group[1]], x, y, shade);
     } else {
         tune_help_text_draw(ot, (int)g_gtmain_eu_str_change_parts_help, x, y, shade);
     }

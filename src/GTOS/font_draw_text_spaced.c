@@ -85,21 +85,41 @@ void draw_arrow_left(int ot, int x, int y, int color)
     add_poly_f3((char *)ot, (unsigned int *)xy, color);
 }
 
-static void add_poly_g4(char *ot, unsigned int *xy, struct GpuRgba *rgb)
+typedef union {
+    struct GpuRgba rgba;
+    struct {
+        unsigned char r, g, b, cd;
+    } c;
+    unsigned int word;
+} GtosGpuRgbaWord;
+
+typedef struct {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int xy0;
+    struct GpuRgba rgb1;
+    unsigned int xy1;
+    struct GpuRgba rgb2;
+    unsigned int xy2;
+    struct GpuRgba rgb3;
+    unsigned int xy3;
+} GtosPolyG4Pkt;
+
+static void add_poly_g4(char *ot, unsigned int *xy, GtosGpuRgbaWord *rgb)
 {
     unsigned int **pp = &g_gpu_pkt_ptr;
-    unsigned int *p = *pp;
+    GtosPolyG4Pkt *p = (GtosPolyG4Pkt *)*pp;
     unsigned int ot_next;
     unsigned int p8;
-    p[0] = 0x08000000;
-    p[2] = xy[0];
-    p[1] = *(unsigned int *)&rgb[0];
-    p[4] = xy[1];
-    *(struct GpuRgba *)&p[3] = rgb[1];
-    p[6] = xy[2];
-    *(struct GpuRgba *)&p[5] = rgb[2];
-    p[8] = xy[3];
-    *(struct GpuRgba *)&p[7] = rgb[3];
+    p->tag = 0x08000000;
+    p->xy0 = xy[0];
+    p->rgb0 = rgb[0].word;
+    p->xy1 = xy[1];
+    p->rgb1 = rgb[1].rgba;
+    p->xy2 = xy[2];
+    p->rgb2 = rgb[2].rgba;
+    p->xy3 = xy[3];
+    p->rgb3 = rgb[3].rgba;
     p8 = (unsigned int)p << 8;
     __asm__ volatile (
         "lwl %0, 0(%1)\n\t"
@@ -109,7 +129,7 @@ static void add_poly_g4(char *ot, unsigned int *xy, struct GpuRgba *rgb)
         : "r"(ot + 2), "r"(p8), "r"(ot), "r"(p)
         : "memory"
     );
-    *pp = p + 9;
+    *pp = (unsigned int *)(p + 1);
 }
 static void add_poly_g4();
 
@@ -118,17 +138,17 @@ static void add_poly_g4();
 void draw_gradient_rect(int ot, int x, int y, int w, int h, int bright, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char r1, unsigned char g1, unsigned char b1)
 {
     short xy[8];
-    int rgb[4];
+    GtosGpuRgbaWord rgb[4];
 
-    ((unsigned char *)rgb)[3] = 0x38;
-    ((unsigned char *)rgb)[0] = (r0 * bright) >> 8;
-    ((unsigned char *)rgb)[1] = (g0 * bright) >> 8;
-    ((unsigned char *)rgb)[2] = (b0 * bright) >> 8;
-    ((unsigned char *)rgb)[8] = (r1 * bright) >> 8;
-    ((unsigned char *)rgb)[9] = (g1 * bright) >> 8;
-    ((unsigned char *)rgb)[10] = (b1 * bright) >> 8;
-    rgb[1] = rgb[0];
-    rgb[3] = rgb[2];
+    rgb[0].c.cd = 0x38;
+    rgb[0].c.r = (r0 * bright) >> 8;
+    rgb[0].c.g = (g0 * bright) >> 8;
+    rgb[0].c.b = (b0 * bright) >> 8;
+    rgb[2].c.r = (r1 * bright) >> 8;
+    rgb[2].c.g = (g1 * bright) >> 8;
+    rgb[2].c.b = (b1 * bright) >> 8;
+    rgb[1].word = rgb[0].word;
+    rgb[3].word = rgb[2].word;
     xy[0] = x;
     xy[1] = y;
     xy[2] = x + w;
@@ -185,7 +205,7 @@ static void font_draw_string_spaced(BitmapFontState *font, void *ot, int x, int 
             packet->tpage = tpage;
             sh = (unsigned int)packet << 8;
             __asm__ volatile("lwl %0, 0(%1)" : "=r"(link) : "r"((char *)head + 2));
-            __asm__ volatile("swl %0, 2(%1)" : : "r"(sh), "r"(head) : "memory");
+            SWL_OFF(sh, head, 2);
             __asm__ volatile("swl %0, 0(%1)" : : "r"(link), "r"((char *)packet + 2) : "memory");
             packet++;
         }

@@ -92,16 +92,23 @@ static const char *result_hifi_courses[] = {
 asm("\t.globl k_gtmain_ranking_course_names\nk_gtmain_ranking_course_names = result_courses\n"
     "\t.globl k_gtmain_ranking_hifi_course_names\nk_gtmain_ranking_hifi_course_names = result_hifi_courses\n");
 
-static unsigned char k_gtmain_ui_color_palette_rgb[80] = {
-    209, 79, 0, 45, 45, 45, 209, 209, 0, 255, 255, 255, 255, 0, 0, 40, 76, 220, 166,
-    228, 244, 154, 121, 184, 45, 45, 45, 209, 79, 0, 60, 56, 200, 40, 76, 220, 0, 132,
-    140, 181, 25, 25, 255, 148, 0, 82, 82, 156, 99, 99, 99, 49, 49, 49, 44, 22, 170,
-    216, 207, 50, 172, 195, 226, 181, 104, 85, 189, 169, 50, 50, 190, 130, 90, 190, 50, 0,
-    0, 0, 0, 0,
+static struct {
+    unsigned char rgb[26][3];
+    unsigned char padding[2];
+} k_gtmain_ui_color_palette_rgb = {
+    {
+        { 209,  79,   0 }, {  45,  45,  45 }, { 209, 209,   0 }, { 255, 255, 255 },
+        { 255,   0,   0 }, {  40,  76, 220 }, { 166, 228, 244 }, { 154, 121, 184 },
+        {  45,  45,  45 }, { 209,  79,   0 }, {  60,  56, 200 }, {  40,  76, 220 },
+        {   0, 132, 140 }, { 181,  25,  25 }, { 255, 148,   0 }, {  82,  82, 156 },
+        {  99,  99,  99 }, {  49,  49,  49 }, {  44,  22, 170 }, { 216, 207,  50 },
+        { 172, 195, 226 }, { 181, 104,  85 }, { 189, 169,  50 }, {  50, 190, 130 },
+        {  90, 190,  50 }, {   0,   0,   0 },
+    }
 };
 int menu_palette_color(int index, int level)
 {
-    unsigned char *rgb = k_gtmain_ui_color_palette_rgb + index * 3;
+    unsigned char *rgb = k_gtmain_ui_color_palette_rgb.rgb[index];
 
     return ((level * rgb[0] / 255) & 0xff) | (((level * rgb[1] / 255) & 0xff) << 8) | (((level * rgb[2] / 255) & 0xff) << 16);
 }
@@ -135,19 +142,21 @@ int menu_flash_color(int scale)
  * scaled by level / 255, as 0xBBGGRR. */
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-char k_gtmain_gray_pulse_rgb[48] = {
-    255, 255, 255, 245, 245, 245, 238, 238, 238, 220, 220, 220, 212, 212, 212, 204, 204, 204, 196,
-    196, 196, 188, 188, 188, 180, 180, 180, 172, 172, 172, 154, 154, 154, 140, 140, 140, 154, 154,
-    154, 180, 180, 180, 204, 204, 204, 224, 224, 224,
+unsigned char k_gtmain_gray_pulse_rgb[16][3] = {
+    { 255, 255, 255 }, { 245, 245, 245 }, { 238, 238, 238 }, { 220, 220, 220 },
+    { 212, 212, 212 }, { 204, 204, 204 }, { 196, 196, 196 }, { 188, 188, 188 },
+    { 180, 180, 180 }, { 172, 172, 172 }, { 154, 154, 154 }, { 140, 140, 140 },
+    { 154, 154, 154 }, { 180, 180, 180 }, { 204, 204, 204 }, { 224, 224, 224 },
 };
 char k_gtmain_podium_rank_color_table[4][4] = {
     { 2, 2, 3, 3 }, { 6, 6, 3, 3 }, { 0, 4, 0, 4 }, { 6, 6, 6, 6 },
 };
 #else
-char k_gtmain_gray_pulse_rgb[48] = {
-    255, 255, 255, 255, 255, 255, 238, 238, 238, 220, 220, 220, 202, 202, 202, 184, 184, 184, 166,
-    166, 166, 148, 148, 148, 130, 130, 130, 112, 112, 112, 94, 94, 94, 70, 70, 70, 116, 116,
-    116, 162, 162, 162, 192, 192, 192, 224, 224, 224,
+unsigned char k_gtmain_gray_pulse_rgb[16][3] = {
+    { 255, 255, 255 }, { 255, 255, 255 }, { 238, 238, 238 }, { 220, 220, 220 },
+    { 202, 202, 202 }, { 184, 184, 184 }, { 166, 166, 166 }, { 148, 148, 148 },
+    { 130, 130, 130 }, { 112, 112, 112 }, {  94,  94,  94 }, {  70,  70,  70 },
+    { 116, 116, 116 }, { 162, 162, 162 }, { 192, 192, 192 }, { 224, 224, 224 },
 };
 #endif
 
@@ -155,11 +164,9 @@ int menu_pulse_color(int level)
 {
     unsigned char *rgb;
 
-    rgb = (unsigned char *)&k_gtmain_gray_pulse_rgb[*pulse_phase * 3];
+    rgb = k_gtmain_gray_pulse_rgb[*pulse_phase];
     return (level * rgb[0] / 0xff & 0xff) | (level * rgb[1] / 0xff & 0xff) << 8 | (level * rgb[2] / 0xff & 0xff) << 16;
 }
-
-extern char k_gtmain_gray_pulse_rgb[];
 
 int menu_pulse_channel(int channel, int scale)
 {
@@ -168,12 +175,12 @@ int menu_pulse_channel(int channel, int scale)
     idx = *pulse_phase;
     switch (channel) {
     case PULSE_CH_R:
-        return scale * ((unsigned char (*)[3])k_gtmain_gray_pulse_rgb)[idx][0] / 255;
+        return scale * k_gtmain_gray_pulse_rgb[idx][0] / 255;
     case PULSE_CH_G:
-        return scale * ((unsigned char (*)[3])k_gtmain_gray_pulse_rgb)[idx][1] / 255;
+        return scale * k_gtmain_gray_pulse_rgb[idx][1] / 255;
     case PULSE_CH_B:
     default:
-        return scale * ((unsigned char (*)[3])k_gtmain_gray_pulse_rgb)[idx][2] / 255;
+        return scale * k_gtmain_gray_pulse_rgb[idx][2] / 255;
     }
 }
 

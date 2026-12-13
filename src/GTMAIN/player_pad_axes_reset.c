@@ -3,12 +3,13 @@
 
 /* Player pad: clears the analog mask and centres the steering, accelerator and brake axes. */
 
-void reset_player_pad_axes(char *pad)
+void reset_player_pad_axes(char *pad_raw)
 {
-    pad[0x52] = 0;
-    pad[0x53] = -128;
-    pad[0x54] = 0;
-    pad[0x55] = 0;
+    PlayerPad *pad = (PlayerPad *)pad_raw;
+    pad->analog = 0;
+    pad->steer = -128;
+    pad->throttle = 0;
+    pad->brake = 0;
 }
 
 /* Player pad: disconnects a pad and clears its buttons, controls and axes. */
@@ -24,15 +25,8 @@ void clear_player_pad(PlayerPad *pad)
     reset_player_pad_axes(pad);
 }
 
-extern unsigned char g_gtmain_active_event_kind;
 extern char g_gtmain_p2_controller_port;
 extern char g_gtmain_p1_controller_port;
-extern KeyRepeat g_key_repeat_default;
-extern char g_gtmain_p1_pad_state[];
-extern char g_gtmain_aux_pad_state[];
-extern char g_gtmain_p2_pad_state[];
-extern char g_gtmain_p1_controller_config[];
-extern char g_gtmain_p2_controller_config[];
 void init_pad_config(unsigned char *controller_cfg);
 
 void init_player_pads(void)

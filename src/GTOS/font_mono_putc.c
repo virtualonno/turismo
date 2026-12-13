@@ -2,8 +2,8 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "font_glyph.h"
+#include "gt_render.h"
 
-extern BitmapFontState g_gtos_font_state;
 extern unsigned int *g_gpu_pkt_ptr;
 
 int font_mono_putc(int ch)
@@ -14,7 +14,7 @@ int font_mono_putc(int ch)
     GlyphPair *glyph = fs->glyphs;
     int cursor = fs->cursor_x;
     int pitch = fs->pitch;
-    int x = origin << 16;
+    int x = (int)((unsigned int)origin << 16);
 #if defined(VERSION_US) || defined(VERSION_EU)
     int y = origin;
 #else
@@ -45,9 +45,9 @@ int font_mono_putc(int ch)
         int py = y + ((offset >> 8) & 0xff) - 4;
 #endif
         SPRT *p = (SPRT *)g_gpu_pkt_ptr;
-        void *ot = g_gtos_font_state.ot;
-        unsigned int color = g_gtos_font_state.color;
-        unsigned short clut = g_gtos_font_state.clut;
+        void *ot = fs->ot;
+        unsigned int color = fs->color;
+        unsigned short clut = fs->clut;
         unsigned int ot_next;
         unsigned int link;
 
@@ -64,10 +64,10 @@ int font_mono_putc(int ch)
         *(unsigned short *)&p->u0 = uv_size;
         p->clut = clut;
         link = (unsigned int)p << 8;
-        __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot));
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(link), "r"(ot) : "memory");
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
-        g_gtos_font_state.ot = p;
+        LWL_OFF(ot_next, ot, 2);
+        SWL_OFF(link, ot, 2);
+        SWL_OFF(ot_next, p, 2);
+        fs->ot = p;
         g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     }
     fs->cursor_x = cursor + pitch;

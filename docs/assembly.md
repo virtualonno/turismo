@@ -8,7 +8,7 @@ This document inventories every assembly source file in the repository and separ
 An assembly file proves only that this reconstruction assembles those instructions. Stronger attributions require structural evidence: a cross-unit fallthrough boundary, register-save entry conventions that C cannot emit, lock-free MIPS register discipline, direct COP2/GTE frame scheduling, or a match against a shipped library or compiler runtime. Failing to reproduce a routine in C alone never proves the original author wrote assembly.
 
 Two concrete examples explain why neither file extension nor unit count should be read mechanically:
-- **Why `.s` does not mean handwritten code:** `src/BOOT/splash_data.s` contains zero instructions (`.data` asset includes only), whereas `src/crt/exit.s` is a mixed carrier combining mini-CRT `crt_exit` and runtime data with prebuilt GNU `libgcc.a` routines (`__do_global_dtors`, `__do_global_ctors`, `__main`) that GNU originally wrote in C.
+- **Why `.s` does not mean handwritten code:** `src/BOOT/splash_data.s` contains zero instructions (`.data` asset includes only), whereas the five former mixed CRT/constructor exit carriers now compile directly from C under `src/crt/` (`src/crt/exit.c`, `src/crt/ctors.c`, and runtime state units).
 - **Why a file boundary matters:** `src/GTMAIN/gtmain_matrix_shift_left.s` is a single 4-byte instruction (`sub $6, $0, $6`) with no return, placed in `GTMAIN.LNK` immediately before `src/GTMAIN/matrix_vector.c` so execution falls straight through into `matrix_shift_right` — a cross-unit boundary ANSI C cannot express.
 
 ## Summary of `.s` Files in the Tree
@@ -22,8 +22,7 @@ Counting each source unit once (regional releases appear in the `Program(s)` col
 | Mini-CRT word-aligned string routines | 4 | GNU `as` 2.8.1 | Yes | Word-loading `strcmp`, `strcpy`, `strlen`, `strrchr` shared by all five programs |
 | `matrix_shift_left` fallthrough entries | 3 | GNU `as` 2.8.1 | Yes | Single-instruction `sub $6, $0, $6` falling into `matrix_shift_right` |
 | Program entry and BIOS exit contracts | 2 | GNU `as` 2.8.1 | Yes | `src/start.s` (`_start`, `_crt_return`) and `src/crt/_exit.s` (BIOS `A0:06`) |
-| Mixed prebuilt `libgcc.a` + mini-CRT exit units | 5 | GNU `as` 2.8.1 | Yes | `crt_exit`, mini-CRT state, and prebuilt GNU `libgcc.a` `__do_global_dtors` / `__do_global_ctors` / `__main` |
-| **Total non-library `.s` code units** | **24** | | | |
+| **Total non-library `.s` code units** | **19** | | | |
 | Sony PsyQ Runtime Library `.s` units (`src/lib/`) | 60 | `ASMPSX` / Unix `as` | Yes (59) / Data (1) | SDK assembly units (`api` 35, `card` 11, `c2` 10, `gte` 2, `press` 1, `spu` 1); not game assembly |
 | Extracted binary asset and font `.s` wrappers | 11 | `ASMPSX` 2.42 | No (`.data` only) | Pure data wrappers including extracted `content/*.inc` blobs and kerning pointer tables |
 
@@ -102,28 +101,15 @@ Every executable starts at `0x80010000` in `src/start.s`, which handles the low-
 
 ---
 
-## Mixed Prebuilt `libgcc.a` and Mini-CRT Exit Units
+## Mini-CRT and Global Constructor/Destructor Units (Compiled C)
 
-These five units are **mixed carriers** assembled with GNU `as` 2.8.1. Each carries two historically distinct pieces together to preserve the original `.text`/`.data`/`.bss`/`.comm` layout of each executable:
-
-1. **Mini-CRT `crt_exit` and runtime globals:** `crt_exit(status)` calls `__do_global_dtors()` then `_crt_exit(status)`; in `BOOT`, `GTEND`, `GTMENU`, and `GTOS`, the same object also defines mini-CRT `.rdata`/`.data`/`.bss` state (`g_crt_stack_top`, `errno`, `g_crt_heap_cur`/`end`/`buf`, `_crt_buf_size`, `k_gtmain_crt_pow10_u64_table`, `g_gtmain_crt_atexit_initialized`, `g_gtmain_sprintf_cursor`). In `GTMAIN`, those globals live in compiled mini-CRT C units (`src/GTMAIN/crt_*.c`), so `src/GTMAIN/gtmain_exit.s` holds only `.bss` `s_initialized`, `.comm __CTOR_LIST__`, and the four `.text` routines.
-2. **Prebuilt GNU `libgcc.a` routines (`__do_global_dtors`, `__do_global_ctors`, `__main`):** These three exported functions implement GCC 2.7.2's standard C++ / global constructor-destructor runtime (`__DTOR_LIST__` forward walk, `__CTOR_LIST__` sentinel/length-counted reverse walk, and one-shot `s_initialized` guard invoked from `main`'s compiler-emitted prologue). GNU originally compiled them from C into a prebuilt `libgcc.a` archive shipped with the compiler; representing them in `.s` reproduces the prebuilt instruction bytes and shared `s_initialized`/`__CTOR_LIST__` placement without claiming GNU authored them in assembly.
-
-*(Note: `src/crt/libgcc2.c` separately reconstructs `__negdi2` and `__udivmoddi4` in C compiled under the `libgcc2` recipe for `GTMENU` and `GTMAIN`.)*
-
-| Path and symbol(s) | Program(s) | Representation / Basis | Historical attribution | Evidence |
-| --- | --- | --- | --- | --- |
-| `src/crt/exit.s` (`crt_exit`, `__do_global_dtors`, `__do_global_ctors`, `__main`, plus `BOOT` mini-CRT `.rdata`/`.data`) | `BOOT` (JP, US, EU) | Assembly carrier (GNU `as` 2.8.1) | Mixed: mini-CRT `crt_exit` & state + prebuilt GNU `libgcc.a` (`__do_global_ctors` / `__do_global_dtors` / `__main`, originally C) | Standard GCC 2.7.2 `__CTOR_LIST__` / `__DTOR_LIST__` traversal and `s_initialized` one-shot guard in `__main`, identical instruction stream across all 5 executables; grouped with `BOOT` mini-CRT globals for exact `.data`/`.bss`/`.comm` placement. |
-| `src/crt/exit_gtend.s` (`crt_exit`, `__do_global_dtors`, `__do_global_ctors`, `__main`, plus `GTEND` mini-CRT `.rdata`/`.data`) | `GTEND` (JP, US, EU) | Assembly carrier (GNU `as` 2.8.1) | Mixed: mini-CRT `crt_exit` & state + prebuilt GNU `libgcc.a` (`__do_global_ctors` / `__do_global_dtors` / `__main`, originally C) | Identical `.text` routines to `src/crt/exit.s`; carries `GTEND`'s mini-CRT globals including `k_gtmain_crt_pow10_u64_table`. |
-| `src/crt/exit_gtmenu.s` (`crt_exit`, `__do_global_dtors`, `__do_global_ctors`, `__main`, plus `GTMENU` mini-CRT `.data`/`.bss`) | `GTMENU` (JP, US, EU) | Assembly carrier (GNU `as` 2.8.1) | Mixed: mini-CRT `crt_exit` & state + prebuilt GNU `libgcc.a` (`__do_global_ctors` / `__do_global_dtors` / `__main`, originally C) | Identical `.text` routines to `src/crt/exit.s`; carries `GTMENU`'s mini-CRT globals including `k_gtmain_crt_pow10_u64_table` and `g_gtmain_sprintf_cursor`. |
-| `src/crt/exit_gtos.s` (`crt_exit`, `__do_global_dtors`, `__do_global_ctors`, `__main`, plus `GTOS` mini-CRT `.rdata`/`.data`/`.bss`) | `GTOS` (JP, US, EU) | Assembly carrier (GNU `as` 2.8.1) | Mixed: mini-CRT `crt_exit` & state + prebuilt GNU `libgcc.a` (`__do_global_ctors` / `__do_global_dtors` / `__main`, originally C) | Identical `.text` routines to `src/crt/exit.s`; carries `GTOS`'s mini-CRT globals including `g_crt_heap_buf`, `k_gtmain_crt_pow10_u64_table`, and `g_gtmain_sprintf_cursor`. |
-| `src/GTMAIN/gtmain_exit.s` (`crt_exit`, `__do_global_dtors`, `__do_global_ctors`, `__main`) | `GTMAIN` (JP, US, EU) | Assembly carrier (GNU `as` 2.8.1) | Mixed: mini-CRT `crt_exit` + prebuilt GNU `libgcc.a` (`__do_global_ctors` / `__do_global_dtors` / `__main`, originally C) | Identical `.text` routines plus `s_initialized` (`.bss`) and `__CTOR_LIST__` (`.comm`); `GTMAIN`'s other mini-CRT globals are defined in its compiled C units. |
+`crt_exit`, `__do_global_dtors`, `__do_global_ctors`, `__main`, and their per-program runtime state now compile from ANSI C under `src/crt/` (`src/crt/exit.c`, `src/crt/ctors.c`, `src/crt/guard.c`, `src/crt/guard_padding.c`, `src/crt/state.c`, `src/crt/state_boot.c`, `src/crt/atexit_state.c`, `src/crt/format_state.c`, `src/crt/sprintf_cursor.c`, `src/crt/text_tail.c`), alongside `src/crt/libgcc2.c` (`__negdi2`, `__udivmoddi4`) and `src/crt/heap.c`. Only the BIOS `A(0x06)` kernel call stub `src/crt/_exit.s` remains in assembly under `src/crt/`.
 
 ---
 
 ## Sony PsyQ Runtime Library Assembly Units
 
-Separately from the 24 non-library code units above, `src/lib/` contains **60 Sony PsyQ Runtime Library `.s` units** alongside 46 SDK `.c` units. These are **SDK assembly units** matching Sony's shipped Runtime Library archives — not game assembly. Complete per-build archive SHA-256 digests and release mappings live in [build-identities.md](build-identities.md#runtime-library-archives-linked-module-baselines) and `config/gt/libraries.tsv`.
+Separately from the 19 non-library code units above, `src/lib/` contains **60 Sony PsyQ Runtime Library `.s` units** alongside 46 SDK `.c` units. These are **SDK assembly units** matching Sony's shipped Runtime Library archives — not game assembly. Complete per-build archive SHA-256 digests and release mappings live in [build-identities.md](build-identities.md#runtime-library-archives-linked-module-baselines) and `config/gt/libraries.tsv`.
 
 | Directory | `.s` units | Member list | Releases | Contents & Evidence |
 | --- | ---: | --- | --- | --- |

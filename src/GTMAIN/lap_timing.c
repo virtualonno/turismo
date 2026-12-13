@@ -89,8 +89,6 @@ void set_current_lap_time(int time_ms)
 
 /* Lap time list on the race HUD. */
 
-extern short g_gtmain_race_lap_limit;
-
 void draw_lap_time_list(int ot, int x, int y)
 {
     int count;
@@ -213,14 +211,7 @@ void clear_distance_checkpoint_times(void)
     crt_memset((int)g_gtmain_dist_checkpoint_times, 0, 0x14);
 }
 
-extern short g_gtmain_lap_banner_style_idx;
-extern short lap_time_display_frames;
-extern char g_gtmain_lap_time_text_buf[];
 extern char g_gtmain_car_slots[];
-extern char g_gtmain_dist_checkpoint_times[];
-extern int frame_rate;
-extern unsigned char g_gtmain_active_event_kind;
-extern int g_gtmain_active_stage_phase;
 void start_speed_test_goal(void);
 struct CarPhys;
 void car_mark_finished(struct CarPhys *car);

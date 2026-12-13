@@ -1,4 +1,5 @@
 #include "gt_crt.h"
+#include "pad_mgr.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -15,7 +16,7 @@ void PadStartCom(void);
 void pad_init_direct(void)
 {
     crt_memset((int)g_boot_pad_mgr_state, 0, 0x60);
-    PadInitDirect((unsigned char *)g_boot_pad_dma_buf, (unsigned char *)(g_boot_pad_dma_buf + 64));
+    PadInitDirect(((PadDmaBuffers *)g_boot_pad_dma_buf)->port[0], ((PadDmaBuffers *)g_boot_pad_dma_buf)->port[1]);
     PadStartCom();
 }
 
@@ -155,7 +156,7 @@ void pad_decode_packet(PadState *pad, PadPacket *packet)
         disconnected:
             pad_buttons_clear(pad);
             btn = 0;
-            goto update_repeat;
+            break;
         case PAD_TYPE_NEGCON:
             {
                 int a = packet->analog[1];
@@ -171,11 +172,11 @@ void pad_decode_packet(PadState *pad, PadPacket *packet)
                     btn |= PAD_BTN_L1;
                 }
             }
+        default:
+            pad_buttons_update(pad, btn);
             break;
         }
     }
-    pad_buttons_update(pad, btn);
-update_repeat:
     mask = 0;
 #else
     unsigned short btn;

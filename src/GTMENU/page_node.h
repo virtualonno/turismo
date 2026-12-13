@@ -111,7 +111,7 @@ extern PageLastDrawnNodes g_gtmenu_page_last_drawn_nodes;
 typedef struct {
     int type;
     int flags;
-    int f8;
+    int after_flags_reserved;
     unsigned char *text;
     int len;
 } PageTextDrawNode;

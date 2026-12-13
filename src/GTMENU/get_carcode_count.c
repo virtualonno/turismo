@@ -6,17 +6,17 @@ int get_carcode_count(void)
 {
     int count;
 
-    count = carcode_count;
+    count = ((SystemDat *)g_system_dat_buf)->car_count;
     return count;
 }
 
 void *get_carcode_entry(int index)
 {
     int off = index * 6 + 32;
-    return carcode_table + off;
+    return ((SystemDat *)g_system_dat_buf)->car_codes + off;
 }
 
-extern char g_gtmenu_carinf_file_path_buf[];
+static char g_gtmenu_carinf_file_path_buf[16];
 char *crt_getenv_csv_field(const char *name, int idx, char *out);
 
 int carinf_filename(void)

@@ -9,10 +9,6 @@ extern char g_gtos_mc_save_area[];
 extern struct MemoryCardState g_gtos_mc_op_ctx;
 void mc_init_save_header(void);
 
-enum {
-    MC_AUTOLOAD_MODE_GAME = 0
-};
-
 int mc_setup_auto_load(void)
 {
     struct MemoryCardState *card = &g_gtos_mc_op_ctx;

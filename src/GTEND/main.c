@@ -12,14 +12,12 @@
 
 unsigned int g_crt_heap_buf = 0x20000;
 
-extern CbNode g_gtend_spu_vsync_cb_node;
-extern GtosSpuStateBuf g_gtend_gtos_state;
+static VSyncNode g_gtend_spu_vsync_cb_node;
 
 void sound_init(void);
 void pad_init(void);
 int vsync_list_init(int mode);
 void sound_update(void);
-void vsync_list_add(CbNode *);
 void gtosInit(GtosSpuState *state);
 void exec_gtos(void);
 int system_dat_load(char *path, void *buf, int size);

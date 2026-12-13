@@ -21,7 +21,7 @@ static const char *k_gtmain_replay_header_ptrs[9] = {
 };
 asm("\t.globl\tk_gtmain_replay_event_type_ptrs\nk_gtmain_replay_event_type_ptrs = k_gtmain_replay_header_ptrs + 12\n");
 
-unsigned int k_gtmain_exec_stack_top = 0x801fff00;
+void *k_gtmain_exec_stack_top = (void *)0x801fff00u;
 
 signed char k_atan2_octant_xor[8] = { 0, -1, -1, 0, -1, 0, 0, -1 };
 

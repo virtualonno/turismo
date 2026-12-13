@@ -142,8 +142,6 @@ ExitCriticalSection();
     return state;
 }
 
-extern unsigned char g_gtend_cd_mode_param[];
-
 void cd_set_speed_mode(unsigned char mode)
 {
     unsigned char old = g_gtend_cd_mode_param[0];

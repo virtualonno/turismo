@@ -6,11 +6,7 @@
 #define race_clock_tick race_clock_tick
 #endif
 
-extern short start_countdown_seconds;
 extern char g_gtmain_car_slots[];
-extern short g_gtmain_active_car_count;
-extern signed char g_gtmain_cars_by_rank[];
-extern unsigned char g_gtmain_active_event_kind;
 
 struct CarSlot;
 void update_car_render_pose(struct CarSlot *car);
@@ -54,15 +50,18 @@ void step_race_physics(void)
     case GAME_MODE_ARCADE:
     case GAME_MODE_CHAMPIONSHIP:
     case GAME_MODE_SPECIAL_EVENT:
-        for (i = 0; i < ((CarSlot *)g_gtmain_car_slots)[0].phys.rank - 1; i++) {
+        for (i = 0; i < ((CarSlot *)g_gtmain_car_slots)->phys.rank - 1; i++) {
             ai_update_catchup(&((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i + 1]].phys, &((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i]].phys);
         }
-        for (i = ((CarSlot *)g_gtmain_car_slots)[0].phys.rank; i < g_gtmain_active_car_count; i++) {
+        for (i = ((CarSlot *)g_gtmain_car_slots)->phys.rank; i < g_gtmain_active_car_count; i++) {
             ai_update_catchup(&((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i - 1]].phys, &((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i]].phys);
         }
         break;
     case GAME_MODE_2P_BATTLE:
-        battle_update_catchup(&((CarSlot *)g_gtmain_car_slots)[0].phys, &((CarSlot *)g_gtmain_car_slots)[1].phys);
+        {
+            struct CarSlotPair { CarSlot s[2]; };
+            battle_update_catchup(&((struct CarSlotPair *)g_gtmain_car_slots)->s[0].phys, &((struct CarSlotPair *)g_gtmain_car_slots)->s[1].phys);
+        }
         break;
     case GAME_MODE_TIME_TRIAL:
     case GAME_MODE_LICENSE:
@@ -73,9 +72,6 @@ void step_race_physics(void)
 /* The car's lift height on the jack by its timer, in frames: 0 for the first half second, 1228
    until four and a half seconds, then lowered to 0 over the next half second. */
 
-extern int frame_rate;
-
-/* *phase gets 0, 2 or 1 for those three spans. */
 int pit_jack_lift_height(int timer, int *phase)
 {
     int rate, height;

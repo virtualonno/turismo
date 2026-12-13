@@ -50,7 +50,6 @@ int nocard_boxes[4] = { 13500562, 21233970, 13500752, 21234160 };
 int format_boxes[4] = { 12058768, 19792184, 12058960, 19792368 };
 int loading_box[2] = { 0x01250122, 0x01700167 };
 struct PulseState;
-extern struct PulseState g_gtmenu_saveload_pulse_state;
 
 void menu_font_select(int);
 void menu_font_set_color(int);

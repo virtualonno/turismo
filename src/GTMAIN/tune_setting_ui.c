@@ -17,7 +17,7 @@ void tune_diagram_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
 {
     int xy = (x & 0xffff) | (y << 16);
     struct TuneSpriteEntry *s = &g_gtmain_tune_diagram_sprites[sprite_idx];
-    add_sprite_prim(ot, xy, s->fc, s->f8, color);
+    add_sprite_prim(ot, xy, s->uvclut, s->wh, color);
 }
 
 typedef struct {
@@ -158,17 +158,18 @@ int tune_setting_draw(int ot, int origin_x, int origin_y, int screen_state, int 
             for (;; p++) {
                 unsigned int col = col0;
                 switch (p->mode) {
-                case TUNE_DIAGRAM_PRIMARY:
+                case TUNE_DIAGRAM_END:
                     break;
                 case TUNE_DIAGRAM_SECONDARY:
                     col = col1;
-                    break;
-                case TUNE_DIAGRAM_END:
-                    goto done_loop;
+                    /* fall through */
+                case TUNE_DIAGRAM_PRIMARY:
+                default:
+                    tune_diagram_sprite_draw(ot, origin_x + p->x, origin_y + p->y, p->spr, col);
+                    continue;
                 }
-                tune_diagram_sprite_draw(ot, origin_x + p->x, origin_y + p->y, p->spr, col);
+                break;
             }
-        done_loop:;
         }
         break;
     }

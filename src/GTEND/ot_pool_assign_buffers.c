@@ -4,8 +4,6 @@
 #include "ot_layer.h"
 #include "gtend_internal.h"
 
-extern OtPool g_gtend_ot_pool_state;
-
 void ot_pool_assign_buffers(void)
 {
     unsigned long *ot0 = g_gtend_ot_pool_state.ot_buf[0];

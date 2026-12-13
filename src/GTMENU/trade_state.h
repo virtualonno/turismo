@@ -15,7 +15,10 @@ struct TradePageEntry {
 
 struct TradeCosts {
     long long parts;
-    long long car;
+    union {
+        long long value;
+        int id;
+    } car;
 };
 
 /* Trade screen state: step index, active choice boxes, car name, and price totals. */
@@ -25,11 +28,9 @@ struct TradeState {
     short state;
     MemoryCardRequest mc_req;
     struct TradePageBox boxes[2];
-    char after_boxes_padding[4];
+    void *car;
     char name[64];
     struct TradeCosts costs;
 };
-
-extern struct TradeState g_gtmenu_trade_input_delay;
 
 #endif /* GTMENU_TRADE_STATE_H */

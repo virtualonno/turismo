@@ -29,6 +29,18 @@ void license_menu_car_preview(int ot, int x, int y)
     draw_car_preview(ot, x + 0xa0, y + 0x88, -512, 0x208, 0, 2, 1);
 }
 
+/* The active series/round pair holds the class and test during a license. */
+struct LicenseSelection {
+    unsigned char class_id;
+    unsigned char test;
+};
+
+static inline unsigned char *selected_test(unsigned char *base)
+{
+    struct LicenseSelection *selection = (struct LicenseSelection *)base;
+    return &selection->test;
+}
+
 int license_menu_update(void)
 {
     struct InputState *input = (struct InputState *)g_gtmain_menu_runner_ptr;
@@ -36,7 +48,6 @@ int license_menu_update(void)
     int ret = 0;
     int choice;
     unsigned short buttons;
-    unsigned char *p;
 
     menu_bgm_poll();
     st = (struct LicenseMenuState *)g_gtmain_quick_menu_state;
@@ -83,10 +94,11 @@ int license_menu_update(void)
             menu_play_sfx(4);
             st->result = choice;
             if (choice == 2) {
-                p = (unsigned char *)&g_gtmain_active_series_or_license_class + choice;
-                if (p[-1] == st->session)
+                unsigned char *active = &g_gtmain_active_series_or_license_class;
+
+                if (*selected_test(active) == st->session)
                     st->result = 1;
-                p[-1] = st->session;
+                *selected_test(active) = st->session;
             }
             menu_stack_push(&g_gtmain_menu_exit_screen_desc);
             ret = 3;

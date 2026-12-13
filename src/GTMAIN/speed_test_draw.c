@@ -1,16 +1,15 @@
+#include "gtmain_internal.h"
 #include "record_entry.h"
 #include "lap_times.h"
 #include "gt_crt.h"
 #include "race_font.h"
 
 #ifdef VERSION_US
-extern void *g_gtmain_us_ot_cur_prio2_hud;
 extern int g_gtmain_us_finish_phase;
 extern char g_gtmain_us_car_slots[];
 extern short g_gtmain_us_speed_test_max_speed;
 extern unsigned int g_gtmain_us_speed_test_goal_time;
 extern int g_gtmain_us_active_stage_phase;
-extern unsigned char g_gtmain_us_speed_unit_flag;
 extern char g_gtmain_us_str_goal_time[];
 #define G_CTX ((int)g_gtmain_us_ot_cur_prio2_hud)
 #define G_MODE (*(short *)&g_gtmain_us_finish_phase)
@@ -23,13 +22,11 @@ extern char g_gtmain_us_str_goal_time[];
 #define Y_METER 150
 #define Y_TOTALREC 16
 #elif defined(VERSION_EU)
-extern void *g_gtmain_eu_ot_cur_prio2_hud;
 extern short g_gtmain_eu_finish_phase;
 extern char g_gtmain_eu_car_slots[];
 extern short g_gtmain_eu_speed_test_max_speed;
 extern unsigned int g_gtmain_eu_speed_test_goal_time;
 extern int g_gtmain_eu_active_stage_phase;
-extern unsigned char g_gtmain_eu_speed_unit_flag;
 extern char g_gtmain_eu_str_goal_time[];
 #define G_CTX ((int)g_gtmain_eu_ot_cur_prio2_hud)
 #define G_MODE g_gtmain_eu_finish_phase
@@ -42,10 +39,7 @@ extern char g_gtmain_eu_str_goal_time[];
 #define Y_METER 158
 #define Y_TOTALREC 8
 #else
-extern void *g_gtmain_ot_cur_prio2_hud;
-extern short g_gtmain_finish_phase;
 extern char g_gtmain_car_slots[];
-extern int g_gtmain_active_stage_phase;
 #define G_CTX ((int)g_gtmain_ot_cur_prio2_hud)
 #define G_MODE g_gtmain_finish_phase
 #define G_STATE g_gtmain_car_slots

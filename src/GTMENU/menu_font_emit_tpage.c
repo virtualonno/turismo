@@ -1,11 +1,12 @@
 #include "gt_render.h"
+#include "psx_hw.h"
 #include "gtmenu_internal.h"
 
 extern unsigned short g_gtmenu_ascii_font_tpage;
 
 unsigned int *menu_font_emit_tpage(unsigned int *ot)
 {
-    unsigned int stat = *(volatile unsigned int *)0x1f801814;
+    unsigned int stat = *(volatile unsigned int *)GPU_STATUS_ADDR;
     unsigned int cmd = g_gtmenu_ascii_font_tpage;
     unsigned int *p;
     unsigned int link;

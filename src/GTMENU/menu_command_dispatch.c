@@ -472,8 +472,6 @@ int check_nationality_event_entry(int event_id)
 #define RETURN_MODE_LICENSE_A   9
 #define RETURN_MODE_LICENSE_IA  10
 
-extern int g_gtmenu_exit_flags;
-
 static char *g_gtmenu_course_cmd_table[21] = {
     (void *)&k_gtmenu_cmd_course1, (void *)&k_gtmenu_cmd_course2, (void *)&k_gtmenu_cmd_course3, (void *)&k_gtmenu_cmd_course4,
     (void *)&k_gtmenu_cmd_course5, (void *)&k_gtmenu_cmd_course6, (void *)&k_gtmenu_cmd_course7, (void *)&k_gtmenu_cmd_course9,

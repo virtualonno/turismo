@@ -3,8 +3,6 @@
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 
-extern char g_gtmenu_save_payload[];
-
 void save_pack_buffer(GarageSave *save)
 {
     int i;

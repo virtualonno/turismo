@@ -11,7 +11,6 @@ int course_name_by_index(int);
 #include "course_line.h"
 struct TexList;
 extern int g_gtmain_loaded_course_idx;
-extern char g_gtmain_car_param_db_buf[];
 void course_set_pointers(CourseData *data);
 void course_lines_init(CourseLineTbl *tbl);
 void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);

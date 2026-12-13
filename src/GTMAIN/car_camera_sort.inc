@@ -11,10 +11,9 @@ void sort_car_by_camera_distance(CarSlot *car)
     RaceCamera *cam;
     register int dx __asm__("$4");
     int dy;
-    int rz;
-    register int dz __asm__("$6");
+    int temp;
+    int dz;
     unsigned int dist;
-    int num;
     int flag;
     unsigned int scale;
     CarSlot *next;
@@ -23,33 +22,35 @@ void sort_car_by_camera_distance(CarSlot *car)
     cam = (RaceCamera *)g_gtmain_active_camera_ptr;
     dx = car->camera_delta[0] = car->pose[0].pos.x - cam->pos.x;
     dy = car->camera_delta[1] = car->pose[0].pos.y - cam->pos.y;
-    rz = car->camera_delta[2] = car->pose[0].pos.z - cam->pos.z;
+    temp = car->camera_delta[2] = car->pose[0].pos.z - cam->pos.z;
     if (dx < 0) dx = -dx;
+    dz = temp;
     if (dy < 0) dy = -dy;
-    dz = rz;
     if (dz < 0) dz = -dz;
     if (dx < dy) { dist = dx; dx = dy; dy = dist; }
     if (dx < dz) { dist = dx; dx = dz; dz = dist; }
     if (dy < dz) { dist = dy; dy = dz; dz = dist; }
-    rz = dy >> 1;
-    dist = dx + rz;
-    rz = dz >> 2;
-    dist += rz;
+    dist = dx;
+    dist += dy >> 1;
+    temp = dz >> 2;
+    dist += temp;
     scale = dist >> 16;
+
+    /* Select the scale numerator for the car and replay mode. */
     flag = 0;
-    num = 0x80000;
+    dz = 0x80000;
     if (replay_mode == 0) {
         switch (car->driver) {
         case 1:
         case 2:
             break;
         default:
-            num = 0x18000;
+            dz = 0x18000;
             flag = 1;
             break;
         }
     }
-    MIPS_DIV_START(num, scale + 1);
+    MIPS_DIV_START(dz, scale + 1);
     next = (CarSlot *)g_gtmain_car_render_sort_head;
     prev = 0;
     car->camera_dist = dist;

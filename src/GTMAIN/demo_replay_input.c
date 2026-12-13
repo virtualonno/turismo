@@ -61,7 +61,7 @@ int demo_replay_input(void)
         notify:
                 result = 1;
                 menu_play_sfx(sound);
-                goto done;
+                break;
             default:
                 menu_play_sfx(5);
                 i = 0;
@@ -88,7 +88,6 @@ int demo_replay_input(void)
                 return 3;
             }
     }
-    done:
     return result;
 }
 

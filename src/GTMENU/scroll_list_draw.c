@@ -8,8 +8,6 @@
 #include "scroll_list.h"
 #include "gtmenu_internal.h"
 
-extern char g_gtmenu_scroll_list_focused;
-
 #ifdef VERSION_US
 extern char g_gtmenu_us_loc_nothing_label[];
 #elif defined(VERSION_EU)
@@ -333,7 +331,7 @@ int scroll_list_has_items_gtmenu(int slot_index)
     } else {
         widget_ptr = g_gtmenu_scroll_list_primary;
     }
-    return (unsigned char)(*(int *)*(int *)(widget_ptr + 0x10) != 0);
+    return (unsigned char)(((ScrollList *)widget_ptr)->items->head != 0);
 }
 
 void scroll_list_set_slot_gtmenu(int widget_ptr, int slot_index)
@@ -372,7 +370,6 @@ void scroll_list_set_selected(int secondary, int sel)
 }
 
 /* Give the page's first scroll list back the selected row saved when it was left. */
-
 
 void scroll_list_restore_selected(void)
 {

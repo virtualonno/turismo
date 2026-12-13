@@ -12,7 +12,7 @@
 
 #include "cd_directory.h"
 #include "gtmenu_internal.h"
-extern char g_gtmenu_jp_cd_root_buf[];
+static char g_gtmenu_jp_cd_root_buf[0x800];
 extern char g_system_dat_buf[];
 void gtmenu_sound_init();
 void sound_init();

@@ -53,11 +53,9 @@ void draw_outlined_glyph(unsigned short code, void *ot, unsigned int size, int b
     draw_cached_glyph(code, ot, ((x + 1) & 0xffff) | ((unsigned int)y << 16), size, blend);
 }
 
-extern PageBounds g_gtmenu_page_default_bounds;
-
 void end_image_wrap(void)
 {
-    if (g_gtmenu_page_cursor_state.cur_y >= g_gtmenu_page_cursor_state.f72) {
+    if (g_gtmenu_page_cursor_state.cur_y >= g_gtmenu_page_cursor_state.image_bottom) {
         if (g_gtmenu_page_cursor_state.flags & 0xc0) {
             g_gtmenu_page_cursor_state.flags &= ~0xc0;
             g_gtmenu_page_cursor_state.font.left = g_gtmenu_page_default_bounds.left;
@@ -76,9 +74,9 @@ void draw_link_underline(void *ot, PageLinkUnderlineRect r)
     {
         unsigned int ot_next;
         unsigned int sh = (unsigned int)p1 << 8;
-        __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot));
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot) : "memory");
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p1) : "memory");
+        LWL_OFF(ot_next, ot, 2);
+        SWL_OFF(sh, ot, 2);
+        SWL_OFF(ot_next, p1, 2);
     }
     p1->len = 3;
     p1->color = col | 0x40000000U;
@@ -92,9 +90,9 @@ void draw_link_underline(void *ot, PageLinkUnderlineRect r)
     {
         unsigned int sh = (unsigned int)p2 << 8;
         unsigned int ot_next;
-        __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot));
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot) : "memory");
-        __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p2) : "memory");
+        LWL_OFF(ot_next, ot, 2);
+        SWL_OFF(sh, ot, 2);
+        SWL_OFF(ot_next, p2, 2);
     }
     p2->len = 3;
     p2->color = col | 0x62000000U;
@@ -242,22 +240,32 @@ int find_link_area_group(int group_name)
     return group;
 }
 
+typedef struct {
+    unsigned char tag_lo[3];
+    unsigned char len;
+    unsigned int color;
+    unsigned short x;
+    unsigned short y;
+    unsigned short w;
+    unsigned short h;
+} PageTilePkt;
+
 void draw_page_rect(unsigned int *ot, unsigned int color, PageRect r)
 {
-    unsigned int *p = g_gpu_pkt_ptr;
+    PageTilePkt *p = (PageTilePkt *)g_gpu_pkt_ptr;
     unsigned int link = (unsigned int)p << 8;
     unsigned int ot_next;
 
-    g_gpu_pkt_ptr = p + 4;
+    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     LWL_OFF(ot_next, ot, 2);
     SWL_OFF(link, ot, 2);
     SWL_OFF(ot_next, p, 2);
-    ((unsigned char *)p)[3] = 3;
-    p[1] = color | 0x60000000;
-    ((unsigned short *)p)[4] = r.x;
-    ((unsigned short *)p)[5] = r.y;
-    ((unsigned short *)p)[6] = r.w;
-    ((unsigned short *)p)[7] = r.h;
+    p->len = 3;
+    p->color = color | 0x60000000;
+    p->x = r.x;
+    p->y = r.y;
+    p->w = r.w;
+    p->h = r.h;
 }
 
 extern PageLayout g_gtmenu_page_layout;
@@ -426,11 +434,11 @@ static PageCursorPoint draw_page_tim_image(void *ot, ImgNode *node)
         tp->code = g_gtmenu_page_layout.tex.u.r.tpage | 0xe1000200;
     }
     if (g_gtmenu_page_layout.flags & 0x100) {
-        add_page_link_rect(*(struct PageLinkRectBounds *)&r, (struct PageLinkSource *)g_gtmenu_page_layout.f6C);
+        add_page_link_rect(*(struct PageLinkRectBounds *)&r, (struct PageLinkSource *)g_gtmenu_page_layout.link_source);
     }
     g_gtmenu_page_layout.flags |= (unsigned short)node->flags;
-    g_gtmenu_page_layout.f78 = (g_gtmenu_page_layout.cur.x += r.w);
-    g_gtmenu_page_layout.f7A = r.y + r.h;
+    g_gtmenu_page_layout.image_right = (g_gtmenu_page_layout.cur.x += r.w);
+    g_gtmenu_page_layout.image_bottom = r.y + r.h;
     heap_free(buf);
     return ret;
 }
@@ -441,9 +449,9 @@ static PageCursorPoint draw_page_tim_image(void *ot, ImgNode *node)
 #define LINK_PRIM(ot, p) { \
     unsigned int _tmp; \
     unsigned int _sh = (unsigned int)(p) << 8; \
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_tmp) : "r"(ot)); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(_tmp), "r"(p) : "memory"); \
+    LWL_OFF(_tmp, ot, 2); \
+    SWL_OFF(_sh, ot, 2); \
+    SWL_OFF(_tmp, p, 2); \
 }
 
 
@@ -479,10 +487,10 @@ PageCursorPoint draw_page_cached_image(void *ot, PageImage *image)
     tpage->len = 1;
     tpage->code = g_gtmenu_page_cursor_state.tex.u.r.tpage | 0xe1000200;
     if (g_gtmenu_page_cursor_state.flags & 0x100)
-        add_page_link_rect(rect, (struct PageLinkSource *)g_gtmenu_page_cursor_state.f64);
+        add_page_link_rect(rect, (struct PageLinkSource *)g_gtmenu_page_cursor_state.link_source);
     g_gtmenu_page_cursor_state.flags |= (unsigned short)image->flags;
-    g_gtmenu_page_cursor_state.f70 = (g_gtmenu_page_cursor_state.cur_x += rect.w);
-    g_gtmenu_page_cursor_state.f72 = rect.y + rect.h;
+    g_gtmenu_page_cursor_state.image_right = (g_gtmenu_page_cursor_state.cur_x += rect.w);
+    g_gtmenu_page_cursor_state.image_bottom = rect.y + rect.h;
     return pos;
 }
 #undef LINK_PRIM

@@ -4,6 +4,9 @@
 
 #include <sys/types.h>
 
+/* PlayStation 1 KiB fast scratchpad RAM (D-cache mapped). */
+#define PSX_SCRATCHPAD_ADDR     0x1f800000
+
 #define INTR_STAT_ADDR          0x1f801070
 #define INTR_MASK_ADDR          0x1f801074
 
@@ -176,6 +179,7 @@ struct RCntReg {
 
 /* SPU registers (0x1f801c00..0x1f801dff, 16 bits each) and the SPU's bus delay register. */
 #define SPU_REG_BASE            0x1f801c00
+#define SPU_REVERB_REG_BASE     0x1f801dc0
 #define SPU_DELAY_ADDR          0x1f801014
 
 /* SPU sound RAM, in bytes. */

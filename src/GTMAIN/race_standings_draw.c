@@ -1,5 +1,6 @@
 /* The race standings list: each car's place and name, the leader's total time
    and every other car's gap to it ("Running..." until it finishes). */
+#include "gtmain_internal.h"
 #include "car_physics.h"
 #include "gt_crt.h"
 #include "race_font.h"
@@ -8,9 +9,6 @@ signed char g_gtmain_champ_place_points[20] = { 9, 6, 4, 3, 2, 1 };
 int g_gtmain_race_order_list_head = 0;
 int g_gtmain_champ_standings_head = 0;
 int car_name_by_index(int car_index);
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_eu_hud_locale_text_bank[];
-#endif
 #ifdef VERSION_WEST
 void font_set_spacing_west(int);
 #else
@@ -28,7 +26,6 @@ void draw_race_standings(int ot, int y, int rows)
     CarSlot *car;
     int leader_time;
     int place;
-    int driver;
     int tint;
     int name;
     int time;
@@ -48,11 +45,9 @@ void draw_race_standings(int ot, int y, int rows)
         place = 0;
         for (;;) {
             if ((unsigned char)(place < rows) != 0) {
-                driver = car->driver;
-                if (driver == 1) {
+                tint = 0x808080;
+                if (car->driver == 1) {
                     tint = 0x808000;
-                } else {
-                    tint = 0x808080;
                 }
                 font_set_tint(tint);
                 text[0] = (char)(place + '1');

@@ -6,8 +6,6 @@
 #include "disp_state.h"
 #include "gtmenu_internal.h"
 
-extern DispState g_disp_state;
-
 void prim_buf_select_disp(int which)
 {
     DispState *disp = &g_disp_state;

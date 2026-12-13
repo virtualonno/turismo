@@ -84,7 +84,6 @@ int g_gtmenu_us_logo_shade_scale = 7;
 int g_gtmenu_us_logo_alt_flag = 0;
 
 extern char g_gtmenu_us_loaded_logo_name[];
-extern int g_gtmenu_lang_unit_mode;
 
 int car_logo_load(const char *name)
 {
@@ -219,7 +218,6 @@ int g_gtmenu_eu_logo_shade_scale = 7;
 int g_gtmenu_eu_logo_alt_flag = 0;
 
 extern char loadedLogoName[];
-extern int g_gtmenu_lang_unit_mode;
 
 int car_logo_load(const char *name)
 {
@@ -359,7 +357,6 @@ extern int k_gtmenu_eu_alt_logo_icon_col;
 extern int k_gtmenu_eu_alt_logo_xoff_col;
 extern int g_gtmenu_eu_logo_shade_scale;
 
-extern int g_gtmenu_car_logo_active_idx;
 extern int g_gtmenu_eu_logo_alt_flag;
 
 void draw_logo(int ot, int x, int y)

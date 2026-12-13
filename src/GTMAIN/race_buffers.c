@@ -38,12 +38,7 @@ void init_race_buffers(void)
 
 extern struct OtNode g_gtmain_ot_node_prio1_overlay, g_gtmain_ot_node_prio5_world, g_gtmain_ot_node_prio2_hud, g_gtmain_ot_node_prio4_mirror, g_gtmain_ot_node_prio6_bg;
 extern int replay_mode, frame_rate_mode;
-extern char g_gtmain_split_screen_flag;
-extern signed char g_gtmain_prestart_gear_select;
-extern char g_gtmain_mirror_render_enable;
 extern char g_gtmain_session_settings[];
-extern unsigned char g_gtmain_active_event_kind;
-extern char g_gtmain_p1_camera_state[];
 extern char g_gtmain_car_slots[];
 extern char g_gtmain_p1_pad_state[], g_gtmain_p2_pad_state[];
 
@@ -110,7 +105,7 @@ void init_race_display(void)
         char *q0 = g_gtmain_car_slots;
         char *p1, *q1;
         init_camera(p0, q0, g_gtmain_p1_pad_state);
-        p1 = p0 + 276;
+        p1 = p0 + sizeof(RaceCamera);
         q1 = q0 + 3380;
         init_camera(p1, q1, g_gtmain_p2_pad_state);
         mode = 2;
@@ -119,7 +114,7 @@ void init_race_display(void)
             if (g_gtmain_active_event_kind != GAME_MODE_2P_BATTLE) {
 #endif
                 ((RaceCamera *)p0)->hide_hud = 1;
-                ((RaceCamera *)g_gtmain_p1_camera_state)[1].hide_hud = 1;
+                ((RaceCamera *)p1)->hide_hud = 1;
 #if defined(VERSION_US) || defined(VERSION_EU)
             }
 #endif

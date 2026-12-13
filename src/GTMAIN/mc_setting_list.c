@@ -3,7 +3,7 @@
 /* Car-setting load and save list menus. */
 #include <sys/types.h>
 #include <stdio.h>
-#include "setting.h"
+#include "card_lists.h"
 #include "menu_input.h"
 #include "gtmain_internal.h"
 
@@ -33,10 +33,10 @@ void mc_setting_load_list_build(int buf)
 
     g_gtmain_setting_list_flag_a = 0;
     g_gtmain_setting_list_flag_b = 0;
-    g_gtmain_setting_list_flags_ptr = buf + 17376;
-    cars = (struct SettingEntry *)(buf + 512);
+    g_gtmain_setting_list_flags_ptr = (int)((struct SettingListBuffer *)buf)->flags;
+    cars = ((struct SettingListBuffer *)buf)->file.entries;
     g_gtmain_setting_file_entries_ptr = cars;
-    entries = (struct ScrollMenuItem *)(buf + 16384);
+    entries = ((struct SettingListBuffer *)buf)->items;
     g_gtmain_setting_list_items_ptr = (int)entries;
 
     printf("\nFILE ALL SIZE = 0x%x\n", 14436);
@@ -236,10 +236,10 @@ int setting_save_list_build(char *buf)
 
     g_gtmain_setting_list_flag_a = 0;
     g_gtmain_setting_list_flag_b = 0;
-    g_gtmain_setting_list_flags_ptr = (int)(buf + 17376);
-    cars = (struct SettingEntry *)(buf + 512);
+    g_gtmain_setting_list_flags_ptr = (int)((struct SettingListBuffer *)buf)->flags;
+    cars = ((struct SettingListBuffer *)buf)->file.entries;
     g_gtmain_setting_file_entries_ptr = cars;
-    entries = (struct ScrollMenuItem *)(buf + 16384);
+    entries = ((struct SettingListBuffer *)buf)->items;
     g_gtmain_setting_list_items_ptr = (int)entries;
 
     printf("\nFILE ALL SIZE = %x\n", 14436);

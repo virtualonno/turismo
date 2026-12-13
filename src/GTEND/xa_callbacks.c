@@ -17,13 +17,11 @@ int xa_finish_idle(void)
     return 0;
 }
 
-
 void xa_mute_and_pause(void)
 {
     spu_set_cd_vol_shift(7);
     CdControlF(9, 0);
 }
-
 
 int xa_send_filter(void)
 {
@@ -42,14 +40,12 @@ int xa_send_filter(void)
     return 0xb;
 }
 
-
 int xa_pause_to_idle(void)
 {
     xa_mute_and_pause();
     *(char *)&g_gtend_cd_cmd_state = 9;
     return 9;
 }
-
 
 int xa_pause_to_restart(void)
 {
@@ -218,12 +214,6 @@ void cd_sync_callback(unsigned char intr, int *result)
     }
     g_gtend_cd_cmd_state = state;
 }
-
-extern unsigned char cd_intr;
-extern unsigned char g_gtend_cd_pending_req;
-extern unsigned char g_gtend_cd_cmd_state;
-extern int (*cd_ready_hook)();
-extern int g_gtend_cd_last_result;
 
 void cd_ready_callback(unsigned char intr, int *result)
 {

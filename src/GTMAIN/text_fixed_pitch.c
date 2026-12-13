@@ -19,7 +19,6 @@ int font_text_width_spaced(int face, char *text, int spacing)
     return font_string_width(face, text) + len * (spacing - 1);
 }
 
-extern const char glyph_text[];
 void draw_text_fixed_pitch(int ot, int x, int y, char *str, int pitch, int font)
 {
     char *buf = (char *)glyph_text;

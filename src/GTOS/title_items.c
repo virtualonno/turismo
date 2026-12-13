@@ -12,14 +12,6 @@
 #define IMAGE_BYTES 26880
 #endif
 
-#if defined(VERSION_US)
-extern char g_gtos_us_shared_scratch_buf[];
-#elif defined(VERSION_EU)
-extern char g_gtos_eu_shared_scratch_buf[];
-#else
-extern char g_gtos_jp_shared_scratch_buf[];
-#endif
-
 void title_show_items(int shown)
 {
     int i = 0;

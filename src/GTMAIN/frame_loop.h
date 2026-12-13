@@ -10,11 +10,11 @@ typedef struct GtmainFrameLoop {
     int (*is_done)();
     void (*draw)();
     void (*after_sync)();       /* after the frame's drawing has finished */
-    void (*idle)();             /* while wait_extra_vsync waits */
+    void (*idle)();             /* polled while wait_vblank waits */
     void (*before_flip)();
     void (*after_flip)();
     unsigned char reset_gpu;    /* ResetGraph(1) after the wait instead of DrawSync */
-    unsigned char wait_extra_vsync;
+    unsigned char wait_vblank;  /* nonzero: wait one more vblank before the flip */
     unsigned char no_ot;        /* the loop neither opens nor draws an ordering table */
 } GtmainFrameLoop;
 typedef GtmainFrameLoop FrameLoop;

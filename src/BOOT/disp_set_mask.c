@@ -5,8 +5,6 @@
 #include "disp_state.h"
 #include "boot_internal.h"
 
-extern DispState g_boot_disp;
-
 void disp_set_mask(int on)
 {
     g_boot_disp.disp_mask = on;

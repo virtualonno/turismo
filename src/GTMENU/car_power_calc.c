@@ -71,16 +71,13 @@ void draw_unfitted_power(int ot, int item, short *x, short *y)
 
 #ifndef VERSION_WEST
 extern const char ps_format[];
-extern char g_gtmenu_part_preview_car_visible;
 extern short g_gtmenu_part_preview_car_spin;
 #define SHOP_PREVIEW_VISIBLE g_gtmenu_part_preview_car_visible
 #define SHOP_PREVIEW_SPIN g_gtmenu_part_preview_car_spin
 #else
 extern char dash_text[];
-extern char g_gtmenu_tune_preview_visible;
 extern short g_gtmenu_tune_preview_rot_step;
 extern char g_gtmenu_loc_already_owned_label[];
-extern char g_gtmenu_loc_power_unit_label[];
 int convert_ps_to_hp(int power);
 #define SHOP_PREVIEW_VISIBLE g_gtmenu_tune_preview_visible
 #define SHOP_PREVIEW_SPIN g_gtmenu_tune_preview_rot_step
@@ -383,7 +380,6 @@ signed char g_gtmenu_part_unavailable = 0;
 signed char g_gtmenu_part_buy_blocked = 0;
 char g_gtmenu_part_preview_car_visible = 0;
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmenu_us_loc_str_buf[];
 extern const char k_gtmenu_fallback_spec_str[];
 char g_gtmenu_tune_preview_visible = 0;
 short g_gtmenu_tune_preview_rot_step = 5;
@@ -856,7 +852,6 @@ int prepare_shop_part_preview(int page_id)
 extern int g_gtmenu_us_power_before_part;
 #define POWER_BEFORE_PART g_gtmenu_us_power_before_part
 #else
-extern int g_gtmenu_tune_stats_before;
 #define POWER_BEFORE_PART g_gtmenu_tune_stats_before
 #endif
 
@@ -870,7 +865,6 @@ int get_power_after_part(void)
     return *(unsigned short *)&g_gtmenu_tune_stats_after;
 }
 
-extern char g_gtmenu_tune_spec_before[];
 int car_db_get_base(void);
 
 void compute_car_spec_summary(void *garage_car)

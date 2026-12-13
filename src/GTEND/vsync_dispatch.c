@@ -27,14 +27,12 @@ unsigned int gtos_state_checksum(const unsigned char *buf, unsigned int len)
 /* The vertical-blank callback: runs every routine on the list, then counts
    the frame. */
 
-extern CbNode *g_gtend_vsync_cb_list_head;
-
 void vsync_list_dispatch_gtend(void)
 {
-    CbNode *node = g_gtend_vsync_cb_list_head;
+    VSyncNode *node = g_gtend_vsync_cb_list_head;
 
     while (node != 0) {
-        CbNode *next = node->next;
+        VSyncNode *next = node->next;
         if (node->fn != 0) {
             node->fn();
         }

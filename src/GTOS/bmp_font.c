@@ -1,6 +1,7 @@
 #include "font_glyph.h"
 #include "gt_crt.h"
 #include "gtos_internal.h"
+#include "gt_render.h"
 
 /* Bitmap font: selects one of the four fonts, its glyph and kerning tables,
    CLUT row and character pitch. */
@@ -71,7 +72,7 @@ extern unsigned char g_gtos_font_color_rgb_hi[];
 
 void font_set_tint(unsigned int rgb)
 {
-    __asm__ volatile ("swl %0, 0(%1)" : : "r"(rgb << 8), "r"(g_gtos_font_color_rgb_hi) : "memory");
+    SWL_OFF(rgb << 8, g_gtos_font_color_rgb_hi, 0);
 }
 
 enum {

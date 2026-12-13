@@ -97,13 +97,13 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
     GTE_SWC2_V(11, p1->cam_trans[2]);
     {
         int tx, ty;
-        volatile int *tr = p1->cam_trans;
-        tx = tr[0];
-        ty = tr[1];
-        __asm__ volatile ("ctc2 %0, $5" : : "r"(tx));
-        tx = tr[2];
-        __asm__ volatile ("ctc2 %0, $6" : : "r"(ty));
-        __asm__ volatile ("ctc2 %0, $7" : : "r"(tx));
+        /* Read both words before starting the pipelined GTE upload. */
+        tx = p1->cam_trans[0];
+        ty = p1->cam_trans[1];
+        GTE_CTC2_MEM(5, tx);
+        tx = p1->cam_trans[2];
+        GTE_CTC2(6, ty);
+        GTE_CTC2(7, tx);
     }
 
     mv_mat = p1->mv_mat;
@@ -142,18 +142,18 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
         matrix_scale(inv, inv, (short)-scale);
         matrix_mul_svec(&p1->obj_cam, inv, &p2->rel_svec);
         {
-            unsigned int mw0, mw1;
-            volatile unsigned int *mat = (volatile unsigned int *)p1->mv_mat;
-            mw1 = mat[0];
-            mw0 = mat[1];
-            __asm__ volatile ("ctc2 %0, $0" : : "r"(mw1));
-            mw1 = mat[2];
-            __asm__ volatile ("ctc2 %0, $1" : : "r"(mw0));
-            mw0 = mat[3];
-            __asm__ volatile ("ctc2 %0, $2" : : "r"(mw1));
-            mw1 = mat[4];
-            __asm__ volatile ("ctc2 %0, $3" : : "r"(mw0));
-            __asm__ volatile ("ctc2 %0, $4" : : "r"(mw1));
+            const unsigned int *mat_words = (const unsigned int *)p1->mv_mat;
+            unsigned int odd, even;
+            even = mat_words[0];
+            odd = mat_words[1];
+            GTE_CTC2_MEM(0, even);
+            even = mat_words[2];
+            GTE_CTC2(1, odd);
+            odd = mat_words[3];
+            GTE_CTC2(2, even);
+            even = mat_words[4];
+            GTE_CTC2(3, odd);
+            GTE_CTC2(4, even);
         }
 
         verts = mesh->verts;
@@ -445,7 +445,8 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                     GTE_NCLIP();
                     if (cmp) sz1 = sz4;
                     cmp = sz1 < near_z;
-                    sz1 = (sz1 << shift) >> 13;
+                    sz1 <<= shift;
+                    sz1 >>= 13;
                     if (!cmp) {
                         cmp = sz1 < 4096;
                         if (!cmp) sz1 = 4095;

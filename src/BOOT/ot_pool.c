@@ -9,8 +9,6 @@
 
 struct OtNode;
 
-extern struct OtPool g_boot_ot_pool_state;
-
 void ot_pool_init(u_long *ot0, u_long *ot1, unsigned int limit)
 {
     g_boot_ot_pool_state.head = 0;
@@ -19,8 +17,6 @@ void ot_pool_init(u_long *ot0, u_long *ot1, unsigned int limit)
     g_boot_ot_pool_state.used = 0;
     g_boot_ot_pool_state.limit = limit;
 }
-
-extern DispState g_boot_disp;
 
 enum {
     BOOT_OT_BUF_FRONT = 0,
@@ -47,7 +43,6 @@ void ot_clear_disp(int buffer_select)
         break;
     }
 }
-
 
 void ot_pool_layout(void)
 {
@@ -81,8 +76,6 @@ void disp_begin_frame(int buf_sel)
 /* Exchanges the front and back buffers and puts their environments; wait 1 waits for
    the vsync, 2 also for drawing to end first. */
 
-
-
 enum {
     BOOT_DISP_SWAP_VSYNC = 1,
     BOOT_DISP_SWAP_DRAW_AND_VSYNC = 2
@@ -110,8 +103,6 @@ void disp_swap_buffers(int wait)
 }
 
 /* Draws the ordering tables of the display state's front or back buffer. */
-
-
 
 void disp_draw_ot(int back)
 {

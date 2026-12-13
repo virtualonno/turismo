@@ -4,11 +4,6 @@
 #include "race_font.h"
 /* Award screen for a new machine or bonus item. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_str_congratulations[];
-#else
-extern char k_gtmain_str_congratulation[];
-#endif
 int menu_screen_noop(void);
 
 struct GTScreenDescriptor machine_get_screen = {
@@ -70,9 +65,6 @@ int machine_get_update(void)
 }
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char k_gtmain_str_press_any_button[];
-#endif
-#if !defined(VERSION_US) && !defined(VERSION_EU)
 extern char k_gtmain_str_get_bonus_item[];
 extern char k_gtmain_str_check_your_goodies[];
 extern char k_gtmain_str_get_new_machine[];
@@ -86,11 +78,6 @@ void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
 int font_print_string(int ot, int x, int y, int text);
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_loc_string_block[];
-extern char g_gtmain_str_press_any_button[];
-#endif
 
 int machine_get_draw(int x, int y, int z, int unused, int time)
 {

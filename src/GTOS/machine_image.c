@@ -1,14 +1,6 @@
 #include "car_spec.h"
 #include "gtos_internal.h"
 
-#if defined(VERSION_US)
-extern char g_gtos_us_shared_scratch_buf[];
-#elif defined(VERSION_EU)
-extern char g_gtos_eu_shared_scratch_buf[];
-#else
-extern char g_gtos_jp_shared_scratch_buf[];
-#endif
-
 void machine_load_image(int car, int selected, int slot)
 {
     int buf;

@@ -7,22 +7,27 @@ extern unsigned char g_gtmenu_page_cursor_y[];
 
 void apply_text_align(void)
 {
-    unsigned char *nodes;
+    unsigned short *nodes;
     PageImage *image;
 
-    nodes = (unsigned char *)&g_gtmenu_page_last_drawn_nodes;
+    nodes = (unsigned short *)&g_gtmenu_page_last_drawn_nodes;
     image = *(PageImage **)nodes;
     if ((image->flags & 0x20) != 0) {
-        unsigned short *node_words = (unsigned short *)nodes;
-        node_words[-53] += node_words[21] - node_words[-17];
+        unsigned short *cursor_y = &nodes[-53];
+        unsigned short *image_height = &nodes[21];
+        unsigned short *font_height = &nodes[-17];
+        *cursor_y += *image_height - *font_height;
     } else if ((image->flags & 0x08) != 0) {
         unsigned short *cursor = (unsigned short *)g_gtmenu_page_cursor_y;
-        cursor[0] += (cursor[74] >> 1) - cursor[36];
+        unsigned short *image_height = &cursor[74];
+        unsigned short *font_height = &cursor[36];
+        *cursor += (*image_height >> 1) - *font_height;
     } else if ((image->flags & 0x80) != 0) {
         unsigned short *margin_words = (unsigned short *)g_gtmenu_page_line_margins;
-        unsigned short v;
-        v = margin_words[16];
-        margin_words[-40] = v;
+        unsigned short *cursor_x = &margin_words[-40];
+        unsigned short *left = &margin_words[16];
+        unsigned short v = *left;
+        *cursor_x = v;
         margin_words[0] = v;
     }
 }

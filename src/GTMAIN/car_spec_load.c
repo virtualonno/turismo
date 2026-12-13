@@ -1,3 +1,4 @@
+#include "car_record.h"
 #include "car_setup.h"
 #include "engine_curve.h"
 #include "game_mode.h"
@@ -35,9 +36,6 @@ struct ArcadeCarSpecRecord {
     char pad[90];
     unsigned char b92, b93, b94;
 };
-extern short g_gtmain_player_car_entry;
-extern short g_gtmain_player_car_ids[];
-extern char g_gtmain_player_car_records[];
 struct CarDbDirectory;
 void load_arcade_player_car_gtmain(int player_idx, char *buf)
 {
@@ -74,7 +72,8 @@ void resolve_car_model_id(int player, int car_db)
     int id;
     int variant;
     int n;
-    int off = player * 96;
+    int off = player * sizeof(struct CarParts);
+    struct CarParts *first = (struct CarParts *)g_gtmain_player_car_records;
 
     /* each player's car record is 96 bytes; its first halfword's low 12 bits number the car */
     id = *(unsigned short *)(g_gtmain_player_car_records + off);
@@ -86,7 +85,7 @@ void resolve_car_model_id(int player, int car_db)
     n = id * 7;
     id = find_car_index_by_code((int)crt_strcpy(code, (char *)(car_db + ((struct DbHdr *)car_db)->ents[13].off + n * 64 - 424)));
 #endif
-    if (*(unsigned short *)((g_gtmain_player_car_records + 34) + off) != 0) {
+    if (*(unsigned short *)((char *)&first->setup.parts[PART_TABLE_RACING_MOD - PART_TABLE_ENGINE_BALANCE] + off) != 0) {
         code[4] = 'r';
         variant = find_car_index_by_code((int)code);
         if (variant >= 0) {
@@ -192,12 +191,8 @@ void rebuild_player_car_spec(void)
 
 int get_car_name_stub(int id)
 {
-    char *rows = (char *)car_db_section_ptr(13);
-#if defined(VERSION_US) || defined(VERSION_EU)
-    return car_name_by_index(find_car_index_by_code((int)(rows + (id * 424 - 424))));
-#else
-    return car_name_by_index(find_car_index_by_code((int)(rows + (id * 448 - 448))));
-#endif
+    struct NameEntry *rows = (struct NameEntry *)car_db_section_ptr(PART_TABLE_CAR);
+    return car_name_by_index(find_car_index_by_code((int)rows[id - 1].name));
 }
 
 int car_db_section_ptr(int table)

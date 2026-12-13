@@ -85,12 +85,13 @@ void pad_update_buttons(PadState *pad, unsigned char *buf)
         disconnected:
             pad_buttons_clear(pad);
             btn = 0;
-            goto update_repeat;
+            break;
         case PAD_TYPE_NEGCON:
             {
-                int a = buf[5];
-                int b = buf[6];
-                int c = buf[7];
+                PadPacket *pkt = (PadPacket *)buf;
+                int a = pkt->analog[1];
+                int b = pkt->analog[2];
+                int c = pkt->analog[3];
                 if (a >= 0x68) {
                     btn |= 0x4000;
                 }
@@ -101,11 +102,11 @@ void pad_update_buttons(PadState *pad, unsigned char *buf)
                     btn |= 0x0400;
                 }
             }
+        default:
+            pad_buttons_update(pad, btn);
             break;
         }
     }
-    pad_buttons_update(pad, btn);
-update_repeat:
     mask = 0;
 #else
     unsigned short btn;
@@ -121,9 +122,10 @@ update_repeat:
         int raw = ~h;
         btn = raw;
         if ((buf[1] & 0xf0) == PAD_TYPE_NEGCON) {
-            int a = buf[5];
-            int b = buf[6];
-            int c = buf[7];
+            PadPacket *pkt = (PadPacket *)buf;
+            int a = pkt->analog[1];
+            int b = pkt->analog[2];
+            int c = pkt->analog[3];
             if (a >= 0x68) {
                 btn = raw | 0x4000;
             }

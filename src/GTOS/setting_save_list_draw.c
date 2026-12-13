@@ -1,5 +1,6 @@
 /* The setting save list on the memory-card screen: the count of free files,
    the delete-mode prompt and one row per setting file. */
+#include "gtos_internal.h"
 #include "menu_context.h"
 #include "menu_pulse.h"
 #include "setting.h"
@@ -23,17 +24,12 @@
 #endif
 
 extern char k_gtmain_mc_files_free_fmt[];
-extern char k_gtos_replay_delete_prompt[];
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char k_gtos_replay_delete_prompt_negcon[];
-#endif
 extern struct ScrollMenu g_gtmain_mc_setting_list_menu;
 extern unsigned short g_gtos_setting_new_slot_idx;
 extern struct ScrollMenuItem *g_gtos_setting_menu_entries;
 extern signed char *g_gtos_setting_entry_flags;
 extern char g_gtos_setting_ui_flags[3];
 extern char g_gtos_setting_delete_mode;
-extern struct MenuContext *g_gtos_active_menu_ctx;
 
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);

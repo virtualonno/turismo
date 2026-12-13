@@ -4,7 +4,6 @@
 /* VS results screen update: turns the car, steps the timed reveal and, once it
    is shown, leaves for the next screen on a button press. */
 #include "gtmain_internal.h"
-extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 
 enum {
     VS_RESULT_TICK_HEADER = 100,

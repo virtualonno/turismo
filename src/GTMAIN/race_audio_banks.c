@@ -1,11 +1,14 @@
+#include "psx_hw.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include "car_physics.h"
+#include "engine_curve.h"
 #include "gt_crt.h"
 #include "inst_bank.h"
 #include "gt_sound.h"
 #include "vector_math.h"
 #include "gtmain_internal.h"
+#include "game_mode.h"
 
 void stop_car_sound(CarSlot *car)
 {
@@ -51,14 +54,6 @@ typedef struct {
     int dir[2];
     int speed;
 } CamAudio;
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern int g_sfx_master_volume;
-#endif
-extern int replay_mode;
-extern int frame_rate_mode;
-extern int g_gtmain_active_camera_ptr;
-extern int frame_rate;
 
 void car_voice_update(signed char *handle, int id, int vol, int pan, int priority, int pitch);
 void play_sfx_pan(int id, int vol, int pan, int prio);
@@ -242,7 +237,7 @@ void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio
         car_voice_update(&car->skid_voice_handle, 21, (car->skid_volume_sum * v) / 0x4000, pan, prio + 4, pitch);
     }
 
-    if (replay == 0 && car->phys.timer_22 == frame_rate) {
+    if (replay == 0 && car->phys.impact_timer == frame_rate) {
         int s = car->phys.impact << 3;
         if (s >= 0x1000) {
             s = 0x1000;
@@ -265,7 +260,7 @@ void update_all_car_audio(void)
     node = g_gtmain_car_render_sort_head;
     v2 = 0;
     v3 = 8;
-    v4 = 0x1f800000;
+    v4 = PSX_SCRATCHPAD_ADDR;
     if (node != 0) {
         do {
             update_car_audio(v4, node, v2, v3);
@@ -288,12 +283,11 @@ void spu_enable_audio_west(void)
     g_sfx_master_volume = (g_gtmain_west_sfx_volume << 14) / 255;
     g_gtmain_spu_cd_volume_us = (g_gtmain_west_bgm_volume * 32767) / 255;
     do {
-        spu = (unsigned short *)0x1f801c00;
+        spu = (unsigned short *)SPU_REG_BASE;
     } while (0);
-    spu[213] = (spu[213] & ~4) | 1;
+    spu[SPU_REG_SPUCNT] = (spu[SPU_REG_SPUCNT] & ~SPUCNT_CD_REVERB) | SPUCNT_CD_MIX;
 }
 #else
-extern short g_gtmain_spu_cd_volume;
 
 void spu_enable_audio(void)
 {
@@ -301,11 +295,11 @@ void spu_enable_audio(void)
     unsigned int v;
 
     do {
-        spu = (volatile unsigned short *)0x1f801c00;
+        spu = (volatile unsigned short *)SPU_REG_BASE;
     } while (0);
-    v = spu[213];
+    v = spu[SPU_REG_SPUCNT];
     g_gtmain_spu_cd_volume = 0x7fff;
-    spu[213] = (v & ~4) | 1;
+    spu[SPU_REG_SPUCNT] = (v & ~SPUCNT_CD_REVERB) | SPUCNT_CD_MIX;
 }
 #endif
 
@@ -347,4 +341,73 @@ struct EngineSampleBank *load_engine_audio_bank(struct EngineSampleBank *bank, i
     engine_bank_relocate(bank, spu_addr);
     spu_dma_upload(bank->spu_base, (unsigned char *)loaded->sample_data_addr, loaded->sample_data_size);
     return bank;
+}
+
+/* Race sound: loads the instrument banks of the player's car, and of the second
+   player's in a 2P battle, when the cars change. */
+
+/* Two instrument bank ids at +0x176 of each 386-byte car record. */
+typedef struct {
+    unsigned short engine;
+    unsigned char between_banks_padding[8];
+    unsigned short exhaust;
+    unsigned char next_spec_prefix[sizeof(CarSpec) - 12];
+} CarBankIds;
+
+struct EngineSampleBank;
+extern char g_gtmain_car_engine_inst_buf[];
+
+struct EngineSampleBank *load_engine_audio_bank(struct EngineSampleBank *bank, int spu_addr, int header, int base_sector, int index);
+void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
+int sound_archive_path(void);
+
+void load_car_banks(void)
+{
+    int ids[4];
+    char buf[4096];
+    int header;
+    int count;
+    int changed;
+    int i;
+    CarBankIds *first = (CarBankIds *)&((CarSpec *)g_gtmain_car_specs)->engine_bank_id;
+    unsigned short *exhaust = &first->exhaust;
+
+    ids[0] = first->engine;
+    ids[1] = *exhaust;
+    if (g_gtmain_active_event_kind == GAME_MODE_2P_BATTLE) {
+        CarBankIds *second = first + 1;
+        count = 4;
+        ids[2] = second->engine;
+        ids[3] = second->exhaust;
+    } else {
+        count = 3;
+        ids[2] = 54;
+        ids[3] = -1;
+    }
+
+    changed = 0;
+    for (i = 0; i < 4; i++) {
+        if (i < count && g_gtmain_car_engine_loaded_ids[i] != ids[i]) {
+            changed = 1;
+        }
+        g_gtmain_car_engine_loaded_ids[i] = ids[i];
+    }
+
+    if (changed) {
+        int stream;
+        int spu_addr;
+        int offset;
+
+        stream = archive_read_header(sound_archive_path(), &header, buf, 4096);
+        spu_addr = 0x2c800;
+        offset = 0;
+        for (i = 0; i < count; i++) {
+            struct InstBank *res;
+
+            g_gtmain_car_engine_inst_ptrs[i] = (struct EngineSampleBank *)(g_gtmain_car_engine_inst_buf + offset);
+            res = (struct InstBank *)load_engine_audio_bank(g_gtmain_car_engine_inst_buf + offset, spu_addr, stream, header, ids[i] + 3);
+            offset += (res->header_size + 3) & ~3;
+            spu_addr += (res->spu_data_size + 15) & ~15;
+        }
+    }
 }

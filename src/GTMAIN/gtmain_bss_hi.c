@@ -2418,7 +2418,7 @@ asm(
     "\t.globl\tg_gtmain_kanji_glyph_cache\ng_gtmain_kanji_glyph_cache = g_gtmain_shared_kanji_cache\n"
     "\t.globl\tg_gtmain_shared_kanji_cache_end\ng_gtmain_shared_kanji_cache_end = s_gtmain_hi_bss + 0x13e6d0\n"
     "\t.globl\t__CTOR_LIST__\n__CTOR_LIST__ = s_gtmain_hi_bss + 0x1455d4\n"
-    "\t.globl\t_ctor_pad0\n_ctor_pad0 = s_gtmain_hi_bss + 0x1455dc\n"
+    "\t.globl\tg_crt_ctor_list_tail_slot\ng_crt_ctor_list_tail_slot = s_gtmain_hi_bss + 0x1455dc\n"
     "\t.globl\t__DTOR_LIST__\n__DTOR_LIST__ = s_gtmain_hi_bss + 0x1455e0\n"
     "\t.globl\tStMode\nStMode = s_gtmain_hi_bss + 0x1455e4\n"
     "\t.globl\tg_gtmain_str_setup_front\ng_gtmain_str_setup_front = k_gt_tune_group_suspension + 0x3d\n"
@@ -3094,7 +3094,7 @@ asm(
     "\t.globl\tg_gtmain_kanji_glyph_cache\ng_gtmain_kanji_glyph_cache = g_gtmain_shared_kanji_cache\n"
     "\t.globl\tg_gtmain_shared_kanji_cache_end\ng_gtmain_shared_kanji_cache_end = s_gtmain_hi_bss + 0x13e6d0\n"
     "\t.globl\t__CTOR_LIST__\n__CTOR_LIST__ = s_gtmain_hi_bss + 0x1455d4\n"
-    "\t.globl\t_ctor_pad0\n_ctor_pad0 = s_gtmain_hi_bss + 0x1455dc\n"
+    "\t.globl\tg_crt_ctor_list_tail_slot\ng_crt_ctor_list_tail_slot = s_gtmain_hi_bss + 0x1455dc\n"
     "\t.globl\t__DTOR_LIST__\n__DTOR_LIST__ = s_gtmain_hi_bss + 0x1455e0\n"
     "\t.globl\tStMode\nStMode = s_gtmain_hi_bss + 0x1455e4\n"
     "\t.globl\tg_gtmain_str_setup_front\ng_gtmain_str_setup_front = k_gt_tune_group_suspension + 0x3d\n"
@@ -3474,6 +3474,6 @@ asm(
     "\t.globl\tg_gtmain_kanji_glyph_cache\ng_gtmain_kanji_glyph_cache = g_gtmain_shared_kanji_cache\n"
     "\t.globl\tg_gtmain_shared_kanji_cache_end\ng_gtmain_shared_kanji_cache_end = s_gtmain_hi_bss + 0x13d93c\n"
     "\t.globl\t__CTOR_LIST__\n__CTOR_LIST__ = s_gtmain_hi_bss + 0x14483c\n"
-    "\t.globl\t_ctor_pad0\n_ctor_pad0 = s_gtmain_hi_bss + 0x144844\n"
+    "\t.globl\tg_crt_ctor_list_tail_slot\ng_crt_ctor_list_tail_slot = s_gtmain_hi_bss + 0x144844\n"
 #endif
 );

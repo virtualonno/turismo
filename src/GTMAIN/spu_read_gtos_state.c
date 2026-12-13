@@ -16,20 +16,13 @@ void gtosInit(GtosSpuState *state)
 {
     int edc;
 
-    spu_set_transfer_addr(0x2000);
+    spu_set_transfer_addr(GTOS_STATE_SPU_ADDR);
     spu_set_transfer_mode(0);
     SpuRead((unsigned char *)state, 0xb3c0);
     SpuIsTransferCompleted(1);
     edc = calc_edc((int)state, SUM_SIZE);
-#if defined(VERSION_US) || defined(VERSION_EU)
-    if (state->magic != 0x47546f73 || *(int *)((char *)state + SUM_SIZE) != edc) {
+    if (state->magic != GTOS_STATE_MAGIC || state->checksum != edc) {
         crt_memset(state, 0, 0xb3c0);
-        state->magic = 0x47546f73;
+        state->magic = GTOS_STATE_MAGIC;
     }
-#else
-    if (state->magic != 0x47544f53 || *(int *)((char *)state + SUM_SIZE) != edc) {
-        crt_memset(state, 0, 0xb3c0);
-        state->magic = 0x47544f53;
-    }
-#endif
 }

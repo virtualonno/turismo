@@ -2,6 +2,8 @@
 #define GTOS_STATE_H
 
 #include "pad_mgr.h"
+#include "garage_car.h"
+#include "save_records.h"
 
 #ifndef offsetof
 #define offsetof(type, member) ((unsigned long)&((type *)0)->member)
@@ -33,17 +35,27 @@ typedef struct GtosSpuState {
     char selected_language;
     char before_elapsed_padding[2];
     int elapsed_seconds;
-    char before_records_padding[0x2b94 - 0x44];
-    char default_records[0x6b58 - 0x2b94];
+    int credits;
+    int game_day;
+    unsigned char pad_4c[12];
+    short current_car;
+    short garage_count;
+    int car_prices[100];
+    GarageCar garage[100];
+    unsigned char owned_parts[0x428];
+    SaveRecords records;
     short view_volume;
     short view_scale;
     union {
         struct {
-            char after_camera_padding[1];
+            unsigned char hide_minimap;
             char view_position;
-            char mid_options_padding[5];
+            unsigned char driving_option;
+            unsigned char pad_6b5f[4];
             char speed_unit;
-            char options_gap_padding[3];
+            unsigned char ghost_visibility;
+            unsigned char pad_6b65;
+            unsigned char vibration_disabled;
             unsigned char music_volume;
             unsigned char sfx_volume;
             char after_sfx_padding[2];
@@ -56,20 +68,36 @@ typedef struct GtosSpuState {
             char sim_handicap;
             char before_bindings_padding[8];
             PlayerPadBindings bindings[2];
-            char before_ending_mode_padding[0x20];
+            char before_unlock_flags_padding[0x14];
         } west;
         struct {
-            char jp_after_camera_padding[13];
+            unsigned char hide_minimap;
+            unsigned char view_position;
+            unsigned char driving_option;
+            unsigned char pad_6b5f[5];
+            unsigned char vibration_disabled;
+            unsigned char music_volume;
+            unsigned char sfx_volume;
+            unsigned char pad_6b67[2];
             char jp_arcade_laps;
             char jp_mid_options_padding[10];
             char jp_sim_laps;
             char jp_options_gap_padding[11];
             PlayerPadBindings bindings[2];
-            char jp_before_ending_mode_padding[0x22];
+            char jp_before_unlock_flags_padding[0x16];
         } jp;
     } options;
+    unsigned int unlock_flags;
+    unsigned short return_entry_mode;
+    unsigned char pad_6bee[6];
     unsigned char ending_mode;
-    unsigned char after_ending_mode_padding[0x6cc0 - 0x6bf5];
+    unsigned char game_mode;
+    unsigned char sub_mode;
+    unsigned char before_event_index_padding;
+    unsigned char event_index;
+    unsigned char round_or_test;
+    GarageCar player_cars[2];
+    unsigned char before_shuffle[6];
     unsigned char shuffle_0[16];
     unsigned char shuffle_1[16];
     unsigned char tail_data[GTOS_STATE_CHECKSUM_OFFSET - 0x6ce0];

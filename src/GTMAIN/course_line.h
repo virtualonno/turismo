@@ -9,14 +9,14 @@ enum {
 };
 
 typedef struct {
-    int f00;
+    int segment_type;
     int x;
     int y;
-    int f0c;
+    int surface_height;
     int f10;
     int pos;
     int radius;
-    int f1c;
+    int pitch_angle;
     int bank_angle;
     int angle;
 } CourseLineWaypoint;

@@ -1,11 +1,8 @@
 /* Plays a sound-effect entry at a volume and pan; a negative priority takes
  * the entry's own. */
+#include "gtmain_internal.h"
 #include "gt_sound.h"
 #include "sound_entry_def.h"
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern int g_sfx_master_volume;
-#endif
 
 void sfx_play_entry(SoundEntry *entry, int vol, int pan, int prio)
 {

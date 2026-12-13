@@ -44,7 +44,6 @@ static inline int text_w75(char *s)
     return crt_strlen(s) * 7 - 75;
 }
 
-
 static const struct ChartScale initial_gear_scale = { 110, 74, 350, 1 };
 const char dyno_decimal_format[4] = "%d";
 
@@ -141,12 +140,6 @@ void gear_chart_draw(int ot, int x, int y, int alpha, int sel_gear, int tx, int 
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_tune_empty[];
-extern char g_gear_label_1[];
-extern char g_gear_label_2[];
-extern char g_gear_label_3[];
-extern char g_gear_label_4[];
-extern char g_gear_label_5[];
 extern char g_gear_label_6[];
 char *k_gtmain_gear_graph_gear_labels[7] = {
     g_gear_label_1, g_gear_label_2, g_gear_label_3, g_gear_label_4,
@@ -216,7 +209,6 @@ extern char k_gtmain_str_max_torque[];
 #define DYNO_STR_MAX_POWER g_gtmain_str_max_power
 #define DYNO_STR_MAX_TORQUE k_gtmain_str_max_torque
 #endif
-
 
 void dyno_chart_draw(int ot, int x, int y, int alpha, struct DynoData *data, int curve_alpha,
                    int px, int py, int tx, int ty, int draw_axes, int draw_text)

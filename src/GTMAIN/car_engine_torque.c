@@ -67,20 +67,20 @@ int car_engine_torque(CarPhys *arg)
         }
     }
 
-    if (car->f7aa == 0) {
+    if (car->rev_limiter_active == 0) {
         if (car->rpm >= cfg->rev_limit) {
-            car->f7aa = 1;
+            car->rev_limiter_active = 1;
         }
     } else {
         if (car->rpm < cfg->rev_limit - 500) {
-            car->f7aa = 0;
+            car->rev_limiter_active = 0;
         }
     }
 
-    if (car->f7aa == 0) {
-        return FMUL(throttle, car->f690 + car->f694) - car->f694;
+    if (car->rev_limiter_active == 0) {
+        return FMUL(throttle, car->full_throttle_torque + car->engine_brake_torque) - car->engine_brake_torque;
     }
-    return -car->f694;
+    return -car->engine_brake_torque;
 }
 
 /* Chooses a car's next gear: by road speed, engine rpm and driven-wheel spin

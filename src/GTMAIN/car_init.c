@@ -23,8 +23,8 @@ static char g_gtmain_drivetrain_aid_awd[24] = {
 void car_set_control_mode(CarPhys *car, int mode);
 void car_set_transmission_mode(CarPhys *car, int mode);
 struct CarParam;
-struct CarPhysicsSpec;
-void car_build_physics_params(struct CarParam *p, struct CarPhysicsSpec *s, int mode, int update_speed_limit, int physics_mode);
+struct CarSpec;
+void car_build_physics_params(struct CarParam *p, struct CarSpec *s, int mode, int update_speed_limit, int physics_mode);
 void car_reset_heading(CarPhys *car);
 int course_line_pick(unsigned int pref);
 void car_set_line(int car_addr, int line);
@@ -80,13 +80,13 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
     car->timer_0c = 0;
     car->finished = 0;
     car->travel = 0;
-    car->f7ac = 0;
-    car->timer_7ad = 0;
+    car->notice = 0;
+    car->notice_timer = 0;
     car->f77c = cfg->top_speed;
     value = cfg->top_speed;
     car->idx = 0;
     car->f780 = value;
-    car->f69f = course_line_pit_entry(0);
+    car->pit_entry_index = course_line_pit_entry(0);
     car->rank = 1;
     car_set_line((int)car, course_line_pick(6));
 }

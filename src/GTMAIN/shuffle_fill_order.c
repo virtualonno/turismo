@@ -1,4 +1,5 @@
 #include "gtmain_internal.h"
+#include "psx_hw.h"
 
 void fill_random_order(unsigned char *order, int count)
 {
@@ -7,7 +8,7 @@ void fill_random_order(unsigned char *order, int count)
     unsigned int pick;
     int i;
 
-    state = *(volatile unsigned short *)0x1f801120;
+    state = *(volatile unsigned short *)RCNT2_COUNT_ADDR;
     while (n < count) {
         do {
             pick = (unsigned int)lcg_next(&state) % count;

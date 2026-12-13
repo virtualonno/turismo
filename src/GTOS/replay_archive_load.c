@@ -2,19 +2,18 @@
 #include <stdio.h>
 #include <string.h>
 
-struct ReplayEntry {
-    char name[34];
-    unsigned short blocks;
-    char pad[12];
-    unsigned int edc;
-};
+#include "replay_file.h"
 
 struct ReplayCard {
-    unsigned char count;
-    char pad[7];
-    struct ReplayEntry entries[64];
-    char reserved[2168];
-    char sectors[1024][128];
+    ReplayDir dir;
+    int edc;
+    char tail_padding[0x1780 - 0x170c];
+    char sectors[1024][REPLAY_SECTOR_SIZE];
+};
+
+struct ReplayArchive {
+    char title_frames[512];
+    struct ReplayCard card;
 };
 
 int mc_replay_get_block(char *buf, int entry_idx, int step);
@@ -30,10 +29,10 @@ int replay_archive_load_by_name(int replay, char *name, int output)
     unsigned int edc;
     char *dest;
 
-    card = (struct ReplayCard *)(replay + 512);
-    count = card->count;
+    card = &((struct ReplayArchive *)replay)->card;
+    count = card->dir.count;
     for (i = 0; i < count; ++i) {
-        if (strcmp(card->entries[i].name, name) == 0) {
+        if (strcmp(card->dir.entries[i].name, name) == 0) {
             found = 1;
             break;
         }
@@ -52,13 +51,13 @@ int replay_archive_load_by_name(int replay, char *name, int output)
         printf("%d ", sector);
         if (sector < 0)
             break;
-        memcpy(dest, card->sectors[sector], 128);
-        dest += 128;
+        memcpy(dest, card->sectors[sector], REPLAY_SECTOR_SIZE);
+        dest += REPLAY_SECTOR_SIZE;
         ++i;
     }
     printf("\n");
-    length = card->entries[count].blocks * 128;
-    edc = card->entries[count].edc;
+    length = card->dir.entries[count].blocks * REPLAY_SECTOR_SIZE;
+    edc = card->dir.entries[count].edc;
     if (edc != calc_edc((unsigned char *)output, length)) {
         printf("    edc error.\n");
         return 0;

@@ -1,3 +1,4 @@
+#include "race_setup.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "game_mode.h"
@@ -5,16 +6,10 @@
 #include "race_entry.h"
 #include "gtmain_internal.h"
 
-extern char g_gtmain_default_race_params[];
-extern char g_gtmain_event_race_params_tbl[];
 extern char g_gtmain_catchup_boost_cfg[];
 extern int g_gtmain_race_assist_option;
 extern int g_gtmain_driving_option_flag;
 extern char g_gtmain_session_settings[];
-
-struct RaceParameters {
-    unsigned char bytes[32];
-};
 
 struct RaceSettings {
     unsigned char unused0;
@@ -38,16 +33,16 @@ void load_race_params(void)
     int option;
 
     crt_memcpy(g_gtmain_catchup_boost_cfg, g_gtmain_event_setup_backup, 69);
-    crt_memcpy(g_gtmain_ai_steer_gain_index + 17, g_gtmain_default_race_params, 32);
+    crt_memcpy(g_gtmain_ai_steer_gain_index + 17, &g_gtmain_default_race_params, sizeof(struct RaceParameters));
     index = current_race_param_index();
     if (index >= 0) {
 #if defined(VERSION_US) || defined(VERSION_EU)
-        crt_memcpy(g_gtmain_ai_steer_gain_index + 17, &((struct RaceParameters *)g_gtmain_event_race_params_tbl)[index], 32);
+        crt_memcpy(g_gtmain_ai_steer_gain_index + 17, &g_gtmain_event_race_params_tbl[index], sizeof(struct RaceParameters));
 #else
-        struct RaceParameters *parameters = &((struct RaceParameters *)g_gtmain_event_race_params_tbl)[index];
-        crt_memcpy(g_gtmain_ai_steer_gain_index + 17, parameters, 32);
+        struct RaceParameters *parameters = &g_gtmain_event_race_params_tbl[index];
+        crt_memcpy(g_gtmain_ai_steer_gain_index + 17, parameters, sizeof(*parameters));
         printf("Race Paramater Number = %d %08X\n", index, parameters);
-        hex_dump(g_gtmain_ai_steer_gain_index + 17, 32);
+        hex_dump(g_gtmain_ai_steer_gain_index + 17, sizeof(*parameters));
 #endif
         settings = (struct RaceSettings *)g_gtmain_session_settings;
     } else {
@@ -76,8 +71,8 @@ void shift_opponent_grid_slots(int player_slot)
     struct RaceEntryRecord *base = (struct RaceEntryRecord *)g_gtmain_race_entries;
     int i;
     for (i = 1; i < 6; i++) {
-        if (base[i].f3 >= player_slot) {
-            base[i].f3++;
+        if (base[i].grid_slot >= player_slot) {
+            base[i].grid_slot++;
         }
     }
 }
@@ -86,9 +81,6 @@ struct PlayerCarRecordView {
     unsigned short f0;
     unsigned char pad[94];
 };
-extern char g_gtmain_player_car_records[];
-extern short g_gtmain_player_car_ids[];
-extern signed char g_gtmain_player_car_slot_meta[];
 void setup_player_race_entry(int player_idx)
 {
     unsigned short f0 = ((struct PlayerCarRecordView *)g_gtmain_player_car_records)[player_idx].f0;
@@ -157,7 +149,6 @@ void setup_car_entries(void)
 }
 
 /* How far a car's body reaches ahead of its position. */
-
 
 int car_model_front_overhang(struct CarSlotData *data)
 {

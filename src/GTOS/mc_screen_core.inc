@@ -164,6 +164,22 @@ int mc_read_sector(int, int);
 int mc_read_blocks(int, const char *, void *, int);
 int mc_format_card(int);
 
+static inline void mc_set_setting_title(struct GTScreenDescriptor *desc, int deleting)
+{
+    struct GTScreenDescriptor *screen = desc;
+    char **title = &screen->title;
+
+    if (deleting) {
+        *title = k_gtmain_mc_delete_setting_title;
+    } else {
+#ifdef VERSION_WEST
+        *title = k_gtmain_mc_delete_setting_title + 23;
+#else
+        *title = k_gtmain_mc_save_setting_title;
+#endif
+    }
+}
+
 int mc_screen_update(void)
 {
     struct MenuContext *menu = g_gtos_active_menu_ctx;
@@ -756,12 +772,10 @@ int mc_screen_update(void)
         return 0;
 
     case MC_STATE_SETTING_SAVE_LIST: {
+        struct GTScreenDescriptor *screen = &g_gtos_mc_screen_desc;
+
         mc_update_status();
-#if defined(VERSION_US) || defined(VERSION_EU)
-        g_gtos_mc_screen_desc.title = k_gtmain_mc_delete_setting_title + 23;
-#else
-        g_gtos_mc_screen_desc.title = k_gtmain_mc_save_setting_title;
-#endif
+        mc_set_setting_title(screen, 0);
         if (mc->status != MC_STATUS_OK) {
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
@@ -769,7 +783,7 @@ int mc_screen_update(void)
         r = setting_save_list_input(mc->buf, (unsigned short *)&menu->pad[0]);
         switch (r) {
         case MC_SEL_DELETE_MODE:
-            g_gtos_mc_screen_desc.title = k_gtmain_mc_delete_setting_title;
+            mc_set_setting_title(screen, 1);
             goto stay_on_screen;
         case MC_SEL_CANCEL:
             menu_play_sfx(3);

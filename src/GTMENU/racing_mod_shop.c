@@ -27,10 +27,8 @@ struct MenuCarEntry { char name[448]; };
 #endif
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmenu_tune_preview_visible;
 #define SHOW_CAR_FLAG g_gtmenu_tune_preview_visible
 #else
-extern char g_gtmenu_part_preview_car_visible;
 #define SHOW_CAR_FLAG g_gtmenu_part_preview_car_visible
 #endif
 extern struct MenuCarRequest g_gtmenu_tune_car_preview_req;
@@ -75,7 +73,6 @@ static void set_selected_shop_part(CarListItem *part_ptr)
 #ifdef VERSION_US
 int credits_get(void);
 void credits_set(int);
-#else
 #endif
 
 enum {

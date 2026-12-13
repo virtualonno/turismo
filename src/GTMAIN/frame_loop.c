@@ -90,7 +90,7 @@ int run_frame_loop(FrameLoop *loop)
         interval = disp->vsync;
         while (*ticks < interval) {
         }
-        if (loop->wait_extra_vsync != 0) {
+        if (loop->wait_vblank != 0) {
             *ticks = 0;
             while (*ticks == 0) {
                 idle = loop->idle;

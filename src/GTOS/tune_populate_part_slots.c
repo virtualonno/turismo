@@ -1,3 +1,4 @@
+#include "car_record.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtos_internal.h"
@@ -19,7 +20,6 @@
 #define PART_COUNT car_db_section_count
 #endif
 
-extern char k_gtmain_empty_text_label[];
 #define DEFAULT_LABEL k_gtmain_empty_text_label
 extern signed char k_gtmain_tire_compound_slot_order[12];
 #define PART_ORDER k_gtmain_tire_compound_slot_order
@@ -54,7 +54,7 @@ void tune_populate_part_slots(struct PartSlotState *state, struct PartSlot *slot
         slots[i].label = DEFAULT_LABEL;
     }
     state[0].flags &= 0x3f;
-    if (((unsigned char *)CURRENT_CAR)[0x5f]) {
+    if (((struct CarParts *)CURRENT_CAR)->special_model) {
         printf("special model : disable 0\n");
         state[0].flags |= 0x40;
     }
@@ -83,7 +83,7 @@ havePart:
                 printf("ENABLE  number<%-3.3d> type<%d> name<%s>\n", i, type, name);
 #endif
                 if ((slot < slotCount) & (slot > 0)) {
-                    int index = category == 0x22 ? PART_ORDER[slot] : slot;
+                    int index = category == PART_TABLE_TIRES ? PART_ORDER[slot] : slot;
                     slots[index].part = i;
                     state[index].flags &= 0x3f;
                 }

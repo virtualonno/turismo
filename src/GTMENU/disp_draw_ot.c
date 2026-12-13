@@ -6,9 +6,6 @@
 
 /* Draws the ordering table of the front or the back display buffer. */
 
-
-extern DispState g_disp_state;
-
 void disp_draw_ot(int back)
 {
     DispState *disp = &g_disp_state;

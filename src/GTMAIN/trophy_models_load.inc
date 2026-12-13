@@ -4,8 +4,8 @@
 #include "gtmain_internal.h"
 
 extern const char *k_gtmain_license_demo_id_table[];
-extern unsigned short k_gtmain_car_vram_tex_slots_sub[];
-extern unsigned short k_gtmain_car_vram_clut_coords_sub[];
+extern const unsigned short k_gtmain_car_vram_tex_slots[];
+extern const unsigned short k_gtmain_car_vram_clut_coords[];
 
 int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *tex_stage_buf);
 
@@ -51,7 +51,7 @@ void load_trophy_models(void)
     buffers[0] = g_gtmain_car_staging_buf_1;
     buffers[1] = g_gtmain_car_staging_buf_2;
     file = get_car_file();
-    set_car_loader(file, k_gtmain_car_vram_tex_slots_sub, k_gtmain_car_vram_clut_coords_sub, 2, 4);
+    set_car_loader(file, (unsigned short *)&k_gtmain_car_vram_tex_slots[1], (unsigned short *)&k_gtmain_car_vram_clut_coords[1], 2, 4);
     set_car_model_bank(0);
     next = scratch + SCRATCH_SIZE;
     load_car_archive_header((int)scratch, SCRATCH_SIZE);

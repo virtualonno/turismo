@@ -1,6 +1,6 @@
 #include <sys/types.h>
 #include <libgte.h>
-#include "gte_inline.h"
+#include "gt_render.h"
 
 #define COURSE_CELL_LOW_MASK 0xfffff /* low 20 bits: position within a course cell */
 
@@ -51,7 +51,8 @@ void setup_course_block_matrix(Camera *c, Target *t)
     SVECTOR *org;
     MATRIX *m;
     MATRIX *sm;
-    volatile int *p;
+    const volatile int *light;
+    const int *view;
     int light_mat_even, light_mat_odd;
     int view_mat_even, view_mat_odd;
     int b0, b1, b2;
@@ -127,59 +128,59 @@ void setup_course_block_matrix(Camera *c, Target *t)
     org->vy = origin_y;
     org->vz = origin_z;
     {
-        volatile int *rm = (volatile int *)sm;
+        int *rm = (int *)sm;
         int w0, w1;
         w0 = rm[0];
         w1 = rm[1];
-        __asm__ volatile ("ctc2 %0, $0" : : "r"(w0));
+        GTE_CTC2_MEM(0, w0);
         w0 = rm[2];
-        __asm__ volatile ("ctc2 %0, $1" : : "r"(w1));
+        GTE_CTC2(1, w1);
         w1 = rm[3];
-        __asm__ volatile ("ctc2 %0, $2" : : "r"(w0));
+        GTE_CTC2(2, w0);
         w0 = rm[4];
-        __asm__ volatile ("ctc2 %0, $3" : : "r"(w1));
-        __asm__ volatile ("ctc2 %0, $4" : : "r"(w0));
+        GTE_CTC2(3, w1);
+        GTE_CTC2(4, w0);
     }
     GTE_SET_V0_XY_Z((fx & 0xffff) | (fz << 16), fy);
     u0 = lt[0];
     u1 = lt[1];
-    p = (volatile int *)lm;
+    light = (volatile int *)lm;
     GTE_RTV0();
     dx = (tx - u0) >> 20;
     dy = (ty - u1) >> 20;
     u2 = lt[2];
-    light_mat_even = p[0];
+    light_mat_even = light[0];
     dz = (tz - u2) >> 20;
-    light_mat_odd = p[1];
-    __asm__ volatile ("ctc2 %0, $8" : : "r"(light_mat_even));
-    light_mat_even = p[2];
-    __asm__ volatile ("ctc2 %0, $9" : : "r"(light_mat_odd));
-    light_mat_odd = p[3];
-    __asm__ volatile ("ctc2 %0, $10" : : "r"(light_mat_even));
-    light_mat_even = p[4];
-    __asm__ volatile ("ctc2 %0, $11" : : "r"(light_mat_odd));
+    light_mat_odd = light[1];
+    GTE_CTC2(8, light_mat_even);
+    light_mat_even = light[2];
+    GTE_CTC2(9, light_mat_odd);
+    light_mat_odd = light[3];
+    GTE_CTC2(10, light_mat_even);
+    light_mat_even = light[4];
+    GTE_CTC2(11, light_mat_odd);
     GTE_CTC2_SYNC(12, light_mat_even);
-    __asm__ volatile ("mfc2 %0, $25" : "=r"(e0));
-    __asm__ volatile ("mfc2 %0, $26" : "=r"(e1));
-    __asm__ volatile ("mfc2 %0, $27" : "=r"(e2));
-    p = (volatile int *)m;
+    GTE_MFC2(25, e0);
+    GTE_MFC2(26, e1);
+    GTE_MFC2(27, e2);
+    view = (const int *)m;
     l0 = lv[0];
     l1 = lv[1];
     GTE_LLV0();
-    view_mat_even = p[0];
+    view_mat_even = view[0];
     l2 = lv[2];
-    view_mat_odd = p[1];
-    __asm__ volatile ("ctc2 %0, $16" : : "r"(view_mat_even));
-    view_mat_even = p[2];
-    __asm__ volatile ("ctc2 %0, $17" : : "r"(view_mat_odd));
-    view_mat_odd = p[3];
-    __asm__ volatile ("ctc2 %0, $18" : : "r"(view_mat_even));
-    view_mat_even = p[4];
-    __asm__ volatile ("ctc2 %0, $19" : : "r"(view_mat_odd));
+    view_mat_odd = view[1];
+    GTE_CTC2_MEM(16, view_mat_even);
+    view_mat_even = view[2];
+    GTE_CTC2(17, view_mat_odd);
+    view_mat_odd = view[3];
+    GTE_CTC2(18, view_mat_even);
+    view_mat_even = view[4];
+    GTE_CTC2(19, view_mat_odd);
     GTE_CTC2_SYNC(20, view_mat_even);
-    __asm__ volatile ("mfc2 %0, $25" : "=r"(b0));
-    __asm__ volatile ("mfc2 %0, $26" : "=r"(b1));
-    __asm__ volatile ("mfc2 %0, $27" : "=r"(b2));
+    GTE_MFC2(25, b0);
+    GTE_MFC2(26, b1);
+    GTE_MFC2(27, b2);
     GTE_SET_V0_XY_Z((dx & 0xffff) | (dy << 16), dz);
     /* kept: balance local-alloc qty_compare_1 weights for b0/b1/l0/l1/l2/b2 */
     __asm__ ("" : : "r"(b0), "r"(b1));
@@ -196,14 +197,13 @@ void setup_course_block_matrix(Camera *c, Target *t)
     l0 += fx;
     l1 = fy - l1;
     l2 = ((dz - l2) >> n) + fz;
-    __asm__ volatile ("ctc2 %0, $5" : : "r"(l0));
-    __asm__ volatile ("ctc2 %0, $6" : : "r"(l1));
-    __asm__ volatile ("ctc2 %0, $7" : : "r"(l2));
+    GTE_CTC2(5, l0);
+    GTE_CTC2(6, l1);
+    GTE_CTC2(7, l2);
     /* kept: balance local-alloc qty_compare_1 weights for l0/l1 vs l2/b2 */
     __asm__ ("" : : "r"(l0), "r"(l1), "r"(l1), "r"(l1));
     tr[0] = l0;
     tr[1] = l1;
     tr[2] = l2;
-
 }
 

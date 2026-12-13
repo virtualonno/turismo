@@ -4,6 +4,13 @@
 #include "spu_voice.h"
 #include "sequencer.h"
 
+#ifndef SPU_REG_BASE
+#define SPU_REG_BASE            0x1f801c00
+#endif
+#ifndef SPU_REVERB_REG_BASE
+#define SPU_REVERB_REG_BASE     0x1f801dc0
+#endif
+
 /* Engine audio bank header, per-sample zone entry, voice channel, and state (0x28 B). */
 struct EngineSampleEntry {
     short div;
@@ -57,8 +64,6 @@ extern int g_sound_initialized;
 extern int g_sound_tick_count;
 extern int g_seq_initialized;
 extern struct SpuVoiceState g_sound_voice_state;
-extern struct Voice g_sound_voices[24];
-extern unsigned char g_sound_reverb_active;
 extern unsigned char g_sound_reverb_dirty;
 extern struct GtosSequencer g_seq_state;
 extern short g_seq_tick_rate;

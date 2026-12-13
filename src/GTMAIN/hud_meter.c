@@ -1,5 +1,7 @@
+#include "car_physics.h"
 #include "race_font.h"
 #include "gtmain_internal.h"
+#include "gt_render.h"
 
 struct GraphSection {
     short labelX, labelY;
@@ -36,8 +38,8 @@ void font_set_tint(unsigned int rgb);
 #define LINK(ot, p) { \
     unsigned int link, sh = (unsigned int)(p) << 8; \
     __asm__ volatile ("lwl %0, 2(%1)" : "=r"(link) : "r"(ot) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot) : "memory"); \
-    __asm__ volatile ("swl %0, 2(%1)" : : "r"(link), "r"(p) : "memory"); \
+    SWL_OFF(sh, ot, 2); \
+    SWL_OFF(link, p, 2); \
 }
 
 void draw_tachometer_dial(unsigned int *ot, int x, int y, struct GraphState *state)
@@ -92,15 +94,16 @@ void draw_tachometer_dial(unsigned int *ot, int x, int y, struct GraphState *sta
 void font_draw_mono_string(int ot, int x, int y, char *s);
 void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
-void draw_gear(int ctx, int x, int y, int box, unsigned char *car)
+void draw_gear(int ctx, int x, int y, int box, unsigned char *car_raw)
 {
+    CarSlot *car = (CarSlot *)car_raw;
     char text[2];
     int gear;
     int flag;
     int color;
 
-    gear = car[0x48];
-    flag = car[0x6c3];
+    gear = car->phys.gear;
+    flag = car->phys.clutch_state;
     if (gear != 0) {
         text[0] = gear + '0';
     } else {
@@ -136,10 +139,8 @@ typedef struct {
 } NeedleQuad;
 
 #if defined(VERSION_US)
-extern unsigned char g_gtmain_us_speed_unit_flag;
 #define speedUnit g_gtmain_us_speed_unit_flag
 #elif defined(VERSION_EU)
-extern unsigned char g_gtmain_eu_speed_unit_flag;
 #define speedUnit g_gtmain_eu_speed_unit_flag
 #endif
 

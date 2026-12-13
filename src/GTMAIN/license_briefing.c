@@ -12,9 +12,6 @@ enum {
     LICENSE_SCREEN_TRANSMISSION = 2
 };
 
-extern signed char g_gtmain_license_ui_choice;
-extern signed char g_gtmain_license_desc_scroll_max;
-
 void license_screen_confirm(void)
 {
     reset_license_scroll();
@@ -56,7 +53,6 @@ static void draw_license_banner(int ot)
 }
 
 #ifdef VERSION_WEST
-extern char *g_gtmain_lic_desc_ptrs[];
 extern unsigned short g_gtmain_license_desc_b_offsets[], g_gtmain_license_desc_a_offsets[], g_gtmain_license_desc_ia_offsets[];
 extern char g_gtmain_license_desc_text_base[];
 #endif
@@ -115,11 +111,8 @@ void begin_license_briefing(void)
     }
 }
 
-extern int replay_mode;
-extern char g_gtmain_p1_camera_state[];
 struct LicenseEvalCarSlot;
 extern char g_gtmain_car_slots[];
-extern unsigned char g_gtmain_active_event_kind;
 void camera_set_mode(void *car, RaceCamera *cam, unsigned int mode);
 
 void set_license_orbit_camera(void)
@@ -156,18 +149,12 @@ void update_license_screen(void)
     }
 }
 
-
 struct LicenseTimeTargets {
     unsigned int before_bronze_padding[3];
     unsigned int fc;
     unsigned int before_silver_padding[6];
     unsigned int f28;
 };
-extern signed char g_gtmain_license_test_outcome;
-extern signed char g_gtmain_license_test_trophy;
-extern short g_gtmain_finish_phase;
-extern int frame_rate;
-extern short g_gtmain_finish_phase_timer;
 int race_ctrl_check_car(CarPhys *);
 
 void evaluate_license_test_result(void)

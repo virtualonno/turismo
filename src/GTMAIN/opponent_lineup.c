@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "gt_crt.h"
 #include "part_table.h"
+#include "psx_hw.h"
 #include "region.h"
 #include "gtmain_internal.h"
 
@@ -12,7 +13,6 @@ struct Garage {
 };
 
 extern struct Garage g_gtmain_garage_header;
-extern char g_gtmain_car_param_db_buf[];
 
 typedef struct {
     unsigned short code;
@@ -42,7 +42,7 @@ int garage_add_car(char *name)
 #ifdef VERSION_WEST
     seed = timer_seed_west();
 #else
-    seed = *(volatile unsigned short *)0x1f801120;
+    seed = *(volatile unsigned short *)RCNT2_COUNT_ADDR;
 #endif
     n = car_paint_count(find_car_index_by_code((int)name));
     n = (unsigned int)lcg_next(&seed) % n;

@@ -1,6 +1,7 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include "car_setup.h"
+#include "engine_curve.h"
 #include "setup_page.h"
 #include "tune_setting.h"
 #include "gtmain_internal.h"
@@ -20,15 +21,15 @@ int setup_value_to_level(int min_val, int max_val, int value, int levels);
 int setup_load_brake(void)
 {
     unsigned short part;
-    unsigned char *rec;
-    unsigned char **car;
+    BrakePart *rec;
+    CarSpec **car;
 
     part = *(unsigned short *)((char *)g_gtmain_tune_car_record_ptr + (k_gtmain_car_part_slot_offsets - 15)[g_gtmain_tune_active_part_id]);
     if (part != 0) {
-        rec = (unsigned char *)(part * 28 + car_db_section_ptr(0x11));
-        car = (unsigned char **)g_gtmain_tune_car_spec_ptr;
-        g_gtmain_setup_brake_front = setup_value_to_level(rec[-0x1a], rec[-0x19], (*car)[0x2e], rec[-0x18]) + 1;
-        g_gtmain_setup_brake_rear = setup_value_to_level(rec[-0x17], rec[-0x16], (*car)[0x2f], rec[-0x15]) + 1;
+        rec = (BrakePart *)(part * sizeof(BrakePart) + car_db_section_ptr(PART_TABLE_BRAKE_CTRL));
+        car = (CarSpec **)g_gtmain_tune_car_spec_ptr;
+        g_gtmain_setup_brake_front = setup_value_to_level(rec[-1].brake_f_range.min, rec[-1].brake_f_range.max, (*car)->brake_f, rec[-1].brake_f_levels) + 1;
+        g_gtmain_setup_brake_rear = setup_value_to_level(rec[-1].brake_r_range.min, rec[-1].brake_r_range.max, (*car)->brake_r, rec[-1].brake_r_levels) + 1;
         g_gtmain_setup_brake_item[0] &= 0x1f;
     } else {
         g_gtmain_setup_brake_front = 0;
@@ -102,7 +103,7 @@ int setup_load_gear_ratios(void)
         unsigned char *flags = &((struct MenuItems *)&setup_ratios)->flags;
         *flags |= 0x20;
     }
-    count = ((struct RaceItems **)g_gtmain_tune_car_spec_ptr)[0]->count;
+    count = (*(CarSpec **)g_gtmain_tune_car_spec_ptr)->num_gears;
     ((struct MenuItems *)&setup_ratios)->count = count + 1;
     i = 0;
     if (count) {
@@ -113,7 +114,7 @@ int setup_load_gear_ratios(void)
             const char *text = src[i];
             int offset = i * sizeof(short);
             label[i] = text;
-            value[i] = ((struct RaceItems *)((char *)*(struct RaceItems **)g_gtmain_tune_car_spec_ptr + offset))->values[0];
+            value[i] = ((CarSpec *)((char *)*(CarSpec **)g_gtmain_tune_car_spec_ptr + offset))->gear_ratios[0];
             i++;
         } while (i < count);
     }
@@ -122,7 +123,7 @@ int setup_load_gear_ratios(void)
 #else
     ((struct MenuItems *)&setup_ratios)->labels[i] = k_gtmain_str_gear_final;
 #endif
-    ((struct MenuItems *)&setup_ratios)->values[i] = ((struct RaceItems **)g_gtmain_tune_car_spec_ptr)[0]->finalValue;
+    ((struct MenuItems *)&setup_ratios)->values[i] = (*(CarSpec **)g_gtmain_tune_car_spec_ptr)->gear_ratios[7];
     return 3;
 }
 
@@ -144,8 +145,8 @@ int setup_load_aero(void)
         p = (unsigned char *)setup_aero_items;
         *p |= 0x20;
     }
-    g_gtmain_setup_downforce_front = (*(unsigned char **)g_gtmain_tune_car_spec_ptr)[0x88];
-    g_gtmain_setup_downforce_rear = (*(unsigned char **)g_gtmain_tune_car_spec_ptr)[0x89];
+    g_gtmain_setup_downforce_front = (*(CarSpec **)g_gtmain_tune_car_spec_ptr)->downforce_f;
+    g_gtmain_setup_downforce_rear = (*(CarSpec **)g_gtmain_tune_car_spec_ptr)->downforce_r;
     return 4;
 }
 
@@ -1065,58 +1066,47 @@ void setting_save_camber(void)
 
 void setting_save_stabilizer(void)
 {
-    StabilizerPart *firstTable = (StabilizerPart *)car_db_section_ptr(31);
-    StabilizerPart *secondTable = (StabilizerPart *)car_db_section_ptr(32);
-    int first = *(unsigned short *)((*(unsigned char **)&g_gtmain_tune_car_record_ptr) + (k_gtmain_car_part_slot_offsets[16])) - 1;
-    int second = *(unsigned short *)((*(unsigned char **)&g_gtmain_tune_car_record_ptr) + (k_gtmain_car_part_slot_offsets[17])) - 1;
+    StabilizerPart *firstTable = (StabilizerPart *)car_db_section_ptr(PART_TABLE_STABILIZER_F);
+    StabilizerPart *secondTable = (StabilizerPart *)car_db_section_ptr(PART_TABLE_STABILIZER_R);
+    TuneCar **car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
+    int first = *(unsigned short *)((unsigned char *)*car + k_gtmain_car_part_slot_offsets[16]) - 1;
+    int second = *(unsigned short *)((unsigned char *)*car + k_gtmain_car_part_slot_offsets[17]) - 1;
 
     int setting;
     if (first >= 0) {
         setting = g_gtmain_slider_stabilizer[0].value - 1;
-        (*(unsigned char **)&g_gtmain_tune_car_record_ptr)[0x4b] = setting;
-        (*(unsigned char **)&g_gtmain_tune_car_record_ptr)[0x42] = setup_level_to_value(((StabilizerPart *)(first * sizeof(StabilizerPart) + (unsigned char *)firstTable))->range.min, ((StabilizerPart *)(first * sizeof(StabilizerPart) + (unsigned char *)firstTable))->range.max, setting, ((StabilizerPart *)(first * sizeof(StabilizerPart) + (unsigned char *)firstTable))->levels);
+        (*car)->stabilizer_f_level = setting;
+        (*car)->stabilizer_f = setup_level_to_value(firstTable[first].range.min, firstTable[first].range.max, setting, firstTable[first].levels);
     }
     if (second >= 0) {
         setting = g_gtmain_slider_stabilizer[1].value - 1;
-        (*(unsigned char **)&g_gtmain_tune_car_record_ptr)[0x58] = setting;
-        (*(unsigned char **)&g_gtmain_tune_car_record_ptr)[0x4f] = setup_level_to_value(((StabilizerPart *)(second * sizeof(StabilizerPart) + (unsigned char *)secondTable))->range.min, ((StabilizerPart *)(second * sizeof(StabilizerPart) + (unsigned char *)secondTable))->range.max, setting, ((StabilizerPart *)(second * sizeof(StabilizerPart) + (unsigned char *)secondTable))->levels);
+        (*car)->stabilizer_r_level = setting;
+        (*car)->stabilizer_r = setup_level_to_value(secondTable[second].range.min, secondTable[second].range.max, setting, secondTable[second].levels);
     }
 }
 
-typedef struct {
-    unsigned char lead_padding[2];
-    unsigned char front_min;
-    unsigned char front_max;
-    unsigned char front_steps;
-    unsigned char rear_min;
-    unsigned char rear_max;
-    unsigned char rear_steps;
-    unsigned char tail_padding[20];
-} Part11Entry;
-
-
 void setting_save_brake_balance(void)
 {
-    Part11Entry *parts;
-    Part11Entry *part;
-    unsigned char **car;
+    BrakePart *parts;
+    BrakePart *part;
+    TuneCar **car;
     unsigned int offset;
     int partIndex;
     int setting;
     int partOffset;
 
-    parts = (Part11Entry *)car_db_section_ptr(17);
-    car = (unsigned char **)&g_gtmain_tune_car_record_ptr;
+    parts = (BrakePart *)car_db_section_ptr(PART_TABLE_BRAKE_CTRL);
+    car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
     offset = k_gtmain_car_part_slot_offsets[2];
-    partIndex = *(unsigned short *)(*car + offset) - 1;
+    partIndex = *(unsigned short *)((unsigned char *)*car + offset) - 1;
     setting = g_gtmain_slider_brake_balance[0].value - 1;
-    (*car)[0x4a] = setting;
+    (*car)->brake_f_level = setting;
     partOffset = partIndex * (int)sizeof(*part);
-    part = (Part11Entry *)(partOffset + (int)parts);
-    (*car)[0x40] = setup_level_to_value(part->front_min, part->front_max, setting, part->front_steps);
+    part = (BrakePart *)(partOffset + (int)parts);
+    (*car)->brake_f = setup_level_to_value(part->brake_f_range.min, part->brake_f_range.max, setting, part->brake_f_levels);
     setting = g_gtmain_slider_brake_balance[1].value - 1;
-    (*car)[0x57] = setting;
-    (*car)[0x4d] = setup_level_to_value(part->rear_min, part->rear_max, setting, part->rear_steps);
+    (*car)->brake_r_level = setting;
+    (*car)->brake_r = setup_level_to_value(part->brake_r_range.min, part->brake_r_range.max, setting, part->brake_r_levels);
 }
 
 /* Tuning screen: the turbo boost slider's value stored as the tuned car's wastegate setting. */

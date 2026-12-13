@@ -1,3 +1,4 @@
+#include "car_record.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtos_internal.h"
@@ -19,34 +20,26 @@ static void update_part_masks(void)
     g_gtos_default_part_mask_3 = part_mask(k_gtmain_tune_aspiration_cat_ids, 2);
 }
 
-extern int k_gtos_part_cat23_setting_off;
-extern int k_gtos_part_paired_setting_off;
+extern unsigned char k_gtmain_car_part_slot_offsets[];
 
 static void gtos_set_car_part(int category, int part)
 {
     int offset;
 
-    *(short *)(*(int *)(char *)&g_gtos_current_car_setting_ptr + *(unsigned char *)((int)&k_gtmain_car_part_field_offsets + category)) = part;
+    *(short *)(*(int *)(char *)&g_gtos_current_car_setting_ptr + (k_gtmain_car_part_slot_offsets - 15)[category]) = part;
     if (category != 0x1b) {
         if (category == 0x23) {
-            offset = *(unsigned char *)&k_gtos_part_cat23_setting_off;
+            offset = k_gtmain_car_part_slot_offsets[12];
             *(short *)(*(int *)(char *)&g_gtos_current_car_setting_ptr + offset) = 0;
         }
     } else {
-        offset = *(unsigned char *)&k_gtos_part_paired_setting_off;
+        offset = k_gtmain_car_part_slot_offsets[20];
         *(short *)(*(int *)(char *)&g_gtos_current_car_setting_ptr + offset) = 0;
         return;
     }
 }
 
 extern int g_gtmain_jp_owned_parts_ptr;
-#if defined(VERSION_US)
-extern char g_gtos_us_shared_scratch_buf[];
-#elif defined(VERSION_EU)
-extern char g_gtos_eu_shared_scratch_buf[];
-#else
-extern char g_gtos_jp_shared_scratch_buf[];
-#endif
 
 int check_part(unsigned char *setting, int category)
 {
@@ -56,8 +49,8 @@ int check_part(unsigned char *setting, int category)
     int bit;
     int have;
 
-    if (((unsigned char *)g_gtos_current_car_setting_ptr)[0x5f] == 0 || category == 0x22) {
-        part = *(unsigned short *)(setting + ((unsigned char *)&k_gtmain_car_part_field_offsets)[category]);
+    if (((struct CarParts *)g_gtos_current_car_setting_ptr)->special_model == 0 || category == PART_TABLE_TIRES) {
+        part = *(unsigned short *)(setting + (k_gtmain_car_part_slot_offsets - 15)[category]);
         if (part != 0) {
             owned = (unsigned char *)part_owned_bits(g_gtmain_jp_owned_parts_ptr, category);
             bit = part - 1;

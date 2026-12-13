@@ -319,15 +319,12 @@ extern char *k_gtmenu_aspiration_names[];
 extern char *k_gtmenu_engine_layout_names[];
 extern char *k_gtmenu_valvetrain_names[];
 extern char *k_gtmenu_suspension_names[];
-extern char *k_gtmenu_unit_kg_ptr;
-extern char *k_gtmenu_unit_lb_ptr;
 extern char *k_gtmenu_unit_cc_ptr;
 extern char *k_gtmenu_unit_cuin_ptr;
 extern char *k_gtmenu_unit_kgm_ptr;
 extern char *k_gtmenu_unit_lbft_ptr;
 extern char *k_gtmenu_unit_mm_ptr;
 extern char *k_gtmenu_unit_in_ptr;
-extern int g_gtmenu_lang_unit_mode;
 extern char g_gtmenu_loc_spec_labels[];
 int convert_ps_to_hp(int);
 int convert_torque_units(int);
@@ -462,10 +459,10 @@ void car_spec_draw_specs(unsigned short *car_record, CarDbEntry *car)
         crt_sprintf_gtos_alias(buf, "%d%s", convert_weight_units(spec->mass), u_wt);
         menu_font_draw_text(ot, x, y, buf);
         y += 20;
-        crt_sprintf_gtos_alias(buf, "%d%s/%drpm", convert_ps_to_hp(((unsigned short *)car_spec_power)[0]), u_hp, ((unsigned short *)car_spec_power)[1]);
+        crt_sprintf_gtos_alias(buf, "%d%s/%drpm", convert_ps_to_hp(car_spec_power->power), u_hp, car_spec_power->power_rpm);
         menu_font_draw_text(ot, x, y, buf);
         y += 20;
-        crt_sprintf_gtos_alias(buf, "%3.1t%s/%drpm", convert_torque_units(((unsigned short *)car_spec_power)[2]), u_trq, ((unsigned short *)car_spec_power)[3]);
+        crt_sprintf_gtos_alias(buf, "%3.1t%s/%drpm", convert_torque_units(car_spec_power->torque), u_trq, car_spec_power->torque_rpm);
         menu_font_draw_text(ot, x, y, buf);
     } else {
         y += 20;
@@ -579,13 +576,13 @@ void car_spec_draw_specs(unsigned short *car_record, CarDbEntry *car)
     menu_font_draw_text(ot, x, y, buf);
 
     if (car_spec_mode == 2) {
-        unsigned short *p = (unsigned short *)car_spec_power;
+        const CarSpecDyno *p = car_spec_power;
         y += 20;
-        crt_sprintf_gtos_alias(buf, "%dps/%drpm", p[0], p[1]);
+        crt_sprintf_gtos_alias(buf, "%dps/%drpm", p->power, p->power_rpm);
         menu_font_draw_text(ot, x, y, buf);
-        p = (unsigned short *)car_spec_power;
+        p = car_spec_power;
         y += 20;
-        crt_sprintf_gtos_alias(buf, "%3.1tkgm/%drpm", p[2], p[3]);
+        crt_sprintf_gtos_alias(buf, "%3.1tkgm/%drpm", p->torque, p->torque_rpm);
         menu_font_draw_text(ot, x, y, buf);
     } else {
         y += 20;
@@ -695,7 +692,7 @@ char car_spec_mode = 0;
 char car_spec_page = 0;
 int car_spec_car = 0;
 int g_gtmenu_car_spec_record = 0;
-int car_spec_power = 0;
+const CarSpecDyno *car_spec_power = 0;
 RotaryCar g_gtmenu_rotary_car_table[12] = {
     { (char *)g_f67c_car_0, 2 },
     { (char *)g_f67c_car_1, 3 },
@@ -770,8 +767,7 @@ void car_spec_event(MenuEvent *event)
 
 /* Open the car-spec page for a car, keeping the page and event handler to return to. */
 
-
-void car_spec_open(int car, int record, int power, int return_page, int mode)
+void car_spec_open(int car, int record, const CarSpecDyno *power, int return_page, int mode)
 {
     int prev_handler;
     unsigned short page_id;
@@ -795,3 +791,60 @@ void car_spec_open(int car, int record, int power, int return_page, int mode)
     g_gtmenu_prev_page_id = page_id;
     load_menu_page((int)g_car_spec_htm);
 }
+
+#if defined(VERSION_US) || defined(VERSION_EU)
+
+static __inline__ int use_imperial_units(unsigned int mode)
+{
+    return mode == 0;
+}
+
+int convert_ps_to_hp(int power)
+{
+    return (power * 1000) / 1014;
+}
+
+int convert_torque_units(int torque)
+{
+    int result = torque;
+
+    if (use_imperial_units(*(unsigned char *)&g_gtmenu_lang_unit_mode)) {
+        result = torque * 72329;
+        result /= 10000;
+    }
+    return result;
+}
+
+int convert_weight_units(int weight)
+{
+    int result;
+
+    if (use_imperial_units(*(unsigned char *)&g_gtmenu_lang_unit_mode))
+        result = (weight * 22046) / 10000;
+    else
+        result = weight;
+    return result;
+}
+
+int convert_length_units(int length)
+{
+    int result;
+
+    if (use_imperial_units(*(unsigned char *)&g_gtmenu_lang_unit_mode))
+        result = (length * 10) / 254;
+    else
+        result = length;
+    return result;
+}
+
+int convert_displacement_units(int displacement)
+{
+    int result = displacement;
+
+    if (use_imperial_units(*(unsigned char *)&g_gtmenu_lang_unit_mode)) {
+        result = displacement * 61;
+        result /= 1000;
+    }
+    return result;
+}
+#endif

@@ -1,23 +1,6 @@
 /* Japan high .bss globals. */
 #include "bss_layout.h"
 
-union GtmenuJpSystemDatSlot {
-    unsigned char raw[0x4000];
-    struct {
-        unsigned char hdr_00[0x0e];
-        short carcode_count;
-        unsigned char hdr_10[0x14];
-        void *carcode_table;
-        void *car_colors_ptr;
-        unsigned char payload[0x3fd4];
-    } fields;
-};
-
-BSS_ASSERT(sizeof(union GtmenuJpSystemDatSlot) == 0x4000);
-BSS_ASSERT(BSS_OFFSETOF(union GtmenuJpSystemDatSlot, fields.carcode_count) == 0x0e);
-BSS_ASSERT(BSS_OFFSETOF(union GtmenuJpSystemDatSlot, fields.carcode_table) == 0x24);
-BSS_ASSERT(BSS_OFFSETOF(union GtmenuJpSystemDatSlot, fields.car_colors_ptr) == 0x28);
-
 struct GtmenuJpHiBss {
     unsigned char g_crt_main_argv[0x8];
     char g_gtmenu_gtos_player_state[0x40];
@@ -202,14 +185,12 @@ struct GtmenuJpHiBss {
     unsigned char sdk_padFuncSendAuto[0x8];
     unsigned char crt_ctor_list__[0xc];
     unsigned char crt_dtor_list__[0x4];
-    union GtmenuJpSystemDatSlot system_dat_buf;
 };
-BSS_ASSERT(sizeof(struct GtmenuJpHiBss) == 0x106b8);
+BSS_ASSERT(sizeof(struct GtmenuJpHiBss) == 0xc6b8);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuJpHiBss, g_gtmenu_garage_cars) == 0x1f4);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuJpHiBss, g_gtmenu_owned_parts_bitfield) == 0x2774);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuJpHiBss, g_gtmenu_cup_results) == 0x40b4);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuJpHiBss, launch_game_mode) == 0x6bfc);
-BSS_ASSERT(BSS_OFFSETOF(struct GtmenuJpHiBss, system_dat_buf) == 0xc6b8);
 
 static struct GtmenuJpHiBss s_gtmenu_jp_hi_bss;
 
@@ -381,8 +362,4 @@ asm(
     "\t.globl\t_padFuncSendAuto\n_padFuncSendAuto = s_gtmenu_jp_hi_bss + 0xc6a0\n"
     "\t.globl\t__CTOR_LIST__\n__CTOR_LIST__ = s_gtmenu_jp_hi_bss + 0xc6a8\n"
     "\t.globl\t__DTOR_LIST__\n__DTOR_LIST__ = s_gtmenu_jp_hi_bss + 0xc6b4\n"
-    "\t.globl\tg_system_dat_buf\ng_system_dat_buf = s_gtmenu_jp_hi_bss + 0xc6b8\n"
-    "\t.globl\tcarcode_count\ncarcode_count = s_gtmenu_jp_hi_bss + 0xc6c6\n"
-    "\t.globl\tcarcode_table\ncarcode_table = s_gtmenu_jp_hi_bss + 0xc6dc\n"
-    "\t.globl\tg_gtmenu_sysdat_car_colors_ptr\ng_gtmenu_sysdat_car_colors_ptr = s_gtmenu_jp_hi_bss + 0xc6e0\n"
 );

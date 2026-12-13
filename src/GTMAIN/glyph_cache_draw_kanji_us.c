@@ -1,3 +1,4 @@
+#include "gt_render.h"
 #ifdef VERSION_US
 #include <sys/types.h>
 #include <libgte.h>
@@ -35,9 +36,9 @@ void glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *o
     p = (POLY_FT4 *)g_gpu_pkt_ptr;
     g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     tag = (unsigned int)p << 8;
-    __asm__ volatile("lwl %0, 2(%1)" : "=r"(next) : "r"(ot));
-    __asm__ volatile("swl %0, 2(%1)" : : "r"(tag), "r"(ot) : "memory");
-    __asm__ volatile("swl %0, 2(%1)" : : "r"(next), "r"(p) : "memory");
+    LWL_OFF(next, ot, 2);
+    SWL_OFF(tag, ot, 2);
+    SWL_OFF(next, p, 2);
     p->clut = texture;
     setlen(p, 9);
     *(unsigned int *)&p->r0 = color;
@@ -101,9 +102,9 @@ void glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *o
     p = (POLY_FT4 *)g_gtmain_eu_gpu_prim_cursor;
     g_gtmain_eu_gpu_prim_cursor = (unsigned int *)(p + 1);
     tag = (unsigned int)p << 8;
-    __asm__ volatile("lwl %0, 2(%1)" : "=r"(next) : "r"(ot));
-    __asm__ volatile("swl %0, 2(%1)" : : "r"(tag), "r"(ot) : "memory");
-    __asm__ volatile("swl %0, 2(%1)" : : "r"(next), "r"(p) : "memory");
+    LWL_OFF(next, ot, 2);
+    SWL_OFF(tag, ot, 2);
+    SWL_OFF(next, p, 2);
     p->clut = texture;
     setlen(p, 9);
     *(unsigned int *)&p->r0 = color;

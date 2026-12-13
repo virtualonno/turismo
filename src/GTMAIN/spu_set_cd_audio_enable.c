@@ -1,3 +1,4 @@
+#include "psx_hw.h"
 #include "gtmain_internal.h"
 
 void spu_set_cd_audio_enable(int en)
@@ -6,14 +7,14 @@ void spu_set_cd_audio_enable(int en)
     unsigned int v;
     unsigned int out;
 
-    spu = (unsigned short *)0x1f801c00;
+    spu = (unsigned short *)SPU_REG_BASE;
     do {
         en = en != 0;
     } while (0);
-    v = spu[213];
-    out = v & 0xfffe;
+    v = spu[SPU_REG_SPUCNT];
+    out = v & (0xffff ^ SPUCNT_CD_MIX);
     if (en != 0) {
-        out = v | 1;
+        out = v | SPUCNT_CD_MIX;
     }
-    spu[213] = out;
+    spu[SPU_REG_SPUCNT] = out;
 }

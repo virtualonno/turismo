@@ -16,12 +16,7 @@ typedef struct {
 
 typedef struct {
     signed char row;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    signed char position;
-#else
-    unsigned char shift : 3;
-    signed char word : 5;
-#endif
+    signed char position; /* signed word index in bits 3..7, pixel within word in 0..2 */
 } FontGlyphPosition;
 
 static int menu_font_kern_advance(int font, const FontGlyphPosition *glyph)
@@ -59,7 +54,7 @@ static int menu_font_kern_advance(int font, const FontGlyphPosition *glyph)
     }
 #else
     {
-        unsigned int position = (unsigned int)((const unsigned char *)glyph)[1] << 24;
+        unsigned int position = (unsigned int)(unsigned char)glyph->position << 24;
         int word = (int)position >> 27;
         int shift = (position >> 22) & 28;
         row = glyph->row;

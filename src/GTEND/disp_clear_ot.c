@@ -6,8 +6,6 @@
 
 /* Clears the ordering tables of the front (0) or back (1) display buffer, or both (2). */
 
-extern DispState g_gtend_disp;
-
 enum {
     GTEND_OT_BUF_FRONT = 0,
     GTEND_OT_BUF_BACK = 1,

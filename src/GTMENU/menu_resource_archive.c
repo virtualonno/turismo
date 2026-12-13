@@ -6,48 +6,48 @@
 
 void init_menu_config(void)
 {
-    g_gtmenu_browser_config.f0 = 2;
-    g_gtmenu_browser_config.f4 = 0x801;
-    g_gtmenu_browser_config.f8 = 0x4000;
-    g_gtmenu_browser_config.f10 = 640;
+    g_gtmenu_browser_config.cursor_settle_frames = 2;
+    g_gtmenu_browser_config.ot_len = 0x801;
+    g_gtmenu_browser_config.prim_buf_size = 0x4000;
+    g_gtmenu_browser_config.screen_w = 640;
 #ifdef VERSION_EU
-    g_gtmenu_browser_config.f12 = 512;
+    g_gtmenu_browser_config.screen_h = 512;
 #else
-    g_gtmenu_browser_config.f12 = 480;
+    g_gtmenu_browser_config.screen_h = 480;
 #endif
-    g_gtmenu_browser_config.f14 = 640;
-    g_gtmenu_browser_config.f16 = 56;
-    g_gtmenu_browser_config.f18 = 10;
-    g_gtmenu_browser_config.f1A = 630;
-    g_gtmenu_browser_config.f1C = 42;
+    g_gtmenu_browser_config.viewport_w = 640;
+    g_gtmenu_browser_config.viewport_h = 56;
+    g_gtmenu_browser_config.page_left = 10;
+    g_gtmenu_browser_config.page_right = 630;
+    g_gtmenu_browser_config.page_top = 42;
 #ifdef VERSION_EU
-    g_gtmenu_browser_config.f1E = 502;
+    g_gtmenu_browser_config.page_bottom = 502;
 #else
-    g_gtmenu_browser_config.f1E = 470;
+    g_gtmenu_browser_config.page_bottom = 470;
 #endif
-    g_gtmenu_browser_config.f20 = 16;
-    g_gtmenu_browser_config.f22 = 16;
-    g_gtmenu_browser_config.f24 = 3;
-    g_gtmenu_browser_config.f26 = 5;
-    g_gtmenu_browser_config.f28 = 32;
-    g_gtmenu_browser_config.f2A = 32;
-    g_gtmenu_browser_config.f2C = 28;
-    g_gtmenu_browser_config.f2E = 28;
-    g_gtmenu_browser_config.f30 = 24;
-    g_gtmenu_browser_config.f32 = 24;
-    g_gtmenu_browser_config.f34 = 20;
-    g_gtmenu_browser_config.f36 = 20;
-    g_gtmenu_browser_config.f38 = 18;
-    g_gtmenu_browser_config.f3A = 18;
-    g_gtmenu_browser_config.f3C = 4;
-    g_gtmenu_browser_config.f3E = 2;
-    g_gtmenu_browser_config.f40 = 2;
-    g_gtmenu_browser_config.f42 = 2;
-    g_gtmenu_browser_config.f44 = 624;
+    g_gtmenu_browser_config.body_font_w = 16;
+    g_gtmenu_browser_config.body_font_h = 16;
+    g_gtmenu_browser_config.body_font_dy = 3;
+    g_gtmenu_browser_config.body_font_attr = 5;
+    g_gtmenu_browser_config.h1_font_w = 32;
+    g_gtmenu_browser_config.h1_font_h = 32;
+    g_gtmenu_browser_config.h2_font_w = 28;
+    g_gtmenu_browser_config.h2_font_h = 28;
+    g_gtmenu_browser_config.h3_font_w = 24;
+    g_gtmenu_browser_config.h3_font_h = 24;
+    g_gtmenu_browser_config.h4_font_w = 20;
+    g_gtmenu_browser_config.h4_font_h = 20;
+    g_gtmenu_browser_config.h5_font_w = 18;
+    g_gtmenu_browser_config.h5_font_h = 18;
+    g_gtmenu_browser_config.hr_height = 4;
+    g_gtmenu_browser_config.table_border = 2;
+    g_gtmenu_browser_config.cell_padding = 2;
+    g_gtmenu_browser_config.cell_spacing = 2;
+    g_gtmenu_browser_config.cursor_area_w = 624;
 #ifdef VERSION_EU
-    g_gtmenu_browser_config.f46 = 480;
+    g_gtmenu_browser_config.cursor_area_h = 480;
 #else
-    g_gtmenu_browser_config.f46 = 448;
+    g_gtmenu_browser_config.cursor_area_h = 448;
 #endif
     g_gtmenu_browser_config.f48 = 984;
     g_gtmenu_browser_config.f4A = 384;
@@ -55,14 +55,14 @@ void init_menu_config(void)
     g_gtmenu_browser_config.f4E = 480;
     g_gtmenu_browser_config.f50 = 672;
     g_gtmenu_browser_config.f52 = 480;
-    g_gtmenu_browser_config.f68 = 640;
-    g_gtmenu_browser_config.f6A = 0;
-    g_gtmenu_browser_config.f6C = 640;
-    g_gtmenu_browser_config.f6E = 481;
-    g_gtmenu_browser_config.f7C = 832;
-    g_gtmenu_browser_config.f7E = 256;
-    g_gtmenu_browser_config.f80 = 640;
-    g_gtmenu_browser_config.f82 = 511;
+    g_gtmenu_browser_config.bg_image_x = 640;
+    g_gtmenu_browser_config.bg_image_y = 0;
+    g_gtmenu_browser_config.bg_clut_x = 640;
+    g_gtmenu_browser_config.bg_clut_y = 481;
+    g_gtmenu_browser_config.glyph_cache_x = 832;
+    g_gtmenu_browser_config.glyph_cache_y = 256;
+    g_gtmenu_browser_config.glyph_clut_x = 640;
+    g_gtmenu_browser_config.glyph_clut_y = 511;
     g_gtmenu_browser_config.f8C = 0;
     g_gtmenu_browser_config.f8E = 50;
     g_gtmenu_browser_config.f90 = 400;

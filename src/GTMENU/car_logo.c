@@ -1,3 +1,4 @@
+#include "gtmenu_internal.h"
 #include "gt_crt.h"
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
@@ -116,7 +117,6 @@ int g_gtmenu_car_logo_brightness = 7;
 short g_gtmenu_carinfo_more_ret_page = 0;
 short g_gtmenu_carinfo_more_option = 0;
 const unsigned short *g_gtmenu_carinfo_more_car = 0;
-extern char g_gtmenu_jp_loaded_logo_name[];
 
 void menu_img_load_tim(int, int, int, int, int, int);
 
@@ -182,7 +182,6 @@ typedef struct {
     int pad;
 } CarLogoPlacementEntry;
 extern CarLogoPlacementEntry g_gtmenu_car_logo_offsets_jp[];
-extern int g_gtmenu_car_logo_active_idx;
 extern int g_gtmenu_car_logo_brightness;
 void draw_menu_icon();
 void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);

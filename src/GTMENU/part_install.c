@@ -153,10 +153,9 @@ extern char *k_gtmenu_part_stabilizer_names[];
 extern char *k_gtmenu_part_suspension_names[];
 extern char *k_gtmenu_part_turbine_names[];
 extern char *k_gtmenu_part_tire_names[];
-extern char g_gtmenu_west_part_full_buf[];
+static char g_gtmenu_west_part_full_buf[128];
 static char g_gtmenu_west_part_short_buf[128];
 asm("\t.extern\tg_gtmenu_west_part_short_buf, 128\n");
-extern char g_gtmenu_us_loc_str_buf[];
 extern char g_gtmenu_loc_part_brake_ctrl[];
 extern char g_gtmenu_loc_part_displacement_up[];
 extern char g_gtmenu_loc_part_port_polish[];
@@ -357,7 +356,7 @@ char *part_format_name(CarListItem *part, int short_only)
     return g_gtmenu_west_part_full_buf;
 }
 #else
-extern char g_gtmenu_jp_part_label_buf[];
+static char g_gtmenu_jp_part_label_buf[128];
 int car_db_get_base(void);
 int part_row_get_name_ref(int table, int id, int db);
 

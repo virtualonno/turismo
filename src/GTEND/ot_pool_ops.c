@@ -5,8 +5,6 @@
 #include "gtend_internal.h"
 #include "disp_state.h"
 
-extern OtPool g_gtend_ot_pool_state;
-
 void ot_pool_clear(int idx)
 {
     OtLayer *p;
@@ -25,8 +23,6 @@ u_long *ot_pool_tail(int idx)
 }
 
 /* Puts the front (back 0) or back buffer's display environment. */
-
-extern DispState g_gtend_disp;
 
 void disp_put_disp_env(int use_back)
 {

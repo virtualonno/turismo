@@ -22,16 +22,9 @@ static const unsigned short *g_gtmenu_carinfo_more_car_ptr = 0;
 extern void (*g_gtmenu_us_more_info_prev_handler)();
 extern char g_gtmenu_us_carinfo_page1_name[];
 extern char g_gtmenu_us_carinfo_page3_name[];
-extern struct {
-    short cursor_clip_rects[8];
-    short cursor_settle_frames;
-    short title_idle_frames;
-    void (*volatile handler)();
-    char after_handler_gap[8];
-    unsigned short previous;
-    unsigned short cur_maker_id;
-    volatile unsigned short current;
-} g_gtmenu_us_nav_state;
+extern void (*g_gtmenu_active_event_handler)(MenuEvent *);
+extern unsigned short g_gtmenu_prev_page_id;
+extern unsigned short g_gtmenu_cur_page_id;
 extern char g_gtmenu_us_carinfo_page2_name[];
 
 void load_menu_page(char *page_name);
@@ -45,13 +38,14 @@ void carinfo_more_open(const unsigned short *car, int page, char option)
     const char *code = entries[index].code;
 
     if (car_has_more_info(code)) {
-        void (*volatile *handler)() = &g_gtmenu_us_nav_state.handler;
-        void (*previous)() = *handler;
+        struct CallbackSlot { void (*callback)(MenuEvent *); } *handler = (struct CallbackSlot *)&g_gtmenu_active_event_handler;
+        void (*previous)(MenuEvent *) = handler->callback;
+        unsigned short previousPage;
 
         g_gtmenu_carinfo_more_ret_page = page;
         g_gtmenu_carinfo_more_opt = option;
         g_gtmenu_carinfo_more_car_ptr = car;
-        g_gtmenu_us_more_info_prev_handler = previous;
+        g_gtmenu_us_more_info_prev_handler = (void (*)())previous;
         crt_strcpy(g_gtmenu_us_carinfo_page1_name, "ci");
         crt_strcat(g_gtmenu_us_carinfo_page1_name, code);
         crt_strcpy(g_gtmenu_us_carinfo_page2_name, g_gtmenu_us_carinfo_page1_name);
@@ -62,9 +56,10 @@ void carinfo_more_open(const unsigned short *car, int page, char option)
         crt_strcat(g_gtmenu_us_carinfo_page2_name, ".htm");
         crt_strcat(g_gtmenu_us_carinfo_page3_name, ".htm");
         car_preview_set_pitch_gtmenu(-10);
-        g_gtmenu_us_nav_state.previous = g_gtmenu_us_nav_state.current;
-        *handler = carinfo_more_event;
-        g_gtmenu_us_nav_state.current = 48;
+        previousPage = g_gtmenu_cur_page_id;
+        handler->callback = carinfo_more_event;
+        g_gtmenu_cur_page_id = 48;
+        g_gtmenu_prev_page_id = previousPage;
         load_menu_page(g_gtmenu_us_carinfo_page1_name);
     }
 }

@@ -20,4 +20,13 @@ struct DirRec {
 
 typedef struct DirRec DirRec;
 
+/* ISO 9660 primary volume descriptor, through the root record. */
+typedef struct {
+    unsigned char type;
+    char identifier[5];
+    unsigned char version;
+    unsigned char before_root[149];
+    DirRec root;
+} IsoVolumeDescriptor;
+
 #endif

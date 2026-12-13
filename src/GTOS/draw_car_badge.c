@@ -289,14 +289,6 @@ int machine_default_color(int color_count, int color_idx, int from_start)
 /* Course preview picture: unpacks a TIM from the arcade archive into one of two VRAM slots. */
 #include "gtos_internal.h"
 
-#if defined(VERSION_US)
-extern char g_gtos_us_shared_scratch_buf[];
-#elif defined(VERSION_EU)
-extern char g_gtos_eu_shared_scratch_buf[];
-#else
-extern char g_gtos_jp_shared_scratch_buf[];
-#endif
-
 void course_load_preview_tim(int entry)
 {
     int tim;
@@ -328,8 +320,6 @@ void carcade_queue_player_load(int bank)
 }
 
 extern int g_gtos_carcade_stream_owner;
-extern char g_gtos_carcade_bank_status[];
-extern signed char g_gtos_menu_cmd_maker_p1[];
 int carcade_begin_read(void);
 int carcade_read_maker_step(int maker, int player);
 
@@ -385,7 +375,6 @@ void carcade_cancel_all_loads(void)
 #include "gtos_internal.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtos_loc_strings_buf[];
 extern TextureSprite g_gtos_arcade_maker_logo_sprites[];
 extern TextureSprite g_gtos_arcade_mode_banner_sprs[];
 int arcade_top_update(void);
@@ -575,7 +564,6 @@ asm("\t.globl\tg_gtos_quick_arcade_menu\n"
     "\t.globl\tg_gtos_course_movie_vram_xy_jp\n"
     "g_gtos_course_movie_vram_xy_jp = g_gtos_course_movie_vram_xy_west\n");
 #else
-extern char g_gtos_strings_jp[];
 int arcade_top_update(void);
 int arcade_top_draw(int ot, int x, int y, int state, int brightness);
 int arcade_top_enter(void);

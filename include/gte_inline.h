@@ -145,24 +145,24 @@
 #endif
 #ifndef GTE_LOAD_MAT5
 #define GTE_LOAD_MAT5(arr, c0, c1, c2, c3, c4) { \
-    int _mat0 = *(volatile int *)&(arr)[0]; \
-    int _mat1 = *(volatile int *)&(arr)[1]; \
-    GTE_CTC2(c0, _mat0); \
-    _mat0 = *(volatile int *)&(arr)[2]; \
+    int _mat0 = (arr)[0]; \
+    int _mat1 = (arr)[1]; \
+    GTE_CTC2_MEM(c0, _mat0); \
+    _mat0 = (arr)[2]; \
     GTE_CTC2(c1, _mat1); \
-    _mat1 = *(volatile int *)&(arr)[3]; \
+    _mat1 = (arr)[3]; \
     GTE_CTC2(c2, _mat0); \
-    _mat0 = *(volatile int *)&(arr)[4]; \
+    _mat0 = (arr)[4]; \
     GTE_CTC2(c3, _mat1); \
     GTE_CTC2(c4, _mat0); \
 }
 #endif
 #ifndef GTE_LOAD_VEC3
 #define GTE_LOAD_VEC3(arr, c0, c1, c2) { \
-    int _vec0 = *(volatile int *)&(arr)[0]; \
-    int _vec1 = *(volatile int *)&(arr)[1]; \
-    GTE_CTC2(c0, _vec0); \
-    _vec0 = *(volatile int *)&(arr)[2]; \
+    int _vec0 = (arr)[0]; \
+    int _vec1 = (arr)[1]; \
+    GTE_CTC2_MEM(c0, _vec0); \
+    _vec0 = (arr)[2]; \
     GTE_CTC2(c1, _vec1); \
     GTE_CTC2(c2, _vec0); \
 }

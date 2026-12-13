@@ -4,7 +4,7 @@
 
 extern short g_gtmain_west_setup_stab_front;
 extern unsigned char g_gtmain_west_setup_stab_flags[];
-extern unsigned char k_gtmain_part_category_offset_alias[];
+extern unsigned char k_gtmain_car_part_slot_offsets[];
 extern short g_gtmain_tune_active_slot_index;
 extern unsigned char *g_gtmain_tune_car_setup_ptr;
 extern int g_gtmain_tune_car_parts_ptr;
@@ -15,7 +15,7 @@ int setup_load_front_stabilizer_west(void)
     int step;
     unsigned char *rec;
 
-    part = *(unsigned short *)(g_gtmain_tune_car_parts_ptr + k_gtmain_part_category_offset_alias[g_gtmain_tune_active_slot_index]);
+    part = *(unsigned short *)(g_gtmain_tune_car_parts_ptr + (k_gtmain_car_part_slot_offsets - 15)[g_gtmain_tune_active_slot_index]);
     step = 0;
     if (part == 0) {
         g_gtmain_west_setup_stab_flags[0] |= 0x20;
@@ -36,7 +36,7 @@ int setup_load_rear_stabilizer(void)
     int step;
     unsigned char *rec;
 
-    part = *(unsigned short *)(g_gtmain_tune_car_parts_ptr + k_gtmain_part_category_offset_alias[g_gtmain_tune_active_slot_index]);
+    part = *(unsigned short *)(g_gtmain_tune_car_parts_ptr + (k_gtmain_car_part_slot_offsets - 15)[g_gtmain_tune_active_slot_index]);
     if (part != 0) {
         rec = (unsigned char *)(part * 20 + car_db_section_ptr(0x20));
         step = setup_value_to_level(rec[-0x12], rec[-0x11], g_gtmain_tune_car_setup_ptr[0x7b], rec[-0x13]) + 1;

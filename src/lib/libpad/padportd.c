@@ -1,8 +1,9 @@
+#include "psx_hw.h"
 #include <sys/types.h>
 #include <memory.h>
 #include "pad_int.h"
 
-static SerialRegisters *sio = (SerialRegisters *)0x1f801040;
+static SerialRegisters *sio = (SerialRegisters *)SIO0_REG_BASE;
 static unsigned char receiveBuffers[2][35];
 static unsigned char transmitBuffers[2][35];
 static PadState pads[2];

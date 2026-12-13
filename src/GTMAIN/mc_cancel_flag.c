@@ -1,4 +1,4 @@
-#include "gtmain_internal.h"
+#include "choice.h"
 
 asm("\t.extern\tg_gtmain_mc_choice_allow_cancel, 1\n");
 

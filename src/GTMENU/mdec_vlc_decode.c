@@ -1,6 +1,8 @@
 #include "gtmenu_internal.h"
 
 extern unsigned int k_gtmenu_huff_decode_table[];
+/* Each leading-zero count selects a row of 64 decode words, starting at count 1. */
+#define VLC_ROW_BYTES (64 * sizeof(unsigned int))
 
 void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out)
 {
@@ -74,7 +76,7 @@ void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out)
                     continue;
                 }
                 t += (bits >> (23 - n)) & 0xfc;
-                e = *(unsigned int *)(((char *)k_gtmenu_huff_decode_table - 0x100) + t);
+                e = *(unsigned int *)((char *)k_gtmenu_huff_decode_table + (t - VLC_ROW_BYTES));
                 out_p++;
                 n = e >> 26;
                 out_p[-1] = e;

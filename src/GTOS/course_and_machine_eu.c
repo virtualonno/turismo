@@ -1,6 +1,6 @@
+#include "system_dat.h"
 /* The course table index of a course code string, and a car's machine name. */
 #ifdef VERSION_EU
-extern int g_gtos_eu_sysdat_car_names;
 int car_table_count();
 int car_display_name(int index);
 char *pstr_skip(char *p, int count);
@@ -28,6 +28,6 @@ int course_index(char *name)
 
 int machine_name(int car)
 {
-    return (int)(pstr_skip((char *)g_gtos_eu_sysdat_car_names, car) + 1);
+    return (int)(pstr_skip(GTOS_SYSTEM_DAT->car_names, car) + 1);
 }
 #endif

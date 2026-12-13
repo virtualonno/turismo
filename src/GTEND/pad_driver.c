@@ -124,7 +124,7 @@ void player_pad_decode(PadState *pad, PadPacket *packet)
         disconnected:
             pad_buttons_clear(pad);
             btn = 0;
-            goto update_repeat;
+            break;
         case PAD_TYPE_NEGCON:
             {
                 int a = packet->analog[1];
@@ -140,11 +140,11 @@ void player_pad_decode(PadState *pad, PadPacket *packet)
                     btn |= PAD_BTN_L1;
                 }
             }
+        default:
+            pad_buttons_update(pad, btn);
             break;
         }
     }
-    pad_buttons_update(pad, btn);
-update_repeat:
     mask = 0;
 #else
     unsigned short btn;
@@ -232,14 +232,11 @@ int event_open_enable(int desc, int spec, int mode, int func)
 
 /* Unlinks a routine from the vertical-blank list. */
 
-
-extern CbNode *g_gtend_vsync_cb_list_head;
-
-void vsync_list_remove(CbNode *node)
+void vsync_list_remove(VSyncNode *node)
 {
-    CbNode *prev;
-    CbNode *next;
-    CbNode **link;
+    VSyncNode *prev;
+    VSyncNode *next;
+    VSyncNode **link;
 
     EnterCriticalSection();
     prev = node->prev;

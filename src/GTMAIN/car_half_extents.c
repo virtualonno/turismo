@@ -4,8 +4,15 @@
  * race keeps for the car. */
 #include "gtmain_internal.h"
 
+typedef struct {
+    short lead[4];
+    short max_z;
+    short min_z;
+} CarHalfExtentsOut;
+
 void car_model_half_extents(char *model, char *out)
 {
+    CarHalfExtentsOut *dst = (CarHalfExtentsOut *)out;
     struct Model *bounds;
     int shift;
     int min_z;
@@ -27,7 +34,7 @@ void car_model_half_extents(char *model, char *out)
         min_z = -min_z;
         min_z = (unsigned int)(min_z * 125) >> 9;
         max_z = (unsigned int)(max_z * 125) >> 9;
-        ((short *)out)[4] = max_z;
-        ((short *)out)[5] = min_z;
+        dst->max_z = max_z;
+        dst->min_z = min_z;
     }
 }

@@ -10,19 +10,22 @@ void *draw_rect_outline(void *ot, const void *rect, unsigned int color)
     GpuLineF2 *head;
     GpuLineF2 *last;
     unsigned int next_link;
-    int w0 = ((const volatile int *)rect)[0];
-    int w1 = ((const volatile int *)rect)[1];
+    const int *words = rect;
+    int w0 = words[0];
+    int w1 = words[1];
     register int y0 __asm__("$4") = w0 >> 16;
     int t;
     int x0;
     int x1;
     int y1;
+    int x1_shifted;
 
-    t = w0 << 16;
+    t = (unsigned int)w0 << 16;
     x0 = t >> 16;
     t = x0;
-    x1 = (short)w1;
+    x1_shifted = (unsigned int)w1 << 16;
     y1 = w1 >> 16;
+    x1 = x1_shifted >> 16;
 
     if (x1 < x0) {
         x0 = x1;

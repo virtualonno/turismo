@@ -1,14 +1,14 @@
+#include "system_dat.h"
 #include "gt_crt.h"
 #include "gtos_internal.h"
 
 /* The number of music tracks. */
 
 #ifndef VERSION_EU
-extern short g_gtos_sysdat_bgm_count;
 
 int music_track_count(void)
 {
-    return g_gtos_sysdat_bgm_count;
+    return GTOS_SYSTEM_DAT->music_count;
 }
 #endif
 

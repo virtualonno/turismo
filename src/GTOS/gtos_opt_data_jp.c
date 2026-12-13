@@ -1,5 +1,8 @@
 /* Options menu tables, screen descriptors, and lap count strings. */
 
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "gt_screen_descriptor.h"
 #include "texture_sprite.h"
 #include "options.h"
@@ -66,7 +69,7 @@ struct GTScreenDescriptor g_gtos_exit_screen = {
 
 short car_display_pitch = -96;
 short car_display_wheel_bank = 0;
-unsigned int car_display_bg_rect[2] = { 0, 0x00f00140u };
+RECT car_display_bg_rect = { 0, 0, 320, 240 };
 
 char *g_gtos_opt_on_off_labels[2] = {
     k_gtos_jp_opt_on_label,

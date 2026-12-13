@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include "replay_file.h"
-#include "scroll_menu.h"
+#include "card_lists.h"
 #include "gtmain_internal.h"
 #include "replay_list_mode.h"
 
@@ -29,11 +29,11 @@ int mc_build_replay_list(char *buf, int size, int mode, int exec_mode, int cours
     *(signed char *)&g_gtmain_replay_list_normal_select = 0;
     g_gtmain_replay_list_delete_timer[0] = 0;
     g_gtmain_mc_replay_buf_ptr = buf;
-    g_gtmain_mc_replay_header_ptr = buf + 512;
-    g_gtmain_replay_list_items_ptr = (struct ScrollMenuItem *)(buf + 0x1e000);
+    g_gtmain_mc_replay_header_ptr = (char *)&((ReplayFileHeader *)buf)->dir;
+    g_gtmain_replay_list_items_ptr = ((struct ReplayListBuffer *)buf)->items;
     g_gtmain_replay_need_sectors = size / 128;
 
-    directory = (ReplayDir *)(buf + 512);
+    directory = &((ReplayFileHeader *)buf)->dir;
     free_sectors = directory->total_blocks - directory->used_blocks;
     n = directory->count;
 
@@ -131,9 +131,6 @@ typedef struct {
     short y[24];
 } Panel;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_loc_string_block[];
-#endif
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 int menu_gray_color(int level);
 int menu_pulse_channel(int channel, int scale);
@@ -237,12 +234,12 @@ void mc_init_replay_blocks(char *buf, int max_blocks)
     char **header = &g_gtmain_mc_replay_header_ptr;
     short *sector_link;
     g_gtmain_mc_replay_buf_ptr = buf;
-    *header = buf + 512;
+    *header = (char *)&((ReplayFileHeader *)buf)->dir;
     g_gtmain_replay_folder_max_blocks = max_blocks;
     g_gtmain_replay_folder_blocks = 2;
     ((ReplayFileHeader *)buf)->dir.used_blocks = 0;
-    buf[512] = 0;
-    sector_link = (short *)(*header + 3336);
+    ((ReplayFileHeader *)buf)->dir.count = 0;
+    sector_link = ((ReplayDir *)*header)->fat;
     for (i = 0; i < 1024; i++) {
         *sector_link++ = 1024;
     }
@@ -271,8 +268,9 @@ int mc_select_replay_blocks(PadState *pad)
     if ((buttons & 0x6000) != 0) {
         char **header = &g_gtmain_mc_replay_header_ptr;
 
-        (*header)[1] = next_blocks;
-        ((ReplayDir *)*header)->total_blocks = (((unsigned char *)*header)[1] << 6) - 47;
+        /* The byte after count holds the allocated card blocks. */
+        ((ReplayDir *)*header)->after_count_padding = next_blocks;
+        ((ReplayDir *)*header)->total_blocks = (((ReplayDir *)*header)->after_count_padding << 6) - 47;
         result = *blocks;
     }
     if ((buttons & 0x9000) != 0) {

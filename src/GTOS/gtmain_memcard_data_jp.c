@@ -1,11 +1,14 @@
 /* Japanese memory-card titles, captions and screen descriptor; car display data. */
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "gtmain_memcard_data_jp.h"
 #include "gt_screen_descriptor.h"
 #include "gtos_internal.h"
 
 short car_display_pitch = -96;
 short car_display_wheel_bank = 0;
-unsigned int car_display_bg_rect[2] = { 0, 0x00f00140 };
+RECT car_display_bg_rect = { 0, 0, 320, 240 };
 
 char mc_game_data_title[20] = {
     0xa3, 0xc7, 0xa3, 0xd4, 0xa5, 0xb2, 0xa1, 0xbc, 0xa5, 0xe0, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf,

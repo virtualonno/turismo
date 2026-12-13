@@ -13,6 +13,7 @@
 #include "split_mode.h"
 #include "total_time.h"
 #include "vector_math.h"
+#include "psx_hw.h"
 #include "gtmain_internal.h"
 
 void begin_split_screen_frame(void)
@@ -142,7 +143,7 @@ int draw_rear_view_mirror(MirrorView *view)
     __asm__ volatile ("ctc2 %0, $25" : : "r"(ofy));
     buf_y = -(g_gtmain_front_buffer_idx == 0) & 0xf0;
     add_draw_area(g_gtmain_ot_cur_prio4_mirror, buf_y << 11, buf_y << 10, (buf_y + 0xef) << 10 | 0x13f);
-    view->ot = (unsigned int *)(g_gtmain_ot_cur_prio4_mirror + 0x4180);
+    view->ot = &((unsigned int *)g_gtmain_ot_cur_prio4_mirror)[4192];
     draw_sky_backdrop(view);
     draw_course_blocks(view, g_gtmain_ot_cur_prio4_mirror, 1);
     draw_mirror_cars(view, g_gtmain_ot_cur_prio4_mirror);
@@ -177,19 +178,19 @@ void draw_race_viewport(int split)
     cam = (RaceCamera *)g_gtmain_active_camera_ptr;
     track_pos = cam->track_pos;
     g_gtmain_active_vis_block_idx = track_pos;
-    set_camera(0x1f800000, cam);
-    set_depth_cue(0x1f800000, 0, 0x100, 0);
-    view = 0x1f800000;
-    h = *(unsigned short *)0x1f800020;
-    ofx = *(int *)0x1f800018;
+    set_camera(PSX_SCRATCHPAD_ADDR, cam);
+    set_depth_cue(PSX_SCRATCHPAD_ADDR, 0, 0x100, 0);
+    view = PSX_SCRATCHPAD_ADDR;
+    h = ((MirrorView *)PSX_SCRATCHPAD_ADDR)->proj_dist;
+    ofx = ((MirrorView *)PSX_SCRATCHPAD_ADDR)->ofx;
     __asm__ volatile ("ctc2 %0, $26" : : "r"(h));
-    ofy = *(int *)0x1f80001c;
+    ofy = ((MirrorView *)PSX_SCRATCHPAD_ADDR)->ofy;
     __asm__ volatile ("ctc2 %0, $24" : : "r"(ofx));
     __asm__ volatile ("ctc2 %0, $25" : : "r"(ofy));
-    draw_sky(0x1f800000, g_gtmain_ot_cur_prio6_bg, split);
-    mask = draw_course_blocks(0x1f800000, g_gtmain_ot_cur_prio5_world, 0);
+    draw_sky(PSX_SCRATCHPAD_ADDR, g_gtmain_ot_cur_prio6_bg, split);
+    mask = draw_course_blocks(PSX_SCRATCHPAD_ADDR, g_gtmain_ot_cur_prio5_world, 0);
     if (g_gtmain_dbg_disable_track_pass[0] == 0) {
-        draw_course_objects(0x1f800000, mask);
+        draw_course_objects(PSX_SCRATCHPAD_ADDR, mask);
     }
     draw_race_cars((struct RaceCarRenderPass *)view);
     draw_smoke_particles();
@@ -301,7 +302,6 @@ int run_race_loop(void)
     int result;
     int selection;
     unsigned char mode;
-    int option;
     unsigned char flag;
 
 restart:
@@ -339,72 +339,68 @@ restart:
     switch (*(unsigned char *)&g_gtmain_active_event_kind) {
     case GAME_MODE_TIME_TRIAL:
     case GAME_MODE_SPECIAL_EVENT:
-        if (initialized || replay_mode)
-            goto run;
-        option = *(unsigned char *)&g_gtmain_session_settings;
+        if (!initialized && !replay_mode && *(unsigned char *)&g_gtmain_session_settings == 2)
+            goto select;
         break;
     case GAME_MODE_CHAMPIONSHIP:
-        option = *(unsigned char *)&g_gtmain_active_stage_phase;
+        if (*(unsigned char *)&g_gtmain_active_stage_phase == 2)
+            goto select;
         break;
-    default:
-        goto run;
     }
-    if (option == 2)
-        goto select;
-run:
-    start_race_sound();
-    init_race_buffers();
-    init_race_display();
-    video_set_bg_color(0, 0, 0, 0);
-    video_set_vsync_interval(frame_rate_mode);
-    *(char *)&g_gtmain_session_exit_code = 0;
-    blank_display();
-    result = run_frame_loop((int)&frame_loop);
-    blank_display();
-    stop_race_sound();
-    stop_all_pad_vibration();
-    if (result != 5)
-        goto finish;
-select:
-    *(char *)&g_gtmain_pause_active = 0;
-    initialized = 1;
-    reset_loaded_course();
-    load_carinf_db((int)g_gtmain_car_param_db_buf);
-    selection = pit_menu(*(char *)&g_gtmain_pit_menu_variant);
-    {
-        enum {
-            PIT_SEL_QUIT = -1,
-            PIT_SEL_RESUME = 0,
-            PIT_SEL_RETRY = 1,
-            PIT_SEL_SETTINGS = 2
-        };
-        switch (selection) {
-        case PIT_SEL_QUIT:
-            result = 7;
-            goto finish;
-        case PIT_SEL_RESUME:
-        case PIT_SEL_SETTINGS:
+    for (;;) {
+        start_race_sound();
+        init_race_buffers();
+        init_race_display();
+        video_set_bg_color(0, 0, 0, 0);
+        video_set_vsync_interval(frame_rate_mode);
+        *(char *)&g_gtmain_session_exit_code = 0;
+        blank_display();
+        result = run_frame_loop((int)&frame_loop);
+        blank_display();
+        stop_race_sound();
+        stop_all_pad_vibration();
+        if (result != 5)
             break;
-        case PIT_SEL_RETRY:
-            result = 3;
-            goto finish;
-        default:
-            result = 4;
-            goto finish;
+    select:
+        *(char *)&g_gtmain_pause_active = 0;
+        initialized = 1;
+        reset_loaded_course();
+        load_carinf_db((int)g_gtmain_car_param_db_buf);
+        selection = pit_menu(*(char *)&g_gtmain_pit_menu_variant);
+        {
+            enum {
+                PIT_SEL_QUIT = -1,
+                PIT_SEL_RESUME = 0,
+                PIT_SEL_RETRY = 1,
+                PIT_SEL_SETTINGS = 2
+            };
+            switch (selection) {
+            case PIT_SEL_QUIT:
+                result = 7;
+                break;
+            case PIT_SEL_RETRY:
+                result = 3;
+                break;
+            default:
+                result = 4;
+                break;
+            case PIT_SEL_RESUME:
+            case PIT_SEL_SETTINGS:
+                refresh_player_car_spec();
+                load_course(*(unsigned char *)&current_course);
+                load_car_banks();
+                reset_player_car();
+                reset_race_timing_state();
+                load_smoke_textures();
+                mode = *(unsigned char *)&g_gtmain_active_event_kind;
+                if (mode != 1 && mode != 5)
+                    continue;
+                finalize_race_session();
+                goto restart;
+            }
         }
+        break;
     }
-    refresh_player_car_spec();
-    load_course(*(unsigned char *)&current_course);
-    load_car_banks();
-    reset_player_car();
-    reset_race_timing_state();
-    load_smoke_textures();
-    mode = *(unsigned char *)&g_gtmain_active_event_kind;
-    if (mode != 1 && mode != 5)
-        goto run;
-    finalize_race_session();
-    goto restart;
-finish:
     if (result == 7)
         championship_finish();
     finalize_race_session();

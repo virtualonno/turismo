@@ -83,11 +83,17 @@ int draw_course_light_flares(CourseBlockRenderCtx *ctx, void *poly_ptr, int coun
     SWL_OFF(_old, _tail, 2); \
 }
 
+/* Load both high halves for the LWR merges with UVs: LWL puts the
+ * low half (CLUT) on top, while a plain word load keeps the texture page. */
+#define LOAD_SUBDIV_TEX(page, clut, word) do { \
+    __asm__ volatile ("lwl %0, %1" : "=&r"(clut) : "m"(((const unsigned char *)&(word))[1])); \
+    (page) = (word); \
+} while (0)
+
 void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
 {
-    /* Multi-role locals below are intentionally shared at function scope:
-     * GCC 2.7.2 global-alloc uses their pseudo numbering to preserve the
-     * callee-saved register assignment across the six inline polygon passes. */
+    /* Some scratch values still span polygon passes: splitting their live
+     * ranges changes GCC 2.7.2 callee-saved register allocation. */
     void *cur_mesh;
     unsigned int fog_lut_or_mask;
     void *ot_or_tex_table;
@@ -98,16 +104,13 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
     void *pass_tex_table;
     void *poly;
     void *next_poly;
-    int pass_cnt_gt3;
     int pass_cull_s;
     unsigned int pass_uv1;
     unsigned int pass_cur_hdr_s;
     unsigned int pass_cur_hdr;
-    int pass_cull;
     int pass_bias;
     unsigned int pass_w1_cur_hdr;
     unsigned int pass_w1;
-    unsigned int vertex_byte_offset;
     unsigned int pass_cur_hdr_slot;
     unsigned int pass_uv0_8;
     int pass_i6;
@@ -115,8 +118,6 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
     unsigned int pass_prefetch_hdr;
     int pass_poly_cnt;
     int pass_subdiv_depth;
-    CourseBlockSubdivVert *pass_va_p2;
-    CourseBlockSubdivVert *pass_p1_c1;
     unsigned int pass_v3_0;
     unsigned int pass_v3_1;
 
@@ -130,10 +131,9 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
     poly = ((CourseBlockMesh *)cur_mesh)->polys;
     ctx->poly_ptr = poly;
 
-    {
-    SVECTOR *f3_verts_ft3_v2;
     /* 1. POLY_F3 */
     {
+        SVECTOR *verts;
         CoursePolyFlat *p;
         pass_poly_cnt = ((CourseBlockMesh *)cur_mesh)->n_f3;
         p = (CoursePolyFlat *)poly;
@@ -149,13 +149,13 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
             SVECTOR *v2;
             hdr = p->hdr;
             pkt = (POLY_F3 *)ctx->pkt;
-            f3_verts_ft3_v2 = ctx->verts;
+            verts = ctx->verts;
             ot = ctx->ot;
             shift = ctx->pos_shift;
             flut = ctx->fog_lut;
-            v0 = &f3_verts_ft3_v2[hdr & 0x1ff];
-            v1 = &f3_verts_ft3_v2[(hdr >> 9) & 0x1ff];
-            v2 = &f3_verts_ft3_v2[(hdr >> 18) & 0x1ff];
+            v0 = &verts[hdr & 0x1ff];
+            v1 = &verts[(hdr >> 9) & 0x1ff];
+            v2 = &verts[(hdr >> 18) & 0x1ff];
             if (pass_poly_cnt != 0) {
                 prim_tag_word = 0x04000000;
                 do {
@@ -169,9 +169,9 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                     GTE_RTPT();
                     hdr = p[1].hdr;
                     pass_v3_0 = p->w1;
-                    v0 = &f3_verts_ft3_v2[hdr & 0x1ff];
-                    v1 = &f3_verts_ft3_v2[(hdr >> 9) & 0x1ff];
-                    v2 = &f3_verts_ft3_v2[(hdr >> 18) & 0x1ff];
+                    v0 = &verts[hdr & 0x1ff];
+                    v1 = &verts[(hdr >> 9) & 0x1ff];
+                    v2 = &verts[(hdr >> 18) & 0x1ff];
                     GTE_MFC2(17, z0);
                     GTE_MFC2(18, z1);
                     GTE_MFC2(19, z2);
@@ -218,6 +218,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
 
     /* 2. POLY_F4 */
     {
+        unsigned int vertex_byte_offset;
         CoursePolyFlat *p;
         pass_subdiv_depth = ((CourseBlockMesh *)cur_mesh)->n_f4;
         p = (CoursePolyFlat *)ctx->poly_ptr;
@@ -329,6 +330,8 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
     unsigned int pass_next_hdr;
     /* 3. POLY_G3 */
     {
+        int cull;
+        unsigned int vertex_byte_offset;
         CoursePolyG3 *p;
         pass_poly_cnt = ((CourseBlockMesh *)cur_mesh)->n_g3;
         p = (CoursePolyG3 *)ctx->poly_ptr;
@@ -379,9 +382,9 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                     z0 >>= shift;
                     GTE_MFC2(24, opz);
                     if (z0 >= 4096) z0 = 4095;
-                    pass_cull = opz & (int)pass_prefetch_hdr;
+                    cull = opz & (int)pass_prefetch_hdr;
                     g3_ft4_bias_cull += z0;
-                    if (pass_cull >= 0) {
+                    if (cull >= 0) {
                         int fog;
                         unsigned int c0;
                         unsigned int *ot_e;
@@ -389,8 +392,8 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                         if (pass_cull_s == 0) {
                             fog = flut[z0];
                         }
-                        c0 = *(volatile unsigned int *)&p->rgb0;
-                        COURSE_LD_G3_RGB_DP(p, c0, fog);
+                        c0 = p->rgb0;
+                        GTE_LD_GOURAUD_DP(c0, p->rgb1, p->rgb2, fog);
                         ot_e = ot + g3_ft4_bias_cull;
                         GTE_DPCT();
                         {
@@ -418,11 +421,11 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
         }
     }
 
-    {
-    unsigned int *g4_gt3_ot_e;
-    int g4_bias_ft3_opz;
     /* 4. POLY_G4 */
     {
+        int ot_bias;
+        unsigned int *ot_e;
+        unsigned int vertex_byte_offset;
         int count;
         CoursePolyG4 *p;
         count = ((CourseBlockMesh *)cur_mesh)->n_g4;
@@ -478,9 +481,9 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                     opz1 = -opz1;
                     nofog = 0x08000000;
                     GTE_RTPS();
-                    g4_bias_ft3_opz = pass_w1_cur_hdr >> 23;
+                    ot_bias = pass_w1_cur_hdr >> 23;
                     if (z0 < z1) z0 = z1;
-                    g4_bias_ft3_opz &= 0x30;
+                    ot_bias &= 0x30;
                     if (z0 < z2) z0 = z2;
                     v2 = &verts[(hdr >> 18) & 0x1ff];
                     GTE_LD_RGB_READ_SZ3(p->rgb0, z3);
@@ -509,14 +512,14 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                         COURSE_MTC2(8, fog);
                     }
                     opz1 &= opz2;
-                    g4_bias_ft3_opz += z0;
+                    ot_bias += z0;
                     GTE_DPCS();
                     if (opz1 >= 0) {
                         unsigned int c1;
                         unsigned int c2;
                         unsigned int c3;
-                        g4_bias_ft3_opz <<= 2;
-                        g4_gt3_ot_e = (unsigned int *)((unsigned char *)ot + g4_bias_ft3_opz);
+                        ot_bias <<= 2;
+                        ot_e = (unsigned int *)((unsigned char *)ot + ot_bias);
                         c1 = p->rgb1;
                         c2 = p->rgb2;
                         c3 = p->rgb3;
@@ -529,7 +532,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                         GTE_SWC2_V(12, pkt->x3);
                         GTE_SWC2_V(13, pkt->x0);
                         GTE_SWC2_V(14, pkt->x2);
-                        ADD_PRIM(g4_gt3_ot_e, pkt);
+                        ADD_PRIM(ot_e, pkt);
                         GTE_SWC2_V(20, pkt->r1);
                         GTE_SWC2_V(21, pkt->r3);
                         GTE_SWC2_V(22, pkt->r2);
@@ -549,11 +552,15 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
     SVECTOR *ft3_v0_gt3_verts;
     /* 5. POLY_FT3 */
     {
+        int opz;
+        int tri_count;
+        CourseBlockSubdivVert *edge_start;
+        SVECTOR *v2;
         CoursePolyFlat *p;
-        pass_cnt_gt3 = ((CourseBlockMesh *)cur_mesh)->n_ft3;
+        tri_count = ((CourseBlockMesh *)cur_mesh)->n_ft3;
         p = (CoursePolyFlat *)ctx->poly_ptr;
         ctx->mesh = (CourseBlockMesh *)cur_mesh;
-        if ((unsigned short)pass_cnt_gt3 != 0) {
+        if ((unsigned short)tri_count != 0) {
             PktFT3 *pkt;
             SVECTOR *verts;
             int shift;
@@ -567,8 +574,8 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
             pass_tex_table = ctx->tex_table;
             ft3_v0_gt3_verts = &verts[cur_hdr_or_vert & 0x1ff];
             ft3_v1_ft4_verts = &verts[(cur_hdr_or_vert >> 9) & 0x1ff];
-            f3_verts_ft3_v2 = &verts[(cur_hdr_or_vert >> 18) & 0x1ff];
-            if (pass_cnt_gt3 != 0) {
+            v2 = &verts[(cur_hdr_or_vert >> 18) & 0x1ff];
+            if (tri_count != 0) {
                 do {
                     int fog;
                     unsigned int w1;
@@ -576,15 +583,15 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                     int z0;
                     int z1;
                     int z2;
-                    GTE_LOAD_V012(ft3_v1_ft4_verts, ft3_v0_gt3_verts, f3_verts_ft3_v2);
-                    pass_cnt_gt3--;
+                    GTE_LOAD_V012(ft3_v1_ft4_verts, ft3_v0_gt3_verts, v2);
+                    tri_count--;
                     pass_cur_hdr_slot = cur_hdr_or_vert;
                     GTE_RTPT();
                     cur_hdr_or_vert = p[1].hdr;
                     w1 = p->w1;
                     ft3_v0_gt3_verts = &verts[cur_hdr_or_vert & 0x1ff];
                     ft3_v1_ft4_verts = &verts[(cur_hdr_or_vert >> 9) & 0x1ff];
-                    f3_verts_ft3_v2 = &verts[(cur_hdr_or_vert >> 18) & 0x1ff];
+                    v2 = &verts[(cur_hdr_or_vert >> 18) & 0x1ff];
                     te = &((CourseTexEntry *)pass_tex_table)[(w1 << 9) >> 18];
                     GTE_MFC2(17, z0);
                     GTE_MFC2(18, z1);
@@ -597,9 +604,9 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                     pass_bias &= 0x30;
                     if (z0 < z2) z0 = z2;
                     z0 >>= shift;
-                    GTE_MFC2(24, g4_bias_ft3_opz);
+                    GTE_MFC2(24, opz);
                     if (z0 >= 4096) z0 = 4095;
-                    fog = g4_bias_ft3_opz & (int)pass_cur_hdr_slot;
+                    fog = opz & (int)pass_cur_hdr_slot;
                     pass_bias += z0;
                     if (fog >= 0) {
                         unsigned int *ot_e;
@@ -614,15 +621,15 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                         GTE_DPCS();
                         {
                             unsigned int th = te->area_thresh;
-                            if (g4_bias_ft3_opz < 0) g4_bias_ft3_opz = -g4_bias_ft3_opz;
+                            if (opz < 0) opz = -opz;
                             uvp = te->lo;
-                            if (th < (unsigned int)g4_bias_ft3_opz) uvp = te->hi;
+                            if (th < (unsigned int)opz) uvp = te->hi;
                         }
                         pass_uv0_8 = uvp[0];
                         pass_uv1 = uvp[1];
                         uv2 = uvp[2];
                         {
-                            int small = g4_bias_ft3_opz < 800;
+                            int small = opz < 800;
                             ctx->clip_pkt = pkt;
                             if (!small) {
                                 CourseBlockRenderCtx *sc;
@@ -630,10 +637,10 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                 thresh_v = 5;
                                 ctx->subdiv_max_depth = thresh_v;
                                 thresh_v = 1152;
-                                ctx->save_v2 = f3_verts_ft3_v2;
+                                ctx->save_v2 = v2;
                                 sc = ctx;
                                 ctx->poly_ptr = p;
-                                ctx->save_count = pass_cnt_gt3;
+                                ctx->save_count = tri_count;
                                 ctx->save_v0 = ft3_v0_gt3_verts;
                                 ctx->save_v1 = ft3_v1_ft4_verts;
                                 ctx->clip_ot = ot_e;
@@ -654,7 +661,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                     CourseBlockSubdivVert *c0;
                                     CourseBlockSubdivVert *c1;
                                     CourseBlockSubdivVert *c2;
-                                    pass_cnt_gt3 = 0;
+                                    tri_count = 0;
                                     stk = ctx->subdiv_stk;
                                     {
                                         void *hd;
@@ -735,17 +742,17 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                                 CourseBlockSubdivVert *vb;
                                                 unsigned int uv_c, next_sh;
                                                 int area;
-                                                pass_va_p2 = stk[pass_i6];
+                                                edge_start = stk[pass_i6];
                                                 if (prev < 0) prev = 2;
                                                 vm = &vp[prev];
                                                 vb = stk[prev];
-                                                GTE_LWC2(12, pass_va_p2->scr.sxy);
+                                                GTE_LWC2(12, edge_start->scr.sxy);
                                                 GTE_LWC2(13, vm->scr.sxy);
                                                 GTE_LWC2(14, vb->scr.sxy);
                                                 cp->w.len = pass_subdiv_depth;
                                                 LWR_NEW(uv_c, vb, 2);
                                                 GTE_NCLIP();
-                                                LWR_OFF(pass_next_hdr, pass_va_p2, 2);
+                                                LWR_OFF(pass_next_hdr, edge_start, 2);
                                                 cp->w.uv2_pad = uv_c;
                                                 LWR_OFF(tpage, vm, 2);
                                                 cp->w.uv0_clut = pass_next_hdr;
@@ -771,7 +778,6 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                     do {
                                         int prev;
                                         pass_subdiv_depth = 3;
-                                        __asm__ volatile ("" : "=r"(pass_subdiv_depth) : "0"(pass_subdiv_depth));
                                         prev = pass_i6 - 1;
                                         if (pass_i6 >= 0) {
                                             do {
@@ -797,7 +803,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                                 thresh = sc->u184.subdiv_thresh;
                                                 GTE_NCLIP();
                                                 cp = (PktFT3 *)sc->clip_pkt_out;
-                                                pass_maxd_or_opz = pass_cnt_gt3 < pass_maxd_or_opz;
+                                                pass_maxd_or_opz = tri_count < pass_maxd_or_opz;
                                                 LWL_OFF(clut, sc, 165);
                                                 pass_v3_0 = sc->clip_tex.word;
                                                 LWR_OFF(clut, c1, 2);
@@ -831,11 +837,12 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                                 }
                                             } while (pass_i6 >= 0);
                                         }
-                                        pass_cnt_gt3--;
-                                        pass_i6 = sc->subdiv_idx[pass_cnt_gt3];
+                                        tri_count--;
+                                        pass_subdiv_depth = sc->subdiv_idx[tri_count];
+                                        pass_i6 = pass_subdiv_depth;
                                         stk -= 3;
                                         vp -= 3;
-                                    } while (pass_cnt_gt3 >= 0);
+                                    } while (tri_count >= 0);
                                     OT_LINK_CHAIN(sc->clip_ot, sc->clip_pkt, sc->subdiv_last);
                                     pkt = (PktFT3 *)sc->clip_pkt_out;
                                     verts = ctx->verts;
@@ -844,17 +851,17 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                     flut = ctx->fog_lut;
                                     pass_tex_table = ctx->tex_table;
                                     p = (CoursePolyFlat *)ctx->poly_ptr;
-                                    pass_cnt_gt3 = ctx->save_count;
+                                    tri_count = ctx->save_count;
                                     ft3_v0_gt3_verts = ctx->save_v0;
                                     ft3_v1_ft4_verts = ctx->save_v1;
-                                    f3_verts_ft3_v2 = ctx->save_v2;
+                                    v2 = ctx->save_v2;
                                     goto tri_done;
                                 tri_push:
-                                    sc->subdiv_idx[pass_cnt_gt3] = pass_i6;
+                                    sc->subdiv_idx[tri_count] = pass_i6;
                                     stk += 3;
                                     stk[0] = c0;
                                     vp += 3;
-                                    pass_cnt_gt3++;
+                                    tri_count++;
                                     stk[1] = c1;
                                     stk[2] = c2;
                                     goto tri_top;
@@ -882,7 +889,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                         }
                     }
                     p++;
-                } while (pass_cnt_gt3 != 0);
+                } while (tri_count != 0);
             }
             cur_mesh = ctx->mesh;
             ctx->pkt = pkt;
@@ -895,6 +902,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
     pass_ot_base = ctx->poly_ptr;
     ctx->mesh = (CourseBlockMesh *)cur_mesh;
     if ((unsigned short)cur_hdr_or_vert != 0) {
+        CourseBlockSubdivVert *edge_start;
         PktFT4 *pkt;
         int shift;
         CourseTexEntry *tex_tab;
@@ -1030,12 +1038,12 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                 unsigned short clut_s;
                                 unsigned short tpage_s;
                                 unsigned int base_tag;
-                                mask = 0x00ffffff;
-                                is_2x2 = 0x09000000;
                                 q = (PktFT4 *)ctx->clip_pkt;
                                 rgb = ctx->clip_rgb;
                                 clut_s = ctx->clip_tex.h.clut;
                                 tpage_s = ctx->clip_tex.h.tpage;
+                                mask = 0x00ffffff;
+                                is_2x2 = 0x09000000;
                                 base_tag = ((unsigned int)q & mask) | (unsigned int)is_2x2;
                                 q[0].p.tag = base_tag + 40;
                                 q[1].p.tag = base_tag + 80;
@@ -1262,7 +1270,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                 vp += 5;
                                 pass_subdiv_depth++;
                                 stk[0] = c0;
-                                stk[1] = pass_p1_c1;
+                                stk[1] = edge_start;
                                 stk[2] = c2;
                                 stk[3] = c3;
                                 goto quad_top;
@@ -1358,9 +1366,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                     hd_cp = (PktFT3 *)sc->clip_pkt_out;
                                     __asm__ volatile ("" : "=r"(hd_cp) : "0"(hd_cp));
                                     ft3_words = 7;
-                                    LWL_OFF(clut, sc, 165);
-                                    pass_uv0_8 = sc->clip_tex.word;
-                                    __asm__ volatile ("" : "=r"(pass_uv0_8) : "0"(pass_uv0_8));
+                                    LOAD_SUBDIV_TEX(pass_uv0_8, clut, sc->clip_tex.word);
                                     pass_i6 = 3;
                                     do {
                                         CourseBlockSubdivVert *va;
@@ -1416,12 +1422,12 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                             prev &= 3;
                                             if ((pass_z2_i7 & 1) == 0) {
                                                 c0 = stk[pass_z2_i7];
-                                                pass_p1_c1 = &vp[pass_z2_i7 + 1];
+                                                edge_start = &vp[pass_z2_i7 + 1];
                                                 c2 = &vp[0];
                                                 c3 = &vp[prev + 1];
                                             } else {
                                                 c0 = &vp[prev + 1];
-                                                pass_p1_c1 = stk[pass_z2_i7];
+                                                edge_start = stk[pass_z2_i7];
                                                 c2 = &vp[pass_z2_i7 + 1];
                                                 c3 = &vp[0];
                                             }
@@ -1433,7 +1439,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                                 int area1;
                                                 int area2;
                                                 int max_d;
-                                                GTE_LWC2(12, pass_p1_c1->scr.sxy);
+                                                GTE_LWC2(12, edge_start->scr.sxy);
                                                 GTE_LWC2(13, c0->scr.sxy);
                                                 GTE_LWC2(14, c2->scr.sxy);
                                                 cp = (PktFT4 *)sc->clip_pkt_out;
@@ -1444,7 +1450,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                                 }
                                                 LWL_OFF(clut, sc, 165);
                                                 tpage = sc->clip_tex.word;
-                                                LWR_OFF(clut, pass_p1_c1, 2);
+                                                LWR_OFF(clut, edge_start, 2);
                                                 LWR_OFF(tpage, c0, 2);
                                                 cp->w.uv0_clut = clut;
                                                 cp->w.uv1_tpage = tpage;
@@ -1457,7 +1463,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                                                     LWR_NEW(uv3_pad, c3, 2);
                                                     cp->w.uv2_pad = uv2_pad;
                                                     {
-                                                        unsigned int sxy1 = pass_p1_c1->scr.sxy;
+                                                        unsigned int sxy1 = edge_start->scr.sxy;
                                                         GTE_NCLIP();
                                                         cp->w.uv3_pad = uv3_pad;
                                                         cp->w.xy0 = sxy1;
@@ -1534,11 +1540,15 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
 
     /* 7. POLY_GT3 */
     {
+        unsigned int *ot_e;
+        int count;
+        int cull;
+        unsigned int vertex_byte_offset;
         CoursePolyG3 *p;
-        pass_cnt_gt3 = ((CourseBlockMesh *)cur_mesh)->n_gt3;
+        count = ((CourseBlockMesh *)cur_mesh)->n_gt3;
         p = (CoursePolyG3 *)ctx->poly_ptr;
         ctx->mesh = (CourseBlockMesh *)cur_mesh;
-        if ((unsigned short)pass_cnt_gt3 != 0) {
+        if ((unsigned short)count != 0) {
             PktGT3 *pkt;
             pass_next_hdr = p->hdr;
             pkt = (PktGT3 *)ctx->pkt;
@@ -1550,7 +1560,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
             vertex_byte_offset = (pass_next_hdr & 0x1ff) << 3; pass_tex_table = (SVECTOR *)((unsigned char *)ft3_v0_gt3_verts + vertex_byte_offset);
             vertex_byte_offset = (pass_next_hdr >> 6) & 0xff8; cur_hdr_or_vert = (unsigned int)((unsigned char *)ft3_v0_gt3_verts + vertex_byte_offset);
             cur_mesh = &ft3_v0_gt3_verts[(pass_next_hdr >> 18) & 0x1ff];
-            if (pass_cnt_gt3 != 0) {
+            if (count != 0) {
                 fog_lut_or_mask = 0x007ffe00;
 
                 do {
@@ -1562,7 +1572,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                     int bias;
                     int opz;
                     GTE_LOAD_V012((SVECTOR *)cur_hdr_or_vert, ((SVECTOR *)pass_tex_table), ((SVECTOR *)cur_mesh));
-                    pass_cnt_gt3--;
+                    count--;
                     pass_cur_hdr_s = pass_next_hdr;
                     GTE_RTPT();
                     pass_next_hdr = p[1].hdr;
@@ -1585,9 +1595,9 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                     z0 >>= prim_tag_word;
                     GTE_MFC2(24, opz);
                     if (z0 >= 4096) z0 = 4095;
-                    pass_cull = opz & (int)pass_cur_hdr_s;
+                    cull = opz & (int)pass_cur_hdr_s;
                     bias += z0;
-                    if (pass_cull >= 0) {
+                    if (cull >= 0) {
                         unsigned int c0;
                         unsigned int *uvp;
                         unsigned int uv0;
@@ -1597,9 +1607,9 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                         if (pass_i6 == 0) {
                             pass_cull_s = ((unsigned short *)pass_ot_base)[z0];
                         }
-                        c0 = *(volatile unsigned int *)&p->rgb0;
-                        COURSE_LD_G3_RGB_DP(p, c0, pass_cull_s);
-                        g4_gt3_ot_e = (unsigned int *)cur_vert_or_ot + bias;
+                        c0 = p->rgb0;
+                        GTE_LD_GOURAUD_DP(c0, p->rgb1, p->rgb2, pass_cull_s);
+                        ot_e = (unsigned int *)cur_vert_or_ot + bias;
                         GTE_DPCT();
                         th = te->area_thresh;
                         if (opz < 0) opz = -opz;
@@ -1616,8 +1626,8 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                             sh = (unsigned int)pkt << 8;
                             pkt->w.uv1_tpage = uv1;
                             pkt->w.uv2_pad = uv2;
-                            LWL_OFF(ot_next, g4_gt3_ot_e, 2);
-                            SWL_OFF(sh, g4_gt3_ot_e, 2);
+                            LWL_OFF(ot_next, ot_e, 2);
+                            SWL_OFF(sh, ot_e, 2);
                             SWL_OFF(ot_next, pkt, 2);
                         }
                         GTE_SWC2_V(20, pkt->p.r0);
@@ -1629,7 +1639,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                         pkt++;
                     }
                     p++;
-                } while (pass_cnt_gt3 != 0);
+                } while (count != 0);
             }
             cur_mesh = ctx->mesh;
             ctx->pkt = pkt;
@@ -1639,6 +1649,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
 
     /* 8. POLY_GT4 */
     {
+        unsigned int vertex_byte_offset;
         int count;
         CoursePolyG4 *p;
         count = ((CourseBlockMesh *)cur_mesh)->n_gt4;
@@ -1756,10 +1767,16 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
                         uv0 = uvp[0];
                         uv1 = uvp[1];
                         uv2 = uvp[2];
-                        pkt->p.tag = 0x0c000000;
-                        pkt->w.uv0_clut = uv0;
-                        pkt->w.uv1_tpage = uv1;
-                        pkt->w.uv3_pad = uv2;
+                        {
+                            unsigned int word = 0x0c000000;
+                            pkt->p.tag = word;
+                            word = uv0;
+                            pkt->w.uv0_clut = word;
+                            word = uv1;
+                            pkt->w.uv1_tpage = word;
+                            word = uv2;
+                            pkt->w.uv3_pad = word;
+                        }
                         SWL_OFF(uv2, pkt, 37);
                         GTE_SWC2_V(12, pkt->p.x3);
                         GTE_SWC2_V(13, pkt->p.x0);
@@ -1777,8 +1794,6 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
             ctx->pkt = pkt;
             ctx->poly_ptr = p;
         }
-    }
-    }
     }
     }
     }

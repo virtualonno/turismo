@@ -1,3 +1,4 @@
+#include "psx_hw.h"
 #if defined(VERSION_US) || defined(VERSION_EU)
 short cd_audio_volume = 0x7fff;
 unsigned char cd_last_intr = 0;
@@ -23,11 +24,11 @@ void spu_set_cd_volume(int shift)
 
     v = cd_audio_volume;
     do {
-        spu = (short *)0x1f801c00;
+        spu = (short *)SPU_REG_BASE;
     } while (0);
     v >>= shift;
-    spu[216] = v;
-    spu[217] = v;
+    spu[SPU_REG_CDVOL_L] = v;
+    spu[SPU_REG_CDVOL_R] = v;
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)

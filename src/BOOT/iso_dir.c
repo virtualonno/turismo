@@ -12,10 +12,9 @@ extern unsigned char g_boot_cd_io_state;
 extern int g_boot_cd_result;
 int cd_reset_disc_state(void);
 
-/* ISO 9660 volume descriptor types and PVD root directory record offset. */
+/* ISO 9660 volume descriptor types. */
 #define ISO_VD_PRIMARY          1
 #define ISO_VD_TERMINATOR       255
-#define ISO_PVD_ROOT_REC_OFFSET 156
 
 /* Directory walker callback states. */
 enum IsoDirWalkState {
@@ -51,16 +50,16 @@ static int iso_dir_sector_cb(void)
     switch (state) {
     case ISO_DIR_READ_PVD:
         {
-            unsigned char *p = g_boot_cd_sector_buf;
-            int type = p[0];
-            if (type == ISO_VD_TERMINATOR || strncmp((const char *)(p + 1), "CD001", 5) != 0) {
+            const IsoVolumeDescriptor *p = (const IsoVolumeDescriptor *)g_boot_cd_sector_buf;
+            int type = p->type;
+            if (type == ISO_VD_TERMINATOR || strncmp(p->identifier, "CD001", 5) != 0) {
                 iso_dir_reset();
                 state = ISO_DIR_IDLE;
                 ret = 1;
             } else {
                 if (type == ISO_VD_PRIMARY) {
                     do {
-                        int lba = ((const DirRec *)(p + ISO_PVD_ROOT_REC_OFFSET))->lba;
+                        int lba = p->root.lba;
                         ent = g_boot_cd_root_dir_buf;
                         g_boot_cd_lba = lba;
                     } while (0);
@@ -171,7 +170,7 @@ void *iso_dir_find_entry(char *name, int is_dir, unsigned char *dir)
     cur = dir;
     end = cur + 2048;
     while (1) {
-        rec_len = cur[0];
+        rec_len = ((DirRec *)cur)->len;
         next = cur + rec_len;
         if (next >= end) {
             break;
@@ -179,7 +178,7 @@ void *iso_dir_find_entry(char *name, int is_dir, unsigned char *dir)
         if (rec_len == 0) {
             return 0;
         }
-        if (cur[32] == len && strncmp(buf, (const char *)(cur + 33), len) == 0) {
+        if (((DirRec *)cur)->name_len == len && strncmp(buf, ((DirRec *)cur)->name, len) == 0) {
             return cur;
         }
         cur = next;

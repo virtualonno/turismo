@@ -417,12 +417,19 @@ CameraEvent *camera_event_find(int lap, int course_dist)
     return 0;
 }
 
-void *course_fixup_header_lists(char *hdr)
+typedef struct {
+    char lead_padding[0x110];
+    char *lists[33];
+    char data[1];
+} CourseHeaderLists;
+
+void *course_fixup_header_lists(char *hdr_raw)
 {
-    char *p = hdr + 404;
+    CourseHeaderLists *hdr = (CourseHeaderLists *)hdr_raw;
+    char *p = hdr->data;
     int i;
     for (i = 0; i < 33; i++) {
-        *(char **)(hdr + 0x110 + i * 4) = p;
+        hdr->lists[i] = p;
         p += (*(int *)p * 28 + 4);
     }
     return p;
@@ -568,13 +575,19 @@ int course_fixup_blocks(Model *m)
     return (int)p;
 }
 
-void *course_fixup_models(unsigned int *tbl)
+typedef struct {
+    unsigned int count;
+    void *ptrs[1];
+} CoursePtrTable;
+
+void *course_fixup_models(unsigned int *tbl_raw)
 {
-    unsigned int n = tbl[0];
+    CoursePtrTable *tbl = (CoursePtrTable *)tbl_raw;
+    unsigned int n = tbl->count;
     unsigned int i;
-    char *p = (char *)tbl + ((n << 2) + 4);
+    char *p = (char *)&tbl->ptrs[n];
     for (i = 0; i < n; i++) {
-        *(char **)((char *)tbl + 4 + i * 4) = p;
+        tbl->ptrs[i] = p;
         p += (*(unsigned short *)p << 3) + 4;
     }
     return p;
@@ -618,14 +631,15 @@ void course_bind_model_meshes(struct CourseModelLodList *lods, struct RefList *m
 
 void *course_mesh_pool_relocate(void *q);
 
-void *course_fixup_meshes(unsigned int *tbl)
+void *course_fixup_meshes(unsigned int *tbl_raw)
 {
+    CoursePtrTable *tbl = (CoursePtrTable *)tbl_raw;
     char buf[1024];
-    unsigned int n = tbl[0];
+    unsigned int n = tbl->count;
     unsigned int i;
-    void *p = (char *)tbl + ((n << 2) + 4);
+    void *p = (void *)&tbl->ptrs[n];
     for (i = 0; i < n; i++) {
-        *(void **)((char *)tbl + 4 + i * 4) = p;
+        tbl->ptrs[i] = p;
         p = course_mesh_pool_relocate(p);
         p = course_data_skip_entries((int *)p, buf);
     }

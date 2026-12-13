@@ -1,4 +1,5 @@
 #include "gtmain_internal.h"
+#include "psx_hw.h"
 
 typedef struct {
     char **courses;
@@ -6,7 +7,7 @@ typedef struct {
     int *target_times;
     char **opponents;
     char **prize_cars;
-    int laps;
+    unsigned short laps;
 } ChampionshipEvent;
 
 extern int g_gtmain_sunday_cup_purse[];
@@ -154,7 +155,7 @@ int g_gtmain_world_enduro_spot_times[14] = {
 };
 #endif
 
-static ChampionshipEvent champ_events[22] = {
+ChampionshipEvent g_gtmain_champ_event_table[22] = {
     {
         &g_gtmain_megaspeed_sunday_courses[4],
         g_gtmain_sunday_cup_purse,
@@ -348,11 +349,6 @@ const char *speed_test_titles[3] = { k_gtmain_speed_test_400m_label, k_gtmain_sp
 int g_gtmain_active_vis_block_idx = 0;
 
 
-asm("\t.globl g_gtmain_champ_event_table\ng_gtmain_champ_event_table = champ_events\n"
-    "\t.globl g_gtmain_champ_event_purses\ng_gtmain_champ_event_purses = champ_events + 4\n"
-    "\t.globl g_gtmain_champ_event_times_view\ng_gtmain_champ_event_times_view = champ_events + 8\n"
-    "\t.globl g_gtmain_champ_event_opponents_view\ng_gtmain_champ_event_opponents_view = champ_events + 12\n");
-
 #include "record_entry.h"
 #include "gtmain_internal.h"
 
@@ -472,31 +468,27 @@ int current_gt_event_record(void)
 #include "championship_stage.h"
 #include "course_indices.h"
 
-extern int g_gtmain_champ_event_opponents_view;
-
 void setup_championship_opponents(void)
 {
     unsigned short packed = *(unsigned short *)&g_gtmain_player_car_records;
     int low = (packed & 0xfff) - 1;
     unsigned int index = *(unsigned char *)&g_gtmain_active_series_or_license_class;
 
-    generate_opponent_lineup((int)champ_events[index].opponents, 5, low, packed >> 12);
+    generate_opponent_lineup((int)g_gtmain_champ_event_table[index].opponents, 5, low, packed >> 12);
 }
-
-extern struct S24 g_gtmain_champ_event_times_view[];
 
 int championship_qualifying_target(void)
 {
     int i = g_gtmain_active_series_or_license_class;
     int j = g_gtmain_active_round_or_license_test;
-    return champ_events[i].target_times[j];
+    return g_gtmain_champ_event_table[i].target_times[j];
 }
 
 int championship_has_next_course(void)
 {
     int event = g_gtmain_active_series_or_license_class;
     int course = g_gtmain_active_round_or_license_test;
-    return g_gtmain_champ_event_table[event].a[course + 1] != 0;
+    return g_gtmain_champ_event_table[event].courses[course + 1] != 0;
 }
 
 /* Course and race settings for each stage of a championship round. */
@@ -510,20 +502,12 @@ extern int g_gtmain_active_stage_phase;
 extern unsigned char g_gtmain_active_series_or_license_class;
 extern unsigned char g_gtmain_active_round_or_license_test;
 
-struct ChampionshipEvent {
-    char **courses;
-    int before_lap_limit_padding[4];
-    unsigned short lap_limit;
-};
-
-extern struct S24 g_gtmain_champ_event_table[];
-
 void reset_loaded_cars(void);
 int find_course_by_name(char *name);
 
 int setup_championship_stage(int stage)
 {
-    struct ChampionshipEvent *event = &((struct ChampionshipEvent *)g_gtmain_champ_event_table)[g_gtmain_active_series_or_license_class];
+    ChampionshipEvent *event = &g_gtmain_champ_event_table[g_gtmain_active_series_or_license_class];
     int index;
     char *name;
 
@@ -549,7 +533,7 @@ int setup_championship_stage(int stage)
     case CHAMP_STAGE_FINAL:
         reset_loaded_cars();
         g_gtmain_configured_car_count = 6;
-        g_gtmain_race_lap_limit = event->lap_limit;
+        g_gtmain_race_lap_limit = event->laps;
         break;
     case CHAMP_STAGE_PIT_MENU:
         g_gtmain_pit_menu_stage_flag = 1;
@@ -631,7 +615,7 @@ void award_race_credits(int is_final)
 
     idx = g_gtmain_active_series_or_license_class;
     rank = g_gtmain_player_finish_rank;
-    table = champ_events[idx].purse;
+    table = g_gtmain_champ_event_table[idx].purse;
     amount = 0;
     if (is_final == 0) {
         if (rank == 0) {
@@ -655,14 +639,6 @@ void award_race_credits(int is_final)
 #include "race_finish_phase.h"
 #include "region.h"
 
-typedef struct {
-    int before_purse_padding;
-    int *purse;
-    int after_purse_padding[2];
-    int *prizes;
-    int tail_padding;
-} PrizeTable;
-
 extern int g_gtmain_champ_overall_place;
 extern int next_exe;
 extern int g_gtmain_player_credits;
@@ -679,7 +655,7 @@ typedef struct {
     } best;
 } PrizeRaceResults;
 
-static inline int award_prize(int *prizes)
+static inline int award_prize(char **prizes)
 {
     int count;
 #ifdef VERSION_WEST
@@ -693,9 +669,9 @@ static inline int award_prize(int *prizes)
     if (count == 0)
         return 0;
 #ifdef VERSION_WEST
-    return garage_add_car((char *)prizes[timer_seed_west() % count]);
+    return garage_add_car(prizes[timer_seed_west() % count]);
 #else
-    return garage_add_car(prizes[*(volatile unsigned short *)0x1f801120 % count]);
+    return garage_add_car(prizes[*(volatile unsigned short *)RCNT2_COUNT_ADDR % count]);
 #endif
 }
 
@@ -716,7 +692,7 @@ void award_race_prize(void)
     int amount = 0;
     int flags = 0;
     PrizeRaceResults *state = (PrizeRaceResults *)&g_gtmain_player_credits;
-    PrizeTable *event;
+    ChampionshipEvent *event;
     int *purse;
     int total;
     int best;
@@ -728,10 +704,10 @@ void award_race_prize(void)
         place = g_gtmain_player_finish_rank;
     idx = *(unsigned char *)&g_gtmain_active_series_or_license_class;
 #endif
-    event = &((PrizeTable *)g_gtmain_champ_event_table)[idx];
+    event = &g_gtmain_champ_event_table[idx];
     purse = event->purse;
     if (place == 0) {
-        int *prizes = event->prizes;
+        char **prizes = event->prize_cars;
         amount = purse[7];
         flags |= 1;
         if (award_prize(prizes))

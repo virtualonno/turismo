@@ -1,9 +1,16 @@
+#include "iso9660.h"
 #include <strings.h>
 #include <sys/types.h>
 #include <libapi.h>
 #include <libcd.h>
 #include "gt_crt.h"
 #include "gtend_internal.h"
+
+static unsigned char **g_cd_ring_ptrs;
+static unsigned char *g_cd_ring_cur_dst;
+static int g_cd_ring_write_idx;
+static int g_cd_ring_queued_cnt;
+static int g_cd_ring_rem_sectors;
 
 int dir_cached_lba(char *path)
 {
@@ -45,7 +52,7 @@ unsigned char *dir_find_record(char *name, int is_dir, unsigned char *buf)
     p = buf;
     end = p + 2048;
     while (1) {
-        int rec_len = p[0];
+        int rec_len = ((DirRec *)p)->len;
         unsigned char *next = p + rec_len;
         if (next >= end) {
             break;
@@ -53,7 +60,7 @@ unsigned char *dir_find_record(char *name, int is_dir, unsigned char *buf)
         if (rec_len == 0) {
             return 0;
         }
-        if (p[32] == flen && strncmp(upper, p + 33, flen) == 0) {
+        if (((DirRec *)p)->name_len == flen && strncmp(upper, ((DirRec *)p)->name, flen) == 0) {
             return p;
         }
         p = next;
@@ -165,3 +172,6 @@ int cd_lz_wait_sector(void)
     return result;
 }
 #endif
+
+#define CD_RING_STATIC_STORAGE
+#include "cd_read_lz_stream.inc"

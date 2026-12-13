@@ -71,7 +71,8 @@ int clip_poly_ft(ClipPolyCtx *ctx)
     int plane;
     unsigned int mask;
 
-    __asm__ volatile (".set noreorder; lwc2 $0, 324(%0); lwc2 $1, 328(%0); .set reorder" : : "r"(ctx));
+    __asm__ volatile (".set noreorder; lwc2 $0, %0; lwc2 $1, %1; .set reorder"
+                      : : "m"(ctx->verts[0].pos.w[0]), "m"(ctx->verts[0].pos.w[1]));
     clip_or = 0;
     clip_and = -1;
     GTE_RTPS();
@@ -188,23 +189,23 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                 n--;
                 if (o0 != o1) {
                     FrustumClipVert *new_v;
-                    int d0;
+                    int budget;
                     if (o0 != 0) {
                         new_v = v0;
                         v0 = v1;
                         v1 = new_v;
                     }
-                    d0 = ctx->cross_budget;
-                    if (--d0 != -1) {
-                        int d1, diff;
-                        ctx->cross_budget = d0;
+                    budget = ctx->cross_budget;
+                    if (--budget != -1) {
+                        int d0, d1, diff;
+                        ctx->cross_budget = budget;
                         d0 = v0->dist[plane];
                         d1 = v1->dist[plane];
                         diff = d0 - d1;
                         if (d0 != 0) {
-                            unsigned int w0;
+                            unsigned int w0, w1;
                             int h, otz, t;
-                            int nz;
+                            int ny, nz;
                             int dt, db;
                             unsigned int ncode;
 
@@ -213,19 +214,19 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                             GTE_MTC2(0, 0);
                             GTE_MTC2(1, 4096);
                             w0 = v0->pos.w[0];
-                            d1 = v1->pos.w[0];
+                            w1 = v1->pos.w[0];
                             GTE_RTPS();
 
                             GTE_CTC2(8, w0);
-                            GTE_CTC2(10, d1);
+                            GTE_CTC2(10, w1);
                             w0 &= 0xffff0000;
-                            d1 &= 0xffff;
-                            w0 |= d1;
+                            w1 &= 0xffff;
+                            w0 |= w1;
                             GTE_CTC2(9, w0);
                             w0 = v0->pos.w[1];
-                            d1 = v1->pos.w[1];
+                            w1 = v1->pos.w[1];
                             GTE_CTC2_MEM(11, w0);
-                            GTE_CTC2(12, d1);
+                            GTE_CTC2(12, w1);
 
                             h = ctx->geom_screen;
                             GTE_MFC2(24, otz);
@@ -252,13 +253,13 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                                 GTE_CTC2(20, vv0);
                             }
                             GTE_MFC2_NR(9, d0);
-                            GTE_MFC2(10, d1);
+                            GTE_MFC2(10, ny);
                             GTE_MFC2(11, nz);
                             new_v->pos.s.x = d0;
                             if (plane == 0)
                                 nz = ctx->near_z;
                             GTE_LCV1();
-                            new_v->pos.s.y = d1;
+                            new_v->pos.s.y = ny;
                             new_v->pos.s.z = nz;
                             GTE_CTC2(4, 4096);
                             GTE_LOAD_V0(new_v);

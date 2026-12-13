@@ -1,5 +1,6 @@
 #include "font_glyph.h"
 #include "gtos_internal.h"
+#include "gt_render.h"
 
 void font_state_draw_string(BitmapFontState *fs, void *ot, int x, int y, char *s)
 {
@@ -50,9 +51,9 @@ void font_state_draw_string(BitmapFontState *fs, void *ot, int x, int y, char *s
             p->h = gh;
             p->uv = w0;
             p->tpage = clut;
-            __asm__ volatile("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(cur_ot));
-            __asm__ volatile("swl %0, 2(%1)" : : "r"(link), "r"(cur_ot) : "memory");
-            __asm__ volatile("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
+            LWL_OFF(ot_next, cur_ot, 2);
+            SWL_OFF(link, cur_ot, 2);
+            SWL_OFF(ot_next, p, 2);
             p++;
         }
         row = kerns[c];

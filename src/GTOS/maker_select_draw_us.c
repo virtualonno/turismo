@@ -1,3 +1,4 @@
+#include "gtos_internal.h"
 #include "scroll_menu.h"
 #include "texture_sprite.h"
 #include "menu_pulse.h"
@@ -9,8 +10,6 @@ void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int
 
 #ifdef VERSION_US
 extern TextureSprite g_gtos_arcade_maker_sprites_us[12];
-extern struct ScrollMenu g_gtos_maker_scroll_menu_us;
-extern unsigned char g_gtos_us_selected_language;
 
 int maker_select_draw(int ot, int x, int y, int state, int brightness)
 {
@@ -44,7 +43,6 @@ int maker_select_draw(int ot, int x, int y, int state, int brightness)
 #ifdef VERSION_EU
 extern struct ScrollMenu g_gtos_maker_scroll_menu_eu;
 extern TextureSprite g_gtos_arcade_maker_sprites_eu[];
-extern unsigned char g_gtos_eu_selected_language;
 
 int maker_select_draw(int ot, int x, int y, int state, int brightness)
 {

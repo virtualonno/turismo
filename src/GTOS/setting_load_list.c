@@ -1,7 +1,7 @@
 /* The memory-card car setting lists: the load list, which checks each stored
    setting against the current car, and the save list with its delete mode. */
 #include <stdio.h>
-#include "setting.h"
+#include "card_lists.h"
 #include "scroll_menu.h"
 #include "menu_input.h"
 #include "gtos_internal.h"
@@ -22,10 +22,10 @@ void setting_load_list_init(char *buf)
 
     g_gtos_setting_delete_mode = 0;
     g_gtos_setting_delete_anim = 0;
-    g_gtos_setting_entry_flags = (signed char *)(buf + 17376);
+    g_gtos_setting_entry_flags = ((struct SettingListBuffer *)buf)->flags;
     settings = ((struct SettingData *)buf)->entries;
     g_gtos_setting_records_ptr = settings;
-    items = (struct ScrollMenuItem *)(buf + 16384);
+    items = ((struct SettingListBuffer *)buf)->items;
     g_gtos_setting_menu_entries = items;
 
     printf("\nFILE ALL SIZE = 0x%x\n", sizeof(struct SettingData));
@@ -142,8 +142,6 @@ void setting_load_list_draw(int ot, int x, int y, int state, int bright)
     }
 }
 
-extern unsigned short g_gtos_setting_new_slot_idx;
-extern char g_gtos_setting_ui_flags[3];
 int scroll_menu_sync_previous_gtos(struct ScrollMenu *menu);
 
 void setting_save_list_build(char *buffer)
@@ -155,10 +153,10 @@ void setting_save_list_build(char *buffer)
 
     g_gtos_setting_ui_flags[1] = 0;
     g_gtos_setting_ui_flags[2] = 0;
-    g_gtos_setting_entry_flags = (signed char *)(buffer + 0x43e0);
+    g_gtos_setting_entry_flags = ((struct SettingListBuffer *)buffer)->flags;
     settings = ((struct SettingData *)buffer)->entries;
     g_gtos_setting_records_ptr = settings;
-    items = (struct ScrollMenuItem *)(buffer + 0x4000);
+    items = ((struct SettingListBuffer *)buffer)->items;
     g_gtos_setting_menu_entries = items;
     printf("\nFILE ALL SIZE = %x\n", sizeof(struct SettingData));
     printf("SETTING DATA TOP : %x\n", settings);

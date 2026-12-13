@@ -4,6 +4,7 @@
 #include <libgpu.h>
 #include "gtos_internal.h"
 #include "kanji_glyph_cache.h"
+#include "gt_render.h"
 
 unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *u, int *v);
 
@@ -34,9 +35,9 @@ void glyph_draw(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
     p = (POLY_FT4 *)g_gpu_pkt_ptr;
     g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     tag = (unsigned int)p << 8;
-    __asm__ volatile("lwl %0, 2(%1)" : "=r"(next) : "r"(ot));
-    __asm__ volatile("swl %0, 2(%1)" : : "r"(tag), "r"(ot) : "memory");
-    __asm__ volatile("swl %0, 2(%1)" : : "r"(next), "r"(p) : "memory");
+    LWL_OFF(next, ot, 2);
+    SWL_OFF(tag, ot, 2);
+    SWL_OFF(next, p, 2);
     p->clut = texture;
     setlen(p, 9);
     *(unsigned int *)&p->r0 = color;

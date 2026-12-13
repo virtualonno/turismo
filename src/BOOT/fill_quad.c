@@ -41,3 +41,7 @@ void *add_fill_quad(unsigned int *ot, unsigned int *rect, unsigned int color)
     g_boot_prim_buf_cur = p + 1;
     return p;
 }
+
+unsigned char g_boot_cd_sector_buf[0x800];
+char g_boot_cd_dir_path_buf[0x7c];
+unsigned int g_boot_cd_read_rem;

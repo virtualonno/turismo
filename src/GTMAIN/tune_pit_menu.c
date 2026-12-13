@@ -198,7 +198,7 @@ int tune_pit_draw(int ot, int x, int y, int fb_y, int shade)
         choice_draw(ot, &g_gtmain_pit_choice_transmission, x + 160, y + 192, shade, 1, 0, 0);
         break;
     default:
-        tune_help_text_draw(ot, tune_pit_help[((char *)&tune_pit_menu)[1]], x, y, shade);
+        tune_help_text_draw(ot, tune_pit_help[tune_pit_menu.selected], x, y, shade);
         break;
     }
     draw_car_course_names(ot, x, y, shade);
@@ -396,7 +396,7 @@ void tune_details_row_draw(int ot, int x, int y, int color, int car, int rank)
 #endif
 
     rec = (void *)(g_gtmain_car_specs + car * 386);
-    icon = car_name_by_index(*(unsigned short *)((char *)g_gtmain_race_entries + car * 76));
+    icon = car_name_by_index((unsigned short)g_gtmain_race_entries[car].id);
     name = k_gtmain_drivetrain_label_table[rec->drivetrain];
     sx0 = x + 24;
     sy = y + 25;

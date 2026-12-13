@@ -2,6 +2,7 @@
 #include "gt_crt.h"
 #include "gt_render.h"
 #include "menu_font.h"
+#include "psx_hw.h"
 #include "gtmenu_internal.h"
 
 extern short g_gtmenu_ascii_font_id;
@@ -70,20 +71,38 @@ int find_char_code(unsigned short *table, unsigned short code)
 
 /* Adds a draw-mode packet selecting a font's texture page to an ordering table. */
 
+typedef struct {
+    unsigned char tag_lo[3];
+    unsigned char len;
+    unsigned int cmd;
+} FontTPagePkt;
+
+typedef struct {
+    unsigned char tag_lo[3];
+    unsigned char len;
+    int color;
+    short x;
+    short y;
+    short uv;
+    short clut;
+    short w;
+    short h;
+} FontGlyphSprtPkt;
+
 void font_add_tpage(MenuFont *font, unsigned int *ot)
 {
-    unsigned int stat = *(volatile unsigned int *)0x1f801814;
+    unsigned int stat = *(volatile unsigned int *)GPU_STATUS_ADDR;
     unsigned int cmd = font->tpage | (stat & 0x200) | 0xe1000000;
-    unsigned int *p = g_gpu_pkt_ptr;
+    FontTPagePkt *p = (FontTPagePkt *)g_gpu_pkt_ptr;
     unsigned int link = (unsigned int)p << 8;
     unsigned int ot_next;
 
-    g_gpu_pkt_ptr = p + 2;
+    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     LWL_OFF(ot_next, ot, 2);
     SWL_OFF(link, ot, 2);
     SWL_OFF(ot_next, p, 2);
-    ((unsigned char *)p)[3] = 1;
-    p[1] = cmd;
+    p->len = 1;
+    p->cmd = cmd;
 }
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
@@ -91,9 +110,6 @@ extern unsigned short k_gtmenu_jp_sjis_char_table[];
 extern MenuFont g_gtmenu_kanji_font_state;
 int find_char_code(unsigned short *table, unsigned short code);
 #endif
-
-extern unsigned char g_gtmenu_ascii_font_state[];
-extern unsigned int *g_gpu_pkt_ptr;
 
 void menu_font_draw_text(int ot, int x, int y, char *str_in)
 {
@@ -120,23 +136,23 @@ void menu_font_draw_text(int ot, int x, int y, char *str_in)
         gh = w0 >> 24;
         if (gh != 0) {
             unsigned int gw = (w0 >> 16) & 0xff;
-            unsigned int *p = g_gpu_pkt_ptr;
+            FontGlyphSprtPkt *p = (FontGlyphSprtPkt *)g_gpu_pkt_ptr;
             int gy;
             unsigned int ot_next, p8;
-            g_gpu_pkt_ptr = p + 5;
+            g_gpu_pkt_ptr = (unsigned int *)(p + 1);
             gy = y + ((w1 >> 8) & 0xff) - 4;
             p8 = (unsigned int)p << 8;
-            __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot));
-            __asm__ volatile ("swl %0, 2(%1)" : : "r"(p8), "r"(ot) : "memory");
-            __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
-            ((unsigned char *)p)[3] = 4;
-            p[1] = color;
-            ((short *)p)[4] = x;
-            ((short *)p)[5] = gy;
-            ((short *)p)[8] = gw;
-            ((short *)p)[9] = gh;
-            ((short *)p)[6] = w0;
-            ((short *)p)[7] = clut;
+            LWL_OFF(ot_next, ot, 2);
+            SWL_OFF(p8, ot, 2);
+            SWL_OFF(ot_next, p, 2);
+            p->len = 4;
+            p->color = color;
+            p->x = x;
+            p->y = gy;
+            p->w = gw;
+            p->h = gh;
+            p->uv = w0;
+            p->clut = clut;
         }
         str++;
         next = *str;
@@ -214,21 +230,21 @@ void menu_font_draw_text(int ot, int x, int y, char *str_in)
             if (gh != 0) {
                 unsigned int gw = (w0 >> 16) & 0xff;
                 int gy = y + ((w1 >> 8) & 0xff);
-                unsigned int *p = g_gpu_pkt_ptr;
+                FontGlyphSprtPkt *p = (FontGlyphSprtPkt *)g_gpu_pkt_ptr;
                 unsigned int ot_next;
                 unsigned int sh = (unsigned int)p << 8;
-                g_gpu_pkt_ptr = p + 5;
-                __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot));
-                __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot) : "memory");
-                __asm__ volatile ("swl %0, 2(%1)" : : "r"(ot_next), "r"(p) : "memory");
-                ((unsigned char *)p)[3] = 4;
-                p[1] = color;
-                ((short *)p)[4] = x;
-                ((short *)p)[5] = gy;
-                ((short *)p)[8] = gw;
-                ((short *)p)[9] = gh;
-                ((short *)p)[6] = w0;
-                ((short *)p)[7] = clut;
+                g_gpu_pkt_ptr = (unsigned int *)(p + 1);
+                LWL_OFF(ot_next, ot, 2);
+                SWL_OFF(sh, ot, 2);
+                SWL_OFF(ot_next, p, 2);
+                p->len = 4;
+                p->color = color;
+                p->x = x;
+                p->y = gy;
+                p->w = gw;
+                p->h = gh;
+                p->uv = w0;
+                p->clut = clut;
             }
             str++;
             next = *str;
@@ -341,7 +357,7 @@ static void vram_copy_interlaced_field(void *ot)
     DrMovePrim *p;
 
     /* GPUSTAT bit 31: odd line of an interlaced frame */
-    field = ((*(volatile unsigned int *)0x1f801814) >> 31) ^ 1;
+    field = ((*(volatile unsigned int *)GPU_STATUS_ADDR) >> 31) ^ 1;
     for (y = 0; y < 256; y += 2) {
         p = g_gpu_pkt_ptr;
         g_gpu_pkt_ptr = p + 1;

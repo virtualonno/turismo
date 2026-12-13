@@ -23,6 +23,16 @@
 #define GTE_LWC2(reg, mem) __asm__ volatile ("lwc2 $" GT_RENDER_XSTR_(reg) ", %0" : : "m"(mem))
 #define GTE_MFC2(reg, dst) __asm__ volatile ("mfc2 %0, $" GT_RENDER_XSTR_(reg) : "=r"(dst))
 
+/* Load the last two FIFO colors from memory, then seed both RGBC and
+ * RGB0 with the first color and set the depth-cue factor. */
+#define GTE_LD_GOURAUD_DP(c0, c1, c2, ir0) { \
+    GTE_LWC2(21, c1); \
+    GTE_LWC2(22, c2); \
+    GTE_MTC2(6, c0); \
+    GTE_MTC2(20, c0); \
+    GTE_MTC2(8, ir0); \
+}
+
 #define GTE_MTC2_6(a, b, c, d, e, f) __asm__ volatile ( \
     ".set noreorder\n\t" \
     "mtc2 %0, $0\n\t" \

@@ -1,5 +1,8 @@
 #include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include <libcd.h>
+#include "disp_state.h"
 #include "cd_load.h"
 #include "boot_internal.h"
 #include <libspu.h>
@@ -68,7 +71,8 @@ int cd_load_poll(void)
     return status;
 }
 
-char g_boot_pad_dma_buf[0x80];
+int g_boot_prim_buf_idx;
+DispState g_boot_disp;
 
 /* Hands the game state to the next executable through SPU RAM. */
 
@@ -98,5 +102,3 @@ void store_gtos_state(GtosSpuState *state)
     SpuWrite((unsigned char *)state, sizeof(*state));
     SpuIsTransferCompleted(SPU_TRANSFER_WAIT);
 }
-
-unsigned char g_boot_pad_poll_buf[0x80];

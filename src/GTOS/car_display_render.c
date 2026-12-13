@@ -2,7 +2,9 @@
  * and a shaded floor disc over a cleared screen (flags & 2; flags & 4 skips the clear). */
 #include <sys/types.h>
 #include <libgte.h>
+#include <libgpu.h>
 #include "gt_render.h"
+#include "psx_hw.h"
 #include "gtos_internal.h"
 #include "camera_view.h"
 #include "car_model_render.h"
@@ -10,7 +12,6 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
 #ifndef GTMAIN_CAR_DISPLAY
 #include "texture_sprite.h"
-extern char g_gtos_loc_strings_buf[];
 TextureSprite g_gtos_car_banner_sprites[4] = {
     { 0x1e, 0, 0x7ff80000, 256, 48, (48 << 16) | 256 },
     { 0x1e, 0, 0x7ff93000, 256, 48, (48 << 16) | 256 },
@@ -20,7 +21,7 @@ TextureSprite g_gtos_car_banner_sprites[4] = {
 #endif
 short car_display_pitch = -96;
 short car_display_wheel_bank = 0;
-unsigned int car_display_bg_rect[2] = { 0, 0x00f00140 };
+RECT car_display_bg_rect = { 0, 0, 320, 240 };
 #ifndef GTMAIN_CAR_DISPLAY
 char *g_gtos_opt_on_off_labels[2] = { g_gtos_loc_strings_buf + 5, g_gtos_loc_strings_buf + 0 };
 char *g_gtos_opt_tire_damage_labels[3] = { g_gtos_loc_strings_buf + 0x1f33, g_gtos_loc_strings_buf + 0x1f3b, g_gtos_loc_strings_buf + 0x1f42 };
@@ -35,7 +36,7 @@ char *g_gtos_opt_2p_laps_labels[10] = {
 #else
 extern short car_display_pitch;
 extern short car_display_wheel_bank;
-extern unsigned int car_display_bg_rect[];
+extern RECT car_display_bg_rect;
 #endif
 
 extern short gt_cos_tbl[];
@@ -69,7 +70,7 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
 {
     CamCfg cfg;
     CamCfg *cfgp = &cfg;
-    ScratchCtx *sp = (ScratchCtx *)0x1f800000;
+    ScratchCtx *sp = (ScratchCtx *)PSX_SCRATCHPAD_ADDR;
     DisplayCarModel *car = model;
     int car_y;
 
@@ -92,8 +93,8 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
     cfg.pos[2] = -0xc0000;
     rotate_vector_long(cfg.pos, (int *)cfg.rot, cfg.pos);
     camera_build_view_rotation((CameraPose *)cfgp, identity_matrix);
-    set_camera((RenderCtx *)0x1f800000, (CameraPose *)cfgp);
-    set_depth_cue((RenderCtx *)0x1f800000, 0, 256, 0);
+    set_camera((RenderCtx *)PSX_SCRATCHPAD_ADDR, (CameraPose *)cfgp);
+    set_depth_cue((RenderCtx *)PSX_SCRATCHPAD_ADDR, 0, 256, 0);
 
     {
         unsigned int h = sp->dist;
@@ -118,10 +119,10 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
     sp->obj_y = car_y;
     sp->flip_cull = 0;
     sp->ot = (void *)ot;
-    car_body_render((CarBodyRenderCtx *)0x1f800000, (CarLodTable *)&car->body, 1);
+    car_body_render((CarBodyRenderCtx *)PSX_SCRATCHPAD_ADDR, (CarLodTable *)&car->body, 1);
     sp->clut = clut;
     sp->tpage = tpage;
-    car_wheels_render((void *)0x1f800000, car, car_display_wheel_bank, 0, 0);
+    car_wheels_render((void *)PSX_SCRATCHPAD_ADDR, car, car_display_wheel_bank, 0, 0);
 
     sp->obj_y = 0;
     car_shadow_render((void *)sp, car->shadow);
@@ -130,11 +131,11 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
         sp->obj_y = -car_y;
         matrix_neg_y(sp->obj_mat, sp->obj_mat);
         sp->flip_cull = -1;
-        sp->ot = (void *)(ot + 8192);
-        car_body_render((CarBodyRenderCtx *)0x1f800000, (CarLodTable *)&car->body, 1);
+        sp->ot = &((unsigned int *)ot)[2048];
+        car_body_render((CarBodyRenderCtx *)PSX_SCRATCHPAD_ADDR, (CarLodTable *)&car->body, 1);
         sp->clut = clut;
         sp->tpage = tpage;
-        car_wheels_render((void *)0x1f800000, car, car_display_wheel_bank, 0, 0);
+        car_wheels_render((void *)PSX_SCRATCHPAD_ADDR, car, car_display_wheel_bank, 0, 0);
     }
 
     if (flags & 2) {
@@ -161,7 +162,7 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
         nx = -nx;
         ny = -ny;
         nz = -nz;
-        ot_disc = (unsigned int *)(ot + 4096);
+        ot_disc = &((unsigned int *)ot)[1024];
         ax = nx < 0 ? -nx : nx;
         ay = ny < 0 ? -ny : ny;
         ax |= ay;
@@ -270,16 +271,16 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
             pkt[6] = prev_sxy;
             sh = (unsigned int)pkt << 8;
             __asm__ volatile ("lwl %0, %1" : "=r"(ot_next) : "m"(((char *)ot_disc)[2]));
-            __asm__ volatile ("swl %0, 2(%1)" : : "r"(sh), "r"(ot_disc) : "memory");
+            SWL_OFF(sh, ot_disc, 2);
             __asm__ volatile ("swl %0, %1" : : "r"(ot_next), "m"(((char *)pkt)[2]) : "memory");
             pkt += 7;
         }
         g_gpu_pkt_ptr = pkt;
         add_tpage_prim(ot_disc, 544);
         if (!(flags & 4)) {
-            draw_rect_poly(ot_disc, car_display_bg_rect, 0x02000000);
+            draw_rect_poly(ot_disc, (unsigned int *)&car_display_bg_rect, 0x02000000);
             add_tpage_prim(ot_disc, 512);
         }
-        add_tpage_prim((unsigned int *)(ot + 4096), 576);
+        add_tpage_prim(&((unsigned int *)ot)[1024], 576);
     }
 }

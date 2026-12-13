@@ -240,10 +240,10 @@ void build_wheel_surface_queries(CarSlot *cars, int count)
             if (d > 4096)
                 d = 4096;
             wheel->ripple_amp = d;
-            ((WheelRay *)0x1f800000 + j + i * 4)->x = (wheel->offset_x + car->pos[0]) << 4;
-            ((WheelRay *)0x1f800000 + j + i * 4)->z = (wheel->offset_z + car->pos[2]) << 4;
-            ((WheelRay *)0x1f800000 + j + i * 4)->y = (wheel->offset_y + car->pos[1]) << 4;
-            ((WheelRay *)0x1f800000 + j + i * 4)->id = car->course_sector;
+            ((WheelRay *)PSX_SCRATCHPAD_ADDR + j + i * 4)->x = (wheel->offset_x + car->pos[0]) << 4;
+            ((WheelRay *)PSX_SCRATCHPAD_ADDR + j + i * 4)->z = (wheel->offset_z + car->pos[2]) << 4;
+            ((WheelRay *)PSX_SCRATCHPAD_ADDR + j + i * 4)->y = (wheel->offset_y + car->pos[1]) << 4;
+            ((WheelRay *)PSX_SCRATCHPAD_ADDR + j + i * 4)->id = car->course_sector;
         }
     }
 }
@@ -303,11 +303,13 @@ void update_wheel_contacts(CarSlot *cars, int count)
                 if (surface_ripple_scale[wheel->surface] != 0) {
                     int s = gt_sin_tbl[(WHEEL_QUERY(i, j)->query_x & 0x1ff0) / 2];
                     int c = gt_cos_tbl[(WHEEL_QUERY(i, j)->query_z & 0x1ff0) / 2];
-                    int wave = s + c;
-                    /* keeps ripple_amp in $v0 ahead of wave /= 8 under o1_sched_no_rerun_hf */
-                    register int amp __asm__("$2") = wheel->ripple_amp;
-                    wave /= 8;
-                    wheel->ripple_height = FMUL32(FMUL32(wave, amp), surface_ripple_scale[wheel->surface]);
+                    int factor = s + c;
+                    int amp = wheel->ripple_amp;
+                    int ripple;
+                    factor /= 8;
+                    ripple = FMUL32(factor, amp);
+                    factor = surface_ripple_scale[wheel->surface];
+                    wheel->ripple_height = FMUL32(ripple, factor);
                 } else {
                     wheel->ripple_height = 0;
                 }

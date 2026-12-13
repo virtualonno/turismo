@@ -1,3 +1,4 @@
+#include "system_dat.h"
 #include "xa_track.h"
 #include "gtos_internal.h"
 
@@ -29,7 +30,6 @@ int music_track_from_id(int track_id)
     return music_track_index(k_gtos_bgm_track_names[track_id]);
 }
 
-extern struct XaTrack *g_gtos_sysdat_xa_tracks;
 extern int music_file_pos;
 extern int xa_track_size;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -42,8 +42,8 @@ int xa_set_track(int track, int loop)
 {
     int start, size, end;
     cd_set_mode(0);
-    start = g_gtos_sysdat_xa_tracks[track].offset + music_file_pos;
-    size = g_gtos_sysdat_xa_tracks[track].sectors << 11;
+    start = ((struct XaTrack *)GTOS_SYSTEM_DAT->music_tracks)[track].offset + music_file_pos;
+    size = ((struct XaTrack *)GTOS_SYSTEM_DAT->music_tracks)[track].sectors << 11;
     xa_track_start = start;
     xa_track_size = size;
     end = cd_lba_advance(start, size);

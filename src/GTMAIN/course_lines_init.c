@@ -38,7 +38,7 @@ static int course_line_walk_sector(CourseLineWaypoint *segs, int idx, int sector
     int prev;
 
     prev = idx - 1;
-    if (segs[prev].f00 == COURSE_LINE_SEG_STRAIGHT) {
+    if (segs[prev].segment_type == COURSE_LINE_SEG_STRAIGHT) {
         int x0 = segs[prev].x;
         int z0 = segs[prev].y;
         int x1 = segs[idx].x;
@@ -202,12 +202,12 @@ void course_lines_init(CourseLineTbl *tbl)
             }
             segs[j].pos = course_distance(sector, pos);
             if (course_line_probe_surface(&y, &rx, &rz, &flag, segs[j].x, segs[j].y, segs[j].angle, sector) != 0) {
-                segs[j].f0c = 0;
-                segs[j].f1c = 0;
+                segs[j].surface_height = 0;
+                segs[j].pitch_angle = 0;
                 segs[j].bank_angle = 0;
             } else {
-                segs[j].f0c = y;
-                segs[j].f1c = rx;
+                segs[j].surface_height = y;
+                segs[j].pitch_angle = rx;
                 segs[j].bank_angle = rz;
             }
             if (i == 4 && segs[j].pos < half_len) {

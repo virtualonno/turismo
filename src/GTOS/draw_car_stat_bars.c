@@ -47,7 +47,6 @@ extern char g_gtos_eu_car_stat_labels[];
 #define STAT_LABELS g_gtos_eu_car_stat_labels
 #else
 extern char k_gtos_jp_car_stat_max_speed_label[];
-extern char k_gtos_jp_car_stat_accel_label[];
 extern char k_gtos_jp_car_stat_handling_label[];
 #endif
 

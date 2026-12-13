@@ -2,11 +2,6 @@
 #include "menu_list.h"
 #include "gtos_internal.h"
 
-extern unsigned char g_gtos_course_movie_ids_normal_west[];
-extern struct MenuList g_gtos_course_list_normal_west;
-extern unsigned char g_gtos_course_movie_ids_hifi_west[];
-extern struct MenuList g_gtos_course_list_hifi_west;
-extern struct GTScreenDescriptor g_gtos_exit_screen;
 extern int g_gtos_menu_cmd_course;
 void arcade_midi_stop(void);
 void course_movie_select(int clip_id);

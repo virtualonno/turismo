@@ -1,5 +1,6 @@
 #include "gt_screen_descriptor.h"
 #include "result_menu.h"
+#include "time_record_def.h"
 
 /* VS results screen setup: titles the screen for the winner or a draw, formats
    the total time, looks up the car and course names and starts the music. */
@@ -14,9 +15,6 @@ extern char k_gtmain_str_draw[];
 extern struct GTScreenDescriptor vs_result_screen;
 #else
 extern struct GTScreenDescriptor vs_result_screen;
-#endif
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_loc_string_block[];
 #endif
 void result_start_music(int mode);
 char *strip_arcade_course_prefix(char *name);
@@ -63,7 +61,7 @@ int vs_result_init(void)
 #endif
     winner = menu->total;
     format_race_time(menu->total_text, winner);
-    text = (char *)car_name_by_index(((unsigned short *)menu->total_records)[4]);
+    text = (char *)car_name_by_index(((struct TimeRecord *)menu->total_records)->car);
     menu->car_name = text;
     text = (char *)course_name_by_index(current_course);
     menu->course_name = strip_arcade_course_prefix(text);

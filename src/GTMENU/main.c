@@ -1,3 +1,4 @@
+#include "gtmenu_internal.h"
 #include "gtos_state.h"
 
 void garage_unpack_car_ids(void);
@@ -9,14 +10,12 @@ void gtmenu_run(void);
 #ifdef VERSION_US
 int credits_get(void);
 void credits_set(int);
-#else
 #endif
 
 void gtmenu_hw_init(void);
 #if defined(VERSION_US) || defined(VERSION_EU)
 int gtmenu_exit_to_exe_west(void);
 #else
-extern int g_gtmenu_exit_flags;
 void gtmenu_hw_shutdown(void);
 int cd_load_file_retry(char *path, int buf, unsigned int size, unsigned int unpacked_size);
 void gtosExit(GtosSpuState *);
@@ -24,8 +23,6 @@ int exec_overlay_image(int);
 void heap_init(void);
 #endif
 
-extern unsigned char g_gtmenu_gtos_player_state[];
-extern unsigned int g_gtmenu_unlock_flags;
 int credits_get(void);
 void credits_set(int credits);
 
@@ -69,7 +66,7 @@ int main(int argc, char **argv)
         }
     }
     heap_init();
-    image = cd_load_file_retry((int)exe, 0, 0, 0);
+    image = cd_load_file_retry(exe, 0, 0, 0);
     gtosExit((GtosSpuState *)g_gtmenu_gtos_player_state);
     gtmenu_hw_shutdown();
     return exec_overlay_image(image);
@@ -84,9 +81,12 @@ void handoff_state_and_reboot(char *state);
 
 static void gtmenu_exit_save_state(void)
 {
+    unsigned int *flags;
+
     gtmenu_cleanup();
-    *(int *)(g_gtmenu_gtos_player_state + 27624) |= 0x10c40037;
-    gtosExit((struct GtosSpuState *)g_gtmenu_gtos_player_state);
+    flags = &((GtosSpuState *)(void *)g_gtmenu_gtos_player_state)->unlock_flags;
+    *flags |= 0x10c40037U;
+    gtosExit((GtosSpuState *)g_gtmenu_gtos_player_state);
     gtmenu_hw_shutdown();
     handoff_state_and_reboot((char *)g_gtmenu_gtos_player_state);
 }

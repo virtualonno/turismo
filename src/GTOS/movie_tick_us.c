@@ -21,7 +21,7 @@ void movie_tick_us(void)
         return;
     if (g_gtos_us_transition_countdown[0] > 0) {
         if (--g_gtos_us_transition_countdown[0] == 0)
-            goto restart;
+            course_movie_restart();
         return;
     }
     switch (movie_poll_status()) {
@@ -36,10 +36,8 @@ void movie_tick_us(void)
         break;
     case US_MOVIE_DONE:
     case US_MOVIE_ERROR:
-        goto restart;
+        course_movie_restart();
+        break;
     }
-    return;
-restart:
-    course_movie_restart();
 }
 #endif

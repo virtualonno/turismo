@@ -70,19 +70,17 @@ int fmt_vformat(int (*putc_fn)(int), char *fmt, char *ap)
         }
         flags = 0;
         save_fmt = fmt;
-        for (;;) {
+        for (;; fmt++) {
             c = *fmt;
             switch ((char)c) {
-            case '-': flags |= 1; break;
-            case '+': flags |= 2; break;
-            case '0': flags |= 4; break;
-            case ' ': flags |= 8; break;
-            case '#': flags |= 16; break;
-            default: goto end_flags;
+            case '-': flags |= 1; continue;
+            case '+': flags |= 2; continue;
+            case '0': flags |= 4; continue;
+            case ' ': flags |= 8; continue;
+            case '#': flags |= 16; continue;
             }
-            fmt++;
+            break;
         }
-    end_flags:
         width = -1;
         if (c >= '0' && c <= '9') {
             width = fmt_parse_uint(&fmt);

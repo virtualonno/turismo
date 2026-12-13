@@ -10,15 +10,10 @@
 #include "gtmain_race_menu_data_jp.inc"
 #endif
 
-extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 extern char g_gtmain_session_settings[];
 void quick_menu_car_preview(int, int, int);
 void quick_menu_car_preview_us(int, int, int);
 void quick_menu_car_preview_eu(int, int, int);
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern unsigned char g_gtmain_ghost_visibility_flag;
-#endif
 
 #ifdef VERSION_US
 #define MENU_PREVIEW_CALLBACK quick_menu_car_preview_us
@@ -181,7 +176,6 @@ int quick_menu_update(void)
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern short g_gtmain_us_session_options_block;
-extern char g_gtmain_locale_text_bank_off_on[];
 extern char g_gtmain_str_menu_ghost[];
 void font_set_mode(int mode);
 void font_set_face(int font);
@@ -497,7 +491,6 @@ struct RecordsMenu {
 };
 
 extern char g_gtmain_menu_work_area[];
-extern char k_gtmain_empty_label_str[];
 
 int ranking_records_init(void)
 {
@@ -571,7 +564,6 @@ struct ChallengeRecordsLayout {
     short x[24];
     short y[24];
 };
-
 
 int challenge_records_draw(int ot, int base_x, int base_y, int state, int fade)
 {
@@ -653,7 +645,6 @@ int challenge_records_init(void)
 
 /* Update of the Records screen showing course times: moves the course grid and leaves on either button pair. */
 
-
 int time_records_update(void)
 {
     struct InputState *pad = (struct InputState *)g_gtmain_menu_runner_ptr;
@@ -723,8 +714,6 @@ void draw_record_time(int layer, int x, int y, int fade, TimeEntry *entry, const
 
 #ifdef VERSION_WEST
 extern char g_gtmain_str_total_time_2[];
-#else
-extern char k_gtmain_str_lap_time[];
 #endif
 int menu_palette_color(int index, int level);
 int menu_pulse_channel(int channel, int scale);
@@ -833,13 +822,13 @@ int time_records_init(void)
         work->records = g_gtmain_course_time_records_secondary;
     }
     for (i = 0; i < count; i++) {
-        work->items[i].f0 = 3;
+        work->items[i].flags = 3;
     }
     tab_bar_reset((struct TabBarState *)menu);
     menu->items = work->items;
     menu->count = count;
-    menu->f1 = state->course;
-    menu->f0d = state->course;
+    menu->selected = state->course;
+    menu->previous = state->course;
     return 0;
 }
 
@@ -849,7 +838,6 @@ int time_records_init(void)
 #include "gt_screen_descriptor.h"
 #include "quick_menu.h"
 #include "gtmain_internal.h"
-
 
 static int quick_menu_hifi_init(void)
 {
@@ -976,13 +964,9 @@ static int quick_menu_championship_init(void)
 #include "gt_screen_descriptor.h"
 /* The quick menu run before and after a race: sets up its state, runs the screen stack and returns the choice. */
 
-asm("\t.extern\tg_gtmain_quick_menu_state, 20\n");
-extern struct GTScreenDescriptor g_gtmain_menu_root_screen_desc;
-
 void race_menu_set_initial_screen(int screen_ptr);
 #if defined(VERSION_US) || defined(VERSION_EU)
 void xa_init_stream_sector(void);
-#else
 #endif
 void xa_stop(int wait);
 #ifdef VERSION_EU

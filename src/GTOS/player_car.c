@@ -1,3 +1,4 @@
+#include "gtos_internal.h"
 #include "texture_sprite.h"
 #include "carcade.h"
 
@@ -6,10 +7,6 @@
 #include <libcd.h>
 
 extern TextureSprite g_gtos_car_spinner_sprite;
-extern signed char g_gtos_car_preview_ready[];
-extern signed char g_gtos_car_preview_stage[];
-extern char g_gtos_p1_car_model_buf[];
-extern char g_gtos_p2_car_model_buf[];
 void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage, unsigned short clut, int env_tpage, unsigned short env_clut, int dist, int flags);
 void draw_sprite_scaled(TextureSprite *a0, char *a1, int a2, int a3, int a4_in, int a5);
 
@@ -51,10 +48,7 @@ void carcade_select_car_slot(int car, int slot)
         g_gtos_car_preview_stage[slot] = 0;
     }
 }
-extern signed char k_gtos_arcade_car_slot_map[][4];
 extern struct CarcadeSlot g_gtos_carcade_slots[][4];
-extern char g_gtos_ui_blink_phase[];
-extern struct CarcadeTexHdr g_gtos_p1_car_tex_buf;
 extern struct CarcadeTexHdr g_gtos_p2_car_tex_buf;
 void *gtzip_decompress(void *, void *, int);
 void load_texture_page(u_char *data, int tpage);
@@ -67,7 +61,7 @@ void carcade_upload_car_step(int maker, int car_slot, int player)
     struct CarcadeTexHdr *buf;
     int tp, cx, cy, n, i;
 
-    if (g_gtos_carcade_slots[player][idx].f16 == 0) {
+    if (g_gtos_carcade_slots[player][idx].ready == 0) {
         g_gtos_car_preview_ready[player] = 0;
         return;
     }
@@ -88,31 +82,31 @@ void carcade_upload_car_step(int maker, int car_slot, int player)
     {
         struct CarcadeSlot *sl;
         if (player == 0) {
-            if (((unsigned char *)g_gtos_ui_blink_phase)[0] & 1) {
+            if (g_gtos_ui_blink_phase[0] & 1) {
                 break;
             }
             buf = &g_gtos_p1_car_tex_buf;
         } else {
-            if ((((unsigned char *)g_gtos_ui_blink_phase)[0] & 1) == 0) {
+            if ((g_gtos_ui_blink_phase[0] & 1) == 0) {
                 break;
             }
             buf = &g_gtos_p2_car_tex_buf;
         }
         sl = (struct CarcadeSlot *)((char *)g_gtos_carcade_slots + (idx * 20 + player * 80));
-        gtzip_decompress(buf, (void *)sl->f0, sl->f4);
+        gtzip_decompress(buf, (void *)sl->texture_addr, sl->texture_unpacked_size);
         g_gtos_car_preview_stage[player] = 6;
         break;
     }
     case 6:
         if (player == 0) {
-            if (((unsigned char *)g_gtos_ui_blink_phase)[0] & 1) {
+            if (g_gtos_ui_blink_phase[0] & 1) {
                 break;
             }
             buf = &g_gtos_p1_car_tex_buf;
             tp = 21;
             cx = 384;
         } else {
-            if ((((unsigned char *)g_gtos_ui_blink_phase)[0] & 1) == 0) {
+            if ((g_gtos_ui_blink_phase[0] & 1) == 0) {
                 break;
             }
             buf = &g_gtos_p2_car_tex_buf;
@@ -132,20 +126,20 @@ void carcade_upload_car_step(int maker, int car_slot, int player)
     {
         struct CarcadeSlot *sl;
         if (player == 0) {
-            if (((unsigned char *)g_gtos_ui_blink_phase)[0] & 1) {
+            if (g_gtos_ui_blink_phase[0] & 1) {
                 break;
             }
             buf = (struct CarcadeTexHdr *)g_gtos_p1_car_model_buf;
             tp = 21;
         } else {
-            if ((((unsigned char *)g_gtos_ui_blink_phase)[0] & 1) == 0) {
+            if ((g_gtos_ui_blink_phase[0] & 1) == 0) {
                 break;
             }
             buf = (struct CarcadeTexHdr *)g_gtos_p2_car_model_buf;
             tp = 23;
         }
         sl = (struct CarcadeSlot *)((char *)g_gtos_carcade_slots + (idx * 20 + player * 80));
-        gtzip_decompress(buf, (void *)sl->f8, sl->f12);
+        gtzip_decompress(buf, (void *)sl->model_addr, sl->model_unpacked_size);
         g_gtos_car_preview_stage[player] = 8;
         car_model_relocate((char *)buf, tp);
         break;
@@ -155,7 +149,6 @@ void carcade_upload_car_step(int maker, int car_slot, int player)
 }
 extern CarcadeIndex *g_gtos_carcade_index;
 extern signed char g_gtos_carcade_read_state;
-extern unsigned char g_gtos_cd_drive_ready_state;
 void cd_read_start(void *buf, int lba, int size);
 int cd_is_idle(void);
 extern CdlFILE g_gtos_carcade_cd_file;

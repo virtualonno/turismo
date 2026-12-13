@@ -1,11 +1,6 @@
 #include "records.h"
 #include "boot_internal.h"
 
-struct Board {
-    char hdr[0x18];
-    RecordEntry rows[3][8][8];
-};
-
 /* Default license leaderboard seed times (in milliseconds) indexed as
  * [license class: B, A, IA][test 1..8][0 = gold, 1 = silver].
  * These seed the first two leaderboard entries; they are not the award
@@ -51,14 +46,14 @@ int k_boot_default_record_times[3][8][2] = {
     },
 };
 
-void init_default_records(struct Board *board)
+void init_default_records(SaveRecords *board)
 {
     int i;
     int j;
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 8; j++) {
-            init_gold_silver_entries(board->rows[i][j], k_boot_default_record_times[i][j]);
+            init_gold_silver_entries(board->license_records[i][j], k_boot_default_record_times[i][j]);
         }
     }
 }
@@ -77,20 +72,20 @@ char g_boot_gtzip_unpack_buf_data[0x28000];
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 void init_shuffle(unsigned char *shuffle, int count);
-
-void init_gtos_state_tables(void)
-{
-    char *s = (char *)&g_boot_gtos_state + 0x40;
-
-    init_default_records((struct Board *)(s + 0x2b54));
-    init_shuffle(s + 0x6c80, 10);
-    init_shuffle(s + 0x6c90, 10);
-}
-#else
-void init_gtos_state_tables(void)
-{
-    init_default_records((struct Board *)((char *)&g_boot_gtos_state + 0x2b94));
-}
 #endif
+
+/* The saved portion of the SPU handoff begins at the elapsed time. */
+#define SAVE_OFFSET(field) (offsetof(GtosSpuState, field) - offsetof(GtosSpuState, elapsed_seconds))
+
+void init_gtos_state_tables(void)
+{
+    unsigned char *save = (unsigned char *)&g_boot_gtos_state.state.elapsed_seconds;
+
+    init_default_records((SaveRecords *)(save + SAVE_OFFSET(records)));
+#if defined(VERSION_US) || defined(VERSION_EU)
+    init_shuffle(save + SAVE_OFFSET(shuffle_0), 10);
+    init_shuffle(save + SAVE_OFFSET(shuffle_1), 10);
+#endif
+}
 
 char g_boot_ot_buf[0x100];

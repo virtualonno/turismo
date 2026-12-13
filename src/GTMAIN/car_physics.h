@@ -2,6 +2,7 @@
 #ifndef GTMAIN_CAR_PHYSICS_H
 #define GTMAIN_CAR_PHYSICS_H
 
+#include "psx_hw.h"
 #include "camera_path.h"
 #include "car_pose.h"
 #include "gt_sound.h"
@@ -32,7 +33,7 @@ typedef struct {
     unsigned char surface_detail;
     short ripple_amp;
     short slip;
-    short w32;
+    short lateral_slip_limit;
     short ripple_height;
     short smoke_timer;
     int comp_vel;
@@ -75,37 +76,39 @@ typedef struct {
     short height;
     short c0c;
     short c0e;
-    short c10;
-    short c12;
-    short c14;
-    short before_physics_mode_gap;
+    short wheelbase;
+    short mean_track;
+    short rear_weight_ratio;
+    short front_weight_ratio;
     short c18;
     short c1a;
     unsigned char physics_mode;
     char pad1d;
     short cg_track_ratio;       /* lateral load transfer ratio (CG height / track) */
     short cg_wheelbase_ratio;   /* longitudinal load transfer ratio (CG height / wheelbase) */
-    short c22;
-    char before_mass_gap[4];
+    short ride_height;
+    short ride_height_f;
+    short ride_height_r;
     int mass;
     int inv_mass;
-    int c30;
-    short c34;
+    int inv_sprung_mass;
+    short steer_angle;
     short steer_rate_limit;
     unsigned char steer_curve[0x24];
     short max_steer;
     short steer_rate;
-    int c60;
+    int inv_yaw_inertia;
     int pitch_lever_inv_inertia_f; /* front wheelbase arm / pitch inertia */
     int pitch_lever_inv_inertia_r; /* rear wheelbase arm / pitch inertia */
     int roll_lever_inv_inertia_f;  /* front half-track / roll inertia */
     int roll_lever_inv_inertia_r;  /* rear half-track / roll inertia */
     LinearCurve torque_curve;
-    char after_torque_curve_gap[0x100 - 0x80];
+    int torque_curve_rps[16];
+    int torque_curve_values[16];
     unsigned short rev_limit;   /* rpm */
     unsigned short idle_rpm;
     int engine_brake_slope;
-    int after_engine_brake_padding;
+    short boost_rpm[2];
     short turbo_center[2];
     int turbo_spool_rate[2];
     int turbo_scale[2];
@@ -138,8 +141,8 @@ typedef struct {
     unsigned char camber_grip_curve_f[0x1c];
     unsigned char camber_grip_curve_r[0x1c];
     int c418;
-    short c41c;
-    short c41e;
+    short camber_f;
+    short camber_r;
     unsigned char drivetrain;
     unsigned char transmission;
     unsigned char gear_count;
@@ -149,26 +152,26 @@ typedef struct {
     unsigned short max_shift_rpm;
     unsigned short gear_shift_up[6];    /* rpm to shift up from gear i + 1 */
     unsigned short gear_shift_down[6];  /* rpm to shift down from gear i + 2 */
-    int c444[8];                /* indexed by gear */
+    int total_ratio[8];                /* indexed by gear */
     int gear_ratio[8];          /* [0] reverse */
     short tire_radius[2];       /* per axle */
     short inv_tire_radius[2];   /* per axle */
-    char pad48c[4];
+    short tire_width_m[2];
     int clutch_k;
     short clutch_t3;
     short clutch_t2;
-    short c498[2];              /* per axle */
-    int c49c[8];                /* indexed by gear */
+    short wheel_inertia[2];              /* per axle */
+    int inv_inertia[8];                /* indexed by gear */
     short inertia_f;
     short inertia_r;
     int brake_torque_f;
     int brake_torque_r;
     int handbrake_torque_r;
-    int c4cc;
+    int inv_brake_decel;
     int front_abs_gain;
     int rear_abs_gain;
     int total_weight;
-    int c4dc;
+    int front_sprung_weight;
     int rear_sprung_weight;     /* also tire wear load bias */
     int drag_k;
     int downforce_k_f;
@@ -236,7 +239,7 @@ typedef struct CarPhys {
     int unused_input_word;      /* cleared in car_reset; nothing reads it */
     unsigned char gear;
     unsigned char track_hit;
-    short timer_22;
+    short impact_timer;
     short speedometer;          /* km/h, mph in North America */
     short rpm;
     short f28;
@@ -268,15 +271,15 @@ typedef struct CarPhys {
     CarCfg cfg;
     short body_yaw;
     short body_yaw_vel;
-    int f690;
-    int f694;
+    int full_throttle_torque;
+    int engine_brake_torque;
     unsigned char flag_698;
     signed char state;
     signed char airborne;
     unsigned char clutch_state;
     short f69c;
     unsigned char ground_mask;
-    signed char f69f;
+    signed char pit_entry_index;
     unsigned char drive_mode;
     signed char rank;
     unsigned char collision_flags;
@@ -331,7 +334,7 @@ typedef struct CarPhys {
     unsigned char line;
     unsigned char line_seg;
     unsigned char f77a;
-    unsigned char f77b;
+    unsigned char next_segment_type;
     int f77c;
     int f780;
     int lon_accel;
@@ -345,11 +348,11 @@ typedef struct CarPhys {
     short spool[2];             /* per-turbine spool rpm */
     unsigned char finished;
     unsigned char edge_side;
-    unsigned char f7aa;
+    unsigned char rev_limiter_active;
     unsigned char collision_disabled;
-    unsigned char f7ac;
-    unsigned char timer_7ad;
-    unsigned char f7ae;
+    unsigned char notice;
+    unsigned char notice_timer;
+    unsigned char pedal_levels;
     unsigned char f7af;
     unsigned int travel;        /* speed and dust levels over time, saturating; nothing reads it */
     short hit_normal[2];        /* [0] = z (nz), [1] = x (nx) */
@@ -411,7 +414,7 @@ typedef struct CarSlot {
 } CarSlot;
 
 /* The physics step time, kept in the scratchpad's first word. */
-#define SCRATCH_STEP_TIME (*(int *)0x1f800000)
+#define SCRATCH_STEP_TIME (*(int *)PSX_SCRATCHPAD_ADDR)
 
 typedef struct {
     int wheel_speed;
@@ -454,7 +457,7 @@ typedef struct {
     CarCtrlScratch ctrl[6];     /* each car's control bytes for car_select_gear / car_calc_drivetrain */
 } PhysScratch;
 
-#define PHYS_SCRATCH ((PhysScratch *)0x1f800000)
+#define PHYS_SCRATCH ((PhysScratch *)PSX_SCRATCHPAD_ADDR)
 
 #define DIV4096(x) ({ int _t = (x); if (_t < 0) _t += 4095; _t >> 12; })
 #define MUL_FX12(a, b) ({ long long _p = (long long)(a) * (b); if (_p < 0) _p += 4095; (int)(_p >> 12); })

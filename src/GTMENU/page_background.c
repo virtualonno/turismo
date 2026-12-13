@@ -10,6 +10,7 @@
 #include "gt_render.h"
 #include "page_background.h"
 #include "tim_block.h"
+#include "heap.h"
 
 /* Draws a page's node list into the ordering table, each node by its type. */
 
@@ -17,7 +18,6 @@ typedef struct {
     int *prev;
 } PagePrevDrawnNode;
 
-extern int g_gtmenu_nav_rects_built;
 extern PagePrevDrawnNode g_gtmenu_page_prev_drawn_node;
 
 void draw_page_text(void *ot, PageTextDrawNode **node_p);
@@ -67,23 +67,22 @@ void draw_page_nodes(void *ot, PageNode **head)
 }
 
 extern PageLayout g_gtmenu_page_layout;
-extern PageBounds g_gtmenu_page_default_bounds;
 
 void reset_page_layout(void)
 {
     g_gtmenu_page_layout.font.left = g_gtmenu_page_default_bounds.left;
     g_gtmenu_page_layout.font.right = g_gtmenu_page_default_bounds.right;
-    g_gtmenu_page_layout.f5C = g_gtmenu_page_default_bounds.top;
+    g_gtmenu_page_layout.top = g_gtmenu_page_default_bounds.top;
     g_gtmenu_page_layout.bottom = g_gtmenu_page_default_bounds.bottom;
-    g_gtmenu_page_layout.f38 = 0x00808080;
-    g_gtmenu_page_layout.f24 = 0x80;
-    g_gtmenu_page_layout.f30 = 0;
-    g_gtmenu_page_layout.link_color = 0x00800000;
-    g_gtmenu_page_layout.f2C = 0x00800080;
+    g_gtmenu_page_layout.bg_color = 0x00808080;
+    g_gtmenu_page_layout.link_color = 0x80;
+    g_gtmenu_page_layout.body_text_color = 0;
+    g_gtmenu_page_layout.active_link_color = 0x00800000;
+    g_gtmenu_page_layout.visited_link_color = 0x00800080;
     g_gtmenu_page_layout.cur_color = 0;
     g_gtmenu_page_layout.flags = 0;
-    g_gtmenu_page_layout.fB0 = 0;
-    *(int *)&g_gtmenu_page_layout.f78 = 0;
+    g_gtmenu_page_layout.table_cursor = 0;
+    *(int *)&g_gtmenu_page_layout.image_right = 0;
 }
 
 /* The page background texture: uploads a TIM to VRAM and draws it as SPRT tiles. */
@@ -193,3 +192,89 @@ void load_archive_image(int archive, int index, int x, int y, int w, int h)
     LoadImage(&r, buf);
     DrawSync(0);
 }
+
+/* Loads a page background: an archive's CLUT and six tiles into VRAM, then sets the background texture. */
+
+typedef struct {
+    short value;
+    short stride_pair;
+} BgTileField;
+
+extern BgTileField k_gtmenu_bg_tile_x_offsets[6];
+extern BgTileField k_gtmenu_bg_tile_y_offsets[6];
+extern BgTileField k_gtmenu_bg_tile_widths[6];
+extern BgTileField k_gtmenu_bg_tile_heights[6];
+extern BgTexRect g_gtmenu_bg_tex_rect;
+
+int load_background_image(const char *name, unsigned int clut_xy, unsigned int img_xy)
+{
+    void *archive;
+    int img_x;
+    int img_y;
+    int clut_x;
+    int clut_y;
+    int i;
+    int clut_x_slot;
+    BgTexRect *rect;
+    BackgroundTexture *tex;
+
+    archive = menu_img_load(name);
+    img_x = img_xy & 0xffff;
+    img_y = img_xy >> 16;
+    clut_x = clut_xy & 0xffff;
+    clut_y = clut_xy >> 16;
+    load_archive_image(archive, 0, clut_x, clut_y, 16, 1);
+    for (i = 0; i < 6; i++) {
+        load_archive_image(
+            archive,
+            i + 1,
+            img_x + k_gtmenu_bg_tile_x_offsets[i].value,
+            img_y + k_gtmenu_bg_tile_y_offsets[i].value,
+            k_gtmenu_bg_tile_widths[i].value,
+            k_gtmenu_bg_tile_heights[i].value);
+    }
+    heap_free(archive);
+    crt_memset(&g_gtmenu_bg_tex_state, 0, sizeof(g_gtmenu_bg_tex_state));
+    rect = &g_gtmenu_bg_tex_rect;
+    g_gtmenu_bg_tex_rect.w = 192;
+    g_gtmenu_bg_tex_rect.h = 480;
+    g_gtmenu_bg_tex_rect.x = img_x;
+    g_gtmenu_bg_tex_rect.y = img_y;
+    rect->mode = (rect->mode & ~7U) | 8U;
+    clut_x_slot = clut_x / 16;
+    tex = &g_gtmenu_bg_tex_state;
+    g_gtmenu_bg_tex_state.fade_flag = 1;
+    g_gtmenu_bg_tex_state.fade_timer = 2;
+    tex->u.b.clut_x = clut_x_slot;
+    tex->u.b.clut_y = clut_y;
+    tex->u.b.tp_x = img_x >> 6;
+    tex->u.b.tp_y = img_y >> 8;
+    tex->u.b.abr = 1;
+    tex->u.b.tp = 0;
+    return 0;
+}
+
+/* Loads a background TIM from menu_img.arc into VRAM and redraws the
+   background tiles. */
+#ifndef VERSION_EU
+int menu_img_load(char *name);
+void load_background_tim(int *tim, unsigned int clut_xy, unsigned int img_xy);
+void draw_background_tiles(int unused, short y_off);
+void heap_free(void *ptr);
+
+int load_and_draw_background_tim(int name, int clut_xy, int img_xy)
+{
+    int clut_pos;
+    int img_pos;
+    int tim;
+
+    clut_pos = (clut_xy & 0xffff) | (((unsigned int)clut_xy >> 0x10) << 0x10);
+    img_pos = (img_xy & 0xffff) | (((unsigned int)img_xy >> 0x10) << 0x10);
+    tim = menu_img_load(name);
+    load_background_tim(tim, clut_pos, img_pos);
+    heap_free(tim);
+    *(char *)&g_gtmenu_bg_redraw_flag = 0;
+    draw_background_tiles(0, 0);
+    return 0;
+}
+#endif

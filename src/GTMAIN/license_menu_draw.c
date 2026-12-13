@@ -5,7 +5,6 @@
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern char k_gtmain_str_try_session[];
 extern char k_gtmain_fmt_decimal[];
-extern char k_gtmain_fmt_session_num[];
 #endif
 
 char k_gtmain_license_tier_icon_tim[288] = {
@@ -101,7 +100,6 @@ void draw_license_test_badge(int ot, int x, int y, int col, int n)
 #endif
 
 extern char g_gtmain_quick_menu_state[];
-extern char g_gtmain_str_results_title[];
 int license_test_names(void);
 int menu_palette_color(int index, int level);
 int menu_pulse_channel(int channel, int scale);
@@ -130,7 +128,12 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
     int n;
     int width;
     const char *label;
-    signed char *state;
+    struct LicenseBadgeState {
+        char before_session[11];
+        signed char session;
+        signed char session_count;
+        signed char badge_count;
+    } *state;
     signed char count;
 
     draw_license_header(ot, x, y, alpha);
@@ -164,8 +167,8 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
     }
     gray = (alpha >> 3) & 255;
     draw_rect_poly(ot, &box, gray | gray << 8 | ((alpha >> 2) & 255) << 16);
-    state = (signed char *)g_gtmain_quick_menu_state;
-    count = state[13];
+    state = (struct LicenseBadgeState *)g_gtmain_quick_menu_state;
+    count = state->badge_count;
     n = count;
     {
     int half;
@@ -181,7 +184,7 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
             draw_license_test_badge(ot, dx - center, y + 62, alpha, i);
 #endif
             i++;
-            count = state[13];
+            count = state->badge_count;
             dx += 24;
         } while (i < count);
     }
@@ -189,7 +192,7 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
     half = alpha >> 1;
     on = g_gtmain_license_session_menu.selected == 2;
     active = on;
-    session = state[11];
+    session = state->session;
     font_set_tint(menu_gray_color(half));
 #if defined(VERSION_US) || defined(VERSION_EU)
     label = g_gtmain_str_results_title + 0x2c8;

@@ -8,7 +8,6 @@
 
 /* Loads the arcade course's best lap and best total time. */
 
-
 void load_arcade_records(void)
 {
     struct TimeRecord *best = ((struct TimeRecord (*)[2])g_gtmain_arcade_progress_records)[g_gtmain_course_ranking_idx];
@@ -16,17 +15,6 @@ void load_arcade_records(void)
     g_gtmain_best_total_record_ms = best[1].time;
     g_gtmain_best_lap_record_ms = best[0].time;
 }
-
-extern int g_gtmain_arcade_class_idx;
-extern short g_gtmain_race_lap_limit;
-extern int next_exe;
-extern unsigned char g_gtmain_course_ranking_idx;
-extern char g_gtmain_player_finish_rank;
-extern int g_gtmain_best_lap_record_ms;
-extern int g_gtmain_best_total_record_ms;
-extern int g_gtmain_new_best_lap_flag;
-extern int g_gtmain_new_total_record_flag;
-extern char g_gtmain_arcade_progress_records[];
 
 struct SavePlayer {
     int before_record_padding;
@@ -108,10 +96,6 @@ int arcade_race_result(void)
     return mask;
 }
 
-extern int replay_mode;
-extern short g_gtmain_finish_phase;
-extern short g_gtmain_finish_phase_timer;
-extern int frame_rate;
 void sort_race_standings(void);
 void record_player_positions(void);
 
@@ -141,9 +125,6 @@ void arcade_finish(void)
     }
 }
 
-extern unsigned short g_gtmain_car0_finish_place;
-extern char g_gtmain_mirror_render_enable;
-extern unsigned char g_gtmain_session_exit_code;
 void play_xa_track(int track_id, int loop);
 void finish_input_recording(void);
 int choice_box_update_input(void);
@@ -245,7 +226,6 @@ int arcade_draw(void)
 
 /* Loads the course's best lap and best total time from the arcade or GT HiFi time attack rankings. */
 
-
 void load_time_attack_records(int hifi)
 {
     struct TimeRecord *ranking;
@@ -258,10 +238,6 @@ void load_time_attack_records(int hifi)
     g_gtmain_best_total_record_ms = ranking[1].time;
     g_gtmain_best_lap_record_ms = ranking[0].time;
 }
-
-extern char g_gtmain_arcade_time_attack_rankings[];
-extern char g_gtmain_sim_time_attack_rankings[];
-extern char g_gtmain_replay_primary_buf[];
 
 int time_attack_result(int is_hifi)
 {
@@ -316,7 +292,6 @@ int time_attack_result(int is_hifi)
 }
 
 /* End of a time-attack run: starts the finish banner countdown (7 s JP, 8 s West). */
-
 
 void time_attack_finish(void)
 {
@@ -402,7 +377,6 @@ int battle_result(void)
 }
 
 /* End of a two-player battle: starts the finish banner countdown (7 s JP, 8 s West). */
-
 
 void battle_finish(void)
 {

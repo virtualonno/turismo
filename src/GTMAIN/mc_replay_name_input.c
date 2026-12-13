@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stddef.h>
 #include "keyboard_input.h"
 #include "gtmain_internal.h"
 #include "replay_file.h"
@@ -45,9 +46,9 @@ int mc_replay_find_free_block(ReplayFileHeader *file, int block)
 void mc_replay_entry_set(char *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode,
                          int course, int time, int exec_mode, int mode_detail, int edc)
 {
-    char *dir = card_buf + 512;
-    int off = slot * 52;
-    ReplayDirEntry *entry = (ReplayDirEntry *)(dir + off + 8);
+    char *dir = (char *)&((ReplayFileHeader *)card_buf)->dir;
+    int off = slot * sizeof(ReplayDirEntry);
+    ReplayDirEntry *entry = (ReplayDirEntry *)(dir + off + offsetof(ReplayDir, entries));
 
     entry->first_block = first_block;
     entry->blocks = blocks;
@@ -58,7 +59,7 @@ void mc_replay_entry_set(char *card_buf, int slot, int first_block, int blocks, 
     entry->exec_mode = exec_mode;
     entry->mode_detail = mode_detail;
     entry->edc = edc;
-    crt_strcpy(dir + (off + 8), name);
+    crt_strcpy(dir + (off + offsetof(ReplayDir, entries)), name);
 }
 
 /* Sets the name of one replay in a memory-card replay file's directory. */
@@ -178,11 +179,11 @@ void replay_dir_replace(int card_buf, int name, int size, int idx, int car_id, i
 
 int mc_replay_get_block(char *buf, int entry_idx, int block_idx)
 {
-    struct Sub *p = (struct Sub *)(buf + 512);
-    int cur = p->items[entry_idx].next;
+    ReplayDir *p = &((ReplayFileHeader *)buf)->dir;
+    int cur = p->entries[entry_idx].first_block;
     int i;
     for (i = 0; i < block_idx; i++) {
-        cur = p->tbl[cur];
+        cur = p->fat[cur];
         if (cur == -1) {
             return -1;
         }

@@ -16,9 +16,6 @@ void disp_set_vsync_mode(int mode)
 
 /* Display: set both draw environments' background clear and its colour. */
 
-
-extern DispState g_disp_state;
-
 void disp_set_clear_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b)
 {
     DispState *disp = &g_disp_state;

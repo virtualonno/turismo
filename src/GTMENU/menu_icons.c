@@ -1,3 +1,4 @@
+#include "tim_block.h"
 #include "heap.h"
 #include "gtmenu_internal.h"
 
@@ -88,14 +89,14 @@ void load_menu_icons(void)
     for (i = 0; i < 25; i++) {
 #endif
         char *cur = p;
-        int sz = ((int *)p)[2];
+        int sz = ((TimFile *)p)->first.bnum;
         MenuIconCoord pt1 = g_gtmenu_sys_icon_clut_coords[i];
         MenuIconCoord pt2 = g_gtmenu_sys_icon_tex_coords[i];
 
         p += 8;
         p += sz;
         upload_tim_image(cur, pt1.x | (pt1.y << 16), -1, pt2.x | (pt2.y << 16), -1, 0);
-        p += *(int *)p;
+        p += ((TimBlock *)p)->bnum;
     }
     heap_free(buf);
 }

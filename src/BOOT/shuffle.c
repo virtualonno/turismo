@@ -29,7 +29,8 @@ void init_pad_bindings(PadBindings *bindings)
     }
 }
 
-unsigned int g_boot_pad_mgr_state[25];
+int g_boot_prim_buf_end;
+int g_boot_prim_buf_base[2];
 
 /* Sets up the CD file load that cd_load_poll then steps. */
 
@@ -43,6 +44,3 @@ void cd_load_start(char *filename, void *dst, unsigned int sector_off, unsigned 
     req->sector_off = sector_off;
     req->max_size = max_size;
 }
-
-int g_boot_session_vsync_ticks;
-int g_boot_global_vsync_ticks;

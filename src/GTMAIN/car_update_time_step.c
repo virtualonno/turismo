@@ -1,4 +1,6 @@
+#include "step_scratch.h"
 #include "car_physics.h"
+#include "psx_hw.h"
 #include "gtmain_internal.h"
 #include "gt_phys_math.h"
 
@@ -39,7 +41,7 @@ void ai_update_catchup(CarPhys *neighbour, CarPhys *car)
 
     car_progress_diff(neighbour, car, &lap_diff, &pos_diff);
     trailing = lap_diff > 0 ? 1 : lap_diff < 0 ? 0 : pos_diff > 0;
-    switch (*(unsigned char *)&g_gtmain_ai_rubberband_mode) {
+    switch (g_gtmain_boost_and_tire_tune_bytes[2]) {
     case AI_RUBBERBAND_GRIP:
         if (trailing) {
             if (g_gtmain_ai_trail_boost_max_q12 == 0) {
@@ -108,9 +110,6 @@ void ai_update_catchup(CarPhys *neighbour, CarPhys *car)
     }
 }
 
-extern int g_gtmain_phys_dt_fixed;
-extern int frame_rate;
-
 void car_update_time_step(CarPhys *car)
 {
     if (car->mass == 4096) {
@@ -121,13 +120,6 @@ void car_update_time_step(CarPhys *car)
         car->inv_dt = (frame_rate << 24) / car->mass;
     }
 }
-
-extern unsigned char g_gtmain_coll_corner_valid[2][6][5][4];
-extern int g_gtmain_coll_local_corners[2][6][5][4][2];
-extern short g_gtmain_coll_toi_frac[6][5];
-extern signed char g_gtmain_coll_contact_edge[6][5];
-extern signed char g_gtmain_coll_contact_face[6][5];
-extern int g_gtmain_coll_buf_idx;
 
 void car_collision_reset(void)
 {
@@ -371,14 +363,6 @@ typedef struct {
     short norm_align_padding;
 } CollWork;
 
-typedef struct {
-    char pad[0xb4];
-    int a[4];
-    int b[4];
-} ScratchPad;
-
-#define SPAD ((ScratchPad *)0x1f800000)
-
 enum {
     COLL_FACE_POS_X = 0,
     COLL_FACE_NEG_X = 1,
@@ -535,27 +519,27 @@ void car_collision_resolve(CarSlot *cars, int count)
                         work.disp[k] = (g_gtmain_phys_dt_fixed * FMUL(pen, work.vec[k])) / 65536;
                     }
 
-                    SPAD->a[0] = -FMUL(wA, work.disp[0]);
-                    SPAD->a[1] = -FMUL(wA, work.disp[1]);
-                    SPAD->a[2] = -FMUL(wA, work.disp[2]);
-                    SPAD->b[0] = FMUL(wB, work.disp[0]);
-                    SPAD->b[1] = FMUL(wB, work.disp[1]);
-                    SPAD->b[2] = FMUL(wB, work.disp[2]);
-                    SPAD->a[3] = 0;
-                    SPAD->b[3] = 0;
+                    STEP_SCRATCH->delta[0][0] = -FMUL(wA, work.disp[0]);
+                    STEP_SCRATCH->delta[0][1] = -FMUL(wA, work.disp[1]);
+                    STEP_SCRATCH->delta[0][2] = -FMUL(wA, work.disp[2]);
+                    STEP_SCRATCH->delta[1][0] = FMUL(wB, work.disp[0]);
+                    STEP_SCRATCH->delta[1][1] = FMUL(wB, work.disp[1]);
+                    STEP_SCRATCH->delta[1][2] = FMUL(wB, work.disp[2]);
+                    STEP_SCRATCH->delta[0][3] = 0;
+                    STEP_SCRATCH->delta[1][3] = 0;
 
                     sn = (short)(work.norm[0] >> 3);
-                    SPAD->a[0] -= FMUL(wA, sn);
-                    SPAD->b[0] += FMUL(wB, sn);
+                    STEP_SCRATCH->delta[0][0] -= FMUL(wA, sn);
+                    STEP_SCRATCH->delta[1][0] += FMUL(wB, sn);
                     sn = (short)(work.norm[1] >> 3);
-                    SPAD->a[1] -= FMUL(wA, sn);
-                    SPAD->b[1] += FMUL(wB, sn);
+                    STEP_SCRATCH->delta[0][1] -= FMUL(wA, sn);
+                    STEP_SCRATCH->delta[1][1] += FMUL(wB, sn);
                     sn = (short)(work.norm[2] >> 3);
-                    SPAD->a[2] -= FMUL(wA, sn);
-                    SPAD->b[2] += FMUL(wB, sn);
+                    STEP_SCRATCH->delta[0][2] -= FMUL(wA, sn);
+                    STEP_SCRATCH->delta[1][2] += FMUL(wB, sn);
 
-                    rA = car_advance_check_wall(carA, SPAD->a, &outA, ADVANCE_PUSH);
-                    rB = car_advance_check_wall(carB, SPAD->b, &outB, ADVANCE_PUSH);
+                    rA = car_advance_check_wall(carA, STEP_SCRATCH->delta[0], &outA, ADVANCE_PUSH);
+                    rB = car_advance_check_wall(carB, STEP_SCRATCH->delta[1], &outB, ADVANCE_PUSH);
                     if (rA != 0 && rB == 0) {
                         int p = wA * outA;
                         int sc = p / 4096;
@@ -993,11 +977,11 @@ void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsi
             acc -= return_term >> 12;
         }
         {
-            int d1 = acc * *(volatile int *)0x1f800000;
+            int d1 = acc * *(volatile int *)PSX_SCRATCHPAD_ADDR;
             int d2, prev;
             if (d1 < 0) d1 += 65535;
             car->steer_vel += d1 >> 16;
-            d2 = car->steer_vel * *(volatile int *)0x1f800000;
+            d2 = car->steer_vel * *(volatile int *)PSX_SCRATCHPAD_ADDR;
             prev = car->steer_angle;
             if (d2 < 0) d2 += 65535;
             next_steer = prev + (d2 >> 16);
@@ -1138,9 +1122,9 @@ void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsi
 
 void car_set_notice(CarPhys *car, int notice, int timer)
 {
-    if (timer != 0 || car->timer_7ad == 0) {
-        car->f7ac = notice;
-        car->timer_7ad = timer;
+    if (timer != 0 || car->notice_timer == 0) {
+        car->notice = notice;
+        car->notice_timer = timer;
     }
 }
 
@@ -1176,7 +1160,7 @@ void car_cache_step_deltas(CarSlot *cars, int count)
     for (i = 0; i < count; i++) {
         CarPhys *car = &cars[i].phys;
         /* the scratchpad's step delta {x, z, height, yaw} for car i */
-        int *delta = ((int (*)[4])0x1f8000b4)[i];
+        int *delta = STEP_SCRATCH->delta[i];
         SCRATCH_STEP_TIME = car->dt;
         delta[0] = (car->vel[0] * SCRATCH_STEP_TIME) / 65536;
         delta[1] = (car->vel[1] * SCRATCH_STEP_TIME) / 65536;

@@ -4,9 +4,9 @@
 #include "gtmenu_internal.h"
 
 typedef struct {
-    unsigned short f0;
-    unsigned short f2;
-    int f4;
+    unsigned short ot_len;
+    unsigned short pad_02;
+    int prim_buf_size;
 } MenuGfxPoolConfig;
 
 extern MenuGfxPoolConfig g_gtmenu_gfx_pool_config;
@@ -20,7 +20,6 @@ void page_pulse_reset(void);
 void init_menu_display(void)
 {
     short rect[4];
-    char *p;
 
     rect[1] = 0;
     rect[0] = 0;
@@ -38,14 +37,12 @@ void init_menu_display(void)
 #else
     rect[3] = 480;
 #endif
-    p = g_gtmenu_disp_draw0_isbg;
-    p[92] = 0;
-    p[0] = 0;
+    g_gtmenu_disp_draw0_isbg[0] = g_gtmenu_disp_draw0_isbg[92] = 0;
     disp_reset_and_apply();
     DrawSync(0);
     ClearImage(rect, 0, 0, 0);
     DrawSync(0);
-    init_menu_ot_pools(g_gtmenu_gfx_pool_config.f0, g_gtmenu_gfx_pool_config.f4);
+    init_menu_ot_pools(g_gtmenu_gfx_pool_config.ot_len, g_gtmenu_gfx_pool_config.prim_buf_size);
     upload_kanji_vram();
     load_menu_fonts(14);
 #ifdef VERSION_WEST

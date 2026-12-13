@@ -3,8 +3,6 @@
 
 /* Ordering-table pool: links a node in by priority if its slice still fits, then rebuilds the pool. */
 
-extern struct OtPool g_ot_pool_state;
-
 int ot_register(struct OtNode *node)
 {
     int inserted;

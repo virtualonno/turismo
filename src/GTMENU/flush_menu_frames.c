@@ -22,11 +22,6 @@ void flush_menu_frames(void)
     }
 }
 
-extern MenuPageDocState g_gtmenu_page_doc_list;
-extern short g_gtmenu_title_idle_frames;
-extern unsigned short g_gtmenu_cur_page_id;
-extern char g_gtmenu_cursor_vis_flags[4];
-
 void free_link_area_groups(void);
 void append_page_text(PageNode **list, char *text, int len);
 void page_widgets_instantiate(void);
@@ -107,7 +102,7 @@ void load_menu_page(char *page_name)
         }
         *(PageNodeList **)&g_gtmenu_page_doc_list = doc;
         g_gtmenu_cursor_vis_flags[0] = 0;
-        if (((unsigned char *)g_gtmenu_cursor_vis_flags)[2] != 0) {
+        if ((unsigned char)g_gtmenu_cursor_vis_flags[2] != 0) {
             set_cursor_visibility(0, 0);
             reset_cursor_timer();
         }

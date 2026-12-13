@@ -1,3 +1,4 @@
+#include "iso9660.h"
 #include "gt_crt.h"
 #include <sys/types.h>
 #include <libcd.h>
@@ -8,7 +9,6 @@
 extern int g_gtos_iso_cached_file_lba;
 void *g_gtmain_cd_sector_dest_ptr = 0;
 signed char g_gtos_iso_walk_state = ISO_WALK_IDLE;
-extern char g_gtos_cd_cached_dir_path[];
 
 int iso_dir_walk_sector_cb(void)
 {
@@ -26,16 +26,16 @@ int iso_dir_walk_sector_cb(void)
     switch (state) {
     case ISO_WALK_PVD:
         {
-            unsigned char *p = g_iso_sector_buf;
-            int type = p[0];
-            if (type == 255 || strncmp((const char *)(p + 1), "CD001", 5) != 0) {
+            const IsoVolumeDescriptor *p = (const IsoVolumeDescriptor *)g_iso_sector_buf;
+            int type = p->type;
+            if (type == 255 || strncmp(p->identifier, "CD001", 5) != 0) {
                 iso_dir_reset_gtos();
                 state = ISO_WALK_IDLE;
                 ret = 1;
             } else {
                 if (type == 1) {
                     do {
-                        int lba = (*(struct { int w; } __attribute__((packed)) *)(p + 158)).w;
+                        int lba = p->root.lba;
                         ent = g_gtos_iso_dir_meta_ptr;
                         g_gtos_cd_read_cur_lba = lba;
                     } while (0);
@@ -66,7 +66,7 @@ int iso_dir_walk_sector_cb(void)
                 ent = iso_find_dir_entry(name, 1, buf);
                 if (ent != 0) {
                     do {
-                        g_gtos_cd_read_cur_lba = (*(struct { int w; } __attribute__((packed)) *)(ent + 2)).w;
+                        g_gtos_cd_read_cur_lba = ((DirRec *)ent)->lba;
                     } while (0);
                     g_gtmain_cd_sector_dest_ptr = g_iso_sector_buf;
                     break;
@@ -106,4 +106,3 @@ int iso_dir_lookup_cache(char *dir_path)
     crt_strcpy(g_gtos_cd_cached_dir_path, dir_path);
     return -1;
 }
-

@@ -24,7 +24,6 @@ struct MenuHdr;
 extern struct MenuHdr g_gtos_quick_arcade_menu;
 extern char g_gtos_arcade_difficulty_screen[];
 extern char g_gtos_2p_machine_select_screen[];
-extern struct GTScreenDescriptor g_gtos_mc_screen_desc;
 extern void *k_gtos_clear_info_screen_desc[];
 struct ScrollMenu;
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
@@ -158,7 +157,6 @@ int arcade_top_return(void)
 
 /* Arcade difficulty screen: a chosen level opens the maker select screen, cancel backs out. */
 
-extern struct MenuHdr g_gtos_arcade_difficulty_menu;
 extern signed char g_gtos_menu_cmd_selection;
 
 int arcade_level_update(void)

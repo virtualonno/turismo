@@ -70,7 +70,7 @@ char *mc_format_path_gtmenu(char *dst, char *name)
     return dst;
 }
 
-extern int g_gtmenu_mc_open_fd;
+static int g_gtmenu_mc_open_fd;
 
 int mc_open_file_gtmenu(int filename, int open_mode)
 {
@@ -182,7 +182,6 @@ int mc_poll_state_gtmenu(void)
 }
 
 extern int g_gtmenu_mc_wait_idle_cb;
-extern unsigned short g_mc_port_state;
 int mc_poll_state_gtmenu(void);
 
 int mc_wait_idle_gtmenu(void)

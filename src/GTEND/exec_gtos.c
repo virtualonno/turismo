@@ -6,7 +6,6 @@
 #include <libetc.h>
 #include "gtend_internal.h"
 
-extern GtosSpuStateBuf g_gtend_gtos_state;
 void gtosExit(GtosSpuState *state);
 
 void exec_gtos(void)

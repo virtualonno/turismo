@@ -1,7 +1,9 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
+#include "psx_hw.h"
+
 unsigned int timer_seed_west(void)
 {
-    volatile unsigned short *cnt = (volatile unsigned short *)0x1f801120;
+    volatile unsigned short *cnt = (volatile unsigned short *)RCNT2_COUNT_ADDR;
     unsigned int v = *cnt;
 
     v ^= *cnt << 6;

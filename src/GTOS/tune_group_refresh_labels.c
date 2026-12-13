@@ -17,8 +17,6 @@
 #define PART_DATA g_gtos_jp_shared_scratch_buf
 #endif
 
-extern char g_tune_empty[];
-
 extern char k_gt_tune_lbl_tires[];
 extern char k_gt_tune_lbl_brake_type[];
 extern char k_gt_tune_lbl_brake_controller[];
@@ -363,7 +361,7 @@ static unsigned char *k_gtos_tune_group_types[4] = {
     k_gtmain_tune_suspension_cat_ids, k_gtmain_tune_engine_cat_ids, k_gtmain_tune_drivetrain_cat_ids, k_gtmain_tune_aspiration_cat_ids,
 };
 static unsigned char k_gtos_tune_group_counts[4] = { 0x06, 0x03, 0x04, 0x02 };
-extern int k_gtmain_car_part_field_offsets;
+extern unsigned char k_gtmain_car_part_slot_offsets[];
 extern int CURRENT_CAR;
 extern unsigned char DEFAULT_PARTS;
 #if defined(VERSION_US)
@@ -379,7 +377,7 @@ void tune_group_refresh_labels(int group)
 {
     /* preserves original 8-byte stack frame padding */
     char scratch[8];
-    int offsets = (int)&k_gtmain_car_part_field_offsets;
+    int offsets = (int)(k_gtmain_car_part_slot_offsets - 15);
     char *data = PART_DATA;
     int count = k_gtos_tune_group_counts[group];
     struct PartLabelLink *firstLink = k_gtos_tune_group_links[group];

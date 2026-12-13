@@ -186,7 +186,6 @@ void save_unpack_car_ids(GarageSave *save)
 }
 
 #ifndef VERSION_US
-extern char g_gtmenu_save_payload[];
 void save_unpack_car_ids(GarageSave *save);
 void *crt_memcpy(void *dst, const void *src, unsigned int n);
 
