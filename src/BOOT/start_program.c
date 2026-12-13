@@ -1,12 +1,11 @@
 /* Starts the next program from the image loaded at src. */
-#include <sys/types.h>
+#include "exec_image.h"
 #include <libapi.h>
 #include "cd_toc.h"
 #include "ordering_table.h"
 #include "gt_crt.h"
 #include "boot_internal.h"
 static int program_stack = 0x801fff00;
-int exec_image();
 
 void start_program(char *src)
 {
@@ -15,7 +14,7 @@ void start_program(char *src)
     EnterCriticalSection();
     FlushCache();
     crt_memcpy(code, exec_image, sizeof(code));
-    ((void (*)())code)(src, program_stack);
+    ((ExecImage *)code)((u_long *)src, program_stack);
 }
 
 struct OtPool g_boot_ot_pool_state;

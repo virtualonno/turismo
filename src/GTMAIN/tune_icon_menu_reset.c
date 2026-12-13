@@ -15,8 +15,6 @@ void tune_icon_menu_reset(TuneIconScrollMenu *menu)
     menu->anim_dir = TUNE_ICON_ANIM_NONE;
 }
 
-int menu_step_cursor(unsigned short buttons, int value, int count, int dec_mask, int inc_mask, int sound, int wrap);
-
 int tune_icon_menu_input(MenuCursor *menu, PadState *pad)
 {
     int result;
@@ -33,15 +31,11 @@ int tune_icon_menu_input(MenuCursor *menu, PadState *pad)
         result = -2;
     } else {
         buttons |= pad->rep;
-        menu->cursor = menu_step_cursor(buttons, cursor, menu->count, 0x10, 0x40, 0, 0);
+        menu->cursor = menu_step_cursor(buttons, cursor, menu->count, 0x10, 0x40, MENU_SFX_CURSOR, 0);
     }
     return result;
 }
 
-int menu_palette_color(int index, int level);
-int menu_pulse_channel(int channel, int scale);
-void draw_arrow_up(int ot, int x, int y, int color);
-void draw_arrow_down(int ot, int x, int y, int color);
 void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
 void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
@@ -156,8 +150,6 @@ void setup_page_reset(struct SetupPage *page)
     page->selected = 0;
 }
 
-void menu_play_sfx(int sfx_id);
-
 int setup_page_select(struct SetupPage *page, PadState *pad)
 {
     struct ScrollMenuItem *items;
@@ -166,12 +158,12 @@ int setup_page_select(struct SetupPage *page, PadState *pad)
     int cancel;
 
     items = page->items;
-    page->selected = menu_step_cursor(pad->trig | pad->rep, page->selected, page->select_count, 0x10, 0x40, 0, 1);
+    page->selected = menu_step_cursor(pad->trig | pad->rep, page->selected, page->select_count, 0x10, 0x40, MENU_SFX_CURSOR, 1);
     buttons = pad->trig;
     result = -1;
     if (buttons & 0x6000) {
         if (items[page->selected].flags & 0x20) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             cancel = buttons & 0x9000;
         } else {
             result = page->selected;
@@ -186,7 +178,6 @@ int setup_page_select(struct SetupPage *page, PadState *pad)
     return result;
 }
 
-int menu_gray_color(int level);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
@@ -216,8 +207,6 @@ typedef struct {
     signed char f8, f9;
 } SetupPairRow;
 
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void tune_value_text_draw(unsigned int *ot, int x, int y, int value, int places, int icon, int shade, int align);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 int setup_row_pair_draw(int layer, SetupPairRow *row, int x, int y, int color, int alpha)
@@ -402,7 +391,6 @@ static int setup_row_text_draw(int layer, const char **text, int x, int y, int c
 }
 
 static int setup_row_text_draw(int layer, const char **text, int x, int y, int color);
-void font_set_mode(int mode);
 void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 typedef union {

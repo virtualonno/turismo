@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #if defined(VERSION_US) || defined(VERSION_EU)
 #include <stdio.h>
 #include <string.h>
@@ -162,7 +163,6 @@ done:
 
 extern int g_gtos_mc_busy_vsync_cb;
 extern char g_gtos_mc_save_area[];
-extern struct MemoryCardState g_gtos_mc_op_ctx;
 void mc_init_save_header(void);
 
 int mc_setup_auto_load(void)
@@ -302,16 +302,12 @@ int auto_load_enter(void)
 #include "screen_rect.h"
 
 struct GTScreenDescriptor;
-int menu_stack_push(struct GTScreenDescriptor *screen);
-void menu_play_sfx(int index);
 void shell_xa_poll(void);
 void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 void *add_tpage_prim(unsigned int *ot, unsigned short mode);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 #ifdef VERSION_EU
 extern signed char g_gtos_lang_select_state_us[];
-extern struct GTScreenDescriptor g_gtos_exit_screen;
 extern struct InputState *g_gtos_eu_active_input_state_ptr;
 
 int language_select_update(void)
@@ -325,18 +321,18 @@ int language_select_update(void)
     if (input->active) {
         buttons = input->pressed | input->repeated;
         if (buttons & 0x6000) {
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             result = 3;
             menu_stack_push(&g_gtos_exit_screen);
         } else {
             if (buttons & 0x10) {
-                menu_play_sfx(0);
+                menu_play_sfx(MENU_SFX_CURSOR);
                 if (--g_gtos_lang_select_state_us[0] <= 0) {
                     g_gtos_lang_select_state_us[0] = 5;
                 }
             }
             if (buttons & 0x40) {
-                menu_play_sfx(0);
+                menu_play_sfx(MENU_SFX_CURSOR);
                 if (++g_gtos_lang_select_state_us[0] >= 6) {
                     g_gtos_lang_select_state_us[0] = 1;
                 }
@@ -375,7 +371,6 @@ int language_select_draw_eu(unsigned int *ot, int x, int y, int fb_y, int fade)
 
 #ifdef VERSION_US
 extern signed char g_gtos_lang_select_state_us[];
-extern struct GTScreenDescriptor g_gtos_exit_screen;
 extern struct InputState *g_gtos_us_active_input_state_ptr;
 
 int language_select_update(void)
@@ -389,18 +384,18 @@ int language_select_update(void)
     if (input->active) {
         buttons = input->pressed | input->repeated;
         if (buttons & 0x6000) {
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             result = 3;
             menu_stack_push(&g_gtos_exit_screen);
         } else {
             if (buttons & 0x10) {
-                menu_play_sfx(0);
+                menu_play_sfx(MENU_SFX_CURSOR);
                 if (--g_gtos_lang_select_state_us[0] <= 0) {
                     g_gtos_lang_select_state_us[0] = 5;
                 }
             }
             if (buttons & 0x40) {
-                menu_play_sfx(0);
+                menu_play_sfx(MENU_SFX_CURSOR);
                 if (++g_gtos_lang_select_state_us[0] >= 6) {
                     g_gtos_lang_select_state_us[0] = 1;
                 }
@@ -455,7 +450,6 @@ int language_select_enter(void)
 extern char g_gtos_localized_text_buf[];
 extern unsigned char g_gtos_eu_selected_language;
 extern char g_gtos_eu_shared_scratch_buf[];
-extern char g_gtos_eu_mc_save_area[];
 struct ArchiveHeader;
 void cd_set_mode(unsigned char mode);
 void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
@@ -496,10 +490,7 @@ void language_select_load(void)
 #if defined(VERSION_US) || defined(VERSION_EU)
 #include <sys/types.h>
 #include <stdio.h>
-extern signed char g_gtos_lang_select_state_us[];
-extern char g_gtos_lang_select_skip_flag;
 #ifdef VERSION_US
-extern const char k_gtos_lang_screen_empty_title_us[];
 int auto_load_update(void);
 int auto_load_draw(unsigned int *ot, int x, int y, int draw_state, int fade);
 int auto_load_enter(void);
@@ -516,7 +507,6 @@ void *g_gtos_lang_select_screen_us[7] = {
     (void *)language_select_enter, (void *)menu_screen_noop, (void *)0xf
 };
 #else
-extern const char k_gtos_lang_screen_empty_title_us[];
 int auto_load_update(void);
 int auto_load_draw(unsigned int *ot, int x, int y, int draw_state, int fade);
 int auto_load_enter(void);

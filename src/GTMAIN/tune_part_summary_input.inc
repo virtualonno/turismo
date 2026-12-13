@@ -23,7 +23,6 @@ extern unsigned char k_gtmain_tune_suspension_cat_ids[], k_gtmain_tune_engine_ca
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_tune_empty[4];
 #else
 char g_tune_empty[4] = "";
 #endif
@@ -48,19 +47,9 @@ extern unsigned char k_gtmain_tune_drivetrain_icon_ids[4];
 extern unsigned char k_gtmain_tune_aspiration_icon_ids[4];
 
 extern void tune_part_groups_refresh(void), menu_bgm_poll(void);
-extern void menu_set_fade_speed(int), menu_play_sfx(int);
-extern int tune_icon_menu_input(MenuCursor *menu, PadState *pad);
 struct SetupPage;
-extern int setup_page_select(struct SetupPage *page, PadState *pad);
 struct PartSlotState;
-struct PartSlot;
-extern void tune_populate_part_slots(struct PartSlotState *state, struct PartSlot *slots, int slotCount, int category);
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_str_tune_change_parts_title[];
-#else
-extern unsigned char k_gtmain_jp_change_parts_title[];
-#endif
+extern void tune_populate_part_slots(struct PartSlotState *state, struct PartLabel *slots, int slotCount, int category);
 
 struct MenuScreen g_gtmain_part_list_screen_desc = {
     0x200,
@@ -118,12 +107,12 @@ int tune_part_summary_input(void)
             menu_set_fade_speed(0);
             switch (tune_icon_menu_input((MenuCursor *)&g_gtmain_change_parts_group_cursor, (PadState *)input->selection)) {
             case SCROLL_MENU_CANCEL:
-                menu_play_sfx(2);
+                menu_play_sfx(MENU_SFX_BACK);
                 result = 1;
                 break;
             case SCROLL_MENU_NONE:
                 if (input->pressed & 0x400) {
-                    menu_play_sfx(1);
+                    menu_play_sfx(MENU_SFX_SLIDE);
                     result = 5;
                     menu_stack_replace(&tune_setup_screen);
                     *state = 0;
@@ -133,7 +122,7 @@ int tune_part_summary_input(void)
                     break;
                 /* fall through */
             default:
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 setup_page_reset((struct SetupPage *)tune_group_menu(((MenuCursor *)&g_gtmain_change_parts_group_cursor)->cursor));
                 *(char *)&g_gtmain_tune_submenu_state = 1;
                 break;
@@ -146,7 +135,7 @@ int tune_part_summary_input(void)
                         (PadState *)input->selection)) {
             case SCROLL_MENU_NONE:
                 if (input->pressed & 0x400) {
-                    menu_play_sfx(1);
+                    menu_play_sfx(MENU_SFX_SLIDE);
                     result = 5;
                     menu_stack_replace(&tune_setup_screen);
                     *state = 0;
@@ -156,7 +145,7 @@ int tune_part_summary_input(void)
                     break;
                 /* fall through */
             case SCROLL_MENU_CANCEL:
-                menu_play_sfx(3);
+                menu_play_sfx(MENU_SFX_CANCEL);
                 *(char *)&g_gtmain_tune_submenu_state = 0;
                 break;
             default:
@@ -199,12 +188,12 @@ int tune_part_summary_input(void)
                     extra = k_gtmain_tune_aspiration_cat_ids[index];
                     break;
                 }
-                tune_populate_part_slots((struct PartSlotState *)item, (struct PartSlot *)g_gtmain_tune_part_rows, value, extra);
+                tune_populate_part_slots((struct PartSlotState *)item, (struct PartLabel *)g_gtmain_tune_part_rows, value, extra);
                 g_gtmain_tune_part_category_id = extra;
                 menu->item = item;
                 menu->value = value;
                 menu->capped = value;
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 result = 3;
                 menu_stack_push((struct GTScreenDescriptor *)&g_gtmain_part_list_screen_desc);
                 break;
@@ -213,4 +202,3 @@ int tune_part_summary_input(void)
     }
     return result;
 }
-

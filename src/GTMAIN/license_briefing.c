@@ -151,11 +151,11 @@ void update_license_screen(void)
 
 struct LicenseTimeTargets {
     unsigned int before_bronze_padding[3];
-    unsigned int fc;
+    unsigned int bronze_time;
     unsigned int before_silver_padding[6];
-    unsigned int f28;
+    unsigned int silver_time;
 };
-int race_ctrl_check_car(CarPhys *);
+int race_ctrl_check_car(CarPhys *car);
 
 void evaluate_license_test_result(void)
 {
@@ -180,8 +180,8 @@ void evaluate_license_test_result(void)
     }
     lic = current_license_time_targets();
     test = current_license_test();
-    t_silver = lic->f28;
-    t_bronze = lic->fc;
+    t_silver = lic->silver_time;
+    t_bronze = lic->bronze_time;
     t_gold = test->time_limit;
     if (t_silver == 0) {
         t_silver = t_gold;

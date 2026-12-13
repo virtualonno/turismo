@@ -4,6 +4,7 @@
 #include "course_line.h"
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
+#include "wall_probe.h"
 
 /* Chassis height floor and vertical state reset. */
 
@@ -150,8 +151,8 @@ void update_car_suspensions(CarSlot *cars, int count)
         CarPhys *car = &cars[i].phys;
         CarCfg *cfg = &car->cfg;
         if (car->state != CAR_PHYS_INACTIVE) {
-            if (car->timer_0c >= 2) {
-                int h = pit_jack_lift_height(car->timer_0c, &mode);
+            if (car->pit_stop_timer >= 2) {
+                int h = pit_jack_lift_height(car->pit_stop_timer, &mode);
                 if (car_apply_body_height_floor(car, h) != 0) {
                     if (mode == 2) {
                         int target = g_gtmain_course_line_tbl_ptr->lines[4]->segs[car->pit_entry_index].angle;
@@ -277,10 +278,10 @@ void update_car_suspensions(CarSlot *cars, int count)
                 int pz;
                 int dot1, dot2, vz_lim;
 
-                xf_scaled = car->axis_x[2]; xf_scaled *= c2->c0c; if (xf_scaled < 0) xf_scaled += 4095; xf = xf_scaled >> 12;
-                xr_scaled = car->axis_x[2]; xr_scaled *= c2->c0e; if (xr_scaled < 0) xr_scaled += 4095; xr = xr_scaled >> 12;
-                yf_scaled = car->axis_y[2]; yf_scaled *= c2->c18; if (yf_scaled < 0) yf_scaled += 4095; yf = yf_scaled >> 12;
-                yr_scaled = car->axis_y[2]; yr_scaled *= c2->c1a; if (yr_scaled < 0) yr_scaled += 4095; yr = yr_scaled >> 12;
+                xf_scaled = car->axis_x[2]; xf_scaled *= c2->front_axle_arm; if (xf_scaled < 0) xf_scaled += 4095; xf = xf_scaled >> 12;
+                xr_scaled = car->axis_x[2]; xr_scaled *= c2->rear_axle_arm; if (xr_scaled < 0) xr_scaled += 4095; xr = xr_scaled >> 12;
+                yf_scaled = car->axis_y[2]; yf_scaled *= c2->front_half_track; if (yf_scaled < 0) yf_scaled += 4095; yf = yf_scaled >> 12;
+                yr_scaled = car->axis_y[2]; yr_scaled *= c2->rear_half_track; if (yr_scaled < 0) yr_scaled += 4095; yr = yr_scaled >> 12;
 
                 car->w[0].offset_z = xf - yf;
                 car->w[1].offset_z = yf + xf;
@@ -482,18 +483,6 @@ void car_copy_corners(CarPhys *car)
 /* Sweeps the car's four body corners from their previous to their current
  * place against the course walls and reports the earliest hit. */
 
-/* A wall probe as probe_track_walls takes it: a segment from..to in
- * 1/16 units; hit_t is where it first crosses a wall, in 1/4096 of the
- * segment, 4096 for no crossing. */
-typedef struct {
-    int from[3];
-    int to[3];
-    short hit_t;
-    short pad1a;
-    short hit_nz;
-    short hit_nx;
-    char after_hit_normal_padding[12];
-} WallProbe;
 
 #define SCRATCH_WALL_PROBES ((WallProbe *)(PSX_SCRATCHPAD_ADDR + sizeof(int)))
 
@@ -508,12 +497,12 @@ int car_probe_wall_hits(CarPhys *car, int *out_t, int *out_idx)
     int bit;
 
     for (i = 0; i < 4; i++) {
-        SCRATCH_WALL_PROBES[i].from[0] = car->edge.pt[prev][i].x << 4;
-        SCRATCH_WALL_PROBES[i].from[1] = car->edge.pt[prev][i].z << 4;
-        SCRATCH_WALL_PROBES[i].from[2] = 0;
-        SCRATCH_WALL_PROBES[i].to[0] = car->edge.pt[cur][i].x << 4;
-        SCRATCH_WALL_PROBES[i].to[1] = car->edge.pt[cur][i].z << 4;
-        SCRATCH_WALL_PROBES[i].to[2] = 0;
+        SCRATCH_WALL_PROBES[i].x0 = car->edge.pt[prev][i].x << 4;
+        SCRATCH_WALL_PROBES[i].z0 = car->edge.pt[prev][i].z << 4;
+        SCRATCH_WALL_PROBES[i].after_start_padding = 0;
+        SCRATCH_WALL_PROBES[i].x1 = car->edge.pt[cur][i].x << 4;
+        SCRATCH_WALL_PROBES[i].z1 = car->edge.pt[cur][i].z << 4;
+        SCRATCH_WALL_PROBES[i].after_end_padding = 0;
     }
     probe_track_walls(car->course_sector, SCRATCH_WALL_PROBES);
     mask = 0;
@@ -521,7 +510,7 @@ int car_probe_wall_hits(CarPhys *car, int *out_t, int *out_idx)
     best_idx = 0;
     bit = 1;
     for (i = 0; i < 4; i++) {
-        short t = SCRATCH_WALL_PROBES[i].hit_t;
+        short t = SCRATCH_WALL_PROBES[i].dist;
         if (t != 4096) {
             mask |= bit;
             if (t < min_t) {
@@ -536,7 +525,7 @@ int car_probe_wall_hits(CarPhys *car, int *out_t, int *out_idx)
     if (mask == 0) {
         return 0;
     }
-    car->hit_normal[0] = SCRATCH_WALL_PROBES[best_idx].hit_nz;
-    car->hit_normal[1] = SCRATCH_WALL_PROBES[best_idx].hit_nx;
+    car->hit_normal[0] = SCRATCH_WALL_PROBES[best_idx].hit_x;
+    car->hit_normal[1] = SCRATCH_WALL_PROBES[best_idx].hit_z;
     return mask;
 }

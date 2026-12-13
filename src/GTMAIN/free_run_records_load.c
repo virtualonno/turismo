@@ -73,7 +73,7 @@ void set_speed_test_title(int test_idx)
 {
     if ((unsigned char)(test_idx < 3) != 0) {
         if (test_idx >= 0) {
-        set_race_title_text((int)speed_test_titles[test_idx]);
+        set_race_title_text(speed_test_titles[test_idx]);
     }
     }
 }

@@ -1,6 +1,7 @@
 #include <inline_c.h>
 #include "gte_inline.h"
 #include "course_data.h"
+#include "camera_view.h"
 #include "vector_math.h"
 #include "gtmain_internal.h"
 #include "model_lod.h"
@@ -52,11 +53,6 @@ struct ObjectList {
     struct SceneObject objects[1];
 };
 
-struct Camera {
-    char pad[28];
-    int fov;
-};
-
 typedef struct Matrix {
     short m[3][3];
     short pad;
@@ -64,7 +60,7 @@ typedef struct Matrix {
 } Matrix;
 
 typedef struct DrawContext {
-    struct Camera *camera;
+    CameraView *camera;
     char before_shift_padding[36];
     short shift;
     short scaleShift;
@@ -148,7 +144,7 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                 int x = ctx->pos.x, y = ctx->pos.y;
                 int ex = ctx->eye[0], ey = ctx->eye[1];
                 int size;
-                struct Camera *cam;
+                CameraView *cam;
                 dx = x - ex;
                 dy = y - ey;
                 lod = g_gtmain_course_data_ptr->models->lods[obj->model];
@@ -159,7 +155,7 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                 ctx->rel[1] = dy;
                 ctx->rel[2] = dz;
                 scale = size << 4;
-                n = select_lod(lod, ctx->rel, (long long)scale * cam->fov >> 12);
+                n = select_lod(lod, ctx->rel, (long long)scale * cam->scale_sq >> 12);
             }
             if (n != -1) {
                 mesh = lod->levels[n].mesh;

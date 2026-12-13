@@ -2,15 +2,13 @@
 #define GTMAIN_INTERNAL_H
 
 #include "menu_pulse.h"
+#include "menu_sfx.h"
+#include "car_model_load.h"
 #include "camera_view.h"
 #include "gtos_state.h"
 #include "font_glyph.h"
 #include "player_pad.h"
 #include "clear_ot.h"
-
-#ifndef __GNUC__
-#define __attribute__(x)
-#endif
 
 typedef struct {
     unsigned int tag;
@@ -37,8 +35,16 @@ struct CarSize {
     short size;
 };
 
+struct CarModelWheel {
+    short pad0[2];
+    short z;
+    short pad6;
+};
+
 struct CarSlotData {
-    unsigned char lead_padding[0x44];
+    unsigned char lead_padding[0x10];
+    struct CarModelWheel wheels[4];
+    unsigned char before_size[0x14];
     struct CarSize *size;
 };
 
@@ -120,7 +126,7 @@ struct RaceEntryRecord {
     unsigned char grid_slot;
     unsigned short clut;
     unsigned short tpage;
-    int model_addr;
+    struct CarSlotData *model;
     unsigned char pad[64];
 };
 
@@ -195,30 +201,6 @@ typedef struct {
     unsigned int rgb2;
     unsigned int rgb3;
 } ScenePolyGT4;
-
-typedef struct {
-    int words[3];
-} SkySection;
-
-typedef struct {
-    SkySection first;
-    SkySection second;
-} SkyEntry;
-
-typedef struct {
-    int words[4];
-} SkyHeader;
-
-typedef struct {
-    SkyHeader header;
-    SkySection second;
-    SkySection first;
-} SkyLoad;
-
-typedef struct {
-    SkyHeader header;
-    SkyEntry entries[1];
-} SkyTable;
 
 struct SurfaceQuery {
     union {
@@ -357,15 +339,21 @@ extern int g_gtmain_car0_finish_time;
 extern unsigned char g_gtmain_car0_trans_mode;
 extern struct EngineSampleBank *g_gtmain_car_engine_inst_ptrs[];
 extern short g_gtmain_car_engine_loaded_ids[];
-extern int g_gtmain_car_loader_entry_id;
-extern int g_gtmain_car_loader_file_id;
-extern char g_gtmain_car_loader_offset[];
+extern struct ArchiveHeader *g_gtmain_car_loader_entry_id;
+extern char *g_gtmain_car_loader_file_id;
+extern int g_gtmain_car_loader_offset;
 extern short g_gtmain_car_loader_pal_limit;
 extern unsigned short *g_gtmain_car_loader_pal_slots;
 extern short g_gtmain_car_loader_tex_limit;
 extern unsigned short *g_gtmain_car_loader_tex_slots;
 extern int g_gtmain_car_render_sort_head;
 extern unsigned char g_gtmain_car_specs[];
+extern unsigned char g_gtmain_us_car_specs[];
+extern unsigned char g_gtmain_us_tune_category_idx;
+extern char g_gtmain_us_menu_work_area[];
+extern unsigned char g_gtmain_eu_car_specs[];
+extern unsigned char g_gtmain_eu_tune_category_idx;
+extern char g_gtmain_eu_menu_work_area[];
 extern char g_gtmain_car_staging_buf_0[];
 extern char g_gtmain_car_staging_buf_1[];
 extern char g_gtmain_car_staging_buf_2[];
@@ -624,7 +612,7 @@ struct CarinfDb;
 struct CarInfTable;
 struct CarInputPhysState;
 struct CarRenderInput;
-struct CarRenderOutput;
+struct CarBodyRenderCtx;
 struct ChartScale;
 struct CollisionCarEntry;
 struct CourseCameraEventTable;
@@ -664,9 +652,10 @@ struct RefList;
 struct ScrollMenu;
 struct SettingSliderList;
 struct SettingsInput;
+struct SettingListBuffer;
 struct SettingsMenu;
 struct SetupPage;
-struct SmokeParticleInitState;
+struct SmokeParticle;
 struct TabBarState;
 struct TexList;
 struct TimClutOut;
@@ -680,7 +669,7 @@ long long __divdi3(long long u, long long v);
 int ai_clamp_control(int val, int ref, int base, int scale);
 int all_arcade_tracks_cleared_hard(void);
 int all_arcade_tracks_cleared_normal(void);
-char *alloc_smoke_particle(void);
+struct SmokeParticle *alloc_smoke_particle(void);
 void apply_player_transmission(int transmission_mode);
 int arc_result_menu(int new_record, int rank, int lap_records, int total_records, int laps, int lap_count, int total, int mode, int theme_color, int give_machine);
 int arcade_draw(void);
@@ -707,7 +696,7 @@ int camera_is_forward_bumper(void);
 void camera_set_projection(CameraView *camera, int dist);
 void camera_update_car(char *cam);
 void car_apply_player_input(struct CarPhys *car, struct CarControllerInput *input, unsigned char *out, int rate_idx);
-int car_archive_load_entry(int index, void *dst, unsigned int max_size);
+void *car_archive_load_entry(int index, void *dst, unsigned int max_size);
 void car_calc_gear_chart(void *spec, void *chart);
 void *car_code_by_index(int car_idx);
 void car_collision_clear_car(int idx, int count);
@@ -728,8 +717,8 @@ void car_reset(struct CarPhys *car);
 void car_set_notice(struct CarPhys *car, int notice, int timer);
 void car_update_pit_state(struct CarPhys *car, int cur_dist, int prev_dist);
 void car_update_player_controls(struct CarPhys *car, struct CarControllerInput *input, int car_idx);
-void car_upload_clut(unsigned char *tex, int clut, int clut_index);
-void car_upload_texture(unsigned char *tex, int tpage);
+void car_upload_clut(CarTexture *tex, int clut, int clut_index);
+void car_upload_texture(CarTexture *tex, int tpage);
 void car_voice_update(signed char *handle, int id, int vol, int pan, int priority, int pitch);
 int carinf_filename(void);
 void carinf_relocate_table(struct CarInfTable *data);
@@ -855,14 +844,15 @@ void draw_license_test_hud(void);
 void draw_license_title(int ot);
 int draw_license_transmission_select(void);
 void *draw_line_f2(unsigned int *ot, unsigned int *coords, unsigned int color);
-void draw_meter(int ctx, int x, int y, char *car);
+void draw_meter(int ctx, int x, int y, struct CarSlot *car);
 void draw_mirror_cars(void *view, int ot);
 void draw_mode_race_hud(void);
 void draw_race_cars(struct RaceCarRenderPass *dest);
 void draw_race_frame(void);
 void draw_race_gap_banner(void);
 void draw_race_overlay(int player);
-void draw_race_position(int ot, int x, int y, short *box, char *car);
+void draw_race_position(int ot, int x, int y, short *box, struct CarSlot *car);
+void draw_race_status_banner(int ot, int y, struct CarSlot *car);
 void draw_race_standings(int ot, int y, int rows);
 void draw_race_times(int ot);
 void draw_race_title_countdown(int ot, int y, int caption);
@@ -873,7 +863,7 @@ void draw_replay_start_captions(void);
 void draw_sliding_title(int ot, int x, int y, int text, int palette_idx, int brightness);
 void draw_smoke_particles(void);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void draw_split_hud(int player, int car);
+void draw_split_hud(int player, struct CarSlot *car);
 void draw_split_time_delta(char *text);
 void draw_start_countdown(int ot, int y);
 void draw_tachometer_dial(unsigned int *ot, int x, int y, struct GraphState *state);
@@ -884,13 +874,11 @@ void draw_time(int ot, int x, int y, unsigned char *str);
 void draw_time_narrow(int ot, int x, int y, char *str);
 void draw_total_record(int ot, int x, int y);
 void draw_transmission_choice_boxes(void);
-void draw_two_choice_boxes(void *ot, void *left_label, void *right_label);
+void draw_two_choice_boxes(unsigned int *ot, const char *left_label, const char *right_label);
 void draw_gradient_rect(int ot, int x, int y, int w, int h, int bright, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char r1, unsigned char g1, unsigned char b1);
 void draw_kanji_string(int ot, int x, int y, unsigned char *str);
 void dyno_bounds_reset(struct DynoData *dyno);
 void dyno_chart_draw(int ot, int x, int y, int alpha, struct DynoData *data, int curve_alpha, int px, int py, int tx, int ty, int draw_axes, int draw_text);
-void dyno_peak_draw(int ot, int x, int y, int alpha, int peak_val, char *val_str, char *peak_str, int col_id, char *unit_str);
-void dyno_peak_draw(int ot, int x, int y, int alpha, int peak_val, char *val_str, char *peak_str, int col_id, char *unit_str);
 void dyno_peak_draw(int ot, int x, int y, int alpha, int peak_val, char *val_str, char *peak_str, int col_id, char *unit_str);
 struct EngineSampleBank *engine_bank_relocate(struct EngineSampleBank *b, unsigned int spu_addr);
 int engine_calc_turbo_boost(struct EngineTurboBoostParams *p, short a, short b);
@@ -932,7 +920,7 @@ int garage_add_car(char *name);
 void gear_chart_draw(int ot, int x, int y, int alpha, int sel_gear, int tx, int ty);
 void generate_opponent_lineup(int candidates, int count, int mode, int color_mode);
 void generate_qualifying_times(int base_time);
-int get_car_file(void);
+char *get_car_file(void);
 struct MenuGlyphCache;
 void glyph_cache_flush(struct MenuGlyphCache *cache);
 struct MenuGlyphCache;
@@ -957,7 +945,6 @@ void init_car_engines(void);
 void init_ghost_car_spec(int start_kind);
 void init_glyph_cache(void);
 void init_license_screen(void);
-void init_license_screen(void);
 void init_license_test(void);
 void init_pad_config(unsigned char *controller_cfg);
 void init_player1_engine(struct CarSlot *car);
@@ -972,7 +959,7 @@ void init_race_state(void);
 void init_replay_header(void);
 void init_session(void);
 void init_session_state(void);
-void init_smoke_particle(struct SmokeParticleInitState *particle);
+void init_smoke_particle(struct SmokeParticle *particle);
 int iso_dir_cache_lookup(char *dir_path);
 void *iso_find_dir_entry(char *name, int is_dir, unsigned char *dir);
 void kanji_cache_init(void);
@@ -1007,7 +994,7 @@ int license_store_result(void);
 int license_test_names(void);
 void load_arcade_player_car_gtmain(int player_idx, char *buf);
 void load_arcade_records(void);
-void load_car_archive_header(int buf, int size);
+void load_car_archive_header(void *buf, int size);
 void load_car_banks(void);
 struct CarinfDb *load_carinf_db(int dest_buf);
 void load_championship_points(void);
@@ -1022,7 +1009,6 @@ void load_player_car_record(int player, int record, int car_db);
 int load_race_car_models(void);
 void load_race_params(void);
 void load_race_sfx_bank(int bank_index);
-void load_race_stage_assets(void);
 void load_race_stage_assets(void);
 void load_race_tims(void);
 void load_sky(int index);
@@ -1051,13 +1037,12 @@ int mc_read_event_flags(int mode);
 int mc_read_sector(long sector, unsigned char *buf);
 void mc_replay_action_draw(int ot, int x, int y, int index, int mode);
 void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int flags, int style, int show_size);
-int mc_replay_get_block(char *buf, int entry_idx, int block_idx);
 void mc_replay_name_init(void);
 void mc_select_port(int port);
 void mc_set_draw_callback(int draw_func);
-void mc_setting_load_list_build(int buf);
+void mc_setting_load_list_build(struct SettingListBuffer *buf);
 void mc_setting_name_init(char *buf, int slot);
-int setting_save_list_build(char *buf);
+int setting_save_list_build(struct SettingListBuffer *buf);
 int mc_start_erase(int filename);
 int mc_start_format(void);
 int mc_start_read(int filename, int buf, int sector_offset, int sector_count);
@@ -1071,7 +1056,6 @@ void menu_bgm_poll(void);
 void menu_bgm_stop(void);
 int menu_gray_color(int level);
 int menu_palette_color(int index, int level);
-void menu_play_sfx(int sfx_id);
 int menu_poll_pads(void);
 int menu_pulse_channel(int channel, int scale);
 int menu_pulse_color(int level);
@@ -1115,7 +1099,6 @@ int pit_menu(int mode);
 void pit_menu_open(struct MenuContext *menu, struct GTScreenDescriptor *screen);
 void play_finish_track(void);
 void play_race_sfx(int sfx_id);
-void play_sfx_pan(int id, int vol, int pan, int prio);
 void play_sfx_pan(int id, int vol, int pan, int prio);
 void play_xa_track(int track_id, int loop);
 void prim_buf_init(int buf0, int buf1, int size);
@@ -1170,7 +1153,7 @@ void reorder_championship_grid(void);
 int replay_block_byte_size(char *replay);
 int replay_total_byte_size(void);
 void reset_car_buffer(struct InputStream *buf, int keep);
-void reset_car_render_lighting(struct CarRenderOutput *out);
+void reset_car_render_lighting(struct CarBodyRenderCtx *out);
 void reset_fastest_lap(void);
 void reset_license_scroll(void);
 void reset_loaded_cars(void);
@@ -1210,7 +1193,7 @@ void seq_unlink(struct GtosSequence *p);
 void seq_set_rate(int tick_rate);
 void seq_update(void);
 void seq_update_volumes(struct GtosSequence *s);
-void set_car_loader(int file, unsigned short *tex_slots, unsigned short *pal_slots, int tex_limit, unsigned short pal_limit);
+void set_car_loader(char *file, unsigned short *tex_slots, unsigned short *pal_slots, int tex_limit, unsigned short pal_limit);
 void set_car_model_bank(int bank_select);
 void set_car_part(int category, int part);
 void set_catchup_base_scale(int percent);
@@ -1220,7 +1203,7 @@ void set_license_orbit_camera(void);
 void set_part_masks(void);
 void set_player_transmission(int trans_mode);
 void set_race_result_headings(int session);
-int set_race_title_text(int title);
+char *set_race_title_text(const char *title);
 void set_speed_test_title(int test_idx);
 void set_tire_temperature_level(int level);
 void setting_load_brake_balance(void);
@@ -1292,8 +1275,9 @@ void special_event_finish_update(void);
 int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade);
 int speed_test_result_init(void);
 int speed_test_result_update(void);
-struct SpinObjUpdate;
-void spin_object_update(struct SpinObjUpdate *obj, int idle_spin);
+struct CarPreviewPose;
+void pad_info_act_gtos_alias(struct CarPreviewPose *obj);
+void spin_object_update(struct CarPreviewPose *obj, int spin);
 void spin_quick_menu_car(void);
 void spu_set_cd_audio_enable(int en);
 int spu_set_reverb_mode(int mode, ...);
@@ -1361,7 +1345,7 @@ int tuning_init(void);
 int tuning_update(void);
 void update_all_car_audio(void);
 void update_car_dirt_level(void);
-void update_car_slip_angles(char *cars, int count);
+void update_car_slip_angles(struct CarSlot *cars, int count);
 void update_fastest_lap(int time);
 void update_ghost_replay(unsigned int ntotal);
 void update_license_screen(void);
@@ -1369,7 +1353,7 @@ void update_license_scroll(void);
 void update_pause_menu(void);
 void update_player_pads(void);
 void update_race_cars(void);
-void update_race_progress(int car_slots, int count);
+void update_race_progress(struct CarSlot *car_slots, int count);
 void update_race_timers(void);
 void update_smoke_particles(void);
 void update_total_record(int time);
@@ -1401,7 +1385,6 @@ void wheel_world_pos(struct WheelTransformCtx *ctx, int x, int y, int z);
 int wrap_angle(int a);
 int xa_end_sector(int start, int size);
 int xa_find_track(char *name);
-void xa_init_stream_sector(void);
 void xa_init_stream_sector(void);
 void xa_play(void);
 void xa_play_track(void);

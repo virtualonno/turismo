@@ -9,12 +9,11 @@
 
 /* Builds a car spec's engine and gearbox and its gear chart into chart. */
 struct CarSpec;
-struct EnginePhys;
+struct EngineCurve;
 struct SignedDynoCurve;
-void engine_build_torque_curve(struct CarSpec *car, struct EnginePhys *eng, void *ctx);
+void engine_build_torque_curve(struct CarSpec *car, struct EngineCurve *eng, void *ctx);
 struct TransmissionCarSpec;
 struct Transmission;
-struct EngineCurve;
 void car_build_transmission(struct TransmissionCarSpec *, struct Transmission *, struct EngineCurve *, int);
 void build_gear_chart(void *, void *, void *);
 
@@ -31,7 +30,7 @@ void car_calc_gear_chart(void *spec, void *chart)
 /* Builds a car spec's engine and gearbox, samples its dyno curve into curve and its gear
  * chart into chart, and returns the curve's peak power. */
 
-void engine_sample_dyno(struct EnginePhys *eng, struct SignedDynoCurve *out);
+void engine_sample_dyno(struct EngineCurve *eng, struct SignedDynoCurve *out);
 
 int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve)
 {
@@ -366,8 +365,6 @@ static void calc_wheel_slip_ratio(CarScratchAxle *axle, int car_speed, int wheel
     }
 }
 
-int car_engine_torque(CarPhys *arg);
-
 void car_calc_drivetrain(CarPhys *car, int idx)
 {
     CarCfg *spec;
@@ -402,7 +399,7 @@ void car_calc_drivetrain(CarPhys *car, int idx)
 
     /* 32-bit Q12 (unity 4096, truncating toward zero) brake products; not 64-bit FMUL. */
     PHYS_SCRATCH->car[idx].axle[0].brake = FMUL32(car->brake_front, spec->brake_torque_f);
-    PHYS_SCRATCH->car[idx].axle[1].brake = FMUL32(car->brake_rear, spec->brake_torque_r) + FMUL32(car->f69c, spec->handbrake_torque_r);
+    PHYS_SCRATCH->car[idx].axle[1].brake = FMUL32(car->brake_rear, spec->brake_torque_r) + FMUL32(car->handbrake, spec->handbrake_torque_r);
 
     if (car->clutch_state == CLUTCH_DISENGAGED) {
         PHYS_SCRATCH->car[idx].axle[0].drive = 0;
@@ -916,11 +913,11 @@ void car_update_wheel_grip(CarPhys *car)
     int rear;
 
     front_slip = car->w[0].slip;
-    front = curve_table_lookup((char *)car + 0x42c, front_slip);
+    front = curve_table_lookup(car->cfg.lateral_slip_limit_curve_f, front_slip);
     rear_slip = car->w[2].slip;
     car->w[1].lateral_slip_limit = front;
     car->w[0].lateral_slip_limit = front;
-    rear = curve_table_lookup((char *)car + 0x450, rear_slip);
+    rear = curve_table_lookup(car->cfg.lateral_slip_limit_curve_r, rear_slip);
     car->w[3].lateral_slip_limit = rear;
     car->w[2].lateral_slip_limit = rear;
 }
@@ -1097,17 +1094,17 @@ void car_calc_slip_angles(CarPhys *car)
 {
     CarCfg *cfg = &car->cfg;
     int yaw_rate = (car->yaw_vel * 25736) / 4096;   /* 25736: 2 pi in 4.12 fixed point */
-    car->axle_side_speed[0] = car->side_speed - (yaw_rate * cfg->c0c) / 4096;
-    car->axle_side_speed[1] = car->side_speed + (yaw_rate * cfg->c0e) / 4096;
+    car->axle_side_speed[0] = car->side_speed - (yaw_rate * cfg->front_axle_arm) / 4096;
+    car->axle_side_speed[1] = car->side_speed + (yaw_rate * cfg->rear_axle_arm) / 4096;
     car->slip_angle[0] = calc_slip_angle(&car->slip_weight[0], car->axle_fwd_speed[0], car->axle_side_speed[0]);
     car->slip_angle[1] = calc_slip_angle(&car->slip_weight[1], car->axle_fwd_speed[1], car->axle_side_speed[1]);
 }
 
-void update_car_slip_angles(char *cars, int count)
+void update_car_slip_angles(CarSlot *cars, int count)
 {
     int i;
     for (i = 0; i < count; i++) {
-        car_calc_slip_angles(cars + i * 3380 + 40);
+        car_calc_slip_angles(&cars[i].phys);
     }
 }
 
@@ -1304,7 +1301,7 @@ void car_integrate_yaw_and_lateral(CarPhys *car, int idx)
         car->lat_accel = 0;
         return;
     }
-    car->yaw_vel = FMUL_16(FMUL(FMUL(front, cfg->c0c) - FMUL(rear, cfg->c0e), cfg->inv_yaw_inertia), SCRATCH_STEP_TIME) + car->yaw_vel;
+    car->yaw_vel = FMUL_16(FMUL(FMUL(front, cfg->front_axle_arm) - FMUL(rear, cfg->rear_axle_arm), cfg->inv_yaw_inertia), SCRATCH_STEP_TIME) + car->yaw_vel;
     if (car->yaw_vel > 4096) {
         car->yaw_vel = 4096;
     } else if (car->yaw_vel < -4096) {
@@ -1316,7 +1313,7 @@ void car_integrate_yaw_and_lateral(CarPhys *car, int idx)
 
 void car_integrate_world_velocity(CarPhys *car)
 {
-    if (car->flag_698 != 0 || car->timer_0c != 0 || car->drive_mode == DRIVE_STOPPED) {
+    if (car->start_countdown_active != 0 || car->pit_stop_timer != 0 || car->drive_mode == DRIVE_STOPPED) {
         car->lon_force_total = 0;
         car->yaw_vel = 0;
         car->vel[0] = 0;

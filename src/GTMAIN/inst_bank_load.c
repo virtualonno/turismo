@@ -1,21 +1,20 @@
+#include "archive_io.h"
 #include "gt_sound.h"
 #include "inst_bank.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
-void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
-int archive_read_entry();
 void gtmain_load_inst_bank(struct InstBank *bank, unsigned int spu_addr, int buf, int buf_size, int index)
 {
     int path;
-    int header;
+    ArchiveHeader *header;
     struct InstBank *loaded;
     int header_buf[512];
     int lba;
 
     path = sound_archive_path();
-    header = archive_read_header(path, (int)&lba, (int)&header_buf, 0x800);
-    loaded = (struct InstBank *)archive_read_entry(path, header, lba, index, buf, 0);
+    header = (ArchiveHeader *)archive_read_header((char *)path, &lba, header_buf, 0x800);
+    loaded = (struct InstBank *)archive_read_entry((char *)path, header, lba, index, (void *)buf, 0);
     crt_memcpy(bank, loaded, loaded->spu_data);
     inst_bank_relocate(loaded, spu_addr);
     inst_bank_relocate(bank, spu_addr);

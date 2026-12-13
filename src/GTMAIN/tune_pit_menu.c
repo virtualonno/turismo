@@ -12,12 +12,8 @@ void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int 
 void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade, int highlight, int from_left, int below);
 
 struct GTScreenDescriptor;
-extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 /* The race grid and qualifying details use the same screen descriptor. */
 extern struct GTScreenDescriptor g_gtmain_entry_grid_screen_desc, tune_details_screen;
-void choice_open_first(Choice *choice);
-void choice_open_second(Choice *choice);
-int choice_input(Choice *choice, unsigned short *pad);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_str_tune_transmission[];
@@ -99,10 +95,10 @@ int tune_pit_input(void)
         case TUNE_PIT_TRANS_ONLY:
             r = choice_input(&g_gtmain_pit_choice_transmission, p + 2);
             if (r == SCROLL_MENU_CANCEL) {
-                menu_play_sfx(3);
+                menu_play_sfx(MENU_SFX_CANCEL);
                 *(char *)&g_gtmain_tune_submenu_state = TUNE_PIT_MAIN;
             } else if (r != SCROLL_MENU_NONE) {
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 apply_player_transmission(r);
                 if (*(char *)&g_gtmain_tune_submenu_state == TUNE_PIT_TRANS_BEFORE_START) {
                     *(char *)&g_gtmain_pit_menu_status = 1;
@@ -117,31 +113,31 @@ int tune_pit_input(void)
         case TUNE_PIT_EXIT_CONFIRM:
             r = choice_input(&g_gtmain_pit_choice_exit_confirm, p + 2);
             if (r == SCROLL_MENU_CANCEL) {
-                menu_play_sfx(3);
+                menu_play_sfx(MENU_SFX_CANCEL);
                 *(char *)&g_gtmain_tune_submenu_state = TUNE_PIT_MAIN;
             } else if (r != SCROLL_MENU_NONE) {
                 if (r == 0) {
                     *(char *)&g_gtmain_pit_menu_status = -1;
-                    menu_play_sfx(4);
+                    menu_play_sfx(MENU_SFX_SELECT);
                     menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                     ret = 3;
                 } else {
                     *(char *)&g_gtmain_tune_submenu_state = TUNE_PIT_MAIN;
-                    menu_play_sfx(5);
+                    menu_play_sfx(MENU_SFX_CONFIRM);
                 }
             }
             break;
         case TUNE_PIT_START_CONFIRM:
             r = choice_input(&g_gtmain_pit_choice_start_confirm, p + 2);
             if (r == SCROLL_MENU_CANCEL) {
-                menu_play_sfx(3);
+                menu_play_sfx(MENU_SFX_CANCEL);
                 *(char *)&g_gtmain_tune_submenu_state = TUNE_PIT_MAIN;
             } else if (r != SCROLL_MENU_NONE) {
                 if (r != 0) {
                     *(char *)&g_gtmain_tune_submenu_state = TUNE_PIT_MAIN;
-                    menu_play_sfx(5);
+                    menu_play_sfx(MENU_SFX_CONFIRM);
                 } else {
-                    menu_play_sfx(5);
+                    menu_play_sfx(MENU_SFX_CONFIRM);
                     choice_open_first(&g_gtmain_pit_choice_transmission);
                     *(char *)&g_gtmain_tune_submenu_state = TUNE_PIT_TRANS_BEFORE_START;
                 }
@@ -151,29 +147,29 @@ int tune_pit_input(void)
         default:
             switch (scroll_menu_input(&tune_pit_menu, (unsigned short *)(p + 2))) {
             case PIT_ROW_TUNE_FILE:
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 menu_stack_push(&g_gtmain_tune_file_screen_desc);
                 ret = 3;
                 break;
             case PIT_ROW_START:
                 *(char *)&g_gtmain_tune_submenu_state = TUNE_PIT_START_CONFIRM;
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 choice_open_second(&g_gtmain_pit_choice_start_confirm);
                 break;
             case PIT_ROW_TRANSMISSION:
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 *(char *)&g_gtmain_tune_submenu_state = TUNE_PIT_TRANS_ONLY;
                 choice_open_first(&g_gtmain_pit_choice_transmission);
                 break;
             case PIT_ROW_GRID:
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 menu_stack_push(&g_gtmain_entry_grid_screen_desc);
                 ret = 3;
                 break;
             case PIT_ROW_EXIT:
             case SCROLL_MENU_CANCEL:
                 *(char *)&g_gtmain_tune_submenu_state = TUNE_PIT_EXIT_CONFIRM;
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 choice_open_second(&g_gtmain_pit_choice_exit_confirm);
                 break;
             }
@@ -231,7 +227,6 @@ extern int g_gtmain_pit_menu_exit_help_ptr;
 extern int g_gtmain_pit_screen_title_ptr;
 extern struct MenuChoice g_gtmain_pit_choice_start_confirm;
 extern struct MenuChoice g_gtmain_pit_choice_exit_confirm;
-void scroll_menu_reset_gtmain(struct ScrollMenu *menu);
 
 extern char k_gtmain_pit_str_entry_list[];
 extern char k_gtmain_str_pit_start_qualify[];
@@ -321,7 +316,7 @@ int tune_details_input(void)
     menu_bgm_poll();
     if (input->active != 0) {
         if ((input->pressed & 0xff0f) != 0) {
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             result = 1;
         }
     }
@@ -347,24 +342,17 @@ typedef struct {
 
 extern char *k_gtmain_drivetrain_label_table[];
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_loc_string_block[];
 #ifdef VERSION_US
 extern unsigned char g_gtmain_us_language_index;
 #else
-extern int g_gtmain_eu_language_index;
 #endif
 #endif
 
-int menu_palette_color(int index, int level);
-int menu_gray_color(int level);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-int car_name_by_index(int car_index);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 struct DynoCurve;
 int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve);
-void draw_text_fixed_pitch(int ot, int x, int y, char *str, int pitch, int font);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern char k_gtmain_fmt_points[];
 #endif

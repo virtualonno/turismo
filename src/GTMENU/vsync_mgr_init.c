@@ -4,6 +4,8 @@
 #include "gt_crt.h"
 #include "pad_mgr.h"
 #include "gtmenu_internal.h"
+#include <libgte.h>
+#include <libgpu.h>
 
 void PadInitDirect(unsigned char *port1, unsigned char *port2);
 void PadStartCom(void);
@@ -18,7 +20,6 @@ void pad_hw_init(void)
 int g_gtmenu_vsync_list_head = 0;
 int g_gtmenu_vsync_installed = 0;
 void vsync_cb_dispatch(void);
-int ResetGraph(int mode);
 
 int vsync_mgr_init(int mode)
 {

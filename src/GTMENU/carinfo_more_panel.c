@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "gt_crt.h"
 #include "menu_event.h"
 #include "page_draw.h"
@@ -6,7 +7,6 @@
 #include "gtmenu_internal.h"
 
 void page_open_carinfo(int page_id);
-void car_preview_set_pitch_gtmenu(int pitch);
 
 void carinfo_more_close(void)
 {
@@ -22,9 +22,8 @@ void carinfo_more_close(void)
 
 /* Car-info page command dispatcher (URL, info pages P1/P2/P3, and INFO_BACK). */
 
-void menu_play_sfx_gtmenu(int id);
 void load_menu_page(char *page_name);
-int gtmenu_strcasecmp(char *, char *);
+int gtmenu_strcasecmp(char *str1, char *str2);
 
 int carinfo_more_command(void)
 {
@@ -33,52 +32,50 @@ int carinfo_more_command(void)
 
 #if defined(VERSION_US) || defined(VERSION_EU)
     if (strcmp(name, "INFO_BACK") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         handled = 1;
         carinfo_more_close();
     } else if (gtmenu_strcasecmp(name, g_gtmenu_jp_carinfo_page1_htm) == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         load_menu_page(g_gtmenu_jp_carinfo_page1_htm);
     } else if (gtmenu_strcasecmp(name, g_gtmenu_jp_carinfo_page2_htm) == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         load_menu_page(g_gtmenu_jp_carinfo_page2_htm);
     } else if (gtmenu_strcasecmp(name, g_gtmenu_jp_carinfo_page3_htm) == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         load_menu_page(g_gtmenu_jp_carinfo_page3_htm);
     } else if (name != 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         load_menu_page(name);
     } else {
-        menu_play_sfx_gtmenu(6);
+        menu_play_sfx_gtmenu(MENU_SFX_ERROR);
     }
 #else
     if (gtmenu_strcasecmp(name, g_gtmenu_jp_carinfo_page1_htm) == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         load_menu_page(g_gtmenu_jp_carinfo_page1_htm);
     } else if (gtmenu_strcasecmp(name, g_gtmenu_jp_carinfo_page2_htm) == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         load_menu_page(g_gtmenu_jp_carinfo_page2_htm);
     } else if (gtmenu_strcasecmp(name, g_gtmenu_jp_carinfo_page3_htm) == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         load_menu_page(g_gtmenu_jp_carinfo_page3_htm);
     } else if (strcmp(name, "INFO_BACK") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         handled = 1;
         carinfo_more_close();
     } else if (name != 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         load_menu_page(name);
     } else {
-        menu_play_sfx_gtmenu(6);
+        menu_play_sfx_gtmenu(MENU_SFX_ERROR);
     }
 #endif
     return handled;
 }
 
 struct PulseState;
-void pulse_box(int ot, int box, struct PulseState *state);
 void car_preview_set_viewport(unsigned short *viewport);
-int car_preview_draw(int preview_slot);
 void draw_logo(int ot, int spriteX, int spriteY);
 
 void carinfo_more_draw(int ot)
@@ -103,8 +100,6 @@ void carinfo_more_draw(int ot)
 #endif
 }
 
-void car_preview_rotate_yaw(int yaw_delta);
-
 void carinfo_more_event(MenuEvent *event)
 {
     switch (event->type) {
@@ -115,7 +110,7 @@ void carinfo_more_event(MenuEvent *event)
         break;
     case MENU_EVENT_PAD_PRESS:
         if ((event->buttons & 0x9000) != 0) {
-            menu_play_sfx_gtmenu(3);
+            menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
             carinfo_more_close();
         } else if ((event->buttons & 0x6000) != 0) {
             carinfo_more_command();

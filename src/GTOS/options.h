@@ -30,10 +30,10 @@ struct Options {
     unsigned char tire_damage_copy;
 };
 
-struct OptCfg1Item {
+typedef struct OptionLabel {
     int type;
     char *label;
-};
+} OptionLabel;
 
 struct OptViewVolCfgWest {
     char *labels[3];

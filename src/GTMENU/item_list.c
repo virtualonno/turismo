@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "car_list.h"
 #include "carinf_db.h"
 #include "garage_car.h"
@@ -64,7 +65,6 @@ int item_list_alloc_node(void)
 /* The trade garage's car list: every car in the trade garage, appended to the primary car
    list. */
 
-int trade_garage_count(void);
 char *trade_garage_get_car(int idx);
 
 void car_list_add_trade_garage(void)
@@ -102,7 +102,6 @@ void car_list_noop(void)
 
 /* The garage's car list: every car the player owns, appended to the primary car list. */
 
-int garage_car_count(void);
 void *garage_get_car(int slot_index);
 
 void car_list_add_garage(unsigned char list_type)
@@ -136,12 +135,6 @@ typedef struct {
     int count;
     UsedCar cars[1];
 } UsedCarList;
-
-int used_car_cycle_index(void);
-void used_car_table_bind(void);
-int used_car_get_cycle(int cycle);
-int *used_car_find_maker(char maker_char, int *table);
-int find_carcode_index(int code);
 
 void car_list_add_used(char maker, int list_type)
 {
@@ -235,8 +228,6 @@ void car_list_populate(int maker, int list_type)
 
 /* Fills the car list with the parts of one parts-database table that fit the
    current garage car. */
-
-int garage_get_current_car(void);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #define PART_VAR_TAIL_EXTRA 0
@@ -592,11 +583,6 @@ void shop_lists_init(void)
     item_list_init(&g_gtmenu_car_list_secondary);
 }
 
-#ifdef VERSION_US
-void credits_set(int);
-#else
-#endif
-
 void save_state_reset(void)
 {
     GtosSpuState *save;
@@ -797,7 +783,6 @@ int garage_get_current_car(void)
 
 int item_list_get_node(ItemList *list, int index);
 int item_list_primary(void);
-void menu_play_sfx_gtmenu(int id);
 int carinfo_open_list(CarListItem *item, int return_page);
 
 enum {
@@ -847,11 +832,11 @@ void car_list_select_item(int index)
     case CAR_LIST_PAGE_TVR_USED:
     case CAR_LIST_PAGE_CHRYSLER_USED:
     case CAR_LIST_PAGE_CHEVROLET_USED:
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         carinfo_open_list((CarListItem *)item_list_get_node((ItemList *)item_list_primary(), index), *(unsigned short *)&g_gtmenu_cur_page_id);
         break;
     case CAR_LIST_PAGE_GARAGE:
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         carinfo_open_garage(index, *(unsigned short *)&g_gtmenu_cur_page_id);
         break;
     }

@@ -1,6 +1,6 @@
 #include "gtmain_internal.h"
 
-void main(void)
+int main(int argc, char **argv)
 {
     gtmain_run_main();
 }

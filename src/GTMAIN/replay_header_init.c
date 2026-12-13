@@ -232,7 +232,6 @@ void race_update(void)
 
 int race_is_done(void)
 {
-    struct CarSlotPair { CarSlot s[2]; };
     int done;
 
     if (replay_mode != 1 || ((g_gtmain_active_event_kind != GAME_MODE_2P_BATTLE || input_stream_ended(((struct CarSlotPair *)g_gtmain_car_slots)->s[1].input) == 0) && input_stream_ended(((struct CarSlotPair *)g_gtmain_car_slots)->s[0].input) == 0)) {

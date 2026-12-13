@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include <strings.h>
 #include "gt_crt.h"
 #include "heap.h"
@@ -123,7 +124,6 @@ static int s_gtmenu_saveload_pulse_pad = 0;
 asm("\t.globl\tg_gtmenu_saveload_pulse_phase\ng_gtmenu_saveload_pulse_phase = g_gtmenu_saveload_pulse_state + 1\n");
 #endif
 void load_menu_page(char *page_name);
-void menu_play_sfx_gtmenu(int id);
 
 int save_load_set_page_gtmenu(int page)
 {
@@ -145,17 +145,17 @@ int save_load_set_page_gtmenu(int page)
     *(SaveLoadBoxHalf *)g_gtmenu_saveload_state.box[0] = tbl->rect->lo;
     *(SaveLoadBoxHalf *)g_gtmenu_saveload_state.box[1] = tbl->rect->hi;
     g_gtmenu_saveload_state.wait = 4;
-    g_gtmenu_saveload_state.ok_sound = 5;
+    g_gtmenu_saveload_state.ok_sound = MENU_SFX_CONFIRM;
     g_gtmenu_saveload_state.cursor = 0;
-    g_gtmenu_saveload_state.cancel_sound = 3;
+    g_gtmenu_saveload_state.cancel_sound = MENU_SFX_CANCEL;
 #if defined(VERSION_US) || defined(VERSION_EU)
     load_menu_page(tbl->name);
     if (page == SL_PAGE_OVERWRITE) {
-        menu_play_sfx_gtmenu(6);
+        menu_play_sfx_gtmenu(MENU_SFX_ERROR);
     }
 #else
     if (page == SL_PAGE_OVERWRITE) {
-        g_gtmenu_saveload_state.ok_sound = 6;
+        g_gtmenu_saveload_state.ok_sound = MENU_SFX_ERROR;
     }
     load_menu_page(tbl->name);
 #endif
@@ -266,12 +266,9 @@ int save_load_check_card_ready(void)
     return 1;
 }
 
-int game_day_get(void);
-void save_state_reset(void);
 #if defined(VERSION_US) || defined(VERSION_EU)
 int sound_apply_volume_options();
 #endif
-void save_load_buffer(int save_buf);
 
 static void save_load_apply_loaded_data(void)
 {
@@ -293,10 +290,8 @@ static void save_load_apply_loaded_data(void)
 static int save_load_goto_error();
 static void save_load_apply_loaded_data();
 int SAVE_LOAD_RETURN_TO_MENU();
-int save_checksum_ok(unsigned char *save);
 
 void save_pack_buffer(GarageSave *save);
-unsigned short jis_to_sjis(unsigned short jis);
 void *gtzip_decompress(void *, void *, int);
 
 struct SaveIconHeader {
@@ -332,7 +327,6 @@ void save_load_build_save_data(void)
 }
 #else
 
-unsigned short jis_to_sjis(unsigned short);
 void save_load_build_save_data(void)
 {
     const unsigned char *title = (const unsigned char *)"\xa3\xc7\xa3\xd4\xa5\xb2\xa1\xbc\xa5\xe0\xa5\xc7\xa1\xbc\xa5\xbf";
@@ -384,7 +378,6 @@ void save_load_poll_transfer(void)
 }
 
 extern int g_gtmenu_saveload_slot;
-int mc_format_slot(int slot);
 
 int save_load_format_card(void)
 {
@@ -406,9 +399,9 @@ void save_load_move_slot_gtmenu(int delta)
 {
     int next_slot = *(short *)&g_gtmenu_saveload_slot + delta;
     if ((unsigned int)next_slot >= 2) {
-        menu_play_sfx_gtmenu(6);
+        menu_play_sfx_gtmenu(MENU_SFX_ERROR);
     } else {
-        menu_play_sfx_gtmenu(0);
+        menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
         *(short *)&g_gtmenu_saveload_slot = next_slot;
         g_gtmenu_saveload_pulse_phase = 100;
     }
@@ -525,9 +518,9 @@ void save_load_move_cursor_gtmenu(int delta)
 {
     int next_cursor = *(short *)&g_gtmenu_saveload_cursor + delta;
     if ((unsigned int)next_cursor >= 2) {
-        menu_play_sfx_gtmenu(6);
+        menu_play_sfx_gtmenu(MENU_SFX_ERROR);
     } else {
-        menu_play_sfx_gtmenu(0);
+        menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
         *(short *)&g_gtmenu_saveload_cursor = next_cursor;
         g_gtmenu_saveload_pulse_phase = 100;
     }
@@ -692,10 +685,6 @@ void save_load_update(MenuEvent *evt)
 }
 #endif
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-
-#endif
-
 void save_load_draw(MenuEvent *event);
 void save_load_update(MenuEvent *evt);
 
@@ -719,7 +708,6 @@ void save_load_open(int mode)
 }
 
 extern int g_gtmenu_saveload_prev_handler;
-void load_menu_page(char *page_name);
 
 int save_load_return_to_menu(void)
 {

@@ -8,7 +8,7 @@
 #include "machine_get.h"
 #include "license_result_state.h"
 #include "race_menu_root.h"
-#include "archive.h"
+#include "archive_io.h"
 #include "texture_sprite.h"
 #include "license_icon.h"
 #include "race_font.h"
@@ -30,10 +30,10 @@ int license_records_update(void)
         choice = scroll_menu_input((struct ScrollMenu *)g_gtos_frontend_scroll_state, &input->edge_mask);
         scroll_menu_clamp_window((struct ScrollMenu *)g_gtos_frontend_scroll_state);
         if (choice == SCROLL_MENU_CANCEL) {
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             ret = 1;
         } else if (choice != SCROLL_MENU_NONE) {
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             ret = 1;
         }
     }
@@ -52,21 +52,10 @@ extern void *k_gtmain_license_tier_icons[];
 #else
 #define SESSION_FMT k_gtmain_fmt_session_num
 #endif
-int license_test_names(void);
-int menu_palette_color(int index, int level);
-#if defined(VERSION_US) || defined(VERSION_EU)
-void draw_kanji_string(int ot, int x, int y, unsigned char *str);
-int kanji_string_width(int text);
-#else
-int kanji_string_width(int str);
-#endif
 int font_text_width_spaced(int face, char *text, int spacing);
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
-void draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity, char *name, int speed, int car, int flags, int fullHeight);
 void font_set_face(int font);
-void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
-int font_print_string(int ot, int x, int y, int text);
 
 void draw_license_test_records(void *ot, int x, int y, int shade, int index, char *list, RecordEntry *entries)
 {
@@ -148,7 +137,6 @@ void draw_license_test_records(void *ot, int x, int y, int shade, int index, cha
 #endif
 
 extern RecordEntry (*g_gtmain_license_records_group_ptr)[LICENSE_TEST_RANKS];
-void draw_gradient_rect(int ot, int x, int y, int w, int h, int bright, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char r1, unsigned char g1, unsigned char b1);
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 struct MenuList;
 void menu_list_draw(void *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags);
@@ -231,25 +219,12 @@ extern char g_gtmain_menu_work_area[];
 extern char g_gtmain_license_result_tim_buf[];
 
 #define LICENSE_RESULT_STATE ((struct LicenseResultState *)g_gtmain_quick_menu_state)
-int race_menu_run_loop(void);
-void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
-int archive_read_entry();
-void xa_init_stream_sector(void);
 void cd_set_drive_mode(u_char mode);
 void xa_stop(int wait);
 
-int license_result_update(void);
-int license_result_draw(int ot, int x, int y, int state, int fade);
-int license_result_init(void);
-int menu_screen_noop(void);
-
 #if defined(VERSION_US) || defined(VERSION_EU)
-void xa_init_stream_sector();
 #else
 extern char g_gtmain_jp_license_title_buf[];
-#endif
-#ifdef VERSION_EU
-int race_menu_run_loop_eu();
 #endif
 
 struct GTScreenDescriptor g_gtmain_license_result_screen = {
@@ -286,10 +261,10 @@ int license_result_menu(int medal, int slot, int flags)
         *(char *)g_gtmain_license_result_assets_loaded = 1;
         cd_set_drive_mode(0x80);
         name = (int)"arcade2.file";
-        header = (ArchiveHeader *)archive_read_header(crt_getenv(name), (int)&base_sector, (int)(char *)&g_gtmain_menu_work_area, 0x1000);
+        header = (ArchiveHeader *)archive_read_header((char *)crt_getenv(name), &base_sector, g_gtmain_menu_work_area, 0x1000);
         size = header->entries[5].size;
         buf = (int)g_gtmain_license_result_tim_buf;
-        archive_read_entry(crt_getenv(name), header, base_sector, 5, buf, (size + 3) & -4);
+        archive_read_entry((char *)crt_getenv(name), header, base_sector, 5, (void *)buf, (size + 3) & -4);
         tim_upload_image(buf, 0x1ff0180, -1, 0x10001c0, -1, 1);
     }
     printf("license result menu\n");

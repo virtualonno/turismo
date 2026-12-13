@@ -1,23 +1,11 @@
 #include <sys/types.h>
 #include <libgte.h>
-#include "gt_render.h"
+#include "gouraud_quad.h"
 #include "gtmain_internal.h"
 
 void draw_flat_triangle(char *ot, unsigned int *verts, unsigned int color)
 {
-    unsigned int **pp = &g_gpu_pkt_ptr;
-    unsigned int *p = *pp;
-    unsigned int prev_tag;
-    unsigned int link = (unsigned int)p << 8;
-    p[0] = 0x04000000;
-    p[1] = (color & 0x00ffffff) | 0x20000000;
-    p[2] = verts[0];
-    p[3] = verts[1];
-    p[4] = verts[2];
-    LWL_OFF(prev_tag, ot + 2, 0);
-    SWL_OFF(link, ot, 2);
-    SWL_OFF(prev_tag, p, 2);
-    *pp = p + 5;
+#include "draw_flat_triangle.inc"
 }
 
 /* Draws a 12-wide arrow pointing up, its tip at (x, y). */
@@ -88,27 +76,10 @@ void draw_arrow_left(int ot, int x, int y, int color)
     draw_flat_triangle(ot, xy, color);
 }
 
-typedef union {
-    struct GpuRgba rgba;
-    unsigned int word;
-} GpuRgbaWord;
-
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int xy0;
-    struct GpuRgba rgb1;
-    unsigned int xy1;
-    struct GpuRgba rgb2;
-    unsigned int xy2;
-    struct GpuRgba rgb3;
-    unsigned int xy3;
-} PolyG4Pkt;
-
 static void emit_gouraud_quad(char *ot, unsigned int *xy, GpuRgbaWord *rgb)
 {
     unsigned int **pp = &g_gpu_pkt_ptr;
-    PolyG4Pkt *p = (PolyG4Pkt *)*pp;
+    GouraudQuadPacket *p = (GouraudQuadPacket *)*pp;
     unsigned int prev_link;
     unsigned int p8;
     p->tag = 0x08000000;
@@ -164,4 +135,3 @@ void draw_gradient_rect(int ot, int x, int y, int w, int h, int bright, unsigned
     colors[3] = colors[2];
     emit_gouraud_quad(ot, corners, colors);
 }
-

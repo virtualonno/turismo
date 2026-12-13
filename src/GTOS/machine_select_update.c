@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "choice.h"
 #include "menu_input.h"
 #include "menu_list.h"
@@ -6,25 +7,13 @@
 extern signed char g_gtos_menu_cmd_model_p2;
 extern signed char g_gtos_menu_cmd_setting_p2;
 extern signed char g_gtos_menu_cmd_gear_p2;
-void arcade_cursor_anim_tick(void);
 int carcade_poll_player_load(int player);
-void carcade_upload_car_step(int maker, int car_slot, int player);
 struct MenuInput;
 struct MenuList;
 int menu_list_update(struct MenuList *list, struct MenuInput *input);
-void menu_play_sfx(int index);
-void carcade_cancel_all_loads(void);
-void carcade_cancel_player_load(int player);
-void machine_load_image(int car, int selected, int slot);
 struct BannerSlot;
 void machine_bind_banner_slot(struct BannerSlot *slots, char *flags, int slot, int banner);
-void carcade_select_car_slot(int car, int slot);
-int arcade_car_color_count(int maker_index, int car_slot);
-int machine_default_color(int color_count, int color_idx, int from_start);
 void choice_open_first_gtos(Choice *choice);
-int choice_input_gtos(signed char *state, unsigned short *pad);
-void choice_restart_slide(char *choice);
-void carcade_queue_player_load(int bank);
 
 enum {
     MACHINE_SEL_STEP_MODEL = 1,
@@ -51,7 +40,7 @@ int machine_select_update(void)
             int c;
             switch (v) {
             case MENU_LIST_RESULT_CANCEL:
-                menu_play_sfx(2);
+                menu_play_sfx(MENU_SFX_BACK);
                 r = 1;
                 carcade_cancel_all_loads();
                 carcade_cancel_player_load(0);
@@ -75,7 +64,7 @@ int machine_select_update(void)
                 {
                     signed char *p_c = g_gtos_car_sel_color_idx;
                     if (c != *p_c) {
-                        menu_play_sfx(0);
+                        menu_play_sfx(MENU_SFX_CURSOR);
                     }
                     *p_c = c;
                 }
@@ -95,7 +84,7 @@ int machine_select_update(void)
                 break;
             }
             default:
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 g_gtos_menu_cmd_model_p1[0] = v;
                 g_gtos_menu_cmd_model_p2 = v;
                 g_gtos_car_sel_step_p1[0] = MACHINE_SEL_STEP_HANDLING;
@@ -107,12 +96,12 @@ int machine_select_update(void)
         }
         case MACHINE_SEL_STEP_HANDLING:
         {
-            int v = choice_input_gtos((signed char *)g_gtos_handling_choice_p1, (unsigned short *)(p + 2));
+            int v = choice_input_gtos((Choice *)g_gtos_handling_choice_p1, (struct PadState *)(p + 2));
             if (v == MENU_LIST_RESULT_CANCEL) {
-                menu_play_sfx(3);
+                menu_play_sfx(MENU_SFX_CANCEL);
                 *p_st = MACHINE_SEL_STEP_MODEL;
             } else if (v != MENU_LIST_RESULT_NONE) {
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 g_gtos_menu_cmd_setting_p1[0] = v;
                 g_gtos_menu_cmd_setting_p2 = v;
                 *p_st = MACHINE_SEL_STEP_GEAR;
@@ -122,13 +111,13 @@ int machine_select_update(void)
         }
         case MACHINE_SEL_STEP_GEAR:
         {
-            int v = choice_input_gtos((signed char *)g_gtos_gear_choice_p1, (unsigned short *)(p + 2));
+            int v = choice_input_gtos((Choice *)g_gtos_gear_choice_p1, (struct PadState *)(p + 2));
             if (v == MENU_LIST_RESULT_CANCEL) {
-                menu_play_sfx(3);
+                menu_play_sfx(MENU_SFX_CANCEL);
                 *p_st = MACHINE_SEL_STEP_HANDLING;
-                choice_restart_slide(g_gtos_handling_choice_p1);
+                choice_restart_slide((Choice *)g_gtos_handling_choice_p1);
             } else if (v != MENU_LIST_RESULT_NONE) {
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 r = 3;
                 carcade_cancel_all_loads();
                 carcade_queue_player_load(0);

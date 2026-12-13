@@ -34,7 +34,7 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
     short *obj_mat;
     short *cam_mat;
     short *mv_mat;
-    short *mesh;
+    WheelMesh *mesh;
     int count;
 
     {
@@ -124,22 +124,22 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
     set_mv_matrix_neg_y((RenderCtx *)p1, mv_mat);
     gte_load_clip_planes((RenderCtx *)p1);
 
-    mesh = (short *)k_gtmenu_wheel_mesh_lods[model_idx];
-    count = mesh[0];
+    mesh = k_gtmenu_wheel_mesh_lods[model_idx];
+    count = mesh->quad_count;
     if (count != 0) {
-        unsigned int *verts = (unsigned int *)((char *)mesh + 4);
+        WheelQuad *quad = mesh->quads;
         unsigned int code = 0x2d000000;
         unsigned int tag = 0x09000000;
         unsigned int *ot = ctx->ot;
         int shift = ctx->pos_shift;
         int flip = ctx->flip;
         unsigned int *pkt = g_gpu_pkt_ptr;
-        unsigned int w0 = *verts;
-        unsigned int w1 = verts[1];
-        unsigned int w2 = verts[2];
-        unsigned int w3 = verts[3];
-        unsigned int w4 = verts[4];
-        unsigned int w5 = verts[5];
+        unsigned int w0 = quad->words[0];
+        unsigned int w1 = quad->words[1];
+        unsigned int w2 = quad->words[2];
+        unsigned int w3 = quad->words[3];
+        unsigned int w4 = quad->words[4];
+        unsigned int w5 = quad->words[5];
 
         do {
             unsigned int v3z;
@@ -154,11 +154,11 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
             SWL_OFF(w3, pkt, 21);
             GTE_RTPT();
 
-            w0 = verts[8];
-            w1 = verts[9];
-            w2 = verts[10];
-            w3 = verts[11];
-            v3z = verts[7];
+            w0 = quad[1].words[0];
+            w1 = quad[1].words[1];
+            w2 = quad[1].words[2];
+            w3 = quad[1].words[3];
+            v3z = quad->words[7];
             __asm__ volatile ("cfc2 %0, $31" : "=r"(flag1));
             GTE_SWC2(12, pkt[4]);
             GTE_MFC2(17, sz1);
@@ -176,13 +176,13 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
                 "mtc2 %2, $1\n\t"
                 "mfc2 %0, $24\n\t"
                 ".set reorder"
-                : "=r"(opz1) : "m"(verts[6]), "r"(v3z));
+                : "=r"(opz1) : "m"(quad->words[6]), "r"(v3z));
             clut_or_sz = ctx->clut;
             tpage = ctx->tpage;
             GTE_RTPS();
 
-            w4 = verts[12];
-            w5 = verts[13];
+            w4 = quad[1].words[4];
+            w5 = quad[1].words[5];
             pkt[1] = code;
             pkt[0] = tag;
             ((POLY_FT4 *)pkt)->clut = clut_or_sz;
@@ -221,7 +221,7 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
                     }
                 }
             }
-            verts += 8;
+            quad++;
         } while (count != 0);
         g_gpu_pkt_ptr = pkt;
     }

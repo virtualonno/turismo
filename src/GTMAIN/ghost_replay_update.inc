@@ -5,7 +5,6 @@ extern unsigned char g_gtmain_replay_ghost_valid_count;
 extern char g_gtmain_car1_spec[];
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_us_race_finished_flag;
 #include <stdio.h>
 #endif
 
@@ -33,8 +32,6 @@ void update_ghost_replay(unsigned int ntotal)
     crt_memcpy(g_gtmain_car1_spec, g_gtmain_car1_spec - 386, 386);
     reset_loaded_cars();
 }
-
-extern char g_gtmain_car_param_db_buf[];
 
 void init_ghost_car_spec(int start_kind)
 {

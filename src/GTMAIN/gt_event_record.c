@@ -350,7 +350,6 @@ int g_gtmain_active_vis_block_idx = 0;
 
 
 #include "record_entry.h"
-#include "gtmain_internal.h"
 
 enum GtLeagueEvent {
     GT_EVENT_SUNDAY_CUP,
@@ -464,7 +463,6 @@ int current_gt_event_record(void)
     return (int)record;
 }
 
-#include "gtmain_internal.h"
 #include "championship_stage.h"
 #include "course_indices.h"
 
@@ -546,8 +544,6 @@ int setup_championship_stage(int stage)
 
 #include "lap_times.h"
 #include "race_entry.h"
-#include "record_entry.h"
-#include "gtmain_internal.h"
 
 void load_gt_event_records(int is_final_race)
 {
@@ -566,7 +562,6 @@ void load_gt_event_records(int is_final_race)
 
 /* A race record is three RecordEntry entries: [0] best lap, [1] qualify, [2] final. */
 
-extern short g_gtmain_race_lap_limit;
 extern char g_gtmain_player_finish_rank;
 extern int g_gtmain_best_lap_record_ms;
 extern int g_gtmain_best_total_record_ms;
@@ -635,14 +630,12 @@ void award_race_credits(int is_final)
     prize_result_menu(is_final, rank, amount, total, 0);
 }
 
-#include "gtmain_internal.h"
 #include "race_finish_phase.h"
 #include "region.h"
 
 extern int g_gtmain_champ_overall_place;
 extern int next_exe;
 extern int g_gtmain_player_credits;
-extern unsigned char g_gtmain_active_series_or_license_class;
 int garage_add_car(char *name);
 void prize_result_menu(int prize_kind, int finish_place, int credit_amount, int total_credits, int prize_flags);
 
@@ -676,8 +669,6 @@ static inline int award_prize(char **prizes)
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern int g_gtmain_is_single_race_flag;
-extern char g_gtmain_player_finish_rank;
 #endif
 
 void award_race_prize(void)
@@ -734,11 +725,9 @@ void award_race_prize(void)
         next_exe = (int)"gtend.exe";
 }
 
-extern int g_gtmain_is_single_race_flag;
 extern short g_gtmain_finish_phase;
 extern short g_gtmain_finish_phase_timer;
 extern int frame_rate;
-extern int g_gtmain_active_stage_phase;
 
 void championship_finish(void)
 {

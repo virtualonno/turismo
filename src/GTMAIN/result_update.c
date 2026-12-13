@@ -30,7 +30,7 @@ int result_update(void)
         }
         break;
     case 114:
-        menu_play_sfx(1);
+        menu_play_sfx(MENU_SFX_SLIDE);
         state->lap_slide = 6;
         state->laps_shown++;
         step = 1;
@@ -44,12 +44,12 @@ int result_update(void)
         state->timer += step;
         break;
     case 90:
-        menu_play_sfx(1);
+        menu_play_sfx(MENU_SFX_SLIDE);
         state->total_slide = 6;
         state->timer++;
         break;
     case 66:
-        menu_play_sfx(1);
+        menu_play_sfx(MENU_SFX_SLIDE);
         state->rank_slide = 6;
         state->timer++;
         break;
@@ -59,10 +59,10 @@ int result_update(void)
             position = state->scroll.selected;
             keys = &input->edge_mask;
             if (buttons & 0x400) {
-                menu_play_sfx(0);
+                menu_play_sfx(MENU_SFX_CURSOR);
                 scroll_menu_set_selected(&state->scroll, position - 10);
             } else if (buttons & 0x800) {
-                menu_play_sfx(0);
+                menu_play_sfx(MENU_SFX_CURSOR);
                 scroll_menu_set_selected(&state->scroll, position + 10);
             } else {
                 scroll_menu_input(&state->scroll, keys);
@@ -70,7 +70,7 @@ int result_update(void)
         }
         scroll_menu_clamp_window(&state->scroll);
         if (input->pressed & 0xff0f) {
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             {
                 enum {
                     RES_UPD_MODE_TIME_TRIAL = 1,
@@ -106,7 +106,7 @@ int result_update(void)
         }
     case 78:
     case 102:
-        menu_play_sfx(1);
+        menu_play_sfx(MENU_SFX_SLIDE);
     default:
         scroll_menu_sync_previous_gtmain(&state->scroll);
         state->timer++;

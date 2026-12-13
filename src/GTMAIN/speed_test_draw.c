@@ -50,18 +50,10 @@ extern char g_gtmain_car_slots[];
 #define Y_TOTALREC 16
 #endif
 
-void draw_meter(int ctx, int x, int y, char *car);
-void draw_total_record(int ot, int x, int y);
-void draw_lap_time_banner(void);
-struct BannerRenderCtx;
-void draw_race_status_banner(int ot, int y, struct BannerRenderCtx *context);
-void draw_race_title_countdown(int ot, int y, int caption);
 void font_printf(int ot, int x, int y, char *fmt, ...);
 void font_draw_mono_string(int ot, int x, int y, char *s);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int text);
 char *format_race_time(char *buf, unsigned int time_ms);
 
 enum {
@@ -105,11 +97,11 @@ static inline void draw_phase_01(void)
 {
     char time_buf[32];
     int ctx = G_CTX;
-    char *state;
+    struct CarSlot *state;
 
     font_set_face(RACE_FONT_24);
     font_set_tint(0x4080);
-    state = G_STATE;
+    state = (struct CarSlot *)G_STATE;
     draw_goal_banner(ctx);
     draw_race_title_countdown(ctx, 68, G_PHASE == SPEED_TEST_400M ? 10 : 11);
     draw_meter(ctx, 238, Y_METER, state);
@@ -125,11 +117,11 @@ static inline void draw_phase_01(void)
 static inline void draw_phase_2(void)
 {
     int ctx = G_CTX;
-    char *state;
+    struct CarSlot *state;
 
     font_set_face(RACE_FONT_24);
     font_set_tint(0x4080);
-    state = G_STATE;
+    state = (struct CarSlot *)G_STATE;
     draw_goal_banner(ctx);
     draw_race_title_countdown(ctx, 68, 12);
     draw_meter(ctx, 238, Y_METER, state);

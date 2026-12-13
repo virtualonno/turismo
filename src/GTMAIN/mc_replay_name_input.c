@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stddef.h>
 #include "keyboard_input.h"
+#include "mc_screen_state.h"
 #include "gtmain_internal.h"
 #include "replay_file.h"
 #include "gt_crt.h"
@@ -12,10 +13,10 @@ enum {
     REPLAY_KB_CONFIRM = 0
 };
 
-int replay_name_input(int pad)
+int replay_name_input(unsigned short *pad)
 {
     int r = REPLAY_KB_ACTIVE;
-    switch (keyboard_input((KbState *)g_gtmain_replay_title_kb_state, (unsigned short *)pad)) {
+    switch (keyboard_input((KbState *)g_gtmain_replay_title_kb_state, pad)) {
     case REPLAY_KB_CANCEL:
         r = REPLAY_KB_CANCEL;
         break;
@@ -43,10 +44,12 @@ int mc_replay_find_free_block(ReplayFileHeader *file, int block)
 
 /* Replay directory in the memory-card buffer: fills in the entry for one slot. */
 
-void mc_replay_entry_set(char *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode,
+void mc_replay_entry_set(ReplayFileHeader *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode,
                          int course, int time, int exec_mode, int mode_detail, int edc)
 {
-    char *dir = (char *)&((ReplayFileHeader *)card_buf)->dir;
+    /* Keep the slot displacement separate: the name copy adds it to
+     * the directory base in a different order than the field stores. */
+    char *dir = (char *)&card_buf->dir;
     int off = slot * sizeof(ReplayDirEntry);
     ReplayDirEntry *entry = (ReplayDirEntry *)(dir + off + offsetof(ReplayDir, entries));
 
@@ -74,12 +77,10 @@ void mc_replay_entry_rename(ReplayFileHeader *file, int index, char *name)
 /* Inserts a replay of size bytes into the memory-card replay directory at idx: shifts the later
  * entries up, chains free blocks for it, saves the replay and stores its EDC checksum. */
 
-extern void mc_replay_entry_set(char *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode,
-                                int course, int time, int exec_mode, int mode_detail, int edc);
-void mc_replay_entry_insert(char *card_buf, int size, char *name, int p_idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail)
+void mc_replay_entry_insert(ReplayFileHeader *card_buf, int size, char *name, int p_idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail)
 {
     int idx = p_idx;
-    ReplayDir *dir = &((ReplayFileHeader *)card_buf)->dir;
+    ReplayDir *dir = &card_buf->dir;
     int blocks;
     int i;
     int first, cur, rem;
@@ -100,12 +101,12 @@ void mc_replay_entry_insert(char *card_buf, int size, char *name, int p_idx, int
             prev = i;
         } while (prev > idx);
     }
-    first = mc_replay_find_free_block((ReplayFileHeader *)card_buf, 0);
+    first = mc_replay_find_free_block(card_buf, 0);
     cur = first;
     rem = blocks;
     if (blocks > 0) {
         do {
-            int next = mc_replay_find_free_block((ReplayFileHeader *)card_buf, cur + 1);
+            int next = mc_replay_find_free_block(card_buf, cur + 1);
             printf("next found %d\n", next);
             if (rem == 1) {
                 dir->fat[cur] = -1;
@@ -119,7 +120,7 @@ void mc_replay_entry_insert(char *card_buf, int size, char *name, int p_idx, int
     mc_replay_entry_set(card_buf, idx, first, blocks, name, car_id, run_mode, course, time, exec_mode, mode_detail, 0);
     dir->count += 1;
     dir->used_blocks += blocks;
-    i = (int)(card_buf + sizeof(ReplayFileHeader));
+    i = (int)(card_buf + 1);
     save_replay_buffer((char *)i);
     dir->entries[idx].edc = calc_edc((unsigned char *)i, blocks << 7);
 }
@@ -171,15 +172,15 @@ void mc_replay_entry_delete(ReplayFileHeader *file, int slot)
     }
 }
 
-void replay_dir_replace(int card_buf, int name, int size, int idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail)
+void replay_dir_replace(ReplayFileHeader *card_buf, char *name, int size, int idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail)
 {
     mc_replay_entry_delete(card_buf, idx);
     mc_replay_entry_insert(card_buf, size, name, idx, car_id, course, run_mode, time, exec_mode, mode_detail);
 }
 
-int mc_replay_get_block(char *buf, int entry_idx, int block_idx)
+int mc_replay_get_block(ReplayFileHeader *buf, int entry_idx, int block_idx)
 {
-    ReplayDir *p = &((ReplayFileHeader *)buf)->dir;
+    ReplayDir *p = &buf->dir;
     int cur = p->entries[entry_idx].first_block;
     int i;
     for (i = 0; i < block_idx; i++) {

@@ -10,17 +10,6 @@ enum {
     COURSE_LINE_BRAKE_FROM_CORNER = 4
 };
 
-typedef struct {
-    short f00;
-    short f02;
-    int f04;
-} Sub6AC;
-
-typedef struct {
-    unsigned char mode;
-} CourseLineRubberbandMode;
-
-extern CourseLineTbl *g_gtmain_course_line_tbl_ptr;
 
 int fixed_sqrt(unsigned int value, int fraction);
 
@@ -31,8 +20,8 @@ static void course_line_update_target_speed(CarPhys *car)
     CarCfg *cfg = &car->cfg;
     CourseLineWaypoint *segs = lh->segs;
 
-    car->f77a = car->next_segment_type;
-    car->f77c = car->f780;
+    car->line_speed_mode = car->next_segment_type;
+    car->segment_speed = car->next_segment_speed;
     if (car->line_seg != count) {
         car->next_segment_type = segs[car->line_seg].segment_type;
     } else {
@@ -41,7 +30,7 @@ static void course_line_update_target_speed(CarPhys *car)
 
     switch (car->next_segment_type) {
     case COURSE_LINE_SEG_STRAIGHT:
-        car->f780 = cfg->top_speed;
+        car->next_segment_speed = cfg->top_speed;
         break;
     case COURSE_LINE_SEG_CORNER:
         {
@@ -88,18 +77,18 @@ static void course_line_update_target_speed(CarPhys *car)
                 }
             }
             sq = fixed_sqrt(v, 6);
-            idx = FMUL((short)((AiParams *)car->f6ac)->corner_speed_scale, (unsigned int)sq) + ((AiParams *)car->f6ac)->corner_speed_bias;
-            car->f780 = idx;
+            idx = FMUL((short)car->ai_params->corner_speed_scale, (unsigned int)sq) + car->ai_params->corner_speed_bias;
+            car->next_segment_speed = idx;
             mode = g_gtmain_boost_and_tire_tune_bytes[2];
             if (mode == 1) {
-                car->f780 = FMUL((short)car->ai_speed_catchup, idx);
+                car->next_segment_speed = FMUL((short)car->ai_speed_catchup, idx);
             } else if (mode == 2) {
-                car->f780 += car->ai_speed_catchup;
+                car->next_segment_speed += car->ai_speed_catchup;
             }
-            if (car->f780 > cfg->top_speed) {
-                car->f780 = cfg->top_speed;
-            } else if (car->f780 < 22760) {
-                car->f780 = 22760;
+            if (car->next_segment_speed > cfg->top_speed) {
+                car->next_segment_speed = cfg->top_speed;
+            } else if (car->next_segment_speed < 22760) {
+                car->next_segment_speed = 22760;
             }
         }
         break;
@@ -288,10 +277,10 @@ static void course_line_sync_open(CarPhys *car)
         }
     }
     car->next_segment_type = COURSE_LINE_SEG_STRAIGHT;
-    car->f77a = COURSE_LINE_BRAKE_NONE;
+    car->line_speed_mode = COURSE_LINE_BRAKE_NONE;
     v = sub->top_speed;
-    car->f780 = v;
-    car->f77c = v;
+    car->next_segment_speed = v;
+    car->segment_speed = v;
 }
 
 void course_line_check_braking(CarPhys *car, int unused)
@@ -325,17 +314,17 @@ void course_line_check_braking(CarPhys *car, int unused)
         course_line_update_target_speed(car);
     }
 
-    if (car->f77a == COURSE_LINE_BRAKE_FROM_STRAIGHT || car->f77a == COURSE_LINE_BRAKE_FROM_CORNER) {
+    if (car->line_speed_mode == COURSE_LINE_BRAKE_FROM_STRAIGHT || car->line_speed_mode == COURSE_LINE_BRAKE_FROM_CORNER) {
         return;
     }
     if (car->next_segment_type == COURSE_LINE_SEG_STRAIGHT) {
         return;
     }
-    if (car->fwd_speed <= car->f780) {
+    if (car->fwd_speed <= car->next_segment_speed) {
         return;
     }
 
-    brk_energy = FMUL(car->fwd_speed + car->f780, car->fwd_speed - car->f780);
+    brk_energy = FMUL(car->fwd_speed + car->next_segment_speed, car->fwd_speed - car->next_segment_speed);
     if (g_gtmain_tire_temp_max == 0 || (car->flags_3a & 0x10)) {
         inv_dec = 0x1000000 / (cfg->peak_grip_accel << 1);
     } else {
@@ -356,7 +345,7 @@ void course_line_check_braking(CarPhys *car, int unused)
     }
 
     req_dist = FMUL(brk_energy, dec);
-    grip_val = ((AiParams *)car->f6ac)->brake_grip_scale;
+    grip_val = car->ai_params->brake_grip_scale;
     req_dist = (int)(((long long)req_dist << 12) / grip_val);
     car->brake_grip_ratio = (car->brake_grip_ratio * grip_val) / 4096;
     if (car->brake_grip_ratio > 4096) {
@@ -365,10 +354,10 @@ void course_line_check_braking(CarPhys *car, int unused)
 
     brk_energy = pts[car->line_seg].pos - car->course_dist;
     if ((brk_energy >> 4) <= req_dist) {
-        if (car->f77a == COURSE_LINE_BRAKE_NONE) {
-            car->f77a = COURSE_LINE_BRAKE_FROM_STRAIGHT;
+        if (car->line_speed_mode == COURSE_LINE_BRAKE_NONE) {
+            car->line_speed_mode = COURSE_LINE_BRAKE_FROM_STRAIGHT;
         } else {
-            car->f77a = COURSE_LINE_BRAKE_FROM_CORNER;
+            car->line_speed_mode = COURSE_LINE_BRAKE_FROM_CORNER;
         }
     }
 }
@@ -468,40 +457,12 @@ void car_mark_finished(CarPhys *car)
     car->ai_pace_scale /= 2;
 }
 
-struct PitLaneNode {
-    int f0;
-    int f4;
-    int f8;
-    int fc;
-    int f10;
-    int course_dist;
-    int f18;
-    int f1c;
-    int f20;
-    int f24;
-};
-
-struct PitLaneTable {
-    int count;
-    struct PitLaneNode entries[1];
-};
-
-extern int g_gtmain_tire_temp_max;
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern int g_gtmain_tire_temp_cold_min;
-#endif
-extern signed char g_gtmain_pit_menu_stage_flag;
-extern short g_gtmain_race_lap_limit;
-extern int *g_gtmain_track_nodes_ptr;
-extern int g_gtmain_frame_rate_alias;
-
-
 void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
 {
-    struct PitLaneTable *pit = g_gtmain_course_line_tbl_ptr->lines[4];
+    CourseLine *pit = g_gtmain_course_line_tbl_ptr->lines[4];
     int track_len;
     int count;
-    struct PitLaneNode *entries;
+    CourseLineWaypoint *entries;
     int lap_done;
 
     if (pit == 0) {
@@ -510,7 +471,7 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
 
     track_len = *g_gtmain_track_nodes_ptr;
     count = pit->count;
-    entries = pit->entries;
+    entries = pit->segs;
 
     if (cur_dist < track_len / 2) {
         cur_dist += track_len;
@@ -519,7 +480,7 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
         prev_dist += track_len;
     }
 
-    if (car->timer_0c != 0) {
+    if (car->pit_stop_timer != 0) {
         car_set_notice(car, 11, 0);
     }
 
@@ -528,8 +489,8 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
             return;
         }
         /* Between pit-lane inner markers; crossing the exit-side marker backward forces pit-out. */
-        if (entries[3].course_dist < cur_dist && cur_dist < entries[count - 2].course_dist) {
-            if (entries[count - 3].course_dist < prev_dist && entries[count - 3].course_dist >= cur_dist) {
+        if (entries[3].pos < cur_dist && cur_dist < entries[count - 2].pos) {
+            if (entries[count - 3].pos < prev_dist && entries[count - 3].pos >= cur_dist) {
                 car_set_drive_mode(car, DRIVE_PIT_OUT);
                 car_set_notice(car, 12, g_gtmain_frame_rate_alias * 2);
                 return;
@@ -567,7 +528,7 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
             return;
         }
         {
-            int target = entries[car->pit_entry_index].course_dist - 0x140000;
+            int target = entries[car->pit_entry_index].pos - 0x140000;
             if (prev_dist < target && cur_dist >= target) {
                 if (car->fwd_speed <= 0x1e8fb) {
                     car_set_drive_mode(car, DRIVE_PIT_STOP);
@@ -590,7 +551,7 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
         break;
 
     case DRIVE_PIT_STOP:
-        if (car->timer_0c == 0) {
+        if (car->pit_stop_timer == 0) {
 #if defined(VERSION_US) || defined(VERSION_EU)
             int worn = 0;
             int i;
@@ -600,13 +561,13 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
                     worn++;
                 }
             }
-            target = entries[car->pit_entry_index].course_dist;
+            target = entries[car->pit_entry_index].pos;
             if (worn != 0 && prev_dist < target && cur_dist >= target) {
                 car_reset(car);
                 if (g_gtmain_pit_menu_stage_flag != 0) {
-                    car->timer_0c = 1;
+                    car->pit_stop_timer = 1;
                 } else {
-                    car->timer_0c = g_gtmain_frame_rate_alias * 5;
+                    car->pit_stop_timer = g_gtmain_frame_rate_alias * 5;
                     car_set_notice(car, 11, 0);
                 }
             } else if (cur_dist >= target + 0x10000) {
@@ -614,13 +575,13 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
                 car->flags_3a &= 0xfb;
             }
 #else
-            int target = entries[car->pit_entry_index].course_dist;
+            int target = entries[car->pit_entry_index].pos;
             if (prev_dist < target && cur_dist >= target) {
                 car_reset(car);
                 if (g_gtmain_pit_menu_stage_flag != 0) {
-                    car->timer_0c = 1;
+                    car->pit_stop_timer = 1;
                 } else {
-                    car->timer_0c = g_gtmain_frame_rate_alias * 5;
+                    car->pit_stop_timer = g_gtmain_frame_rate_alias * 5;
                     car_set_notice(car, 11, 0);
                 }
             } else if (cur_dist >= target + 0x10000) {
@@ -628,7 +589,7 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
                 car->flags_3a &= 0xfb;
             }
 #endif
-        } else if (car->timer_0c == g_gtmain_frame_rate_alias) {
+        } else if (car->pit_stop_timer == g_gtmain_frame_rate_alias) {
             car_reset_tires(car);
         }
         break;
@@ -642,11 +603,11 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
             int exit_dist, warn_dist;
             /* AI and finished cars release one marker later than active players. */
             if (car->state != 0 || car->finished != 0) {
-                exit_dist = entries[count - 1].course_dist;
-                warn_dist = entries[count - 2].course_dist;
+                exit_dist = entries[count - 1].pos;
+                warn_dist = entries[count - 2].pos;
             } else {
-                exit_dist = entries[count - 2].course_dist;
-                warn_dist = entries[count - 3].course_dist;
+                exit_dist = entries[count - 2].pos;
+                warn_dist = entries[count - 3].pos;
             }
             if (prev_dist < exit_dist && cur_dist >= exit_dist) {
                 if (car->finished == 0) {
@@ -679,16 +640,16 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
         {
             int t;
             if (car->state != 0) {
-                t = entries[0].course_dist;
+                t = entries[0].pos;
             } else {
-                t = entries[1].course_dist;
+                t = entries[1].pos;
             }
             if (prev_dist < t && cur_dist >= t) {
                 car_set_drive_mode(car, DRIVE_PIT_IN);
                 return;
             }
         }
-        if ((car->flags_3a & 0x10) != 0 && car->state != 0 && prev_dist < entries[1].course_dist && cur_dist >= entries[1].course_dist) {
+        if ((car->flags_3a & 0x10) != 0 && car->state != 0 && prev_dist < entries[1].pos && cur_dist >= entries[1].pos) {
             car_set_drive_mode(car, DRIVE_PIT_IN);
         }
         break;
@@ -798,7 +759,6 @@ void car_apply_tcs(CarPhys *car)
 
 /* Throttle and control inputs while a car waits at the start or in the pits. */
 
-extern int frame_rate;
 
 void car_start_throttle(CarPhys *car, int idx, int frames)
 {
@@ -830,7 +790,7 @@ void car_start_throttle(CarPhys *car, int idx, int frames)
             car->throttle_pedal = 0;
         }
     }
-    car->f14 = 0;
+    car->brake_pedal = 0;
     car->brake_rear = 0;
     car->brake_front = 0;
     car->steer_angle = 0;

@@ -1,22 +1,10 @@
-#include "gt_render.h"
+#include "gouraud_quad.h"
 #include "gtos_internal.h"
 #include "font_glyph.h"
 
 void add_poly_f3(char *ot, unsigned int *verts, unsigned int color)
 {
-    unsigned int **pp = &g_gpu_pkt_ptr;
-    unsigned int *p = *pp;
-    unsigned int prev_tag;
-    unsigned int link = (unsigned int)p << 8;
-    p[0] = 0x04000000;
-    p[1] = (color & 0x00ffffff) | 0x20000000;
-    p[2] = verts[0];
-    p[3] = verts[1];
-    p[4] = verts[2];
-    LWL_OFF(prev_tag, ot + 2, 0);
-    SWL_OFF(link, ot, 2);
-    SWL_OFF(prev_tag, p, 2);
-    *pp = p + 5;
+#include "draw_flat_triangle.inc"
 }
 
 void draw_arrow_up(int ot, int x, int y, int color)
@@ -85,30 +73,10 @@ void draw_arrow_left(int ot, int x, int y, int color)
     add_poly_f3((char *)ot, (unsigned int *)xy, color);
 }
 
-typedef union {
-    struct GpuRgba rgba;
-    struct {
-        unsigned char r, g, b, cd;
-    } c;
-    unsigned int word;
-} GtosGpuRgbaWord;
-
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int xy0;
-    struct GpuRgba rgb1;
-    unsigned int xy1;
-    struct GpuRgba rgb2;
-    unsigned int xy2;
-    struct GpuRgba rgb3;
-    unsigned int xy3;
-} GtosPolyG4Pkt;
-
-static void add_poly_g4(char *ot, unsigned int *xy, GtosGpuRgbaWord *rgb)
+static void add_poly_g4(char *ot, unsigned int *xy, GpuRgbaWord *rgb)
 {
     unsigned int **pp = &g_gpu_pkt_ptr;
-    GtosPolyG4Pkt *p = (GtosPolyG4Pkt *)*pp;
+    GouraudQuadPacket *p = (GouraudQuadPacket *)*pp;
     unsigned int ot_next;
     unsigned int p8;
     p->tag = 0x08000000;
@@ -131,14 +99,13 @@ static void add_poly_g4(char *ot, unsigned int *xy, GtosGpuRgbaWord *rgb)
     );
     *pp = (unsigned int *)(p + 1);
 }
-static void add_poly_g4();
 
 /* Adds a POLY_G4 (code 0x38) rectangle shaded from (r0,g0,b0) along its top edge
    to (r1,g1,b1) along its bottom edge, each channel scaled by bright/256. */
 void draw_gradient_rect(int ot, int x, int y, int w, int h, int bright, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char r1, unsigned char g1, unsigned char b1)
 {
     short xy[8];
-    GtosGpuRgbaWord rgb[4];
+    GpuRgbaWord rgb[4];
 
     rgb[0].c.cd = 0x38;
     rgb[0].c.r = (r0 * bright) >> 8;

@@ -45,9 +45,6 @@ extern char g_gtmain_dbg_course_stats_flag;
 
 void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod);
 void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod);
-struct CourseDrawCtx;
-struct CourseBlockObj;
-void draw_course_block_lod(struct CourseDrawCtx *ctx, struct CourseBlockObj *block);
 void font_printf(int ot, int x, int y, char *fmt, ...);
 void font_set_face(int font);
 void gte_set_rot_neg_y(unsigned int *mat);
@@ -255,7 +252,7 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
             }
         } else {
             for (i = 0; i < n2; i++) {
-                draw_course_block_lod(w, list[2][i]);
+                draw_course_block_lod((CourseBlockRenderCtx *)w, list[2][i]);
             }
         }
     }

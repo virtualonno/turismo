@@ -6,13 +6,6 @@
 
 enum { DIR_LOOKUP_IDLE, DIR_LOOKUP_VOLUME, DIR_LOOKUP_PATH };
 
-struct IsoVolumeDescriptor {
-    unsigned char type;
-    char id[5];
-    unsigned char before_root_padding[150];
-    DirRec root;
-} __attribute__((packed));
-
 static void *dir_read_buf = 0;
 static signed char dir_lookup_state = 0;
 void dir_lookup_reset();
@@ -34,9 +27,9 @@ static int dir_lookup_sector_cb(void)
     switch (state) {
     case DIR_LOOKUP_VOLUME:
         {
-            struct IsoVolumeDescriptor *p = (struct IsoVolumeDescriptor *)g_gtend_iso_dir_sector_buf;
+            IsoVolumeDescriptor *p = (IsoVolumeDescriptor *)g_gtend_iso_dir_sector_buf;
             int type = p->type;
-            if (type == 255 || strncmp(p->id, "CD001", 5) != 0) {
+            if (type == 255 || strncmp(p->identifier, "CD001", 5) != 0) {
                 dir_lookup_reset();
                 state = DIR_LOOKUP_IDLE;
                 ret = 1;

@@ -1,4 +1,3 @@
-extern short g_gtmain_race_display_timing_0;
 extern short g_gtmain_race_display_img_ready;
 short race_display = 0;
 short g_gtmain_race_display_timing_0 = 0;
@@ -12,22 +11,16 @@ short g_gtmain_race_display_img_ready = 0;
 
 struct CarRenderInput;
 
-extern int g_gtmain_car_render_sort_head;
 struct IntBox {
     int val;
 };
 
-extern int g_gtmain_ot_cur_prio5_world;
 extern char g_gtmain_car_slots[];
-extern short g_gtmain_active_car_count;
 #if defined(VERSION_US)
 extern short g_gtmain_us_countdown_secs;
-extern unsigned char g_gtmain_ghost_visibility_flag;
 #elif defined(VERSION_EU)
 extern short g_gtmain_eu_countdown_secs;
-extern unsigned char g_gtmain_ghost_visibility_flag;
 #endif
-
 
 int car_camera_visibility(CarSlot *car);
 int car_is_bumper_camera(CarSlot *car);
@@ -45,7 +38,7 @@ void draw_race_cars(RaceCarRenderPass *dest)
     /* local alias and struct-boxed ot read preserve o1_sched_hf allocation */
     out = dest;
     g_gtmain_car_render_sort_head = 0;
-    reset_car_render_lighting((struct CarRenderOutput *)out);
+    reset_car_render_lighting((CarBodyRenderCtx *)out);
     ot = ((struct IntBox *)&g_gtmain_ot_cur_prio5_world)->val;
     out->image = 0;
     out->count = 0x10000000;
@@ -112,7 +105,6 @@ void draw_mirror_cars(void *view, int ot)
 
 /* Finds the car holding a race position, wrapping past either end of the field. */
 
-
 CarSlot *find_car_by_rank(int rank)
 {
     int count = g_gtmain_active_car_count;
@@ -149,9 +141,6 @@ struct GhostReplayHead {
 };
 
 extern char g_gtmain_session_settings[];
-extern unsigned char current_course;
-extern short g_gtmain_race_lap_limit;
-extern int frame_rate_mode;
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 #define GHOST_REPLAY_HEAD_OFFSET 0x2440

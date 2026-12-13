@@ -13,7 +13,7 @@ typedef struct {
     int x;
     int y;
     int surface_height;
-    int f10;
+    int before_pos_reserved;
     int pos;
     int radius;
     int pitch_angle;
@@ -30,7 +30,7 @@ typedef CourseLine LineHdr;
 
 typedef struct {
     int flag; /* > 0 while lines[] hold offsets from the table; negated once they are pointers */
-    int f04;
+    int before_lines_reserved;
     CourseLine *lines[8]; /* null where the course has no such line */
 } CourseLineTbl;
 

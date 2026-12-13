@@ -287,7 +287,6 @@ int machine_default_color(int color_count, int color_idx, int from_start)
 }
 
 /* Course preview picture: unpacks a TIM from the arcade archive into one of two VRAM slots. */
-#include "gtos_internal.h"
 
 void course_load_preview_tim(int entry)
 {
@@ -307,8 +306,6 @@ void course_load_preview_tim(int entry)
     arc_unpack_entry(arc, entry, tim, 0);
     load_tim(tim, slot * 16 + 0x380 | 0x1f70000, -1, (slot * 80 + 0x100) << 16 | 0x280, -1, 1);
 }
-
-#include "gtos_internal.h"
 
 void carcade_queue_player_load(int bank)
 {
@@ -368,11 +365,8 @@ void carcade_cancel_all_loads(void)
 #include <sys/types.h>
 #include <stdio.h>
 #include "gt_screen_descriptor.h"
-#include "texture_sprite.h"
-#include "menu_list.h"
 #include "carcade.h"
 #include "screen_rect.h"
-#include "gtos_internal.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern TextureSprite g_gtos_arcade_maker_logo_sprites[];
@@ -649,10 +643,6 @@ void draw_color_swatch(int ot, int x, int y, int palette_idx, int shade)
     r = packed_screen_rect_make(x, y, x + 13, y + 13);
     draw_rect_poly(ot, rp, 0);
 }
-
-#include <sys/types.h>
-#include <stdio.h>
-#include "gtos_internal.h"
 
 void arcade_xa_start(void)
 {

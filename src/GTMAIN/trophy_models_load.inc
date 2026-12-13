@@ -31,7 +31,7 @@ void load_trophy_models(void)
     int model;
     CarModelLoadEntry *entries;
     void *buffers[6];
-    int file;
+    char *file;
     char *scratch;
     char *next;
 
@@ -54,6 +54,6 @@ void load_trophy_models(void)
     set_car_loader(file, (unsigned short *)&k_gtmain_car_vram_tex_slots[1], (unsigned short *)&k_gtmain_car_vram_clut_coords[1], 2, 4);
     set_car_model_bank(0);
     next = scratch + SCRATCH_SIZE;
-    load_car_archive_header((int)scratch, SCRATCH_SIZE);
+    load_car_archive_header(scratch, SCRATCH_SIZE);
     load_car_models(entries, 4, buffers, next);
 }

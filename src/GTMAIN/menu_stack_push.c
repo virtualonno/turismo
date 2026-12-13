@@ -17,65 +17,15 @@ const char result_course_hifi_outbahn[16] = "hifi_outbahn";
 const char result_course_hifi_highway[16] = "hifi_highway";
 const char result_course_hifi_shortway[16] = "hifi_shortway";
 
-char *strip_arcade_course_prefix(char *name)
-{
-    if (strncmp(name, "ARCADE ", 7) == 0) {
-        name += 7;
-    }
-    return name;
-}
-#if defined(VERSION_US) || defined(VERSION_EU)
-
-#endif
-
-/* Menu runner: puts a screen on top of the stack; -1 when the stack is full. */
-
-int menu_stack_push(struct GTScreenDescriptor *screen)
-{
-    struct MenuContext *menu;
-
-    menu = (struct MenuContext *)g_gtmain_menu_runner_ptr;
-    if (menu->depth >= 15) {
-        return -1;
-    }
-    menu->depth++;
-    menu->screens[menu->depth] = screen;
-    return 0;
-}
-
-/* Menu runner: drops the top screen; -1 when only the bottom one is left. */
-
-int menu_stack_pop(void)
-{
-    struct MenuContext *menu;
-    int result;
-
-    menu = (struct MenuContext *)g_gtmain_menu_runner_ptr;
-    if (menu->depth > 0) {
-        menu->depth--;
-        result = 0;
-    } else {
-        result = -1;
-    }
-    return result;
-}
-
-/* Menu runner: puts a screen in place of the top one. */
-
-void menu_stack_replace(struct GTScreenDescriptor *screen)
-{
-    struct MenuContext *menu;
-
-    menu = (struct MenuContext *)g_gtmain_menu_runner_ptr;
-    menu->screens[menu->depth] = screen;
-}
-
-/* Menu runner: stores a mode (its callers pass 0, 1, 2 or 4) in the running menu. */
-
-void menu_set_fade_speed(int value)
-{
-    ((struct MenuContext *)g_gtmain_menu_runner_ptr)->footer_mode = value;
-}
+#define MENU_STRIP_PREFIX strip_arcade_course_prefix
+#define MENU_ACTIVE ((struct MenuContext *)g_gtmain_menu_runner_ptr)
+#define MENU_POP menu_stack_pop
+#define MENU_REPLACE void menu_stack_replace
+#include "menu_stack.inc"
+#undef MENU_STRIP_PREFIX
+#undef MENU_ACTIVE
+#undef MENU_POP
+#undef MENU_REPLACE
 
 /* Ranking screen course-name lists, and the menu colours: a palette entry packed as 0xBBGGRR, scaled by level out of 255. */
 extern const char result_course_testline[], result_course_mountain[], result_course_short[];
@@ -92,141 +42,52 @@ static const char *result_hifi_courses[] = {
 asm("\t.globl k_gtmain_ranking_course_names\nk_gtmain_ranking_course_names = result_courses\n"
     "\t.globl k_gtmain_ranking_hifi_course_names\nk_gtmain_ranking_hifi_course_names = result_hifi_courses\n");
 
-static struct {
-    unsigned char rgb[26][3];
-    unsigned char padding[2];
-} k_gtmain_ui_color_palette_rgb = {
-    {
-        { 209,  79,   0 }, {  45,  45,  45 }, { 209, 209,   0 }, { 255, 255, 255 },
-        { 255,   0,   0 }, {  40,  76, 220 }, { 166, 228, 244 }, { 154, 121, 184 },
-        {  45,  45,  45 }, { 209,  79,   0 }, {  60,  56, 200 }, {  40,  76, 220 },
-        {   0, 132, 140 }, { 181,  25,  25 }, { 255, 148,   0 }, {  82,  82, 156 },
-        {  99,  99,  99 }, {  49,  49,  49 }, {  44,  22, 170 }, { 216, 207,  50 },
-        { 172, 195, 226 }, { 181, 104,  85 }, { 189, 169,  50 }, {  50, 190, 130 },
-        {  90, 190,  50 }, {   0,   0,   0 },
-    }
-};
-int menu_palette_color(int index, int level)
-{
-    unsigned char *rgb = k_gtmain_ui_color_palette_rgb.rgb[index];
-
-    return ((level * rgb[0] / 255) & 0xff) | (((level * rgb[1] / 255) & 0xff) << 8) | (((level * rgb[2] / 255) & 0xff) << 16);
-}
-
-int menu_gray_color(int level)
-{
-    int c;
-
-    c = level & 0xff;
-    return c | c << 8 | c << 0x10;
-}
+#include "menu_palette.inc"
 
 /* Menu alert pulse: scales the current white/red pulse step by a brightness into a packed 0xBBGGRR colour. */
 
 unsigned char k_gtmain_alert_pulse_rgb[16][3] = {
-    { 255, 255, 255 }, { 255, 255, 255 }, { 255, 0, 0 }, { 255, 0, 0 },
-    { 255, 255, 255 }, { 255, 255, 255 }, { 255, 0, 0 }, { 255, 0, 0 },
-    { 255, 255, 255 }, { 255, 255, 255 }, { 255, 0, 0 }, { 255, 0, 0 },
-    { 255, 255, 255 }, { 255, 255, 255 }, { 255, 0, 0 }, { 255, 0, 0 },
+#include "menu_alert_colors.inc"
 };
 
+#define MENU_PULSE_PHASE (*pulse_phase)
+#define MENU_PULSE_TABLE k_gtmain_alert_pulse_rgb
 int menu_flash_color(int scale)
 {
-    unsigned char *rgb;
-
-    rgb = k_gtmain_alert_pulse_rgb[*pulse_phase];
-    return (scale * rgb[0] / 255 & 0xff) | (scale * rgb[1] / 255 & 0xff) << 8 | (scale * rgb[2] / 255 & 0xff) << 16;
+#include "menu_pulse_rgb.inc"
 }
+#undef MENU_PULSE_TABLE
 
 /* The menus' pulsing grey: pulse_phase's colour in the gray pulse table,
  * scaled by level / 255, as 0xBBGGRR. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
 unsigned char k_gtmain_gray_pulse_rgb[16][3] = {
-    { 255, 255, 255 }, { 245, 245, 245 }, { 238, 238, 238 }, { 220, 220, 220 },
-    { 212, 212, 212 }, { 204, 204, 204 }, { 196, 196, 196 }, { 188, 188, 188 },
-    { 180, 180, 180 }, { 172, 172, 172 }, { 154, 154, 154 }, { 140, 140, 140 },
-    { 154, 154, 154 }, { 180, 180, 180 }, { 204, 204, 204 }, { 224, 224, 224 },
+#include "menu_cursor_colors.inc"
 };
+#ifdef VERSION_WEST
 char k_gtmain_podium_rank_color_table[4][4] = {
     { 2, 2, 3, 3 }, { 6, 6, 3, 3 }, { 0, 4, 0, 4 }, { 6, 6, 6, 6 },
 };
-#else
-unsigned char k_gtmain_gray_pulse_rgb[16][3] = {
-    { 255, 255, 255 }, { 255, 255, 255 }, { 238, 238, 238 }, { 220, 220, 220 },
-    { 202, 202, 202 }, { 184, 184, 184 }, { 166, 166, 166 }, { 148, 148, 148 },
-    { 130, 130, 130 }, { 112, 112, 112 }, {  94,  94,  94 }, {  70,  70,  70 },
-    { 116, 116, 116 }, { 162, 162, 162 }, { 192, 192, 192 }, { 224, 224, 224 },
-};
 #endif
 
-int menu_pulse_color(int level)
+#define MENU_PULSE_TABLE k_gtmain_gray_pulse_rgb
+int menu_pulse_color(int scale)
 {
-    unsigned char *rgb;
-
-    rgb = k_gtmain_gray_pulse_rgb[*pulse_phase];
-    return (level * rgb[0] / 0xff & 0xff) | (level * rgb[1] / 0xff & 0xff) << 8 | (level * rgb[2] / 0xff & 0xff) << 16;
+#include "menu_pulse_rgb.inc"
 }
 
-int menu_pulse_channel(int channel, int scale)
-{
-    int idx;
-
-    idx = *pulse_phase;
-    switch (channel) {
-    case PULSE_CH_R:
-        return scale * k_gtmain_gray_pulse_rgb[idx][0] / 255;
-    case PULSE_CH_G:
-        return scale * k_gtmain_gray_pulse_rgb[idx][1] / 255;
-    case PULSE_CH_B:
-    default:
-        return scale * k_gtmain_gray_pulse_rgb[idx][2] / 255;
-    }
-}
+#include "menu_pulse_channel.inc"
+#undef MENU_PULSE_TABLE
+#undef MENU_PULSE_PHASE
 
 int menu_step_cursor(unsigned short buttons, int value, int count, int dec_mask, int inc_mask, int sound, int wrap)
 {
-    if (buttons & dec_mask) {
-        if (sound >= 0) {
-            menu_play_sfx(sound);
-        }
-        value--;
-        if (value < 0) {
-            if (wrap != 0) {
-                value = count - 1;
-            } else {
-                value = 0;
-            }
-        }
-    }
-    if (buttons & inc_mask) {
-        if (sound >= 0) {
-            menu_play_sfx(sound);
-        }
-        value++;
-        if (value >= count) {
-            if (wrap != 0) {
-                value = 0;
-            } else {
-                value = count - 1;
-            }
-        }
-    }
-    return value;
+#include "menu_step_cursor.inc"
 }
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-void play_sfx_pan(int, int, int, int);
-#else
-#endif
 
 void menu_play_sfx(int sfx_id)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
     play_sfx_pan(sfx_id, 0x4000, 0x40, 0);
-#else
-    play_sfx_pan(sfx_id, 0x4000, 0x40, 0);
-#endif
 }
 
 /* Menu runner: reads both pads into the running menu's pad states. */
@@ -309,11 +170,8 @@ int menu_system_done(void)
 
 #include "menu_slide_start.inc"
 
-#include "menu_context.h"
-
 /* Steps the menu runner's slide: phases 1-2 slide one offset down and 3-4 the
  * other, each by its own speed, until it passes zero. */
-#include "gtmain_internal.h"
 
 void menu_step_slide_transition(void)
 {

@@ -6,14 +6,15 @@
 struct PageNode;
 
 typedef struct PageCell {
-    int f0;
+    int type;
     int flags;
     unsigned short w;
     unsigned short h;
-    short f0C;
-    short f0E;
-    short f10;
-    short f12;
+    /* Optional values keyed by their presence bits in read_page_cell. */
+    short attr_mask_02;
+    short attr_mask_08;
+    short attr_mask_20;
+    short before_color_padding;
     unsigned int bg_color;
     struct PageNode *head;
     struct PageNode *tail;
@@ -33,7 +34,7 @@ typedef struct {
     short attr_width;
     short cols;
     short rows;
-    short f1E;
+    short before_dims_padding;
     struct {
         unsigned short w;
         unsigned short h;

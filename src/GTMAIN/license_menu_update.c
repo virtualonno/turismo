@@ -17,7 +17,6 @@ struct LicenseMenuState {
 extern struct ScrollMenu g_gtmain_license_session_menu;
 extern char g_gtmain_quick_menu_state[];
 extern struct GTScreenDescriptor g_gtmain_license_records_screen;
-extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 extern struct GTScreenDescriptor memcard_screen;
 void license_menu_car_preview(int ot, int x, int y);
 
@@ -56,10 +55,10 @@ int license_menu_update(void)
         choice = scroll_menu_input(&g_gtmain_license_session_menu, &input->edge_mask);
         switch (choice) {
         case SCROLL_MENU_CANCEL:
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             goto cancel;
         case 5:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
         cancel:
             st->result = -1;
             menu_stack_push(&g_gtmain_menu_exit_screen_desc);
@@ -69,29 +68,29 @@ int license_menu_update(void)
             if (g_gtmain_license_session_menu.selected == 2) {
                 buttons = input->pressed | input->repeated;
                 if (buttons & 0x80) {
-                    menu_play_sfx(0);
+                    menu_play_sfx(MENU_SFX_CURSOR);
                     if (--st->session < 0)
                         st->session = st->session_count - 1;
                 } else if (buttons & 0x20) {
-                    menu_play_sfx(0);
+                    menu_play_sfx(MENU_SFX_CURSOR);
                     if (++st->session >= st->session_count)
                         st->session = 0;
                 }
             }
             break;
         case 3:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_prepare_current_replay_save(menu_bgm_poll, license_menu_car_preview);
             menu_stack_push(&memcard_screen);
             ret = 3;
             break;
         case 4:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             menu_stack_push(&g_gtmain_license_records_screen);
             ret = 3;
             break;
         default:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             st->result = choice;
             if (choice == 2) {
                 unsigned char *active = &g_gtmain_active_series_or_license_class;

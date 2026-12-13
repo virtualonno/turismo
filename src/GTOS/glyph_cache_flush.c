@@ -34,7 +34,5 @@ int glyph_cache_flush(struct GlyphCache *cache)
 
 void glyph_cache_reset(struct GlyphCache *cache)
 {
-    crt_memset(cache, 0, 0x30);
-    cache->color = 0x808080;
-    cache->palette = 0xf;
+#include "glyph_cache_reset.inc"
 }

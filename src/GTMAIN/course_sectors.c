@@ -2,6 +2,7 @@
 #include "race_camera.h"
 #include "track_node.h"
 #include "gtmain_internal.h"
+#include "wall_probe.h"
 
 /* The course sector that holds the starting grid's origin. */
 
@@ -114,30 +115,21 @@ static void course_sector_normal(int sector, int *x, int *z, int *y)
     *y = node->normal[1];
 }
 
-/* hit_t: crossing point along from..to in 1/4096; 4096 is no crossing */
-struct WallProbe {
-    int from[3];
-    int to[3];
-    int hit_t;
-    char hit_result_tail[0x2c - 0x1c];
-};
-
-struct WallIntersectProbe;
 struct WallIntersectCourseMap;
-void intersect_course_walls(struct WallIntersectProbe *quads, struct WallIntersectCourseMap *map);
+void intersect_course_walls(struct WallProbe *quads, struct WallIntersectCourseMap *map);
 
 void probe_track_walls(int index, struct WallProbe *probes)
 {
     struct TrackNode *node;
 
-    probes[0].hit_t = 4096;
-    probes[1].hit_t = 4096;
-    probes[2].hit_t = 4096;
-    probes[3].hit_t = 4096;
+    probes[0].dist = 4096;
+    probes[1].dist = 4096;
+    probes[2].dist = 4096;
+    probes[3].dist = 4096;
     node = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[index];
-    intersect_course_walls((struct WallIntersectProbe *)probes, (struct WallIntersectCourseMap *)node);
-    intersect_course_walls((struct WallIntersectProbe *)probes, (struct WallIntersectCourseMap *)node->next);
-    intersect_course_walls((struct WallIntersectProbe *)probes, (struct WallIntersectCourseMap *)node->prev);
+    intersect_course_walls(probes, (struct WallIntersectCourseMap *)node);
+    intersect_course_walls(probes, (struct WallIntersectCourseMap *)node->next);
+    intersect_course_walls(probes, (struct WallIntersectCourseMap *)node->prev);
 }
 
 /* Distance along the lap of pos: its sector's distance plus the fraction of the way to the next. */
@@ -183,24 +175,6 @@ int course_distance(int sector, int *pos)
     return result;
 }
 
-typedef struct WallIntersectProbe {
-    int x0;
-    int z0;
-    int after_start_padding;
-    int x1;
-    int z1;
-    int after_end_padding;
-    int dist;
-    short hit_x;
-    short hit_z;
-    short lx0;
-    short lz0;
-    short lz1;
-    short lx1;
-    short neg_dz;
-    short dx;
-} WallIntersectProbe;
-
 typedef struct {
     unsigned int verts;
     unsigned int dir;
@@ -227,18 +201,18 @@ typedef struct WallIntersectCourseMap {
     CourseWallVertex *verts;
 } WallIntersectCourseMap;
 
-void intersect_course_walls(WallIntersectProbe *quads, WallIntersectCourseMap *map)
+void intersect_course_walls(WallProbe *quads, WallIntersectCourseMap *map)
 {
     CourseWallEdgeList *wl;
     int count;
     CourseWallEdge *edge;
-    WallIntersectProbe *p;
+    WallProbe *p;
     int n;
     int bx, bz;
     int x0, z0, x1, z1;
     int dx, dz;
     int zero;
-    WallIntersectProbe *cur, *next;
+    WallProbe *cur, *next;
     CourseWallVertex *verts;
     unsigned int m0, m1;
     int inner;
@@ -509,47 +483,46 @@ void *course_skip_vis_list(unsigned short *list)
     return (char *)list + (((*list | 1) << 1) + 2);
 }
 
-typedef struct Node {
+typedef struct CourseBlockNode {
     unsigned short a;
     unsigned short b;
-    struct Node *pa;
-    struct Node *pb;
+    struct CourseBlockNode *pa;
+    struct CourseBlockNode *pb;
     char pad[136];
-    char *p148;
-    char *p152;
-    char *p156;
-    char *p160;
-} Node;
+    char *lod_mesh;
+    char *wall_edges;
+    char *surface_grid;
+    char *visibility_list;
+} CourseBlockNode;
 
 typedef struct {
     int pad;
     unsigned short count;
     unsigned short tex_entry_count;
     char *tail;
-    Node *nodes[1];
-} Model;
+    CourseBlockNode *nodes[1];
+} CourseBlockTable;
 
-
-int course_fixup_blocks(Model *m)
+int course_fixup_blocks(CourseBlockTable *m)
 {
     int i;
     int n = m->count;
     char *p = (char *)&m->nodes[n];
-    Node *node;
+    CourseBlockNode *node;
     char *end;
     int k;
 
     for (i = 0; i < n; i++) {
-        m->nodes[i] = (Node *)p;
-        node = (Node *)p;
-        p = course_fixup_block_mesh(p + sizeof(Node));
-        node->p148 = p;
+        m->nodes[i] = (CourseBlockNode *)p;
+        node = (CourseBlockNode *)p;
+        p = course_fixup_block_mesh(p + sizeof(CourseBlockNode));
+        node->lod_mesh = p;
         p = course_fixup_block_mesh(p);
-        node->p152 = p;
+        node->wall_edges = p;
         p = course_skip_wall_edges((int *)p);
-        node->p156 = p;
-        p = (char *)course_fixup_surface_grid(p, node);
-        node->p160 = p;
+        node->surface_grid = p;
+        p = (char *)course_fixup_surface_grid((ListBlock *)p, (ListOffsets *)node);
+        node->visibility_list = p;
         p = course_skip_vis_list((unsigned short *)p);
     }
     m->tail = p;

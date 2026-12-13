@@ -17,4 +17,8 @@ void choice_open_first(Choice *choice);
 void choice_open_second(Choice *choice);
 int choice_input(Choice *choice, unsigned short *pad);
 
+struct PadState;
+void choice_restart_slide(Choice *choice);
+int choice_input_gtos(Choice *choice, struct PadState *pad);
+
 #endif

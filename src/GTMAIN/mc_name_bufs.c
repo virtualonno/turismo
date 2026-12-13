@@ -1,4 +1,5 @@
 #include "keyboard_input.h"
+#include "mc_screen_state.h"
 #include "gtmain_internal.h"
 
 enum {
@@ -22,7 +23,7 @@ int setting_name_input(int input_buttons)
     return status;
 }
 
-int name_input_buffer(void)
+char *name_input_buffer(void)
 {
-    return (int)g_gtmain_kb_text_buffer;
+    return g_gtmain_kb_text_buffer;
 }

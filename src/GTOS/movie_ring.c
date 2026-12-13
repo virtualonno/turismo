@@ -132,23 +132,7 @@ done:
 
 int movie_ring_take_frame(MovieRing *ring)
 {
-    int index, count, capacity;
-    u_long *frame;
-
-    EnterCriticalSection();
-    index = ring->read_index;
-    count = ring->count;
-    capacity = ring->capacity;
-    frame = 0;
-    if (count != 0) {
-        frame = ring->frames[index];
-        index++;
-        if (index == capacity)
-            index = 0;
-        ring->read_index = index;
-    }
-    ExitCriticalSection();
-    return (int)frame;
+#include "movie_ring_take_frame.inc"
 }
 
 /* Movie frame ring: give back the frame last taken, with interrupts disabled. */

@@ -240,16 +240,16 @@ void car_set_pedal_levels(CarPhys *car, struct CarPedalCtrl *ctrl)
 
 void car_set_ai_pedal_flags(CarPhys *car)
 {
-    int f10;
-    int f14;
+    int throttle_pedal;
+    int brake_pedal;
 
-    f10 = car->throttle_pedal;
+    throttle_pedal = car->throttle_pedal;
     car->pedal_levels = 0;
-    if (f10 != 0) {
+    if (throttle_pedal != 0) {
         car->pedal_levels = 0xf;
     }
-    f14 = car->f14;
-    if (f14 != 0) {
+    brake_pedal = car->brake_pedal;
+    if (brake_pedal != 0) {
         car->pedal_levels |= 0xf0;
     }
 }
@@ -298,12 +298,12 @@ void update_car_physics(CarSlot *cars, int count)
     for (i = 0; i < count; i++) {
         CarSlot *slot = &cars[i];
         CarPhys *phys = &slot->phys;
-        slot->phys.flag_698 = flag;
+        slot->phys.start_countdown_active = flag;
         if (slot->phys.impact_timer != 0) {
             slot->phys.impact_timer--;
         }
-        if (phys->timer_0c != 0) {
-            phys->timer_0c--;
+        if (phys->pit_stop_timer != 0) {
+            phys->pit_stop_timer--;
         }
         if (phys->notice_timer != 0 && phys->notice_timer != 0xff) {
             phys->notice_timer--;
@@ -336,7 +336,7 @@ void update_car_physics(CarSlot *cars, int count)
     for (i = 0; i < count; i++) {
         CarSlot *slot = &cars[i];
         CarPhys *phys;
-        slot->phys.full_throttle_torque = curve_eval_i32((char *)slot + 0x230, slot->phys.engine_speed);
+        slot->phys.full_throttle_torque = curve_eval_i32(&slot->phys.cfg.torque_curve, slot->phys.engine_speed);
         phys = &slot->phys;
         phys->engine_brake_torque = MUL_FX12(slot->phys.cfg.engine_brake_slope, slot->phys.engine_speed);
     }
@@ -369,7 +369,7 @@ void update_car_physics(CarSlot *cars, int count)
         SCRATCH_STEP_TIME = phys->dt;
         switch (phys->state) {
         case CAR_PHYS_PLAYER:
-            if (phys->drive_mode == DRIVE_RACE || phys->timer_0c != 0) {
+            if (phys->drive_mode == DRIVE_RACE || phys->pit_stop_timer != 0) {
                 car_update_player_controls(phys, ctrl_buf, i);
             } else {
                 car_update_ai(phys, ctrl_buf, i);
@@ -457,7 +457,7 @@ void update_car_body_poses(CarSlot *cars, int count)
         }
         sub->body_yaw += b >> 16;
         sub->body_yaw = wrap_angle(sub->body_yaw);
-        sub->f28 = angle_delta(sub->yaw, sub->body_yaw);
+        sub->body_yaw_delta = angle_delta(sub->yaw, sub->body_yaw);
     }
 
     for (i = 0; i < count; i++) {

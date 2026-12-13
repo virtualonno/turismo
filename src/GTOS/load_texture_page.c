@@ -3,7 +3,7 @@
 #include <libgpu.h>
 #include "car_model_load.h"
 
-void load_texture_page(u_char *data, int tpage)
+void load_texture_page(CarTexture *data, int tpage)
 {
     RECT rect;
 
@@ -12,11 +12,11 @@ void load_texture_page(u_char *data, int tpage)
     rect.w = 64;
     rect.h = 256;
     DrawSync(0);
-    LoadImage(&rect, (u_long *)((CarTexture *)data)->image);
+    LoadImage(&rect, (u_long *)data->image);
     DrawSync(0);
 }
 
-void load_car_clut(u_char *data, int clut, int index)
+void load_car_clut(CarTexture *data, int clut, int index)
 {
     RECT rect;
 
@@ -25,6 +25,6 @@ void load_car_clut(u_char *data, int clut, int index)
     rect.w = 64;
     rect.h = 4;
     DrawSync(0);
-    LoadImage(&rect, (u_long *)((CarTexture *)data)->clut[index]);
+    LoadImage(&rect, (u_long *)data->clut[index]);
     DrawSync(0);
 }

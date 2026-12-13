@@ -1,3 +1,4 @@
+#include "gt_crt.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include "heap.h"
@@ -41,7 +42,7 @@ int cd_load_file(char *path, int buf, u_long size, u_long out_len)
     }
     pos = CdPosToInt(&file.pos);
     if (out_len == 0) {
-        if (cd_read_sync(buf, pos, size) != -1) {
+        if (cd_read_sync((void *)buf, pos, size) != -1) {
             allocated = 0;
         }
     } else {

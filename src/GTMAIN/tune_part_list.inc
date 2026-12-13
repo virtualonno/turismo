@@ -1,5 +1,6 @@
 #include <sys/types.h>
 #include <stdio.h>
+#include "car_record.h"
 #include "car_setup.h"
 #include "gear_chart.h"
 #include "gt_crt.h"
@@ -23,25 +24,12 @@ int change_parts_init(void)
 }
 
 /* Tune part list screen: input, measuring one more listed part's dyno curve each frame. */
-struct CarParts {
-    unsigned char data[96];
-};
 extern char g_gtmain_menu_work_area[];
-extern struct CarParts *g_gtmain_tune_car_record_ptr;
-extern unsigned char g_gtmain_tune_part_category_id;
-extern unsigned char g_gtmain_car_specs[];
 struct TunePartListMenu;
-extern struct TunePartListMenu g_gtmain_tune_part_list_menu;
-void menu_bgm_poll(void);
-void set_car_part(int category, int part);
-void setup_apply_part_defaults(int part_id);
-void rebuild_player_car_spec(void);
 int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve);
 struct DynoData;
 struct DynoCurve;
 void dyno_bounds_update(struct DynoData *, GearChart *, struct DynoCurve *);
-void menu_set_fade_speed(int value);
-void menu_play_sfx(int sfx_id);
 
 int tune_part_list_input(void)
 {
@@ -83,7 +71,7 @@ int tune_part_list_input(void)
         menu_set_fade_speed(1);
         sel = scroll_menu_input((struct ScrollMenu *)&g_gtmain_tune_part_list_menu, input->pad + 1);
         if (sel == -2) {
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             ret = 1;
         } else if (sel != -1) {
             unsigned char *category = &g_gtmain_tune_part_category_id;
@@ -91,7 +79,7 @@ int tune_part_list_input(void)
             ret = 1;
             setup_apply_part_defaults(*category);
             rebuild_player_car_spec();
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
         }
     }
     return ret;
@@ -104,10 +92,6 @@ extern char k_gtmain_tire_fmt_front[];
 extern char k_gtmain_tire_fmt_rear[];
 extern char k_gt_tune_lbl_soft[];
 extern char k_gt_tune_lbl_hard[];
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_loc_string_block[];
-#endif
 
 void tire_compound_draw(int ot, int x, int y, int flags)
 {
@@ -268,13 +252,8 @@ int tune_part_list_draw(int ot, int x, int y, int fb_y, int shade)
 /* kept: the plain form compiles differently */
 asm(".extern " XSTR(g_gtmain_menu_work_area) ", 1644");
 
-extern unsigned char g_gtmain_tune_part_category_id;
-extern unsigned char g_gtmain_car_specs[];
-extern char g_gtmain_menu_work_area[];
-void scroll_menu_reset_gtmain(struct ScrollMenu *menu);
 struct DynoCurve;
 struct DynoData;
-void dyno_bounds_reset(struct DynoData *dyno);
 int tune_part_list_init(void)
 {
     struct TunePartList *list;

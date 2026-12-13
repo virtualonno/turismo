@@ -16,7 +16,6 @@ struct ReplayArchive {
     struct ReplayCard card;
 };
 
-int mc_replay_get_block(char *buf, int entry_idx, int step);
 unsigned int calc_edc(const unsigned char *buf, unsigned int len);
 void load_as_replay(char *data, int unused_size);
 
@@ -47,7 +46,7 @@ int replay_archive_load_by_name(int replay, char *name, int output)
     printf("sector : ");
     dest = (char *)output;
     for (;;) {
-        int sector = mc_replay_get_block((char *)replay, count, i);
+        int sector = mc_replay_get_block((ReplayFileHeader *)replay, count, i);
         printf("%d ", sector);
         if (sector < 0)
             break;

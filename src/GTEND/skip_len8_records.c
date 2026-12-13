@@ -148,7 +148,7 @@ int cd_file_load(char *name, int buf, unsigned int src_len, unsigned int out_len
     }
     lba = CdPosToInt(&file.pos);
     if (out_len == 0) {
-        if (cd_read_sync(buf, lba, src_len) != -1) {
+        if (cd_read_sync((void *)buf, lba, src_len) != -1) {
             allocated = 0;
         }
     } else {

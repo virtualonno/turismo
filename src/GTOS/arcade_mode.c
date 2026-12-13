@@ -5,7 +5,6 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include "texture_sprite.h"
-#include "gtos_internal.h"
 
 extern const char g_mfr_car_afb7n[];
 extern const char g_mfr_car_afc7n[];
@@ -225,7 +224,6 @@ void arcade_cursor_anim_tick(void)
     g_gtos_car_spinner_sprite.uvclut = k_gtos_car_spinner_uvcluts[*frame];
 }
 
-#include "gt_crt.h"
 #include "archive.h"
 #include "carcade.h"
 #include "sequence_bank.h"

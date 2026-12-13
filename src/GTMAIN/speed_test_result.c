@@ -34,19 +34,19 @@ int speed_test_result_update(void)
     step = menu->timer - 54;
     switch (step) {
     case SPEED_TEST_STEP_SHOW_LAP:
-        menu_play_sfx(1);
+        menu_play_sfx(MENU_SFX_SLIDE);
         menu->lap_slide = 6;
         menu->laps_shown++;
         menu->timer++;
         break;
     case SPEED_TEST_STEP_SHOW_TOTAL:
-        menu_play_sfx(1);
+        menu_play_sfx(MENU_SFX_SLIDE);
         menu->total_slide = 6;
         menu->timer++;
         break;
     case SPEED_TEST_STEP_WAIT_INPUT:
         if (input->pressed & 0xff0f) {
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             next = (int)&g_gtmain_menu_exit_screen_desc;
             if (menu->rank >= 0) {
                 next = (int)&name_entry_screen;
@@ -57,7 +57,7 @@ int speed_test_result_update(void)
         break;
     case SPEED_TEST_STEP_TITLE_SFX:
     case SPEED_TEST_STEP_LAP_SFX:
-        menu_play_sfx(1);
+        menu_play_sfx(MENU_SFX_SLIDE);
         /* fall through */
     default:
         menu->timer++;
@@ -74,18 +74,11 @@ extern char g_gtmain_fmt_speed_kmh[];
 extern char k_gtmain_str_time[];
 extern char k_gtmain_str_max_speed[];
 #endif
-void result_start_music(int mode);
-int car_name_by_index(int car_index);
 char *format_race_time(char *buf, unsigned int time_ms);
 
 void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int slide, int record, int lap, int alternate);
-void draw_text_slide_in_fast(int ctx, int x, int y, char *text, int brightness, int frames, int color);
-void result_draw_names(int ot, int x, int y, int brightness);
-int menu_gray_color(int level);
 void font_set_face(int font);
-void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
-int font_string_width(int font, char *s);
 
 int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade)
 {
@@ -304,7 +297,7 @@ int name_entry_update(void)
             if (save_last != 0) {
                 crt_strcpy(g_gtmain_player_name_entry_buf, menu->name);
             }
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             if (menu->give_machine != 0) {
                 machine_get_setup(&menu->machine_get, 1, &g_gtmain_menu_exit_screen_desc, 17, 1);
                 menu_stack_push(&machine_get_screen);
@@ -314,7 +307,7 @@ int name_entry_update(void)
             ret = 3;
             break;
         case NAME_ENTRY_KB_CANCEL:
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             break;
         case NAME_ENTRY_KB_ACTIVE:
             break;
@@ -334,14 +327,6 @@ int name_entry_draw(int ot, int x, int y, int fb_y, int brightness)
 }
 #endif
 
-#ifdef VERSION_EU
-
-#endif
-
-#ifdef VERSION_US
-
-#endif
-
 #ifdef VERSION_WEST
 /* Name entry: draws the on-screen keyboard for the player's name. */
 #ifdef VERSION_WEST
@@ -352,7 +337,6 @@ int name_entry_draw(int ot, int x, int y, int fb_y, int brightness)
 #endif
 struct KbState;
 extern struct KbState NAME_ENTRY_KBD;
-void keyboard_draw(int ot, struct KbState *edit, int x, int y, int shade);
 int name_entry_draw(int ot, int x, int y, int fb_y, int shade)
 {
     keyboard_draw(ot, &NAME_ENTRY_KBD, x + 0x20, y + 0x38, shade);
@@ -362,17 +346,11 @@ int name_entry_draw(int ot, int x, int y, int fb_y, int shade)
 #endif
 
 #include <sys/types.h>
-#include <stdio.h>
-#include "keyboard_input.h"
-#include "result_menu.h"
-#include "gtmain_internal.h"
 #include "race_menu_root.h"
 #include "scroll_menu.h"
-#include "gt_screen_descriptor.h"
 #include "record_entry.h"
 /* Name-entry screen setup: an 11-character keyboard holding the last name
    entered for modes 3, 4, 5, 7 and 8, else a 3-character one. */
-extern KbState name_entry_keyboard;
 
 enum {
     NAME_ENTRY_MODE_3 = 3,
@@ -402,11 +380,6 @@ int name_entry_init(void)
     return 0;
 }
 
-int result_update(void);
-int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int fade);
-int result_screen_init(void);
-int menu_screen_noop(void);
-
 struct GTScreenDescriptor result_screen = {
     0x200,
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -421,9 +394,6 @@ struct GTScreenDescriptor result_screen = {
     12,
 };
 
-int vs_result_update(void);
-int vs_result_draw(int ot, int x, int y, int state, int brightness);
-int vs_result_init(void);
 struct GTScreenDescriptor vs_result_screen = {
     0x200,
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -434,9 +404,6 @@ struct GTScreenDescriptor vs_result_screen = {
     vs_result_update, vs_result_draw, vs_result_init, menu_screen_noop, 14,
 };
 
-int speed_test_result_update(void);
-int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade);
-int speed_test_result_init(void);
 struct GTScreenDescriptor speed_test_results_screen = {
     0x200,
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -447,7 +414,6 @@ struct GTScreenDescriptor speed_test_results_screen = {
     speed_test_result_update, speed_test_result_draw, speed_test_result_init, menu_screen_noop, 22,
 };
 
-int name_entry_update(void);
 int name_entry_draw(int, int, int, int, int);
 struct GTScreenDescriptor name_entry_screen = {
     0x200,
@@ -461,11 +427,6 @@ struct GTScreenDescriptor name_entry_screen = {
     name_entry_init, menu_screen_noop, 12,
 };
 
-extern char g_gtmain_menu_work_area[];
-
-int race_menu_run_loop_eu(void);
-int race_menu_run_loop(void);
-void xa_init_stream_sector(void);
 void xa_stop(int wait);
 
 int arc_result_menu(int new_record, int rank, int lap_records, int total_records, int laps, int lap_count, int total, int mode, int theme_color, int give_machine)

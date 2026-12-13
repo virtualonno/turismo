@@ -73,51 +73,6 @@ void draw_glyph_16_jp(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
 void draw_glyph_12_jp(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                    unsigned int xy, unsigned int size)
 {
-    int u, v;
-    unsigned char *bitmap;
-    POLY_FT4 *p;
-    unsigned int uv, texture, color;
-    int x, y, w, h;
-    unsigned int next, tag;
-    int inset;
-
-    bitmap = glyph_cache_lookup(cache, code, &u, &v);
-    if (bitmap)
-        glyph_rasterize_4bpp(bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->stride);
-
-    color = cache->color | 0x2c000000;
-    x = (short)xy;
-    w = (short)size;
-    y = xy >> 16;
-    h = size >> 16;
-    uv = ((v & 255) << 8) | (u & 255);
-    texture = cache->tex.word;
-    texture += (u & 0xf00) << 8;
-    texture += (v & 0x100) << 12;
-    p = (POLY_FT4 *)g_gpu_pkt_ptr;
-    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
-    tag = (unsigned int)p << 8;
-    LWL_OFF(next, ot, 2);
-    SWL_OFF(tag, ot, 2);
-    SWL_OFF(next, p, 2);
-    p->clut = texture;
-    setlen(p, 9);
-    *(unsigned int *)&p->r0 = color;
-    p->tpage = texture >> 16;
-    inset = cache->inset;
-    w = x + (short)size;
-    p->y0 = y;
-    p->y1 = y;
-    p->x1 = w;
-    p->x2 = x;
-    p->y2 = y + h;
-    p->x3 = w;
-    p->y3 = y + h;
-    *(unsigned short *)&p->u1 = uv + 12;
-    *(unsigned short *)&p->u0 = uv;
-    *(unsigned short *)&p->u2 = uv + 0xc00;
-    *(unsigned short *)&p->u3 = uv + 0xc0c;
-    x += inset;
-    p->x0 = x;
+#include "draw_kanji_12.inc"
 }
 #endif

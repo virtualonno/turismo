@@ -2,6 +2,7 @@
 #define GTMAIN_LICENSE_RESULT_STATE_H
 
 #include "machine_get.h"
+#include "car_preview_pose.h"
 
 /* The license result screens' state, kept in g_gtmain_quick_menu_state while they run. */
 struct LicenseResultState {
@@ -27,7 +28,7 @@ struct LicenseResultState {
         MachineGetState machine_get;
         struct {
             char before_spin_object_padding[12];
-            char spin_object[22];
+            struct CarPreviewPose spin_object;
         } view;
     } body;
 };

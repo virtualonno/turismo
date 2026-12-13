@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "arcade_bonus.h"
 #include "arcade_unlock.h"
 #include "clear_information.h"
@@ -131,12 +132,6 @@ void clear_info_draw_course_card(int ot, int x, int y, int fade, int idx)
 /* Clear-information screen input: moves between its unlocked items and opens the
    Arcade Mode Ending Movie or GT Hi-Fi. */
 
-
-extern struct GTScreenDescriptor g_gtos_exit_screen;
-void menu_play_sfx(int index);
-void arcade_set_screen_colors(int);
-void arcade_xa_poll(void);
-
 int clear_information_update(void)
 {
     struct InputState *pad = (struct InputState *)g_gtos_active_menu_ctx;
@@ -149,12 +144,12 @@ int clear_information_update(void)
         buttons = pad->pressed | pad->repeated;
         if (clear_information_count[0] > 0) {
             if (buttons & 0x40) {
-                menu_play_sfx(0);
+                menu_play_sfx(MENU_SFX_CURSOR);
                 if (++clear_information_selection[0] >= clear_information_count[0])
                     clear_information_selection[0] = 0;
             }
             if (buttons & 0x10) {
-                menu_play_sfx(0);
+                menu_play_sfx(MENU_SFX_CURSOR);
                 if (--clear_information_selection[0] < 0)
                     clear_information_selection[0] = clear_information_count[0] - 1;
             }
@@ -162,13 +157,13 @@ int clear_information_update(void)
             if (buttons & 0x6000) {
                 switch (clear_information_selection[0]) {
                 case 1:
-                    menu_play_sfx(4);
+                    menu_play_sfx(MENU_SFX_SELECT);
                     result = 3;
                     menu_stack_push((struct GTScreenDescriptor *)g_gtos_maker_select_screen);
                     arcade_set_screen_colors(GAME_MODE_HIFI);
                     goto done;
                 case 0:
-                    menu_play_sfx(4);
+                    menu_play_sfx(MENU_SFX_SELECT);
                     g_gtos_menu_cmd.command = 2;
                     result = 3;
                     menu_stack_push(&g_gtos_exit_screen);
@@ -177,14 +172,13 @@ int clear_information_update(void)
             }
         }
         if (buttons & 0x9000) {
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             result = 1;
         }
     }
 done:
     return result;
 }
-
 
 extern char k_gtos_jp_bonus_locked_qmark_str[];
 extern TextureSprite k_gtos_clear_info_hdr_sprites[];
@@ -203,13 +197,9 @@ TextureSprite k_gtos_clear_info_bonus_sprites[4] = {
     SPRITE_25(0x7d2540a8u, 56, 24),
 };
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern unsigned char g_gtos_us_selected_language;
-#endif
 
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
-int menu_pulse_color(int scale);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 void font_set_face(int font);
@@ -339,7 +329,6 @@ int clear_information_draw(int ot, int x, int y, int state, int fade)
 
 /* Clear-information screen entry: lists the Arcade Mode Ending Movie and GT Hi-Fi items
    that the arcade results have unlocked. */
-
 
 int clear_information_enter(void)
 {

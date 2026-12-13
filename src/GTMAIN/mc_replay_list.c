@@ -12,7 +12,6 @@ typedef struct {
     unsigned char tail_reserved[6];
 } ReplayListItemEntry;
 
-int mc_build_replay_list(char *buf, int size, int mode, int exec_mode, int course, int run_mode);
 void mc_replay_entry_delete(ReplayFileHeader *file, int slot);
 
 int mc_replay_save_input(unsigned short *input, int replay_file, int replay_size)
@@ -59,12 +58,12 @@ int mc_replay_save_input(unsigned short *input, int replay_file, int replay_size
             if ((*(char *)&g_gtmain_replay_list_delete_active)) {
                 if (type < 2) {
                     (*(unsigned char *)g_gtmain_replay_list_delete_timer) = 16;
-                    sound = 1;
+                    sound = MENU_SFX_SLIDE;
                 } else if (type == 4) {
                     result = 0x40;
                     break;
                 } else {
-                    sound = 6;
+                    sound = MENU_SFX_ERROR;
                 }
                 result = -3;
                 menu_play_sfx(sound);
@@ -78,7 +77,7 @@ int mc_replay_save_input(unsigned short *input, int replay_file, int replay_size
                 } else if (type == 4) {
                     result = 0x40;
                 } else {
-                    menu_play_sfx(6);
+                    menu_play_sfx(MENU_SFX_ERROR);
                 }
                 printf("select %d\n", result);
             }
@@ -127,7 +126,7 @@ int mc_replay_delete_input(int input, int replay_file)
             if ((unsigned char)((unsigned int)kind < 2) != 0) {
                 *timer = 0x10;
                 *(char *)&g_gtmain_replay_title_edited_flag = one;
-                menu_play_sfx(1);
+                menu_play_sfx(MENU_SFX_SLIDE);
             } else if (kind == 5) {
                 result = 0x41;
             } else {
@@ -211,20 +210,12 @@ int mc_replay_load_input(int input)
         } else if (kind == 4) {
             ret = 0x40;
         } else {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
         }
         printf((int)"select %d\n", ret);
     }
     return ret;
 }
-
-#ifdef VERSION_US
-
-#elif defined(VERSION_EU)
-
-#else
-
-#endif
 
 void mc_replay_name_init(void)
 {

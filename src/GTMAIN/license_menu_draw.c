@@ -27,17 +27,16 @@ struct SessionTierIcon SESSION_TIER_ICONS[4] = {
     { 25, 0, 0, 0, 0x40e5, 16, 16, 16, 16 },
 };
 
-struct SessionMenuItem { int flags; char *label; };
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_str_menu_start[], g_gtmain_str_menu_records[], g_tune_empty[], g_rpl_lbl_4[];
-struct SessionMenuItem g_gtmain_license_session_items[6] = {
+struct MenuLabelItem g_gtmain_license_session_items[6] = {
     { 0x000c, g_gtmain_str_menu_records + 0x14 }, { 0x040c, g_gtmain_str_menu_start + 9 }, { 0x0008, g_tune_empty },
     { 0x050d, g_gtmain_str_menu_records + 0x22 }, { 0x170c, g_gtmain_str_menu_records + 8 }, { 0x160c, g_rpl_lbl_4 },
 };
 #else
 extern char k_gtmain_str_menu_replay[], k_gtmain_str_try_again[], g_tune_empty[];
 extern char k_gtmain_str_save_replay[], k_gtmain_str_records_ellipsis[], g_rpl_lbl_4[];
-struct SessionMenuItem g_gtmain_license_session_items[6] = {
+struct MenuLabelItem g_gtmain_license_session_items[6] = {
     { 0x000c, k_gtmain_str_menu_replay }, { 0x040c, k_gtmain_str_try_again }, { 0x0008, g_tune_empty },
     { 0x050d, k_gtmain_str_save_replay }, { 0x170c, k_gtmain_str_records_ellipsis }, { 0x160c, g_rpl_lbl_4 },
 };

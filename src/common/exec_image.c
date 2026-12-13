@@ -1,5 +1,5 @@
 /* Copies a PS-X EXE image to its load address and starts it with BIOS Exec. */
-#include <sys/types.h>
+#include "exec_image.h"
 #include <kernel.h>
 #include "psx_hw.h"
 

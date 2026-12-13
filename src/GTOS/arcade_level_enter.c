@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtos_internal.h"
@@ -32,8 +33,6 @@ extern char g_gtos_machine_select_screen[];
 int machine_select_items[12] = { 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0 };
 struct MenuList g_gtos_machine_select_list = { 4, 0, 256, 48, 0, (char *)machine_select_items, 0, 0, 0, 0 };
 
-void arcade_midi_stop(void);
-void menu_play_sfx(int index);
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 
 int maker_select_update(void)
@@ -46,9 +45,9 @@ int maker_select_update(void)
         if (v == -2) {
             r = 1;
             arcade_midi_stop();
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
         } else if (v != -1) {
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             g_gtos_menu_cmd_maker_p1[0] = v;
             r = 3;
             menu_stack_push((struct GTScreenDescriptor *)g_gtos_machine_select_screen);

@@ -39,6 +39,11 @@ typedef struct ReplayFileHeader {
     char tail_padding[0x1780 - 0x170c];
 } ReplayFileHeader;
 
+int mc_replay_get_block(ReplayFileHeader *file, int entry_idx, int step);
+void replay_dir_replace(ReplayFileHeader *file, char *name, int size, int idx, int car_id,
+                        int course, int run_mode, int time, int exec_mode, int mode_detail);
+void replay_dir_rename(ReplayFileHeader *file, char *name, int slot);
+
 #include "replay_row.h"
 
 #endif

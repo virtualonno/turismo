@@ -106,10 +106,10 @@ struct PageLinkRectEntry {
     int f0;
     int f4;
     char name[32];
-    struct PageLinkRectBounds r;
+    PageRect r;
 };
 
-void add_page_link_rect(struct PageLinkRectBounds r, struct PageLinkSource *link_src)
+void add_page_link_rect(PageRect r, struct PageLinkSource *link_src)
 {
     struct PageLinkRectEntry *n;
 
@@ -434,7 +434,7 @@ static PageCursorPoint draw_page_tim_image(void *ot, ImgNode *node)
         tp->code = g_gtmenu_page_layout.tex.u.r.tpage | 0xe1000200;
     }
     if (g_gtmenu_page_layout.flags & 0x100) {
-        add_page_link_rect(*(struct PageLinkRectBounds *)&r, (struct PageLinkSource *)g_gtmenu_page_layout.link_source);
+        add_page_link_rect(r, (struct PageLinkSource *)g_gtmenu_page_layout.link_source);
     }
     g_gtmenu_page_layout.flags |= (unsigned short)node->flags;
     g_gtmenu_page_layout.image_right = (g_gtmenu_page_layout.cur.x += r.w);
@@ -459,7 +459,7 @@ static PageCursorPoint draw_page_tim_image(void *ot, ImgNode *node)
 PageCursorPoint draw_page_cached_image(void *ot, PageImage *image)
 {
     PageCursorPoint pos;
-    struct PageLinkRectBounds rect;
+    PageRect rect;
     SprtPrim *sprt;
     TpagePrim *tpage;
 

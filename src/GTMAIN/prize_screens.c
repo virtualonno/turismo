@@ -4,14 +4,13 @@
 #include "gt_crt.h"
 #include "gt_screen_descriptor.h"
 #include "machine_get.h"
+#include "car_preview_pose.h"
+#include "archive_io.h"
 #include "race_font.h"
 #include "race_menu_root.h"
 #include "gtmain_internal.h"
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char k_gtmain_str_ordinal_1st[];
-extern char k_gtmain_str_ordinal_2nd[];
-extern char k_gtmain_str_ordinal_3rd[];
 extern char k_gtmain_str_ordinal_4th[];
 extern char k_gtmain_str_ordinal_5th[];
 extern char k_gtmain_str_ordinal_6th[];
@@ -23,9 +22,7 @@ char *g_gtmain_prize_rank_ptrs[] = {
 #endif
 
 extern unsigned char g_gtmain_prize_credit_color_index;
-int menu_palette_color(int index, int level);
 void font_set_tint(unsigned int rgb);
-int font_print_string(int ot, int x, int y, int text);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_str_ordinal_1st_base[];
@@ -127,7 +124,6 @@ void format_credit_amount(int n, char *s)
 }
 
 extern struct GTScreenDescriptor g_gtmain_championship_congrats_screen;
-extern struct GTScreenDescriptor g_gtmain_menu_exit_screen_desc;
 extern char g_gtmain_menu_work_area[];
 
 #define MENU (*(struct ResultState *)g_gtmain_menu_work_area)
@@ -161,9 +157,9 @@ int prize_result_update(void)
             if (MENU.before < 0) {
                 MENU.before = 0;
                 MENU.phase++;
-                menu_play_sfx(33);
+                menu_play_sfx(PRIZE_SFX_COUNT_DONE);
             } else {
-                menu_play_sfx((MENU.lang & 1) + 31);
+                menu_play_sfx((MENU.lang & 1) + PRIZE_SFX_COUNT);
                 MENU.frames++;
                 if (pad->held & 0x6000) {
                     step = 50;
@@ -181,7 +177,7 @@ int prize_result_update(void)
         case PRIZE_PHASE_ROW_2:
         case PRIZE_PHASE_ROW_3:
         case PRIZE_PHASE_ROW_4:
-            menu_play_sfx(1);
+            menu_play_sfx(MENU_SFX_SLIDE);
             menu->phase++;
             break;
         case PRIZE_PHASE_READY:
@@ -197,7 +193,7 @@ int prize_result_update(void)
                 }
                 result = 3;
                 menu_stack_push((struct GTScreenDescriptor *)text);
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
             }
             break;
         default:
@@ -216,13 +212,7 @@ int prize_result_update(void)
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern char k_gtmain_str_credit_unit[];
 #endif
-int fixed_number_text_width(int face, char *str);
 void font_set_face(int font);
-int font_string_width(int font, char *s);
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_loc_string_block[];
-#endif
 
 /* Draws a money amount and its unit, centred on x + 160. */
 void draw_credit_amount(int ctx, int x, int y, int color, int brightness, int amount, int width, int dy, int frames)
@@ -257,14 +247,12 @@ void draw_credit_amount(int ctx, int x, int y, int color, int brightness, int am
  * new total and the prompt, each sliding in on its own frame. */
 
 #ifdef VERSION_WEST
-extern char g_gtmain_str_press_any_button[];
 extern char g_gtmain_str_total_credits[];
 extern char g_gtmain_str_pole_position[];
 #define STR_PRESS_ANY_BUTTON g_gtmain_str_press_any_button
 #define STR_TOTAL_CREDIT     g_gtmain_str_total_credits
 #define STR_POLE_POSITION    g_gtmain_str_pole_position
 #else
-extern char k_gtmain_str_press_any_button[];
 extern char k_gtmain_str_total_credit[];
 extern char k_gtmain_str_pole_position[];
 #define STR_PRESS_ANY_BUTTON k_gtmain_str_press_any_button
@@ -272,8 +260,6 @@ extern char k_gtmain_str_pole_position[];
 #define STR_POLE_POSITION    k_gtmain_str_pole_position
 #endif
 extern char *g_gtmain_prize_rank_ptrs[];
-int menu_pulse_color(int level);
-void font_set_mode(int mode);
 
 int prize_result_draw(int ot, int x, int y, int unused, int brightness)
 {
@@ -395,14 +381,13 @@ int prize_result_init(void)
     return 0;
 }
 
-
 struct RecordState {
     unsigned char flags;
     char after_flags_padding[27];
     char name[12];
     short phase;
     short after_phase_padding;
-    char text[24];
+    struct CarPreviewPose pose;
     unsigned short tick;
 };
 #define RECORD (*(struct RecordState *)g_gtmain_menu_work_area)
@@ -416,7 +401,7 @@ int series_champion_update(void)
 
     menu_bgm_poll();
     record = &RECORD;
-    spin_object_update((struct SpinObjUpdate *)record->text, 1);
+    spin_object_update(&record->pose, 1);
     if (pad->valid) {
         switch (RECORD.phase) {
         case CHAMP_PHASE_READY:
@@ -429,12 +414,12 @@ int series_champion_update(void)
                 }
                 result = 3;
                 menu_stack_push((struct GTScreenDescriptor *)text);
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
             }
             break;
         case CHAMP_PHASE_LINE1:
         case CHAMP_PHASE_LINE2:
-            menu_play_sfx(1);
+            menu_play_sfx(MENU_SFX_SLIDE);
         case CHAMP_PHASE_HOLD:
         default:
             record->phase++;
@@ -445,19 +430,14 @@ int series_champion_update(void)
     return result;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-#endif
-extern char k_gtmain_podium_rank_color_table[][4];
-extern char g_gtmain_car_staging_buf_0[];
-void draw_gradient_rect(int ot, int x, int y, int w, int h, int bright, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char r1, unsigned char g1, unsigned char b1);
-void spin_object_draw(struct Obj *obj, int ot, int x, int y, int a4, int a5, int a6, unsigned short a7, int a8, unsigned short a9, int a10, int a11, int a12);
+void spin_object_draw(struct CarPreviewPose *obj, int ot, int x, int y, int a4, int a5, int a6, unsigned short a7, int a8, unsigned short a9, int a10, int a11, int a12);
 
 struct ChampState {
     unsigned char flags;
     char after_flags_padding[39];
     short phase;
     short after_phase_padding;
-    char text[24];
+    struct CarPreviewPose pose;
     short lang;
 };
 #define CHAMP (*(struct ChampState *)g_gtmain_menu_work_area)
@@ -505,48 +485,29 @@ int series_champion_draw(int ot, int x, int y, int fb_y, int brightness)
         w = font_string_width(2, PRESS);
         font_print_string(ot, x - ((w >> 1) - cx), y + 204, PRESS);
     }
-    spin_object_draw(champ->text, ot, x + 160, y + 106, 90000, g_gtmain_car_staging_buf_0, 8, 36, 8, 101, 540, 192, 96);
+    spin_object_draw(&champ->pose, ot, x + 160, y + 106, 90000, g_gtmain_car_staging_buf_0, 8, 36, 8, 101, 540, 192, 96);
     draw_gradient_rect(ot + 16000, x, y, 320, 240, brightness, 0, 64, 128, 64, 32, 32);
     return 0;
 }
 
-typedef struct {
-    SVECTOR rot;
-    VECTOR trans;
-    short timer;
-    short pad;
-} AnimState;
-
-typedef struct {
-    char lead_padding[0x28];
-    short phase;
-    short pad2a;
-    AnimState anim;
-} ChampionScreenWork;
-
-struct SpinObject;
-void pad_info_act_gtos_alias(struct SpinObject *obj);
-
 int series_champion_init(void)
 {
-    ChampionScreenWork *w = (ChampionScreenWork *)g_gtmain_menu_work_area;
+    struct ChampState *w = &CHAMP;
 
     w->phase = 0;
-    pad_info_act_gtos_alias(&w->anim);
-    w->anim.rot.vx += 0;
-    w->anim.rot.vz += 0x80;
+    pad_info_act_gtos_alias(&w->pose);
+    w->pose.rx += 0;
+    w->pose.rz += 0x80;
     return 0;
 }
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmain_str_congratulations[];
 int prize_result_update();
 int prize_result_draw(int, int, int, int, int);
 int prize_result_init(void);
 int series_champion_update(void);
 int series_champion_draw(int, int, int, int, int);
 int series_champion_init(void);
-int menu_screen_noop(void);
 
 struct GTScreenDescriptor g_gtmain_prize_credit_screen = {
     0x200, g_gtmain_loc_string_block + 0x9e9, prize_result_update, prize_result_draw, prize_result_init, menu_screen_noop, 18,
@@ -560,11 +521,7 @@ struct GTScreenDescriptor g_gtmain_prize_credit_screen = {
     0x200, k_gtmain_str_bonus_credit, prize_result_update, prize_result_draw, prize_result_init, menu_screen_noop, 18,
 };
 #endif
-extern struct GTScreenDescriptor g_gtmain_menu_root_screen_desc;
 extern int g_gtmain_prize_tim_frame_count;
-void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
-int archive_read_entry();
-void xa_init_stream_sector(void);
 void cd_set_drive_mode(u_char mode);
 void xa_stop(int wait);
 
@@ -576,44 +533,35 @@ typedef struct {
     int total;
 } PrizeResult;
 
-#ifdef VERSION_EU
-int race_menu_run_loop_eu();
-#else
-#endif
-#if defined(VERSION_US) || defined(VERSION_EU)
-void xa_init_stream_sector();
-#else
-#endif
-
 void prize_result_menu(int prize_kind, int finish_place, int credit_amount, int total_credits, int prize_flags)
 {
     PrizeResult *state;
-    char *buffer;
-    int v3;
-    int v4;
-    int v5;
-    int v6;
+    CarTexture *buffer;
+    int archive_key;
+    char *path;
+    ArchiveHeader *header;
+    char *model_path;
     int archive_lba[4];
     int v8;
-    int v9;
+    char *texture_path;
     int v10;
     int v11;
 
     printf("prize result menu\n");
     state = (PrizeResult *)g_gtmain_menu_work_area;
-    buffer = g_gtmain_menu_work_area + 0x4000;
+    buffer = (CarTexture *)(g_gtmain_menu_work_area + 0x4000);
     if ((prize_kind == 0) & (credit_amount == 0))
         return;
     if ((prize_flags & 1) != 0) {
         cd_set_drive_mode(0x80);
-        v3 = (int)"arcade2.file";
-        v4 = crt_getenv(v3);
-        v5 = archive_read_header(v4, (int)&archive_lba, (int)state, 0x1000);
-        v6 = crt_getenv(v3);
-        archive_read_entry(v6, v5, archive_lba[0], 6, (int)g_gtmain_car_staging_buf_0, 0);
+        archive_key = (int)"arcade2.file";
+        path = (char *)crt_getenv(archive_key);
+        header = archive_read_header(path, archive_lba, state, 0x1000);
+        model_path = (char *)crt_getenv(archive_key);
+        archive_read_entry(model_path, header, archive_lba[0], 6, g_gtmain_car_staging_buf_0, 0);
         v8 = 0;
-        v9 = crt_getenv(v3);
-        archive_read_entry(v9, v5, archive_lba[0], 7, (int)buffer, 0);
+        texture_path = (char *)crt_getenv(archive_key);
+        archive_read_entry(texture_path, header, archive_lba[0], 7, buffer, 0);
         car_upload_texture(buffer, 8);
         v10 = *(short *)&g_gtmain_prize_tim_frame_count;
         v11 = 0;
@@ -648,7 +596,6 @@ void prize_result_menu(int prize_kind, int finish_place, int credit_amount, int 
 }
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char k_gtmain_str_congratulation[];
 struct GTScreenDescriptor g_gtmain_championship_congrats_screen = {
     0x200, k_gtmain_str_congratulation, series_champion_update, series_champion_draw, series_champion_init, menu_screen_noop, 23,
 };
@@ -657,7 +604,6 @@ struct GTScreenDescriptor g_gtmain_championship_congrats_screen = {
 #include "arcade_entry_unlocked.inc"
 
 #include "arcade_unlock.h"
-#include "gtmain_internal.h"
 
 static int count_unlocked_bonus_tracks(void)
 {

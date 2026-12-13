@@ -25,7 +25,7 @@ int vs_result_update(void)
     menu = &RESULT_MENU;
     switch (RESULT_MENU.timer) {
     case VS_RESULT_TICK_TOTAL:
-        menu_play_sfx(1);
+        menu_play_sfx(MENU_SFX_SLIDE);
         timer = RESULT_MENU.timer;
         menu->total_slide = 6;
         RESULT_MENU.timer = timer + 1;
@@ -33,13 +33,13 @@ int vs_result_update(void)
     case VS_RESULT_TICK_READY:
         scroll_menu_clamp_window(&menu->scroll);
         if ((input->pressed & 0xff0f) != 0) {
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             result = 3;
             menu_stack_push(&g_gtmain_menu_exit_screen_desc);
         }
         break;
     case VS_RESULT_TICK_HEADER:
-        menu_play_sfx(1);
+        menu_play_sfx(MENU_SFX_SLIDE);
     default:
         menu->timer++;
         break;

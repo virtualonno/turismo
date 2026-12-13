@@ -1,24 +1,6 @@
 /* View-frustum polygon clipping and flat-shaded GPU packet emission. */
 #include "gt_render.h"
 
-typedef struct {
-    union {
-        struct {
-            short x;
-            short y;
-            short z;
-            short pad;
-        } s;
-        unsigned int w[2];
-    } pos;
-    unsigned int sxy;
-    unsigned short u;
-    unsigned short v;
-    unsigned int rgb;
-    short dist[5];
-    unsigned short outcode;
-} FrustumClipVert;
-
 #include "gt_mesh_render.h"
 
 #include "clip_poly_ctx.h"
@@ -288,7 +270,7 @@ int clip_poly_flat(ClipPolyCtx *ctx)
         unsigned char *ot;
         unsigned int ot_next;
 
-        sh_n_rgb = ctx->rgb_code;
+        sh_n_rgb = ctx->color.w;
         vp = (FrustumClipVert *)ctx->pkt_start;
         sh_n_rgb |= 0x08000000;
         n = ctx->vert_count;

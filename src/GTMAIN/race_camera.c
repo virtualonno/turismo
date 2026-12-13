@@ -209,7 +209,7 @@ void camera_update_chase(RaceCamera *cam)
         next = LAST_CHASE_VIEW;
     }
 
-    yaw_add = (unsigned short)car->phys.f28;
+    yaw_add = (unsigned short)car->phys.body_yaw_delta;
     frac = t << 12;
     if (view == 0) {
         p0 = (unsigned short)car->pose[0].rot.vx;
@@ -301,7 +301,7 @@ void camera_place_car_angle(RaceCamera *cam, int angle, int fov)
     cam->track_pos = car->track_pos;
     pitch = (unsigned short)car->pose[0].rot.vx;
     roll = (unsigned short)car->pose[0].rot.vz;
-    yaw_add = (unsigned short)car->phys.f28;
+    yaw_add = (unsigned short)car->phys.body_yaw_delta;
     preset_dyaw = k_gtmain_replay_cam_presets[angle].yaw;
     preset_dpitch = k_gtmain_replay_cam_presets[angle].pitch;
     car_yaw = (unsigned short)car->pose[0].rot.vy;
@@ -490,7 +490,6 @@ void camera_orbit_car(RaceCamera *cam)
     cam->pos.z = car->pose[0].pos.z + offset[2];
 }
 
-
 void camera_update_car(char *cam)
 {
     switch (((RaceCamera *)cam)->car_mode) {
@@ -575,7 +574,6 @@ void init_camera(void *cam, void *car, void *pad)
 /* Race camera: per-frame update. In a replay the d-pad switches between course and car
    cameras; the camera's movement since the last frame gives its speed. */
 
-
 void camera_update_course(RaceCamera *cam);
 
 /* RaceCamera.prev_t as one record */
@@ -641,8 +639,6 @@ void camera_update(RaceCamera *cam)
     *(CameraTrans *)cam->prev_t = *(CameraTrans *)cam->mat.t;
 }
 
-extern char g_gtmain_p1_camera_state[];
-
 void update_split_mode(void)
 {
     RaceCamera *cam0 = (RaceCamera *)g_gtmain_p1_camera_state;
@@ -676,7 +672,6 @@ void update_split_mode(void)
 
 /* Picks the camera to draw: the first player's, or for event kind 2 the
  * camera of whichever of the two players' cars ranks higher. */
-
 
 RaceCamera *camera_leading_car_preview(void)
 {
@@ -773,9 +768,7 @@ int car_is_bumper_camera(CarSlot *car)
 /* What the active race camera shows: the view from the front bumper, and
    whether it follows a given car. */
 #include <stdio.h>
-#include "race_camera.h"
 #include "psx_hw.h"
-#include "gtmain_internal.h"
 
 int camera_is_forward_bumper(void)
 {

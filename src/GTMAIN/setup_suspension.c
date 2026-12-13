@@ -153,6 +153,13 @@ asm("\t.globl g_gtmain_setup_stabilizer_front\ng_gtmain_setup_stabilizer_front =
 asm("\t.globl g_gtmain_setup_brake_front\ng_gtmain_setup_brake_front = g_gtmain_setup_suspension_rows + 64\n"
     "\t.globl g_gtmain_setup_brake_rear\ng_gtmain_setup_brake_rear = g_gtmain_setup_suspension_rows + 66\n");
 
+struct SetupChoices {
+    char *label;
+    short value;
+    unsigned char selected;
+    unsigned char count;
+};
+
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern char k_gtmain_jp_help_spring_rate[];
 extern char k_gtmain_jp_help_ride_height[];
@@ -187,12 +194,6 @@ char *setup_suspension_help[6] = {
     k_gtmain_jp_help_spring_rate, k_gtmain_jp_help_ride_height, k_gtmain_jp_help_damper, k_gtmain_jp_help_camber, k_gtmain_jp_help_stabilizer, k_gtmain_jp_help_brake_balance,
 };
 
-struct SetupChoices {
-    char *label;
-    short value;
-    unsigned char pad;
-    unsigned char count;
-};
 struct SetupChoices setup_boost = { k_gtmain_tune_str_turbo_boost, 0, 0, 5 };
 char *setup_ratio_labels[7] = {
     k_gtmain_str_ordinal_1st, k_gtmain_str_ordinal_2nd, k_gtmain_str_ordinal_3rd, k_gtmain_str_ordinal_4th,
@@ -237,12 +238,6 @@ char *setup_suspension_help[6] = {
     k_gt_tune_cur_tires - 0xee, k_gt_tune_cur_tires - 0xd5,
     k_gt_tune_cur_tires - 0xc0, k_gt_tune_cur_tires - 0x90,
     k_gt_tune_cur_tires - 0xa9, k_gt_tune_cur_tires - 0x7b,
-};
-struct SetupChoices {
-    char *label;
-    short value;
-    unsigned char selected;
-    unsigned char count;
 };
 struct SetupChoices setup_boost = { k_gt_tune_group_suspension + 0xb0, 0, 0, 5 };
 char *setup_ratio_labels[7] = {

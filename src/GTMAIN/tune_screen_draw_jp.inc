@@ -7,28 +7,15 @@
 
 /* One frontend icon: its texture page and its sprite's size and texture position. */
 
-extern char blink_on;
 extern char k_gtmain_jp_hint_switch_to_setup[];
-extern char g_gtmain_btn_label_r[];
 extern IconInfo k_gtos_frontend_icon_table[];
-extern int g_gtmain_setup_selected_category;
 extern void *setup_help_pages[3];
-extern int g_gtmain_tune_submenu_state;
-extern short g_gtmain_player_car_ids[];
 struct PadInput;
-extern struct PadInput *g_gtmain_menu_runner_ptr;
-int menu_palette_color(int index, int level);
-int menu_gray_color(int level);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void tune_help_text_draw(int ot, int text, int x, int y, int shade);
-int tune_setup_page(int kind);
 struct TuneIconScrollMenu;
 struct SetupPageMenu;
 void tune_icon_menu_draw(int ot, struct TuneIconScrollMenu *menu, int center_x, int top_y, int screen_state, int intensity, int focused);
 void setup_page_draw(int layer, struct SetupPageMenu *menu, int x, int y, int fb_y, int alpha, int flags);
-int car_name_by_index(int car_index);
 void font_set_face(int font);
-void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
 void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
 void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);

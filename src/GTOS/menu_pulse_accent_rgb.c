@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtos_internal.h"
@@ -8,134 +9,55 @@
 #include "player_pad.h"
 
 static unsigned char k_gtos_ui_alert_pulse_rgb[16][3] = {
-    { 255, 255, 255 }, { 255, 255, 255 }, { 255, 0, 0 }, { 255, 0, 0 },
-    { 255, 255, 255 }, { 255, 255, 255 }, { 255, 0, 0 }, { 255, 0, 0 },
-    { 255, 255, 255 }, { 255, 255, 255 }, { 255, 0, 0 }, { 255, 0, 0 },
-    { 255, 255, 255 }, { 255, 255, 255 }, { 255, 0, 0 }, { 255, 0, 0 },
+#include "menu_alert_colors.inc"
 };
 
+#define MENU_PULSE_PHASE g_gtos_ui_pulse_frame
+#define MENU_PULSE_TABLE k_gtos_ui_alert_pulse_rgb
 static int menu_pulse_accent_rgb(int scale)
 {
-    unsigned char *rgb;
-
-    rgb = k_gtos_ui_alert_pulse_rgb[g_gtos_ui_pulse_frame];
-    return ((scale * rgb[0] / 255) & 0xff) | (((scale * rgb[1] / 255) & 0xff) << 8) | (((scale * rgb[2] / 255) & 0xff) << 16);
+#include "menu_pulse_rgb.inc"
 }
+#undef MENU_PULSE_TABLE
 
 /* Menu cursor colour: the pulse table's current RGB entry scaled by scale/255, as 0x00BBGGRR. */
 
 extern unsigned char k_gtos_ui_cursor_pulse_rgb[21][3];
 
+#define MENU_PULSE_TABLE k_gtos_ui_cursor_pulse_rgb
 int menu_pulse_color(int scale)
 {
-    unsigned char *rgb;
-
-    rgb = k_gtos_ui_cursor_pulse_rgb[g_gtos_ui_pulse_frame];
-    return ((scale * rgb[0] / 255) & 0xff) | (((scale * rgb[1] / 255) & 0xff) << 8) | (((scale * rgb[2] / 255) & 0xff) << 16);
+#include "menu_pulse_rgb.inc"
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
 unsigned char k_gtos_ui_cursor_pulse_rgb[21][3] = {
-    { 255, 255, 255 },
-    { 245, 245, 245 },
-    { 238, 238, 238 },
-    { 220, 220, 220 },
-    { 212, 212, 212 },
-    { 204, 204, 204 },
-    { 196, 196, 196 },
-    { 188, 188, 188 },
-    { 180, 180, 180 },
-    { 172, 172, 172 },
-    { 154, 154, 154 },
-    { 140, 140, 140 },
-    { 154, 154, 154 },
-    { 180, 180, 180 },
-    { 204, 204, 204 },
-    { 224, 224, 224 },
+#include "menu_cursor_colors.inc"
+#ifdef VERSION_WEST
     { 2, 2, 3 },
     { 3, 6, 6 },
     { 3, 3, 0 },
     { 4, 0, 4 },
     { 6, 6, 6 },
-};
 #else
-unsigned char k_gtos_ui_cursor_pulse_rgb[21][3] = {
-    { 255, 255, 255 },
-    { 255, 255, 255 },
-    { 238, 238, 238 },
-    { 220, 220, 220 },
-    { 202, 202, 202 },
-    { 184, 184, 184 },
-    { 166, 166, 166 },
-    { 148, 148, 148 },
-    { 130, 130, 130 },
-    { 112, 112, 112 },
-    { 94, 94, 94 },
-    { 70, 70, 70 },
-    { 116, 116, 116 },
-    { 162, 162, 162 },
-    { 192, 192, 192 },
-    { 224, 224, 224 },
     { 2, 2, 3 },
     { 3, 6, 6 },
     { 3, 3, 0 },
     { 0, 3, 3 },
     { 6, 6, 6 },
-};
 #endif
+};
 static unsigned char g_gtos_ui_pulse_pad_const = 6;
 
-int menu_pulse_channel(int channel, int scale)
-{
-    int idx;
-
-    idx = g_gtos_ui_pulse_frame;
-    switch (channel) {
-    case PULSE_CH_R:
-        return scale * k_gtos_ui_cursor_pulse_rgb[idx][0] / 255;
-    case PULSE_CH_G:
-        return scale * k_gtos_ui_cursor_pulse_rgb[idx][1] / 255;
-    case PULSE_CH_B:
-    default:
-        return scale * k_gtos_ui_cursor_pulse_rgb[idx][2] / 255;
-    }
-}
-
-void menu_play_sfx(int index);
+#include "menu_pulse_channel.inc"
+#undef MENU_PULSE_TABLE
+#undef MENU_PULSE_PHASE
 
 int menu_step_value(unsigned short buttons, int value, int count, int dec_mask, int inc_mask, int sound, int wrap)
 {
-    if (buttons & dec_mask) {
-        if (sound >= 0) {
-            menu_play_sfx(sound);
-        }
-        value--;
-        if (value < 0) {
-            if (wrap != 0) {
-                value = count - 1;
-            } else {
-                value = 0;
-            }
-        }
-    }
-    if (buttons & inc_mask) {
-        if (sound >= 0) {
-            menu_play_sfx(sound);
-        }
-        value++;
-        if (value >= count) {
-            if (wrap != 0) {
-                value = 0;
-            } else {
-                value = count - 1;
-            }
-        }
-    }
-    return value;
+#include "menu_step_cursor.inc"
 }
 
 /* Menu sound: plays a sound effect at half volume, centred. */
-void play_sfx_sample(int index, int vol, int pan, int prio);
 
 void menu_play_sfx(int index)
 {
@@ -144,9 +66,7 @@ void menu_play_sfx(int index)
 
 /* Menu input: reads the pads once a frame into the running menu's two pad states. */
 
-unsigned char *pad_raw_buffer(unsigned int port);
 void player_pad_update(PadState *pad, unsigned char *buf);
-int gtos_pad_update(void);
 
 int menu_poll_pads(void)
 {
@@ -187,8 +107,6 @@ asm(
 #include "kanji_glyph_cache.h"
 
 int invoke_callback(int (*fn)(void));
-int menu_pop_screen(void);
-void menu_set_fade_speed(int mode);
 static void kanji_cache_disable(void);
 struct GlyphCache;
 struct MenuCtx;
@@ -196,7 +114,6 @@ void glyph_cache_reset(struct GlyphCache *cache);
 void glyph_cache_set_rect(struct MenuGlyphCache *cache, struct GlyphVramRect *rect);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
-unsigned short jis_to_sjis(unsigned short jis);
 void glyph_draw(MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size);
 
 void kanji_cache_init(void);

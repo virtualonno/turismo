@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "menu_pulse.h"
 #include "pad_bind_actions.h"
 #include "pad_config.h"
@@ -77,11 +78,9 @@ static int pad_config_read_key(PadState *pad)
     return r;
 }
 
-void menu_play_sfx(int index);
 
-void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
+void pad_config_apply_input(int action, PadState *pad, int port, PlayerPadBindings *maps)
 {
-    PlayerPadBindings *maps = (PlayerPadBindings *)bindings;
     int kind = g_gtos_pad_cfg_dev_kind[port];
     int key;
 
@@ -91,8 +90,8 @@ void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
     key = pad_config_read_key(pad);
     if (action == 1) {
         if (key == 13 || key == 14) {
-            pad_reset_default_bindings(bindings, kind);
-            menu_play_sfx(5);
+            pad_reset_default_bindings((struct PadConfig *)maps, kind);
+            menu_play_sfx(MENU_SFX_CONFIRM);
         }
         return;
     }
@@ -100,9 +99,9 @@ void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
     case PAD_DEV_DIGITAL:
         if (key > 0) {
             if (pad_bind_digital_action(action, key, (PadActionMap *)&maps->digital) != 0) {
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
             } else {
-                menu_play_sfx(6);
+                menu_play_sfx(MENU_SFX_ERROR);
             }
         }
         break;
@@ -110,13 +109,13 @@ void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
         if (key != 0) {
             if (key < 0) {
                 if (pad_cycle_analog_axis(action, key, (AnalogBindings *)&maps->analog) != 0) {
-                    menu_play_sfx(5);
+                    menu_play_sfx(MENU_SFX_CONFIRM);
                 }
             } else {
                 if (pad_bind_analog_action(action, key, (AnalogBindings *)&maps->analog) != 0) {
-                    menu_play_sfx(5);
+                    menu_play_sfx(MENU_SFX_CONFIRM);
                 } else {
-                    menu_play_sfx(6);
+                    menu_play_sfx(MENU_SFX_ERROR);
                 }
             }
         }
@@ -125,13 +124,13 @@ void pad_config_apply_input(int action, PadState *pad, int port, char *bindings)
         if (key != 0) {
             if (key < 0) {
                 if (pad_toggle_negcon_steer(action, key, (PadActionMap *)&maps->negcon) != 0) {
-                    menu_play_sfx(5);
+                    menu_play_sfx(MENU_SFX_CONFIRM);
                 }
             } else {
                 if (pad_bind_negcon_action(action, key, (PadActionMap *)&maps->negcon) != 0) {
-                    menu_play_sfx(5);
+                    menu_play_sfx(MENU_SFX_CONFIRM);
                 } else {
-                    menu_play_sfx(6);
+                    menu_play_sfx(MENU_SFX_ERROR);
                 }
             }
         }

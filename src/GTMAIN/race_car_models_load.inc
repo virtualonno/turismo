@@ -6,7 +6,6 @@
 #include "car_model_load.h"
 #include "race_entry.h"
 
-extern char g_gtmain_session_settings[];
 int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *tex_stage_buf);
 
 
@@ -53,10 +52,10 @@ int load_race_car_models(void)
     set_course_car_lighting();
     p = g_gtmain_race_prim_pool_0;
 #if defined(VERSION_US) || defined(VERSION_EU)
-    load_car_archive_header((int)p, 0x5000);
+    load_car_archive_header(p, 0x5000);
     q = p + 0x5000;
 #else
-    load_car_archive_header((int)p, 0x4000);
+    load_car_archive_header(p, 0x4000);
     q = p + 0x4000;
 #endif
     load_car_models((CarModelLoadEntry *)g_gtmain_race_entries, g_gtmain_active_car_count, (void **)bufs, q);
@@ -116,7 +115,6 @@ struct ImageRect {
     short x, y, w, h;
 };
 
-extern struct ImageEntry g_gtmain_car_image_entries[];
 
 void build_car_tinted_palettes(int course_index)
 {

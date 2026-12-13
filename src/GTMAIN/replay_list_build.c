@@ -3,6 +3,9 @@
 #include "card_lists.h"
 #include "gtmain_internal.h"
 #include "replay_list_mode.h"
+#include "menu_context.h"
+#include "player_pad.h"
+#include "race_font.h"
 
 extern int g_gtmain_mc_replay_list_visible;
 extern int g_gtmain_mc_replay_list_items_ptr;
@@ -113,12 +116,6 @@ int mc_build_replay_list(char *buf, int size, int mode, int exec_mode, int cours
     return scroll_menu_sync_previous_gtmain(g_gtmain_mc_replay_list_menu);
 }
 
-#include "menu_context.h"
-#include "player_pad.h"
-#include "race_font.h"
-#include "replay_file.h"
-#include "gtmain_internal.h"
-
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 extern char k_gtos_replay_delete_prompt[];
 extern char k_gtos_replay_delete_prompt_negcon[];
@@ -132,12 +129,8 @@ typedef struct {
 } Panel;
 
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
-int menu_gray_color(int level);
-int menu_pulse_channel(int channel, int scale);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 void gtmain_replay_usage_bar_draw(unsigned int *ot, int x, int y, int alpha, int index, int saving);
 void font_set_face(int font);
-void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
 
 void replay_list_draw(int ot, int x, int y, int state, int fade, int replay_op, int show_size)
@@ -221,12 +214,6 @@ void replay_list_draw(int ot, int x, int y, int state, int fade, int replay_op, 
 #endif
     }
 }
-#ifndef VERSION_EU
-
-#endif
-#ifdef VERSION_EU
-
-#endif
 
 void mc_init_replay_blocks(char *buf, int max_blocks)
 {
@@ -263,7 +250,7 @@ int mc_select_replay_blocks(PadState *pad)
     max_blocks = g_gtmain_replay_folder_max_blocks;
     buttons = pressed | repeat;
     prev_blocks = *blocks;
-    next_blocks = menu_step_cursor(buttons, prev_blocks - 0x2, max_blocks - 0x1, 0x80, 0x20, 0, 0) + 2;
+    next_blocks = menu_step_cursor(buttons, prev_blocks - 0x2, max_blocks - 0x1, 0x80, 0x20, MENU_SFX_CURSOR, 0) + 2;
     *blocks = next_blocks;
     if ((buttons & 0x6000) != 0) {
         char **header = &g_gtmain_mc_replay_header_ptr;
@@ -289,20 +276,11 @@ int mc_select_replay_blocks(PadState *pad)
 extern unsigned char k_gtmain_replay_prompt_create_data[];
 extern unsigned char k_gtmain_replay_prompt_select_blocks[];
 
-int menu_palette_color(int index, int level);
-int menu_gray_color(int level);
-void draw_arrow_right(int ot, int x, int y, int color);
-void draw_arrow_left(int ot, int x, int y, int color);
 #if defined(VERSION_US) || defined(VERSION_EU)
 void mc_draw_two_line_notice(void *, int, int, unsigned char *, unsigned char *, int);
 #else
 void mc_draw_two_line_notice(void *, int, int, unsigned char *, unsigned char *);
 #endif
-void font_set_face(int font);
-void font_set_mode(int mode);
-void font_set_tint(unsigned int rgb);
-int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int text);
 void mc_replay_blocks_draw(int ot, int x, int y, int state, int fade)
 {
     char text[4] = "\0\0\0";
@@ -338,7 +316,4 @@ void mc_replay_blocks_draw(int ot, int x, int y, int state, int fade)
         }
     }
 }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-
-#endif
 #endif

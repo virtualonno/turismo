@@ -1,19 +1,11 @@
 /* Resets the car render output's fixed lighting values before the cars are drawn. */
 #include "gtmain_internal.h"
+#include "car_model_render.h"
 
-struct CarRenderOutput {
-    char lead_padding[0x38e];
-    short f38e;
-    char after_light_slot_padding[4];
-    int f394;
-    short f398;
-    short f39a;
-};
-
-void reset_car_render_lighting(struct CarRenderOutput *out)
+void reset_car_render_lighting(CarBodyRenderCtx *out)
 {
-    out->f38e = 6;
-    out->f394 = 0x267fd3;
-    out->f398 = 0x40;
-    out->f39a = 0x40;
+    out->env_shift = 6;
+    out->env_clut_tp = 0x267fd3;
+    out->gte_off_x = 0x40;
+    out->gte_off_y = 0x40;
 }

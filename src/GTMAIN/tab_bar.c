@@ -52,7 +52,7 @@ int tab_bar_input(TabBarState *menu, MenuButtons *buttons)
 {
     int mode = menu->flags & 31;
     char index = menu->selected;
-    MenuItem *items = menu->items;
+    MenuListItem *items = menu->items;
     int result = -1;
     unsigned short keys;
     int up, down;
@@ -124,12 +124,6 @@ int tab_bar_input(TabBarState *menu, MenuButtons *buttons)
     return result;
 }
 
-struct TabBarDrawItem {
-    unsigned char kind;
-    char pad[3];
-    TextureSprite *img;
-    int arg;
-};
 void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale);
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade_arg);
 int menu_gray_color(int level);
@@ -145,11 +139,11 @@ enum {
     TAB_ITEM_TEXT_LABEL = 2
 };
 
-void menu_list_draw_item(int ot, struct TabBarDrawItem *item, int cx, int cy, int alpha)
+void menu_list_draw_item(int ot, MenuListItem *item, int cx, int cy, int alpha)
 {
-    switch (item->kind & 0x3f) {
+    switch (item->flags & 0x3f) {
     case TAB_ITEM_SCALED_SPRITE: {
-        TextureSprite *img = item->img;
+        TextureSprite *img = item->sprite;
         int scale = item->arg;
         draw_sprite_scaled(
             img,
@@ -162,7 +156,7 @@ void menu_list_draw_item(int ot, struct TabBarDrawItem *item, int cx, int cy, in
         break;
     }
     case TAB_ITEM_SPRITE: {
-        TextureSprite *img = item->img;
+        TextureSprite *img = item->sprite;
         draw_sprite(img, ot, cx - (img->w >> 1), cy - (img->h >> 1), alpha);
         break;
     }
@@ -176,7 +170,7 @@ void menu_list_draw_item(int ot, struct TabBarDrawItem *item, int cx, int cy, in
         font_set_face(RACE_FONT_12);
         font_set_mode(2);
         str = (char *)item->arg;
-        img = item->img;
+        img = item->sprite;
         w = font_string_width(2, str);
         x = cx - ((w + img->w) >> 1);
         ih = img->h;

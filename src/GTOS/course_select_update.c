@@ -1,19 +1,14 @@
+#include "menu_sfx.h"
 #include "menu_command.h"
 #include "menu_list.h"
 #include "gtos_internal.h"
 
 extern int g_gtos_menu_cmd_course;
-void arcade_midi_stop(void);
-void course_movie_select(int clip_id);
 #ifdef VERSION_US
 void movie_tick_us();
 #else
 void course_movie_update();
 #endif
-void course_movie_pause(void);
-void course_movie_stop(void);
-void menu_play_sfx(int index);
-void course_load_preview_tim(int entry);
 struct MenuInput;
 int menu_list_update(struct MenuList *list, struct MenuInput *input);
 
@@ -62,7 +57,7 @@ int course_select_update(void)
             result = 1;
             course_movie_pause();
             course_movie_stop();
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             break;
         case MENU_LIST_RESULT_MOVED:
             selected = list->selected;
@@ -75,7 +70,7 @@ int course_select_update(void)
             result = 3;
             course_movie_pause();
             course_movie_stop();
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             *(char *)&g_gtos_menu_cmd_course = choice;
             g_gtos_menu_cmd.command = 1;
             menu_stack_push(&g_gtos_exit_screen);

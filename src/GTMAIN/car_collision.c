@@ -147,7 +147,7 @@ void car_update_feedback(CarPhys *car)
     for (i = 0, step_time = &SCRATCH_STEP_TIME; i < 4; i++) {
         WheelPhys *w = &car->w[i];
 
-        if (car->flag_698 == 0) {
+        if (car->start_countdown_active == 0) {
             if (w->damper_f > 0) {
                 int v = w->damper_f / 12;
                 if (v > 4096) v = 4096;

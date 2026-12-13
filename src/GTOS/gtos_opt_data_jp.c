@@ -103,7 +103,7 @@ const char *g_gtos_opt_2p_laps_labels[10] = {
 
 unsigned char g_gtos_opt_cfg1_value_limits[8] = { 10, 3, 3, 2, 2, 2, 0, 0 };
 
-struct OptCfg1Item g_gtos_opt_cfg1_items[6] = {
+OptionLabel g_gtos_opt_cfg1_items[6] = {
     { 1, k_gtos_jp_opt_laps_label },
     { 1, k_gtos_jp_opt_tire_damage_label },
     { 1, k_gtos_jp_opt_handicap_label },

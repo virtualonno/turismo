@@ -173,11 +173,10 @@ unsigned char g_gtmain_boost_and_tire_tune_bytes[16] = {
 };
 
 extern int g_gtmain_air_density_q12;
-struct EnginePhys;
 struct TransmissionCarSpec;
 struct Transmission;
 struct EngineCurve;
-void engine_build_torque_curve(struct CarSpec *, struct EnginePhys *, void *);
+void engine_build_torque_curve(struct CarSpec *, struct EngineCurve *, void *);
 void car_build_transmission(struct TransmissionCarSpec *, struct Transmission *, struct EngineCurve *, int);
 int car_find_peak_slip_angle(CarCfg *cfg);
 void car_build_tire_curves(unsigned char *x0, unsigned char *y0, unsigned char *z0, unsigned char *w0, int n, unsigned char *x1, unsigned char *y1, unsigned char *z1, unsigned char *w1, int m, CurveSamples *y, CurveSamples *z, CurveSamples *w, short *axis, short *ys, short *zs, short *ws, short *peak0, short *peak1);
@@ -619,9 +618,9 @@ enum {
     CAR_PLACE_STATE_PARKED = 4
 };
 
-void car_update_corners(CarPhys *);
-void car_copy_corners(CarPhys *);
-void car_update_body_pose(CarPhys *);
+void car_update_corners(CarPhys *car);
+void car_copy_corners(CarPhys *car);
+void car_update_body_pose(CarPhys *car);
 
 int car_place(CarPhys *car, int sector, int x, int z, int sin, int cos)
 {
@@ -685,7 +684,7 @@ int car_place(CarPhys *car, int sector, int x, int z, int sin, int cos)
         w->force_total = v;
         w->grip_load = v;
         w->effective_load = w->force_total;
-        w->w0e = cfg->susp_f.ride_offset;
+        w->ride_offset = cfg->susp_f.ride_offset;
         w->comp = cfg->susp_f.static_comp;
     }
     for (i = 2; i < 4; i++) {
@@ -694,7 +693,7 @@ int car_place(CarPhys *car, int sector, int x, int z, int sin, int cos)
         w->force_total = v;
         w->grip_load = v;
         w->effective_load = w->force_total;
-        w->w0e = cfg->susp_r.ride_offset;
+        w->ride_offset = cfg->susp_r.ride_offset;
         w->comp = cfg->susp_r.static_comp;
     }
 
@@ -716,7 +715,7 @@ void car_reset_heading(CarPhys *car)
 
     yaw = car->yaw;
     car->body_yaw_vel = 0;
-    car->f28 = 0;
+    car->body_yaw_delta = 0;
     car->body_yaw = yaw;
 }
 
@@ -788,11 +787,11 @@ void car_reset(CarPhys *car)
     car->vel[2] = 0;
     car->throttle_pedal = 0;
     car->throttle = 0;
-    car->f14 = 0;
+    car->brake_pedal = 0;
     car->brake_front = 0;
     car->brake_rear = 0;
     car->pedal_levels = 0;
-    car->f7af = 0;
+    car->pit_speed_limited = 0;
     car->start_rev_on = 0;
     brake_limit = 0x800000LL / inv_brake_decel;
     if (cfg->peak_grip_accel >= brake_limit) {

@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include <sys/types.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -95,10 +96,6 @@ int kanji_string_width(unsigned char *text);
 #endif
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
-int clamp_int(int val, int lo, int hi);
-void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, int y, int shade, int reference);
-void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, int limit, int ot, int x, int y, int shade, int selection, int lower, int upper);
-void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit, int ot, int x, int y, int shade, int selection, char *label);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
@@ -255,11 +252,6 @@ void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, Pad
 
 extern ReplayDir g_gtos_demo_replay_dir;
 
-void load_as_replay(char *data, int unused_size);
-int mc_replay_get_block(char *buf, int entry_idx, int step);
-void menu_play_sfx(int index);
-void kanji_enable(void);
-void shell_xa_poll(void);
 int replay_load_list_input(void *input, void *unused_dir);
 unsigned int calc_edc(const unsigned char *buf, unsigned int len);
 
@@ -286,20 +278,20 @@ static int demo_replay_update(void)
         case -1: /* stay */
             break;
         case -2: /* cancel */
-            sound = 2;
+            sound = MENU_SFX_BACK;
             goto notify;
         case 64: /* empty slot */
-            sound = 4;
+            sound = MENU_SFX_SELECT;
     notify:
             result = MENU_ACTION_POP;
             menu_play_sfx(sound);
             break;
         default:
-            menu_play_sfx(5);
+            menu_play_sfx(MENU_SFX_CONFIRM);
             i = 0;
             dest = g_gtos_mc_save_area;
             for (;;) {
-                int block = mc_replay_get_block(g_gtos_arcade_archive_buf, slot, i);
+                int block = mc_replay_get_block((ReplayFileHeader *)g_gtos_arcade_archive_buf, slot, i);
                 printf("%d ", block);
                 result = block;
                 if (result < 0)
@@ -323,8 +315,6 @@ static int demo_replay_update(void)
     return result;
 }
 
-extern int demo_replay_draw(int, int, int, int, int);
-extern int demo_replay_enter(void);
 extern char g_demo_title_str[];
 
 void *k_gtos_demo_replay_screen_desc[7] = {

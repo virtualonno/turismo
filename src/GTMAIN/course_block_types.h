@@ -125,7 +125,9 @@ typedef struct {
 typedef struct {
     SVECTOR *verts;                /* 0 */
     void *polys;                   /* 4 */
-    int before_counts_padding[10]; /* 8..47 */
+    int before_flares_padding[8];  /* 8..39 */
+    void *flares;                  /* 40 */
+    int before_counts_padding;     /* 44 */
     unsigned short n_f3;           /* 48 */
     unsigned short n_f4;           /* 50 */
     unsigned short n_g3;           /* 52 */
@@ -252,6 +254,12 @@ typedef struct {
     int unused_before_save_count;    /* 980 */
     int save_count;                  /* 984 */
 } CourseBlockRenderCtx;
+
+struct CourseBlockCam;
+struct CourseBlockTarget;
+void setup_course_block_matrix(struct CourseBlockCam *c, struct CourseBlockTarget *t);
+int draw_course_light_flares(CourseBlockRenderCtx *ctx, void *poly_ptr, int count);
+void draw_course_block_lod(CourseBlockRenderCtx *ctx, CourseBlock *block);
 
 #define COURSE_LD_G3_RGB_DP(p_rec, c0, dp) __asm__ volatile ( \
     ".set noreorder\n\t" \

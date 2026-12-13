@@ -103,16 +103,11 @@ int menu_list_idle(struct MenuList *list)
 
 void play_sfx_sample(int index, int vol, int pan, int prio);
 
-typedef struct {
-    unsigned char flags;
-    char tail_padding[11];
-} MenuItem;
-
 int menu_list_update(struct MenuList *list, struct MenuInput *input)
 {
     int layout = list->flags & 31;
     char selection = list->selected;
-    MenuItem *items = (MenuItem *)list->items;
+    MenuListItem *items = (MenuListItem *)list->items;
     int result = -1;
     unsigned short buttons;
     int prev, next;
@@ -187,12 +182,6 @@ int menu_list_update(struct MenuList *list, struct MenuInput *input)
     return result;
 }
 
-struct Item {
-    unsigned char flags;
-    char pad[3];
-    TextureSprite *spr;
-    int val;
-};
 /* Keep int shade here: unsigned char parameter adds andi 0xff at both call sites. */
 void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale);
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
@@ -209,17 +198,17 @@ enum {
     MENU_LIST_ITEM_ICON_TEXT = 2
 };
 
-void menu_list_draw_item(int ot, struct Item *item, int cx, int cy, int shade, int unused_selected)
+void menu_list_draw_item(int ot, MenuListItem *item, int cx, int cy, int shade, int unused_selected)
 {
     switch (item->flags & 0x3f) {
     case MENU_LIST_ITEM_SCALED_SPRITE: {
-        TextureSprite *s = item->spr;
-        int sc = item->val;
+        TextureSprite *s = item->sprite;
+        int sc = item->arg;
         draw_sprite_scaled(s, (char *)ot, cx - ((sc * (s->w >> 1)) >> 7), cy - ((sc * (s->h >> 1)) >> 7), shade, sc);
         break;
     }
     case MENU_LIST_ITEM_SPRITE: {
-        TextureSprite *s = item->spr;
+        TextureSprite *s = item->sprite;
         draw_sprite(s, (unsigned int *)ot, cx - (s->w >> 1), cy - (s->h >> 1), shade);
         break;
     }
@@ -230,8 +219,8 @@ void menu_list_draw_item(int ot, struct Item *item, int cx, int cy, int shade, i
         font_set_tint(menu_gray_color(shade));
         font_set_face(2);
         font_set_mode(2);
-        txt = (char *)item->val;
-        s = item->spr;
+        txt = (char *)item->arg;
+        s = item->sprite;
         w = font_string_width(2, txt);
         h = s->h;
         x = cx - ((w + s->w) >> 1);

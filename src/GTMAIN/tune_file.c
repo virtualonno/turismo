@@ -48,11 +48,6 @@ extern struct SetupPage setup_suspension_page, setup_engine_page, setup_aero_pag
 struct SetupPage *tune_setup_pages[3] = {
     &setup_suspension_page, &setup_engine_page, &setup_aero_page,
 };
-#ifdef VERSION_US
-
-#else
-
-#endif
 #endif
 extern struct GTScreenDescriptor g_gtmain_change_parts_screen_desc;
 
@@ -84,11 +79,11 @@ int tune_file_input(void)
         switch (scroll_menu_input(&tune_file_menu, (unsigned short *)(input + 2))) {
         case TUNE_FILE_ACT_EXIT:
         case TUNE_FILE_ACT_CANCEL:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             result = 1;
             break;
         case TUNE_FILE_ACT_SAVE:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_prepare_setting_file((int)menu_bgm_poll, 0);
             mc_set_draw_callback(tune_part_sprites_draw);
             screen = &memcard_screen;
@@ -97,7 +92,7 @@ int tune_file_input(void)
             break;
         case TUNE_FILE_ACT_LOAD:
             *(char *)&g_gtmain_tune_mc_reload_pending = 1;
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_prepare_setting_file((int)menu_bgm_poll, 1);
             mc_set_draw_callback(tune_part_sprites_draw);
             screen = &memcard_screen;
@@ -105,13 +100,13 @@ int tune_file_input(void)
             result = 3;
             break;
         case TUNE_FILE_ACT_SETUP:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             screen = &tune_setup_screen;
             menu_stack_push(screen);
             result = 3;
             break;
         case TUNE_FILE_ACT_CHANGE_PARTS:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             screen = &g_gtmain_change_parts_screen_desc;
             menu_stack_push(screen);
             result = 3;
@@ -124,9 +119,7 @@ int tune_file_input(void)
 #include <sys/types.h>
 #include <stdio.h>
 #include "scroll_menu.h"
-#include "gtmain_internal.h"
 
-extern struct ScrollMenu tune_file_menu;
 extern char *tune_file_help[];
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 
@@ -145,7 +138,6 @@ extern char k_gtmain_str_start[];
 #endif
 extern int g_gtmain_tune_file_return_label_ptr;
 extern int g_gtmain_tune_file_menu_cursor;
-void scroll_menu_reset_gtmain(struct ScrollMenu *menu);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_gtmain_str_menu_start[];

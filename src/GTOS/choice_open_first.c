@@ -1,4 +1,5 @@
 #include "choice.h"
+#include "player_pad.h"
 /* Two-option prompt: opens it with the first option selected. */
 
 void choice_open_first_gtos(Choice *choice)
@@ -16,20 +17,18 @@ void choice_open_second_gtos(Choice *choice)
 }
 
 /* Restarts the slide of a choice, the record choice_open_first_gtos opens. */
-void choice_restart_slide(char *choice_raw)
+void choice_restart_slide(Choice *choice)
 {
-    Choice *choice = (Choice *)choice_raw;
     choice->countdown = 12;
 }
 
 void play_sfx_sample(int index, int vol, int pan, int prio);
 
-int choice_input_gtos(signed char *state_raw, unsigned short *pad)
+int choice_input_gtos(Choice *state, PadState *pad)
 {
-    Choice *state = (Choice *)state_raw;
     int r = -1;
     if (state->countdown <= 0) {
-        unsigned int m = pad[2] | pad[4];
+        unsigned int m = pad->trig | pad->rep;
         if (m & 0x80) {
             play_sfx_sample(0, 16384, 64, 0);
             state->selected = 0;
@@ -38,10 +37,10 @@ int choice_input_gtos(signed char *state_raw, unsigned short *pad)
             play_sfx_sample(0, 16384, 64, 0);
             state->selected = 1;
         }
-        if (pad[2] & 0x6000) {
+        if (pad->trig & 0x6000) {
             r = state->selected;
         }
-        if (pad[2] & 0x9000) {
+        if (pad->trig & 0x9000) {
             r = -2;
         }
     }

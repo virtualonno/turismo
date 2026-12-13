@@ -1,10 +1,6 @@
 #ifndef GTMENU_INTERNAL_H
 #define GTMENU_INTERNAL_H
 
-#ifndef __GNUC__
-#define __attribute__(x)
-#endif
-
 typedef struct {
     unsigned short uv[2];
     unsigned short clut[2];
@@ -45,44 +41,7 @@ struct MenuCarRequest {
 #include "menu_event.h"
 #include "nav_rect.h"
 #include "name_value.h"
-
-typedef struct {
-    short x;
-    short y;
-    short z;
-    unsigned char u;
-    unsigned char v;
-} WheelVertex;
-
-typedef struct {
-    WheelVertex v[4];
-} WheelQuad;
-
-typedef struct {
-    int quad_count;
-    WheelQuad quads[31];
-} WheelMeshFinest;
-
-typedef struct {
-    int quad_count;
-    WheelQuad quads[23];
-} WheelMeshFine;
-
-typedef struct {
-    int quad_count;
-    WheelQuad quads[15];
-} WheelMeshMedium;
-
-typedef struct {
-    int quad_count;
-    WheelQuad quads[11];
-} WheelMeshCoarse;
-
-typedef struct {
-    int quad_count;
-    WheelQuad quads[1];
-} WheelMeshBillboard;
-
+#include "wheel_mesh.h"
 #include "kanji_glyph_cache.h"
 
 struct PageLinkRectNode {
@@ -200,6 +159,8 @@ extern unsigned int g_gtmenu_cd_read_bytes_rem;
 extern char *g_gtmenu_cd_read_dst_ptr;
 extern short g_gtmenu_cur_maker_id;
 extern unsigned short g_gtmenu_cur_page_id;
+extern unsigned short g_gtmenu_eu_active_event_handler;
+extern unsigned short g_gtmenu_eu_cur_page_id;
 extern unsigned short g_gtmenu_cur_page_sub_id;
 extern CursorBackupTex g_gtmenu_cursor_backup_tex;
 extern char g_gtmenu_cursor_clip_rects[];
@@ -234,7 +195,6 @@ extern int g_gtmenu_jp_carinfo_prev_handler;
 extern int g_gtmenu_last_html_arc_idx;
 struct LinkAreaGroup;
 struct LinkAreaGroupList;
-extern struct LinkAreaGroupList g_gtmenu_link_group_list;
 extern struct LinkAreaGroup *g_gtmenu_link_group_tail;
 extern int g_gtmenu_loop_frame_ticks;
 extern int g_gtmenu_loop_vblank_count;
@@ -273,11 +233,9 @@ extern char g_gtmenu_scroll_list_price_mode;
 extern int g_gtmenu_scroll_list_primary;
 extern int g_gtmenu_scroll_list_secondary;
 extern int g_gtmenu_selected_garage_idx;
-extern int g_seq_initialized;
 extern short g_gtmenu_showroom_cam_zoom;
 extern short g_gtmenu_showroom_car_yaw;
 extern char g_gtmenu_showroom_render_active;
-extern int g_sound_initialized;
 extern short g_gtmenu_title_idle_frames;
 extern char g_gtmenu_tune_spec_before[];
 extern int g_gtmenu_tune_stats_after;
@@ -358,7 +316,9 @@ void car_list_populate(int maker, int list_type);
 void car_list_select_item(int index);
 int car_logo_load(const char *name);
 int car_matches_maker(unsigned short *car, int manufacturer);
-void car_model_relocate_gtmenu(void *base, int clut);
+struct ModelSet;
+struct CarTexture;
+void car_model_relocate_gtmenu(struct ModelSet *set, int clut);
 int car_part_slot_ptr(int owned, int part);
 int car_preview_draw(int preview_slot);
 void car_preview_load_current_car(struct CarPreviewViewportRect *rect);
@@ -373,8 +333,8 @@ void car_spec_draw_fitted_parts(unsigned short *car);
 void car_spec_draw_specs(unsigned short *car_record, CarDbEntry *car);
 void car_spec_open(int car, int record, const CarSpecDyno *power, int return_page, int mode);
 void car_spec_restore_default_event(void);
-void car_tex_upload_clut(unsigned char *tex, int clut, int clut_index);
-void car_tex_upload_image(unsigned char *tex, int tpage);
+void car_tex_upload_clut(struct CarTexture *tex, int clut, int clut_index);
+void car_tex_upload_image(struct CarTexture *tex, int tpage);
 int carinfo_command(void);
 void carinfo_draw_overlay(void);
 void carinfo_leave(void);
@@ -503,7 +463,6 @@ int get_kanji_vram_cache(void);
 int get_menu_accent_color(void);
 int get_ot(void);
 int get_pad_state(int port);
-int credits_get(void);
 int get_power_after_part(void);
 int get_power_before_part(void);
 void glyph_cache_flush(struct MenuGlyphCache *cache);
@@ -685,7 +644,6 @@ void set_cursor_visibility(int flag1, int flag0);
 void set_depth_cue(DepthCueContext *ctx, int far_color, int dqa, int dqb);
 void set_game_mode(int mode, int selection, const void *player1, const void *player2, int option);
 void set_pad2_enabled(int flag);
-void credits_set(int credits);
 void setup_racing_mod_preview(short page_id);
 void shop_build_car_list(char maker, char list_type);
 void shop_lists_clear(void);
@@ -735,7 +693,6 @@ void used_sell_close(void);
 void used_sell_open(int page);
 void vs_course_open(void);
 void vs_screen_close(void);
-void vs_screen_enter(void);
 void vs_screen_enter(void);
 void vs_set_selection(void);
 void vsync_cb_dispatch(void);

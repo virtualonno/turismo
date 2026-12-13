@@ -404,7 +404,6 @@ void battle_finish_update(void)
 }
 
 #include "gt_crt.h"
-#include "gtmain_internal.h"
 
 static int arcade_car_count(void)
 {

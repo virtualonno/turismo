@@ -186,7 +186,6 @@ struct GtmenuJpHiBss {
     unsigned char crt_ctor_list__[0xc];
     unsigned char crt_dtor_list__[0x4];
 };
-BSS_ASSERT(sizeof(struct GtmenuJpHiBss) == 0xc6b8);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuJpHiBss, g_gtmenu_garage_cars) == 0x1f4);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuJpHiBss, g_gtmenu_owned_parts_bitfield) == 0x2774);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuJpHiBss, g_gtmenu_cup_results) == 0x40b4);

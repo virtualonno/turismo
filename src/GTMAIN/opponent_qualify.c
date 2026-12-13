@@ -1,6 +1,7 @@
 #include "car_color.h"
 #include "car_physics.h"
 #include "gtmain_internal.h"
+#include "psx_hw.h"
 
 /* Bounded random draw returning a uniform index in [0, max). */
 static __inline__ unsigned int CarPickupRandom(void *rng, int max)
@@ -126,7 +127,6 @@ static void pack_opponent_entries(int *car_ids, int *colors, int count, int seed
     g_gtmain_race_rng_seed = seed;
 }
 
-#include "psx_hw.h"
 #if defined(VERSION_US) || defined(VERSION_EU)
 unsigned int timer_seed_west(void);
 #endif

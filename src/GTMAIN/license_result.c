@@ -8,9 +8,7 @@
 #include "race_font.h"
 #include "gtmain_internal.h"
 
-int menu_palette_color(int index, int level);
 void font_set_tint(unsigned int rgb);
-int font_print_string(int ot, int x, int y, int text);
 
 void draw_sliding_title(int ot, int x, int y, int text, int palette_idx, int brightness)
 {
@@ -75,10 +73,7 @@ struct LicenseAcquiredState {
     char after_blink_parity_align;
     short title_anim_countdown;
     char before_spin_object_gap[12];
-    struct {
-        short rx, ry, rz;
-        char remaining[16];
-    } spin_object;
+    struct CarPreviewPose spin_object;
 };
 
 struct GTScreenDescriptor;
@@ -97,13 +92,13 @@ int license_result_update(void)
 
     menu_bgm_poll();
     state = (struct LicenseResultState *)g_gtmain_quick_menu_state;
-    spin_object_update(state->body.view.spin_object, 1);
+    spin_object_update(&state->body.view.spin_object, 1);
     ret = 0;
     if (pad->active != 0) {
         step_title_animation();
         switch (state->timer) {
         case LICENSE_TICK_TITLE:
-            menu_play_sfx(1);
+            menu_play_sfx(MENU_SFX_SLIDE);
             state->title_anim_countdown = 8;
             state->timer += 1;
             break;
@@ -122,7 +117,7 @@ int license_result_update(void)
                 }
                 menu_stack_push((struct GTScreenDescriptor *)next_screen);
                 ret = 3;
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
             }
             break;
         default:
@@ -137,12 +132,9 @@ extern char k_gtmain_license_result_medal_palettes[];
 #ifdef VERSION_EU
 extern char g_gtmain_eu_str_press_any_button[];
 #endif
-void draw_license_header(void *ot, int x, int y, int alpha);
 struct Obj;
-void spin_object_draw(struct Obj *obj, int ot, int x, int y, int a4, int a5, int a6, unsigned short a7, int a8, unsigned short a9, int a10, int a11, int a12);
+void spin_object_draw(struct CarPreviewPose *obj, int ot, int x, int y, int a4, int a5, int a6, unsigned short a7, int a8, unsigned short a9, int a10, int a11, int a12);
 void font_set_face(int font);
-void font_set_mode(int mode);
-int font_string_width(int font, char *s);
 
 /* The license result screen's draw: its header, then the sliding test title, the
    press-any-button prompt and the spinning car. */
@@ -199,7 +191,7 @@ int license_result_draw(int ot, int x, int y, int state, int fade)
         medal_rank = ((struct LicenseResultState *)g_gtmain_quick_menu_state)->rank.medal;
         if (medal_rank > 0) {
             clut_row = medal_rank << 6;
-            spin_object_draw((int)(g_gtmain_quick_menu_state + 60), layer, x + 0xa0, y + 0x69, 0x8000, (int)g_gtmain_car_staging_buf_1, 8, (((clut_row + 0x100) << 6) | 0x14) & 0xffff, 8, (((clut_row + 0x101) << 6) | 0x15) & 0xffff, 0x2e4, 0xc0, 0x60);
+            spin_object_draw(&((struct LicenseResultState *)g_gtmain_quick_menu_state)->body.view.spin_object, layer, x + 0xa0, y + 0x69, 0x8000, (int)g_gtmain_car_staging_buf_1, 8, (((clut_row + 0x100) << 6) | 0x14) & 0xffff, 8, (((clut_row + 0x101) << 6) | 0x15) & 0xffff, 0x2e4, 0xc0, 0x60);
         }
     }
     return 0;
@@ -214,8 +206,6 @@ extern char k_gtmain_str_get_silver_prize[];
 extern char k_gtmain_str_get_bronze_prize[];
 extern char k_gtmain_str_failed[];
 #endif
-struct SpinObject;
-void pad_info_act_gtos_alias(struct SpinObject *obj);
 
 int license_result_init(void)
 {
@@ -226,7 +216,7 @@ int license_result_init(void)
     state = (int)(char *)&g_gtmain_quick_menu_state;
     ((struct LicenseResultState *)g_gtmain_quick_menu_state)->timer = 0;
     ((struct LicenseResultState *)g_gtmain_quick_menu_state)->show_image = 0;
-    pad_info_act_gtos_alias((int)((struct LicenseResultState *)g_gtmain_quick_menu_state)->body.view.spin_object);
+    pad_info_act_gtos_alias(&((struct LicenseResultState *)g_gtmain_quick_menu_state)->body.view.spin_object);
     kind = ((struct LicenseResultState *)g_gtmain_quick_menu_state)->rank.medal;
     switch (kind) {
     case LICENSE_MEDAL_BRONZE:
@@ -308,11 +298,11 @@ int license_name_entry_update(void)
                 printf("to get!!!\n");
             }
             menu_stack_push((struct GTScreenDescriptor *)message);
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             result = 3;
             break;
         case KEYBOARD_INPUT_CANCEL:
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             break;
         case KEYBOARD_INPUT_NONE:
             break;
@@ -353,13 +343,13 @@ int license_acquired_update(void)
 
     menu_bgm_poll();
     state = (struct LicenseAcquiredState *)g_gtmain_quick_menu_state;
-    spin_object_update((struct SpinObjUpdate *)&state->spin_object, 0);
+    spin_object_update(&state->spin_object, 0);
     result = 0;
     if (input->active) {
         step_title_animation();
         switch (state->timer) {
         case LICENSE_TICK_TITLE:
-            menu_play_sfx(1);
+            menu_play_sfx(MENU_SFX_SLIDE);
             state->title_anim_countdown = 8;
             state->timer++;
             break;
@@ -374,7 +364,7 @@ int license_acquired_update(void)
                 }
                 result = 3;
                 menu_stack_push((struct GTScreenDescriptor *)next);
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
             }
             break;
         default:
@@ -389,7 +379,6 @@ int license_acquired_update(void)
 
 extern char *license_acquired_titles[];
 extern char license_acquired_title_palettes[][2];
-int menu_pulse_color(int level);
 
 int license_acquired_draw(int xbuf, int x, int y, int unused, int brightness)
 {
@@ -417,7 +406,7 @@ int license_acquired_draw(int xbuf, int x, int y, int unused, int brightness)
         font_print_string(xbuf, x - ((offset >> 1) - center), y + 204, (int)prompt);
     }
     if (state->show_image == 1) {
-        spin_object_draw((int)&state->spin_object, xbuf, x + 160, y + 120, 0x8000,
+        spin_object_draw(&state->spin_object, xbuf, x + 160, y + 120, 0x8000,
                       (int)g_gtmain_car_staging_buf_2, 9, 0x4018, 6, 0x7fd3, 0x122, 64, 64);
     }
     return 0;
@@ -432,7 +421,7 @@ int license_acquired_init(void)
 
     ((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->timer = 0;
     ((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->show_image = 1;
-    pad_info_act_gtos_alias((int)&((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->spin_object);
+    pad_info_act_gtos_alias(&((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->spin_object);
     ((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->spin_object.rx += 0x400;
     menu_bgm_stop();
     menu_bgm_play(0xf);

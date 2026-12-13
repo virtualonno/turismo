@@ -2,6 +2,7 @@
 #include "engine_curve.h"
 #include "gt_crt.h"
 #include "part_table.h"
+#include "car_parts_cmd.h"
 
 /* Copies a whole car spec record; build_tuned_car_spec uses it for a part that replaces the spec. */
 
@@ -13,121 +14,27 @@ void *copy_car_spec(CarSpec *dst, const void *src)
 extern unsigned int k_gtmenu_partcmd_tire_grip[];
 extern unsigned int k_gtmenu_partcmd_tire_tread[];
 
-enum {
-    GTMENU_PART_CMD_COPY_U8 = 0,
-    GTMENU_PART_CMD_COPY_U16 = 1,
-    GTMENU_PART_CMD_COPY_U32 = 2,
-    GTMENU_PART_CMD_COPY_6B = 3,
-    GTMENU_PART_CMD_COPY_NOP = 4,
-    GTMENU_PART_CMD_COPY_12B = 5,
-    GTMENU_PART_CMD_COPY_13B = 6,
-    GTMENU_PART_CMD_COPY_17B = 7,
-    GTMENU_PART_CMD_COPY_19B = 8,
-    GTMENU_PART_CMD_TIRE_COMPOUND = 9,
-    GTMENU_PART_CMD_TIRE_LOAD = 10
-};
-
-void apply_part_commands(char *dst_base, char *src_base, unsigned int *cmds, struct DbHdr *db_hdr)
-{
-    while (*cmds != 0) {
-        unsigned int cmd = *cmds;
-        char *dst = dst_base + (cmd & 0x3ff);
-        char *src = src_base + ((cmd >> 10) & 0x3ff);
-        if ((cmd >> 24) == 1) {
-            int len;
-            switch ((cmd >> 20) & 0xf) {
-            case GTMENU_PART_CMD_COPY_U8:
-                *dst = *src;
-                len = 1;
-                break;
-            case GTMENU_PART_CMD_COPY_U16:
-                *(unsigned short *)dst = *(unsigned short *)src;
-                len = 2;
-                break;
-            case GTMENU_PART_CMD_COPY_U32:
-                *(unsigned int *)dst = *(unsigned int *)src;
-                len = 4;
-                break;
-            case GTMENU_PART_CMD_COPY_6B:
-                len = 6;
-                break;
-            case GTMENU_PART_CMD_COPY_12B:
-                len = 12;
-                break;
-            case GTMENU_PART_CMD_COPY_13B:
-                len = 13;
-                break;
-            case GTMENU_PART_CMD_COPY_17B:
-                len = 17;
-                break;
-            case GTMENU_PART_CMD_COPY_19B:
-                len = 19;
-                break;
-            case GTMENU_PART_CMD_TIRE_COMPOUND:
-            {
-                int idx;
-                unsigned int *sub;
-                sub = k_gtmenu_partcmd_tire_grip;
-                idx = 36;
-                goto do_sub;
-            case GTMENU_PART_CMD_TIRE_LOAD:
-                idx = 37;
-                sub = k_gtmenu_partcmd_tire_tread;
-            do_sub:
-                {
-                    struct Tab *tab = (struct Tab *)((char *)db_hdr + db_hdr->ents[idx].off);
-                    int stride = tab->stride;
-                    apply_part_commands(dst_base, tab->data + (*(short *)src - 1) * stride, sub, db_hdr);
-                }
-            }
-            case GTMENU_PART_CMD_COPY_NOP:
-            default:
-                len = 0;
-                break;
-            }
-            if (len >= 5) {
-                crt_memcpy(dst, src, len);
-            }
-        } else {
-            unsigned int mult = *(unsigned char *)src;
-            if (((cmd >> 20) & 0xf) == GTMENU_PART_CMD_COPY_U8) {
-                *(unsigned char *)dst = (unsigned int)(*(unsigned char *)dst * mult) / 100;
-            } else {
-                *(unsigned short *)dst = (unsigned int)(*(unsigned short *)dst * mult) / 100;
-            }
-        }
-        cmds++;
-    }
-}
+#define TIRE_COMPOUND_COMMANDS k_gtmenu_partcmd_tire_grip
+#define TIRE_LOAD_COMMANDS k_gtmenu_partcmd_tire_tread
+#include "apply_part_commands.inc"
+#undef TIRE_COMPOUND_COMMANDS
+#undef TIRE_LOAD_COMMANDS
 
 
-static unsigned int k_gtmenu_partcmd_adjustment[7] = { 0x01000057, 0x01000488, 0x01000889, 0x01500c45, 0x01003d18, 0x0100407c, 0x00000000 };
-static unsigned int k_gtmenu_partcmd_brakes[4] = { 0x01000060, 0x01000461, 0x01000863, 0x00000000 };
-static unsigned int k_gtmenu_partcmd_clutch[7] = { 0x0200002b, 0x0200042c, 0x02000864, 0x02000c65, 0x01001033, 0x0100148b, 0x00000000 };
-static unsigned int k_gtmenu_partcmd_flywheel[5] = { 0x0200002b, 0x0200042c, 0x02000864, 0x02000c65, 0x00000000 };
-static unsigned int k_gtmenu_partcmd_gearkit[2] = { 0x0100002a, 0x00000000 };
-static unsigned int k_gtmenu_partcmd_weight_red[2] = { 0x0210005a, 0x00000000 };
-static unsigned int k_gtmenu_partcmd_propshaft[4] = { 0x0200002c, 0x02000464, 0x02000865, 0x00000000 };
-static unsigned int k_gtmenu_partcmd_racemod[6] = { 0x01100014, 0x01100816, 0x0110100c, 0x02101c5a, 0x01001862, 0x00000000 };
-static unsigned int k_gtmenu_partcmd_suspension[11] = { 0x01000072, 0x01000476, 0x01000874, 0x01000c78, 0x01001070, 0x0100147e, 0x01001882, 0x01001c80, 0x01002084, 0x0100247c, 0x00000000 };
-static unsigned int k_gtmenu_partcmd_tires[5] = { 0x01900086, 0x01900087, 0x01a0086a, 0x01a0086b, 0x00000000 };
-unsigned int k_gtmenu_partcmd_tire_grip[21] = {
-    16777356, 16778374, 20973850, 20983084, 24137870, 25203888, 25223363, 23145724, 20013406,
-    20019556, 16879757, 16880775, 21076259, 21085493, 24240287, 25306326, 25325801, 23248137,
-    20115818, 20121968, 0,
-};
-unsigned int k_gtmenu_partcmd_tire_tread[7] = { 16777322, 16778342, 16779368, 16780395, 16781415, 16782441, 0 };
-static unsigned int k_gtmenu_partcmd_turbine[7] = {
-    0x01004578u, 0x01004979u, 0x01004d7au, 0x0100517bu,
-    0x0100557cu, 0x0100597du, 0x00000000u,
-};
-static unsigned int k_gtmenu_partcmd_torque_curve[17] = {
-    0x0210013eu, 0x02100540u, 0x02100942u, 0x02100d44u,
-    0x02101146u, 0x02101548u, 0x0210194au, 0x02101d4cu,
-    0x0210214eu, 0x02102550u, 0x02102952u, 0x02102d54u,
-    0x02103156u, 0x02103558u, 0x0210395au, 0x02103d5cu,
-    0x00000000u,
-};
+static unsigned int k_gtmenu_partcmd_adjustment[7] = { PART_CMDS_ADJUSTMENT };
+static unsigned int k_gtmenu_partcmd_brakes[4] = { PART_CMDS_BRAKES };
+static unsigned int k_gtmenu_partcmd_clutch[7] = { PART_CMDS_CLUTCH };
+static unsigned int k_gtmenu_partcmd_flywheel[5] = { PART_CMDS_FLYWHEEL };
+static unsigned int k_gtmenu_partcmd_gearkit[2] = { PART_CMDS_GEARBOX };
+static unsigned int k_gtmenu_partcmd_weight_red[2] = { PART_CMDS_LIGHTWEIGHT };
+static unsigned int k_gtmenu_partcmd_propshaft[4] = { PART_CMDS_DRIVESHAFT };
+static unsigned int k_gtmenu_partcmd_racemod[6] = { PART_CMDS_RACING_MOD };
+static unsigned int k_gtmenu_partcmd_suspension[11] = { PART_CMDS_SUSPENSION };
+static unsigned int k_gtmenu_partcmd_tires[5] = { PART_CMDS_TIRES };
+unsigned int k_gtmenu_partcmd_tire_grip[21] = { PART_CMDS_TIRE_COMPOUND };
+unsigned int k_gtmenu_partcmd_tire_tread[7] = { PART_CMDS_TIRE_LOAD };
+static unsigned int k_gtmenu_partcmd_turbine[7] = { PART_CMDS_TURBO_BOOST };
+static unsigned int k_gtmenu_partcmd_torque_curve[17] = { PART_CMDS_TORQUE_CURVE };
 static struct PartEntry k_gtmenu_part_dispatch_table[24] = {
     { PART_DISPATCH_BASE_CAR, PART_TABLE_CAR, 0 },
     { PART_DISPATCH_COMMANDS, PART_TABLE_ADJUSTMENT, k_gtmenu_partcmd_adjustment },
@@ -249,90 +156,4 @@ void build_tuned_car_spec(CarSpec *dst, TuneCar *settings, struct DbHdr *db)
     } while (value != PART_DISPATCH_END);
 }
 
-static int scale_setting_step(int min_val, int max_val, int value, int steps)
-{
-    max_val -= min_val;
-    value -= min_val;
-    if (max_val == 0) {
-        return 0;
-    }
-    value = (value * (steps - 1)) / max_val;
-    if (value < 0) {
-        value = 0;
-    }
-    if (value >= steps) {
-        value = steps - 1;
-    }
-    return value;
-}
-
-/* Copies a fitted part's setting values from its table row into a car's settings,
-   with the step each value takes between the row's lower and upper bounds. */
-void set_part_settings(TuneCar *settings, int table, void *data)
-{
-    switch (table) {
-    case PART_TABLE_BRAKE_CTRL:
-        {
-            BrakePart *part = (BrakePart *)data;
-            settings->brake_f = part->brake_f;
-            settings->brake_f_level = scale_setting_step(part->brake_f_range.min, part->brake_f_range.max, part->brake_f, part->brake_f_levels);
-            settings->brake_r = part->brake_r;
-            settings->brake_r_level = scale_setting_step(part->brake_r_range.min, part->brake_r_range.max, part->brake_r, part->brake_r_levels);
-        }
-        break;
-    case PART_TABLE_GEARBOX:
-        {
-            GearPart *part = (GearPart *)data;
-            crt_memcpy(settings->gear_ratio, part->gear_ratio, sizeof(settings->gear_ratio));
-        }
-        break;
-    case PART_TABLE_RACING_MOD:
-        {
-            AeroPart *part = (AeroPart *)data;
-            settings->downforce_f = part->downforce_f;
-            settings->downforce_r = part->downforce_r;
-        }
-        break;
-    case PART_TABLE_STABILIZER_F:
-        {
-            StabilizerPart *part = (StabilizerPart *)data;
-            settings->stabilizer_f = part->stabilizer;
-            settings->stabilizer_f_level = scale_setting_step(part->range.min, part->range.max, part->stabilizer, part->levels);
-        }
-        break;
-    case PART_TABLE_STABILIZER_R:
-        {
-            StabilizerPart *part = (StabilizerPart *)data;
-            settings->stabilizer_r = part->stabilizer;
-            settings->stabilizer_r_level = scale_setting_step(part->range.min, part->range.max, part->stabilizer, part->levels);
-        }
-        break;
-    case PART_TABLE_SUSPENSION:
-        {
-            SuspensionPart *part = (SuspensionPart *)data;
-            settings->ride_height_f = part->ride_height_f;
-            settings->spring_f = part->spring_f;
-            settings->camber_f = part->camber_f;
-            settings->damper_f.f1_bump = part->damper_f.f1_bump;
-            settings->damper_f.f1_rev = part->damper_f.f1_rev;
-            settings->damper_f.f2_bump = part->damper_f.f2_bump;
-            settings->damper_f.f2_rev = part->damper_f.f2_rev;
-            settings->damper_f_level = scale_setting_step(part->damper_f_range[0].min, part->damper_f_range[0].max, part->damper_f.f1_bump, part->damper_f_levels);
-            settings->ride_height_r = part->ride_height_r;
-            settings->spring_r = part->spring_r;
-            settings->camber_r = part->camber_r;
-            settings->damper_r.f1_bump = part->damper_r.f1_bump;
-            settings->damper_r.f1_rev = part->damper_r.f1_rev;
-            settings->damper_r.f2_bump = part->damper_r.f2_bump;
-            settings->damper_r.f2_rev = part->damper_r.f2_rev;
-            settings->damper_r_level = scale_setting_step(part->damper_r_range[0].min, part->damper_r_range[0].max, part->damper_r.f1_bump, part->damper_r_levels);
-        }
-        break;
-    case PART_TABLE_TURBO:
-        {
-            TurboPart *part = (TurboPart *)data;
-            settings->wastegate = part->wastegate;
-        }
-        break;
-    }
-}
+#include "set_part_settings.inc"

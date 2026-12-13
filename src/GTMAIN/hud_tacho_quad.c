@@ -1,24 +1,6 @@
 #include "gt_render.h"
 #include "gtmain_internal.h"
-
-typedef struct {
-    short x;
-    short y;
-} TachPoint;
-
-typedef struct {
-    TachPoint pts[4];
-} TachTick;
-
-typedef struct Tachometer {
-    short redline_rpm;
-    short max_rpm;
-    short max_rpm_round;
-    short num_ticks;
-    short redline_idx;
-    short padA;
-    TachTick ticks[1];
-} Tachometer;
+#include "tachometer.h"
 
 void init_tachometer(Tachometer *tach)
 {

@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "garage_car.h"
 #include "gt_crt.h"
 #include "page_widget.h"
@@ -26,7 +27,6 @@ static int g_gtmenu_trade_prev_handler;
 
 char *format_car_name(unsigned short *car, char *dst);
 int car_fitted_parts_value(GarageCar *car);
-int trade_garage_get_price(int idx);
 
 void trade_select_car(void)
 {
@@ -45,11 +45,6 @@ typedef struct {
     int ids[100];
     unsigned char cars[100][96];
 } TradeGarageState;
-
-#ifdef VERSION_US
-int credits_get(void);
-void credits_set(int);
-#endif
 
 int trade_buy_car(void)
 {
@@ -121,7 +116,6 @@ struct TradePageEntry g_gtmenu_trade_page_table[15] = {
     { (char *)g_trade_htm_13, g_trade_pair_0 },
 };
 struct PulseState g_gtmenu_trade_pulse_state = { 5, 100, -1 };
-int scroll_list_render_gtmenu(int ot, int widget);
 
 void trade_draw_list_widget(int ot, PageWidget *element)
 {
@@ -148,11 +142,8 @@ static const char g_trade_htm_2[16] = "trade-info.htm";
 static const char g_trade_htm_1[20] = "trade-loading.htm";
 static const char g_trade_htm_0[12] = "trade.htm";
 
-void menu_font_select(int id);
-void menu_font_set_color(int color);
 int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-int insert_commas(char *dst, char *src);
 void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 #ifdef VERSION_US
@@ -223,11 +214,7 @@ void trade_draw_car_info(int ot)
 /* The trade screen's car list: up and down move the selection, triangle or square leave
  * the screen, circle or cross take the highlighted car. */
 
-void menu_play_sfx_gtmenu(int id);
-void trade_select_car(void);
 void trade_set_page(int state);
-void trade_close(void);
-int scroll_list_get_slot(int use_secondary);
 
 void trade_list_event(MenuEvent *event)
 {
@@ -253,17 +240,17 @@ void trade_list_event(MenuEvent *event)
             sel += step;
             count = items->count;
             if (sel < 0 || sel >= count) {
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             } else {
-                menu_play_sfx_gtmenu(0);
+                menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
                 list->sel = sel;
                 trade_state.option = sel;
             }
         } else if ((event->buttons & 0x9000) != 0) {
-            menu_play_sfx_gtmenu(3);
+            menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
             trade_close();
         } else if ((event->buttons & 0x6000) != 0) {
-            menu_play_sfx_gtmenu(5);
+            menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
             trade_select_car();
             trade_set_page(4);
         }
@@ -325,8 +312,6 @@ int trade_garage_get_price(int idx)
 }
 
 struct PulseState;
-void pulse_box(int ot, int box, struct PulseState *state);
-int darken_box(int ot, int box, int level);
 
 void trade_draw_choice_boxes(int ot, int option)
 {
@@ -375,7 +360,6 @@ void trade_draw_card_check(int ot)
 
 static short g_gtmenu_trade_loading_scroll = 0;
 static unsigned short g_gtmenu_trade_loading_phase = 0;
-void *emit_draw_area_prim(unsigned int *ot, unsigned int offset, unsigned int top_left, unsigned int bottom_right);
 
 void trade_draw_loading(int ot)
 {
@@ -506,7 +490,6 @@ void trade_poll_card(void)
 }
 
 extern const char game_data_file_name[];
-int mc_request_read(MemoryCardRequest *mc, const char *name, void *buf, int blocks);
 
 void trade_read_card(void)
 {
@@ -608,10 +591,10 @@ void trade_handle_choice_pad(MenuEvent *event, void (*adjust)(int), void (*accep
         } else if ((event->buttons & 0x20) != 0) {
             adjust(1);
         } else if ((event->buttons & 0x9000) != 0) {
-            menu_play_sfx_gtmenu(3);
+            menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
             cancel();
         } else if ((event->buttons & 0x6000) != 0) {
-            menu_play_sfx_gtmenu(5);
+            menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
             accept();
         }
     }
@@ -626,7 +609,7 @@ int trade_handle_any_btn(MenuEvent *event, int (*action)(void))
     if (event->type == MENU_EVENT_PAD_PRESS) {
         result = event->buttons & 0xf000;
         if (result != 0) {
-            menu_play_sfx_gtmenu(5);
+            menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
             result = action();
         }
     } else {
@@ -644,15 +627,13 @@ void trade_move_choice(int delta)
     int v = trade_state.option + delta;
 
     if ((unsigned int)v >= 2) {
-        menu_play_sfx_gtmenu(6);
+        menu_play_sfx_gtmenu(MENU_SFX_ERROR);
     } else {
-        menu_play_sfx_gtmenu(0);
+        menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
         trade_state.option = v;
         g_gtmenu_trade_pulse_state.level = 100;
     }
 }
-
-void trade_close(void);
 
 static void trade_accept_start(void)
 {
@@ -664,8 +645,6 @@ static void trade_accept_start(void)
     }
 }
 
-void trade_set_page(int state);
-
 static void trade_accept_retry(void)
 {
     if (trade_state.option == 0) {
@@ -674,8 +653,6 @@ static void trade_accept_retry(void)
         trade_close();
     }
 }
-
-int trade_buy_car(void);
 
 static void trade_accept_buy(void)
 {
@@ -708,11 +685,7 @@ int trade_event_full(int event)
 }
 
 void trade_list_event(MenuEvent *event);
-void trade_read_card(void);
-void trade_check_data(void);
 void trade_handle_choice_pad(MenuEvent *event, void (*adjust)(int), void (*accept)(void), void (*cancel)(void));
-void trade_choice_noop(void);
-void trade_move_choice(int delta);
 static void trade_accept_start(void);
 static void trade_accept_retry(void);
 static void trade_accept_buy(void);
@@ -803,7 +776,6 @@ void trade_set_page(int state)
 }
 
 void trade_draw(MenuEvent *event);
-void trade_poll_card(void);
 void trade_update_state(MenuEvent *event);
 
 void trade_event(int event)
@@ -812,9 +784,6 @@ void trade_event(int event)
     trade_update_state(event);
     trade_draw(event);
 }
-
-void scroll_list_set_active_gtmenu(int focused);
-void upload_kanji_vram(void);
 
 void trade_open(void)
 {

@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -10,8 +11,6 @@
 #include "player_pad.h"
 #include "psx_hw.h"
 #include "gtmenu_internal.h"
-
-void free_page_table(PageTable *table);
 
 void free_page_node(int node)
 {
@@ -41,11 +40,6 @@ typedef struct {
 extern PadEvent g_gtmenu_pad_input_event;
 asm("\t.extern\tg_gtmenu_pad_input_event, 20\n");
 static signed char g_gtmenu_pad_init_guard_frames = 3;
-void cursor_update_glide(void);
-int cursor_navigate_dir_gtmenu(int direction);
-void menu_play_sfx_gtmenu(int id);
-int scroll_list_is_active_gtmenu(void);
-int pad_buttons_to_dir9(int buttons);
 
 int send_pad_event(PadState *pad, int port)
 {
@@ -68,7 +62,7 @@ int send_pad_event(PadState *pad, int port)
     if (g_gtmenu_cursor_gliding == 0 && dir != 0) {
         if (scroll_list_is_active_gtmenu() == 0 && port == 0) {
             if (cursor_navigate_dir_gtmenu(pad_buttons_to_dir9(dir)) >= 0) {
-                menu_play_sfx_gtmenu(0);
+                menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
             }
         }
         sent = 1;
@@ -198,7 +192,7 @@ void store_cursor_pos(int x, int y, int by_field)
 extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
 void draw_link_underline(void *ot, PageLinkUnderlineRect r);
-void add_page_link_rect(struct PageLinkRectBounds r, struct PageLinkSource *link_src);
+void add_page_link_rect(PageRect r, struct PageLinkSource *link_src);
 
 void draw_page_text(void *ot, PageTextDrawNode **node_p)
 {
@@ -247,7 +241,7 @@ void draw_page_text(void *ot, PageTextDrawNode **node_p)
 
             if (g_gtmenu_page_cursor_state.flags & 0x100) {
                 draw_link_underline(ot, r);
-                add_page_link_rect(*(struct PageLinkRectBounds *)&r, (struct PageLinkSource *)g_gtmenu_page_cursor_state.link_source);
+                add_page_link_rect(*(PageRect *)&r, (struct PageLinkSource *)g_gtmenu_page_cursor_state.link_source);
             }
             if (g_gtmenu_page_cursor_state.flags & 0x40000) {
                 draw_link_underline(ot, r);
@@ -280,7 +274,7 @@ void draw_page_text(void *ot, PageTextDrawNode **node_p)
     if (g_gtmenu_page_cursor_state.flags & 0x100) {
         draw_link_underline(ot, r);
         g_gtmenu_page_cursor_state.cur_color = saved_color;
-        add_page_link_rect(*(struct PageLinkRectBounds *)&r, (struct PageLinkSource *)g_gtmenu_page_cursor_state.link_source);
+        add_page_link_rect(*(PageRect *)&r, (struct PageLinkSource *)g_gtmenu_page_cursor_state.link_source);
     }
     if (g_gtmenu_page_cursor_state.flags & 0x40000) {
         draw_link_underline(ot, r);

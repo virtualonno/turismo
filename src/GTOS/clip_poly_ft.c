@@ -2,29 +2,6 @@
 #include "gt_render.h"
 
 typedef struct {
-    union {
-        struct {
-            short x;
-            short y;
-            short z;
-            short pad;
-        } s;
-        unsigned int w[2];
-    } pos;
-    unsigned int sxy;
-    union {
-        struct {
-            unsigned short u;
-            unsigned short v;
-        } s;
-        unsigned int w;
-    } uv;
-    unsigned int rgb;
-    short dist[5];
-    unsigned short outcode;
-} FrustumClipVert;
-
-typedef struct {
     unsigned int tag;
     unsigned int rgb;
     unsigned int sxy0;
@@ -339,7 +316,7 @@ int clip_poly_ft(ClipPolyCtx *ctx)
         unsigned char *ot;
         unsigned int ot_next;
 
-        rgb_code = ctx->rgb_code;
+        rgb_code = ctx->color.w;
         pkt = ctx->pkt_start;
         clut = ctx->clut;
         tpage = ctx->tpage;

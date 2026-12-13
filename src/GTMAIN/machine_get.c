@@ -4,8 +4,6 @@
 #include "race_font.h"
 /* Award screen for a new machine or bonus item. */
 
-int menu_screen_noop(void);
-
 struct GTScreenDescriptor machine_get_screen = {
     0x200,
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -32,9 +30,6 @@ void machine_get_setup(MachineGetState *state, int stop_music, struct GTScreenDe
     machine_get_screen.banner_palette = screen_mode_id;
 }
 
-void menu_bgm_stop(void);
-void menu_bgm_poll();
-
 int machine_get_update(void)
 {
     struct PadInput *pad;
@@ -50,7 +45,7 @@ int machine_get_update(void)
         (*state)->flash &= 1;
         if ((*state)->frames == 60) {
             if ((pad->pressed & 0xff0f) != 0) {
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 menu_stack_push((*state)->next_screen);
                 result = 3;
                 if ((*state)->stop_music != 0) {
@@ -71,13 +66,8 @@ extern char k_gtmain_str_get_new_machine[];
 extern char k_gtmain_str_check_your_garage[];
 #endif
 extern char k_gtmain_machine_get_flash_colors[];
-int menu_palette_color(int index, int level);
-int menu_gray_color(int level);
 void font_set_face(int font);
-void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
-int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int text);
 
 int machine_get_draw(int x, int y, int z, int unused, int time)
 {

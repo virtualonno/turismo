@@ -1,3 +1,4 @@
+#include "gt_crt.h"
 /* Blocking CD-ROM sector read: starts the read, waits for it and records the outcome. */
 #include "gtos_internal.h"
 
@@ -6,7 +7,7 @@ enum {
     GTOS_CD_SYNC_ERR_IO = 5
 };
 
-int cd_read_sync(int buf, int lba, int size)
+int cd_read_sync(void *buf, int lba, unsigned int size)
 {
     int ret;
 

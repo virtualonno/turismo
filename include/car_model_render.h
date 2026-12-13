@@ -40,7 +40,7 @@ typedef struct {
     short rear_r;
 } WheelSpec;
 
-typedef struct {
+typedef struct CarBodyRenderCtx {
     int *cam_cfg;           /* 0 */
     int before_pos_shift_padding[9]; /* 4..39 */
     short pos_shift;        /* 40 */

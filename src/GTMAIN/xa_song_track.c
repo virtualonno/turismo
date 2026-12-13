@@ -50,31 +50,9 @@ asm("\t.data\n"
     "\t.globl\tcd_mode\ncd_mode:\n"
     "\t.word\t0\n"
     "\t.text\n");
-#if defined(VERSION_US)
 char *xa_song_names[26] = {
-    "gar", "ash", "gar", "high", "aut", "oxy",
-    "oxy", "skel", "aut", "ind", "sq", "sr",
-    "eq", "er", "ret", "wr", "los", "ran",
-    "gc", "gold", "silv", "bro", "info", "ma",
-    "qm", "good",
+#include "xa_track_names.inc"
 };
-#elif defined(VERSION_EU)
-char *xa_song_names[26] = {
-    "gar", "ash", "swt", "coab", "sha", "tan",
-    "oxy", "skel", "aut", "ind", "sq", "sr",
-    "eq", "er", "ret", "wr", "los", "ran",
-    "gc", "gold", "silv", "bro", "info", "ma",
-    "qm", "good",
-};
-#else
-char *xa_song_names[26] = {
-    "freedom", "nobody", "green", "gt_1", "gt_2", "motc_4",
-    "jazz", "ltw", "mtl_1", "gt_3", "st_se", "st2_se",
-    "finsh2", "finsh3", "retire", "win_se", "fail", "ranking",
-    "w_cha_se", "gold", "silver", "bronze", "license", "m_menu",
-    "q_menu", "goodies",
-};
-#endif
 
 short k_gtmain_z_flip_matrix[10] = { 4096, 0, 0, 0, 4096, 0, 0, 0, -4096, 0 };
 #if defined(VERSION_US) || defined(VERSION_EU)

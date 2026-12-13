@@ -24,7 +24,6 @@ extern int (*g_boot_cd_sector_cb)(void);
 extern int g_boot_cd_setmode_param;
 extern GtosSpuStateBuf g_boot_gtos_state;
 extern struct OtPool g_boot_ot_pool_state;
-extern PadState g_boot_pad_input_state;
 extern unsigned int g_boot_pad_mgr_state[25];
 extern int g_boot_prim_buf_base[2];
 extern unsigned int *g_boot_prim_buf_cur;

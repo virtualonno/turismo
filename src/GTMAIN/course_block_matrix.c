@@ -26,15 +26,15 @@ typedef struct CourseBlockCam {
     char before_light_matrix_padding[0x360 - 0x80];
     MATRIX lm;
     long lv[3];
-} Camera;
+} CourseBlockCam;
 
 typedef struct CourseBlockTarget {
     char lead_padding[0x2c];
     int w;
     int x, y, z;
-} Target;
+} CourseBlockTarget;
 
-void setup_course_block_matrix(Camera *c, Target *t)
+void setup_course_block_matrix(CourseBlockCam *c, CourseBlockTarget *t)
 {
     int tx, ty, tz;
     int cx, cy, cz;
@@ -206,4 +206,3 @@ void setup_course_block_matrix(Camera *c, Target *t)
     tr[1] = l1;
     tr[2] = l2;
 }
-

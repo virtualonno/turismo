@@ -1,4 +1,4 @@
-void menu_play_sfx(int index);
+#include "menu_sfx.h"
 void mc_enter_state(int);
 
 int mc_handle_prompt_answer(int answer, int cancel_state, int cancel_sound, int first_state, int first_sound, int second_state, int second_sound)

@@ -164,13 +164,6 @@ void load_background_tim(int *tim, unsigned int clut_xy, unsigned int img_xy)
 
 /* Sets the background drawer's state byte and clears its flag. */
 
-typedef struct MenuBgFadeState {
-    signed char state;
-    signed char flag;
-    short timer;
-} MenuBgFadeState;
-extern MenuBgFadeState g_gtmenu_bg_fade_state;
-
 void set_background_state(char state)
 {
     g_gtmenu_bg_fade_state.flag = 0;
@@ -243,8 +236,8 @@ int load_background_image(const char *name, unsigned int clut_xy, unsigned int i
     rect->mode = (rect->mode & ~7U) | 8U;
     clut_x_slot = clut_x / 16;
     tex = &g_gtmenu_bg_tex_state;
-    g_gtmenu_bg_tex_state.fade_flag = 1;
-    g_gtmenu_bg_tex_state.fade_timer = 2;
+    g_gtmenu_bg_tex_state.fade.flag = 1;
+    g_gtmenu_bg_tex_state.fade.timer = 2;
     tex->u.b.clut_x = clut_x_slot;
     tex->u.b.clut_y = clut_y;
     tex->u.b.tp_x = img_x >> 6;

@@ -18,7 +18,7 @@ void *car_file_load_entry(int index, void *dst, int max_size)
 
 /* Upload a car texture's 64x256 image to VRAM at its texture page. */
 
-void car_tex_upload_image(unsigned char *tex, int tpage)
+void car_tex_upload_image(CarTexture *tex, int tpage)
 {
     RECT rect;
 
@@ -27,11 +27,11 @@ void car_tex_upload_image(unsigned char *tex, int tpage)
     rect.w = 0x40;
     rect.h = 0x100;
     DrawSync(0);
-    LoadImage(&rect, (u_long *)((CarTexture *)tex)->image);
+    LoadImage(&rect, (u_long *)tex->image);
     DrawSync(0);
 }
 
-void car_tex_upload_clut(unsigned char *tex, int clut, int clut_index)
+void car_tex_upload_clut(CarTexture *tex, int clut, int clut_index)
 {
     RECT rect;
 
@@ -40,7 +40,7 @@ void car_tex_upload_clut(unsigned char *tex, int clut, int clut_index)
     rect.w = 0x40;
     rect.h = 4;
     DrawSync(0);
-    LoadImage(&rect, (u_long *)((CarTexture *)tex)->clut[clut_index]);
+    LoadImage(&rect, (u_long *)tex->clut[clut_index]);
     DrawSync(0);
 }
 
@@ -50,11 +50,11 @@ void car_tex_upload_clut(unsigned char *tex, int clut, int clut_index)
    Lists 4..7 hold textured primitives. */
 
 typedef struct {
-    void *table0;
-    void *table1;
+    SVECTOR *verts;
+    SVECTOR *normals;
     char *prims[8];
-    unsigned short table0_count;
-    unsigned short table1_count;
+    unsigned short vert_count;
+    unsigned short normal_count;
     unsigned short prim_counts[8];
     char header_tail_padding[20];
 } CarModelMesh;
@@ -75,12 +75,12 @@ char *car_model_relocate_mesh(char *p)
     int i;
 
     p += sizeof(CarModelMesh);
-    count0 = mesh->table0_count;
-    count1 = mesh->table1_count;
-    mesh->table0 = p;
-    p = (char *)mesh->table0 + count0 * 8;
-    mesh->table1 = p;
-    p = (char *)mesh->table1 + count1 * 8;
+    count0 = mesh->vert_count;
+    count1 = mesh->normal_count;
+    mesh->verts = (SVECTOR *)p;
+    p = (char *)(mesh->verts + count0);
+    mesh->normals = (SVECTOR *)p;
+    p = (char *)(mesh->normals + count1);
     for (i = 0; i < 8; i++) {
         /* base-plus-shift addressing preserves addu operand order into mesh->prims */
         ((CarModelMesh *)((char *)mesh + (i << 2)))->prims[0] = p;
@@ -112,9 +112,9 @@ void car_model_patch_tpage(CarModelMesh *mesh, int page)
 }
 
 void model_square_lod_dists(ModelLodTable *table);
-void car_model_relocate_gtmenu(void *base, int clut)
+void car_model_relocate_gtmenu(struct ModelSet *base, int clut)
 {
-    struct ModelSet *set = (struct ModelSet *)base;
+    struct ModelSet *set = base;
     int i;
     int count = set->count;
     char *p = (char *)base + (64 + count * 8);
@@ -123,7 +123,7 @@ void car_model_relocate_gtmenu(void *base, int clut)
         set->entries[i].model = p;
         p = car_model_relocate_mesh(p);
     }
-    model_square_lod_dists((int)&set->count);
+    model_square_lod_dists((ModelLodTable *)&set->count);
     set->tail = p;
     model_relocate_wheel_data(p);
     for (i = 0; i < count; i++) {

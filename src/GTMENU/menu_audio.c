@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include <sys/types.h>
 #include <libetc.h>
 #include "gt_crt.h"
@@ -283,7 +284,7 @@ void menu_play_sfx_gtmenu(int id)
     e = g_gtmenu_sfx_entry_table + id;
     vol = vol * e->vol >> 7;
     bank = inst_bank;
-    if (id == 8 || id == 10) {
+    if (id == SHOP_SFX_BUY || id == SHOP_SFX_SELL) {
         struct SeEntry *pair = g_gtmenu_sfx_entry_table + (id + 1);
         int pair_vol = se_volume * pair->vol >> 7;
 #if defined(VERSION_US) || defined(VERSION_EU)

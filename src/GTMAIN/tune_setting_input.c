@@ -14,12 +14,12 @@ int tune_setting_input(void)
         if (status != -2) {
             /* range guard preserves GCC 2.7.2 branch sequence for status == -3 */
             if (status < -1 && status == -3) {
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 result = 1;
                 tune_setting_write(*(char *)&g_gtmain_setup_selected_category, *(char *)&g_gtmain_tune_setup_tab_index);
             }
         } else {
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             result = 1;
         }
     }

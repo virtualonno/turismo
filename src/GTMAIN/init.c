@@ -15,7 +15,7 @@ void gtmain_audio_tick(void);
 void pad_init_direct(void);
 int vsync_system_init(int mode);
 void sound_init(void);
-void sound_set_rate(int);
+void sound_set_rate(int rate);
 void seq_driver_init(void);
 void seq_set_rate(int tick_rate);
 int spu_set_reverb_mode(int mode, ...);

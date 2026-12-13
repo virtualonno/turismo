@@ -82,11 +82,9 @@ struct CarDb {
 struct CarDb *car_db_get_table(int idx);
 unsigned char *string_table_nth(unsigned char *, int);
 
-#ifdef __GNUC__
 static __inline__ const char *car_name_string(struct CarDb *db, unsigned int key)
 {
     return (const char *)string_table_nth(db->names->tab[key >> 16], key & 0xffff) + 1;
 }
-#endif
 
 #endif

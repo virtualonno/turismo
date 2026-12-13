@@ -289,7 +289,7 @@ struct LicenseTestInfo *current_license_test(void)
 }
 
 extern char g_gtmain_car_slots[];
-void camera_set_mode(void *, RaceCamera *, unsigned int);
+void camera_set_mode(void *car, RaceCamera *cam, unsigned int mode);
 
 enum {
     LIC_START_FINISH_NONE = 0

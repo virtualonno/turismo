@@ -173,13 +173,6 @@ asm("\t.globl\tg_gtmain_mc_dialog_sel_0\n"
 
 extern unsigned short g_gtmain_mc_last_status;
 
-void menu_play_sfx(int sfx_id);
-void mc_setting_name_init(char *buf, int slot);
-int mc_build_replay_list(char *buf, int size, int mode, int exec_mode, int course, int run_mode);
-void mc_init_replay_blocks(char *buf, int max_blocks);
-void mc_replay_name_init(void);
-int mc_step(void);
-
 enum {
     MC_FSM_SELECT_SLOT = 0,
     MC_FSM_WAIT_CHECK = 1,
@@ -244,11 +237,11 @@ void mc_enter_state(int state)
         mc->status = MC_POLL_BUSY;
         break;
     case MC_FSM_CARD_READ_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_1);
         mc->help_msgs = MC_MSG_1;
     case MC_FSM_CARD_IO_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_1);
         mc->help_msgs = MC_MSG_1;
         break;
@@ -265,7 +258,7 @@ void mc_enter_state(int state)
         mc->help_msgs = MC_MSG_1;
         break;
     case MC_FSM_NO_FREE_BLOCKS:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_1);
         mc->help_msgs = MC_MSG_1;
         break;
@@ -277,7 +270,7 @@ void mc_enter_state(int state)
         mc->help_msgs = MC_MSG_3;
         break;
     case MC_FSM_SAVE_FAILED:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_2);
         mc->help_msgs = MC_MSG_4;
         break;
@@ -292,40 +285,40 @@ void mc_enter_state(int state)
         break;
     case MC_FSM_LOAD_FAILED:
     case MC_FSM_DATA_CORRUPT:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_2);
         mc->help_msgs = MC_MSG_7;
         break;
     case MC_FSM_FORMAT_FAILED:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_1);
         mc->help_msgs = MC_MSG_1;
         break;
     case MC_FSM_SETTING_LOAD_LIST:
-        mc_setting_load_list_build(mc->buf);
+        mc_setting_load_list_build((struct SettingListBuffer *)mc->buf);
         break;
     case MC_FSM_SETTING_LOAD_DONE:
         choice_open_second(MC_OPT_1);
         mc->help_msgs = MC_MSG_3;
         break;
     case MC_FSM_SETTING_SAVE_LIST:
-        setting_save_list_build(mc->buf);
+        setting_save_list_build((struct SettingListBuffer *)mc->buf);
         break;
     case MC_FSM_SETTING_NAME_ENTRY:
         mc_setting_name_init(mc->buf, mc->replay_size_or_slot);
         break;
     case MC_FSM_WRONG_DATA_TYPE:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_2);
         mc->help_msgs = MC_MSG_8;
         break;
     case MC_FSM_SETTING_SAVE_FAILED:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_2);
         mc->help_msgs = MC_MSG_4;
         break;
     case MC_FSM_REPLAY_SAVE_FAILED:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_2);
         mc->help_msgs = MC_MSG_4;
         break;
@@ -355,7 +348,7 @@ void mc_enter_state(int state)
         break;
     case MC_FSM_CONFIRM_DELETE:
     case MC_FSM_CONFIRM_REPLAY_OVERWRITE:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
     case MC_FSM_CONFIRM_OVERWRITE:
         choice_open_second(MC_OPT_2);
         mc->help_msgs = MC_MSG_2;
@@ -381,12 +374,3 @@ void mc_update_status(void)
     case MC_POLL_NEW_CARD: state->status = status; break;
     }
 }
-
-
-#ifdef VERSION_US
-
-#endif
-
-#ifdef VERSION_EU
-
-#endif

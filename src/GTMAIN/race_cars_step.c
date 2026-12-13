@@ -6,6 +6,7 @@
 #include "gt_render.h"
 #include "input_stream.h"
 #include "vector_math.h"
+#include "smoke_particle.h"
 #include "gtmain_internal.h"
 
 /* Passes a player car's vibration to its pad, stilled once the race finishes;
@@ -211,10 +212,10 @@ void update_car_render_pose(CarSlot *car)
     phys = &car->phys;
     {
         const int *m = (const int *)car->pose[0].m;
-        int raw_z = car->phys.cfg.c418;
+        int raw_z = car->phys.cfg.axle_midpoint_offset;
         int m_init = m[0];
         z_off = -raw_z;
-        /* kept: block sched2 from hoisting m[1] ahead of -c418 across the 3-cycle load-use delay */
+        /* kept: block sched2 from hoisting m[1] ahead of -axle_midpoint_offset across the 3-cycle load-use delay */
         __asm__ volatile ("" : "=r"(z_off) : "0"(z_off));
         m1 = m[1];
         __asm__ volatile ("ctc2 %0, $0" : : "r"(m_init));
@@ -259,11 +260,11 @@ void update_car_render_pose(CarSlot *car)
 
     for (i = 0; i < 4; i++) {
         struct OffsetWords { int xy, z; };
-        int comp, w0e;
+        int comp, ride_offset;
 
         comp = wp->comp;
-        w0e = wp->w0e;
-        wl->offset.vy = w0e - comp;
+        ride_offset = wp->ride_offset;
+        wl->offset.vy = ride_offset - comp;
         __asm__ volatile (".set noreorder; lwc2 $0, %0; lwc2 $1, %1; .set reorder"
                           : : "m"(((struct OffsetWords *)&wl->offset)->xy), "m"(((struct OffsetWords *)&wl->offset)->z));
         GTE_RTV0_SF0();
@@ -287,25 +288,8 @@ void update_car_render_pose(CarSlot *car)
 
 /* Steps every car once per frame: physics, standings, vibration, wheel smoke and the license test result. */
 
-extern signed char g_gtmain_pit_menu_stage_flag;
-extern unsigned char g_gtmain_session_exit_code;
-extern short g_gtmain_finish_phase;
 extern char g_gtmain_car_slots[];
-extern short g_gtmain_active_car_count;
-void sort_race_standings(void);
-void evaluate_license_test_result(void);
-char *alloc_smoke_particle(void);
-struct SmokeParticleInitState;
-void init_smoke_particle(struct SmokeParticleInitState *particle);
 void step_race_physics(void);
-
-/* A smoke particle; update_smoke_particles raises y and counts life down. */
-typedef struct {
-    char lead_padding[12];
-    Vec3i pos;
-    char before_life_padding[6];
-    short life;
-} SmokeParticle;
 
 void update_race_cars(void)
 {
@@ -324,7 +308,7 @@ void update_race_cars(void)
         for (j = 0; j < 4; j++) {
             smoke = car->phys.w[j].smoke;
             if (smoke >= 0x80) {
-                particle = (SmokeParticle *)alloc_smoke_particle();
+                particle = alloc_smoke_particle();
                 if (particle) {
                     init_smoke_particle(particle);
                     particle->pos = car->wheel_place[j].pos;
@@ -334,7 +318,7 @@ void update_race_cars(void)
         }
     }
     evaluate_license_test_result();
-    if (((CarSlot *)g_gtmain_car_slots)->phys.timer_0c && g_gtmain_pit_menu_stage_flag) {
+    if (((CarSlot *)g_gtmain_car_slots)->phys.pit_stop_timer && g_gtmain_pit_menu_stage_flag) {
         g_gtmain_session_exit_code = 5;
     }
 }
@@ -369,9 +353,6 @@ int probe_course_surface(int x, int z, int y, unsigned int *sector)
 /* Race standings: links the cars in finishing order and gives each its place. */
 
 extern int g_gtmain_race_order_list_head;
-extern int replay_mode;
-extern unsigned char g_gtmain_grid_order_map[];
-extern short g_gtmain_total_entrant_slots;
 
 void sort_race_standings(void)
 {
@@ -414,8 +395,6 @@ void sort_race_standings(void)
     }
 }
 
-extern signed char g_gtmain_player_car_slot_meta[];
-
 enum {
     STANDINGS_CAR_P1 = 1,
     STANDINGS_CAR_P2 = 2
@@ -448,8 +427,6 @@ void commit_player_positions(void)
     }
 }
 
-extern int g_gtmain_champ_standings_head;
-
 void snapshot_race_standings(void)
 {
     int i;
@@ -462,7 +439,6 @@ void snapshot_race_standings(void)
     }
 }
 
-extern signed char g_gtmain_champ_place_points[20];
 extern int g_gtmain_champ_overall_place;
 
 void sort_championship_standings(void)

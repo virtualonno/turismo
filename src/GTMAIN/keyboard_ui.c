@@ -46,7 +46,7 @@ int keyboard_input(KbState *kb, unsigned short *pad)
     i = 16;
     buttons = pad[2] | pad[4];
     if (kb->width != 0) {
-        kb->pos = menu_step_cursor(buttons, kb->pos, kb->len + 1, 0x400, 0x800, 0, 0);
+        kb->pos = menu_step_cursor(buttons, kb->pos, kb->len + 1, 0x400, 0x800, MENU_SFX_CURSOR, 0);
     }
     switch (kb->row) {
     case KEYBOARD_DONE_ROW:
@@ -54,10 +54,10 @@ int keyboard_input(KbState *kb, unsigned short *pad)
     case KEYBOARD_LAST_CHAR_ROW:
         i = 15;
     default:
-        kb->col = menu_step_cursor(buttons, kb->col, i, 0x80, 0x20, 0, 1);
+        kb->col = menu_step_cursor(buttons, kb->col, i, 0x80, 0x20, MENU_SFX_CURSOR, 1);
         break;
     }
-    kb->row = menu_step_cursor(buttons, kb->row, KEYBOARD_ROW_COUNT, 0x10, 0x40, 0, 1);
+    kb->row = menu_step_cursor(buttons, kb->row, KEYBOARD_ROW_COUNT, 0x10, 0x40, MENU_SFX_CURSOR, 1);
     if (kb->col == 15 && kb->row == KEYBOARD_LAST_CHAR_ROW) {
         kb->col = 14;
     }
@@ -74,13 +74,13 @@ int keyboard_input(KbState *kb, unsigned short *pad)
                 ret = 0;
             } else {
                 if (len >= kb->max_len) {
-                    menu_play_sfx(6);
+                    menu_play_sfx(MENU_SFX_ERROR);
                     return ret;
                 }
                 g_gtmain_kb_measure_char_buf[0] = ch;
                 i = font_string_width(KEYBOARD_TEXT_FONT, str) + font_string_width(KEYBOARD_TEXT_FONT, g_gtmain_kb_measure_char_buf);
                 if (kb->width != 0 && i >= kb->width) {
-                    menu_play_sfx(6);
+                    menu_play_sfx(MENU_SFX_ERROR);
                     return ret;
                 }
                 for (i = len + 1; i > pos; i--) {
@@ -89,7 +89,7 @@ int keyboard_input(KbState *kb, unsigned short *pad)
                 str[pos] = ch;
                 kb->pos++;
                 kb->len++;
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 if (kb->width == 0 && kb->len >= kb->max_len) {
                     kb->col = 7;
                     kb->row = KEYBOARD_DONE_ROW;
@@ -101,7 +101,7 @@ int keyboard_input(KbState *kb, unsigned short *pad)
         }
         if ((pad[2] | pad[4]) & 0x8000) {
             if (pos == 0) {
-                menu_play_sfx(6);
+                menu_play_sfx(MENU_SFX_ERROR);
             } else {
                 i = pos;
                 if (pos <= len) {
@@ -114,7 +114,7 @@ int keyboard_input(KbState *kb, unsigned short *pad)
                 }
                 kb->pos--;
                 kb->len--;
-                menu_play_sfx(3);
+                menu_play_sfx(MENU_SFX_CANCEL);
             }
         }
     }

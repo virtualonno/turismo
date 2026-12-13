@@ -4,32 +4,9 @@
 #include "car_physics.h"
 #include "course_line.h"
 
-typedef struct {
-    int pad[5];
-    int pos;
-    int tail_padding[4];
-} PitEntry;
-
-typedef struct {
-    int count;
-    PitEntry entries[1];
-} PitTable;
-
-extern int g_gtmain_race_clock_ticks;
-extern int g_gtmain_tire_temp_max;
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
-extern short g_gtmain_race_lap_limit;
-extern int *g_gtmain_track_nodes_ptr;
-extern CourseLineTbl *g_gtmain_course_line_tbl_ptr;
-
-int course_line_toward_1(int line);
-int course_line_toward_2(unsigned int line);
-int course_line_rejoin(int line);
-void course_line_check_braking(CarPhys *, int);
-void car_set_line(int car_addr, int line);
+void course_line_check_braking(CarPhys *car, int unused);
 int car_set_drive_mode(CarPhys *car, int mode);
-void car_apply_abs(CarPhys *);
+void car_apply_abs(CarPhys *car);
 void car_apply_tcs(CarPhys *car);
 int ai_clamp_control(int val, int ref, int base, int scale)
 {
@@ -248,10 +225,10 @@ void ai_drive_race(CarPhys *car, int car_idx)
 
         if (car->drive_mode == DRIVE_PIT_STOP) {
             lookahead = 0x80000;
-        } else if (car->drive_mode == DRIVE_PIT_OUT && car->f7af != 0) {
+        } else if (car->drive_mode == DRIVE_PIT_OUT && car->pit_speed_limited != 0) {
             lookahead = 0xa0000;
         } else {
-            lookahead = ai_lerp_by_speed(((AiParams *)car->f6ac), car->fwd_speed);
+            lookahead = ai_lerp_by_speed(car->ai_params, car->fwd_speed);
         }
         ai_sample_lookahead(car, lookahead, &dx, &dy);
         angle_diff = angle_delta(atan2_long(-dx, dy), car->yaw);
@@ -361,7 +338,7 @@ void ai_drive_race(CarPhys *car, int car_idx)
                     if (err < car->yaw_vel) {
                         steer_target = 0;
                     } else {
-                        int prod = (err - car->yaw_vel) * ((AiParams *)car->f6ac)->f08;
+                        int prod = (err - car->yaw_vel) * car->ai_params->yaw_error_gain;
                         if (prod < 0) {
                             prod += 4095;
                         }
@@ -375,7 +352,7 @@ void ai_drive_race(CarPhys *car, int car_idx)
                     if (car->yaw_vel < err) {
                         steer_target = 0;
                     } else {
-                        int prod = (err - car->yaw_vel) * ((AiParams *)car->f6ac)->f08;
+                        int prod = (err - car->yaw_vel) * car->ai_params->yaw_error_gain;
                         if (prod < 0) {
                             prod += 4095;
                         }
@@ -426,7 +403,7 @@ void ai_drive_race(CarPhys *car, int car_idx)
 
     if (car->drive_mode == DRIVE_STOPPED) {
         car->throttle_pedal = 0;
-        car->f14 = 0;
+        car->brake_pedal = 0;
         car->throttle = 0;
         car->brake_front = 0;
         car->brake_rear = 0;
@@ -437,12 +414,12 @@ void ai_drive_race(CarPhys *car, int car_idx)
         car->throttle = 0;
         if (car->fwd_speed >= -1137 && car->fwd_speed < 1138 &&
             car->side_speed >= -1137 && car->side_speed < 1138) {
-            car->f14 = 0;
+            car->brake_pedal = 0;
             car->brake_front = 0;
             car->brake_rear = 0;
             car_set_drive_mode((CarPhys *)car, DRIVE_STOPPED);
         } else {
-            car->f14 = 4096;
+            car->brake_pedal = 4096;
             car->brake_front = 4096;
             car->brake_rear = 4096;
             car_apply_abs(car);
@@ -454,7 +431,7 @@ void ai_drive_race(CarPhys *car, int car_idx)
     car->brake_front = 0;
     car->brake_rear = 0;
     car->throttle_pedal = 0;
-    car->f14 = 0;
+    car->brake_pedal = 0;
 
     if (throttle_mode == 1) {
         int allow_lane_change;
@@ -466,22 +443,22 @@ void ai_drive_race(CarPhys *car, int car_idx)
             angle_delta(atan2_long(-car->vel[0], car->vel[1]), car->yaw);
         }
         allow_lane_change = 0;
-        car->f7af = 0;
+        car->pit_speed_limited = 0;
         if (car->line == 4) {
             spd0 = 22760;
             spd1 = 22760;
             spd_mode = AI_SPEED_PIT_LIMIT;
-            car->f7af = 1;
+            car->pit_speed_limited = 1;
         } else if (car->line != 3) {
-            spd0 = car->f77c;
-            spd1 = car->f780;
-            spd_mode = car->f77a;
+            spd0 = car->segment_speed;
+            spd1 = car->next_segment_speed;
+            spd_mode = car->line_speed_mode;
             allow_lane_change = 1;
         } else {
             int pos = car->course_dist;
-            PitTable *pit = g_gtmain_course_line_tbl_ptr->lines[4];
+            CourseLine *pit = g_gtmain_course_line_tbl_ptr->lines[4];
             int track_len = *g_gtmain_track_nodes_ptr;
-            PitEntry *entries = pit->entries;
+            CourseLineWaypoint *entries = pit->segs;
             int pit_count = pit->count;
             short lap_limit;
             int max_laps, lap;
@@ -495,18 +472,18 @@ void ai_drive_race(CarPhys *car, int car_idx)
                  (unsigned int)car->course_dist < ((unsigned int)*g_gtmain_track_nodes_ptr >> 1)
                      ? lap >= max_laps + 1 : lap >= max_laps) &&
                 (car->flags_3a & 2) == 0) {
-                spd0 = car->f77c;
-                spd1 = car->f780;
-                spd_mode = car->f77a;
+                spd0 = car->segment_speed;
+                spd1 = car->next_segment_speed;
+                spd_mode = car->line_speed_mode;
             } else if (g_gtmain_tire_temp_max != 0) {
                 if (pos < entries[1].pos) {
                     spd0 = 0x21e54;
-                    if (car->f77c < spd0) {
-                        spd0 = car->f77c;
+                    if (car->segment_speed < spd0) {
+                        spd0 = car->segment_speed;
                     }
                     spd1 = 0x21e54;
-                    if (car->f780 < spd1) {
-                        spd1 = car->f780;
+                    if (car->next_segment_speed < spd1) {
+                        spd1 = car->next_segment_speed;
                     }
                     spd_mode = AI_SPEED_PIT_APPROACH;
                 } else if (pos < entries[2].pos ||
@@ -514,16 +491,16 @@ void ai_drive_race(CarPhys *car, int car_idx)
                     spd0 = 0x1c56c;
                     spd1 = 0x1c56c;
                     spd_mode = AI_SPEED_PIT_LIMIT;
-                    car->f7af = 1;
+                    car->pit_speed_limited = 1;
                 } else {
-                    spd0 = car->f77c;
-                    spd1 = car->f780;
-                    spd_mode = car->f77a;
+                    spd0 = car->segment_speed;
+                    spd1 = car->next_segment_speed;
+                    spd_mode = car->line_speed_mode;
                 }
             } else {
-                spd0 = car->f77c;
-                spd1 = car->f780;
-                spd_mode = car->f77a;
+                spd0 = car->segment_speed;
+                spd1 = car->next_segment_speed;
+                spd_mode = car->line_speed_mode;
             }
             allow_lane_change = 0;
         }
@@ -584,7 +561,7 @@ void ai_drive_race(CarPhys *car, int car_idx)
 
         ai_update_lane(car, allow_lane_change);
         car->throttle_pedal = car->throttle;
-        car->f14 = car->brake_front;
+        car->brake_pedal = car->brake_front;
         car_apply_tcs(car);
         car_apply_abs(car);
         if (car->state == 2 || car->drive_mode != DRIVE_RACE) {
@@ -606,13 +583,13 @@ void ai_drive_race(CarPhys *car, int car_idx)
             car->brake_front = 4096;
         }
         car->throttle_pedal = car->throttle;
-        car->f14 = car->brake_front;
+        car->brake_pedal = car->brake_front;
         car_apply_abs(car);
     }
 
     if (oversteer_ratio != 0 && car->gear >= 2) {
         int excess = oversteer_ratio - 4096;
-        int prod = ((AiParams *)car->f6ac)->f0a * excess;
+        int prod = car->ai_params->oversteer_throttle_gain * excess;
         int scale;
         int brk_prod;
         if (prod < 0) {
@@ -624,7 +601,7 @@ void ai_drive_race(CarPhys *car, int car_idx)
         }
         car->throttle = (scale * car->throttle) / 4096;
         car->throttle_pedal = car->throttle;
-        brk_prod = ((AiParams *)car->f6ac)->f0c * excess;
+        brk_prod = car->ai_params->oversteer_brake_gain * excess;
         if (brk_prod < 0) {
             brk_prod += 4095;
         }
@@ -633,7 +610,7 @@ void ai_drive_race(CarPhys *car, int car_idx)
         if (car->brake_front > 4096) {
             car->brake_front = 4096;
         }
-        car->brake_rear = car->f14 = car->brake_front;
+        car->brake_rear = car->brake_pedal = car->brake_front;
         car_apply_abs(car);
     }
 
@@ -670,12 +647,12 @@ void car_update_ai(CarPhys *car, int ctrl, int idx)
     car->shift_lock = 0;
     entry->reverse_cmd = 0;
     entry->shift_cmd = car->gear;
-    if (car->flag_698 != 0) {
+    if (car->start_countdown_active != 0) {
         entry->clutch_cmd = 0;
         car_start_throttle(car, idx, start_countdown_frames - g_gtmain_frame_rate_alias);
-    } else if (car->timer_0c != 0) {
+    } else if (car->pit_stop_timer != 0) {
         entry->clutch_cmd = 0;
-        car_start_throttle(car, idx, car->timer_0c);
+        car_start_throttle(car, idx, car->pit_stop_timer);
     } else if (car->drive_mode == DRIVE_STOPPED) {
         entry->clutch_cmd = 0;
     } else {
@@ -693,5 +670,5 @@ void car_update_ai(CarPhys *car, int ctrl, int idx)
         }
         ai_drive_race(car, idx);
     }
-    car->f69c = 0;
+    car->handbrake = 0;
 }

@@ -1,6 +1,8 @@
 /* Finds a name in a null-terminated list of strings. */
 #include "gt_crt.h"
 #include "gtmain_internal.h"
+#include "course_indices.h"
+#include <strings.h>
 
 int string_list_index(const char **list, const char *name)
 {
@@ -14,8 +16,6 @@ int string_list_index(const char **list, const char *name)
 }
 
 /* Course indices for the ranking tables and arcade course variants. */
-#include "course_indices.h"
-#include <strings.h>
 
 int arcade_course_ranking_index(int course_idx)
 {

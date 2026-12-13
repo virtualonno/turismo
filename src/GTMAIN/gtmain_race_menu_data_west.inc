@@ -2,7 +2,6 @@
 #include "menu.h"
 #include "gt_screen_descriptor.h"
 extern char g_gtmain_str_menu_records[], g_gtmain_str_menu_start[], g_gtmain_str_menu_ghost[], k_gtmain_empty_label_str[];
-extern char g_gtmain_str_congratulations[];
 extern char k_osk_end_key_str[];
 #ifdef VERSION_US
 extern char g_gtmain_us_str_challenge_400m[];
@@ -14,7 +13,6 @@ extern char g_gtmain_eu_str_challenge_400m[];
 #define CHAMPIONSHIP_TITLE g_gtmain_eu_str_challenge_400m
 #endif
 
-int menu_screen_noop(void);
 int quick_menu_update();
 int quick_menu_draw();
 int race_grid_update(void);

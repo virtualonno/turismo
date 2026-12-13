@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -13,11 +14,6 @@ extern char g_gtmenu_us_loc_nothing_label[];
 #elif defined(VERSION_EU)
 extern char g_gtmenu_eu_loc_nothing_label[];
 #endif
-int get_menu_accent_color(void);
-void scroll_list_draw_car_row(int ot, int x, int y, int width, struct CarListItem *item);
-void scroll_list_draw_part_row(void *ctx, int x, int y, int width, void *item);
-void menu_font_select(int id);
-void menu_font_set_color(int color);
 int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
 void add_draw_area(void *ot, RECT *rect);
@@ -35,16 +31,16 @@ typedef union {
 } ScrollListViewRect;
 
 typedef struct ScrollListNode {
-    int f0;
+    struct ScrollListNode *prev;
     struct ScrollListNode *next;
     unsigned char type;
 } ScrollListNode;
 
 typedef struct {
-    int f0;
+    int widget_type;
     ScrollListViewRect box;
-    int f0c;
-    ScrollListNode **head;
+    int (*draw)();
+    ItemList *items;
     short sel;
     short scroll_y;
 } ScrollListMenu;
@@ -107,7 +103,7 @@ static int scroll_list_draw_gtmenu(int ot, ScrollListMenu *menu)
         menu->scroll_y += box.s.y - (sel_y - step);
     }
 
-    head = *menu->head;
+    head = (ScrollListNode *)menu->items->head;
     y = menu->scroll_y;
     if (head != 0) {
         ScrollListNode *node = head;
@@ -188,11 +184,7 @@ int g_gtmenu_scroll_list_align_padding = 0;
 #define ALLOC_RECT_OBJECT scroll_list_alloc_gtmenu
 #endif
 struct ScrollListObject *ALLOC_RECT_OBJECT(void);
-void menu_play_sfx_gtmenu(int id);
-int scroll_list_deactivate(void);
 void load_menu_page(char *page_name);
-int on_menu_page_enter(char *name);
-char *get_back_page(void);
 
 static void scroll_list_event_gtmenu(ScrollListEvent *event)
 {
@@ -209,45 +201,45 @@ static void scroll_list_event_gtmenu(ScrollListEvent *event)
             if (event->buttons & 0x10) {
                 if (((ScrollListWidget *)g_gtmenu_scroll_list_primary)->sel > 0) {
                     ((ScrollListWidget *)g_gtmenu_scroll_list_primary)->sel--;
-                    menu_play_sfx_gtmenu(0);
+                    menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
                 } else {
-                    menu_play_sfx_gtmenu(6);
+                    menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 }
             } else if (event->buttons & 0x40) {
                 if (((ScrollListWidget *)g_gtmenu_scroll_list_primary)->sel < ((ScrollListWidget *)g_gtmenu_scroll_list_primary)->list->count - 1) {
                     ((ScrollListWidget *)g_gtmenu_scroll_list_primary)->sel++;
-                    menu_play_sfx_gtmenu(0);
+                    menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
                 } else {
-                    menu_play_sfx_gtmenu(6);
+                    menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 }
             } else if (event->buttons & 0x80) {
                 if (*(signed char *)&g_gtmenu_scroll_list_input_mode == 2) {
-                    menu_play_sfx_gtmenu(0);
+                    menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
                     scroll_list_deactivate();
                 }
             }
         } else if (event->buttons & 0xa00) {
             ((ScrollListWidget *)g_gtmenu_scroll_list_primary)->sel += page;
             if (((ScrollListWidget *)g_gtmenu_scroll_list_primary)->sel >= ((ScrollListWidget *)g_gtmenu_scroll_list_primary)->list->count) {
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 ((ScrollListWidget *)g_gtmenu_scroll_list_primary)->sel = ((ScrollListWidget *)g_gtmenu_scroll_list_primary)->list->count - 1;
             } else {
-                menu_play_sfx_gtmenu(0);
+                menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
             }
         } else if (event->buttons & 0x500) {
             ((ScrollListWidget *)g_gtmenu_scroll_list_primary)->sel -= page;
             if (((ScrollListWidget *)g_gtmenu_scroll_list_primary)->sel < 0) {
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 ((ScrollListWidget *)g_gtmenu_scroll_list_primary)->sel = 0;
             } else {
-                menu_play_sfx_gtmenu(0);
+                menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
             }
         } else if (event->buttons & 0x9000) {
             if (*(signed char *)&g_gtmenu_scroll_list_input_mode != 2) {
-                menu_play_sfx_gtmenu(3);
+                menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
                 scroll_list_deactivate();
             } else {
-                menu_play_sfx_gtmenu(3);
+                menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
                 scroll_list_deactivate();
                 on_menu_page_enter(get_back_page());
                 load_menu_page(get_back_page());

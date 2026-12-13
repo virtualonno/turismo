@@ -3,6 +3,13 @@
 
 #include "page_node.h"
 
+typedef struct MenuBgFadeState {
+    signed char state;
+    signed char flag;
+    short timer;
+} MenuBgFadeState;
+
+extern MenuBgFadeState g_gtmenu_bg_fade_state;
 extern PageNode *g_gtmenu_page_pending_bg_node;
 
 void set_page_background_image(PageNode **list, char *name);
@@ -40,9 +47,7 @@ typedef struct {
         } b;
     } u;
     BgTexRect rect;
-    signed char fade_state;
-    signed char fade_flag;
-    short fade_timer;
+    MenuBgFadeState fade;
 } BackgroundTexture;
 
 extern BackgroundTexture g_gtmenu_bg_tex_state;

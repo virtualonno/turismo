@@ -6,7 +6,7 @@
 
 void build_engine_curve(CarSpec *car, EngineCurve *eng, void *extra);
 void build_transmission_spec(TransmissionCarSpec *car, Transmission *trans, EngineCurve *eng, int unused);
-void build_gear_chart(Transmission *trans, EngineCurve *eng, GearChart *chart);
+void build_gear_chart(Transmission *trans, EngineCurve *eng, GearChart *out);
 
 static void compute_car_gear_chart(void *spec, GearChart *gear_chart)
 {

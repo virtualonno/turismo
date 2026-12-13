@@ -2,24 +2,16 @@
 
 #ifdef VERSION_EU
 struct TuneViewportCursor;
-extern struct TuneViewportCursor tune_viewport_cursor;
 extern void *setup_help_pages[3];
 extern char g_gtmain_eu_tune_sub_active[];
 extern short g_gtmain_eu_player_car_id;
 extern char g_gtmain_eu_str_tune_setup_help[];
 
-int menu_palette_color(int, int);
-int menu_gray_color(int);
-int draw_spaced_text(int, int, int, int, int);
-void tune_help_text_draw(int, int, int, int, int);
-int tune_setup_page(int);
 struct TuneIconScrollMenu;
 struct SetupPageMenu;
 void tune_icon_menu_draw(int ot, struct TuneIconScrollMenu *menu, int center_x, int top_y, int screen_state, int intensity, int focused);
 void setup_page_draw(int layer, struct SetupPageMenu *menu, int x, int y, int fb_y, int alpha, int flags);
-int car_name_by_index(int);
 void font_set_face(int);
-void font_set_mode(int);
 void font_set_tint(unsigned int);
 
 int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)

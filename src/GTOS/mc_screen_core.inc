@@ -1,18 +1,20 @@
+#include "menu_sfx.h"
 /* The memory-card screen: the save, load and replay-directory state machine run each frame,
    its drawing and its entry for the chosen file category. */
 #include <stdio.h>
 
 #include "choice.h"
+#include "replay_file.h"
 #include "gt_screen_descriptor.h"
 #include "mc_screen_enums.h"
 #include "memory_card_state.h"
+#include "mc_screen_state.h"
 #include "menu_context.h"
 #include "menu_pulse.h"
 #include "screen_rect.h"
 #include "gt_crt.h"
 
 typedef struct McDirFrame McDirFrame;
-typedef struct ReplayFileHeader ReplayFileHeader;
 struct DIRENTRY;
 struct MenuInput;
 struct SettingData;
@@ -27,8 +29,6 @@ typedef struct {
 extern char k_gtmain_mc_delete_setting_title[];
 extern char k_gtmain_mc_save_setting_title[];
 extern char k_gtmain_mc_load_setting_title[];
-extern char k_gtmain_mc_save_game_label[];
-extern char k_gtmain_mc_load_game_label[];
 #ifdef VERSION_US
 #define replay_load_list_input replay_load_list_input
 #define mc_replay_rename_input mc_replay_rename_input
@@ -97,32 +97,20 @@ void setting_save_list_draw_us(struct SettingData *file, int ot, int x, int y, i
 void mc_replay_blocks_draw(int ot, int x, int y, int screen_state, int fade);
 void replay_name_draw(int ot, int x, int y, int state, int shade);
 #endif
-extern struct GTScreenDescriptor g_gtos_mc_screen_desc;
 extern char g_gtos_mc_screen_flags_hi;
-extern void *g_gtos_mc_screen_title_ptr[];
-extern char g_gtos_mc_screen_mode_id[];
 extern Choice g_gtmain_mc_dialog_choices_0;
 extern Choice g_gtmain_mc_dialog_choices_1;
 extern Choice g_gtmain_mc_dialog_choices_2;
 extern Choice g_gtmain_mc_choice_yes_no;
-extern void *k_gtos_replay_launch_screen_desc[];
-extern char g_gtmain_mc_slot_change_active;
-extern struct MenuContext *g_gtos_active_menu_ctx;
-extern char g_gtos_gpu_pkt_pool1[];
-extern struct MemoryCardState g_gtos_mc_op_ctx;
 extern char g_gtmain_mc_file_category;
 extern char g_gtmain_mc_load_mode_flag;
 extern char g_gtmain_mc_replay_submode;
 
 int game_data_unpack(int);
-void replay_dir_replace(int card_buf, int name, int size, int idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail);
-int mc_replay_get_block(char *, int, int);
-void replay_dir_rename(ReplayFileHeader *file, char *name, int slot);
 void replay_header_set_edc(ReplayFileHeader *header);
 int replay_header_verify_edc(ReplayFileHeader *header);
 int menu_stack_push(struct GTScreenDescriptor *screen);
 void menu_set_fade_speed(int);
-void menu_play_sfx(int);
 void kanji_enable(void);
 void mc_clear_save_buffer(void);
 void mc_init_save_header(void);
@@ -140,7 +128,6 @@ int setting_verify_edc(struct SettingData *);
 int setting_load_list_input(struct MenuInput *input);
 int setting_save_list_input(char *buffer, unsigned short *pad);
 int setting_name_input(int buttons);
-int name_input_buffer(void);
 int load_replay(int file, int index, int as_ghost);
 int mc_select_replay_blocks(PadState *pad);
 int mc_replay_save_input(unsigned short *input, int replay_buf, int replay_size);
@@ -149,7 +136,6 @@ int mc_replay_delete_input(int input, int replay_buf);
 int mc_replay_rename_input(int input, void *unused_buf);
 int replay_load_list_input(void *input, void *unused_dir);
 int mc_replay_load_input(int input, void *unused_buf);
-int replay_name_input(int buttons);
 void mc_select_port(int);
 int mc_step(void);
 int mc_list_files(struct DIRENTRY *entries);
@@ -200,13 +186,13 @@ int mc_screen_update(void)
     case MC_STATE_SELECT_SLOT:
         r = mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_0);
         if (r == MC_SEL_CANCEL) {
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             break;
         }
         if (r == MC_SEL_NONE) {
             return 0;
         }
-        menu_play_sfx(5);
+        menu_play_sfx(MENU_SFX_CONFIRM);
         mc_enter_state(MC_STATE_CHECK_CARD);
         if (r == MC_SEL_SLOT_0) {
             mc->port = 0;
@@ -221,7 +207,7 @@ int mc_screen_update(void)
         mc_update_status();
         switch (mc->status) {
         case MC_STATUS_ERROR:
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             mc_enter_state(MC_STATE_CARD_ERROR);
             return 0;
         case MC_STATUS_NO_CARD:
@@ -375,7 +361,7 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_SETTING_READ_ERROR);
             return 0;
         }
-        if (replay_header_verify_edc(mc->buf) != 0) {
+        if (replay_header_verify_edc((ReplayFileHeader *)mc->buf) != 0) {
             mc_enter_state(MC_STATE_REPLAY_CORRUPT_OVERWRITE);
             return 0;
         }
@@ -385,12 +371,13 @@ int mc_screen_update(void)
     case MC_STATE_REPLAY_CORRUPT_OVERWRITE:
         mc_update_status();
         if (mc->status == MC_STATUS_OK) {
-            if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 45, 5, 0, 5) < 0) {
+            if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2),
+                                        0, MENU_SFX_CANCEL, 45, MENU_SFX_CONFIRM, 0, MENU_SFX_CONFIRM) < 0) {
                 break;
             }
             return 0;
         }
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         mc_enter_state(MC_STATE_CHECK_CARD);
         return 0;
 
@@ -406,7 +393,7 @@ int mc_screen_update(void)
     case MC_STATE_REPLAY_DELETE_EXEC:
         mc_update_status();
         if (mc->status != MC_STATUS_OK) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
@@ -424,7 +411,7 @@ int mc_screen_update(void)
         }
         sel = mc_select_replay_blocks(&menu->pad[0]);
         if (sel == MC_SEL_CANCEL) {
-            menu_play_sfx(3);
+            menu_play_sfx(MENU_SFX_CANCEL);
             mc_enter_state(MC_STATE_SELECT_SLOT);
             return 0;
         }
@@ -432,7 +419,7 @@ int mc_screen_update(void)
             return 0;
         }
         mc->blocks = sel;
-        menu_play_sfx(5);
+        menu_play_sfx(MENU_SFX_CONFIRM);
         ((McGpuPool1WithSave *)g_gtos_gpu_pkt_pool1)->save_blocks = mc->blocks;
         mc_enter_state(MC_STATE_REPLAY_LIST);
         return 0;
@@ -472,7 +459,7 @@ int mc_screen_update(void)
                 g_gtos_mc_screen_desc.title = k_gtmain_mc_delete_replay_title;
                 goto stay_on_screen;
             case MC_SEL_CANCEL:
-                menu_play_sfx(3);
+                menu_play_sfx(MENU_SFX_CANCEL);
                 if (mc->has_existing_file != 0) {
                     mc_enter_state(MC_STATE_REPLAY_SELECT_BLOCKS);
                     return 0;
@@ -480,16 +467,16 @@ int mc_screen_update(void)
                 mc_enter_state(MC_STATE_SELECT_SLOT);
                 return 0;
             case MC_SEL_REPLAY_ABORT:
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 mc_enter_state(MC_STATE_SLOT_INCOMPATIBLE);
                 return 0;
             case MC_SEL_REPLAY_COMMIT:
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 mc_enter_state(MC_STATE_REPLAY_WRITE_PREPARE);
                 return 0;
             default:
                 mc->replay_index = sel;
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 switch (mc->replay_op) {
                 case MC_REPLAY_OP_LOAD:
                 case MC_REPLAY_OP_LOAD_GHOST:
@@ -531,10 +518,10 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        sel = replay_name_input((int)&menu->pad[0]);
+        sel = replay_name_input((unsigned short *)&menu->pad[0]);
         switch (sel) {
         case MC_SEL_CANCEL:
-            menu_play_sfx(3);
+            menu_play_sfx(MENU_SFX_CANCEL);
             if (mc->has_existing_file != 0) {
                 mc_enter_state(MC_STATE_REPLAY_SELECT_BLOCKS);
                 return 0;
@@ -545,15 +532,15 @@ int mc_screen_update(void)
             return 0;
         default:
             if (mc->replay_op == MC_REPLAY_OP_SAVE) {
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 mc_enter_state(MC_STATE_REPLAY_WRITE_PREPARE);
-                replay_dir_replace(mc->buf, name_input_buffer(), mc->replay_size_or_slot, mc->replay_index,
+                replay_dir_replace((ReplayFileHeader *)mc->buf, name_input_buffer(), mc->replay_size_or_slot, mc->replay_index,
                     mc->car_id, mc->course, mc->run_mode, mc->time,
                     mc->exec_mode, mc->mode_detail);
                 goto stay_on_screen;
             }
-            menu_play_sfx(5);
-            replay_dir_rename(mc->buf, name_input_buffer(), mc->replay_index);
+            menu_play_sfx(MENU_SFX_CONFIRM);
+            replay_dir_rename((ReplayFileHeader *)mc->buf, name_input_buffer(), mc->replay_index);
             mc_enter_state(MC_STATE_REPLAY_LIST);
             return 0;
         }
@@ -571,7 +558,7 @@ int mc_screen_update(void)
     case MC_STATE_REPLAY_WRITE_EXEC:
         mc_update_status();
         if (mc->status != MC_STATUS_OK) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
@@ -601,7 +588,7 @@ int mc_screen_update(void)
             {
                 int sec_i;
                 for (sec_i = 0; ; sec_i++) {
-                    int fat = mc_replay_get_block(mc->buf, mc->replay_index, sec_i);
+                    int fat = mc_replay_get_block((ReplayFileHeader *)mc->buf, mc->replay_index, sec_i);
                     int sec;
                     if (fat < 0) {
                         break;
@@ -616,7 +603,7 @@ int mc_screen_update(void)
             }
             printf("replay save\n");
         }
-        replay_header_set_edc(mc->buf);
+        replay_header_set_edc((ReplayFileHeader *)mc->buf);
         printf("stat id<%d> name<%s> block<%d>\n", mc->port, mc->filename, mc->blocks);
         r = mc_write_frames(mc->port, mc->filename, mc->buf, 0, 47);
         printf("saved block %d\n", ((McGpuPool1WithSave *)g_gtos_gpu_pkt_pool1)->save_blocks);
@@ -629,7 +616,8 @@ int mc_screen_update(void)
 
     case MC_STATE_REPLAY_SAVE_DONE:
         mc_update_status();
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1),
+                                    0, MENU_SFX_CANCEL, 0, MENU_SFX_CONFIRM, -1, MENU_SFX_SELECT) < 0) {
             break;
         }
         return 0;
@@ -639,14 +627,15 @@ int mc_screen_update(void)
         st = mc->status;
         if (st != MC_STATUS_OK) {
         if (st == MC_STATUS_NO_CARD) {
-                menu_play_sfx(6);
+                menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
             }
             return 0;
         }
         mc_disable_cancel();
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 40, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2),
+                                    0, MENU_SFX_CANCEL, 40, MENU_SFX_CONFIRM, 0, MENU_SFX_CONFIRM) < 0) {
             break;
         }
         return 0;
@@ -674,7 +663,7 @@ int mc_screen_update(void)
         {
             int sec_i;
             for (sec_i = 0; ; sec_i++) {
-                int fat = mc_replay_get_block(mc->buf, mc->replay_index, sec_i);
+                int fat = mc_replay_get_block((ReplayFileHeader *)mc->buf, mc->replay_index, sec_i);
                 int sec;
                 if (fat < 0) {
                     break;
@@ -727,11 +716,12 @@ int mc_screen_update(void)
     case MC_STATE_SETTING_CORRUPT_OVERWRITE:
         mc_update_status();
         if (mc->status != MC_STATUS_OK) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 33, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2),
+                                    0, MENU_SFX_CANCEL, 33, MENU_SFX_CONFIRM, 0, MENU_SFX_CONFIRM) < 0) {
             break;
         }
         return 0;
@@ -739,11 +729,12 @@ int mc_screen_update(void)
     case MC_STATE_SETTING_READ_ERROR:
         mc_update_status();
         if (mc->status != MC_STATUS_OK) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 1, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2),
+                                    0, MENU_SFX_CANCEL, 1, MENU_SFX_CONFIRM, 0, MENU_SFX_CONFIRM) < 0) {
             break;
         }
         return 0;
@@ -760,7 +751,7 @@ int mc_screen_update(void)
     case MC_STATE_SETTING_INIT_EXEC:
         mc_update_status();
         if (mc->status != MC_STATUS_OK) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
@@ -786,13 +777,13 @@ int mc_screen_update(void)
             mc_set_setting_title(screen, 1);
             goto stay_on_screen;
         case MC_SEL_CANCEL:
-            menu_play_sfx(3);
+            menu_play_sfx(MENU_SFX_CANCEL);
             mc_enter_state(MC_STATE_SELECT_SLOT);
             return 0;
         case MC_SEL_NONE:
             return 0;
         default:
-            menu_play_sfx(5);
+            menu_play_sfx(MENU_SFX_CONFIRM);
             mc->replay_size_or_slot = r;
             mc->has_existing_file = 1;
             if (setting_slot_valid(r) != 0) {
@@ -815,7 +806,7 @@ int mc_screen_update(void)
         sel = setting_name_input((int)&menu->pad[0]);
         switch (sel) {
         case MC_SEL_CANCEL:
-            menu_play_sfx(3);
+            menu_play_sfx(MENU_SFX_CANCEL);
             if (mc->has_existing_file == 1) {
                 mc_enter_state(MC_STATE_SETTING_SAVE_LIST);
                 return 0;
@@ -825,7 +816,7 @@ int mc_screen_update(void)
         case MC_SEL_NONE:
             return 0;
         default:
-            menu_play_sfx(5);
+            menu_play_sfx(MENU_SFX_CONFIRM);
             setting_store_slot(mc->buf, mc->replay_size_or_slot);
             mc_enter_state(MC_STATE_SETTING_WRITE_PREPARE);
             return 0;
@@ -844,7 +835,7 @@ int mc_screen_update(void)
     case MC_STATE_SETTING_WRITE_EXEC:
         mc_update_status();
         if (mc->status != MC_STATUS_OK) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
@@ -861,7 +852,8 @@ int mc_screen_update(void)
 
     case MC_STATE_SETTING_SAVE_DONE:
         mc_update_status();
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1),
+                                    0, MENU_SFX_CANCEL, 0, MENU_SFX_CONFIRM, -1, MENU_SFX_SELECT) < 0) {
             break;
         }
         return 0;
@@ -871,14 +863,15 @@ int mc_screen_update(void)
         st = mc->status;
         if (st != MC_STATUS_OK) {
             if (st == MC_STATUS_NO_CARD) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
             }
             return 0;
         }
         mc_disable_cancel();
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 29, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2),
+                                    0, MENU_SFX_CANCEL, 29, MENU_SFX_CONFIRM, 0, MENU_SFX_CONFIRM) < 0) {
             break;
         }
         return 0;
@@ -887,14 +880,14 @@ int mc_screen_update(void)
         mc_update_status();
         r = setting_load_list_input((struct MenuInput *)&menu->pad[0]);
         if (r == MC_SEL_CANCEL) {
-            menu_play_sfx(3);
+            menu_play_sfx(MENU_SFX_CANCEL);
             mc_enter_state(MC_STATE_SELECT_SLOT);
             return 0;
         }
         if (r == MC_SEL_NONE) {
             return 0;
         }
-        menu_play_sfx(5);
+        menu_play_sfx(MENU_SFX_CONFIRM);
         if (setting_load_slot((struct SettingData *)mc->buf, r) == 1) {
             mc_enter_state(MC_STATE_LOAD_DONE);
             return 0;
@@ -904,7 +897,8 @@ int mc_screen_update(void)
 
     case MC_STATE_SLOT_INCOMPATIBLE:
         mc_update_status();
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1),
+                                    0, MENU_SFX_CANCEL, 0, MENU_SFX_CONFIRM, -1, MENU_SFX_SELECT) < 0) {
             break;
         }
         return 0;
@@ -915,7 +909,8 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 16, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2),
+                                    0, MENU_SFX_CANCEL, 16, MENU_SFX_CONFIRM, 0, MENU_SFX_CONFIRM) < 0) {
             break;
         }
         return 0;
@@ -948,7 +943,7 @@ int mc_screen_update(void)
         switch (mc->mode) {
         case MC_MODE_REPLAY:
             printf("replay load\n");
-            if (replay_header_verify_edc(mc->buf) != 0) {
+            if (replay_header_verify_edc((ReplayFileHeader *)mc->buf) != 0) {
                 mc_enter_state(MC_STATE_LOAD_DATA_ERROR);
                 return 0;
             }
@@ -999,7 +994,8 @@ int mc_screen_update(void)
 
     case MC_STATE_LOAD_DONE:
         mc_update_status();
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1),
+                                    0, MENU_SFX_CANCEL, 0, MENU_SFX_CONFIRM, -1, MENU_SFX_SELECT) < 0) {
             break;
         }
         return 0;
@@ -1008,11 +1004,12 @@ int mc_screen_update(void)
     case MC_STATE_LOAD_DATA_ERROR:
         mc_update_status();
         if (mc->status != MC_STATUS_OK) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 1, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2),
+                                    0, MENU_SFX_CANCEL, 1, MENU_SFX_CONFIRM, 0, MENU_SFX_CONFIRM) < 0) {
             break;
         }
         return 0;
@@ -1023,7 +1020,8 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 11, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2),
+                                    0, MENU_SFX_CANCEL, 11, MENU_SFX_CONFIRM, 0, MENU_SFX_CONFIRM) < 0) {
             break;
         }
         return 0;
@@ -1040,7 +1038,7 @@ int mc_screen_update(void)
     case MC_STATE_SAVE_EXEC:
         mc_update_status();
         if (mc->status != MC_STATUS_OK) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
@@ -1056,7 +1054,8 @@ int mc_screen_update(void)
 
     case MC_STATE_SAVE_DONE:
         mc_update_status();
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1),
+                                    0, MENU_SFX_CANCEL, 0, MENU_SFX_CONFIRM, -1, MENU_SFX_SELECT) < 0) {
             break;
         }
         return 0;
@@ -1064,12 +1063,13 @@ int mc_screen_update(void)
     case MC_STATE_SAVE_ERROR:
         mc_update_status();
         if (mc->status != MC_STATUS_OK) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
         mc_disable_cancel();
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2), 0, 3, 1, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_2),
+                                    0, MENU_SFX_CANCEL, 1, MENU_SFX_CONFIRM, 0, MENU_SFX_CONFIRM) < 0) {
             break;
         }
         return 0;
@@ -1080,7 +1080,8 @@ int mc_screen_update(void)
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_choice_yes_no), 0, 3, 7, 5, 0, 5) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_choice_yes_no),
+                                    0, MENU_SFX_CANCEL, 7, MENU_SFX_CONFIRM, 0, MENU_SFX_CONFIRM) < 0) {
             break;
         }
         return 0;
@@ -1106,11 +1107,12 @@ int mc_screen_update(void)
     case MC_STATE_FORMAT_ERROR:
         mc_update_status();
         if (mc->status != MC_STATUS_UNFORMATTED) {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
             mc_enter_state(MC_STATE_CHECK_CARD);
             return 0;
         }
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1),
+                                    0, MENU_SFX_CANCEL, 0, MENU_SFX_CONFIRM, -1, MENU_SFX_SELECT) < 0) {
             break;
         }
         return 0;
@@ -1120,7 +1122,8 @@ int mc_screen_update(void)
         if (mc->status != expected) {
             goto return_to_card_poll;
         }
-        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1), 0, 3, 0, 5, -1, 4) < 0) {
+        if (mc_handle_prompt_answer(mc_choice_input(&menu->pad[0], &g_gtmain_mc_dialog_choices_1),
+                                    0, MENU_SFX_CANCEL, 0, MENU_SFX_CONFIRM, -1, MENU_SFX_SELECT) < 0) {
             break;
         }
         return 0;

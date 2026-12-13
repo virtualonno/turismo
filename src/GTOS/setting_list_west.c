@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #ifdef VERSION_WEST
 #ifdef VERSION_EU
 #define SL_MENU               g_gtmain_mc_setting_list_menu
@@ -46,7 +47,6 @@ extern char SL_DELETE_MODE;
 extern signed char SL_PENDING_FLAG;
 
 int menu_gray_color(int);
-void menu_play_sfx(int);
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 void scroll_menu_set_selected(struct ScrollMenu *menu, int selected);
 int scroll_menu_sync_previous_gtos(struct ScrollMenu *menu);
@@ -132,10 +132,10 @@ int SL_LOAD_INPUT(struct MenuInput *input)
     int kind;
 
     if (buttons & 0x100) {
-        menu_play_sfx(0);
+        menu_play_sfx(MENU_SFX_CURSOR);
         scroll_menu_set_selected((struct ScrollMenu *)(cursor - 1), current - 10);
     } else if (buttons & 0x200) {
-        menu_play_sfx(0);
+        menu_play_sfx(MENU_SFX_CURSOR);
         scroll_menu_set_selected((struct ScrollMenu *)(cursor - 1), current + 10);
     } else {
         selected = scroll_menu_input((struct ScrollMenu *)(cursor - 1), (unsigned short *)input);
@@ -151,7 +151,7 @@ int SL_LOAD_INPUT(struct MenuInput *input)
         } else if (kind == 2) {
             result = 120;
         } else {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
         }
         printf("select %d\n", result);
     }
@@ -272,10 +272,10 @@ int SL_SAVE_INPUT(char *buffer, unsigned short *pad)
         buttons = pad[2] | pad[4];
         cursor = SL_MENU.selected;
         if (buttons & 0x100) {
-            menu_play_sfx(0);
+            menu_play_sfx(MENU_SFX_CURSOR);
             scroll_menu_set_selected(&SL_MENU, cursor - 10);
         } else if (buttons & 0x200) {
-            menu_play_sfx(0);
+            menu_play_sfx(MENU_SFX_CURSOR);
             scroll_menu_set_selected(&SL_MENU, cursor + 10);
         } else {
             item = scroll_menu_input(&SL_MENU, pad);
@@ -291,10 +291,10 @@ int SL_SAVE_INPUT(char *buffer, unsigned short *pad)
                 if (flag == 2) {
                     result = 120;
                 } else if (flag == 3) {
-                    menu_play_sfx(6);
+                    menu_play_sfx(MENU_SFX_ERROR);
                 } else {
                     SL_OPS[2] = 16;
-                    menu_play_sfx(1);
+                    menu_play_sfx(MENU_SFX_SLIDE);
                 }
             }
         } else {

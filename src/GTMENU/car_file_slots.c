@@ -47,9 +47,9 @@ int load_car_slots(CarModelLoadEntry *slots, int count, void **bufs, void *tex_b
         for (i = 0; i < id_count; i++) {
             int id = sorted[i];
             int index = id + car_file_base;
-            CarTexFile *tex = car_file_load_entry(index * 2, tex_buf, 0);
+            CarTexture *tex = car_file_load_entry(index * 2, tex_buf, 0);
             int tpage = -1;
-            void *model;
+            struct ModelSet *model;
 
             for (j = 0; j < count; j++) {
                 if (id == slots[j].id) {
@@ -59,8 +59,8 @@ int load_car_slots(CarModelLoadEntry *slots, int count, void **bufs, void *tex_b
                         car_tex_upload_image(tex, tpage);
                     }
                     slots[j].tex_idx = tpage;
-                    slots[j].blk1 = tex->blk1;
-                    slots[j].blk0 = tex->blk0;
+                    slots[j].blk1 = tex->header.blk1;
+                    slots[j].blk0 = tex->header.blk0;
                     clut = cluts[slots[j].pal_idx];
                     car_tex_upload_clut(tex, clut, slots[j].color);
                     slots[j].pal_idx = clut;

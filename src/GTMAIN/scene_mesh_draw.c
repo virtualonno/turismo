@@ -294,13 +294,6 @@ tri_top:
     return sc->clip_pkt_out;
 }
 
-/* Load both high halves for the LWR merges with UVs: LWL puts the
- * low half (CLUT) on top, while a plain word load keeps the texture page. */
-#define LOAD_SUBDIV_TEX(page, clut, word) do { \
-    __asm__ volatile ("lwl %0, %1" : "=&r"(clut) : "m"(((const unsigned char *)&(word))[1])); \
-    (page) = (word); \
-} while (0)
-
 static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
 {
     int earea;
@@ -759,19 +752,19 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
 CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
 {
     int pass_cnt_f3_bias;
-    int pass_cnt_g3_gt3;
+    int gouraud_tri_count;
     int pass_z3_s;
     int pass_cull;
     unsigned int pass_cur_hdr;
     unsigned int pass_w1;
     unsigned int pass_c0;
-    int pass_hdr_sh_q;
-    int pass_bias_q;
+    int quad_depth_mode;
+    int quad_ot_index;
     int pass_opz_first;
     unsigned int pass_poly_hdr;
     unsigned int pass_hdr_ft3pkt;
-    int pass_quad_cnt;
-    Vec3Word *pass_v1;
+    int quad_count;
+    Vec3Word *second_vertex;
     /* 1. POLY_F3 */
     {
         ScenePolyF3 *p = (ScenePolyF3 *)ctx->poly_ptr;
@@ -856,8 +849,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
     /* 2. POLY_F4 */
     {
         ScenePolyF4 *p = (ScenePolyF4 *)ctx->poly_ptr;
-        pass_quad_cnt = mesh->n_f4;
-        if ((unsigned short)pass_quad_cnt != 0) {
+        quad_count = mesh->n_f4;
+        if ((unsigned short)quad_count != 0) {
             unsigned int hdr = p->hdr;
             POLY_F4 *pkt = (POLY_F4 *)ctx->pkt;
             Vec3Word *verts = ctx->verts;
@@ -866,27 +859,28 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             int shift = ctx->pos_shift;
             Vec3Word *v0;
             v0 = &verts[hdr & 0x3ff];
-            pass_v1 = &verts[(hdr >> 10) & 0x3ff];
+            second_vertex = &verts[(hdr >> 10) & 0x3ff];
             pass_w1 = (unsigned int)&verts[(hdr >> 20) & 0x3ff];
-            while (pass_quad_cnt != 0) {
+            while (quad_count != 0) {
+                unsigned int f4_word1;
                 unsigned int v3_0, v3_1;
                 int opz2;
                 int z0, z1, z2;
                 unsigned int nofog;
                 int cmp;
                 Vec3Word *v3;
-                GTE_LOAD_V012(pass_v1, (Vec3Word *)pass_w1, v0);
-                pass_quad_cnt--;
+                GTE_LOAD_V012(second_vertex, (Vec3Word *)pass_w1, v0);
+                quad_count--;
                 pass_c0 = hdr;
                 GTE_RTPT();
-                pass_w1 = p->w1;
+                f4_word1 = p->w1;
                 hdr = p[1].hdr;
-                v3 = &verts[pass_w1 & 0x3ff];
+                v3 = &verts[f4_word1 & 0x3ff];
                 v3_0 = v3->w.xy;
                 v3_1 = v3->w.zp;
                 GTE_NCLIP_SYNC();
                 v0 = &verts[hdr & 0x3ff];
-                pass_v1 = &verts[(hdr >> 10) & 0x3ff];
+                second_vertex = &verts[(hdr >> 10) & 0x3ff];
                 SMD_MTC2_NR(0, v3_0);
                 SMD_MTC2_NR(1, v3_1);
                 GTE_MFC2_NR(24, pass_opz_first);
@@ -894,27 +888,27 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 GTE_MFC2(18, z1);
                 GTE_MFC2(19, z2);
                 GTE_ST_SXY0_V(pkt->x1);
-                pass_hdr_sh_q = (pass_c0 >> 30) & 1;
+                quad_depth_mode = (pass_c0 >> 30) & 1;
                 GTE_RTPS();
                 cmp = z0 < z1;
                 pass_opz_first = -pass_opz_first;
-                if (cmp == pass_hdr_sh_q) z0 = z1;
+                if (cmp == quad_depth_mode) z0 = z1;
                 cmp = z0 < z2;
-                nofog = pass_w1 & 0x400;
-                if (cmp == pass_hdr_sh_q) z0 = z2;
+                nofog = f4_word1 & 0x400;
+                if (cmp == quad_depth_mode) z0 = z2;
                 pass_w1 = (unsigned int)&verts[(hdr >> 20) & 0x3ff];
                 GTE_LD_RGB_RD_SZ2(p->rgb, pass_z3_s);
                 { int _c = (int)pass_c0 & pass_opz_first; pass_opz_first = _c; }
                 cmp = z0 < pass_z3_s;
                 GTE_NCLIP();
-                pass_bias_q = -pass_hdr_sh_q;
-                if (cmp == pass_hdr_sh_q) z0 = pass_z3_s;
+                quad_ot_index = -quad_depth_mode;
+                if (cmp == quad_depth_mode) z0 = pass_z3_s;
                 z0 <<= shift;
                 z0 >>= 13;
                 cmp = z0 < 4096;
-                pass_bias_q &= 0x60;
+                quad_ot_index &= 0x60;
                 if (!cmp) z0 = 4095;
-                pass_bias_q += z0;
+                quad_ot_index += z0;
                 GTE_MFC2(24, opz2);
                 GTE_ST_SXY0_V(pkt->x3);
                 pass_opz_first &= opz2;
@@ -928,7 +922,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                         fog = flut[z0];
                     GTE_ST_SXY2_V(pkt->x2);
                     GTE_LD_IR0(fog);
-                    ot_e = ot + pass_bias_q;
+                    ot_e = ot + quad_ot_index;
                     tag = 0x05000000;
                     GTE_DPCS();
                     pkt->tag = tag;
@@ -946,8 +940,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
 
     /* 3. POLY_G3 */
     pass_w1 = (unsigned int)ctx->poly_ptr;
-    pass_cnt_g3_gt3 = mesh->n_g3;
-    if ((unsigned short)pass_cnt_g3_gt3 != 0) {
+    gouraud_tri_count = mesh->n_g3;
+    if ((unsigned short)gouraud_tri_count != 0) {
         Vec3Word *verts = ctx->verts;
         unsigned int *ot = ctx->ot;
         unsigned short *flut = ctx->fog_lut;
@@ -958,7 +952,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
         v0 = &verts[pass_hdr_ft3pkt & 0x3ff];
         v1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
         v2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
-        while (pass_cnt_g3_gt3 != 0) {
+        while (gouraud_tri_count != 0) {
             ScenePolyG3 *g3 = (ScenePolyG3 *)pass_w1;
             unsigned int cur_hdr;
             unsigned int w1;
@@ -968,7 +962,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             int z0, z1, z2;
             int cull;
             GTE_LOAD_V012(v2, v1, v0);
-            pass_cnt_g3_gt3--;
+            gouraud_tri_count--;
             cur_hdr = pass_hdr_ft3pkt;
             GTE_RTPT();
             pass_hdr_ft3pkt = g3[1].hdr;
@@ -1031,8 +1025,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
     /* 4. POLY_G4 */
     {
         ScenePolyG4 *p = (ScenePolyG4 *)ctx->poly_ptr;
-        pass_quad_cnt = mesh->n_g4;
-        if ((unsigned short)pass_quad_cnt != 0) {
+        quad_count = mesh->n_g4;
+        if ((unsigned short)quad_count != 0) {
             POLY_G4 *pkt;
             Vec3Word *verts;
             unsigned int *ot;
@@ -1050,14 +1044,14 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             v0 = &verts[pass_cur_hdr & 0x3ff];
             v1 = &verts[(pass_cur_hdr >> 10) & 0x3ff];
             v2 = &verts[(pass_cur_hdr >> 20) & 0x3ff];
-            while (pass_quad_cnt != 0) {
+            while (quad_count != 0) {
                 unsigned int v3_0, v3_1;
                 int opz2;
                 int z0, z1, z2, z3;
                 int cmp;
                 Vec3Word *v3;
                 GTE_LOAD_V012(v1, v2, v0);
-                pass_quad_cnt--;
+                quad_count--;
                 pass_poly_hdr = pass_cur_hdr;
                 GTE_RTPT();
                 pass_w1 = p->w1;
@@ -1075,27 +1069,27 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 GTE_MFC2(18, z1);
                 GTE_MFC2(19, z2);
                 GTE_ST_SXY0_V(pkt->x1);
-                pass_hdr_sh_q = (pass_poly_hdr >> 30) & 1;
+                quad_depth_mode = (pass_poly_hdr >> 30) & 1;
                 GTE_RTPS();
                 cmp = z0 < z1;
                 pass_opz_first = -pass_opz_first;
-                if (cmp == pass_hdr_sh_q) z0 = z1;
+                if (cmp == quad_depth_mode) z0 = z1;
                 cmp = z0 < z2;
                 pass_w1 = pass_w1 & 0x400;
-                if (cmp == pass_hdr_sh_q) z0 = z2;
+                if (cmp == quad_depth_mode) z0 = z2;
                 v2 = &verts[(pass_cur_hdr >> 20) & 0x3ff];
                 GTE_LD_RGB_RD_SZ2(p->rgb[0], z3);
                 { int _c = (int)pass_poly_hdr & pass_opz_first; pass_opz_first = _c; }
                 cmp = z0 < z3;
                 GTE_NCLIP();
-                pass_bias_q = -pass_hdr_sh_q;
-                if (cmp == pass_hdr_sh_q) z0 = z3;
+                quad_ot_index = -quad_depth_mode;
+                if (cmp == quad_depth_mode) z0 = z3;
                 z0 <<= shift;
                 z0 >>= 13;
                 cmp = z0 < 4096;
-                pass_bias_q &= 0x60;
+                quad_ot_index &= 0x60;
                 if (!cmp) z0 = 4095;
-                pass_bias_q += z0;
+                quad_ot_index += z0;
                 GTE_MFC2(24, opz2);
                 GTE_ST_SXY0_V(pkt->x3);
                 pass_opz_first &= opz2;
@@ -1109,7 +1103,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                         fog = flut[z0];
                     GTE_ST_SXY2_V(pkt->x2);
                     GTE_LD_IR0(fog);
-                    ot_e = ot + pass_bias_q;
+                    ot_e = ot + quad_ot_index;
                     tag = 0x08000000;
                     GTE_DPCS();
                     c1 = p->rgb[1];
@@ -1304,21 +1298,21 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 GTE_MFC2(19, z2);
                 GTE_ST_SXY0_V(ctx->subdiv_v[1].sxy);
                 GTE_ST_SXY0_V(pkt->xy1);
-                pass_hdr_sh_q = (pass_cur_hdr >> 30) & 1;
+                quad_depth_mode = (pass_cur_hdr >> 30) & 1;
                 GTE_RTPS();
                 cmp = z0 < z1;
                 opz1 = -opz1;
-                if (cmp == pass_hdr_sh_q) z0 = z1;
+                if (cmp == quad_depth_mode) z0 = z1;
                 cmp = z0 < z2;
                 nofog = w1 & 0x400;
-                if (cmp == pass_hdr_sh_q) z0 = z2;
+                if (cmp == quad_depth_mode) z0 = z2;
                 v2 = &verts[(hdr >> 20) & 0x3ff];
                 GTE_LD_RGB_RD_SZ2(p->rgb, z3);
                 pass_cull = (int)pass_cur_hdr & opz1;
                 cmp = z0 < z3;
                 GTE_NCLIP();
-                pass_opz_first = -pass_hdr_sh_q;
-                if (cmp == pass_hdr_sh_q) z0 = z3;
+                pass_opz_first = -quad_depth_mode;
+                if (cmp == quad_depth_mode) z0 = z3;
                 z0 <<= shift;
                 z0 >>= 13;
                 cmp = z0 < 4096;
@@ -1394,8 +1388,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
     /* 7. POLY_GT3 */
     {
         ScenePolyGT3 *p = (ScenePolyGT3 *)ctx->poly_ptr;
-        pass_cnt_g3_gt3 = mesh->n_gt3;
-        if ((unsigned short)pass_cnt_g3_gt3 != 0) {
+        gouraud_tri_count = mesh->n_gt3;
+        if ((unsigned short)gouraud_tri_count != 0) {
             unsigned int hdr = p->hdr;
             GpuPolyGT3 *pkt = (GpuPolyGT3 *)ctx->pkt;
             Vec3Word *verts = ctx->verts;
@@ -1404,28 +1398,29 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             int shift = ctx->pos_shift;
             Vec3Word *v2, *v0;
             v0 = &verts[hdr & 0x3ff];
-            pass_v1 = &verts[(hdr >> 10) & 0x3ff];
+            second_vertex = &verts[(hdr >> 10) & 0x3ff];
             v2 = &verts[(hdr >> 20) & 0x3ff];
-            while (pass_cnt_g3_gt3 != 0) {
+            while (gouraud_tri_count != 0) {
+                int gt3_ot_index;
                 unsigned int cur_hdr;
                 unsigned int w1;
                 int hdr_sh;
                 unsigned int nofog;
                 int z0, z1, z2;
                 int cull;
-                GTE_LOAD_V012(v2, pass_v1, v0);
-                pass_cnt_g3_gt3--;
+                GTE_LOAD_V012(v2, second_vertex, v0);
+                gouraud_tri_count--;
                 cur_hdr = hdr;
                 GTE_RTPT();
                 hdr = p[1].hdr;
                 w1 = p->flags;
                 v0 = &verts[hdr & 0x3ff];
-                pass_v1 = &verts[(hdr >> 10) & 0x3ff];
+                second_vertex = &verts[(hdr >> 10) & 0x3ff];
                 v2 = &verts[(hdr >> 20) & 0x3ff];
                 hdr_sh = (cur_hdr >> 30) & 1;
                 nofog = w1 & 0x400;
                 GTE_NCLIP();
-                pass_z3_s = (-hdr_sh) & 0x60;
+                gt3_ot_index = (-hdr_sh) & 0x60;
                 {
                     int pkt_len = 9;
                     __asm__ volatile ("" : "=r"(pkt_len) : "0"(pkt_len));
@@ -1458,9 +1453,9 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     fog = 0;
                     if (nofog == 0)
                         fog = flut[z0];
-                    pass_z3_s += z0;
+                    gt3_ot_index += z0;
                     GTE_LD_RGB3_AND_IR0(pass_c0, p->rgb1, p->rgb2, fog);
-                    ot_e = ot + pass_z3_s;
+                    ot_e = ot + gt3_ot_index;
                     GTE_DPCT();
                     {
                         unsigned int psh = (unsigned int)pkt << 8;
@@ -1532,27 +1527,27 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 GTE_MFC2(18, z1);
                 GTE_MFC2(19, z2);
                 GTE_ST_SXY0_V(pkt->xy1);
-                pass_hdr_sh_q = (pass_c0 >> 30) & 1;
+                quad_depth_mode = (pass_c0 >> 30) & 1;
                 GTE_RTPS();
                 cmp = z0 < z1;
                 pass_opz_first = -pass_opz_first;
-                if (cmp == pass_hdr_sh_q) z0 = z1;
+                if (cmp == quad_depth_mode) z0 = z1;
                 cmp = z0 < z2;
                 nofog = w1 & 0x400;
-                if (cmp == pass_hdr_sh_q) z0 = z2;
+                if (cmp == quad_depth_mode) z0 = z2;
                 v2 = &verts[(pass_poly_hdr >> 20) & 0x3ff];
                 GTE_LD_RGB_RD_SZ2(p->rgb0, pass_z3_s);
                 { int _c = (int)pass_c0 & pass_opz_first; pass_opz_first = _c; }
                 cmp = z0 < pass_z3_s;
                 GTE_NCLIP();
-                pass_bias_q = -pass_hdr_sh_q;
-                if (cmp == pass_hdr_sh_q) z0 = pass_z3_s;
+                quad_ot_index = -quad_depth_mode;
+                if (cmp == quad_depth_mode) z0 = pass_z3_s;
                 z0 <<= shift;
                 z0 >>= 13;
                 cmp = z0 < 4096;
-                pass_bias_q &= 0x60;
+                quad_ot_index &= 0x60;
                 if (!cmp) z0 = 4095;
-                pass_bias_q += z0;
+                quad_ot_index += z0;
                 GTE_MFC2(24, opz2);
                 GTE_ST_SXY0_V(pkt->xy3);
                 pass_opz_first &= opz2;
@@ -1567,7 +1562,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                         fog = flut[z0];
                     GTE_ST_SXY2_V(pkt->xy2);
                     GTE_LD_IR0(fog);
-                    ot_e = ot + pass_bias_q;
+                    ot_e = ot + quad_ot_index;
                     tag = 0x0c000000;
                     GTE_DPCS();
                     c1 = p->rgb1;

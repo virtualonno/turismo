@@ -23,7 +23,6 @@ int exec_overlay_image(int);
 void heap_init(void);
 #endif
 
-int credits_get(void);
 void credits_set(int credits);
 
 int main(int argc, char **argv)
@@ -76,7 +75,6 @@ int main(int argc, char **argv)
 struct GtosSpuState;
 void gtmenu_cleanup(void);
 void gtosExit(struct GtosSpuState *state);
-void gtmenu_hw_shutdown(void);
 void handoff_state_and_reboot(char *state);
 
 static void gtmenu_exit_save_state(void)

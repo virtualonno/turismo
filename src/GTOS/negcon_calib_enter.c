@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "gtos_internal.h"
 #include "pad_mgr.h"
 #include "player_pad.h"
@@ -21,9 +22,8 @@ enum {
     NEGCON_CALIB_ROW_WRAP_BOTTOM = 8
 };
 
-int negcon_calib_enter(int port, unsigned char *pad_raw)
+int negcon_calib_enter(int port, PlayerPadBindings *pad)
 {
-    PlayerPadBindings *pad = (PlayerPadBindings *)pad_raw;
     int btn_i;
     int btn_ii;
     int btn_l;
@@ -48,11 +48,9 @@ int negcon_calib_enter(int port, unsigned char *pad_raw)
 /* NeGcon calibration page: moves the row cursor, skipping the rows of steering,
    accelerator or brake while that control is not bound to an analog axis (16 and up). */
 
-void menu_play_sfx(int index);
 
-int negcon_calib_move_cursor(int sel, PadState *pad, int slot, unsigned char *profile_raw)
+int negcon_calib_move_cursor(int sel, PadState *pad, int slot, PlayerPadBindings *profile)
 {
-    PlayerPadBindings *profile = (PlayerPadBindings *)profile_raw;
     int steer;
     int accel;
     int brake;
@@ -68,7 +66,7 @@ int negcon_calib_move_cursor(int sel, PadState *pad, int slot, unsigned char *pr
     }
     buttons = pad->trig | pad->rep;
     if (buttons & 0x10) {
-        menu_play_sfx(0);
+        menu_play_sfx(MENU_SFX_CURSOR);
         sel--;
         switch (sel) {
         case NEGCON_CALIB_ROW_EXIT:
@@ -96,7 +94,7 @@ int negcon_calib_move_cursor(int sel, PadState *pad, int slot, unsigned char *pr
             break;
         }
     } else if (buttons & 0x40) {
-        menu_play_sfx(0);
+        menu_play_sfx(MENU_SFX_CURSOR);
         sel++;
         switch (sel) {
         case NEGCON_CALIB_ROW_WRAP_BOTTOM:

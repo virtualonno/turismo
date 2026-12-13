@@ -1,5 +1,5 @@
-#ifndef GTEND_ARCHIVE_IO_H
-#define GTEND_ARCHIVE_IO_H
+#ifndef ARCHIVE_IO_H
+#define ARCHIVE_IO_H
 
 #include "archive.h"
 

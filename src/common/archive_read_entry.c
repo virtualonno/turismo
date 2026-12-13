@@ -1,13 +1,9 @@
 /* Read one member of an archive into dst (or a heap block), unpacking it when
    the archive is compressed; reads the header's sector itself when not given. */
-#include <sys/types.h>
-#include <libcd.h>
-#include "archive.h"
+#include "archive_cd.h"
+#include "archive_io.h"
 
 void *heap_alloc(unsigned int size);
-int cd_find_file();
-int cd_read_sync();
-int cd_read_lz_stream();
 
 void *archive_read_entry(char *name, ArchiveHeader *header, int base_sector, int index, void *dst, unsigned int max_size)
 {

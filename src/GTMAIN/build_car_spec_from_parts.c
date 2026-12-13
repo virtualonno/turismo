@@ -1,6 +1,7 @@
 #include "car_setup.h"
 #include "engine_curve.h"
 #include "part_table.h"
+#include "car_parts_cmd.h"
 #include "gt_crt.h"
 
 void *copy_car_base_spec(CarSpec *dst, const void *src);
@@ -19,27 +20,13 @@ extern unsigned int k_gtmain_part_cmd_tires[5];
 /* Turbo boost table copies 6 u8 boost-curve fields from part-row bytes 17..22
  * into CarSpec bytes 0x178..0x17d (offsets 0x178..0x17d). */
 static unsigned int k_gtmain_part_cmd_turbo_boost[7] = {
-    PART_CMD_COPY(PART_COPY_U8, 17, 0x178),
-    PART_CMD_COPY(PART_COPY_U8, 18, 0x179),
-    PART_CMD_COPY(PART_COPY_U8, 19, 0x17a),
-    PART_CMD_COPY(PART_COPY_U8, 20, 0x17b),
-    PART_CMD_COPY(PART_COPY_U8, 21, 0x17c),
-    PART_CMD_COPY(PART_COPY_U8, 22, 0x17d),
-    PART_CMD_END,
+    PART_CMDS_TURBO_BOOST
 };
 
 /* Torque-curve scaling table multiplies the 16 u16 CarSpec torque bins at
  * offsets 0x13e..0x15c by the part row's 16 u8 percentage multipliers (bytes 0..15). */
 static unsigned int k_gtmain_part_cmd_torque_curve[17] = {
-    PART_CMD_SCALE_U16(0,  0x13e), PART_CMD_SCALE_U16(1,  0x140),
-    PART_CMD_SCALE_U16(2,  0x142), PART_CMD_SCALE_U16(3,  0x144),
-    PART_CMD_SCALE_U16(4,  0x146), PART_CMD_SCALE_U16(5,  0x148),
-    PART_CMD_SCALE_U16(6,  0x14a), PART_CMD_SCALE_U16(7,  0x14c),
-    PART_CMD_SCALE_U16(8,  0x14e), PART_CMD_SCALE_U16(9,  0x150),
-    PART_CMD_SCALE_U16(10, 0x152), PART_CMD_SCALE_U16(11, 0x154),
-    PART_CMD_SCALE_U16(12, 0x156), PART_CMD_SCALE_U16(13, 0x158),
-    PART_CMD_SCALE_U16(14, 0x15a), PART_CMD_SCALE_U16(15, 0x15c),
-    PART_CMD_END,
+    PART_CMDS_TORQUE_CURVE
 };
 
 static struct PartEntry k_gtmain_part_dispatch_table[24] = {

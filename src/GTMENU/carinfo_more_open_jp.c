@@ -1,10 +1,6 @@
 #include "gt_crt.h"
 #include "menu_event.h"
-
-typedef struct {
-    char name[16];
-    unsigned char tail_padding[432];
-} CarInfoEntry;
+#include "car_db.h"
 
 extern short g_gtmenu_carinfo_more_ret_page;
 extern short g_gtmenu_carinfo_more_option;
@@ -17,17 +13,15 @@ extern void (*g_gtmenu_active_event_handler)(MenuEvent *);
 extern unsigned short g_gtmenu_prev_page_id;
 extern unsigned short g_gtmenu_cur_page_id;
 
-struct CarDb;
-struct CarDb *car_db_get_table(int idx);
 void load_menu_page(char *page_name);
 void car_preview_set_pitch_gtmenu(int pitch);
 void carinfo_more_event(MenuEvent *event);
 
 void carinfo_more_open_jp(const unsigned short *car, int page, char option)
 {
-    int base = (int)car_db_get_table(13) + 24;
+    unsigned long base = (unsigned long)car_db_get_table(13)->entries;
     unsigned short index = (*car & 0xfff) - 1;
-    unsigned int offset = index * sizeof(CarInfoEntry);
+    unsigned int offset = index * sizeof(struct CarDbEntryJp);
     const char *name = (const char *)(offset + base);
 
     if (name[4] != 'r' && name[1] != '-') {

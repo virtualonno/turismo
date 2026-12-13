@@ -1,18 +1,6 @@
 #ifndef SPU_VOICE_H
 #define SPU_VOICE_H
 
-/* PS1 SPU hardware voice register block (0x1f801c00, 16 bytes per voice). */
-typedef struct {
-    short vol_l;
-    short vol_r;
-    unsigned short pitch;
-    unsigned short ssa;
-    unsigned short adsr1;
-    unsigned short adsr2;
-    unsigned short envx;
-    unsigned short rpt;
-} SpuVoiceReg;
-
 /* SPU voice driver descriptors and per-voice state. */
 struct VolPair {
     short l;
@@ -64,7 +52,7 @@ struct SpuVoiceState {
     struct Voice voices[24];
 };
 
-struct SpuVoiceReg {
+typedef struct SpuVoiceReg {
     unsigned short vol_l;
     unsigned short vol_r;
     unsigned short pitch;
@@ -73,7 +61,7 @@ struct SpuVoiceReg {
     unsigned short adsr2;
     unsigned short envx;
     unsigned short rpt;
-};
+} SpuVoiceReg;
 
 /* Memory-mapped PS1 SPU register bank at 0x1F801C00. */
 struct SpuRegs {

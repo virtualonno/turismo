@@ -1,6 +1,8 @@
 #ifndef GTOS_MENU_LIST_H
 #define GTOS_MENU_LIST_H
 
+#include "menu_list_item.h"
+
 struct MenuList {
     char count;
     char selected;

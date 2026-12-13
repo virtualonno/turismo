@@ -3,7 +3,7 @@
 #include "car_model_render.h"
 #include "gtos_internal.h"
 
-void wheel_mesh_render(WheelMeshRenderCtx *, int, int);
+void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx);
 
 void car_wheels_render(char *ctx, WheelSpec *spec, int bank_in, int steer, int spin)
 {

@@ -1,6 +1,8 @@
 #ifndef GTMENU_PAGE_DRAW_H
 #define GTMENU_PAGE_DRAW_H
 
+#include "page_rect.h"
+
 /* Menu page document state, page bounds and rectangles, and the page draw entry points. */
 
 void draw_menu_page(int ot);
@@ -24,13 +26,6 @@ typedef struct {
     unsigned short top;
     unsigned short bottom;
 } PageBounds;
-
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} PageRect;
 
 typedef struct {
     unsigned short w, h, dy, attr;

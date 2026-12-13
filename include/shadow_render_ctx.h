@@ -43,7 +43,6 @@ typedef struct ShadowRenderCtx {
     unsigned int *pkt;  /* 932 */
 } ShadowRenderCtx;
 
-#ifdef __GNUC__
 static inline int clip_backface_test(ShadowRenderCtx *ctx)
 {
     int x = ctx->obj_cam.vx;
@@ -125,6 +124,5 @@ static inline int clip_backface_test(ShadowRenderCtx *ctx)
     n2 >>= 12;
     return n3 + n2;
 }
-#endif
 
 #endif /* SHADOW_RENDER_CTX_H */

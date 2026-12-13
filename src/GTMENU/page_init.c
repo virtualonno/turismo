@@ -34,18 +34,6 @@ void page_layout_free(void)
     free_page_anchors();
 }
 
-struct Item {
-    struct Item *next;
-    char pad[32];
-    unsigned int type;
-    unsigned short x, y, w, h;
-};
-struct Group {
-    struct Group *next;
-    unsigned short x, y;
-    char pad[32];
-    struct Item *items;
-};
 struct RectList {
     int count;
     struct MenuBoundingRect rect[1];
@@ -60,8 +48,8 @@ int page_build_hit_rects(void)
     struct RectList *list;
     int base, first;
     int i;
-    struct Group *g;
-    struct Item *it;
+    struct LinkAreaGroup *g;
+    struct LinkArea *it;
     struct MenuBoundingRect c;
 
     list = (struct RectList *)get_default_cursor_rect_list_eu();
@@ -69,25 +57,25 @@ int page_build_hit_rects(void)
     list->count = count_link_areas() + base;
     page_widget_fill_rects(list->rect, 0);
     i = 0;
-    g = (struct Group *)g_gtmenu_link_group_list.head;
+    g = g_gtmenu_link_group_list.head;
     first = base;
     while (g != 0) {
-        it = g->items;
+        it = g->head;
         while (it != 0) {
-            switch (it->type) {
+            switch ((unsigned int)it->shape) {
             case AREA_RECT:
-                list->rect[first + i].x = g->x + it->x;
-                list->rect[first + i].y = g->y + it->y;
-                list->rect[first + i].w = g->x + it->w - list->rect[first + i].x;
-                list->rect[first + i].h = g->y + it->h - list->rect[first + i].y;
+                list->rect[first + i].x = (unsigned short)g->origin + it->coords.u[0];
+                list->rect[first + i].y = ((unsigned int)g->origin >> 16) + it->coords.u[1];
+                list->rect[first + i].w = (unsigned short)g->origin + it->coords.u[2] - list->rect[first + i].x;
+                list->rect[first + i].h = ((unsigned int)g->origin >> 16) + it->coords.u[3] - list->rect[first + i].y;
                 break;
             case AREA_CIRCLE: {
                 union { struct { short x, y; } p; int word; } pt;
-                pt.p.x = it->w;
-                pt.p.y = it->h;
-                c = circle_to_bounding_rect(pt.word, it->x);
-                list->rect[first + i].x = g->x + c.x;
-                list->rect[first + i].y = g->y + c.y;
+                pt.p.x = it->coords.u[2];
+                pt.p.y = it->coords.u[3];
+                c = circle_to_bounding_rect(pt.word, it->coords.u[0]);
+                list->rect[first + i].x = (unsigned short)g->origin + c.x;
+                list->rect[first + i].y = ((unsigned int)g->origin >> 16) + c.y;
                 list->rect[first + i].w = c.w;
                 list->rect[first + i].h = c.h;
                 break;

@@ -12,11 +12,7 @@
 #include "mc_screen_enums.h"
 #include "memory_card_state.h"
 
-extern char g_gtos_mc_save_area[];
-extern int g_gtos_mc_busy_vsync_cb;
 asm("\t.extern\tgtos_mc_op_state, 1200\n");
-
-int menu_screen_noop(void);
 
 void mc_setup_game_data(int is_load, void (*vsync_func)(void), void (*draw_func)(int, int, int, int))
 {

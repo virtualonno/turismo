@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "mc_screen_enums.h"
 #include "replay_file.h"
 #include "card_lists.h"
@@ -7,7 +8,6 @@
 #ifndef VERSION_EU
 #include <stdio.h>
 
-extern char *g_gtos_replay_header_ptr, *g_gtos_replay_card_buf_ptr;
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 int scroll_menu_sync_previous_gtos(struct ScrollMenu *menu);
 
@@ -141,9 +141,6 @@ extern char *g_gtos_eu_replay_work_buf_ptr;
 
 #include "menu_context.h"
 #include "player_pad.h"
-#include "replay_file.h"
-#include "card_lists.h"
-#include "gtos_internal.h"
 /* Replay list: the memory card's replays as a scroll menu, the selected one's
    prompt, the delete-mode prompt and the card usage bar. */
 
@@ -159,7 +156,6 @@ struct ReplayMenuLayout {
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void replay_item_draw(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
@@ -266,7 +262,7 @@ int mc_select_replay_blocks(PadState *pad)
 
     sel = -1;
     buttons = pad->trig | pad->rep;
-    n = menu_step_value(buttons, *blocks - 2, g_gtos_replay_max_blocks - 1, 0x80, 0x20, 0, 0) + 2;
+    n = menu_step_value(buttons, *blocks - 2, g_gtos_replay_max_blocks - 1, 0x80, 0x20, MENU_SFX_CURSOR, 0) + 2;
     *blocks = n;
     if (buttons & 0x6000) {
         char **hp = &g_gtos_replay_header_ptr;
@@ -292,11 +288,7 @@ int mc_select_replay_blocks(PadState *pad)
 extern char k_gtos_jp_replay_create_prompt[];
 extern char k_gtos_jp_replay_select_blocks_prompt[];
 int menu_palette_color(int index, int level);
-int menu_gray_color(int gray);
 void mc_draw_two_line_notice(void *ot, int x, int y, unsigned char *first, unsigned char *second);
-void font_set_face(int font);
-void font_set_mode(int code);
-void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
 int font_print_string(int ot, int x, int y, int str);
 

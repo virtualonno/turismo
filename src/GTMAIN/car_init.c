@@ -3,21 +3,17 @@
 
 /* Sets up a car for a race: its spec, its place on the course and its race state. */
 
-static char g_gtmain_drivetrain_aid_ff[24] = {
-    0, 16, 0, 16, 0, 0, 0, 0, 0, 16, 85, 5, 0, 8, 41, 0, 0, 0, 10,
-    0, 0, 0, 100, 0,
+static AiParams g_gtmain_drivetrain_aid_ff = {
+    4096, 4096, 0, 4096, 1365, 2048, 41, 655360, 6553600,
 };
-static char g_gtmain_drivetrain_aid_fr_mr[24] = {
-    0, 16, 0, 16, 0, 0, 0, 0, 0, 16, 85, 5, 0, 8, 41, 0, 0, 0, 10,
-    0, 0, 0, 100, 0,
+static AiParams g_gtmain_drivetrain_aid_fr_mr = {
+    4096, 4096, 0, 4096, 1365, 2048, 41, 655360, 6553600,
 };
-static char g_gtmain_drivetrain_aid_rr[24] = {
-    0, 16, 0, 16, 0, 0, 0, 0, 0, 16, 85, 5, 0, 8, 41, 0, 0, 0, 10,
-    0, 0, 0, 100, 0,
+static AiParams g_gtmain_drivetrain_aid_rr = {
+    4096, 4096, 0, 4096, 1365, 2048, 41, 655360, 6553600,
 };
-static char g_gtmain_drivetrain_aid_awd[24] = {
-    0, 16, 0, 16, 0, 0, 0, 0, 0, 16, 85, 5, 0, 8, 41, 0, 0, 0, 10,
-    0, 0, 0, 100, 0,
+static AiParams g_gtmain_drivetrain_aid_awd = {
+    4096, 4096, 0, 4096, 1365, 2048, 41, 655360, 6553600,
 };
 
 void car_set_control_mode(CarPhys *car, int mode);
@@ -38,7 +34,7 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
     int *course;
     int value;
 
-    car_set_control_mode((int)car, a7);
+    car_set_control_mode(car, a7);
     cfg = &car->cfg;
     car_build_physics_params(cfg, spec, car->state, 1, a10);
     car->flags_3a = 0;
@@ -51,17 +47,17 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
     car->ai_pace_scale = a7 == 0 ? 4096 : -1;
     switch (cfg->drivetrain) {
     case DRIVETRAIN_REAR:
-        car->f6ac = g_gtmain_drivetrain_aid_ff;
+        car->ai_params = &g_gtmain_drivetrain_aid_ff;
         break;
     case DRIVETRAIN_FRONT:
     case DRIVETRAIN_4WD_FRONT:
-        car->f6ac = g_gtmain_drivetrain_aid_fr_mr;
+        car->ai_params = &g_gtmain_drivetrain_aid_fr_mr;
         break;
     case DRIVETRAIN_4WD:
-        car->f6ac = g_gtmain_drivetrain_aid_rr;
+        car->ai_params = &g_gtmain_drivetrain_aid_rr;
         break;
     case DRIVETRAIN_4WD_REAR:
-        car->f6ac = g_gtmain_drivetrain_aid_awd;
+        car->ai_params = &g_gtmain_drivetrain_aid_awd;
         break;
     }
     car_set_transmission_mode(car, a8);
@@ -76,16 +72,16 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
     car->next_gap_point = 0;
     car->next_checkpoint = 0;
     car->ai_recovery_state = 0;
-    car->flag_698 = 0;
-    car->timer_0c = 0;
+    car->start_countdown_active = 0;
+    car->pit_stop_timer = 0;
     car->finished = 0;
     car->travel = 0;
     car->notice = 0;
     car->notice_timer = 0;
-    car->f77c = cfg->top_speed;
+    car->segment_speed = cfg->top_speed;
     value = cfg->top_speed;
     car->idx = 0;
-    car->f780 = value;
+    car->next_segment_speed = value;
     car->pit_entry_index = course_line_pit_entry(0);
     car->rank = 1;
     car_set_line((int)car, course_line_pick(6));
@@ -99,9 +95,6 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
 #endif
 
 extern char g_gtmain_session_settings[];
-void catchup_params_init(int);
-void set_tire_temperature_level(int);
-void set_catchup_base_scale(int);
 
 void apply_game_mode_settings(void)
 {

@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include <strings.h>
 #include "font_glyph.h"
 #include "garage_car.h"
@@ -9,13 +10,9 @@
 
 /* Confirm dialog: close it, restoring the screen's handler and page ids, and return to its page. */
 
-extern int confirm_active;
 extern short confirm_return_page;
 extern unsigned short g_gtmenu_confirm_saved_item_id;
 extern void (*g_gtmenu_confirm_prev_handler)(MenuEvent *);
-extern unsigned short g_gtmenu_prev_page_id;
-extern unsigned short g_gtmenu_cur_page_id;
-extern unsigned short g_gtmenu_cur_page_sub_id;
 
 void page_open_carinfo(int page_id);
 
@@ -72,20 +69,10 @@ int g_gtmenu_confirm_subject_text = 0;
 char g_gtmenu_confirm_subject_kind = 0;
 char confirm_kind = 0;
 char g_gtmenu_confirm_show_power_diff = 0;
-void menu_font_select(int id);
-void menu_font_set_color(int color);
 int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-int darken_box(int ot, int box, int level);
-int get_power_before_part(void);
-int get_power_after_part(void);
-int get_front_ot(void);
 void draw_logo(int ot, int spriteX, int spriteY);
 void draw_game_day(int ot);
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtmenu_loc_power_unit_label[];
-#endif
-
 
 void confirm_draw(void)
 {
@@ -228,32 +215,21 @@ void confirm_draw(void)
     }
 }
 
-
-extern char *g_gtmenu_hovered_link_cmd;
-
-int garage_car_count(void);
 void *garage_get_car(int slot_index);
-void garage_set_current_car(int garage_index);
-int garage_get_current_car(void);
-void bgm_stop(void);
-void bgm_start_fade(int ms);
-void menu_play_sfx_gtmenu(int id);
 int carinfo_buy_car(void);
 void load_menu_page(char *page_name);
-int buy_part(void);
 void put_on_part(GarageCar *car);
 void compute_car_spec_summary(void *garage_car);
-int used_sell_car(void);
 
 static void confirm_accept_close(void)
 {
-    menu_play_sfx_gtmenu(5);
+    menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
     confirm_close();
 }
 
 static void confirm_cancel_close(void)
 {
-    menu_play_sfx_gtmenu(3);
+    menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
     confirm_close();
 }
 
@@ -263,74 +239,74 @@ int confirm_command(void)
     char *cmd = g_gtmenu_hovered_link_cmd;
 
     if (strcmp(cmd, "SELL_OK") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         if (used_sell_car() == 0) {
-            menu_play_sfx_gtmenu(6);
+            menu_play_sfx_gtmenu(MENU_SFX_ERROR);
         } else {
             load_menu_page("SELL.HTM");
             bgm_stop();
-            menu_play_sfx_gtmenu(10);
+            menu_play_sfx_gtmenu(SHOP_SFX_SELL);
         }
     } else if (strcmp(cmd, "BUY_OK") == 0) {
         if (g_gtmenu_confirm_subject_kind == 0) {
             switch (carinfo_buy_car()) {
             case BUY_RESULT_OK_EQUIP:
-                menu_play_sfx_gtmenu(5);
+                menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
                 load_menu_page("BUY-CAR-CONF.HTM");
                 bgm_stop();
-                menu_play_sfx_gtmenu(8);
+                menu_play_sfx_gtmenu(SHOP_SFX_BUY);
                 break;
             case BUY_RESULT_OK:
-                menu_play_sfx_gtmenu(5);
+                menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
                 load_menu_page("BUY.HTM");
                 bgm_stop();
-                menu_play_sfx_gtmenu(8);
+                menu_play_sfx_gtmenu(SHOP_SFX_BUY);
                 break;
             case BUY_RESULT_NO_CREDITS:
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 load_menu_page(k_gtmenu_confirm_htm_more_money);
                 break;
             case BUY_RESULT_GARAGE_FULL:
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 load_menu_page("MORE-LAND.HTM");
                 break;
             }
         } else if (g_gtmenu_confirm_subject_kind == 1) {
             switch (buy_part()) {
             case BUY_RESULT_OK_EQUIP:
-                menu_play_sfx_gtmenu(5);
+                menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
                 load_menu_page("BUY-PARTS-CONF.HTM");
                 bgm_stop();
-                menu_play_sfx_gtmenu(8);
+                menu_play_sfx_gtmenu(SHOP_SFX_BUY);
                 break;
             case BUY_RESULT_OK:
-                menu_play_sfx_gtmenu(5);
+                menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
                 load_menu_page("BUY.HTM");
                 bgm_stop();
-                menu_play_sfx_gtmenu(8);
+                menu_play_sfx_gtmenu(SHOP_SFX_BUY);
                 break;
             case BUY_RESULT_NO_CREDITS:
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 load_menu_page(k_gtmenu_confirm_htm_more_money);
                 break;
             case BUY_RESULT_ALREADY_OWNED:
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 load_menu_page("ALREADY.HTM");
                 break;
             case BUY_RESULT_ALREADY_RACING:
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 load_menu_page("ALREADYOFRACE.HTM");
                 break;
             case BUY_RESULT_NEED_STAGE1:
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 load_menu_page("NEEDST1.HTM");
                 break;
             case BUY_RESULT_NEED_STAGE2:
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 load_menu_page("NEEDST2.HTM");
                 break;
             case BUY_RESULT_NEED_STAGE3:
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
                 load_menu_page("NEEDST3.HTM");
                 break;
             }
@@ -339,52 +315,52 @@ int confirm_command(void)
         switch (buy_part()) {
         case BUY_RESULT_OK_EQUIP:
         case BUY_RESULT_OK:
-            menu_play_sfx_gtmenu(5);
+            menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
             g_gtmenu_confirm_show_power_diff = 1;
             load_menu_page("puton2.HTM");
             bgm_stop();
-            menu_play_sfx_gtmenu(8);
+            menu_play_sfx_gtmenu(SHOP_SFX_BUY);
             break;
         case BUY_RESULT_NO_CREDITS:
-            menu_play_sfx_gtmenu(6);
+            menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             load_menu_page(k_gtmenu_confirm_htm_more_money);
             break;
         case BUY_RESULT_ALREADY_OWNED:
-            menu_play_sfx_gtmenu(6);
+            menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             load_menu_page("ALREADY.HTM");
             break;
         case BUY_RESULT_ALREADY_RACING:
-            menu_play_sfx_gtmenu(6);
+            menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             load_menu_page("ALREADYOFRACE.HTM");
             break;
         case BUY_RESULT_NEED_STAGE1:
-            menu_play_sfx_gtmenu(6);
+            menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             load_menu_page("NEEDST1.HTM");
             break;
         case BUY_RESULT_NEED_STAGE2:
-            menu_play_sfx_gtmenu(6);
+            menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             load_menu_page("NEEDST2.HTM");
             break;
         case BUY_RESULT_NEED_STAGE3:
-            menu_play_sfx_gtmenu(6);
+            menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             load_menu_page("NEEDST3.HTM");
             break;
         }
     } else if (strcmp(cmd, "OK") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         bgm_start_fade(5000);
         if (g_gtmenu_confirm_show_power_diff != 0) {
             compute_car_spec_summary(garage_get_car(garage_get_current_car()));
         }
         confirm_close();
     } else if (strcmp(cmd, "CANCEL") == 0) {
-        menu_play_sfx_gtmenu(3);
+        menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
         bgm_start_fade(5000);
         g_gtmenu_confirm_show_power_diff = 0;
         confirm_close();
         ret = 0;
     } else if (strcmp(cmd, "BUY_CHANGE_OK") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         bgm_start_fade(5000);
         g_gtmenu_confirm_show_power_diff = 0;
         garage_set_current_car(garage_car_count() - 1);
@@ -392,7 +368,7 @@ int confirm_command(void)
         g_gtmenu_cur_page_id = 0x292;
         load_menu_page(k_gtmenu_confirm_htm_change);
     } else if (strcmp(cmd, "BUY_PUTON_OK") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         bgm_start_fade(5000);
         g_gtmenu_confirm_show_power_diff = 1;
         put_on_part(garage_get_car(garage_get_current_car()));
@@ -424,14 +400,14 @@ int confirm_command(void)
     } else if (strcmp(cmd, "NEED_CHAMP") == 0) {
         confirm_accept_close();
     } else if (strcmp(cmd, "SAVEDONE_OK") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         confirm_active = 0;
         g_gtmenu_active_event_handler = g_gtmenu_confirm_prev_handler;
         g_gtmenu_prev_page_id = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 3;
         load_menu_page("LOADSAVE.HTM");
     } else if (confirm_kind != 14) {
-        menu_play_sfx_gtmenu(6);
+        menu_play_sfx_gtmenu(MENU_SFX_ERROR);
     }
 
     return ret;

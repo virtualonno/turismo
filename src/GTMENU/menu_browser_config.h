@@ -35,12 +35,12 @@ typedef struct {
     short cell_spacing;
     unsigned short cursor_area_w;
     unsigned short cursor_area_h;
-    short f48;
-    short f4A;
-    short f4C;
-    short f4E;
-    short f50;
-    short f52;
+    short icon_texture_x;
+    short icon_texture_y;
+    short icon_clut_x;
+    short icon_clut_y;
+    short alternate_clut_x;
+    short alternate_clut_y;
     unsigned char before_vram_rect_padding[20];
     unsigned short bg_image_x;
     unsigned short bg_image_y;
@@ -56,10 +56,10 @@ typedef struct {
     unsigned short glyph_clut_x;
     unsigned short glyph_clut_y;
     unsigned char before_region_padding[8];
-    short f8C;
-    short f8E;
-    short f90;
-    short f92;
+    short region_x;
+    short region_y;
+    short region_w;
+    short region_h;
     char strs[16][24];
 } MenuBrowserConfig;
 

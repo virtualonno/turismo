@@ -13,11 +13,16 @@ void credits_set(int credits)
     g_gtmenu_player_credits = credits;
 }
 
+struct LicenseResults {
+    char tests[7];
+    unsigned char award;
+};
+
 struct LicenseResultsPlayerState {
-    char pad[11156];
-    char a[8];
-    char b[8];
-    char c[8];
+    char before_licenses[11156];
+    struct LicenseResults class_b;
+    struct LicenseResults class_a;
+    struct LicenseResults class_ia;
 };
 
 enum {
@@ -28,33 +33,22 @@ enum {
 
 char *license_get_results(int idx)
 {
-    struct LicenseResultsPlayerState *p = &g_gtmenu_gtos_player_state;
+    struct LicenseResultsPlayerState *p = (struct LicenseResultsPlayerState *)g_gtmenu_gtos_player_state;
     char *res = 0;
 
     switch (idx) {
     case LIC_RES_CLASS_B:
-        res = p->a;
+        res = p->class_b.tests;
         break;
     case LIC_RES_CLASS_A:
-        res = p->b;
+        res = p->class_a.tests;
         break;
     case LIC_RES_CLASS_IA:
-        res = p->c;
+        res = p->class_ia.tests;
         break;
     }
     return res;
 }
-
-struct LicenseAwardSlot {
-    char pad[7];
-    unsigned char val;
-};
-struct LicenseAwardPlayerState {
-    char pad[11156];
-    struct LicenseAwardSlot a;
-    struct LicenseAwardSlot b;
-    struct LicenseAwardSlot c;
-};
 
 enum {
     LIC_AWARD_TIER_B = 1,
@@ -64,18 +58,18 @@ enum {
 
 int license_get_award(int idx)
 {
-    struct LicenseAwardPlayerState *p = &g_gtmenu_gtos_player_state;
+    struct LicenseResultsPlayerState *p = (struct LicenseResultsPlayerState *)g_gtmenu_gtos_player_state;
     int res = 0;
 
     switch (idx) {
     case LIC_AWARD_TIER_B:
-        res = p->a.val;
+        res = p->class_b.award;
         break;
     case LIC_AWARD_TIER_A:
-        res = p->b.val;
+        res = p->class_a.award;
         break;
     case LIC_AWARD_TIER_IA:
-        res = p->c.val;
+        res = p->class_ia.award;
         break;
     }
     return res;
@@ -85,26 +79,26 @@ int license_all_tests_passed(int license_id)
 {
     int ret;
     int cnt;
-    char *base;
+    struct LicenseResultsPlayerState *base;
     char *p;
     int i;
 
     ret = 1;
     cnt = 1;
-    base = g_gtmenu_gtos_player_state;
+    base = (struct LicenseResultsPlayerState *)g_gtmenu_gtos_player_state;
     p = 0;
     switch (license_id) {
     case LIC_AWARD_TIER_B:
         cnt = 7;
-        p = base + 11156;
+        p = base->class_b.tests;
         break;
     case LIC_AWARD_TIER_A:
         cnt = 7;
-        p = base + 11164;
+        p = base->class_a.tests;
         break;
     case LIC_AWARD_TIER_IA:
         cnt = 7;
-        p = base + 11172;
+        p = base->class_ia.tests;
         break;
     }
     for (i = 0; ret != 0 && i < cnt; i++) {
@@ -115,17 +109,6 @@ int license_all_tests_passed(int license_id)
     return ret;
 }
 
-struct LicenseTierEntry {
-    char pad[7];
-    unsigned char val;
-};
-struct LicenseTierPlayerState {
-    char pad[11156];
-    struct LicenseTierEntry a;
-    struct LicenseTierEntry b;
-    struct LicenseTierEntry c;
-};
-
 enum {
     LIC_TIER_B = 2,
     LIC_TIER_A = 3,
@@ -134,18 +117,18 @@ enum {
 
 int license_has_tier(int idx)
 {
-    struct LicenseTierPlayerState *p = &g_gtmenu_gtos_player_state;
+    struct LicenseResultsPlayerState *p = (struct LicenseResultsPlayerState *)g_gtmenu_gtos_player_state;
     int v;
 
     switch (idx) {
     case LIC_TIER_B:
-        v = p->a.val;
+        v = p->class_b.award;
         break;
     case LIC_TIER_A:
-        v = p->b.val;
+        v = p->class_a.award;
         break;
     case LIC_TIER_IA:
-        v = p->c.val;
+        v = p->class_ia.award;
         break;
     default:
         v = 1;

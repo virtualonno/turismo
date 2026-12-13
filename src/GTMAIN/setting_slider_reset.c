@@ -13,9 +13,6 @@ void setting_slider_reset(SettingSliderList *menu)
     menu->scroll_dir = SLIDER_SCROLL_NONE;
 }
 
-void menu_set_fade_speed(int value);
-int menu_step_cursor(unsigned short buttons, int value, int count, int dec_mask, int inc_mask, int sound, int wrap);
-
 struct MenuSetting {
     int label;
     short min;
@@ -96,7 +93,7 @@ int setting_slider_input(struct SettingsMenu *menu, struct SettingsInput *input)
         if (changed == 0) {
             value = menu->selected;
             buttons = input->buttons | input->repeat;
-            menu->selected = menu_step_cursor(buttons, value, menu->count, 0x10, 0x40, 0, 0);
+            menu->selected = menu_step_cursor(buttons, value, menu->count, 0x10, 0x40, MENU_SFX_CURSOR, 0);
         }
     }
     return result;
@@ -110,12 +107,11 @@ typedef union {
 extern char k_gtos_front_icon7_tpage;
 extern unsigned int k_gtos_front_icon7_wh, k_gtos_front_icon7_uv;
 extern int font_text_width_spaced(int face, char *text, int spacing);
-extern int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 extern void font_set_tint(unsigned int rgb);
 extern void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 extern void *add_tpage_prim(unsigned int *, unsigned short);
 extern void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
-extern void *add_sprite_prim(unsigned int *, unsigned int, unsigned int, unsigned int, unsigned int);
+extern void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 static __inline__ void SetMeterRect(MeterRect *rect, short left, short top, short right, short bottom)
 {
@@ -196,11 +192,7 @@ void setting_slider_row_draw(unsigned int *ot, short *meter, int x, int y, int i
 /* Draws the tune screen's setting sliders: the window of visible rows around the cursor,
    sliding a row in and the other out when the cursor moves the window. */
 
-int menu_palette_color(int index, int level);
-void draw_arrow_up(int ot, int x, int y, int color);
-void draw_arrow_down(int ot, int x, int y, int color);
 void font_set_face(int font);
-void font_set_mode(int mode);
 
 void setting_slider_list_draw(unsigned int *ot, SettingSliderList *list, int x, int top, int unused, int shade)
 {
@@ -302,12 +294,6 @@ void setting_slider_list_draw(unsigned int *ot, SettingSliderList *list, int x, 
     }
 }
 
-struct ReplayMenuItem {
-    int flags;
-    char *label;
-};
-int demo_replay_input(void);
-int demo_replay_init(void);
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char g_rpl_lbl_0[], g_rpl_lbl_1[], g_rpl_lbl_2[], g_rpl_lbl_3[], g_rpl_lbl_4[], g_rpl_title[];
 extern unsigned char g_rpl_desc_0[], g_rpl_desc_1[], g_rpl_desc_2[], g_rpl_desc_3[], g_rpl_desc_4[];
@@ -343,7 +329,7 @@ unsigned char *k_gtmain_replay_theater_desc_table[5] = {
     (unsigned char *)k_gtmain_theater_desc_exit,
 };
 #endif
-static struct ReplayMenuItem g_gtmain_replay_theater_menu_items[5] = {
+static struct MenuLabelItem g_gtmain_replay_theater_menu_items[5] = {
     { 0x050c, (char *)g_rpl_lbl_0 },
     { 0x000c, (char *)g_rpl_lbl_1 },
     { 0x040c, (char *)g_rpl_lbl_2 },
@@ -365,7 +351,6 @@ extern char replay_theater_title[];
 static int replay_theater_input(void);
 static int replay_theater_draw(int, int, int, int, int);
 static int replay_theater_init(void);
-int menu_screen_noop(void);
 static struct MenuScreen replay_theater_screen = {
     0x200, THEATER_TITLE, replay_theater_input, replay_theater_draw, replay_theater_init, menu_screen_noop, 15,
 };
@@ -557,12 +542,7 @@ char k_gtmain_str_opt_press_cancel_button[20] =
     "\120\162\145\163\163\040\103\141\156\143\145\154\040\102\165\164\164\157\156";
 #endif
 
-void menu_play_sfx(int sfx_id);
-void kanji_enable(void);
-void menu_bgm_poll(void);
 void mc_prepare_replay_save(int replay_size, int replay_op, int car_id, int course, int run_mode, int exec_mode, int mode_detail, int best_time, int vsync_func, int draw_func);
-void menu_bgm_play(int song_id);
-void draw_replay_picture(int ot, int x, int y, int r, int g, int b);
 
 static void replay_theater_bg_draw(int x, int y, int z, int size)
 {
@@ -591,35 +571,35 @@ static int replay_theater_input(void)
         switch (scroll_menu_input(&g_gtmain_replay_theater_scroll_menu, (unsigned short *)(arg + 2))) {
         case THEATER_ROW_EXIT:
         case SCROLL_MENU_CANCEL:
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             result = 1;
             break;
         case THEATER_ROW_LOAD:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_prepare_replay_load(menu_bgm_poll, replay_theater_bg_draw);
             menu_stack_push((struct GTScreenDescriptor *)g_gtos_memcard_screen_desc);
             result = 3;
             break;
         case THEATER_ROW_RENAME:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_prepare_replay_save(0, 2, 0, 0, 0, 0, 0, 0, menu_bgm_poll, replay_theater_bg_draw);
             menu_stack_push((struct GTScreenDescriptor *)g_gtos_memcard_screen_desc);
             result = 3;
             break;
         case THEATER_ROW_DELETE:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_prepare_replay_save(0, 1, 0, 0, 0, 0, 0, 0, menu_bgm_poll, replay_theater_bg_draw);
             menu_stack_push((struct GTScreenDescriptor *)g_gtos_memcard_screen_desc);
             result = 3;
             break;
         case THEATER_ROW_DEMO:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_prepare_replay_load(menu_bgm_poll, replay_theater_bg_draw);
             menu_stack_push(&g_gtmain_demo_replay_menu_screen);
             result = 3;
             break;
         default:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             menu_stack_push(&g_gtmain_menu_exit_screen_desc);
             result = 3;
             break;
@@ -632,26 +612,6 @@ static int replay_theater_input(void)
 
 extern unsigned char *k_gtmain_replay_theater_desc_table[5];
 void scroll_menu_draw(int, void *, int, int, int, int, int, void *);
-
-#if defined(VERSION_US)
-void font_set_mode(int);
-void font_set_face(int);
-int menu_gray_color(int);
-void font_set_tint(unsigned int);
-#elif defined(VERSION_EU)
-void font_set_mode(int);
-void font_set_face(int);
-int menu_gray_color(int);
-void font_set_tint(unsigned int);
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-void draw_kanji_string(int ot, int x, int y, unsigned char *str);
-int kanji_string_width(int text);
-#else
-void draw_kanji_string(int ot, int x, int y, unsigned char *str);
-int kanji_string_width(int str);
-#endif
 
 static int replay_theater_draw(int ot, int x, int y, int fb_y, int shade)
 {

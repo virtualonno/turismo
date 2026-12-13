@@ -62,7 +62,7 @@ void cd_read_pause(void)
 }
 
 int cd_read_stop_async(void);
-int cd_reset_disc_state();
+int cd_reset_disc_state(void);
 int cd_read_handle_error(int intr_status, int cd_status)
 {
     int next_state;

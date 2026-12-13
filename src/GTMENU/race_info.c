@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "gt_crt.h"
 #include "menu_event.h"
 #include "page_draw.h"
@@ -39,9 +40,6 @@ const char k_gtmenu_race_info_rank_1st[8] = "1st.";
 const char k_gtmenu_race_info_rank_pole[8] = "P.P.";
 #endif
 
-void menu_play_sfx_gtmenu(int id);
-int dispatch_menu_command(void);
-
 int race_info_command(void)
 {
     int cmd;
@@ -50,14 +48,14 @@ int race_info_command(void)
     cmd = g_gtmenu_hovered_link_cmd;
     v2 = 0;
     if (strcmp(cmd, (int)"CARSPEC_BACK") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         v2 = 1;
         race_info_close();
     } else if (dispatch_menu_command() != 0) {
         v2 = 1;
         race_info_restore_handler();
     } else {
-        menu_play_sfx_gtmenu(6);
+        menu_play_sfx_gtmenu(MENU_SFX_ERROR);
     }
     return v2;
 }
@@ -96,11 +94,8 @@ static int k_gtmenu_prize_megaspeed_cup[8] = { 500000, 1500000, 1000000, 500000,
 extern char g_gtmenu_loc_champ_info_heading[];
 #endif
 
-void menu_font_select(int id);
-void menu_font_set_color(int color);
 int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-void font_print_amount(void *ot, int x, int y, int align, long long amount);
 
 #ifdef VERSION_EU
 #define Y_BASE 16
@@ -315,7 +310,7 @@ void race_info_event(MenuEvent *event)
         break;
     case MENU_EVENT_PAD_PRESS:
         if ((event->buttons & 0x9000) != 0) {
-            menu_play_sfx_gtmenu(3);
+            menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
             race_info_close();
         } else if ((event->buttons & 0x6000) != 0) {
             race_info_command();

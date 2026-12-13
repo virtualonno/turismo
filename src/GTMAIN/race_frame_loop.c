@@ -293,11 +293,10 @@ extern unsigned char g_gtmain_dbg_race_loop_flag;
 extern char g_gtmain_session_settings[];
 extern char g_gtmain_car_param_db_buf[0x1060];
 asm("\t.extern\tg_gtmain_car_param_db_buf, 4192\n");
-int run_frame_loop();
 
 int run_race_loop(void)
 {
-    struct { int f0; int f4; int f8; int fc; int f10; char p14[12]; int f20; char f24; char p25[3]; } frame_loop;
+    FrameLoop frame_loop;
     int initialized = 0;
     int result;
     int selection;
@@ -306,14 +305,14 @@ int run_race_loop(void)
 
 restart:
     g_gtmain_scenario_setup_ptr = (int)&frame_loop;
-    crt_memset((int)&frame_loop, 0, sizeof(frame_loop));
+    crt_memset(&frame_loop, 0, sizeof(frame_loop));
     flag = *(unsigned char *)&g_gtmain_dbg_race_loop_flag;
-    frame_loop.f10 = (int)draw_race_frame;
-    frame_loop.f4 = (int)begin_split_screen_frame;
-    frame_loop.f8 = (int)race_update;
-    frame_loop.fc = (int)race_is_done;
-    frame_loop.f20 = (int)finish_race_frame;
-    frame_loop.f24 = flag;
+    frame_loop.draw = draw_race_frame;
+    frame_loop.begin = begin_split_screen_frame;
+    frame_loop.update = race_update;
+    frame_loop.is_done = race_is_done;
+    frame_loop.after_flip = finish_race_frame;
+    frame_loop.reset_gpu = flag;
     init_race_buffers();
     result = 3;
     init_race_display();
@@ -355,7 +354,7 @@ restart:
         video_set_vsync_interval(frame_rate_mode);
         *(char *)&g_gtmain_session_exit_code = 0;
         blank_display();
-        result = run_frame_loop((int)&frame_loop);
+        result = run_frame_loop(&frame_loop);
         blank_display();
         stop_race_sound();
         stop_all_pad_vibration();

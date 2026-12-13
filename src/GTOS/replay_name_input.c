@@ -6,10 +6,10 @@ enum {
     REPLAY_NAME_KB_DONE = 0
 };
 
-int replay_name_input(int buttons)
+int replay_name_input(unsigned short *buttons)
 {
     int r = REPLAY_NAME_KB_ACTIVE;
-    switch (keyboard_input_update((struct KbState *)g_gtos_mc_osk_edit_state, buttons)) {
+    switch (keyboard_input_update((struct KbState *)g_gtos_mc_osk_edit_state, (int)buttons)) {
     case REPLAY_NAME_KB_CANCEL:
         r = REPLAY_NAME_KB_CANCEL;
         break;

@@ -77,14 +77,7 @@ void *g_gtos_lang_select_screen_us[7] = {
     (void *)language_select_enter, (void *)menu_screen_noop, (void *)0xf
 };
 #else
-extern const char k_gtos_lang_screen_empty_title_us[];
-int auto_load_update(void);
-int auto_load_draw(unsigned int *ot, int x, int y, int draw_state, int fade);
-int auto_load_enter(void);
-int menu_screen_noop(void);
-int language_select_update(void);
 int language_select_draw_eu(unsigned int *ot, int x, int y, int fb_y, int fade);
-int language_select_enter(void);
 void *g_gtos_auto_load_screen[7] = {
     (void *)0x200, (void *)k_gtos_lang_screen_empty_title_us, (void *)auto_load_update, (void *)auto_load_draw,
     (void *)auto_load_enter, (void *)menu_screen_noop, (void *)0xf

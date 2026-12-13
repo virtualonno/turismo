@@ -6,8 +6,6 @@
 #include <stdio.h>
 #include <libcd.h>
 
-extern TextureSprite g_gtos_car_spinner_sprite;
-void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage, unsigned short clut, int env_tpage, unsigned short env_clut, int dist, int flags);
 void draw_sprite_scaled(TextureSprite *a0, char *a1, int a2, int a3, int a4_in, int a5);
 
 void draw_player_car(int ot, int x, int y, int player, int colour, int angle, int z, int flags)
@@ -36,7 +34,6 @@ void draw_player_car(int ot, int x, int y, int player, int colour, int angle, in
 }
 
 /* Car arcade: puts a car in a preview slot, restarting the slot's upload when the car changes. */
-extern char g_gtos_car_preview_selected[];
 
 void carcade_select_car_slot(int car, int slot)
 {
@@ -51,8 +48,7 @@ void carcade_select_car_slot(int car, int slot)
 extern struct CarcadeSlot g_gtos_carcade_slots[][4];
 extern struct CarcadeTexHdr g_gtos_p2_car_tex_buf;
 void *gtzip_decompress(void *, void *, int);
-void load_texture_page(u_char *data, int tpage);
-void load_car_clut(unsigned char *, int, int);
+#include "car_model_load.h"
 void car_model_relocate(char *base, unsigned int clut);
 
 void carcade_upload_car_step(int maker, int car_slot, int player)
@@ -114,10 +110,10 @@ void carcade_upload_car_step(int maker, int car_slot, int player)
             cx = 512;
         }
         cy = 256;
-        load_texture_page((u_char *)buf, tp);
+        load_texture_page((CarTexture *)buf, tp);
         n = buf->count;
         for (i = 0; i < n; i++) {
-            load_car_clut(buf, (cx >> 4) | (cy << 6), i);
+            load_car_clut((CarTexture *)buf, (cx >> 4) | (cy << 6), i);
             cy += 4;
         }
         g_gtos_car_preview_stage[player] = 7;
@@ -147,10 +143,6 @@ void carcade_upload_car_step(int maker, int car_slot, int player)
     }
     g_gtos_car_preview_ready[player] = 1;
 }
-extern CarcadeIndex *g_gtos_carcade_index;
-extern signed char g_gtos_carcade_read_state;
-void cd_read_start(void *buf, int lba, int size);
-int cd_is_idle(void);
 extern CdlFILE g_gtos_carcade_cd_file;
 extern int g_gtos_carcade_base_lba;
 extern char g_gtos_carcade_hdr_buf[];

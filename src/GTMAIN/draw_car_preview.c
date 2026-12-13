@@ -9,5 +9,5 @@ void draw_car_preview(int ot, int x, int y, int yaw, int projection, int car, in
 {
     struct RaceEntryRecord *tbl = (struct RaceEntryRecord *)g_gtmain_race_entries;
     struct RaceEntryRecord *e = &tbl[car];
-    car_display_render(ot, x, y, yaw, (void *)e->model_addr, e->tpage, e->clut + (palette << 8), 6, 32723, projection, flags);
+    car_display_render(ot, x, y, yaw, e->model, e->tpage, e->clut + (palette << 8), 6, 32723, projection, flags);
 }

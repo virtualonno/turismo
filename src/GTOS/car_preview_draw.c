@@ -2,6 +2,7 @@
 #include <libgte.h>
 #include "camera_view.h"
 #include "car_model_render.h"
+#include "car_preview_pose.h"
 #include "gt_render.h"
 #include "psx_hw.h"
 #include "gtos_internal.h"
@@ -92,36 +93,14 @@ void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     car_body_render((CarBodyRenderCtx *)sp, (CarLodTable *)&((struct ModelSet *)car)->count, 1);
 }
 
-struct CarPreviewPose {
-    short rx, ry, rz, pad;
-    int x, y, z;
-    short cnt;
-};
-
 static void car_preview_pose_init(struct CarPreviewPose *obj)
 {
-    obj->rx = 0x4c0;
-    obj->ry = 0x6a0;
-    obj->y = 0x2ee0;
-    obj->rz = 0;
-    obj->x = 0;
-    obj->z = 0xfff2d100;
-    obj->cnt = 0x78;
+#include "car_preview_pose_init.inc"
 }
 
 static void car_preview_pose_step(struct CarPreviewPose *obj, int spin)
 {
-    if (obj->cnt > 0) {
-        obj->rx = (obj->rx + 24) & 0xfff;
-        obj->ry = (obj->ry + 20) & 0xfff;
-        obj->rz = obj->rz & 0xfff;
-        obj->cnt--;
-        obj->x = obj->x;
-        obj->y -= 100;
-        obj->z += 7200;
-    } else if (spin != 0) {
-        obj->ry = (obj->ry + 12) & 0xfff;
-    }
+#include "car_preview_pose_step.inc"
 }
 
 static void car_preview_draw_pose(struct Obj *obj, int ot, int cx, int cy, int y_offset, int car, int uv_tpage, unsigned short uv_clut, int env_tpage, unsigned short env_clut, int depth, int gte_x, int gte_y)

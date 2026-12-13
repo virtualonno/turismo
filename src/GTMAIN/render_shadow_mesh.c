@@ -16,7 +16,7 @@ void gte_set_rot_neg_y(unsigned int *);
 void matrix_scale(short *, int *, int);
 void matrix_shift_right(short *dst, short *src, int shift);
 void gte_load_clip_planes(unsigned int *ctx);
-unsigned int frustum_cull_points(FrustumView *, FrustumPoint *, int);
+unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul_svec(SVECTOR *, const MATRIX *, const SVECTOR *);
 int clip_poly_flat(void *);
 

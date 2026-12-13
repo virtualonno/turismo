@@ -309,7 +309,7 @@ int cd_set_sector_cb(int callback)
 
 int cd_read_set_buffer(char *dst, int size);
 
-void cd_read_async(int dst, int lba, int size)
+void cd_read_async(void *dst, int lba, int size)
 {
     cd_read_set_buffer(dst, size);
     cd_read_start_lba(lba);

@@ -76,7 +76,6 @@ int race_menu_run_loop(void)
 
 #ifdef VERSION_EU
 extern char g_gtmain_eu_menu_root_state[];
-void menu_context_init_gtmain(int menu);
 void race_menu_loop_setup_eu(FrameLoop *loop);
 
 int race_menu_run_loop_eu(void)

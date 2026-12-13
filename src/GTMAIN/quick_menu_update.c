@@ -24,7 +24,6 @@ void quick_menu_car_preview_eu(int, int, int);
 #endif
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-void menu_bgm_poll(void);
 
 void quick_menu_car_preview(int ot, int x, int y)
 {
@@ -42,7 +41,6 @@ void quick_menu_car_preview_eu(int ot, int x, int y)
 #endif
 
 #ifdef VERSION_US
-void menu_bgm_poll();
 void quick_menu_car_preview_us(int ot, int x, int y)
 {
     menu_bgm_poll();
@@ -65,9 +63,9 @@ int quick_menu_update(void)
         switch (r) {
         case -2:
             if (p->kind == 6) {
-                menu_play_sfx(6);
+                menu_play_sfx(MENU_SFX_ERROR);
             } else {
-                menu_play_sfx(2);
+                menu_play_sfx(MENU_SFX_BACK);
                 p->result = -1;
                 menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                 ret = 3;
@@ -78,31 +76,31 @@ int quick_menu_update(void)
         default:
             switch (p->actions[r]) {
             case 0:
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 p->result = -1;
                 menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                 ret = 3;
                 break;
             case 3:
                 p->result = 1;
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                 ret = 3;
                 break;
 #if defined(VERSION_US) || defined(VERSION_EU)
             case 4:
-                menu_play_sfx(5);
+                menu_play_sfx(MENU_SFX_CONFIRM);
                 g_gtmain_ghost_visibility_flag ^= 1;
                 break;
 #endif
             case 2:
                 if (p->can_replay != 0) {
-                    menu_play_sfx(4);
+                    menu_play_sfx(MENU_SFX_SELECT);
                     p->result = 0;
                     menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                     ret = 3;
                 } else {
-                    menu_play_sfx(6);
+                    menu_play_sfx(MENU_SFX_ERROR);
                 }
                 break;
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -111,7 +109,7 @@ int quick_menu_update(void)
             case 4:
 #endif
                 p->show_car = 0;
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 mc_prepare_current_replay_save((int)menu_bgm_poll, (int)MENU_PREVIEW_CALLBACK);
                 menu_stack_push((struct GTScreenDescriptor *)g_gtos_memcard_screen_desc);
                 ret = 3;
@@ -122,7 +120,7 @@ int quick_menu_update(void)
             case 5:
 #endif
                 p->show_car = 0;
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 menu_stack_push(&g_gtmain_race_grid_menu_screen.screen);
                 ret = 3;
                 break;
@@ -137,14 +135,14 @@ int quick_menu_update(void)
                     menu_stack_push(&g_gtmain_course_ranking_screen);
                 }
                 ret = 3;
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 break;
 #if defined(VERSION_US) || defined(VERSION_EU)
             case 9:
 #else
             case 8:
 #endif
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 menu_stack_push(&g_gtmain_challenge_records_screen);
                 ret = 3;
                 break;
@@ -154,7 +152,7 @@ int quick_menu_update(void)
             case 7:
 #endif
                 p->show_car = 0;
-                menu_play_sfx(4);
+                menu_play_sfx(MENU_SFX_SELECT);
                 mc_prepare_ghost_load((int)menu_bgm_poll, (int)MENU_PREVIEW_CALLBACK, *(unsigned char *)g_gtmain_session_settings, current_course, g_gtmain_active_event_kind);
                 ret = 3;
                 menu_stack_push((struct GTScreenDescriptor *)g_gtos_memcard_screen_desc);
@@ -168,21 +166,15 @@ int quick_menu_update(void)
 
 /* Quick menu screen: the race names, the menu rows (in the Western builds with the ghost row's on/off state)
    and the car preview. */
-#include "menu_scroll.h"
 #include "scroll_menu.h"
-#include "car_preview.h"
-#include "quick_menu.h"
 #include "race_font.h"
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern short g_gtmain_us_session_options_block;
 extern char g_gtmain_str_menu_ghost[];
-void font_set_mode(int mode);
 void font_set_face(int font);
-int menu_palette_color(int index, int level);
 void font_set_tint(unsigned int rgb);
 int font_text_width_spaced(int face, char *text, int spacing);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 #endif
 
 void draw_race_menu_names(int ot, int x, int y, int shade, int show_course);
@@ -240,25 +232,15 @@ int quick_menu_draw(int ot, int x, int y, int state, int shade)
     return 0;
 }
 
-#include "scroll_menu.h"
-#include "menu_scroll.h"
 #include "menu_input.h"
 #include "menu.h"
-#include "gtmain_internal.h"
-#include "car_preview.h"
 #include "race_entry.h"
-#include "race_font.h"
 #include "time_record_def.h"
 #include "screen_rect.h"
 #include "arcade_unlock.h"
-#include "quick_menu.h"
 #include "record_entry.h"
 
 /* Race grid screen: menu input while the car on show spins. */
-
-void menu_bgm_poll(void);
-void spin_quick_menu_car(void);
-void menu_play_sfx(int sfx_id);
 
 int race_grid_update(void)
 {
@@ -274,12 +256,12 @@ int race_grid_update(void)
             break;
         case SCROLL_MENU_CANCEL:
             g_gtmain_quick_menu_show_car_flag = 0;
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             ret = 1;
             break;
         default:
             g_gtmain_quick_menu_show_car_flag = 0;
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             ret = 1;
             break;
         }
@@ -290,15 +272,11 @@ int race_grid_update(void)
 /* Draws the "check grid" screen: one numbered row per grid position with the car starting there,
  * and the selected row's car turning beside the list. */
 
-void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
-void font_set_mode(int mode);
 void font_set_face(int font);
-int menu_palette_color(int index, int level);
 void font_set_tint(unsigned int rgb);
+int font_text_width_spaced(int face, char *text, int spacing);
 int menu_gray_color(int level);
 int menu_pulse_channel(int channel, int scale);
-int font_text_width_spaced(int face, char *text, int spacing);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int car_name_by_index(int car_index);
 
 int race_grid_draw(int ot, int x, int y, int state, int bright)
@@ -374,20 +352,15 @@ int course_ranking_update(void)
         choice = scroll_menu_input((struct ScrollMenu *)g_gtos_frontend_scroll_state, &input->edge_mask);
         scroll_menu_clamp_window((struct ScrollMenu *)g_gtos_frontend_scroll_state);
         if (choice == SCROLL_MENU_CANCEL) {
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             ret = 1;
         } else if (choice != SCROLL_MENU_NONE) {
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             ret = 1;
         }
     }
     return ret;
 }
-
-char *strip_arcade_course_prefix(char *name);
-void draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity, char *name, int speed, int car, int flags, int fullHeight);
-int find_course_by_name(char *name);
-int course_name_by_index(int course_index);
 
 void draw_course_ranking(void *ot, int x, int y, int bright, int course, ScrollMenuLayout *layout, struct TimeRecord *ranks, char **courses, int highlight)
 {
@@ -547,10 +520,10 @@ int challenge_records_update(void)
         int r = scroll_menu_input((struct ScrollMenu *)g_gtos_frontend_scroll_state, pad + 2);
         scroll_menu_clamp_window(g_gtos_frontend_scroll_state);
         if (r == -2) {
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             ret = 1;
         } else if (r != -1) {
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             ret = 1;
         }
     }
@@ -655,11 +628,11 @@ int time_records_update(void)
         tab_bar_input(frontend_grid_state, (char *)&pad->edge_mask);
         buttons = pad->pressed;
         if (buttons & 0x6000) {
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             ret = 1;
         }
         if (buttons & 0x9000) {
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             ret = 1;
         }
     }
@@ -667,14 +640,7 @@ int time_records_update(void)
 }
 
 /* One record time row: a rule in the row colour, its label and the record entry's time. */
-#include "race_font.h"
 #include "box.h"
-int menu_palette_color(int index, int level);
-int menu_gray_color(int level);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity, char *name, int speed, int car, int flags, int fullHeight);
-void font_set_face(int font);
-void font_set_tint(unsigned int rgb);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 typedef struct TimeEntry {
@@ -706,26 +672,13 @@ void draw_record_time(int layer, int x, int y, int fade, TimeEntry *entry, const
     draw_record_row(layer, -1, 1, x - 130, y, half, entry, entry->time, entry->flags, 1, 1);
 }
 
-#include "quick_menu.h"
-#include "race_font.h"
-#include "gtmain_internal.h"
-
 /* A course name over its Total Time and Lap Time records, on the course-times Records screen. */
 
 #ifdef VERSION_WEST
 extern char g_gtmain_str_total_time_2[];
 #endif
-int menu_palette_color(int index, int level);
-int menu_pulse_channel(int channel, int scale);
 struct TimeEntry;
 void draw_record_time(int layer, int x, int y, int fade, struct TimeEntry *entry, const char *label, int colour);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-int font_text_width_spaced(int face, char *text, int spacing);
-void font_set_face(int font);
-void font_set_mode(int mode);
-void font_set_tint(unsigned int rgb);
-int find_course_by_name(char *name);
-int course_name_by_index(int course_index);
 
 void draw_course_times(int layer, int x, int y, int fade, int course, char *records, int selected)
 {
@@ -758,13 +711,8 @@ void draw_course_times(int layer, int x, int y, int fade, int course, char *reco
 
 /* Draw of the Records screen showing course times: two courses' times over the course grid. */
 
-extern signed char g_gtmain_records_selected_course;
-
 extern int g_gtmain_time_records_table_ptr;
-void draw_backdrop(int ot, int x, int y, int alpha);
 struct MenuList;
-void menu_list_draw(void *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 int time_records_draw(int layer, int x, int y, int state, int alpha)
 {
@@ -802,7 +750,6 @@ struct TimeRecordsWork {
     unsigned char pad[520 - 8];
     struct RecordsTabBarItem items[21];
 };
-extern char g_gtmain_menu_work_area[];
 extern unsigned char g_gtmain_course_time_records_primary[];
 
 int time_records_init(void)
@@ -833,11 +780,6 @@ int time_records_init(void)
 }
 
 /* The race quick menus' screen inits, and the menus and screens they run. */
-#include "menu.h"
-#include "menu_scroll.h"
-#include "gt_screen_descriptor.h"
-#include "quick_menu.h"
-#include "gtmain_internal.h"
 
 static int quick_menu_hifi_init(void)
 {
@@ -958,22 +900,9 @@ static int quick_menu_championship_init(void)
 
 #include <stdio.h>
 #include "race_menu_root.h"
-#include "quick_menu.h"
-#include "gtmain_internal.h"
-#include "menu.h"
-#include "gt_screen_descriptor.h"
 /* The quick menu run before and after a race: sets up its state, runs the screen stack and returns the choice. */
 
-void race_menu_set_initial_screen(int screen_ptr);
-#if defined(VERSION_US) || defined(VERSION_EU)
-void xa_init_stream_sector(void);
-#endif
 void xa_stop(int wait);
-#ifdef VERSION_EU
-int race_menu_run_loop_eu(void);
-#else
-int race_menu_run_loop(void);
-#endif
 
 int quick_menu_run(struct GTScreenDescriptor *screen, int can_replay, struct ScrollMenu *menu, char *actions, int kind)
 {
@@ -1081,19 +1010,16 @@ int quick_menu_challenge(int can_replay, int kind, int title, int records_title)
 }
 
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char k_gtmain_str_0_400m_challenge[];
 extern char k_gtmain_str_0_400m_records[];
 #endif
 
 #ifdef VERSION_US
-extern char g_gtmain_us_str_challenge_400m[];
 
 int quick_menu_400m(int can_replay)
 {
     return quick_menu_challenge(can_replay, 0, (int)g_gtmain_us_str_challenge_400m, (int)(g_gtmain_us_str_challenge_400m + 66));
 }
 #elif defined(VERSION_EU)
-extern char g_gtmain_eu_str_challenge_400m[];
 
 int quick_menu_400m(int can_replay)
 {

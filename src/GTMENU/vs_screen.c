@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "car_db.h"
 #include "font_glyph.h"
 #include "game_mode.h"
@@ -97,9 +98,6 @@ char *g_gtmenu_lightweight_eligible_cars[69] = {
 };
 
 struct MenuBounds;
-void draw_text_in_box(int ot, struct MenuBounds *box, int color, char *text);
-void *draw_rect_outline(void *, const void *, unsigned int);
-int ui_pulse_wave(int phase);
 void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
 
 void draw_choice_pair(int unused, int selected, int ot, int box1, int box2, int label1, int label2, int pulse_tick)
@@ -337,8 +335,6 @@ void vs_draw_card_error_west(short *menu, int row, int draw, ScreenRect *bounds)
 
 /* A garage car's name from the car database: its model name, then a space and its suffix name unless that begins with '-'. */
 
-unsigned char *string_table_nth(unsigned char *p, int count);
-
 char *format_car_name(unsigned short *car, char *dst)
 {
     struct CarDb *db = car_db_get_table(13);
@@ -361,7 +357,6 @@ char *format_car_name(unsigned short *car, char *dst)
 #ifdef VERSION_WEST
 extern int k_gtmenu_vs_start_btn_box[];
 extern MenuBounds k_gtmenu_vs_cancel_btn_box[];
-extern char g_gtmenu_loc_mc_swap_retry_prompt[];
 extern char g_gtmenu_loc_trans_at_mt_labels[];
 #else
 extern const char g_exit_str[];
@@ -400,8 +395,6 @@ void draw_transmission_choice(VsState *vs, int player, int ot, int steady)
 
 /* The VS screen's garage list for one player: up to nine car names from the row shown first. */
 
-void menu_font_set_color(int color);
-void menu_font_select(int id);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 void vs_draw_garage(VsState *vs, int player, int ot, struct MenuBounds *bounds)
@@ -429,7 +422,6 @@ void vs_draw_garage(VsState *vs, int player, int ot, struct MenuBounds *bounds)
 
 /* The VS screen's cursor bar over one player's garage row. */
 
-
 void vs_draw_cursor(VsState *vs, int player, int ot, struct MenuBounds *bounds, int brightness)
 {
     struct MenuBounds bar;
@@ -454,7 +446,6 @@ void vs_draw_cursor(VsState *vs, int player, int ot, struct MenuBounds *bounds, 
 
 /* The VS screen's panel for one player, drawn by the player's state. */
 
-
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern int k_gtmenu_vs_player_boxes[];
 extern char *k_gtmenu_vs_mc_headings[];
@@ -466,8 +457,6 @@ void vs_draw_card_error_west(short *menu, int row, int draw, ScreenRect *bounds)
 extern int g_gtmenu_vs_panel_bounds_jp[];
 extern char *g_gtmenu_vs_mc_headings_jp[];
 extern char *g_gtmenu_vs_state_labels_jp[];
-void draw_start_choice(VsState *vs, int player, int ot);
-void draw_transmission_choice(VsState *vs, int player, int ot, int steady);
 void vs_draw_card_error(short *menu, int row, int draw, ScreenRect *bounds);
 #endif
 
@@ -705,9 +694,6 @@ void vs_screen_update(VsState *vs)
     }
 }
 
-void menu_play_sfx_gtmenu(int id);
-void vs_course_open(void);
-
 void vs_player_input(VsState *m, MenuEvent *evt, int player)
 {
     int type = evt->type;
@@ -728,9 +714,9 @@ void vs_player_input(VsState *m, MenuEvent *evt, int player)
             int sc = m->top[player];
             cur += dir;
             if (cur < 0 || cur >= max) {
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             } else {
-                menu_play_sfx_gtmenu(0);
+                menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
                 m->car_index[player] = cur;
                 if (cur < sc) {
                     sc = cur;
@@ -744,7 +730,7 @@ void vs_player_input(VsState *m, MenuEvent *evt, int player)
             if (btn & 0x9000) {
                 goto cancel;
             } else if (btn & 0x6000) {
-                menu_play_sfx_gtmenu(5);
+                menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
                 m->state[player] = VS_CHOOSE_GEAR;
             }
         }
@@ -761,18 +747,18 @@ void vs_player_input(VsState *m, MenuEvent *evt, int player)
         if (dir != 0) {
             cur += dir;
             if (cur >= 0 && cur < 2) {
-                menu_play_sfx_gtmenu(0);
+                menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
                 m->button[player] = cur;
             } else {
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             }
         } else if (type == MENU_EVENT_PAD_PRESS) {
             if ((unsigned int)evt->buttons & 0x9000) {
             cancel:
-                menu_play_sfx_gtmenu(3);
+                menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
                 m->state[player] = VS_QUIT;
             } else if ((unsigned int)evt->buttons & 0x6000) {
-                menu_play_sfx_gtmenu(5);
+                menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
                 m->state[player] = (cur == 0) ? VS_CHECK_CARD : VS_QUIT;
             }
         }
@@ -790,16 +776,16 @@ void vs_player_input(VsState *m, MenuEvent *evt, int player)
         if (dir != 0) {
             cur += dir;
             if (cur >= 0 && cur < 2) {
-                menu_play_sfx_gtmenu(0);
+                menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
                 m->transmission[player] = cur;
             } else {
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             }
         } else if (type == MENU_EVENT_PAD_PRESS) {
             if ((unsigned int)evt->buttons & 0x9000) {
                 m->state[player] = VS_CHOOSE_CAR;
             } else if ((unsigned int)evt->buttons & 0x6000) {
-                menu_play_sfx_gtmenu(5);
+                menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
                 m->state[player] = VS_CHOSEN;
                 m->button[player] = 0;
             }
@@ -823,9 +809,9 @@ void vs_player_input(VsState *m, MenuEvent *evt, int player)
         if (dir != 0) {
             cur += dir;
             if (cur < 0 || cur >= 2) {
-                menu_play_sfx_gtmenu(6);
+                menu_play_sfx_gtmenu(MENU_SFX_ERROR);
             } else {
-                menu_play_sfx_gtmenu(0);
+                menu_play_sfx_gtmenu(MENU_SFX_CURSOR);
                 m->button[player] = cur;
             }
         } else if (type == MENU_EVENT_PAD_PRESS) {
@@ -833,7 +819,7 @@ void vs_player_input(VsState *m, MenuEvent *evt, int player)
             if (btn & 0x9000) {
                 goto cancel;
             } else if (btn & 0x6000) {
-                menu_play_sfx_gtmenu(5);
+                menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
                 if (m->button[player] != 0) {
                     goto cancel;
                 }
@@ -846,7 +832,6 @@ void vs_player_input(VsState *m, MenuEvent *evt, int player)
 }
 
 /* VS screen: pass a pad press or repeat to the player on that port once the input delay has run out. */
-
 
 void vs_screen_handle_pad(VsState *vs, MenuEvent *event)
 {
@@ -890,8 +875,6 @@ void vs_screen_event(int event)
 }
 
 struct VsState;
-extern struct VsState *g_gtmenu_vs_state_ptr;
-void vs_screen_close(void);
 void vs_start_battle(void);
 
 void vs_course_event(MenuEvent *event)
@@ -905,10 +888,10 @@ void vs_course_event(MenuEvent *event)
         break;
     case MENU_EVENT_PAD_PRESS:
         if ((event->buttons & 0x9000) != 0) {
-            menu_play_sfx_gtmenu(3);
+            menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
             vs_screen_close();
         } else if ((event->buttons & 0x6000) != 0) {
-            menu_play_sfx_gtmenu(5);
+            menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
             vs_set_selection();
             vs_start_battle();
         }
@@ -919,8 +902,6 @@ void vs_course_event(MenuEvent *event)
 /* Opens the VS screen: its state, the memory-card request that reads both players' cards,
  * the VS.HTM page and the save-data buffer. */
 
-extern unsigned short g_gtmenu_prev_page_id;
-extern unsigned short g_gtmenu_cur_page_id;
 void load_menu_page(char *page_name);
 
 void vs_screen_open(void)
@@ -939,15 +920,12 @@ void vs_screen_open(void)
     g_gtmenu_vs_save_buf_ptr = heap_alloc(0xa000);
 }
 
-void mc_request_finish(void *req);
-
 void vs_screen_free(void)
 {
     mc_request_finish((int)g_gtmenu_vs_state_ptr + 0x16);
     heap_free((void *)g_gtmenu_vs_state_ptr);
     heap_free(g_gtmenu_vs_save_buf_ptr);
 }
-
 
 void vs_course_open(void)
 {
@@ -964,10 +942,6 @@ void vs_course_open(void)
 }
 
 /* VS screen battle launch: copies chosen gear modes and starts 2P battle. */
-
-extern int g_gtmenu_exit_flags;
-void set_game_mode(int mode, int selection, const void *player1, const void *player2, int option);
-void gtmenu_set_return_mode(int return_mode);
 
 void vs_start_battle(void)
 {
@@ -986,8 +960,6 @@ void vs_start_battle(void)
 }
 
 extern int g_gtmenu_vs_prev_handler;
-void scroll_list_set_active_gtmenu(int focused);
-void set_pad2_enabled(int flag);
 
 void vs_screen_close(void)
 {

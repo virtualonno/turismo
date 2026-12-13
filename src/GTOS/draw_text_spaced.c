@@ -39,7 +39,6 @@ static char time_offset_steps[12] = { 9, 8, 5, 9, 8, 5, 9, 9, 9, 0, 0, 0 };
 static char time_offset_dy[12] = { 0, 0, 255, 0, 0, 255, 0, 0, 0, 0, 0, 0 };
 static char time_offset_steps_hours[12] = { 9, 6, 9, 9, 3, 9, 8, 6, 9, 9, 9, 0 };
 static char time_offset_dy_hours[12] = { 0, 255, 0, 0, 255, 0, 0, 255, 0, 0, 0, 0 };
-int font_print_string(int ot, int x, int y, int str);
 
 void draw_time(int ot, int x, int y, unsigned char *str)
 {

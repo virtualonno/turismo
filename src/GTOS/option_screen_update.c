@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+#include "menu_sfx.h"
 /* Option screen menus, page-carousel update, view-status editor, and choice row drawing. */
 #include <menu_context.h>
 #include <menu_input.h>
@@ -5,23 +7,21 @@
 #include "menu_list.h"
 #include "options.h"
 #include "gtos_state.h"
-#include "bgm_menu_item.h"
 
 int menu_gray_color(int gray);
 int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
-typedef struct {
-    unsigned char raw[41];
-} PadProfileSlot;
+#include "pad_mgr.h"
+extern PlayerPadBindings g_gtos_pad_cfg_profiles[];
 
 struct OptionItem {
     int type;
     void *ptr;
 };
 
-extern struct OptCfg1Item g_gtos_opt_cfg1_items[];
+extern OptionLabel g_gtos_opt_cfg1_items[];
 extern unsigned char g_boot_ot_buf;
 extern short g_gtos_opt_view_vol_fov_values[];
 #if defined(VERSION_US) || defined(VERSION_EU)
@@ -38,7 +38,7 @@ extern unsigned char g_gtos_opt_page_carousel_flags_us;
 #define OPT_ANALOG_2P_MENU g_gtos_opt_analog_2p_menu_us
 #define OPT_FLAGS g_gtos_opt_page_carousel_flags_us
 #elif defined(VERSION_EU)
-extern BgmMenuItem g_gtos_opt_bgm_items_eu[];
+extern OptionLabel g_gtos_opt_bgm_items_eu[];
 extern struct ScrollMenu g_gtos_opt_analog_2p_menu_eu;
 extern unsigned char g_gtos_opt_page_carousel_flags_eu;
 #define OPT_ANALOG_2P_MENU g_gtos_opt_analog_2p_menu_eu
@@ -53,23 +53,15 @@ extern struct ScrollMenu *g_gtos_opt_page_menus[];
 extern struct MenuList s_opt_page_carousel_hdr;
 extern signed char g_gtos_opt_page_carousel_anim;
 extern signed char g_gtos_option_subpage_active;
-extern struct MenuContext *g_gtos_active_menu_ctx;
-extern char g_gtos_options_ptr[];
-extern PadProfileSlot g_gtos_pad_cfg_profiles[];
 
 #if defined(VERSION_US) || defined(VERSION_EU)
-extern char g_gtos_loc_strings_buf[];
 #ifdef VERSION_US
-extern char *g_gtos_cup_event_names_us[];
 #define EMPTY_REC_PTR ((char *)g_gtos_cup_event_names_us - 4)
 #else
-extern char *g_gtos_cup_event_names_eu[];
 #define EMPTY_REC_PTR ((char *)g_gtos_cup_event_names_eu - 4)
 #endif
-int option_screen_update(void);
 int option_screen_draw_west(int screen, int x, int y, int state, int brightness);
 #ifdef VERSION_EU
-int option_screen_enter(void);
 #define OPT_INIT_FN option_screen_enter
 #else
 int options_enter_us(void);
@@ -121,7 +113,7 @@ static struct ScrollMenu s_opt_analog_1p_menu = { 8, 0, 8, 3, (struct ScrollMenu
 static struct ScrollMenu s_opt_analog_2p_menu_west = { 8, 0, 8, 3, (struct ScrollMenuItem *)s_opt_analog_items_west, 0, 12, 4, 1, 0, 0, 0 };
 #ifdef VERSION_EU
 extern const char g_eu_bgm_s_0[], g_eu_bgm_s_1[], g_eu_bgm_s_2[], g_eu_bgm_s_3[], g_eu_bgm_s_4[], g_eu_bgm_s_5[], g_eu_bgm_s_6[], g_eu_bgm_s_7[], g_eu_bgm_s_8[], g_eu_bgm_s_9[], g_eu_bgm_s_10[], g_eu_bgm_s_11[], g_eu_bgm_s_12[], g_eu_bgm_s_13[], g_eu_bgm_s_14[], g_eu_bgm_s_15[], g_eu_bgm_s_16[], g_eu_bgm_s_17[], g_eu_bgm_s_18[], g_eu_bgm_s_19[], g_eu_bgm_s_20[], g_eu_bgm_s_21[], g_eu_bgm_s_22[], g_eu_bgm_s_23[], g_eu_bgm_s_24[], g_eu_bgm_s_25[];
-BgmMenuItem g_gtos_opt_bgm_items_eu[26] = {
+OptionLabel g_gtos_opt_bgm_items_eu[26] = {
     { 1, (char *)g_eu_bgm_s_0 },
     { 1, (char *)g_eu_bgm_s_1 },
     { 1, (char *)g_eu_bgm_s_2 },
@@ -157,9 +149,6 @@ char *g_gtos_opt_page_titles[6] = {
 };
 static int s_opt_page_carousel_items_west[18] = { 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0 };
 struct MenuList s_opt_page_carousel_hdr = { 6, 0, 0xf0, 0x30, 0, (char *)s_opt_page_carousel_items_west, 0, 0, 0, 0 };
-void cd_pause(int wait);
-int music_track_from_id(int track_id);
-int xa_set_track(int track, int loop);
 #else
 struct ScrollMenu *g_gtos_opt_page_menus[5] = { &g_gtos_opt_cfg1_menu, &g_gtos_opt_view_status_menu, &g_gtos_opt_ctrl_cfg_1p_menu, 0, 0 };
 char *g_gtos_opt_page_titles[5] = {
@@ -200,7 +189,6 @@ asm("\t.globl\tg_gtos_opt_view_vol_fov_values\n"
     "\t.globl\tg_gtos_opt_page_carousel_flags_eu\n"
     "g_gtos_opt_page_carousel_flags_eu = s_opt_page_carousel_hdr + 12\n");
 #else
-extern char g_gtos_strings_jp[];
 
 struct ScrollMenu g_gtos_opt_cfg1_menu = { 6, 0, 6, 16, (struct ScrollMenuItem *)g_gtos_opt_cfg1_items, 1, 12, 4, 1, 0, 0, 0 };
 char *g_gtos_opt_view_pos_labels_jp[2] = { g_gtos_strings_jp + 0x1740, g_gtos_strings_jp + 0x170c };
@@ -279,21 +267,11 @@ asm("\t.globl\tg_gtos_opt_cfg1_cursor\n"
     "g_gtos_opt_page_carousel_anim = s_opt_page_carousel_hdr + 14\n");
 #endif
 
-void menu_play_sfx(int index);
-void kanji_enable(void);
-void shell_xa_poll(void);
-int option_clamp_value(int value, int lo, int end);
 struct MenuInput;
-void option_edit_general(struct MenuInput *input);
-int option_view_volume_index(int volume);
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 int scroll_menu_sync_previous_gtos(struct ScrollMenu *menu);
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 int menu_list_update(struct MenuList *list, struct MenuInput *input);
-void pad_config_apply_input(int action, PadState *pad, int port, char *bindings);
-void pad_detect_kind(unsigned char *raw_buf, int port);
-int negcon_calib_enter(int port, unsigned char *pad);
-int negcon_calib_move_cursor(int sel, PadState *pad, int slot, unsigned char *profile);
 struct PadConfig;
 int negcon_calib_update(int sel, PadState *primary_input, PadState *secondary_input, int slot, struct PadConfig *profile);
 
@@ -308,11 +286,11 @@ static void option_edit_view_status(PadState *pad)
     cursor_row = g_gtos_opt_view_status_cursor;
     step_delta = 0;
     if ((pad_mask & 0x80) != 0) {
-        menu_play_sfx(0);
+        menu_play_sfx(MENU_SFX_CURSOR);
         step_delta = -1;
     }
     if ((pad_mask & 0x20) != 0) {
-        menu_play_sfx(0);
+        menu_play_sfx(MENU_SFX_CURSOR);
         ++step_delta;
     }
     max_value = g_gtos_opt_view_status_limits[cursor_row];
@@ -380,7 +358,7 @@ int option_screen_update(void)
             }
             switch (res) {
             case MENU_LIST_RESULT_CANCEL:
-                menu_play_sfx(2);
+                menu_play_sfx(MENU_SFX_BACK);
                 ret = 1;
                 break;
             case MENU_LIST_RESULT_MOVED:
@@ -391,25 +369,25 @@ int option_screen_update(void)
                 case 3:
                     if (negcon_calib_enter(0, &g_gtos_pad_cfg_profiles[0]) != 0) {
                         OPT_FLAGS |= 0x20;
-                        menu_play_sfx(5);
+                        menu_play_sfx(MENU_SFX_CONFIRM);
                         scroll_menu_reset_gtos(&g_gtos_opt_analog_1p_menu);
                         g_gtos_opt_analog_1p_menu.selected = 7;
                         scroll_menu_sync_previous_gtos(&g_gtos_opt_analog_1p_menu);
                         g_gtos_option_subpage_active = 1;
                     } else {
-                        menu_play_sfx(6);
+                        menu_play_sfx(MENU_SFX_ERROR);
                     }
                     break;
                 case 4:
                     if (negcon_calib_enter(1, &g_gtos_pad_cfg_profiles[1]) != 0) {
                         OPT_FLAGS |= 0x20;
-                        menu_play_sfx(5);
+                        menu_play_sfx(MENU_SFX_CONFIRM);
                         scroll_menu_reset_gtos(&OPT_ANALOG_2P_MENU);
                         OPT_ANALOG_2P_MENU.selected = 7;
                         scroll_menu_sync_previous_gtos(&OPT_ANALOG_2P_MENU);
                         g_gtos_option_subpage_active = 1;
                     } else {
-                        menu_play_sfx(6);
+                        menu_play_sfx(MENU_SFX_ERROR);
                     }
                     break;
                 default:
@@ -421,7 +399,7 @@ int option_screen_update(void)
                     scroll_menu_reset_gtos(&g_gtos_opt_bgm_menu_eu);
 #endif
                     OPT_FLAGS |= 0x20;
-                    menu_play_sfx(5);
+                    menu_play_sfx(MENU_SFX_CONFIRM);
                     g_gtos_option_subpage_active = 1;
                     break;
                 }
@@ -440,7 +418,7 @@ int option_screen_update(void)
                 r = scroll_menu_input(&g_gtos_opt_bgm_menu_eu, &menu->pad[0]);
                 if (r == SCROLL_MENU_CANCEL) {
                     g_gtos_opt_bgm_menu_eu.selected = -1;
-                    menu_play_sfx(3);
+                    menu_play_sfx(MENU_SFX_CANCEL);
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                     cd_pause(0);
@@ -462,13 +440,13 @@ int option_screen_update(void)
                 if (g_gtos_opt_ctrl_cfg_1p_menu.selected == 0) {
                     btn = menu->pad[0].trig;
                     if ((btn & 0x6000) != 0) {
-                        menu_play_sfx(5);
+                        menu_play_sfx(MENU_SFX_CONFIRM);
                         g_gtos_option_subpage_active = 0;
                         OPT_FLAGS &= 0x1f;
                         break;
                     }
                     if ((btn & 0x9000) != 0) {
-                        menu_play_sfx(3);
+                        menu_play_sfx(MENU_SFX_CANCEL);
                         g_gtos_option_subpage_active = 0;
                         OPT_FLAGS &= 0x1f;
                         break;
@@ -484,13 +462,13 @@ int option_screen_update(void)
                 if (g_gtos_opt_ctrl_cfg_2p_menu.selected == 0) {
                     btn = menu->pad[1].trig;
                     if ((btn & 0x6000) != 0) {
-                        menu_play_sfx(5);
+                        menu_play_sfx(MENU_SFX_CONFIRM);
                         g_gtos_option_subpage_active = 0;
                         OPT_FLAGS &= 0x1f;
                         break;
                     }
                     if ((btn & 0x9000) != 0) {
-                        menu_play_sfx(3);
+                        menu_play_sfx(MENU_SFX_CANCEL);
                         g_gtos_option_subpage_active = 0;
                         OPT_FLAGS &= 0x1f;
                         break;
@@ -504,7 +482,7 @@ int option_screen_update(void)
                 r = scroll_menu_input(g_gtos_opt_page_menus[idx], &menu->pad[0]);
                 switch (r) {
                 case SCROLL_MENU_CANCEL:
-                    menu_play_sfx(3);
+                    menu_play_sfx(MENU_SFX_CANCEL);
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                     break;
@@ -516,7 +494,7 @@ int option_screen_update(void)
                     }
                     break;
                 default:
-                    menu_play_sfx(5);
+                    menu_play_sfx(MENU_SFX_CONFIRM);
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                     break;
@@ -526,7 +504,7 @@ int option_screen_update(void)
                 g_gtos_opt_analog_1p_menu.selected = negcon_calib_move_cursor(g_gtos_opt_analog_1p_menu.selected, &menu->pad[0], 0, &g_gtos_pad_cfg_profiles[0]);
                 g_gtos_opt_analog_1p_menu.selected = negcon_calib_move_cursor(g_gtos_opt_analog_1p_menu.selected, &menu->pad[1], 0, &g_gtos_pad_cfg_profiles[0]);
                 scroll_menu_sync_previous_gtos(&g_gtos_opt_analog_1p_menu);
-                if (negcon_calib_update(g_gtos_opt_analog_1p_menu.selected, &menu->pad[0], &menu->pad[1], 0, &g_gtos_pad_cfg_profiles[0]) < 0) {
+                if (negcon_calib_update(g_gtos_opt_analog_1p_menu.selected, &menu->pad[0], &menu->pad[1], 0, (struct PadConfig *)&g_gtos_pad_cfg_profiles[0]) < 0) {
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                 }
@@ -535,7 +513,7 @@ int option_screen_update(void)
                 OPT_ANALOG_2P_MENU.selected = negcon_calib_move_cursor(OPT_ANALOG_2P_MENU.selected, &menu->pad[0], 1, &g_gtos_pad_cfg_profiles[1]);
                 OPT_ANALOG_2P_MENU.selected = negcon_calib_move_cursor(OPT_ANALOG_2P_MENU.selected, &menu->pad[1], 1, &g_gtos_pad_cfg_profiles[1]);
                 scroll_menu_sync_previous_gtos(&OPT_ANALOG_2P_MENU);
-                if (negcon_calib_update(OPT_ANALOG_2P_MENU.selected, &menu->pad[1], &menu->pad[0], 1, &g_gtos_pad_cfg_profiles[1]) < 0) {
+                if (negcon_calib_update(OPT_ANALOG_2P_MENU.selected, &menu->pad[1], &menu->pad[0], 1, (struct PadConfig *)&g_gtos_pad_cfg_profiles[1]) < 0) {
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                 }
@@ -593,7 +571,6 @@ typedef union {
     unsigned int words[2];
 } BarRect;
 
-int menu_gray_color(int);
 void *draw_rect_poly(unsigned int *, unsigned int *, unsigned int);
 
 void options_meter_bar_draw(unsigned int *ot, int x, int y, int brightness, int value)
@@ -619,21 +596,15 @@ void options_meter_bar_draw(unsigned int *ot, int x, int y, int brightness, int 
 #endif
 
 /* Option screen: the first page, 2 Player Battle (laps, tire damage, handicap), Sound and Analog Controller. */
-#include "options.h"
-#include "gtos_internal.h"
 extern char *g_gtos_opt_tire_damage_labels[];
 extern char *g_gtos_opt_handicap_labels[];
 extern char *g_gtos_opt_2p_laps_labels[];
 int menu_palette_color(int index, int level);
-int menu_gray_color(int gray);
 #if defined(VERSION_US) || defined(VERSION_EU)
 int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness, int selected);
 #else
 int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness);
 #endif
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void font_set_face(int font);
-void font_set_tint(unsigned int rgb);
 
 extern char k_gtos_jp_opt_sound_label[];
 extern char k_gtos_jp_opt_analog_ctrl_label[];
@@ -712,23 +683,14 @@ void option_draw_general_page(int screen, int x, int y, int brightness, short *l
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 /* Option screen: the screen's table and its View Status page (view position, chase view, course map, view volume). */
 #include "options.h"
-#include "gtos_internal.h"
 extern char *g_gtos_opt_view_pos_labels_jp[];
 extern char *g_gtos_opt_chase_view_labels_jp[];
 extern char k_gtos_jp_opt_view_status_label[];
-int option_screen_update(void);
-int option_screen_enter(void);
 int menu_screen_noop(void);
 void *g_gtos_options_screen[7] = {
     (void *)0x200, g_gtos_strings_jp + 0x1408, (void *)option_screen_update, (void *)option_screen_draw,
     (void *)option_screen_enter, (void *)menu_screen_noop, (void *)0x10,
 };
-
-int menu_palette_color(int index, int level);
-int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void font_set_face(int font);
-void font_set_tint(unsigned int rgb);
 
 int option_draw_view_page(int screen, int x, int unused, int brightness, short *layout)
 {
@@ -752,12 +714,6 @@ extern char *g_gtos_opt_chase_view_labels_west[];
 extern struct OptViewVolCfgWest g_gtos_opt_view_vol_cfg_west;
 extern char g_gtos_view_status_heading_str[];
 extern char g_gtos_active_options_ptr[];
-int menu_palette_color(int index, int level);
-int option_view_volume_index(int volume);
-int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness, int selected);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void font_set_face(int font);
-void font_set_tint(unsigned int rgb);
 
 int option_draw_view_page_west(int screen, int x, int unused, int brightness, short *layout, int selected)
 {
@@ -774,15 +730,8 @@ int option_draw_view_page_west(int screen, int x, int unused, int brightness, sh
 #endif
 #endif
 
-#include "gtos_internal.h"
-
 extern char *g_gtos_opt_page_titles[];
-extern signed char g_gtos_option_subpage_active;
-int menu_gray_color(int gray);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
-void font_set_face(int font);
-void font_set_tint(unsigned int rgb);
 
 void draw_pad_config_title(int mode, int screen, int x, int y, int brightness)
 {
@@ -821,20 +770,13 @@ void draw_pad_config_title(int mode, int screen, int x, int y, int brightness)
 }
 
 #include "scroll_menu.h"
-#include "gtos_internal.h"
 
 typedef struct PadProfile PadProfile;
-int menu_palette_color(int index, int level);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-int font_text_width_spaced(int font, char *str, int spacing);
 void pad_config_draw_column(int ot, int col_x, int screen_y, int brightness, short *row_y, PadProfile *profile, int slot, int selected_row, int unused_edge_x, int edit_focus);
 void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, PadProfile *profile, int slot, int mode);
-void font_set_face(int font);
-void font_set_tint(unsigned int rgb);
 
 #if defined(VERSION_US)
 extern int g_gtos_opt_subpage_edit_mode_us;
-extern struct ScrollMenu *g_gtos_opt_page_menus[];
 extern char g_gtos_opt_analog_1p_cursor_us, g_gtos_opt_analog_2p_cursor_us, g_gtos_opt_ctrl_2p_cursor_us;
 extern unsigned char g_gtos_us_ctrl_profiles_buf[];
 extern char g_gtos_us_dpad_assign_hint[];
@@ -851,7 +793,6 @@ int option_draw_view_page_west(int screen, int x, int unused, int brightness, sh
 #define player_labels (g_gtos_us_dpad_assign_hint + 65)
 #elif defined(VERSION_EU)
 extern char g_gtos_opt_subpage_edit_mode_eu;
-extern struct ScrollMenu *g_gtos_opt_page_menus[];
 extern char g_gtos_opt_analog_1p_cursor_eu, g_gtos_opt_analog_2p_cursor_eu, g_gtos_opt_ctrl_2p_cursor_eu;
 extern unsigned char g_gtos_eu_ctrl_profiles_buf[];
 extern char g_gtos_eu_dpad_assign_hint[];
@@ -860,7 +801,6 @@ struct LanguageOption {
     char *label;
 };
 extern struct ScrollMenu g_gtos_opt_bgm_menu_eu;
-int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
 enum {
     OPTION_PAGE_PULSE_LANGUAGE = 3
@@ -875,10 +815,7 @@ enum {
 #define descriptions g_gtos_eu_ctrl_profiles_buf
 #define player_labels (g_gtos_eu_dpad_assign_hint + 65)
 #else
-extern signed char g_gtos_option_subpage_active;
-extern struct ScrollMenu *g_gtos_opt_page_menus[];
 extern char g_gtos_opt_analog_1p_cursor_jp, g_gtos_opt_analog_2p_cursor_jp, g_gtos_opt_ctrl_cfg_2p_cursor_jp;
-extern PadProfileSlot g_gtos_pad_cfg_profiles[];
 extern char k_gtos_jp_opt_dpad_assign_hint[], k_gtos_jp_opt_player1_label[], k_gtos_jp_opt_player2_label[];
 void option_draw_general_page(int screen, int x, int y, int brightness, short *layout);
 int option_draw_view_page(int screen, int x, int unused, int brightness, short *layout);
@@ -1000,12 +937,8 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
     }
 }
 
-#include "menu_list.h"
-#include "scroll_menu.h"
-#include "gtos_internal.h"
 /* Option screen: draw handler; lays out the option menu, draws the shown pages and the window. */
 #if !defined(VERSION_US) && !defined(VERSION_EU)
-extern struct MenuList s_opt_page_carousel_hdr;
 void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 void option_draw_page(int mode, int screen, int x, int y, int state, int brightness);
 void font_set_mode(int code);
@@ -1035,7 +968,6 @@ int option_screen_draw(int screen, int x, int y, int state, int brightness)
 /* Keep int g/b here: unsigned char parameters add an andi 0xff at the call site. */
 void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 void font_set_mode(int code);
-extern struct MenuList s_opt_page_carousel_hdr;
 void option_draw_page(int mode, int screen, int x, int y, int state, int brightness);
 
 int option_screen_draw_west(int screen, int x, int y, int state, int brightness)
@@ -1068,15 +1000,9 @@ int option_screen_draw_west(int screen, int x, int y, int state, int brightness)
 #include <sys/types.h>
 #include <stdio.h>
 #include "options.h"
-extern signed char g_gtos_option_subpage_active;
 #ifdef VERSION_EU
-extern BgmMenuItem g_gtos_opt_bgm_items_eu[];
-extern struct ScrollMenu g_gtos_opt_bgm_menu_eu;
-int music_track_count(void);
 int music_track_title_eu(int);
 #endif
-void shell_xa_play(int track_id);
-void menu_list_reset(struct MenuList *list);
 
 /* Save RAM begins at elapsed_seconds, after the SPU handoff header. */
 #define SAVE_OPTIONS_OFFSET (offsetof(GtosSpuState, view_volume) - offsetof(GtosSpuState, elapsed_seconds))
@@ -1086,7 +1012,7 @@ int option_screen_enter(void)
 #ifdef VERSION_EU
     int count;
     int i;
-    BgmMenuItem *items;
+    OptionLabel *items;
 
     count = music_track_count();
     g_gtos_opt_bgm_menu_eu.count = 10;
@@ -1124,13 +1050,8 @@ int option_screen_enter(void)
 #ifdef VERSION_US
 #ifdef VERSION_US
 struct MenuList;
-extern struct MenuList s_opt_page_carousel_hdr;
-extern int g_gtos_opt_subpage_edit_mode_us;
-extern char g_gtos_active_options_ptr[];
 extern char g_gtos_us_options_struct_buf[];
 struct MenuList;
-void shell_xa_play(int track_id);
-void menu_list_reset(struct MenuList *list);
 
 int options_enter_us(void)
 {

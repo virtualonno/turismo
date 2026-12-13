@@ -6,9 +6,9 @@ typedef struct {
     short brake_grip_scale;
     short corner_speed_scale;
     int corner_speed_bias;
-    short f08;
-    short f0a;
-    short f0c;
+    short yaw_error_gain;
+    short oversteer_throttle_gain;
+    short oversteer_brake_gain;
     unsigned short rate; /* 4.12 fixed point per unit of speed */
     int from;
     int to;

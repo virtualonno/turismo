@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "scroll_menu.h"
 /* Puts a scroll menu back on its first row with no scroll under way. */
 
@@ -74,7 +75,6 @@ int scroll_menu_total_height(const struct ScrollMenu *menu)
     return rows * height + (rows - 1) * gap;
 }
 
-void menu_play_sfx(int index);
 int menu_step_value(unsigned short buttons, int value, int count, int dec_mask, int inc_mask, int sound, int wrap);
 
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
@@ -96,9 +96,9 @@ int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
                     r = cur;
                     break;
                 }
-                menu_play_sfx(6);
+                menu_play_sfx(MENU_SFX_ERROR);
             }
-            cur = menu_step_value(p[2] | p[4], cur, m->count, 16, 64, 0, m->wrap);
+            cur = menu_step_value(p[2] | p[4], cur, m->count, 16, 64, MENU_SFX_CURSOR, m->wrap);
             m->selected = cur;
         } while (0);
     }

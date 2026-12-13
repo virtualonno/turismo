@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 /* The memory-card car setting lists: the load list, which checks each stored
    setting against the current car, and the save list with its delete mode. */
 #include <stdio.h>
@@ -7,7 +8,6 @@
 #include "gtos_internal.h"
 
 struct ScrollMenu g_gtmain_mc_setting_list_menu = { 0, 0, 0, 4, 0, 0, 26, 4, 1, 0, 0, 0 };
-void menu_play_sfx(int index);
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 void scroll_menu_set_selected(struct ScrollMenu *menu, int selected);
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
@@ -84,10 +84,10 @@ int setting_load_list_input(struct MenuInput *input)
     int status;
 
     if (buttons & 0x100) {
-        menu_play_sfx(0);
+        menu_play_sfx(MENU_SFX_CURSOR);
         scroll_menu_set_selected((struct ScrollMenu *)(selected - 1), current - 10);
     } else if (buttons & 0x200) {
-        menu_play_sfx(0);
+        menu_play_sfx(MENU_SFX_CURSOR);
         scroll_menu_set_selected((struct ScrollMenu *)(selected - 1), current + 10);
     } else {
         row = scroll_menu_input((struct ScrollMenu *)(selected - 1), (unsigned short *)input);
@@ -103,7 +103,7 @@ int setting_load_list_input(struct MenuInput *input)
         } else if (status == SETTING_ROW_EXIT) {
             result = 120;
         } else {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
         }
         printf("select %d\n", result);
     }
@@ -228,10 +228,10 @@ int setting_save_list_input(char *buffer, unsigned short *pad)
         buttons = pad[2] | pad[4];
         cursor = g_gtmain_mc_setting_list_menu.selected;
         if (buttons & 0x100) {
-            menu_play_sfx(0);
+            menu_play_sfx(MENU_SFX_CURSOR);
             scroll_menu_set_selected(&g_gtmain_mc_setting_list_menu, cursor - 10);
         } else if (buttons & 0x200) {
-            menu_play_sfx(0);
+            menu_play_sfx(MENU_SFX_CURSOR);
             scroll_menu_set_selected(&g_gtmain_mc_setting_list_menu, cursor + 10);
         } else {
             row = scroll_menu_input(&g_gtmain_mc_setting_list_menu, pad);
@@ -247,10 +247,10 @@ int setting_save_list_input(char *buffer, unsigned short *pad)
                 if (status == SETTING_ROW_EXIT) {
                     result = 120;
                 } else if (status == SETTING_ROW_NEW) {
-                    menu_play_sfx(6);
+                    menu_play_sfx(MENU_SFX_ERROR);
                 } else {
                     g_gtos_setting_ui_flags[2] = 16;
-                    menu_play_sfx(1);
+                    menu_play_sfx(MENU_SFX_SLIDE);
                 }
             }
         } else {

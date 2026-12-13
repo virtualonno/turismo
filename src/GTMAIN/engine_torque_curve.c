@@ -17,112 +17,72 @@ int engine_calc_boost_clamped(EngineCurve *eng, short rpm0, short rpm1)
     return boost;
 }
 
-typedef struct TurboCarSpec {
-    unsigned char lead_padding[45];
-    unsigned char boost_limit;
-    unsigned char pad2E[330];
-    unsigned char primary_boost_rpm;
-    unsigned char primary_boost_peak;
-    unsigned char primary_boost_response;
-    unsigned char secondary_boost_rpm;
-    unsigned char secondary_boost_peak;
-    unsigned char secondary_boost_response;
-} TurboCarSpec;
-
-typedef struct TurboEngineCurve {
-    unsigned char lead_padding[148];
-    short center[2];
-    short height[2];
-    int f9c[2];
-    int scale[2];
-    short lim;
-} TurboEngineCurve;
-
-void engine_init_turbo_curve(TurboCarSpec *car, TurboEngineCurve *eng, void *unused_ctx)
+void engine_init_turbo_curve(CarSpec *car, EngineCurve *eng, void *unused_ctx)
 {
     if (car->boost_limit == 0) {
-        eng->lim = 0;
+        eng->boost_limit = 0;
     } else {
-        eng->lim = (car->boost_limit * 4096) / 10;
-        if (car->primary_boost_rpm == 0 || car->primary_boost_peak == 0 || car->primary_boost_response == 0) {
-            eng->lim = 0;
+        eng->boost_limit = (car->boost_limit * 4096) / 10;
+        if (car->boost[0].rpm == 0 || car->boost[0].peak == 0 || car->boost[0].spool_rate == 0) {
+            eng->boost_limit = 0;
         }
     }
 
-    if (eng->lim == 0) {
-        eng->height[0] = 0;
-        eng->f9c[0] = 0;
-        eng->scale[0] = 0;
-        eng->center[0] = 0;
-        eng->height[1] = 0;
-        eng->f9c[1] = 0;
-        eng->scale[1] = 0;
-        eng->center[1] = 0;
+    if (eng->boost_limit == 0) {
+        eng->boost_peak[0] = 0;
+        eng->boost_spool_rate[0] = 0;
+        eng->boost_falloff[0] = 0;
+        eng->boost_rpm[0] = 0;
+        eng->boost_peak[1] = 0;
+        eng->boost_spool_rate[1] = 0;
+        eng->boost_falloff[1] = 0;
+        eng->boost_rpm[1] = 0;
         return;
     }
 
-    eng->height[0] = (car->primary_boost_peak * 4096) / 10;
-    eng->f9c[0] = (car->primary_boost_response * 4096) / 10;
+    eng->boost_peak[0] = (car->boost[0].peak * 4096) / 10;
+    eng->boost_spool_rate[0] = (car->boost[0].spool_rate * 4096) / 10;
     {
-        short center = car->primary_boost_rpm * 100;
+        short center = car->boost[0].rpm * 100;
         long long prod = (long long)center * (long long)center;
-        long long x = eng->height[0];
+        long long x = eng->boost_peak[0];
         long long num;
-        eng->center[0] = center;
+        eng->boost_rpm[0] = center;
         num = x << 12;
         if (prod < 0) {
             prod += 4095;
         }
-        eng->scale[0] = num / (int)(prod >> 12);
+        eng->boost_falloff[0] = num / (int)(prod >> 12);
     }
 
-    eng->height[1] = 0;
-    eng->f9c[1] = 0;
-    eng->center[1] = 0;
-    eng->scale[1] = 0;
+    eng->boost_peak[1] = 0;
+    eng->boost_spool_rate[1] = 0;
+    eng->boost_rpm[1] = 0;
+    eng->boost_falloff[1] = 0;
 
-    if ((car->secondary_boost_peak + car->secondary_boost_response + car->secondary_boost_rpm) != 0 &&
-        car->secondary_boost_peak != 0 && car->secondary_boost_rpm != 0 && car->secondary_boost_response != 0) {
+    if ((car->boost[1].peak + car->boost[1].spool_rate + car->boost[1].rpm) != 0 &&
+        car->boost[1].peak != 0 && car->boost[1].rpm != 0 && car->boost[1].spool_rate != 0) {
         short center;
         long long prod;
         long long x;
         long long num;
-        eng->height[1] = (car->secondary_boost_peak * 4096) / 10;
-        eng->f9c[1] = (car->secondary_boost_response * 4096) / 10;
-        center = car->secondary_boost_rpm * 100;
+        eng->boost_peak[1] = (car->boost[1].peak * 4096) / 10;
+        eng->boost_spool_rate[1] = (car->boost[1].spool_rate * 4096) / 10;
+        center = car->boost[1].rpm * 100;
         prod = (long long)center * (long long)center;
-        x = eng->height[1];
-        eng->center[1] = center;
+        x = eng->boost_peak[1];
+        eng->boost_rpm[1] = center;
         num = x << 12;
         if (prod < 0) {
             prod += 4095;
         }
-        eng->scale[1] = num / (int)(prod >> 12);
+        eng->boost_falloff[1] = num / (int)(prod >> 12);
     }
 }
 
 /* Engine torque curve: built from the car's rpm and torque points, then sampled for the dyno chart. */
 
-/* curve_eval_i32 reads the head; xs are revolutions per second in q12, ys torque. */
-typedef struct EnginePhys {
-    short count;
-    signed char extrap_lo;
-    signed char extrap_hi;
-    int *x_ptr;
-    int *y_ptr;
-    int xs[16];
-    int ys[16];
-    unsigned short max_rpm;
-    unsigned short min_rpm;
-    int engine_brake_slope;
-} EnginePhys;
-
-struct TurboCarSpec;
-struct TurboEngineCurve;
-void engine_init_turbo_curve(struct TurboCarSpec *, struct TurboEngineCurve *, void *);
-int engine_calc_boost_clamped(EngineCurve *eng, short rpm0, short rpm1);
-
-void engine_build_torque_curve(CarSpec *car, EnginePhys *eng, void *ctx)
+void engine_build_torque_curve(CarSpec *car, EngineCurve *eng, void *ctx)
 {
     int i;
 
@@ -152,7 +112,7 @@ void engine_build_torque_curve(CarSpec *car, EnginePhys *eng, void *ctx)
 
     for (i = 0; i < eng->count; i++) {
         short rpm = car->curve_rpm[i] * 100;
-        int clamped = engine_calc_boost_clamped((EngineCurve *)eng, rpm, rpm);
+        int clamped = engine_calc_boost_clamped(eng, rpm, rpm);
         int boost = engine_calc_turbo_boost(eng, rpm, rpm);
         int ratio = (clamped << 12) / boost;
         eng->ys[i] = FMUL(ratio, eng->ys[i]);
@@ -174,7 +134,7 @@ typedef struct SignedDynoCurve {
 
 int curve_eval_i32(LinearCurve *c, int x);
 
-void engine_sample_dyno(EnginePhys *eng, SignedDynoCurve *out)
+void engine_sample_dyno(EngineCurve *eng, SignedDynoCurve *out)
 {
     int peak_power;
     int peak_power_rpm;

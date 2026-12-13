@@ -144,11 +144,9 @@ typedef struct {
 #define speedUnit g_gtmain_eu_speed_unit_flag
 #endif
 
-int rotate_meter_point(short *point, int angle, int x0, int y0);
 struct GraphState;
-int font_print_string(int ot, int x, int y, int text);
 
-void draw_meter(int ctx, int x, int y, char *car)
+void draw_meter(int ctx, int x, int y, CarSlot *car)
 {
     unsigned int *ot = (unsigned int *)ctx;
     DisplayInput *input = (DisplayInput *)car;

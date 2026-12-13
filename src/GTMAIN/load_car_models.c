@@ -1,11 +1,12 @@
 #include "heap.h"
+#include "archive_io.h"
 #include "car_model_load.h"
 #include "gtmain_internal.h"
 
 extern int g_gtmain_car_tex_file_id_base;
 
 int car_assign_asset_slots(CarModelLoadEntry *slots, int count, int *ids, int *tags, int *id_count, int *tag_count);
-void model_set_relocate(char *, unsigned int);
+void model_set_relocate(char *base, unsigned int clut);
 
 int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *tex_stage_buf)
 {
@@ -43,7 +44,7 @@ int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *te
         for (i = 0; i < uniq_cnt; i++) {
             int id = sorted[i];
             int file_id = id + g_gtmain_car_tex_file_id_base;
-            CarTexFile *loaded = car_archive_load_entry(file_id * 2, tex_stage_buf, 0);
+            CarTexture *loaded = car_archive_load_entry(file_id * 2, tex_stage_buf, 0);
             int tex_slot = -1;
             void *dst_buf;
 
@@ -55,8 +56,8 @@ int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *te
                         car_upload_texture(loaded, tex_slot);
                     }
                     entries[j].tex_idx = tex_slot;
-                    entries[j].blk1 = loaded->blk1;
-                    entries[j].blk0 = loaded->blk0;
+                    entries[j].blk1 = loaded->header.blk1;
+                    entries[j].blk0 = loaded->header.blk0;
                     pal = pal_tbl[entries[j].pal_idx];
                     car_upload_clut(loaded, pal, entries[j].color);
                     entries[j].pal_idx = pal;
@@ -86,9 +87,7 @@ int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *te
 /* Reads the header of the car archive into buf, keeping the header pointer for
    car_archive_load_entry. */
 
-void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
-
-void load_car_archive_header(int buf, int size)
+void load_car_archive_header(void *buf, int size)
 {
-    g_gtmain_car_loader_entry_id = archive_read_header(g_gtmain_car_loader_file_id, (int)g_gtmain_car_loader_offset, buf, size);
+    g_gtmain_car_loader_entry_id = archive_read_header(g_gtmain_car_loader_file_id, &g_gtmain_car_loader_offset, buf, size);
 }

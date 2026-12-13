@@ -1,12 +1,9 @@
 /* Read an archive's header: the fixed part and its entry table. */
-#include <sys/types.h>
-#include <libcd.h>
-#include "archive.h"
+#include "archive_cd.h"
+#include "archive_io.h"
 
 void *heap_alloc(unsigned int size);
 void *crt_memcpy(void *dst, const void *src, unsigned int n);
-int cd_find_file(char *, void *);
-int cd_read_sync(void *, int, unsigned int);
 
 void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size)
 {

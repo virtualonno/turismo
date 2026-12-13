@@ -1,4 +1,5 @@
 #include "car_record.h"
+#include "part_table.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtos_internal.h"
@@ -32,12 +33,7 @@ struct PartSlotState {
     unsigned char flags;
     char *label;
 };
-struct PartSlot {
-    short part;
-    char *label;
-};
-
-void tune_populate_part_slots(struct PartSlotState *state, struct PartSlot *slots, int slotCount, int category)
+void tune_populate_part_slots(struct PartSlotState *state, struct PartLabel *slots, int slotCount, int category)
 {
     int i;
     int car;

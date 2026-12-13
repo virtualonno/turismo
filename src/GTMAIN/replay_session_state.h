@@ -5,7 +5,7 @@ typedef struct {
     unsigned char id;
     unsigned char colour;
     short w[96];
-} CarData;
+} ReplayCarData;
 
 typedef struct {
     char c[9];
@@ -20,7 +20,7 @@ typedef struct {
     short s1;
     char text0[96];
     char text1[96];
-    CarData car;
+    ReplayCarData car;
     ReplayModeTag tag;
     unsigned char b815;
     unsigned char mode;
@@ -38,7 +38,7 @@ typedef struct {
     unsigned char sub;
     unsigned char opt;
     unsigned char pad;
-    CarData car;
+    ReplayCarData car;
 #if defined(VERSION_US) || defined(VERSION_EU)
     char before_save_padding[38];
 #else

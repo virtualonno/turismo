@@ -13,11 +13,7 @@ extern struct RaceResultLabel g_gtmain_press_any_button_label;
 extern struct RaceResultLabel g_gtmain_license_pass_fail_labels[];
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-int font_print_string(int ot, int x, int y, int text);
 char *format_race_time(char *buf, unsigned int time_ms);
-#ifdef VERSION_WEST
-int font_string_width(int font, char *s);
-#endif
 
 int draw_license_result_screen(void)
 {
@@ -55,16 +51,11 @@ int draw_license_result_screen(void)
 }
 
 extern char g_gtmain_car_slots[];
-void draw_meter(int ctx, int x, int y, char *car);
-void draw_lap_time_banner(void);
-struct BannerRenderCtx;
-void draw_race_status_banner(int ot, int y, struct BannerRenderCtx *context);
-void draw_race_title_countdown(int ot, int y, int caption);
 
 void draw_license_test_hud(void)
 {
     int ot;
-    int v2;
+    struct CarSlot *car;
 
     ot = (int)g_gtmain_ot_cur_prio2_hud;
     draw_race_title_countdown(ot, 0x44, -1);
@@ -76,13 +67,13 @@ void draw_license_test_hud(void)
     draw_lap_time_list(ot, 0x10, 0x26);
 #endif
     draw_lap_time_banner();
-    v2 = (int)g_gtmain_car_slots;
+    car = (struct CarSlot *)g_gtmain_car_slots;
 #ifdef VERSION_EU
-    draw_meter(ot, 0xee, 0x9e, v2);
+    draw_meter(ot, 0xee, 0x9e, car);
 #else
-    draw_meter(ot, 0xee, 0x96, v2);
+    draw_meter(ot, 0xee, 0x96, car);
 #endif
-    draw_race_status_banner(ot, 0x44, v2);
+    draw_race_status_banner(ot, 0x44, car);
 }
 
 enum {
@@ -238,10 +229,10 @@ void license_set_title(void)
 {
 #if defined(VERSION_US) || defined(VERSION_EU)
     crt_sprintf_gtos_alias(g_gtmain_license_title_buf, "%s/%s-%d", g_gtmain_str_license_prefix, k_gtmain_license_class_codes[g_gtmain_active_series_or_license_class], g_gtmain_active_round_or_license_test + 1);
-    set_race_title_text((int)g_gtmain_license_title_buf);
+    set_race_title_text(g_gtmain_license_title_buf);
 #else
     crt_sprintf_gtos_alias(g_gtmain_jp_license_title_buf, "License %s-%d", k_gtmain_license_class_codes[g_gtmain_active_series_or_license_class], g_gtmain_active_round_or_license_test + 1);
-    set_race_title_text((int)g_gtmain_jp_license_title_buf);
+    set_race_title_text(g_gtmain_jp_license_title_buf);
 #endif
 }
 

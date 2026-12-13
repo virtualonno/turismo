@@ -94,22 +94,22 @@ void update_wheel_offsets(CarPhys *car)
     int front_x, front_y, rear_x, rear_y;
     int front_side_x, front_side_y, rear_side_x, rear_side_y;
 
-    front_z_prod = car->axis_x[2] * cfg->c0c;
+    front_z_prod = car->axis_x[2] * cfg->front_axle_arm;
     if (front_z_prod < 0) front_z_prod += 4095;
 
-    rear_z_prod = car->axis_x[2] * cfg->c0e;
+    rear_z_prod = car->axis_x[2] * cfg->rear_axle_arm;
     front_z = front_z_prod >> 12;
     if (rear_z_prod < 0) rear_z_prod += 4095;
 
-    front_side_z_prod = car->axis_y[2] * cfg->c18;
+    front_side_z_prod = car->axis_y[2] * cfg->front_half_track;
     rear_z = rear_z_prod >> 12;
     if (front_side_z_prod < 0) front_side_z_prod += 4095;
 
-    rear_side_z_prod = car->axis_y[2] * cfg->c1a;
+    rear_side_z_prod = car->axis_y[2] * cfg->rear_half_track;
     front_side_z = front_side_z_prod >> 12;
     if (rear_side_z_prod < 0) rear_side_z_prod += 4095;
 
-    front_x_prod = car->axis_x[0] * car->cfg.c0c;
+    front_x_prod = car->axis_x[0] * car->cfg.front_axle_arm;
     rear_side_z = rear_side_z_prod >> 12;
     planar = &car->cfg;
 
@@ -120,31 +120,31 @@ void update_wheel_offsets(CarPhys *car)
 
     if (front_x_prod < 0) front_x_prod += 4095;
 
-    front_y_prod = car->axis_x[1] * planar->c0c;
+    front_y_prod = car->axis_x[1] * planar->front_axle_arm;
     front_x = front_x_prod >> 12;
     if (front_y_prod < 0) front_y_prod += 4095;
 
-    rear_x_prod = car->axis_x[0] * planar->c0e;
+    rear_x_prod = car->axis_x[0] * planar->rear_axle_arm;
     front_y = front_y_prod >> 12;
     if (rear_x_prod < 0) rear_x_prod += 4095;
 
-    rear_y_prod = car->axis_x[1] * planar->c0e;
+    rear_y_prod = car->axis_x[1] * planar->rear_axle_arm;
     rear_x = rear_x_prod >> 12;
     if (rear_y_prod < 0) rear_y_prod += 4095;
 
-    front_side_x_prod = car->axis_y[0] * planar->c18;
+    front_side_x_prod = car->axis_y[0] * planar->front_half_track;
     rear_y = rear_y_prod >> 12;
     if (front_side_x_prod < 0) front_side_x_prod += 4095;
 
-    front_side_y_prod = car->axis_y[1] * planar->c18;
+    front_side_y_prod = car->axis_y[1] * planar->front_half_track;
     front_side_x = front_side_x_prod >> 12;
     if (front_side_y_prod < 0) front_side_y_prod += 4095;
 
-    rear_side_x_prod = car->axis_y[0] * planar->c1a;
+    rear_side_x_prod = car->axis_y[0] * planar->rear_half_track;
     front_side_y = front_side_y_prod >> 12;
     if (rear_side_x_prod < 0) rear_side_x_prod += 4095;
 
-    rear_side_y_prod = car->axis_y[1] * planar->c1a;
+    rear_side_y_prod = car->axis_y[1] * planar->rear_half_track;
     rear_side_x = rear_side_x_prod >> 12;
     if (rear_side_y_prod < 0) rear_side_y_prod += 4095;
     rear_side_y = rear_side_y_prod >> 12;
@@ -175,14 +175,14 @@ void build_wheel_surface_queries(CarSlot *cars, int count)
         CarCfg *cfg = &car->cfg;
         int ax, ay, bx, by, cx, cy, dx, dy;
 
-        { int t = car->axis_x[0]; t *= cfg->c0c; if (t < 0) t += 4095; ax = t >> 12; }
-        { int t = car->axis_x[1]; t *= cfg->c0c; if (t < 0) t += 4095; ay = t >> 12; }
-        { int t = car->axis_x[0]; t *= cfg->c0e; if (t < 0) t += 4095; bx = t >> 12; }
-        { int t = car->axis_x[1]; t *= cfg->c0e; if (t < 0) t += 4095; by = t >> 12; }
-        { int t = car->axis_y[0]; t *= cfg->c18; if (t < 0) t += 4095; cx = t >> 12; }
-        { int t = car->axis_y[1]; t *= cfg->c18; if (t < 0) t += 4095; cy = t >> 12; }
-        { int t = car->axis_y[0]; t *= cfg->c1a; if (t < 0) t += 4095; dx = t >> 12; }
-        { int t = car->axis_y[1]; t *= cfg->c1a; if (t < 0) t += 4095; dy = t >> 12; }
+        { int t = car->axis_x[0]; t *= cfg->front_axle_arm; if (t < 0) t += 4095; ax = t >> 12; }
+        { int t = car->axis_x[1]; t *= cfg->front_axle_arm; if (t < 0) t += 4095; ay = t >> 12; }
+        { int t = car->axis_x[0]; t *= cfg->rear_axle_arm; if (t < 0) t += 4095; bx = t >> 12; }
+        { int t = car->axis_x[1]; t *= cfg->rear_axle_arm; if (t < 0) t += 4095; by = t >> 12; }
+        { int t = car->axis_y[0]; t *= cfg->front_half_track; if (t < 0) t += 4095; cx = t >> 12; }
+        { int t = car->axis_y[1]; t *= cfg->front_half_track; if (t < 0) t += 4095; cy = t >> 12; }
+        { int t = car->axis_y[0]; t *= cfg->rear_half_track; if (t < 0) t += 4095; dx = t >> 12; }
+        { int t = car->axis_y[1]; t *= cfg->rear_half_track; if (t < 0) t += 4095; dy = t >> 12; }
 
         car->w[0].offset_x = ax - cx;
         car->w[0].offset_y = ay - cy;

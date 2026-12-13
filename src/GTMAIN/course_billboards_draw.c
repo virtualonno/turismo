@@ -14,8 +14,8 @@ typedef struct BillboardRenderCtx {
     char pad2a[184 - 42];
     BillboardVec v[4];
     char after_verts_padding[920 - 216];
-    short f920;
-    unsigned short f922;
+    short billboard_axis_y;
+    unsigned short billboard_axis_x;
     char pad39c[940 - 924];
     unsigned short *fog_lut;
     unsigned int *tex_tbl;
@@ -38,8 +38,8 @@ void *draw_course_billboards(BillboardRenderCtx *ctx, void *poly_ptr, int count)
         return poly;
     }
     {
-        int a = ctx->f920 << 16;
-        unsigned int b = ctx->f922;
+        int a = ctx->billboard_axis_y << 16;
+        unsigned int b = ctx->billboard_axis_x;
         __asm__ volatile (".set push\n\t.set noreorder\n\tctc2 %0, $8\n\t.set pop" : : "r"(b));
         __asm__ volatile (".set push\n\t.set noreorder\n\tctc2 %0, $9\n\t.set pop" : : "r"(a));
         __asm__ volatile (".set push\n\t.set noreorder\n\tctc2 %0, $10\n\tctc2 %0, $11\n\tctc2 %0, $12\n\t.set pop" : : "r"(0));

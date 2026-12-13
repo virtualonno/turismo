@@ -1,6 +1,36 @@
 #ifndef CLIP_POLY_CTX_H
 #define CLIP_POLY_CTX_H
 
+typedef union {
+    unsigned int w;
+    struct {
+        unsigned char r, g, b, code;
+    } c;
+} ClipColor;
+
+typedef struct {
+    union {
+        struct {
+            short x;
+            short y;
+            short z;
+            short pad;
+        } s;
+        unsigned int w[2];
+    } pos;
+    unsigned int sxy;
+    union {
+        struct {
+            unsigned short u;
+            unsigned short v;
+        } s;
+        unsigned int w;
+    } uv;
+    ClipColor rgb;
+    short dist[5];
+    unsigned short outcode;
+} FrustumClipVert;
+
 typedef struct ClipPolyCtx {
     int before_near_z_padding[2];
     unsigned short near_z;
@@ -15,7 +45,7 @@ typedef struct ClipPolyCtx {
     int mv_mat[5];
     int light_mat[5];
     int color_mat[5];
-    unsigned int rgb_code;
+    ClipColor color;
     int pad_a0;
     unsigned short clut;
     unsigned short tpage;
@@ -34,5 +64,10 @@ typedef struct ClipPolyCtx {
     FrustumClipVert *buf_b[15];
     FrustumClipVert verts[1];
 } ClipPolyCtx;
+
+int clip_poly_flat(ClipPolyCtx *ctx);
+int clip_poly_ft(ClipPolyCtx *ctx);
+int clip_poly_g(ClipPolyCtx *ctx);
+int clip_poly_gt(ClipPolyCtx *ctx);
 
 #endif

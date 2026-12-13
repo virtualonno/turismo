@@ -35,12 +35,6 @@ enum {
     PAD_CODE_STICK_R_Y = 19
 };
 
-/* The button code bound to each of the nine driving actions. */
-struct PadBindings {
-    unsigned char button[9];
-};
-
-/* Steering center/dead-zone/lock and accel/brake pedal endpoints for the neGcon. */
 struct NegconAxisCalib {
     unsigned char steer_center;
     unsigned char steer_dead_zone;
@@ -52,12 +46,12 @@ struct NegconAxisCalib {
 };
 
 struct AnalogPadConfig {
-    struct PadBindings bindings;
+    PadActionMap bindings;
     struct NegconAxisCalib calib;
 };
 
 struct NegconConfig {
-    struct PadBindings bindings;
+    PadActionMap bindings;
     char axis[6];
 };
 
@@ -65,12 +59,12 @@ struct NegconConfig {
    the analog pad's and neGcon's axis settings. */
 struct PadConfig {
     unsigned char initialized;
-    struct PadBindings digital;
+    PadActionMap digital;
     struct AnalogPadConfig analog;
     struct NegconConfig negcon;
 };
 
-extern struct PadBindings k_gtos_default_digital_ctrl_cfg;
+extern PadActionMap k_gtos_default_digital_ctrl_cfg;
 extern struct AnalogPadConfig k_gtos_default_analog_ctrl_cfg;
 extern struct NegconConfig k_gtos_default_negcon_ctrl_cfg;
 

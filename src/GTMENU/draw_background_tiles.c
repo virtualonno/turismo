@@ -1,4 +1,5 @@
 #include "gtmenu_internal.h"
+#include "page_background.h"
 
 typedef union {
     struct {
@@ -6,14 +7,6 @@ typedef union {
     } s;
     unsigned int packed;
 } BgTilePair;
-
-typedef struct MenuBgFadeState {
-    signed char state;
-    signed char flag;
-    short timer;
-} MenuBgFadeState;
-
-extern MenuBgFadeState g_gtmenu_bg_fade_state;
 
 void draw_background_tiles(int unused, short y_off)
 {

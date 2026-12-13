@@ -1,3 +1,5 @@
+#include "gtos_internal.h"
+#include "menu_sfx.h"
 /* Memory-card menu screens, state transitions, and prompt handlers. */
 #if !defined(VERSION_US) && !defined(VERSION_EU)
 #define GTOS_MC_JOINED
@@ -27,13 +29,6 @@ extern char k_gtos_mc_jp_str_finish[];
 extern char k_gtos_mc_jp_str_retry[];
 extern char k_gtos_mc_jp_str_overwrite[];
 #endif
-extern char k_gtmain_mc_save_game_label[];
-extern unsigned short g_mc_port_state;
-extern char g_gtmain_mc_slot_change_active;
-extern struct MemoryCardState g_gtos_mc_op_ctx;
-int mc_screen_update(void);
-int mc_screen_draw(unsigned int *ot, int x, int y, int state, int bright);
-int mc_screen_enter_us(void);
 
 static struct GTScreenDescriptor s_mc_screen_desc = {
     0x200, k_gtmain_mc_save_game_label, mc_screen_update, mc_screen_draw,
@@ -63,16 +58,13 @@ asm(
     "\t.globl\tg_gtmain_mc_dialog_sel_3\ng_gtmain_mc_dialog_sel_3 = g_gtmain_mc_choice_yes_no + 12\n"
 );
 
-void menu_play_sfx(int);
 void choice_open_first_gtos(Choice *);
 void choice_open_second_gtos(Choice *);
 void setting_load_list_init(char *);
 void setting_save_list_build(char *);
 void setting_name_open(char *, int);
-int replay_list_build(char *, int, int, int, int, int);
 void replay_blocks_init(char *, int);
 void replay_name_open(void);
-int mc_step(void);
 
 enum {
     MC_SCR_JP_SELECT_SLOT = 0x00,
@@ -138,11 +130,11 @@ void mc_enter_state(int state)
         mc->status = MC_PORT_JP_BUSY;
         break;
     case MC_SCR_JP_NO_SPACE:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_1);
         mc->help_msgs = mc_slot_change_cancel_help;
     case MC_SCR_JP_CARD_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_1);
         mc->help_msgs = mc_slot_change_cancel_help;
         break;
@@ -159,7 +151,7 @@ void mc_enter_state(int state)
         mc->help_msgs = mc_slot_change_cancel_help;
         break;
     case MC_SCR_JP_FORMAT_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_1);
         mc->help_msgs = mc_slot_change_cancel_help;
         break;
@@ -171,7 +163,7 @@ void mc_enter_state(int state)
         mc->help_msgs = mc_slot_change_end_help;
         break;
     case MC_SCR_JP_SAVE_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_2);
         mc->help_msgs = mc_resave_help;
         break;
@@ -186,12 +178,12 @@ void mc_enter_state(int state)
         break;
     case MC_SCR_JP_LOAD_READ_ERROR:
     case MC_SCR_JP_LOAD_DATA_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_2);
         mc->help_msgs = mc_reload_help;
         break;
     case MC_SCR_JP_NO_FILE:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_1);
         mc->help_msgs = mc_slot_change_cancel_help;
         break;
@@ -209,17 +201,17 @@ void mc_enter_state(int state)
         setting_name_open(mc->buf, mc->replay_size_or_slot);
         break;
     case MC_SCR_JP_SETTING_READ_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_2);
         mc->help_msgs = mc_retry_help;
         break;
     case MC_SCR_JP_SETTING_SAVE_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_2);
         mc->help_msgs = mc_resave_help;
         break;
     case MC_SCR_JP_REPLAY_SAVE_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_2);
         mc->help_msgs = mc_resave_help;
         break;
@@ -249,7 +241,7 @@ void mc_enter_state(int state)
         break;
     case MC_SCR_JP_SETTING_CORRUPT_OVERWRITE:
     case MC_SCR_JP_REPLAY_CORRUPT_OVERWRITE:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
     case MC_SCR_JP_OVERWRITE_CONFIRM:
         choice_open_second_gtos(&g_gtmain_mc_dialog_choices_2);
         mc->help_msgs = mc_overwrite_help;
@@ -288,7 +280,6 @@ void mc_update_status(void)
 #include "mc_screen_enums.h"
 #include "memory_card_state.h"
 #include "gt_crt.h"
-#include "gtos_internal.h"
 
 /* Memory-card state for loading a replay file as a ghost, with the target exec mode, run mode and course. */
 #include <sys/types.h>
@@ -318,11 +309,6 @@ void mc_setup_game_data(int is_load, void (*vsync_func)(void), void (*draw_func)
 #include "memory_card_state.h"
 
 extern char mc_setting_title[];
-extern int g_gtos_mc_busy_vsync_cb;
-extern char g_gtos_mc_save_area[];
-extern struct MemoryCardState g_gtos_mc_op_ctx;
-extern int g_gtos_mc_draw_cb;
-int menu_screen_noop(void);
 
 enum {
     MC_SETTING_SETUP_MODE_SETTING = 2
@@ -381,7 +367,6 @@ static void mc_setup_ghost_load(void (*vsync_func)(void), void (*draw_func)(int,
 }
 /* Memory-card state for loading a replay. */
 extern int g_gtos_mc_op_replay_size;
-extern char g_gtmain_mc_replay_submode;
 
 void mc_setup_replay_load(void (*vsync_func)(void), void (*draw_func)(int, int, int, int))
 {
@@ -396,7 +381,6 @@ void mc_setup_replay_load(void (*vsync_func)(void), void (*draw_func)(int, int, 
     g_gtmain_mc_replay_submode = MC_REPLAY_OP_LOAD;
     *(short *)&g_gtos_mc_op_replay_size = MC_SLOT_UNSET;
 }
-extern char mc_replay_title[20];
 extern int g_gtos_mc_op_exec_mode;
 extern int g_gtos_mc_op_mode_detail;
 extern int g_gtos_mc_op_course_id;

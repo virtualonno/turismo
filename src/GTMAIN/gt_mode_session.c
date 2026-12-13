@@ -456,7 +456,6 @@ void run_gt_mode_session(void)
 #include "total_time.h"
 #include "lap_times.h"
 #include "course_indices.h"
-#include "game_mode.h"
 #include "gt_crt.h"
 
 typedef struct {

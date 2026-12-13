@@ -1,12 +1,6 @@
 #include "gtmain_internal.h"
 #include "car_physics.h"
 
-void finish_input_recording(void);
-void snapshot_race_standings(void);
-void sort_championship_standings(void);
-int choice_box_update_input(void);
-int choice_box_confirm_pressed(void);
-
 enum {
     CHAMP_FINISH_QUALIFY_BANNER = 6,
     CHAMP_FINISH_QUALIFY_REVEAL = 7,
@@ -98,17 +92,14 @@ void championship_finish_update(void)
 }
 
 #ifndef VERSION_WEST
-const unsigned char replay_label[8] = "REPLAY";
-const unsigned char next_label[8] = "NEXT";
+const char replay_label[8] = "REPLAY";
+const char next_label[8] = "NEXT";
 #endif
-void draw_race_standings(int ot, int y, int rows);
 #ifdef VERSION_EU
 void draw_result_banner(int ot, int caption, int bar_color);
 #else
 void draw_result_banner(int ot, int caption, int shade);
 #endif
-void draw_two_choice_boxes(void *ot, void *left_label, void *right_label);
-void draw_choice_footer_bar(int ot);
 
 void championship_result_draw(void *ot, int page, int prompt)
 {
@@ -135,11 +126,7 @@ void championship_result_draw(void *ot, int page, int prompt)
 
 extern char g_gtmain_car_slots[];
 void draw_wheel_icon(unsigned int *ot, int x, int y, CarSlot *car);
-void draw_lap_time_banner(void);
-void draw_caption(int ot, int y, int color, int index);
-void draw_race_times(int ot);
 int draw_race_hud(int ot);
-void draw_championship_start_caption(int ot, int y, int stage, int second_line);
 
 void championship_draw(void)
 {

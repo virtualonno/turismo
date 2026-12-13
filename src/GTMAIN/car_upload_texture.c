@@ -4,7 +4,7 @@
 #include "car_model_load.h"
 #include "gtmain_internal.h"
 /* Uploads a car texture file's 64x256 image (at +0x60) to VRAM texture page tpage. */
-void car_upload_texture(unsigned char *tex, int tpage)
+void car_upload_texture(CarTexture *tex, int tpage)
 {
     RECT rect;
 
@@ -13,11 +13,11 @@ void car_upload_texture(unsigned char *tex, int tpage)
     rect.w = 0x40;
     rect.h = 0x100;
     DrawSync(0);
-    LoadImage(&rect, (u_long *)((CarTexture *)tex)->image);
+    LoadImage(&rect, (u_long *)tex->image);
     DrawSync(0);
 }
 
-void car_upload_clut(unsigned char *tex, int clut, int clut_index)
+void car_upload_clut(CarTexture *tex, int clut, int clut_index)
 {
     RECT rect;
 
@@ -26,6 +26,6 @@ void car_upload_clut(unsigned char *tex, int clut, int clut_index)
     rect.w = 0x40;
     rect.h = 4;
     DrawSync(0);
-    LoadImage(&rect, (u_long *)((CarTexture *)tex)->clut[clut_index]);
+    LoadImage(&rect, (u_long *)tex->clut[clut_index]);
     DrawSync(0);
 }

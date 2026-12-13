@@ -1,6 +1,7 @@
 #include "psx_hw.h"
 #include <sys/types.h>
 #include <libgte.h>
+#include "archive_io.h"
 #include "car_physics.h"
 #include "engine_curve.h"
 #include "gt_crt.h"
@@ -325,8 +326,6 @@ static void reset_engine_bank_cache(void)
     g_gtmain_car_engine_loaded_ids[3] = -1;
 }
 
-int archive_read_entry();
-
 /* Loads engine sound bank `index` of the sound archive into the race primitive pool,
    copies its head to bank, relocates both to spu_addr and uploads its samples there. */
 struct EngineSampleBank *load_engine_audio_bank(struct EngineSampleBank *bank, int spu_addr, int header, int base_sector, int index)
@@ -335,7 +334,7 @@ struct EngineSampleBank *load_engine_audio_bank(struct EngineSampleBank *bank, i
     struct EngineSampleBank *loaded;
 
     path = sound_archive_path();
-    loaded = (struct EngineSampleBank *)archive_read_entry(path, header, base_sector, index, (int)g_gtmain_race_prim_pool_0, 0);
+    loaded = (struct EngineSampleBank *)archive_read_entry((char *)path, (ArchiveHeader *)header, base_sector, index, g_gtmain_race_prim_pool_0, 0);
     crt_memcpy(bank, loaded, loaded->header_size);
     engine_bank_relocate(loaded, spu_addr);
     engine_bank_relocate(bank, spu_addr);

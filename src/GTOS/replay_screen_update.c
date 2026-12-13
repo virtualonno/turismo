@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "scroll_menu.h"
 #include "gt_screen_descriptor.h"
 #include "gtos_internal.h"
@@ -8,10 +9,7 @@ static struct ScrollMenu replay_menu;
 extern void *k_gtos_demo_replay_screen_desc[];
 /* Keep int g/b here: unsigned char parameters add an andi 0xff at the call sites. */
 void draw_menu_background(int ot, int x, int y, int r, int g, int b);
-void shell_xa_poll(void);
-void kanji_enable(void);
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
-void menu_play_sfx(int);
 void mc_setup_replay_load(void (*)(void), void (*)(int, int, int, int));
 void mc_setup_replay_save(int, int, int, int, int, int, int, int, void (*)(void), void (*)(int, int, int, int));
 
@@ -41,29 +39,29 @@ int replay_screen_update(void)
         switch (scroll_menu_input(&replay_menu, (unsigned short *)(input + 2))) {
         case SCROLL_MENU_CANCEL:
         case REPLAY_MENU_EXIT:
-            menu_play_sfx(2);
+            menu_play_sfx(MENU_SFX_BACK);
             result = 1;
             break;
         case REPLAY_MENU_LOAD:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_setup_replay_load(shell_xa_poll, replay_mc_bg_draw);
             menu_stack_push(&g_gtos_mc_screen_desc);
             result = 3;
             break;
         case REPLAY_MENU_EDIT_TITLE:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_setup_replay_save(0, 2, 0, 0, 0, 0, 0, 0, shell_xa_poll, replay_mc_bg_draw);
             menu_stack_push(&g_gtos_mc_screen_desc);
             result = 3;
             break;
         case REPLAY_MENU_DELETE:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_setup_replay_save(0, 1, 0, 0, 0, 0, 0, 0, shell_xa_poll, replay_mc_bg_draw);
             menu_stack_push(&g_gtos_mc_screen_desc);
             result = 3;
             break;
         case REPLAY_MENU_DEMONSTRATION:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             mc_setup_replay_load(shell_xa_poll, replay_mc_bg_draw);
             menu_stack_push((struct GTScreenDescriptor *)k_gtos_demo_replay_screen_desc);
             result = 3;
@@ -71,7 +69,7 @@ int replay_screen_update(void)
         case SCROLL_MENU_NONE:
             break;
         default:
-            menu_play_sfx(4);
+            menu_play_sfx(MENU_SFX_SELECT);
             menu_stack_push(&g_gtos_exit_screen);
             result = 3;
             break;
@@ -177,7 +175,6 @@ void *g_gtos_replay_theater_screen[7] = {
     (void *)menu_screen_noop,
     (void *)0xf,
 };
-void shell_xa_play(int track_id);
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 
 int replay_screen_enter(void)

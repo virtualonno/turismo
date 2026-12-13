@@ -1,7 +1,4 @@
 #if defined(VERSION_US) || defined(VERSION_EU)
-#ifndef GTMAIN_INTERNAL_H
-extern signed char blink_on;
-#endif
 extern char g_gtos_replay_selected_blocks_eu[];
 extern signed char g_gtmain_eu_mc_replay_max_blocks;
 extern char g_gtmain_eu_mc_replay_blocks_hdr[];

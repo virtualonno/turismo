@@ -1,14 +1,10 @@
 #include "course_block_types.h"
 
-struct CourseBlockCam;
-struct CourseBlockTarget;
-void setup_course_block_matrix(struct CourseBlockCam *c, struct CourseBlockTarget *t);
 int clip_poly_flat(void *ctx);
 int clip_poly_g(void *ctx);
 int clip_poly_gt(void *ctx);
 struct BillboardRenderCtx;
 void *draw_course_billboards(struct BillboardRenderCtx *ctx, void *poly_ptr, int count);
-int draw_course_light_flares(CourseBlockRenderCtx *ctx, void *poly_ptr, int count);
 
 /* Local COP2 hardware helpers (static inline avoids duplicated macro bodies
  * across translation units while preserving exact noreorder hazard pairings). */
@@ -242,27 +238,20 @@ static __inline__ void course_clip_store_v012_pos(GtVec3Word *sv0, GtVec3Word *s
 #define BBOX4_CHECK(sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject) \
     BBOX4_CHECK_CORE(sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject, (flg) |= (cap - span))
 
-/* Load both high halves for the LWR merges with UVs: LWL puts the
- * low half (CLUT) on top, while a plain word load keeps the texture page. */
-#define LOAD_SUBDIV_TEX(page, clut, word) do { \
-    __asm__ volatile ("lwl %0, %1" : "=&r"(clut) : "m"(((const unsigned char *)&(word))[1])); \
-    (page) = (word); \
-} while (0)
-
 void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod)
 {
     int pass_shift_s;
     unsigned int pass_subdiv_or_hdr;
     int pass_gt4_flg;
-    int pass_and_flags;
+    int clip_intersection;
     int pass_md;
     void *pass_ot;
-    int pass_count_g4_ft4;
+    int quad_count;
     unsigned int pass_nofog;
     int pass_shift;
-    void *pass_v1;
-    int pass_flg;
-    unsigned int pass_hdr;
+    SVECTOR *prefetched_vertex;
+    int quad_flags;
+    unsigned int next_header;
     unsigned int pass_hdr_nofog;
     int pass_count_flg;
     unsigned short *fog_lut_shared;
@@ -273,20 +262,20 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
     int pass_flg_near_z;
     unsigned int pass_ft4_hdr_ot_bias;
     unsigned int pass_24_u;
-    unsigned int *pass_ot_22;
+    unsigned int *quad_ot;
     SVECTOR *pass_v_25;
     unsigned int pass_w1_17;
     void *pass_19_f3_ft4;
-    int pass_shift_21;
-    int pass_near_z_6;
-    int pass_opz_first;
+    int tri_depth_shift;
+    int tri_near_z;
+    int quad_area1;
     pass_w1_17 = (unsigned int)(&obj->main_mesh);
     if (lod != 0) {
         pass_w1_17 = (unsigned int)(obj->lod_mesh);
     }
     ctx->obj = obj;
     ctx->verts = ((CourseBlockMesh *)pass_w1_17)->verts;
-    setup_course_block_matrix(ctx, obj);
+    setup_course_block_matrix((struct CourseBlockCam *)ctx, (struct CourseBlockTarget *)obj);
     { void *p0 = ((CourseBlockMesh *)pass_w1_17)->polys; ctx->poly_ptr = p0; }
 
     /* 1. POLY_F3 */
@@ -296,6 +285,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
         pass_count_flg = ((CourseBlockMesh *)pass_w1_17)->n_f3;
         ctx->mesh = (CourseBlockMesh *)pass_w1_17;
         if ((unsigned short)pass_count_flg != 0) {
+            SVECTOR *f3_v2;
             POLY_F3 *pkt = (POLY_F3 *)ctx->pkt;
             unsigned int hdr = poly->hdr;
             SVECTOR *verts = ctx->verts;
@@ -303,12 +293,12 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
             SVECTOR *v1;
             idx = (hdr & 0x1ff) << 3; pass_24_u = (unsigned int)COURSE_CLIP_VERT_AT_OFF(verts, idx);
             idx = (hdr >> 6) & 0xff8; v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-            idx = (hdr >> 15) & 0xff8; pass_w1_17 = (unsigned int)(COURSE_CLIP_VERT_AT_OFF(verts, idx));
+            idx = (hdr >> 15) & 0xff8; f3_v2 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
             for (; pass_count_flg != 0; poly++) {
                     int sz1, sz2, sz3, opz, cull, cmp;
                     unsigned int w1;
                     unsigned int *ot_e;
-                    GTE_LOAD_V012(v1, (SVECTOR *)pass_24_u, (SVECTOR *)pass_w1_17);
+                    GTE_LOAD_V012(v1, (SVECTOR *)pass_24_u, f3_v2);
                     pass_count_flg--;
                     cur_hdr = hdr;
                     GTE_RTPT();
@@ -317,13 +307,13 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     idx = (hdr & 0x1ff) << 3;
                     __asm__ volatile ("" : "=r"(idx) : "0"(idx));
                     verts = ctx->verts;
-                    pass_near_z_6 = ctx->near_z;
-                    pass_shift_21 = ctx->pos_shift;
+                    tri_near_z = ctx->near_z;
+                    tri_depth_shift = ctx->pos_shift;
                     pass_24_u = (unsigned int)COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     idx = (hdr >> 6) & 0xff8;
                     v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     idx = (hdr >> 15) & 0xff8;
-                    pass_w1_17 = (unsigned int)(COURSE_CLIP_VERT_AT_OFF(verts, idx));
+                    f3_v2 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     pass_flg_near_z = course_clip_read_flag();
                     GTE_MFC2(17, sz1);
                     GTE_MFC2(18, sz2);
@@ -337,7 +327,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     cmp = sz1 < sz3;
                     pass_shift &= 0x30;
                     if (cmp) sz1 = sz3;
-                    if (sz1 >= pass_near_z_6) {
+                    if (sz1 >= tri_near_z) {
                         unsigned int nofog = 0x08000000;
                         GTE_MFC2(24, opz);
                         cull = opz & (int)cur_hdr;
@@ -350,7 +340,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                         }
                         if (cull >= 0) {
                             int fog;
-                            sz1 >>= pass_shift_21;
+                            sz1 >>= tri_depth_shift;
                             nofog &= w1;
                             if (sz1 >= 4096) sz1 = 4095;
                             fog = 0;
@@ -373,7 +363,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                 ctx->save_hdr = hdr;
                                 ctx->save_v0 = (SVECTOR *)pass_24_u;
                                 ctx->save_v1 = v1;
-                                ctx->save_v2 = (SVECTOR *)pass_w1_17;
+                                ctx->save_v2 = f3_v2;
                                 ctx->clip_ot = ot_e;
                                 ctx->clip_pkt = pkt;
                                 ctx->u184.clip_nverts = 3;
@@ -386,7 +376,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                 hdr = ctx->save_hdr;
                                 pass_24_u = (unsigned int)ctx->save_v0;
                                 v1 = ctx->save_v1;
-                                pass_w1_17 = (unsigned int)(ctx->save_v2);
+                                f3_v2 = ctx->save_v2;
                             } else {
                                 pkt->tag = 0x04000000;
                                 GTE_SWC2_V(22, pkt->r0);
@@ -416,11 +406,11 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
         unsigned int idx;
         SVECTOR *v0;
         SVECTOR *v1;
-        pass_hdr = ((CoursePolyFlat *)pass_24_u)->hdr;
+        next_header = ((CoursePolyFlat *)pass_24_u)->hdr;
         verts = ctx->verts;
-        idx = (pass_hdr & 0x1ff) << 3; v0 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-        idx = (pass_hdr >> 6) & 0xff8; v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-        idx = (pass_hdr >> 15) & 0xff8; v2 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+        idx = (next_header & 0x1ff) << 3; v0 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+        idx = (next_header >> 6) & 0xff8; v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+        idx = (next_header >> 15) & 0xff8; v2 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
         if ((int)pass_v_25 != 0) {
             do {
                 int rtps_flag, sz2, sz4, opz1, opz2, cull, cmp;
@@ -435,10 +425,10 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                 GTE_LWC2_V3_SAVE0_POS(v1, v2, v0, ctx->scratch.clip.v[1].pos);
                 verts = ctx->verts;
                 __asm__ volatile ("" : "=r"(verts) : "0"(verts));
-                cur_hdr = pass_hdr;
+                cur_hdr = next_header;
                 GTE_RTPT();
                 pass_w1_17 = ((CoursePolyFlat *)pass_24_u)->w1;
-                pass_hdr = ((CoursePolyFlat *)pass_24_u)[1].hdr;
+                next_header = ((CoursePolyFlat *)pass_24_u)[1].hdr;
                 {
                     unsigned int *v3 = (unsigned int *)&verts[pass_w1_17 & 0x1ff];
                     v3_w0 = v3[0];
@@ -446,13 +436,13 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                 }
                 GTE_SWC2_V(12, ctx->scratch.clip.v[1].scr.sxy);
                 GTE_SWC2_V(12, pkt->x1);
-                pass_flg = course_clip_read_flag();
+                quad_flags = course_clip_read_flag();
                 pass_flg_near_z = ctx->near_z;
                 __asm__ ("" : "=r"(pass_flg_near_z) : "0"(pass_flg_near_z));
                 pass_v_25 = (SVECTOR *)((int)pass_v_25 - 1);
                 GTE_NCLIP();
-                idx = (pass_hdr & 0x1ff) << 3; v0 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-                idx = (pass_hdr >> 6) & 0xff8; v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+                idx = (next_header & 0x1ff) << 3; v0 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+                idx = (next_header >> 6) & 0xff8; v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                 COURSE_CLIP_MT_V0_READ_OPZ(v3_w0, v3_w1, opz1);
                 GTE_MFC2(17, sz1);
                 GTE_MFC2(18, sz2);
@@ -466,9 +456,9 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                 cmp = sz1 < sz3;
                 ot_bias &= 0x30;
                 if (cmp) sz1 = sz3;
-                idx = (pass_hdr >> 15) & 0xff8; v2 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+                idx = (next_header >> 15) & 0xff8; v2 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                 COURSE_CLIP_LD_RGB_READ_FLG_SZ3(((CoursePolyFlat *)pass_24_u), rtps_flag, sz4);
-                pass_flg |= rtps_flag;
+                quad_flags |= rtps_flag;
                 cmp = sz1 < sz4;
                 GTE_NCLIP();
                 opz1 = -opz1;
@@ -480,7 +470,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     ot = ctx->ot;
                     GTE_MFC2(24, opz2);
                     cull &= opz2;
-                    if (pass_flg < 0) {
+                    if (quad_flags < 0) {
                         cull = 0;
                         if ((int)cur_hdr < 0) {
                             COURSE_CLIP_STORE_V12_POS(ctx->scratch.clip.v[2].pos, ctx->scratch.clip.v[0].pos);
@@ -504,11 +494,11 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                         GTE_DPCS();
                         BBOX4_CHECK(ctx->scratch.clip.v[0].scr.c.sx, ctx->scratch.clip.v[1].scr.c.sx, ctx->scratch.clip.v[2].scr.c.sx, ctx->scratch.clip.v[3].scr.c.sx,
                                     ctx->scratch.clip.v[0].scr.c.sy, ctx->scratch.clip.v[1].scr.c.sy, ctx->scratch.clip.v[2].scr.c.sy, ctx->scratch.clip.v[3].scr.c.sy,
-                                    pass_flg, continue);
-                        if (pass_flg < 0) {
+                                    quad_flags, continue);
+                        if (quad_flags < 0) {
                             ctx->poly_ptr = (void *)pass_24_u;
                             ctx->save_count = (int)pass_v_25;
-                            ctx->save_hdr = pass_hdr;
+                            ctx->save_hdr = next_header;
                             ctx->save_v0 = v0;
                             ctx->save_v1 = v1;
                             ctx->save_v2 = v2;
@@ -521,7 +511,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                             pkt = (POLY_F4 *)ctx->clip_pkt_out;
                             pass_24_u = (unsigned int)ctx->poly_ptr;
                             pass_v_25 = (SVECTOR *)ctx->save_count;
-                            pass_hdr = ctx->save_hdr;
+                            next_header = ctx->save_hdr;
                             v0 = ctx->save_v0;
                             v1 = ctx->save_v1;
                             v2 = ctx->save_v2;
@@ -552,34 +542,35 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
         poly = (CoursePolyG3 *)ctx->poly_ptr;
         ctx->mesh = (CourseBlockMesh *)pass_w1_17;
         if ((unsigned short)pass_count_flg != 0) {
+            SVECTOR *g3_v2;
             POLY_G3 *pkt = (POLY_G3 *)ctx->pkt;
             unsigned int idx;
             SVECTOR *v1;
-            pass_hdr = poly->hdr;
+            next_header = poly->hdr;
             verts = ctx->verts;
-            idx = (pass_hdr & 0x1ff) << 3; pass_24_u = (unsigned int)COURSE_CLIP_VERT_AT_OFF(verts, idx);
-            idx = (pass_hdr >> 6) & 0xff8; v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-            idx = (pass_hdr >> 15) & 0xff8; pass_w1_17 = (unsigned int)(COURSE_CLIP_VERT_AT_OFF(verts, idx));
+            idx = (next_header & 0x1ff) << 3; pass_24_u = (unsigned int)COURSE_CLIP_VERT_AT_OFF(verts, idx);
+            idx = (next_header >> 6) & 0xff8; v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+            idx = (next_header >> 15) & 0xff8; g3_v2 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
             for (; pass_count_flg != 0; poly++) {
                     int sz1, sz2, sz3, opz, cull, cmp;
                     unsigned int w1;
                     unsigned int *ot_e;
-                    GTE_LOAD_V012(v1, (SVECTOR *)pass_24_u, (SVECTOR *)pass_w1_17);
+                    GTE_LOAD_V012(v1, (SVECTOR *)pass_24_u, g3_v2);
                     pass_count_flg--;
-                    cur_hdr = pass_hdr;
+                    cur_hdr = next_header;
                     GTE_RTPT();
-                    pass_hdr = poly[1].hdr;
+                    next_header = poly[1].hdr;
                     w1 = poly->w1;
-                    idx = (pass_hdr & 0x1ff) << 3;
+                    idx = (next_header & 0x1ff) << 3;
                     __asm__ volatile ("" : "=r"(idx) : "0"(idx));
                     verts = ctx->verts;
-                    pass_near_z_6 = ctx->near_z;
-                    pass_shift_21 = ctx->pos_shift;
+                    tri_near_z = ctx->near_z;
+                    tri_depth_shift = ctx->pos_shift;
                     pass_24_u = (unsigned int)COURSE_CLIP_VERT_AT_OFF(verts, idx);
-                    idx = (pass_hdr >> 6) & 0xff8;
+                    idx = (next_header >> 6) & 0xff8;
                     v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-                    idx = (pass_hdr >> 15) & 0xff8;
-                    pass_w1_17 = (unsigned int)(COURSE_CLIP_VERT_AT_OFF(verts, idx));
+                    idx = (next_header >> 15) & 0xff8;
+                    g3_v2 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     pass_flg_near_z = course_clip_read_flag();
                     GTE_MFC2(17, sz1);
                     GTE_MFC2(18, sz2);
@@ -593,7 +584,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     cmp = sz1 < sz3;
                     pass_shift_s &= 0x30;
                     if (cmp) sz1 = sz3;
-                    if (sz1 >= pass_near_z_6) {
+                    if (sz1 >= tri_near_z) {
                         unsigned int nofog = 0x08000000;
                         GTE_MFC2(24, opz);
                         cull = opz & (int)cur_hdr;
@@ -607,7 +598,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                         if (cull >= 0) {
                             int fog;
                             unsigned int c0;
-                            sz1 >>= pass_shift_21;
+                            sz1 >>= tri_depth_shift;
                             nofog &= w1;
                             if (sz1 >= 4096) sz1 = 4095;
                             fog = 0;
@@ -628,10 +619,10 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                             if (pass_flg_near_z < 0) {
                                 ctx->poly_ptr = poly;
                                 ctx->save_count = pass_count_flg;
-                                ctx->save_hdr = pass_hdr;
+                                ctx->save_hdr = next_header;
                                 ctx->save_v0 = (SVECTOR *)pass_24_u;
                                 ctx->save_v1 = v1;
-                                ctx->save_v2 = (SVECTOR *)pass_w1_17;
+                                ctx->save_v2 = g3_v2;
                                 ctx->clip_ot = ot_e;
                                 ctx->clip_pkt = pkt;
                                 ctx->u184.clip_nverts = 3;
@@ -644,10 +635,10 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                 pkt = (POLY_G3 *)ctx->clip_pkt_out;
                                 poly = (CoursePolyG3 *)ctx->poly_ptr;
                                 pass_count_flg = ctx->save_count;
-                                pass_hdr = ctx->save_hdr;
+                                next_header = ctx->save_hdr;
                                 pass_24_u = (unsigned int)ctx->save_v0;
                                 v1 = ctx->save_v1;
-                                pass_w1_17 = (unsigned int)(ctx->save_v2);
+                                g3_v2 = ctx->save_v2;
                             } else {
                                 pkt->tag = 0x06000000;
                                 GTE_SWC2_V(20, pkt->r0);
@@ -672,19 +663,20 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
     {
         SVECTOR *verts;
         CoursePolyG4 *poly;
-        pass_count_g4_ft4 = ((CourseBlockMesh *)pass_w1_17)->n_g4;
+        quad_count = ((CourseBlockMesh *)pass_w1_17)->n_g4;
         poly = (CoursePolyG4 *)ctx->poly_ptr;
         ctx->mesh = (CourseBlockMesh *)pass_w1_17;
-        if ((unsigned short)pass_count_g4_ft4 != 0) {
+        if ((unsigned short)quad_count != 0) {
+            SVECTOR *g4_v1;
             PktG4 *pkt = (PktG4 *)ctx->pkt;
             unsigned int idx;
             SVECTOR *v0;
             hdr_shared = poly->hdr;
             verts = ctx->verts;
             v0 = &verts[hdr_shared & 0x1ff];
-            idx = (hdr_shared >> 6) & 0xff8; pass_v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+            idx = (hdr_shared >> 6) & 0xff8; g4_v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
             idx = (hdr_shared >> 15) & 0xff8; pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-            if (pass_count_g4_ft4 != 0) {
+            if (quad_count != 0) {
                 do {
                     int rtps_flag, sz2, sz4, opz1, opz2, cull, cmp;
                     int sz1;
@@ -694,7 +686,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     unsigned int v3_w1;
                     unsigned int *ot;
                     unsigned int *ot_e;
-                    GTE_LWC2_V3_SAVE0_POS((SVECTOR *)pass_v1, pass_v_25, v0, ctx->scratch.clip.v[1].pos);
+                    GTE_LWC2_V3_SAVE0_POS(g4_v1, pass_v_25, v0, ctx->scratch.clip.v[1].pos);
                     verts = ctx->verts;
                     __asm__ volatile ("" : "=r"(verts) : "0"(verts));
                     cur_hdr = hdr_shared;
@@ -708,13 +700,13 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     }
                     GTE_SWC2_V(12, ctx->scratch.clip.v[1].scr.sxy);
                     GTE_SWC2_V(12, pkt->p.x1);
-                    pass_flg = course_clip_read_flag();
+                    quad_flags = course_clip_read_flag();
                     pass_count_flg = ctx->near_z;
                     __asm__ ("" : "=r"(pass_count_flg) : "0"(pass_count_flg));
-                    pass_count_g4_ft4--;
+                    quad_count--;
                     GTE_NCLIP();
                     v0 = &verts[hdr_shared & 0x1ff];
-                    idx = (hdr_shared >> 6) & 0xff8; pass_v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+                    idx = (hdr_shared >> 6) & 0xff8; g4_v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     COURSE_CLIP_MT_V0_READ_OPZ(v3_w0, v3_w1, opz1);
                     GTE_MFC2(17, sz1);
                     GTE_MFC2(18, sz2);
@@ -730,7 +722,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     if (cmp) sz1 = sz3;
                     idx = (hdr_shared >> 15) & 0xff8; pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     COURSE_CLIP_LD_RGB_READ_FLG_SZ3(poly, rtps_flag, sz4);
-                    pass_flg |= rtps_flag;
+                    quad_flags |= rtps_flag;
                     cmp = sz1 < sz4;
                     GTE_NCLIP();
                     opz1 = -opz1;
@@ -742,7 +734,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                         ot = ctx->ot;
                         GTE_MFC2(24, opz2);
                         cull &= opz2;
-                        if (pass_flg < 0) {
+                        if (quad_flags < 0) {
                             cull = 0;
                             if ((int)cur_hdr < 0) {
                                 COURSE_CLIP_STORE_V12_POS(ctx->scratch.clip.v[2].pos, ctx->scratch.clip.v[0].pos);
@@ -776,13 +768,13 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                             pkt->w.rgb0 = c0;
                             BBOX4_CHECK(ctx->scratch.clip.v[0].scr.c.sx, ctx->scratch.clip.v[1].scr.c.sx, ctx->scratch.clip.v[2].scr.c.sx, ctx->scratch.clip.v[3].scr.c.sx,
                                         ctx->scratch.clip.v[0].scr.c.sy, ctx->scratch.clip.v[1].scr.c.sy, ctx->scratch.clip.v[2].scr.c.sy, ctx->scratch.clip.v[3].scr.c.sy,
-                                        pass_flg, continue);
-                            if (pass_flg < 0) {
+                                        quad_flags, continue);
+                            if (quad_flags < 0) {
                                 ctx->poly_ptr = poly;
-                                ctx->save_count = pass_count_g4_ft4;
+                                ctx->save_count = quad_count;
                                 ctx->save_hdr = hdr_shared;
                                 ctx->save_v0 = v0;
-                                ctx->save_v1 = (SVECTOR *)pass_v1;
+                                ctx->save_v1 = g4_v1;
                                 ctx->save_v2 = pass_v_25;
                                 ctx->clip_ot = ot_e;
                                 ctx->clip_pkt = pkt;
@@ -794,10 +786,10 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                 clip_poly_g(ctx);
                                 pkt = (PktG4 *)ctx->clip_pkt_out;
                                 poly = (CoursePolyG4 *)ctx->poly_ptr;
-                                pass_count_g4_ft4 = ctx->save_count;
+                                quad_count = ctx->save_count;
                                 hdr_shared = ctx->save_hdr;
                                 v0 = ctx->save_v0;
-                                pass_v1 = ctx->save_v1;
+                                g4_v1 = ctx->save_v1;
                                 pass_v_25 = ctx->save_v2;
                             } else {
                                 pkt->p.tag = 0x08000000;
@@ -813,7 +805,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                         }
                     }
                     }
-                      } while (poly++, pass_count_g4_ft4 != 0);       }
+                      } while (poly++, quad_count != 0);       }
             pass_w1_17 = (unsigned int)(ctx->mesh);
             ctx->poly_ptr = poly;
             ctx->pkt = pkt;
@@ -856,8 +848,8 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     idx = (hdr & 0x1ff) << 3;
                     __asm__ volatile ("" : "=r"(idx) : "0"(idx));
                     verts = ctx->verts;
-                    pass_near_z_6 = ctx->near_z;
-                    pass_shift_21 = ctx->pos_shift;
+                    tri_near_z = ctx->near_z;
+                    tri_depth_shift = ctx->pos_shift;
                     pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     idx = (hdr >> 6) & 0xff8;
                     v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
@@ -876,7 +868,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     cmp = sz1 < sz3;
                     ot_bias &= 0x30;
                     if (cmp) sz1 = sz3;
-                    if (sz1 >= pass_near_z_6) {
+                    if (sz1 >= tri_near_z) {
                                             unsigned int nofog = 0x08000000;
                                             GTE_MFC2(24, opz);
                                             cull = opz & (int)cur_hdr;
@@ -895,7 +887,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                                 unsigned int uv1;
                                                 unsigned int uv2;
                                                 CourseTexEntry *tt;
-                                                sz1 >>= pass_shift_21;
+                                                sz1 >>= tri_depth_shift;
                                                 nofog &= pass_nofog;
                                                 if (sz1 >= 4096) sz1 = 4095;
                                                 fog = 0;
@@ -967,7 +959,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                         COURSE_CLIP_LOAD_SUBDIV_POS(sc->scratch.subdiv_v[0].pos);
                         {                            int n;
 
-                            pass_and_flags = 0xffff;
+                            clip_intersection = 0xffff;
                             vpool = ctx->scratch.subdiv_v;
                             GTE_RTPS();
                             max_z = 0;
@@ -1015,7 +1007,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                         if (c1r) min_z = ir3;
                                         {
                                             int c2r = max_z < ir3;
-                                            pass_and_flags &= sf_u;
+                                            clip_intersection &= sf_u;
                                             if (c2r) max_z = ir3;
                                         }
                                     }
@@ -1027,7 +1019,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                             pass_subdiv_or_hdr = sc->subdiv_max_depth;
                             depth = 0;
                             {
-                                int chk = pass_and_flags & 0x1f;
+                                int chk = clip_intersection & 0x1f;
                                 if (chk == 0) {
                                     chk = max_z - min_z;
                                     pass_subdiv_or_hdr++;
@@ -1162,13 +1154,14 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                             f2 = (unsigned short)tv2->flags;
                                             child--;
                                             if (((f2 & (f0 & f1)) & 0x1f) == 0) {
+                                                int can_subdivide;
                                                 int any_ovf;
                                                 pass_md = sc->subdiv_max_depth;
                                                 any_ovf = (f2 | (f0 | f1)) & 0x20;
-                                                pass_and_flags = depth < pass_md;
+                                                can_subdivide = depth < pass_md;
                                                 if (any_ovf != 0) {
                                                     pstack[3] = tv0;
-                                                    if (pass_and_flags) {
+                                                    if (can_subdivide) {
                                                     ft3_subdiv_push:
                                                         pstack += 3;
                                                         vpool += 3;
@@ -1205,7 +1198,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                                         if (sub_opz < 0) sub_opz = -sub_opz;
                                                         thresh = thresh < sub_opz;
                                                         pstack[3] = tv0;
-                                                        thresh &= pass_and_flags;
+                                                        thresh &= can_subdivide;
                                                         if (thresh != 0) {
                                                             goto ft3_subdiv_push;
                                                         }
@@ -1271,12 +1264,11 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
     }
 
     /* 6. POLY_FT4 */
-    pass_count_g4_ft4 = ((CourseBlockMesh *)pass_w1_17)->n_ft4;
+    quad_count = ((CourseBlockMesh *)pass_w1_17)->n_ft4;
     pass_24_u = (unsigned int)ctx->poly_ptr;
     ctx->mesh = (CourseBlockMesh *)pass_w1_17;
-    if ((unsigned short)pass_count_g4_ft4 != 0) {
+    if ((unsigned short)quad_count != 0) {
         int near_or_clut;
-        int flag_or_edge;
         int near_or_height;
         PktFT4 *pkt = (PktFT4 *)ctx->pkt;
         SVECTOR *verts = ctx->verts;
@@ -1285,8 +1277,8 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
         pass_ft4_hdr_ot_bias = ((CoursePolyFlat *)pass_24_u)->hdr;
         idx = (pass_ft4_hdr_ot_bias & 0x1ff) << 3; pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
         idx = (pass_ft4_hdr_ot_bias >> 6) & 0xff8; pass_ot = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-        idx = (pass_ft4_hdr_ot_bias >> 15) & 0xff8; pass_v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-        if (pass_count_g4_ft4 != 0) {
+        idx = (pass_ft4_hdr_ot_bias >> 15) & 0xff8; prefetched_vertex = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+        if (quad_count != 0) {
             do {
                 int flg;
                 int rtps_flag, sz1, sz2, sz3, sz4, cull, cmp;
@@ -1295,7 +1287,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                 unsigned int v3_w0;
                 unsigned int v3_w1;
                 unsigned int *ot_e;
-                GTE_LWC2_V3_SAVE0_POS((SVECTOR *)pass_ot, (SVECTOR *)pass_v1, pass_v_25, ctx->scratch.subdiv_v[1].pos);
+                GTE_LWC2_V3_SAVE0_POS((SVECTOR *)pass_ot, prefetched_vertex, pass_v_25, ctx->scratch.subdiv_v[1].pos);
                 verts = ctx->verts;
                 __asm__ volatile ("" : "=r"(verts) : "0"(verts));
                 cur_hdr = pass_ft4_hdr_ot_bias;
@@ -1312,11 +1304,11 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                 flg = course_clip_read_flag();
                 near_or_height = ctx->near_z;
                 __asm__ ("" : "=r"(near_or_height) : "0"(near_or_height));
-                pass_count_g4_ft4--;
+                quad_count--;
                 GTE_NCLIP();
                 idx = (pass_ft4_hdr_ot_bias & 0x1ff) << 3; pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                 idx = (pass_ft4_hdr_ot_bias >> 6) & 0xff8; pass_ot = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-                COURSE_CLIP_MT_V0_READ_OPZ(v3_w0, v3_w1, pass_opz_first);
+                COURSE_CLIP_MT_V0_READ_OPZ(v3_w0, v3_w1, quad_area1);
                 GTE_MFC2(17, sz1);
                 GTE_MFC2(18, sz2);
                 GTE_MFC2(19, sz3);
@@ -1329,18 +1321,18 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                 cmp = sz1 < sz3;
                 ot_bias &= 0x30;
                 if (cmp) sz1 = sz3;
-                idx = (pass_ft4_hdr_ot_bias >> 15) & 0xff8; pass_v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+                idx = (pass_ft4_hdr_ot_bias >> 15) & 0xff8; prefetched_vertex = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                 COURSE_CLIP_LD_RGB_READ_FLG_SZ3(((CoursePolyFlat *)pass_24_u), rtps_flag, sz4);
                 flg |= rtps_flag;
                 cmp = sz1 < sz4;
                 GTE_NCLIP();
-                pass_opz_first = -pass_opz_first;
+                quad_area1 = -quad_area1;
                 if (cmp) sz1 = sz4;
                 cmp = sz1 < near_or_height; if (!cmp) {
                                         unsigned int nofog = 0x08000000;
                                         sz1 >>= pass_md;
-                                        cull = (int)cur_hdr & pass_opz_first;
-                                        pass_ot_22 = ctx->ot;
+                                        cull = (int)cur_hdr & quad_area1;
+                                        quad_ot = ctx->ot;
                                         __asm__ ("" : : : "$23");
                                         GTE_MFC2(24, pass_gt4_flg);
                                         cull &= pass_gt4_flg;
@@ -1370,17 +1362,17 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                             GTE_SWC2_V(13, ctx->scratch.subdiv_v[0].scr.sxy);
                                             GTE_SWC2_V(14, ctx->scratch.subdiv_v[3].scr.sxy);
                                             course_clip_set_ir0(fog);
-                                            ot_e = pass_ot_22 + ot_bias;
+                                            ot_e = quad_ot + ot_bias;
                                             GTE_DPCS();
                                             {
                                                 unsigned int ti;
                                                 tt = ctx->tex_table;
                                                 ti = pass_w1_17 << 9;
-                                                if (pass_opz_first < 0) pass_opz_first = -pass_opz_first;
+                                                if (quad_area1 < 0) quad_area1 = -quad_area1;
                                                 te = &tt[ti >> 18];
                                                 if (pass_gt4_flg < 0) pass_gt4_flg = -pass_gt4_flg;
                                             }
-                                            area = pass_opz_first + pass_gt4_flg;
+                                            area = quad_area1 + pass_gt4_flg;
                                             uvp = te->lo;
                                             if (te->area_thresh < (unsigned int)area) {
                                                 uvp = te->hi;
@@ -1406,11 +1398,11 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                                     }
                                                     sc = ctx;
                                                     ctx->poly_ptr = (void *)pass_24_u;
-                                                ctx->save_count = pass_count_g4_ft4;
+                                                ctx->save_count = quad_count;
                                                 ctx->save_hdr = pass_ft4_hdr_ot_bias;
                                                 ctx->save_v0 = pass_v_25;
                                                 ctx->save_v1 = (SVECTOR *)pass_ot;
-                                                ctx->save_v2 = (SVECTOR *)pass_v1;
+                                                ctx->save_v2 = prefetched_vertex;
                                                 ctx->clip_ot = ot_e;
                                                 ctx->clip_pkt = pkt;
                                                 ctx->u184.subdiv_thresh = 2048;
@@ -1433,7 +1425,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     {                            int n;
                         int ir3;
 
-                        pass_and_flags = 0xffff;
+                        clip_intersection = 0xffff;
                         vpool = ctx->scratch.subdiv_v;
                         GTE_RTPS();
                         {
@@ -1457,8 +1449,9 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                             ctx->subdiv_rgb = srgb & (unsigned int)ir3;
                         }
                         do {
+                            int projection_flags_ft4;
                             int f, c;
-                            flag_or_edge = course_clip_read_flag();
+                            projection_flags_ft4 = course_clip_read_flag();
                             GTE_SWC2_V(14, vpool->scr.sxy);
                             GTE_MFC2(11, ir3);
                             COURSE_CLIP_LOAD_SUBDIV_POS(vpool[1].pos);
@@ -1473,7 +1466,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                             if (sy_shared < 0) f |= 8;
                             c = near_or_height < sy_shared;
                             f |= c << 4;
-                            if (flag_or_edge < 0) f |= 0x20;
+                            if (projection_flags_ft4 < 0) f |= 0x20;
                             {
                                 unsigned int sf_u;
                                 pool_flags_shared = f;
@@ -1484,7 +1477,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                     if (c1r) min_z = ir3;
                                     {
                                         int c2r = max_z < ir3;
-                                        pass_and_flags &= sf_u;
+                                        clip_intersection &= sf_u;
                                         if (c2r) max_z = ir3;
                                     }
                                 }
@@ -1496,7 +1489,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                         pass_subdiv_or_hdr = sc->subdiv_max_depth;
                         depth = 0;
                         {
-                            int chk = pass_and_flags & 0x1f;
+                            int chk = clip_intersection & 0x1f;
                             if (chk == 0) {
                                 chk = max_z - min_z;
                                 pass_subdiv_or_hdr++;
@@ -1575,10 +1568,11 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                     vpool -= 5;
                                 }
                                 {
+                                    int edge_index;
                                     unsigned int tpage_hi;
                                     subdiv_cp = sc->clip_pkt_out;
                                     LOAD_SUBDIV_TEX(tpage_hi, near_or_clut, sc->clip_tex.word);
-                                    flag_or_edge = 3;
+                                    edge_index = 3;
                                     do {
                                         CourseBlockSubdivVert *vb;
                                         CourseBlockSubdivVert *va;
@@ -1586,8 +1580,8 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                         vb = pstack[1];
                                         va = pstack[0];
                                         vc = &vpool[1];
-                                        if (flag_or_edge == 0) vb = pstack[-3];
-                                        flag_or_edge--;
+                                        if (edge_index == 0) vb = pstack[-3];
+                                        edge_index--;
                                         if (((va->flags | vb->flags | vc->flags) & 0x20) == 0) {
                                             int sub_opz;
                                             unsigned int sub_uv2;
@@ -1621,7 +1615,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                         }
                                         vpool++;
                                         pstack++;
-                                    } while (flag_or_edge >= 0);
+                                    } while (edge_index >= 0);
                                     sc->clip_pkt_out = subdiv_cp;
                                     pstack -= 4;
                                     vpool -= 4;
@@ -1744,11 +1738,11 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     pkt = (PktFT4 *)sc->clip_pkt_out;
                 }
                                                 pass_24_u = (unsigned int)ctx->poly_ptr;
-                                                pass_count_g4_ft4 = ctx->save_count;
+                                                quad_count = ctx->save_count;
                                                 pass_ft4_hdr_ot_bias = ctx->save_hdr;
                                                 pass_v_25 = ctx->save_v0;
                                                 pass_ot = ctx->save_v1;
-                                                pass_v1 = ctx->save_v2;
+                                                prefetched_vertex = ctx->save_v2;
                                                 }
                                             } else {
                                                 pkt->p.tag = 0x09000000;
@@ -1765,7 +1759,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                             }
                                         }
                                     }
-                   } while (pass_24_u = (unsigned int)((CoursePolyFlat *)pass_24_u + 1), pass_count_g4_ft4 != 0);      }
+                   } while (pass_24_u = (unsigned int)((CoursePolyFlat *)pass_24_u + 1), quad_count != 0);      }
         pass_w1_17 = (unsigned int)(ctx->mesh);
         ctx->poly_ptr = (void *)pass_24_u;
         ctx->pkt = pkt;
@@ -1786,14 +1780,14 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
             hdr_shared = poly->hdr;
             verts = ctx->verts;
             idx = (hdr_shared & 0x1ff) << 3; pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-            idx = (hdr_shared >> 6) & 0xff8; pass_v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+            idx = (hdr_shared >> 6) & 0xff8; prefetched_vertex = COURSE_CLIP_VERT_AT_OFF(verts, idx);
             idx = (hdr_shared >> 15) & 0xff8; v2 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
             for (; pass_24_u != 0; poly++) {                    int near_z; int sz1, sz2, sz3, cull, cmp;
                     int opz;
                     int ot_bias;
                     int shift;
                     unsigned int *ot_e;
-                    GTE_LOAD_V012((SVECTOR *)pass_v1, pass_v_25, v2);
+                    GTE_LOAD_V012(prefetched_vertex, pass_v_25, v2);
                     pass_24_u--;
                     cur_hdr = hdr_shared;
                     GTE_RTPT();
@@ -1806,7 +1800,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     shift = ctx->pos_shift;
                     pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     idx = (hdr_shared >> 6) & 0xff8;
-                    pass_v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
+                    prefetched_vertex = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     idx = (hdr_shared >> 15) & 0xff8;
                     v2 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     gte_flag = course_clip_read_flag();
@@ -1878,7 +1872,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                 ctx->save_count = pass_24_u;
                                 ctx->save_hdr = hdr_shared;
                                 ctx->save_v0 = pass_v_25;
-                                ctx->save_v1 = (SVECTOR *)pass_v1;
+                                ctx->save_v1 = prefetched_vertex;
                                 ctx->save_v2 = v2;
                                 ctx->clip_ot = ot_e;
                                 ctx->clip_pkt = pkt;
@@ -1902,7 +1896,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                 pass_24_u = ctx->save_count;
                                 hdr_shared = ctx->save_hdr;
                                 pass_v_25 = ctx->save_v0;
-                                pass_v1 = ctx->save_v1;
+                                prefetched_vertex = ctx->save_v1;
                                 v2 = ctx->save_v2;
                             } else {
                                 pkt->p.tag = 0x09000000;
@@ -1973,7 +1967,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     GTE_NCLIP();
                     idx = (pass_hdr_nofog & 0x1ff) << 3; pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     idx = (pass_hdr_nofog >> 6) & 0xff8; v1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-                    COURSE_CLIP_MT_V0_READ_OPZ(v3_w0, v3_w1, pass_opz_first);
+                    COURSE_CLIP_MT_V0_READ_OPZ(v3_w0, v3_w1, quad_area1);
                     GTE_MFC2(17, sz1);
                     GTE_MFC2(18, sz2);
                     GTE_MFC2(19, sz3);
@@ -1991,13 +1985,13 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     pass_gt4_flg |= rtps_flag;
                     cmp = sz1 < sz4;
                     GTE_NCLIP();
-                    pass_opz_first = -pass_opz_first;
+                    quad_area1 = -quad_area1;
                     if (cmp) sz1 = sz4;
                     if (sz1 >= near_z) {
                         unsigned int nofog = 0x08000000;
                         sz1 >>= pass_md;
-                        cull = (int)pass_subdiv_or_hdr & pass_opz_first;
-                        pass_ot_22 = ctx->ot;
+                        cull = (int)pass_subdiv_or_hdr & quad_area1;
+                        quad_ot = ctx->ot;
                         GTE_MFC2(24, near_z);
                         cull &= near_z;
                         if (pass_gt4_flg < 0) {
@@ -2027,18 +2021,18 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                             GTE_SWC2_V(13, ctx->scratch.clip.v[0].scr.sxy);
                             GTE_SWC2_V(14, ctx->scratch.clip.v[3].scr.sxy);
                             course_clip_set_ir0(fog);
-                            ot_e = pass_ot_22 + ot_bias;
+                            ot_e = quad_ot + ot_bias;
                             GTE_DPCS();
                             {
                                 unsigned int ti;
                                 tt = ctx->tex_table;
                                 ti = pass_24_u << 9;
-                                if (pass_opz_first < 0) pass_opz_first = -pass_opz_first;
+                                if (quad_area1 < 0) quad_area1 = -quad_area1;
                                 te = &tt[ti >> 18];
                                 if (near_z < 0) near_z = -near_z;
                             }
                             uvp = te->lo;
-                            sz2 = pass_opz_first + near_z;
+                            sz2 = quad_area1 + near_z;
                             if (te->area_thresh < (unsigned int)sz2) {
                                 uvp = te->hi;
                             }

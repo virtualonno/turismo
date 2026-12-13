@@ -23,8 +23,4 @@ asm("\t.globl\tk_gtmain_replay_event_type_ptrs\nk_gtmain_replay_event_type_ptrs 
 
 void *k_gtmain_exec_stack_top = (void *)0x801fff00u;
 
-signed char k_atan2_octant_xor[8] = { 0, -1, -1, 0, -1, 0, 0, -1 };
-
-short k_atan2_octant_offset[8] = {
-    0, 1025, 2049, 1024, 1, -1024, -2048, -1023,
-};
+#include "trig_atan2_octants.inc"

@@ -1,3 +1,4 @@
+#include "car_physics.h"
 #include "total_time.h"
 #include "lap_times.h"
 #include "race_timing.h"
@@ -6,16 +7,9 @@
 extern short g_gtmain_car0_lap_count;
 extern char g_gtmain_car_slots[];
 
-typedef struct {
-    char before_speed_padding[76];
-    short f4c;
-    char before_lap_start_padding[6];
-    int f54;
-} TimeRecord;
-
 void update_race_timers(void)
 {
-    TimeRecord *record = (TimeRecord *)g_gtmain_car_slots;
+    CarSlot *player = (CarSlot *)g_gtmain_car_slots;
     int count = g_gtmain_car0_lap_count;
     int limit = g_gtmain_race_lap_limit;
 
@@ -26,14 +20,14 @@ void update_race_timers(void)
     if (count < limit) {
 #ifdef VERSION_EU
         set_total_time(g_gtmain_race_clock_ticks);
-        set_current_lap_time(g_gtmain_race_clock_ticks - record->f54);
+        set_current_lap_time(g_gtmain_race_clock_ticks - player->phys.lap_start_time);
 #else
         set_total_time((unsigned int)g_gtmain_race_clock_ticks / 3);
-        set_current_lap_time((unsigned int)g_gtmain_race_clock_ticks / 3 - record->f54);
+        set_current_lap_time((unsigned int)g_gtmain_race_clock_ticks / 3 - player->phys.lap_start_time);
 #endif
     }
     if (g_gtmain_finish_phase == 0) {
-        int value = record->f4c;
+        int value = player->phys.speedometer;
         if (g_gtmain_session_max_speed < value)
             g_gtmain_session_max_speed = value;
     }

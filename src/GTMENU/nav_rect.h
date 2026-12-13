@@ -1,14 +1,11 @@
 #ifndef GTMENU_NAV_RECT_H
 #define GTMENU_NAV_RECT_H
 
+#include "page_rect.h"
+
 /* Cursor navigation: a list of 50 8-byte rects the cursor moves between,
  * and the cursor position saved with it (offsets 404 and 406). */
-typedef struct {
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-} NavRect;
+typedef PageRect NavRect;
 
 typedef struct {
     int count;

@@ -36,9 +36,9 @@ int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
                     result = current;
                     break;
                 }
-                menu_play_sfx(6);
+                menu_play_sfx(MENU_SFX_ERROR);
             }
-            current = menu_step_cursor(keys[2] | keys[4], current, m->count, 16, 64, 0, m->wrap);
+            current = menu_step_cursor(keys[2] | keys[4], current, m->count, 16, 64, MENU_SFX_CURSOR, m->wrap);
             m->selected = current;
         } while (0);
     }

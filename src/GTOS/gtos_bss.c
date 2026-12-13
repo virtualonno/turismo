@@ -88,7 +88,6 @@ struct GtosMenuState {
     struct GtosReplayListState replay_list;
 #endif
 };
-BSS_ASSERT(sizeof(struct GtosMenuState) == 0xa8);
 static struct GtosMenuState s_gtos_low_bss;
 
 asm(

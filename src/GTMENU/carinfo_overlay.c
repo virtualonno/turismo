@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "carinfo.h"
 #include "region.h"
 #include "gt_crt.h"
@@ -41,7 +42,6 @@ static __inline__ int is_imperial_units(void)
 void draw_logo(int ot, int spriteX, int spriteY);
 int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-int get_front_ot(void);
 int car_preview_get_color_gtmenu(int car_slot);
 int car_preview_color_count_gtmenu(int car_slot);
 
@@ -224,13 +224,9 @@ void carinfo_leave(void)
 
 /* Car-info screen: carry out a CARINFO_* page command. */
 
-void menu_play_sfx_gtmenu(int id);
 void carinfo_close(void);
-void carinfo_leave(void);
-void carinfo_select_garage_car(void);
 void car_preview_next_color_gtmenu(int car_slot);
 void confirm_open(int kind, int subject_text, int return_page, int subject_kind);
-int dispatch_menu_command(void);
 
 int carinfo_command(void)
 {
@@ -242,22 +238,22 @@ int carinfo_command(void)
         return 0;
     if (strcmp(command, "CARINFO_COLOR_NEXT") == 0) {
         if (car_preview_color_count_gtmenu(0) >= 2) {
-            menu_play_sfx_gtmenu(5);
+            menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
             car_preview_next_color_gtmenu(0);
             handled = 1;
             (carinfo_car.code) = ((carinfo_car.code) & 0xfff) | (color << 12);
         } else {
-            menu_play_sfx_gtmenu(6);
+            menu_play_sfx_gtmenu(MENU_SFX_ERROR);
         }
     } else if (strcmp(command, "CARINFO_NEXT") == 0 ||
                strcmp(command, "CARINFO_PREV") == 0) {
         return handled;
     } else if (strcmp(command, "CARINFO_BACK") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         carinfo_close();
         handled = 1;
     } else if (strcmp(command, "CARINFO_MORE") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
 #if defined(VERSION_US) || defined(VERSION_EU)
         carinfo_more_open(&carinfo_car.code, carinfo_return_page, 0);
 #else
@@ -265,7 +261,7 @@ int carinfo_command(void)
 #endif
         handled = 1;
     } else if (strcmp(command, "CARINFO_SPEC") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         if ((unsigned char)carinfo_mode < 2)
             car_spec_open((int)&carinfo_car, g_gtmenu_carinfo_car_spec, (const CarSpecDyno *)g_gtmenu_carinfo_perf_stats, carinfo_return_page, 0);
         else
@@ -273,14 +269,14 @@ int carinfo_command(void)
         handled = 1;
     } else if (strcmp(command, "CARINFO_BUY") == 0) {
         if (((CarListItem *)carinfo_item)->not_for_sale != 0) {
-            menu_play_sfx_gtmenu(6);
+            menu_play_sfx_gtmenu(MENU_SFX_ERROR);
         } else {
-            menu_play_sfx_gtmenu(5);
+            menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
             confirm_open(0, g_gtmenu_carinfo_confirm_text, carinfo_return_page, 0);
         }
         handled = 1;
     } else if (strcmp(command, "CARINFO_CHANGE") == 0) {
-        menu_play_sfx_gtmenu(5);
+        menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         handled = 1;
         carinfo_select_garage_car();
         confirm_open(3, g_gtmenu_carinfo_confirm_text, carinfo_return_page, 0);
@@ -292,7 +288,6 @@ int carinfo_command(void)
 }
 
 /* kept: the definition takes unsigned short; that prototype compiles differently here */
-void car_preview_rotate_yaw(int yaw_delta);
 void carinfo_draw(int ot);
 void draw_game_day(int ot);
 
@@ -309,7 +304,7 @@ void carinfo_event(MenuEvent *event)
         break;
     case MENU_EVENT_PAD_PRESS:
         if ((event->buttons & 0x9000) != 0) {
-            menu_play_sfx_gtmenu(3);
+            menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
             carinfo_close();
         } else if ((event->buttons & 0x6000) != 0) {
             carinfo_command();
@@ -345,12 +340,7 @@ int carinfo_is_active(void)
 
 /* Car-info screen: draw it each frame; the car model fills the view box. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-int darken_box(int ot, int box, int level);
-#endif
-void carinfo_draw_overlay(void);
 void car_preview_set_viewport(unsigned short *viewport);
-int car_preview_draw(int preview_slot);
 
 void carinfo_draw(int ot)
 {
@@ -382,11 +372,6 @@ void carinfo_draw(int ot)
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 /* Car-info screen: whether MORE has nothing to show (no more-info page, not on a maker's special page). */
-#ifdef VERSION_US
-extern unsigned short g_gtmenu_eu_active_event_handler;
-#else
-extern unsigned short g_gtmenu_eu_cur_page_id;
-#endif
 int car_has_more_info(const char *code);
 
 int carinfo_more_unavailable(const char *name)
@@ -421,22 +406,16 @@ char *drive_type_names[5] = {
     (char *)k_gtmenu_drivetrain_rr_str,
 };
 int carinfo_blink_timer = 0;   /* frames, 0..55 */
-int car_db_get_base(void);
 void page_open_carinfo(int page_id);
 void carinfo_event(MenuEvent *event);
 #if defined(VERSION_US) || defined(VERSION_EU)
 int carinfo_more_unavailable(const char *name);
 #endif
-void car_preview_set_color_gtmenu(int car_slot, int color_idx);
 struct MenuCarRequest;
 int car_preview_open_gtmenu(struct MenuCarRequest *request, struct CarPreviewViewportRect r, int racing_mod, int load_flags);
-void car_preview_set_dirt(int dirt_level);
 unsigned short compute_car_dyno_and_gears(void *spec, void *gear_chart, unsigned short *dyno);
-int find_carcode_index(int code);
 struct DbHdr;
 void build_tuned_car_spec(CarSpec *dst, TuneCar *settings, struct DbHdr *db);
-int get_car_color_count_gtmenu(int car_index);
-int get_car_color_table(int car_idx);
 int get_car_color_name(int car, int code, CarinfDb *db);
 
 int carinfo_open_list(CarListItem *item, int return_page)
@@ -566,7 +545,6 @@ void carinfo_open_car(unsigned short car_id, int return_page)
 /* Car-info screen: open it for a car of the player's garage. */
 
 void *garage_get_car(int slot_index);
-void load_menu_page(char *page_name);
 
 int carinfo_open_garage(int slot, int return_page)
 {
@@ -652,15 +630,8 @@ typedef struct {
     int price;
 } CarInfoBuyOffer;
 
-int car_preview_get_color_gtmenu(int car_slot);
-int garage_add_car(int entry, int flags);
 long long __divdi3(long long, long long);
-int garage_get_current_car(void);
-int garage_car_count(void);
-void garage_set_current_car(int garage_index);
 
-int credits_get(void);
-void credits_set(int credits);
 int carinfo_buy_car(void)
 {
     CarInfoBuyOffer *car = carinfo_item;
@@ -691,8 +662,6 @@ int carinfo_buy_car(void)
 
 /* Makes the car-info screen's garage car the current car and syncs its special parts. */
 
-int parts_sync_special_car(int car_entry);
-
 void carinfo_select_garage_car(void)
 {
     int slot;
@@ -709,8 +678,6 @@ int carinfo_get_spec_buf(void)
     return (int)g_gtmenu_carinfo_car_spec;
 }
 
-void shop_build_car_list(char maker, char list_type);
-
 void dealer_list_prepare(int maker, int list_type)
 {
     shop_build_car_list(maker, list_type);
@@ -723,7 +690,6 @@ int item_list_primary(void);
 struct ScrollListObject *scroll_list_create_gtmenu(struct ScrollListRect *r, int list_ptr, char price_mode);
 void scroll_list_set_slot_gtmenu(int widget_ptr, int slot_index);
 void scroll_list_activate_gtmenu(int input_mode);
-void scroll_list_restore_selected(void);
 
 CreatedList dealer_list_create(PageWidget *widget)
 {

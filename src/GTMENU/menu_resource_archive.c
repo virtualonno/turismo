@@ -49,12 +49,12 @@ void init_menu_config(void)
 #else
     g_gtmenu_browser_config.cursor_area_h = 448;
 #endif
-    g_gtmenu_browser_config.f48 = 984;
-    g_gtmenu_browser_config.f4A = 384;
-    g_gtmenu_browser_config.f4C = 640;
-    g_gtmenu_browser_config.f4E = 480;
-    g_gtmenu_browser_config.f50 = 672;
-    g_gtmenu_browser_config.f52 = 480;
+    g_gtmenu_browser_config.icon_texture_x = 984;
+    g_gtmenu_browser_config.icon_texture_y = 384;
+    g_gtmenu_browser_config.icon_clut_x = 640;
+    g_gtmenu_browser_config.icon_clut_y = 480;
+    g_gtmenu_browser_config.alternate_clut_x = 672;
+    g_gtmenu_browser_config.alternate_clut_y = 480;
     g_gtmenu_browser_config.bg_image_x = 640;
     g_gtmenu_browser_config.bg_image_y = 0;
     g_gtmenu_browser_config.bg_clut_x = 640;
@@ -63,10 +63,10 @@ void init_menu_config(void)
     g_gtmenu_browser_config.glyph_cache_y = 256;
     g_gtmenu_browser_config.glyph_clut_x = 640;
     g_gtmenu_browser_config.glyph_clut_y = 511;
-    g_gtmenu_browser_config.f8C = 0;
-    g_gtmenu_browser_config.f8E = 50;
-    g_gtmenu_browser_config.f90 = 400;
-    g_gtmenu_browser_config.f92 = 240;
+    g_gtmenu_browser_config.region_x = 0;
+    g_gtmenu_browser_config.region_y = 50;
+    g_gtmenu_browser_config.region_w = 400;
+    g_gtmenu_browser_config.region_h = 240;
     crt_strcpy(g_gtmenu_browser_config.strs[0], crt_getenv("menu.cursor"));
     crt_strcpy(g_gtmenu_browser_config.strs[1], crt_getenv("menu.shortcut"));
     crt_strcpy(g_gtmenu_browser_config.strs[2], "bgmap");

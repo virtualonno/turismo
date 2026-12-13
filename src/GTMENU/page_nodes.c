@@ -153,8 +153,6 @@ void append_page_spaced_break(PageNode **list, int flags)
     }
 }
 
-extern PageParseState g_gtmenu_page_parse_flags;
-
 void begin_page_table(short border, short cellpad, short cellspace, short value)
 {
     PageNode *node;
@@ -206,8 +204,6 @@ PageCell *new_page_cell(void)
 
 /* Reads a table cell's attributes from page data and makes it the current cell. */
 
-unsigned char *read_s16_le(unsigned char *p, short *value);
-
 unsigned char *read_page_cell(unsigned char *p, PageCell *cell)
 {
     unsigned char flags = *p++;
@@ -223,13 +219,13 @@ unsigned char *read_page_cell(unsigned char *p, PageCell *cell)
         }
     }
     if (flags & 2) {
-        p = read_s16_le(p, &cell->f0C);
+        p = read_s16_le(p, &cell->attr_mask_02);
     }
     if (flags & 4) {
         cell->flags |= 0x100;
     }
     if (flags & 8) {
-        p = read_s16_le(p, &cell->f0E);
+        p = read_s16_le(p, &cell->attr_mask_08);
     }
     if (flags & 0x10) {
         unsigned char c = *p++;
@@ -242,7 +238,7 @@ unsigned char *read_page_cell(unsigned char *p, PageCell *cell)
         }
     }
     if (flags & 0x20) {
-        p = read_s16_le(p, &cell->f10);
+        p = read_s16_le(p, &cell->attr_mask_20);
     }
     if (flags & 0x40) {
         p = read_u24_le(p, (int *)&cell->bg_color);

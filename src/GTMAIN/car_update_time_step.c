@@ -1024,7 +1024,7 @@ void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsi
     }
 
     if ((input->flags & 2) == 0) {
-        if (input->f9 != 0 && car->timer_0c == 0) {
+        if (input->f9 != 0 && car->pit_stop_timer == 0) {
             out[0] = 1;
             car->throttle_pedal += g_gtmain_throttle_rise_rate[rate_idx];
             if (car->throttle_pedal > 4096) {
@@ -1059,50 +1059,50 @@ void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsi
 
     if ((input->flags & 4) == 0) {
         if (input->brake != 0) {
-            car->f14 += g_gtmain_brake_rise_rate[rate_idx];
-            if (car->f14 > 4096) {
-                car->f14 = 4096;
+            car->brake_pedal += g_gtmain_brake_rise_rate[rate_idx];
+            if (car->brake_pedal > 4096) {
+                car->brake_pedal = 4096;
             }
         } else {
-            car->f14 -= g_gtmain_brake_fall_rate[rate_idx];
-            if (car->f14 < 0) {
-                car->f14 = 0;
+            car->brake_pedal -= g_gtmain_brake_fall_rate[rate_idx];
+            if (car->brake_pedal < 0) {
+                car->brake_pedal = 0;
             }
         }
     } else {
-        car->f14 = input->brake;
-        if (car->f14 != 0) {
-            car->f14 = (car->f14 * 3584) / 4096 + 512;
+        car->brake_pedal = input->brake;
+        if (car->brake_pedal != 0) {
+            car->brake_pedal = (car->brake_pedal * 3584) / 4096 + 512;
         }
     }
 
-    if (car->timer_0c == 0) {
+    if (car->pit_stop_timer == 0) {
         out[2] = input->f8;
     } else {
         out[2] = 0;
     }
 
     if (input->fa != 0) {
-        car->f69c += g_gtmain_handbrake_rise_rate[rate_idx];
-        if (car->f69c > 4096) {
-            car->f69c = 4096;
+        car->handbrake += g_gtmain_handbrake_rise_rate[rate_idx];
+        if (car->handbrake > 4096) {
+            car->handbrake = 4096;
         }
     } else {
-        car->f69c -= g_gtmain_handbrake_fall_rate[rate_idx];
-        if (car->f69c < 0) {
-            car->f69c = 0;
+        car->handbrake -= g_gtmain_handbrake_fall_rate[rate_idx];
+        if (car->handbrake < 0) {
+            car->handbrake = 0;
         }
     }
 
-    if (car->flag_698 == 0 && car->timer_0c == 0 && car->drive_mode != DRIVE_STOPPED && (sub->auto_clutch_flag != 1 || car->f69c != 4096)) {
+    if (car->start_countdown_active == 0 && car->pit_stop_timer == 0 && car->drive_mode != DRIVE_STOPPED && (sub->auto_clutch_flag != 1 || car->handbrake != 4096)) {
         if (car->clutch_state == 0) {
             out[1] = 0;
 #if defined(VERSION_US) || defined(VERSION_EU)
-            if (car->f14 != 4096 && (car->rpm > sub->clutch_rpm || car->fwd_speed < -11380 || car->fwd_speed > 11380)) {
+            if (car->brake_pedal != 4096 && (car->rpm > sub->clutch_rpm || car->fwd_speed < -11380 || car->fwd_speed > 11380)) {
                 out[1] = 1;
             }
 #else
-            if (car->f14 != 4096 && car->rpm > sub->clutch_rpm) {
+            if (car->brake_pedal != 4096 && car->rpm > sub->clutch_rpm) {
                 out[1] = 1;
             }
 #endif
@@ -1141,8 +1141,8 @@ void car_update_player_controls(CarPhys *car, struct CarControllerInput *input, 
     /* Scratchpad control outputs at PHYS_SCRATCH->ctrl (4-byte stride per car). */
     car_apply_player_input(car, input, (unsigned char *)&PHYS_SCRATCH->ctrl[car_idx], car_idx);
     car->throttle = car->throttle_pedal;
-    car->brake_front = car->f14;
-    car->brake_rear = car->f14;
+    car->brake_front = car->brake_pedal;
+    car->brake_rear = car->brake_pedal;
     if (g_gtmain_ai_assist_cfg_table[car_idx].f6 != 0) {
         car_apply_abs(car);
     }

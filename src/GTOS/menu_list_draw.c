@@ -1,13 +1,12 @@
 #include "menu_list.h"
 #include "gtos_internal.h"
 
-struct Item;
 int menu_palette_color(int index, int level);
 void draw_arrow_up(int ot, int x, int y, int color);
 void draw_arrow_down(int ot, int x, int y, int color);
 void draw_arrow_right(int ot, int x, int y, int color);
 void draw_arrow_left(int ot, int x, int y, int color);
-void menu_list_draw_item(int ot, struct Item *item, int cx, int cy, int shade, int unused_selected);
+void menu_list_draw_item(int ot, MenuListItem *item, int cx, int cy, int shade, int unused_selected);
 void *add_tpage_prim(unsigned int *ot, unsigned short mode);
 
 enum {
@@ -72,7 +71,7 @@ void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, in
             break;
         }
         }
-        menu_list_draw_item(ot, (struct Item *)(choice->items + choice->previous * 12), prev_x, prev_y, prev_alpha >> 1, 0);
+        menu_list_draw_item(ot, &((MenuListItem *)choice->items)[choice->previous], prev_x, prev_y, prev_alpha >> 1, 0);
         cur_alpha = choice->timer * 255 / 12;
     } else if (!(choice->flags & 0x20) && blink_on && (flags & 1)) {
         switch (choice->flags & 0x1f) {
@@ -87,7 +86,7 @@ void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, in
         }
         add_tpage_prim((unsigned int *)ot, 0x220);
     }
-    menu_list_draw_item(ot, (struct Item *)(choice->items + choice->selected * 12), cur_x, cur_y, cur_alpha >> 1, 1);
+    menu_list_draw_item(ot, &((MenuListItem *)choice->items)[choice->selected], cur_x, cur_y, cur_alpha >> 1, 1);
     {
         char current = choice->selected;
         out->x = cur_x;

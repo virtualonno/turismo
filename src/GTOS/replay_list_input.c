@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtos_internal.h"
@@ -23,9 +24,7 @@ extern short g_gtos_replay_selected_slot_us;
 #endif
 
 void replay_dir_delete(ReplayFileHeader *file, int slot);
-void menu_play_sfx(int index);
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
-int replay_list_build(char *buffer, int size, int mode, int execMode, int course, int runMode);
 
 enum {
     REPLAY_LIST_MODE_SAVE = 0,
@@ -77,12 +76,12 @@ int mc_replay_save_input(unsigned short *input, int replay_buf, int replay_size)
             if ((*(char *)&g_gtos_replay_delete_mode_eu)) {
                 if (type < 2) {
                     (*(unsigned char *)g_gtos_replay_delete_anim_eu) = 16;
-                    sound = 1;
+                    sound = MENU_SFX_SLIDE;
                 } else if (type == 4) {
                     result = 64;
                     break;
                 } else {
-                    sound = 6;
+                    sound = MENU_SFX_ERROR;
                 }
                 result = -3;
                 menu_play_sfx(sound);
@@ -96,7 +95,7 @@ int mc_replay_save_input(unsigned short *input, int replay_buf, int replay_size)
                 } else if (type == 4) {
                     result = 64;
                 } else {
-                    menu_play_sfx(6);
+                    menu_play_sfx(MENU_SFX_ERROR);
                 }
                 printf("select %d\n", result);
             }
@@ -150,12 +149,12 @@ int mc_replay_save_input(unsigned short *input, int replay_buf, int replay_size)
             if (g_gtos_replay_delete_chord) {
                 if (kind < 2) {
                     (*(unsigned char *)g_gtos_replay_delete_anim) = 0x10;
-                    sound = 1;
+                    sound = MENU_SFX_SLIDE;
                 } else if (kind == 4) {
                     result = 0x40;
                     break;
                 } else {
-                    sound = 6;
+                    sound = MENU_SFX_ERROR;
                 }
                 menu_play_sfx(sound);
                 result = -3;
@@ -169,7 +168,7 @@ int mc_replay_save_input(unsigned short *input, int replay_buf, int replay_size)
                 } else if (kind == 4) {
                     result = 0x40;
                 } else {
-                    menu_play_sfx(6);
+                    menu_play_sfx(MENU_SFX_ERROR);
                 }
                 printf("select %d\n", result);
             }
@@ -221,7 +220,7 @@ int mc_replay_delete_input(int input, int replay_buf)
             if (kind < 2) {
                 *timer = 0x10;
                 g_gtos_replay_list_dirty = one;
-                menu_play_sfx(1);
+                menu_play_sfx(MENU_SFX_SLIDE);
             } else if (kind == 5) {
                 result = 0x41;
             } else {
@@ -421,7 +420,7 @@ int mc_replay_load_input(int input, void *unused_buf)
         } else if (kind == 4) {
             result = 0x40;
         } else {
-            menu_play_sfx(6);
+            menu_play_sfx(MENU_SFX_ERROR);
         }
         printf((int)"select %d\n", result);
     }

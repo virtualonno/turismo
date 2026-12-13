@@ -231,7 +231,7 @@ int car_select_gear(CarPhys *car, signed char *ctrl)
     CarCfg *cfg = &car->cfg;
     int mode;
 
-    if (car->timer_0c != 0) {
+    if (car->pit_stop_timer != 0) {
         if (car->gear == 1) {
             return -1;
         }

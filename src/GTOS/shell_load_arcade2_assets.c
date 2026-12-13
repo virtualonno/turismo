@@ -8,12 +8,7 @@
 extern char g_gtos_localized_course_str_buf[];
 #endif
 
-int cd_load_file_retry(char *, int, int, int);
-void cd_set_mode(unsigned char mode);
-void arc_unpack_entry(int arc, int index, int dst, int unpack_flags);
-void load_tim(int *tim, int clut_xy, int clut_wh, int image_xy, int image_wh, int image_first);
-void load_texture_page(u_char *data, int tpage);
-void load_car_clut(unsigned char *, int, int);
+#include "car_model_load.h"
 void car_model_relocate(char *base, unsigned int clut);
 
 void shell_load_arcade2_assets(int replay)
@@ -35,11 +30,11 @@ void shell_load_arcade2_assets(int replay)
     arc_unpack_entry(archive, 1, (int)g_gtos_p1_car_model_buf, 0);
     load_tim((int *)g_gtos_p1_car_model_buf, 0x1f00380, -1, 0x1000340, -1, 1);
     arc_unpack_entry(archive, 3, (int)tex, 0);
-    load_texture_page((u_char *)tex, 21);
+    load_texture_page((CarTexture *)tex, 21);
     clut = 256;
     count = tex->count;
     for (i = 0; i < count; i++) {
-        load_car_clut((unsigned char *)tex, (clut << 6) | 0x18, i);
+        load_car_clut((CarTexture *)tex, (clut << 6) | 0x18, i);
         clut += 4;
     }
     arc_unpack_entry(archive, 2, (int)g_gtos_p1_car_model_buf, 0);

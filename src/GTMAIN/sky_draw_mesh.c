@@ -775,8 +775,6 @@ void draw_sky_mesh(RenderScratch *ctx, int list_idx)
     }
 }
 
-#include "gtmain_internal.h"
-
 typedef struct SkyRenderScratch {
     unsigned char pad_0[0x304];
     int drawBuf;

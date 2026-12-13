@@ -1,7 +1,6 @@
 #include "choice.h"
 
 #ifdef PROGRAM_GTOS
-int choice_input_gtos(signed char *state, unsigned short *pad);
 #define allow_cancel g_gtos_mc_op_allow_cancel
 #else
 #define allow_cancel g_gtmain_mc_choice_allow_cancel
@@ -12,7 +11,7 @@ int mc_choice_input(unsigned short *pad, Choice *choice)
 {
     int ret = -1;
 #ifdef PROGRAM_GTOS
-    int result = choice_input_gtos((signed char *)choice, pad);
+    int result = choice_input_gtos(choice, (struct PadState *)pad);
 #else
     int result = choice_input(choice, pad);
 #endif

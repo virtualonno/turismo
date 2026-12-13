@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #if defined(VERSION_US) || defined(VERSION_EU)
 #include "choice.h"
 #include "memory_card_state.h"
@@ -128,7 +129,6 @@ void setting_save_list_build(char *);
 #endif
 
 extern unsigned short g_mc_port_state;
-void menu_play_sfx(int);
 void choice_open_first_gtos(Choice *);
 void choice_open_second_gtos(Choice *);
 void setting_name_open(char *, int);
@@ -201,11 +201,11 @@ void mc_enter_state(int state)
         mc->status = MC_PORT_WEST_BUSY;
         break;
     case MC_SCR_WEST_NO_SPACE:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_1);
         mc->help_msgs = MSG_1;
     case MC_SCR_WEST_CARD_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_1);
         mc->help_msgs = MSG_1;
         break;
@@ -222,7 +222,7 @@ void mc_enter_state(int state)
         mc->help_msgs = MSG_1;
         break;
     case MC_SCR_WEST_FORMAT_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_1);
         mc->help_msgs = MSG_1;
         break;
@@ -234,7 +234,7 @@ void mc_enter_state(int state)
         mc->help_msgs = MSG_3;
         break;
     case MC_SCR_WEST_SAVE_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_2);
         mc->help_msgs = MSG_4;
         break;
@@ -249,12 +249,12 @@ void mc_enter_state(int state)
         break;
     case MC_SCR_WEST_LOAD_READ_ERROR:
     case MC_SCR_WEST_LOAD_DATA_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_2);
         mc->help_msgs = MSG_7;
         break;
     case MC_SCR_WEST_NO_FILE:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_1);
         mc->help_msgs = MSG_1;
         break;
@@ -272,17 +272,17 @@ void mc_enter_state(int state)
         setting_name_open(mc->buf, mc->replay_size_or_slot);
         break;
     case MC_SCR_WEST_SETTING_READ_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_2);
         mc->help_msgs = MSG_8;
         break;
     case MC_SCR_WEST_SETTING_SAVE_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_2);
         mc->help_msgs = MSG_4;
         break;
     case MC_SCR_WEST_REPLAY_SAVE_ERROR:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_2);
         mc->help_msgs = MSG_4;
         break;
@@ -312,7 +312,7 @@ void mc_enter_state(int state)
         break;
     case MC_SCR_WEST_SETTING_CORRUPT_OVERWRITE:
     case MC_SCR_WEST_REPLAY_CORRUPT_OVERWRITE:
-        menu_play_sfx(6);
+        menu_play_sfx(MENU_SFX_ERROR);
     case MC_SCR_WEST_OVERWRITE_CONFIRM:
         choice_open_second_gtos(MENU_2);
         mc->help_msgs = MSG_2;

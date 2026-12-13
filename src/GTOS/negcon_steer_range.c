@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "gtos_internal.h"
 
 /* NeGcon calibration: keeps the steering centre inside [lo, hi] and the dead zone and
@@ -22,18 +23,17 @@ void negcon_clamp_steer_range(int *center, int *dead_zone, int *max_offset, int 
     }
 }
 
-void menu_play_sfx(int index);
 
 int step_clamped_value(int n, int lo, int hi, int left, int right)
 {
     if (left) {
-        menu_play_sfx(0);
+        menu_play_sfx(MENU_SFX_CURSOR);
         --n;
         if (n < lo)
             n = lo;
     }
     if (right) {
-        menu_play_sfx(0);
+        menu_play_sfx(MENU_SFX_CURSOR);
         ++n;
         if (hi < n)
             n = hi;

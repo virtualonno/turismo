@@ -8,10 +8,8 @@
 
 extern char g_gtmain_car_slots[];
 
-struct CarSlot;
 void update_car_render_pose(struct CarSlot *car);
 void update_car_body_poses(struct CarSlot *cars, int count);
-void update_race_progress(int car_slots, int count);
 void race_clock_tick(void);
 void build_wheel_surface_queries(struct CarSlot *cars, int count);
 void battle_update_catchup(CarPhys *car0, CarPhys *car1);
@@ -36,12 +34,12 @@ void step_race_physics(void)
 
     update_car_physics((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
     step_collision((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
-    build_wheel_surface_queries(g_gtmain_car_slots, g_gtmain_active_car_count);
+    build_wheel_surface_queries((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
     probe_wheel_surfaces((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
     update_wheel_contacts((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
-    update_car_body_poses(g_gtmain_car_slots, g_gtmain_active_car_count);
+    update_car_body_poses((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
     race_standings_update((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
-    update_race_progress((int)g_gtmain_car_slots, g_gtmain_active_car_count);
+    update_race_progress((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
     race_clock_tick();
     for (i = 0; i < g_gtmain_active_car_count; i++) {
         update_car_render_pose(&((CarSlot *)g_gtmain_car_slots)[i]);
@@ -50,18 +48,16 @@ void step_race_physics(void)
     case GAME_MODE_ARCADE:
     case GAME_MODE_CHAMPIONSHIP:
     case GAME_MODE_SPECIAL_EVENT:
-        for (i = 0; i < ((CarSlot *)g_gtmain_car_slots)->phys.rank - 1; i++) {
+        for (i = 0; i < ((CarSlot *)g_gtmain_car_slots)[0].phys.rank - 1; i++) {
             ai_update_catchup(&((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i + 1]].phys, &((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i]].phys);
         }
-        for (i = ((CarSlot *)g_gtmain_car_slots)->phys.rank; i < g_gtmain_active_car_count; i++) {
+        for (i = ((CarSlot *)g_gtmain_car_slots)[0].phys.rank; i < g_gtmain_active_car_count; i++) {
             ai_update_catchup(&((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i - 1]].phys, &((CarSlot *)g_gtmain_car_slots)[g_gtmain_cars_by_rank[i]].phys);
         }
         break;
     case GAME_MODE_2P_BATTLE:
-        {
-            struct CarSlotPair { CarSlot s[2]; };
-            battle_update_catchup(&((struct CarSlotPair *)g_gtmain_car_slots)->s[0].phys, &((struct CarSlotPair *)g_gtmain_car_slots)->s[1].phys);
-        }
+        battle_update_catchup(&((struct CarSlotPair *)g_gtmain_car_slots)->s[0].phys,
+                              &((struct CarSlotPair *)g_gtmain_car_slots)->s[1].phys);
         break;
     case GAME_MODE_TIME_TRIAL:
     case GAME_MODE_LICENSE:

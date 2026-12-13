@@ -4,12 +4,13 @@
 #include "mc_events.h"
 #include "vsync_list.h"
 #include "gtmain_internal.h"
+#include <libetc.h>
+#include <libgte.h>
+#include <libgpu.h>
 
 struct VSyncNode *g_gtmain_vsync_cb_list_head = 0;
 int g_vsync_list_initialized = 0;
 void vsync_list_dispatch_gtend(void);
-int ResetGraph(int mode);
-int VSyncCallback(void (*f)());
 
 int vsync_system_init(int mode)
 {

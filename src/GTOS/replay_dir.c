@@ -19,10 +19,12 @@ int replay_fat_find_free(ReplayFileHeader *buf, int sector)
 
 /* Replay directory in the memory-card buffer: fills in the entry for one slot. */
 
-void replay_dir_set_entry(char *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode,
+void replay_dir_set_entry(ReplayFileHeader *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode,
                           int course, int time, int exec_mode, int mode_detail, int edc)
 {
-    char *dir = (char *)&((ReplayFileHeader *)card_buf)->dir;
+    /* Keep the slot displacement separate: the name copy adds it to
+     * the directory base in a different order than the field stores. */
+    char *dir = (char *)&card_buf->dir;
     int off = slot * sizeof(ReplayDirEntry);
     ReplayDirEntry *entry = (ReplayDirEntry *)(dir + off + offsetof(ReplayDir, entries));
 
@@ -49,15 +51,13 @@ void replay_dir_set_name(ReplayFileHeader *file, int slot, char *name)
 
 /* Replay directory: inserts a replay at one slot, chaining free blocks for its data. */
 
-void replay_dir_set_entry(char *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode, int course, int time, int exec_mode, int mode_detail, int edc);
-void replay_copy_out(char *buf);
 unsigned int calc_edc(const unsigned char *buf, unsigned int len);
 
-void replay_dir_insert(char *card_buf, int size, char *name, int p_slot, int car_id, int course, int run_mode,
+void replay_dir_insert(ReplayFileHeader *card_buf, int size, char *name, int p_slot, int car_id, int course, int run_mode,
                        int time, int exec_mode, int mode_detail)
 {
     int slot = p_slot;
-    ReplayDir *dir = &((ReplayFileHeader *)card_buf)->dir;
+    ReplayDir *dir = &card_buf->dir;
     int blocks;
     int i;
     int first, cur, rem;
@@ -75,12 +75,12 @@ void replay_dir_insert(char *card_buf, int size, char *name, int p_slot, int car
             prev = i;
         } while (prev > slot);
     }
-    first = replay_fat_find_free((ReplayFileHeader *)card_buf, 0);
+    first = replay_fat_find_free(card_buf, 0);
     cur = first;
     rem = blocks;
     if (blocks > 0) {
         do {
-            int next = replay_fat_find_free((ReplayFileHeader *)card_buf, cur + 1);
+            int next = replay_fat_find_free(card_buf, cur + 1);
             printf("next found %d\n", next);
             if (rem == 1) {
                 dir->fat[cur] = -1;
@@ -95,9 +95,9 @@ void replay_dir_insert(char *card_buf, int size, char *name, int p_slot, int car
                          mode_detail, 0);
     dir->count += 1;
     dir->used_blocks += blocks;
-    i = (int)(card_buf + sizeof(ReplayFileHeader));
+    i = (int)(card_buf + 1);
     replay_copy_out((char *)i);
-    dir->entries[slot].edc = calc_edc((char *)i, blocks << 7);
+    dir->entries[slot].edc = calc_edc((const unsigned char *)i, blocks << 7);
 }
 
 /* Replay directory: deletes one replay, freeing its blocks and moving the later entries down. */
@@ -149,15 +149,15 @@ void replay_dir_delete(ReplayFileHeader *file, int slot)
 
 /* Replay data and directory staging in the memory-card buffer. */
 
-void replay_dir_replace(int card_buf, int name, int size, int idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail)
+void replay_dir_replace(ReplayFileHeader *card_buf, char *name, int size, int idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail)
 {
     replay_dir_delete(card_buf, idx);
     replay_dir_insert(card_buf, size, name, idx, car_id, course, run_mode, time, exec_mode, mode_detail);
 }
 
-int mc_replay_get_block(char *buf, int entry_idx, int step)
+int mc_replay_get_block(ReplayFileHeader *buf, int entry_idx, int step)
 {
-    ReplayDir *p = &((ReplayFileHeader *)buf)->dir;
+    ReplayDir *p = &buf->dir;
     int cur = p->entries[entry_idx].first_block;
     int i;
     for (i = 0; i < step; i++) {
@@ -184,7 +184,7 @@ void replay_header_set_edc(ReplayFileHeader *header)
 
     printf("---- replay file set edc ----\n");
     header->edc = 0;
-    edc = calc_edc(header, sizeof(ReplayFileHeader));
+    edc = calc_edc((const unsigned char *)header, sizeof(ReplayFileHeader));
     header->edc = edc;
     printf("    header edc<%x>\n", edc);
 }
@@ -197,7 +197,7 @@ int replay_header_verify_edc(ReplayFileHeader *header)
     printf("---- replay file all load ----\n");
     edc = header->edc;
     header->edc = 0;
-    if (edc == calc_edc(header, sizeof(ReplayFileHeader))) {
+    if (edc == calc_edc((const unsigned char *)header, sizeof(ReplayFileHeader))) {
         header->edc = edc;
         printf("    header edc<%x>\n", edc);
         result = 0;

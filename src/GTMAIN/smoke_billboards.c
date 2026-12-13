@@ -1,44 +1,35 @@
 #include "gt_crt.h"
 #include "gt_render.h"
 #include "gtmain_internal.h"
+#include "smoke_particle.h"
 
 void clear_smoke_particles(void)
 {
-    crt_memset((int)g_gtmain_flare_alloc_bitmap, 0, 0x10);
+    crt_memset(g_gtmain_flare_alloc_bitmap, 0, 0x10);
 }
 
 void update_smoke_particles(void)
 {
-    typedef struct {
-        char pad[16];
-        int value;
-        int before_phase_padding;
-        unsigned short phase;
-        unsigned short step;
-        unsigned short decrement;
-        unsigned short remaining;
-    } Entry;
-
-    Entry *entry;
+    SmokeParticle *entry;
     int i, j, bits;
     int amount;
     unsigned short phase, step, decrement, remaining;
 
-    entry = ((Entry *)g_gtmain_flare_pool);
+    entry = (SmokeParticle *)g_gtmain_flare_pool;
     i = 0;
     do {
-        bits = ((int *)g_gtmain_flare_alloc_bitmap)[i >> 5];
+        bits = g_gtmain_flare_alloc_bitmap[i >> 5];
         j = 0;
         do {
             if ((bits >> j & 1) != 0) {
-                amount = entry->value;
-                phase = entry->phase;
-                step = entry->step;
-                decrement = entry->decrement;
-                entry->value = amount + 0x444;
-                remaining = entry->remaining;
-                entry->phase = phase + step;
-                entry->remaining = remaining - decrement;
+                amount = entry->pos.y;
+                phase = entry->dqa;
+                step = entry->dqa_step;
+                decrement = entry->life_decrement;
+                entry->pos.y = amount + 0x444;
+                remaining = entry->life;
+                entry->dqa = phase + step;
+                entry->life = remaining - decrement;
                 if ((short)(remaining - decrement) < 0) {
                     bits &= ~(1 << j);
                 }
@@ -46,12 +37,12 @@ void update_smoke_particles(void)
             ++j;
             ++entry;
         } while (j < 32);
-        ((int *)g_gtmain_flare_alloc_bitmap)[i >> 5] = bits;
+        g_gtmain_flare_alloc_bitmap[i >> 5] = bits;
         i += 32;
     } while (i < 128);
 }
 
-char *alloc_smoke_particle(void)
+SmokeParticle *alloc_smoke_particle(void)
 {
     int base, bit;
     if (frame_rate_mode < 2) {
@@ -62,38 +53,27 @@ char *alloc_smoke_particle(void)
         for (bit = 0; bit < 32; bit++) {
             if (((mask >> bit) & 1) == 0) {
                 g_gtmain_flare_alloc_bitmap[base >> 5] = mask | (1 << bit);
-                return g_gtmain_flare_pool + ((base + bit) << 5);
+                return &((SmokeParticle *)g_gtmain_flare_pool)[base + bit];
             }
         }
     }
     return 0;
 }
 
-struct SmokeParticleInitState {
-    int f0;
-    int f4;
-    int f8;
-    int pad[3];
-    short f18;
-    short f1a;
-    short f1c;
-    short f1e;
-};
-
-void init_smoke_particle(struct SmokeParticleInitState *particle)
+void init_smoke_particle(SmokeParticle *particle)
 {
     int c0;
     int c1;
-    crt_memset(particle, 0, 32);
+    crt_memset(particle, 0, sizeof(*particle));
     c0 = 0x7fc00080;
     c1 = 0x0026008f;
-    particle->f8 = 0x0f8f0f80;
-    particle->f18 = 16;
-    particle->f1a = 17;
-    particle->f1e = 4095;
-    particle->f0 = c0;
-    particle->f4 = c1;
-    particle->f1c = 137;
+    particle->uv2 = 0x0f8f0f80;
+    particle->dqa = 16;
+    particle->dqa_step = 17;
+    particle->life = 4095;
+    particle->uv0 = c0;
+    particle->uv1 = c1;
+    particle->life_decrement = 137;
 }
 
 #define GTE_LOAD_V0_XY_Z(xy, z) { \
@@ -108,14 +88,6 @@ void init_smoke_particle(struct SmokeParticleInitState *particle)
     SWL_OFF(_sh, ot, 2); \
     SWL_OFF(_ot_next, p, 2); \
 }
-
-struct Flare {
-    unsigned int uv0, uv1, uv2;
-    int x, y, z;
-    short dqa;
-    short pad1a, pad1c;
-    unsigned short shade;
-};
 
 struct FlarePrim {
     unsigned int tag;
@@ -141,7 +113,7 @@ void set_rot_matrix_neg_y(int *);
 
 void draw_smoke_particles(void)
 {
-    struct Flare *f;
+    SmokeParticle *f;
     struct FlarePrim *p;
     unsigned int *ot;
     int mask;
@@ -158,7 +130,7 @@ void draw_smoke_particles(void)
     __asm__ volatile ("ctc2 %0, $7" : : "r"(0));
     set_rot_matrix_neg_y(((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->matrix);
     __asm__ volatile ("ctc2 %0, $28" : : "r"(0));
-    f = (struct Flare *)g_gtmain_flare_pool;
+    f = (SmokeParticle *)g_gtmain_flare_pool;
     p = (struct FlarePrim *)g_gpu_pkt_ptr;
     ot = (unsigned int *)g_gtmain_ot_cur_prio5_world;
     for (i = 0; i < 128; i += 32) {
@@ -166,9 +138,9 @@ void draw_smoke_particles(void)
         for (j = 0; j < 32; j++, f++) {
             if (!((mask >> j) & 1))
                 continue;
-            dx = f->x;
-            dy = f->y;
-            dz = f->z;
+            dx = f->pos.x;
+            dy = f->pos.y;
+            dz = f->pos.z;
             dx -= ((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->x;
             dy -= ((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->y;
             dz -= ((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->z;
@@ -218,7 +190,7 @@ void draw_smoke_particles(void)
             if (z >= 4096)
                 z = 4095;
             slot = &ot[z];
-            shade = (short)f->shade >> 7;
+            shade = (short)f->life >> 7;
             p->tag = 0x09000000;
             p->code = 0x2e;
             p->uv0 = w0;
@@ -261,8 +233,8 @@ typedef struct BillboardPolyCtx {
     char pad2a[184 - 42];
     BillboardVec v[4];
     char after_vertices_padding[866 - 216];
-    short f866;
-    unsigned short f868;
+    short light_matrix_l21;
+    unsigned short light_matrix_l11;
     char before_fog_lut_padding[920 - 870];
     unsigned short *fog_lut;
     unsigned int *ot;
@@ -283,8 +255,8 @@ void *draw_billboard_polys(BillboardPolyCtx *ctx, void *poly_ptr, int count)
         return poly;
     }
     {
-        int a = ctx->f866 << 16;
-        unsigned int b = ctx->f868;
+        int a = ctx->light_matrix_l21 << 16;
+        unsigned int b = ctx->light_matrix_l11;
         __asm__ volatile (".set push\n\t.set noreorder\n\tctc2 %0, $8\n\t.set pop" : : "r"(b));
         __asm__ volatile (".set push\n\t.set noreorder\n\tctc2 %0, $9\n\t.set pop" : : "r"(a));
         __asm__ volatile (".set push\n\t.set noreorder\n\tctc2 %0, $10\n\tctc2 %0, $11\n\tctc2 %0, $12\n\t.set pop" : : "r"(0));

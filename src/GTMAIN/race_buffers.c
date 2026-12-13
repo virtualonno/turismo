@@ -42,7 +42,7 @@ extern char g_gtmain_session_settings[];
 extern char g_gtmain_car_slots[];
 extern char g_gtmain_p1_pad_state[], g_gtmain_p2_pad_state[];
 
-extern void camera_set_mode(void *, RaceCamera *, unsigned int);
+extern void camera_set_mode(void *car, RaceCamera *cam, unsigned int mode);
 
 void init_race_display(void)
 {

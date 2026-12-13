@@ -1,3 +1,4 @@
+#include "menu_sfx.h"
 #include "car_db.h"
 #include "car_list.h"
 #include "font_glyph.h"
@@ -69,13 +70,7 @@ const char g_f67c_car_1[8] = "acoe";
 const char g_f67c_car_0[8] = "acos";
 
 char *part_format_name(CarListItem *part, int short_only);
-void menu_font_select(int id);
-void menu_font_set_color(int color);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-int get_front_ot(void);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-int crt_sprintf_gtos_alias(char *buf, const char *fmt, ...);
-#endif
 
 struct FittedPartQuery {
     int f0;
@@ -311,8 +306,6 @@ typedef struct {
     unsigned char tire_aspect[2];
     unsigned char pad6C[278];
 } TunedCarSpec;
-
-void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 #if defined(VERSION_US) || defined(VERSION_EU)
 extern char *k_gtmenu_aspiration_names[];
@@ -644,8 +637,6 @@ void car_spec_draw_specs(unsigned short *car_record, CarDbEntry *car)
 #endif
 
 struct PulseState;
-int darken_box(int ot, int box, int level);
-void pulse_box(int ot, int box, struct PulseState *state);
 
 void car_spec_draw(void)
 {
@@ -707,9 +698,7 @@ RotaryCar g_gtmenu_rotary_car_table[12] = {
     { (char *)g_f67c_car_10, 2 },
     { 0, 0 },
 };
-void menu_play_sfx_gtmenu(int id);
 void load_menu_page(char *page_name);
-int dispatch_menu_command(void);
 static const char g_carspec_1[] = "CARSPEC_1";
 const char g_car_spec_htm[] = "CAR-SPEC.HTM";
 
@@ -721,12 +710,12 @@ int car_spec_command(void)
 
     if (mode == 2) {
         if (strcmp(command, g_carspec_1) == 0) {
-            menu_play_sfx_gtmenu(5);
+            menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
             handled = 1;
             load_menu_page(g_car_spec_htm);
             car_spec_page = 0;
         } else if (strcmp(command, "CARSPEC_2") == 0) {
-            menu_play_sfx_gtmenu(5);
+            menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
             handled = 1;
             load_menu_page("CAR-SPEC2.HTM");
             car_spec_page = 1;
@@ -734,14 +723,14 @@ int car_spec_command(void)
     }
     if (!handled) {
         if (strcmp(command, "CARSPEC_BACK") == 0) {
-            menu_play_sfx_gtmenu(5);
+            menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
             handled = 1;
             car_spec_close();
         } else if (dispatch_menu_command() != 0) {
             handled = 1;
             car_spec_restore_default_event();
         } else {
-            menu_play_sfx_gtmenu(6);
+            menu_play_sfx_gtmenu(MENU_SFX_ERROR);
         }
     }
     return handled;
@@ -756,7 +745,7 @@ void car_spec_event(MenuEvent *event)
         break;
     case MENU_EVENT_PAD_PRESS:
         if ((event->buttons & 0x9000) != 0) {
-            menu_play_sfx_gtmenu(3);
+            menu_play_sfx_gtmenu(MENU_SFX_CANCEL);
             car_spec_close();
         } else if ((event->buttons & 0x6000) != 0) {
             car_spec_command();

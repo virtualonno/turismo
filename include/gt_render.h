@@ -95,6 +95,13 @@
 #define LWR_NEW(dst, base, off) \
     __asm__ volatile ("lwr %0, " GT_RENDER_XSTR_(off) "(%1)" : "=r"(dst) : "r"(base))
 
+/* Load both high halves for the LWR merges with UVs: LWL puts the
+ * low half (CLUT) on top, while a plain word load keeps the texture page. */
+#define LOAD_SUBDIV_TEX(page, clut, word) do { \
+    __asm__ volatile ("lwl %0, %1" : "=&r"(clut) : "m"(((const unsigned char *)&(word))[1])); \
+    (page) = (word); \
+} while (0)
+
 struct GpuRgba {
     unsigned char c[4];
 };

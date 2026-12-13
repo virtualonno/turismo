@@ -140,13 +140,6 @@ typedef struct {
     unsigned int code;
 } TpagePrim;
 
-struct PageLinkRectBounds {
-    unsigned short x;
-    unsigned short y;
-    unsigned short w;
-    unsigned short h;
-};
-
 struct PageLinkSource {
     char *base;
 };

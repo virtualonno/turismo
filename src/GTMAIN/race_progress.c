@@ -566,7 +566,7 @@ void race_on_trailing_car_noop();
 void race_on_gap_ahead_noop();
 void race_on_gap_behind_noop();
 
-void update_race_progress(int car_slots, int count)
+void update_race_progress(CarSlot *car_slots, int count)
 {
     int i;
     int j;
@@ -574,7 +574,7 @@ void update_race_progress(int car_slots, int count)
     int pos;
 
     for (i = 0; i < g_gtmain_active_car_count; i++) {
-        car_update_progress(car_slots + g_gtmain_cars_by_rank[i] * 3380 + 40, g_gtmain_cars_by_rank[i]);
+        car_update_progress(&car_slots[g_gtmain_cars_by_rank[i]].phys, g_gtmain_cars_by_rank[i]);
     }
     for (i = 0; i < g_gtmain_course_data_ptr->gap_point_count + 1; i++) {
         if (g_gtmain_gap_sector_read_idx[i] != g_gtmain_gap_sector_write_cnt[i]) {
