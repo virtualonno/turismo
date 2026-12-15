@@ -86,7 +86,6 @@ unsigned char *parse_tag_br(PageNode **list, unsigned char *src)
     return src + 1;
 }
 
-extern PageParseState g_gtmenu_page_parse_flags;
 
 char *parse_tag_caption(void *list, char *src)
 {
@@ -109,8 +108,6 @@ char *parse_tag_caption(void *list, char *src)
     return src;
 }
 
-unsigned char *read_page_string(unsigned char *src, char *dst, unsigned short *len_out);
-unsigned char *read_s16_le(unsigned char *p, short *value);
 enum {
     TAG_DIV_ALIGN_LEFT = 0,
     TAG_DIV_ALIGN_CENTER = 1,
@@ -348,7 +345,7 @@ struct MenuDefaults {
 };
 
 struct PageTableEntry {
-    char pad[28];
+    char pad_0[28];
     short rows;
 };
 

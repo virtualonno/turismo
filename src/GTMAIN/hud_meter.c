@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_physics.h"
 #include "race_font.h"
 #include "gtmain_internal.h"
@@ -9,7 +10,7 @@ struct GraphSection {
 };
 
 struct Graph {
-    char pad[6];
+    char pad_0[6];
     short count;
     short split;
     short reserved;
@@ -17,7 +18,7 @@ struct Graph {
 };
 
 struct GraphState {
-    char pad[2344];
+    char pad_1[2344];
     struct Graph graph;
 };
 
@@ -92,7 +93,7 @@ void draw_tachometer_dial(unsigned int *ot, int x, int y, struct GraphState *sta
 #undef LINK
 
 void font_draw_mono_string(int ot, int x, int y, char *s);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 void draw_gear(int ctx, int x, int y, int box, unsigned char *car_raw)
 {
@@ -121,10 +122,10 @@ void draw_gear(int ctx, int x, int y, int box, unsigned char *car_raw)
 }
 
 typedef struct {
-    char before_speed_padding[76];
+    char pad_2[76];
     short speed;
     short rpm;
-    char before_max_rpm_padding[2268];
+    char pad_3[2268];
     short max_rpm_round;
 } DisplayInput;
 
@@ -138,9 +139,9 @@ typedef struct {
     NeedleVertex vertices[4];
 } NeedleQuad;
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define speedUnit g_gtmain_us_speed_unit_flag
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define speedUnit g_gtmain_eu_speed_unit_flag
 #endif
 
@@ -193,7 +194,7 @@ void draw_meter(int ctx, int x, int y, CarSlot *car)
     font_set_face(RACE_FONT_12);
     font_printf(ctx, x + 26, y + 48, "%3d", speed);
     font_set_face(RACE_FONT_8);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_print_string(ctx, x + 42, y + 66, (int)(!speedUnit ? "km/h" : "mph"));
 #else
     font_print_string(ctx, x + 42, y + 66, (int)"km/h");

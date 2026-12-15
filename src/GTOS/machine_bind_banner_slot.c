@@ -2,12 +2,12 @@
 #include "gtos_internal.h"
 
 struct BannerSlot {
-    int before_sprite_padding;
+    unsigned char pad_0[4];
     char *sprite;
-    int after_sprite_padding;
+    unsigned char pad_1[4];
 };
 
-extern TextureSprite g_gtos_car_banner_sprites[];
+extern TextureSprite g_gtos_car_banner_sprites[4];
 
 void machine_bind_banner_slot(struct BannerSlot *slots, char *flags, int slot, int banner)
 {

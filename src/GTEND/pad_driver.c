@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libetc.h>
 #include "gtend_internal.h"
@@ -9,7 +10,7 @@
 
 void PadStopCom(void);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 enum {
     GTEND_SHUTDOWN_PAD_DISCON = 0,
     GTEND_SHUTDOWN_PAD_FIND_CTP1 = 2,
@@ -37,7 +38,7 @@ int pad_port_is_settled(int port)
 
 void pad_shutdown(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int i;
 
     do {
@@ -71,7 +72,7 @@ int vsync_list_shutdown(void)
 
 
 extern KeyRepeat g_gtend_pad_repeat_cfg;
-void pad_buttons_clear();
+void pad_buttons_clear(PadState *pad);
 
 void player_pad_reset(PadState *pad)
 {
@@ -99,7 +100,7 @@ unsigned char *pad_get_raw_packet(unsigned int port_slot)
    L1 when its I, II and L are pressed past 0x68. */
 
 
-void pad_buttons_update(void *, unsigned short);
+void pad_buttons_update(PadState *pad, unsigned short buttons);
 int pad_repeat_step(KeyRepeat *timer, int pressed);
 
 void player_pad_decode(PadState *pad, PadPacket *packet)

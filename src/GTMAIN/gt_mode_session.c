@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include <stdio.h>
 #include "game_mode.h"
 
@@ -5,7 +7,7 @@ typedef struct {
     unsigned char screen_mode;
     unsigned char game_mode;
     unsigned char sub_mode;
-    unsigned char reserved;
+    unsigned char pad_0[1];
     unsigned char event_index;
     unsigned char car_slot;
     unsigned short car_id;
@@ -19,7 +21,7 @@ extern unsigned char g_gtmain_configured_car_count;
 extern unsigned char current_course;
 extern unsigned char g_gtmain_course_ranking_idx;
 extern short g_gtmain_player_car_ids[];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern unsigned char g_gtmain_race_finished_flag;
 #endif
 extern signed char g_gtmain_player_car_slot_meta[];
@@ -27,12 +29,12 @@ extern int g_gtmain_game_day_counter;
 extern unsigned char g_gtmain_sim_2p_lap_index;
 extern char g_gtmain_session_settings[];
 extern char g_gtmain_car_param_db_buf[];
-extern unsigned char g_gtmain_selectable_lap_counts[];
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+extern unsigned char g_gtmain_selectable_lap_counts[12];
+#if GT_LOCALE_JP
 extern const char *g_gtmain_jp_pause_race_items[];
 asm("\t.extern\tg_gtmain_jp_pause_race_items, 16\n");
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern unsigned char g_gtmain_eu_pause_race_ids[];
 extern unsigned char g_gtmain_eu_pause_ghost_ids[];
 asm("\t.extern\tg_gtmain_eu_pause_race_ids, 4\n"
@@ -133,7 +135,7 @@ void run_championship_session(void);
 void init_license_test(void);
 int license_store_result(void);
 int run_race_loop(void);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void set_pause_menu_items(void *table);
 #else
 void set_pause_menu_items(void *);
@@ -150,7 +152,7 @@ int max_speed_menu(int can_replay);
 int license_result_menu(int medal, int slot, int flags);
 int find_course_by_name(char *name);
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 char g_gtmain_default_steer_axis_cal[4] = { 0x80, 0x25, 0x78, 0 };
 char g_gtmain_default_pedal_axis_cal[4] = { 0, 0xff, 0, 0 };
 unsigned char g_gtmain_license_ui_phase = 0;
@@ -170,6 +172,7 @@ asm("\t.globl\tg_gtmain_license_test_outcome\n"
 
 #define SESSION ((SessionSettings *)g_gtmain_session_settings)
 
+/* Runs GT Mode race, license test, speed test, time trial, and 2P sessions, advancing the game day counter and persisting records or prize cars. */
 void run_gt_mode_session(void)
 {
     int mode;
@@ -194,7 +197,7 @@ void run_gt_mode_session(void)
     license_retry:
         submode = -1;
         flags = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_race_finished_flag = 0;
 #endif
         replay_mode = 0;
@@ -246,16 +249,18 @@ void run_gt_mode_session(void)
             clear_opponent_lineup();
             init_race_car_specs(g_gtmain_car_param_db_buf, 2, 5, 3);
             SESSION->car_id = (unsigned short)g_gtmain_player_car_ids[0];
-            set_speed_test_title(SESSION->sub_mode);
-#if defined(VERSION_US) || defined(VERSION_EU)
-            set_pause_menu_items(g_gtmain_eu_pause_race_ids);
+#if GT_LOCALE_WEST
+#define SET_PAUSE_MENU_ITEMS(west_ids, jp_items) set_pause_menu_items(west_ids)
 #else
-            set_pause_menu_items((char **)g_gtmain_jp_pause_race_items);
+#define SET_PAUSE_MENU_ITEMS(west_ids, jp_items) set_pause_menu_items((char **)(jp_items))
 #endif
+
+            set_speed_test_title(SESSION->sub_mode);
+            SET_PAUSE_MENU_ITEMS(g_gtmain_eu_pause_race_ids, g_gtmain_jp_pause_race_items);
         speed_test_retry:
             g_gtmain_player_car_slot_meta[0] = 0;
             load_speed_test_best(submode);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             g_gtmain_race_finished_flag = 0;
 #endif
             replay_mode = 0;
@@ -289,15 +294,11 @@ void run_gt_mode_session(void)
             init_race_car_specs(g_gtmain_car_param_db_buf, 2, 5, 3);
             SESSION->car_id = (unsigned short)g_gtmain_player_car_ids[0];
             set_speed_test_title(2);
-#if defined(VERSION_US) || defined(VERSION_EU)
-            set_pause_menu_items(g_gtmain_eu_pause_race_ids);
-#else
-            set_pause_menu_items((char **)g_gtmain_jp_pause_race_items);
-#endif
+            SET_PAUSE_MENU_ITEMS(g_gtmain_eu_pause_race_ids, g_gtmain_jp_pause_race_items);
         max_speed_retry:
             g_gtmain_player_car_slot_meta[0] = 0;
             load_speed_test_best(2);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             g_gtmain_race_finished_flag = 0;
 #endif
             replay_mode = 0;
@@ -357,11 +358,7 @@ void run_gt_mode_session(void)
             break;
         }
         init_ghost_car_spec(2);
-#if defined(VERSION_US) || defined(VERSION_EU)
-        set_pause_menu_items(g_gtmain_eu_pause_ghost_ids);
-#else
-        set_pause_menu_items((char **)g_gtmain_jp_pause_race_items);
-#endif
+        SET_PAUSE_MENU_ITEMS(g_gtmain_eu_pause_ghost_ids, g_gtmain_jp_pause_race_items);
     time_trial_retry:
         g_gtmain_player_car_slot_meta[0] = 0;
         load_free_run_records(0);
@@ -466,19 +463,19 @@ typedef struct {
     int total_time_ms;
     int lap_times_ms[LAP_TIME_CAPACITY];
     unsigned char course;
-    unsigned char after_course_padding;
+    unsigned char pad_1[1];
     short ai_car_packed_ids[5];
     unsigned short primary_player_car_id;
     unsigned short secondary_player_car_id;
     char player_car_records[96];
     char p2_car_record[96];
     ReplayHeaderCopyBlock copy_src;
-    char before_frame_rate_padding[9];
+    char pad_0[9];
     unsigned char frame_rate_mode;
     unsigned char start_kind;
     unsigned char event_kind;
     unsigned char stage_phase;
-    unsigned char before_slot_meta_padding;
+    unsigned char pad_2[1];
     unsigned char player_grid_slot;
     unsigned char opponent_table;
     unsigned char car_count;
@@ -521,17 +518,10 @@ int run_replay_session(void)
     g_gtmain_player_car_ids[1] = ((ReplaySessionHeader *)g_gtmain_replay_primary_buf)->secondary_player_car_id;
     crt_memcpy(g_gtmain_player_car_records, r->player_car_records, 96);
     crt_memcpy(g_gtmain_p2_car_record, r->p2_car_record, 96);
-#if defined(VERSION_US) || defined(VERSION_EU)
     {
-        ReplayHeaderCopyBlock *dst = (ReplayHeaderCopyBlock *)((char *)r - 232);
+        ReplayHeaderCopyBlock *dst = (ReplayHeaderCopyBlock *)((char *)r - REPLAY_HEADER_COPY_BACK_OFF);
         *dst = r->copy_src;
     }
-#else
-    {
-        ReplayHeaderCopyBlock *dst = (ReplayHeaderCopyBlock *)((char *)r - 228);
-        *dst = r->copy_src;
-    }
-#endif
     frame_rate_mode = r->frame_rate_mode;
     g_gtmain_active_event_kind = r->event_kind;
     *(unsigned char *)g_gtmain_session_settings = r->start_kind;
@@ -562,7 +552,7 @@ int run_replay_session(void)
 #include "heap.h"
 #include "gtmain_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char demo_replay;
 #endif
 extern char g_gtmain_session_settings[];
@@ -577,7 +567,7 @@ void run_session(void)
     load_race_sfx_bank(0);
     kind = *(unsigned char *)&g_gtmain_session_settings;
     next_exe = (int)"gtos.exe";
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     demo_replay = 0;
 #endif
     switch (kind) {
@@ -588,10 +578,11 @@ void run_session(void)
         next_exe = (int)"gtmenu.exe";
         run_gt_mode_session();
         break;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     case START_DEMO:
         demo_replay = 1;
 #endif
+        /* fallthrough */
     case START_REPLAY:
         run_replay_session();
         break;

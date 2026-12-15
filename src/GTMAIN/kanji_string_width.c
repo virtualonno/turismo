@@ -1,16 +1,17 @@
-int kanji_string_width(int str)
+#include "gt_config.h"
+int kanji_string_width(unsigned char *str)
 {
     int width;
 
     width = 0;
-    if (*(unsigned char *)str != 0) {
+    if (*str != 0) {
         do {
             str += 2;
             width += 0xc;
-        } while (*(unsigned char *)str != 0);
+        } while (*str != 0);
     }
     return width;
 }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 
 #endif

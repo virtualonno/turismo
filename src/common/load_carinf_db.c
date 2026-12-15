@@ -4,8 +4,8 @@
 struct CarInfTable;
 char *carinf_filename(void);
 int carinf_size(void);
-void *cd_load_file_retry(char *path, void *buf, int size, int out_len);
-void carinf_relocate_table(struct CarInfTable *table);
+void *cd_load_file_retry(char *path, void *buf, unsigned int size, unsigned int out_len);
+void carinf_relocate_table(CarinfTable *table);
 
 CarinfDb *load_carinf_db(void *dest_buf)
 {
@@ -16,7 +16,7 @@ CarinfDb *load_carinf_db(void *dest_buf)
     if (p != 0) {
         int i;
         for (i = 0; i < CARINF_TABLE_COUNT; i++) {
-            carinf_relocate_table((struct CarInfTable *)((char *)p + p->tables[i].offset));
+            carinf_relocate_table((CarinfTable *)((char *)p + p->tables[i].offset));
         }
     }
     return p;

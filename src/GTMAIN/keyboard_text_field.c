@@ -7,7 +7,7 @@
 int menu_pulse_channel(int, int); int font_string_width(int, char *);
 void draw_arrow_up(int, int, int, int); void draw_arrow_down(int, int, int, int);
 int menu_gray_color(int); void *draw_rect_outline(void *, const void *, unsigned int);
-void font_set_face(int); int font_print_string(int, int, int, int);
+void font_set_face(int); void font_print_string(void *, int, int, const char *);
 void keyboard_draw_field_var(int ot, KbState *kb, int center_x, int y, int shade) {
     int col; char *str; char *cp; unsigned char saved; int cx; PackedScreenRect r, r2;
     center_x -= kb->width >> 1;

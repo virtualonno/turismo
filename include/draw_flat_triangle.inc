@@ -1,7 +1,7 @@
-    unsigned int **pp = &g_gpu_pkt_ptr;
+    void **pp = &g_gpu_pkt_ptr;
     unsigned int *p = *pp;
     unsigned int prev_tag;
-    unsigned int link = (unsigned int)p << 8;
+    unsigned int link = (unsigned int)((unsigned long)p << 8);
     p[0] = 0x04000000;
     p[1] = (color & 0x00ffffff) | 0x20000000;
     p[2] = verts[0];

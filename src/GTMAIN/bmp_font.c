@@ -10,12 +10,10 @@ extern int g_gtmain_font_ot_ptr;
 
 void font_set_ot(int ot)
 {
-    g_gtmain_font_ot_ptr = font_emit_tpage((int)&g_gtmain_font_state, ot);
+    g_gtmain_font_ot_ptr = (int)font_emit_tpage((unsigned short *)&g_gtmain_font_state, (void *)ot);
 }
 
 int font_draw_char(int ch_arg);
-void font_set_pos(int x, int y);
-int fmt_vformat(int (*putc_fn)(int), char *fmt, char *ap);
 
 void font_printf(int ot, int x, int y, char *fmt, ...)
 {

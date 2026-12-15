@@ -17,8 +17,8 @@ void tune_icon_menu_draw(int ot, struct TuneIconScrollMenu *menu, int center_x, 
 void setup_page_draw(int layer, struct SetupPageMenu *menu, int x, int y, int fb_y, int alpha, int flags);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(void *ot, unsigned short tpage);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 extern char k_gtmain_str_change_parts_hdr[];
 extern char k_gtmain_btn_label_r1[];
@@ -84,7 +84,7 @@ int tune_screen_draw(int ot, int x, int y, int state, int shade)
     in_page = *sub_active;
     setup_page_draw(ot, page, x + 0x40, list_y, state, shade, in_page);
     if (*sub_active) {
-        tune_help_text_draw(ot, ((int **)setup_help_pages)[selection][page[1]], x, y, shade);
+        tune_help_text_draw(ot, ((int **)setup_help_pages)[selection][(int)page[1]], x, y, shade);
     } else {
         tune_help_text_draw(ot, k_gtmain_jp_hint_switch_to_setup, x, y, shade);
     }

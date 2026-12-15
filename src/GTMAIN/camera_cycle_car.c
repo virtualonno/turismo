@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <inline_c.h>
@@ -7,9 +8,9 @@
 /* Race camera: triangle and cross step the followed car one place up or down the order. */
 
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define g_gtmain_active_event_kind g_gtmain_us_active_event_kind
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define g_gtmain_active_event_kind g_gtmain_eu_active_event_kind
 #endif
 

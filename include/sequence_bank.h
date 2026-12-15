@@ -5,7 +5,6 @@
 
 struct SeqHdr {
     unsigned short vol;
-    unsigned short after_vol_align; /* nothing reads it */
     int tempo;
     unsigned int tracks[16];
 };

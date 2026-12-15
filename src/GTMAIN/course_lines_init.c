@@ -158,7 +158,6 @@ static int course_line_probe_surface(int *out_y, int *out_rx, int *out_rz, int *
     return 0;
 }
 
-extern CourseLineTbl *g_gtmain_course_line_tbl_ptr;
 
 static int course_line_probe_surface(int *, int *, int *, int *, int, int, int, unsigned int);
 

@@ -1,4 +1,5 @@
 /* Measures a proportional string's pixel width using the bound font metrics and kerning tables. */
+#include "gt_config.h"
 #include "font_glyph.h"
 
 extern GlyphInfo font0_glyphs[];
@@ -40,7 +41,7 @@ int font_string_width(int font, char *s)
     width = 0;
     c = *s;
     while (c != 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         int next;
         int idx;
         int shift;

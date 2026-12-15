@@ -4,7 +4,7 @@
 
 struct GtendSpuVoiceBss {
     struct SpuVoiceState spu_voice_mgr;
-    unsigned char spu_voice_tail_gap[8];
+    unsigned char pad_3c8[8];
 };
 
 BSS_ASSERT(sizeof(struct SpuVoiceState) == 968);

@@ -1,5 +1,6 @@
 /* Move the menu pointer and hit-test it against the page's navigation boxes. */
-#ifdef VERSION_US
+#include "gt_config.h"
+#if GT_LOCALE_US
 extern short g_gtmenu_pointer_x;
 extern short g_gtmenu_pointer_y;
 int cursor_hit_test_rects(int x, int y);

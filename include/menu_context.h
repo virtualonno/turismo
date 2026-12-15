@@ -11,7 +11,7 @@
  */
 struct MenuContext {
     char active[2];             /* pads 1 and 2 take input */
-    PadState pad[2];
+    PadState controllers[2];
     unsigned char *pad_raw[2];  /* pad_raw_buffer() of ports 0 and 4 */
     struct OtNode ot_node;
     struct GTScreenDescriptor *leaving;     /* the screen a slide carries out */
@@ -20,7 +20,7 @@ struct MenuContext {
     char exiting;
     unsigned char footer_mode;
     signed char slide;          /* MENU_SCREEN_SLIDE_* */
-    short before_slide_pos_padding;
+    unsigned char pad_0[2];
     short slide_x, slide_y;
     short width, height;
     short step_x, step_y;       /* offset taken off per frame */

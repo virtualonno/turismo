@@ -1,10 +1,11 @@
 #ifndef ARCHIVE_CD_H
 #define ARCHIVE_CD_H
+#include "gt_config.h"
 
 #include <sys/types.h>
 #include <libcd.h>
 
-#ifdef PROGRAM_GTOS
+#if GT_PROG_GTOS
 int cd_find_file(const char *name, CdlFILE *file);
 #else
 int cd_find_file(char *name, CdlFILE *file);

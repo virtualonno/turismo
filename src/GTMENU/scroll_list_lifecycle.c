@@ -27,7 +27,7 @@ int scroll_list_deactivate(void)
     return prev_handler;
 }
 
-void *draw_line_f2(unsigned int *ot, unsigned int *coords, unsigned int color);
+void *draw_line_f2(void *ot, void *coords, unsigned int color);
 
 void scroll_list_draw_divider(int ot, int x, int y, int w, int h)
 {
@@ -48,12 +48,7 @@ void scroll_list_draw_divider(int ot, int x, int y, int w, int h)
 
 int car_fitted_parts_value(GarageCar *car);
 char *trade_garage_get_car(int idx);
-int trade_garage_get_price(int idx);
-void menu_font_select(int id);
-void menu_font_set_color(int color);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-void font_print_amount(void *ot, int x, int y, int align, long long amount);
-unsigned char *string_table_nth(unsigned char *p, int count);
 
 void scroll_list_draw_car_row(int ot, int x, int y, int width, struct CarListItem *item)
 {

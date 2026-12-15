@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libapi.h>
 #include <libetc.h>
@@ -34,7 +35,7 @@ unsigned int calc_edc(unsigned char *data, unsigned int size)
 }
 
 KeyRepeat g_key_repeat_default = { 30, 10, 0 };
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 asm("\t.globl\tg_gtmain_eu_key_repeat_rate\n"
     "g_gtmain_eu_key_repeat_rate = g_key_repeat_default + 1\n");
 #endif
@@ -137,6 +138,7 @@ static int mc_poll_state_gtmain(void)
     case MC_STATE_IDLE:
         _card_info(g_gtmain_mc_selected_port);
         state = MC_STATE_CARD_INFO;
+        /* fallthrough */
     default:
         status = MC_STATUS_BUSY;
         break;
@@ -185,11 +187,11 @@ static int mc_poll_state_gtmain(void)
 int mc_step(void)
 {
     int state;
-    unsigned int v2;
+    unsigned int last_status;
 
     state = mc_poll_state_gtmain();
-    v2 = *(unsigned short *)&g_gtmain_mc_last_status;
-    if (state == MC_STATE_CARD_LOAD && v2 == MC_STATUS_OK) {
+    last_status = *(unsigned short *)&g_gtmain_mc_last_status;
+    if (state == MC_STATE_CARD_LOAD && last_status == MC_STATUS_OK) {
         state = mc_poll_state_gtmain();
     }
     return state;
@@ -240,14 +242,14 @@ int mc_start_erase(int filename)
 static int mc_start_rename(int old_name, int new_name)
 {
     int old_path;
-    int v2;
+    int new_path;
     int old_path_buf[8];
     int new_path_buf[8];
 
     mc_read_event_flags(MC_EVENTS_POLL);
     old_path = (int)mc_format_path_gtmenu((char *)&old_path_buf, (char *)old_name);
-    v2 = (int)mc_format_path_gtmenu((char *)&new_path_buf, (char *)new_name);
-    rename(old_path, v2);
+    new_path = (int)mc_format_path_gtmenu((char *)&new_path_buf, (char *)new_name);
+    rename(old_path, new_path);
     *(short *)&g_gtmain_mc_state_machine = MC_STATE_RENAME;
     return MC_STATE_RENAME;
 }

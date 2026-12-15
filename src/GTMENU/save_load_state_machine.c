@@ -1,3 +1,6 @@
+#include "gt_config.h"
+#include "region.h"
+#include "gt_ui_manifests.h"
 #include "menu_sfx.h"
 #include <strings.h>
 #include "gt_crt.h"
@@ -5,11 +8,7 @@
 #include "garage_save.h"
 #include "save_icons.h"
 
-#ifdef VERSION_US
 #define SAVE_LOAD_RETURN_TO_MENU save_load_return_to_menu
-#else
-#define SAVE_LOAD_RETURN_TO_MENU save_load_return_to_menu
-#endif
 #include "mc_request.h"
 #include "save_load_state.h"
 #include "gtmenu_internal.h"
@@ -28,33 +27,33 @@ typedef struct {
     SaveLoadBoxPair *rect;
 } SaveLoadPageEntry;
 
-extern const char load_htm[];
-extern const char save_htm[];
-extern const char load_confirm_htm[];
-extern const char save_confirm_htm[];
-extern const char save_overwrite_htm[];
-extern const char load_loading_htm[];
-extern const char save_saving_htm[];
-extern const char save_complete_htm[];
-extern const char save_formatting_htm[];
-extern const char load_nocard_htm[];
-extern const char save_nocard_htm[];
-extern const char load_cardbreak_htm[];
-extern const char save_cardbreak_htm[];
-extern const char load_format_htm[];
-extern const char save_format_htm[];
-extern const char load_error_htm[];
-extern const char save_error_htm[];
-extern const char save_full_htm[];
-extern const char save_formaterror_htm[];
-extern const char load_notfound_htm[];
-extern int g_mc_rect_0[];
-extern int g_mc_rect_1[];
-extern int g_mc_rect_2[];
-#if defined(VERSION_US) || defined(VERSION_EU)
+extern const char load_htm[12];
+extern const char save_htm[12];
+extern const char load_confirm_htm[20];
+extern const char save_confirm_htm[20];
+extern const char save_overwrite_htm[20];
+extern const char load_loading_htm[20];
+extern const char save_saving_htm[16];
+extern const char save_complete_htm[20];
+extern const char save_formatting_htm[20];
+extern const char load_nocard_htm[16];
+extern const char save_nocard_htm[16];
+extern const char load_cardbreak_htm[20];
+extern const char save_cardbreak_htm[20];
+extern const char load_format_htm[16];
+extern const char save_format_htm[16];
+extern const char load_error_htm[16];
+extern const char save_error_htm[16];
+extern const char save_full_htm[16];
+extern const char save_formaterror_htm[24];
+extern const char load_notfound_htm[20];
+extern int g_mc_rect_0[4];
+extern int g_mc_rect_1[4];
+extern int g_mc_rect_2[4];
+#if GT_LOCALE_WEST
 extern int g_mc_rect_3[];
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 SaveLoadPageEntry k_gtmenu_west_load_page_entries[13] = {
     { (char *)load_htm, &g_mc_rect_0 },
     { (char *)load_confirm_htm, &g_mc_rect_1 },
@@ -125,12 +124,12 @@ asm("\t.globl\tg_gtmenu_saveload_pulse_phase\ng_gtmenu_saveload_pulse_phase = g_
 #endif
 void load_menu_page(char *page_name);
 
-int save_load_set_page_gtmenu(int page)
+void save_load_set_page_gtmenu(int page)
 {
     SaveLoadPageEntry *tbl;
 
     g_gtmenu_saveload_state.page = page;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     tbl = k_gtmenu_west_save_page_entries;
     if (g_gtmenu_saveload_state.mode == 0) {
         tbl = k_gtmenu_west_load_page_entries;
@@ -148,7 +147,7 @@ int save_load_set_page_gtmenu(int page)
     g_gtmenu_saveload_state.ok_sound = MENU_SFX_CONFIRM;
     g_gtmenu_saveload_state.cursor = 0;
     g_gtmenu_saveload_state.cancel_sound = MENU_SFX_CANCEL;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     load_menu_page(tbl->name);
     if (page == SL_PAGE_OVERWRITE) {
         menu_play_sfx_gtmenu(MENU_SFX_ERROR);
@@ -161,14 +160,14 @@ int save_load_set_page_gtmenu(int page)
 #endif
 }
 
-int save_load_goto_slot_select(void)
+void save_load_goto_slot_select(void)
 {
-    return save_load_set_page_gtmenu(SL_PAGE_SLOT_SELECT);
+    save_load_set_page_gtmenu(SL_PAGE_SLOT_SELECT);
 }
 
-static int save_load_goto_error(void)
+static void save_load_goto_error(void)
 {
-    return save_load_set_page_gtmenu(SL_PAGE_IO_ERROR);
+    save_load_set_page_gtmenu(SL_PAGE_IO_ERROR);
 }
 
 struct SaveLoadCursorView {
@@ -266,19 +265,19 @@ int save_load_check_card_ready(void)
     return 1;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-int sound_apply_volume_options();
+#if GT_LOCALE_WEST
+int sound_apply_volume_options(void);
 #endif
 
 static void save_load_apply_loaded_data(void)
 {
-#ifdef VERSION_US
+#if GT_LOCALE_US
     extern void apply_loaded_save_us(int save_buf);
     apply_loaded_save_us(g_gtmenu_saveload_buf_ptr + 0x200);
 #else
     save_load_buffer(g_gtmenu_saveload_buf_ptr + 0x200);
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     sound_apply_volume_options();
 #endif
     if (game_day_get() == 0) {
@@ -287,9 +286,9 @@ static void save_load_apply_loaded_data(void)
     }
 }
 
-static int save_load_goto_error();
-static void save_load_apply_loaded_data();
-int SAVE_LOAD_RETURN_TO_MENU();
+static void save_load_goto_error(void);
+static void save_load_apply_loaded_data(void);
+void SAVE_LOAD_RETURN_TO_MENU(void);
 
 void save_pack_buffer(GarageSave *save);
 void *gtzip_decompress(void *, void *, int);
@@ -300,57 +299,40 @@ struct SaveIconHeader {
     unsigned char title[64];
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-
 void save_load_build_save_data(void)
 {
-    const unsigned char *title = (const unsigned char *)"\xa3\xc7\xa3\xd4\xa1\xa1\xa3\xe7\xa3\xe1\xa3\xed\xa3\xe5\xa1\xa1\xa3\xe4\xa3\xe1\xa3\xf4\xa3\xe1";
+    const unsigned char *title = (const unsigned char *)MC_GAME_DATA_TITLE_STR;
     unsigned char *save = (unsigned char *)g_gtmenu_saveload_buf_ptr;
     const unsigned char *name = title;
     int i;
+#if GT_LOCALE_WEST
     int code;
+#endif
     crt_memset(save, 0, 0xa000);
     *(short *)save = 0x4353;
     save[2] = 0x13;
     save[3] = 5;
     i = 0;
     while ((unsigned int)i < strlen(name)) {
+#if GT_LOCALE_WEST
         code = (title[i] << 8) | title[i + 1];
         code = jis_to_sjis(code & 0x7f7f);
         code &= 0xffff;
         ((struct SaveIconHeader *)save)->title[i] = code >> 8;
         ((struct SaveIconHeader *)save)->title[i + 1] = code;
         i += 2;
-    }
-    gtzip_decompress(save + 0x60, k_gtmenu_mc_save_icon_data.game, 0x1a0);
-    save_pack_buffer(g_gtmenu_saveload_buf_ptr + 0x200);
-}
 #else
-
-void save_load_build_save_data(void)
-{
-    const unsigned char *title = (const unsigned char *)"\xa3\xc7\xa3\xd4\xa5\xb2\xa1\xbc\xa5\xe0\xa5\xc7\xa1\xbc\xa5\xbf";
-    
-    unsigned char *save = (unsigned char *)g_gtmenu_saveload_buf_ptr;
-    const unsigned char *name = title;
-    int i;
-    crt_memset(save, 0, 0xa000);
-    *(short *)save = 0x4353;
-    save[2] = 0x13;
-    save[3] = 5;
-    i = 0;
-    while ((unsigned int)i < strlen(name)) {
         const unsigned char *src = title + i;
         int code = (unsigned short)jis_to_sjis(((src[0] << 8) | src[1]) & 0x7f7f);
         struct SaveIconHeader *dest = (struct SaveIconHeader *)(save + i);
         i += 2;
         dest->title[0] = code >> 8;
         dest->title[1] = code;
+#endif
     }
     gtzip_decompress(save + 0x60, k_gtmenu_mc_save_icon_data.game, 0x1a0);
     save_pack_buffer(g_gtmenu_saveload_buf_ptr + 0x200);
 }
-#endif
 
 void save_load_poll_transfer(void)
 {
@@ -379,7 +361,7 @@ void save_load_poll_transfer(void)
 
 extern int g_gtmenu_saveload_slot;
 
-int save_load_format_card(void)
+void save_load_format_card(void)
 {
     int slot;
     int next_page;
@@ -390,7 +372,7 @@ int save_load_format_card(void)
     } else {
         next_page = 1;
     }
-    return save_load_set_page_gtmenu(next_page);
+    save_load_set_page_gtmenu(next_page);
 }
 
 extern char g_gtmenu_saveload_pulse_phase;
@@ -407,13 +389,7 @@ void save_load_move_slot_gtmenu(int delta)
     }
 }
 
-#ifdef VERSION_US
-void save_load_recheck_card_us(void)
-#elif defined(VERSION_EU)
-void save_load_start_check_eu(void)
-#else
 void save_load_start_check(void)
-#endif
 {
     short *mc = g_gtmenu_saveload_state.card;
 
@@ -444,15 +420,9 @@ void save_load_handle_io_result_gtmenu(int io_result)
     save_load_set_page_gtmenu(next_page);
 }
 
-#ifdef VERSION_US
-const char k_gtmenu_mc_save_filename[20] = "BASCUS-94194GT";
-#elif defined(VERSION_EU)
-const char k_gtmenu_mc_save_filename[20] = "BESCES-00984GT";
-#else
-const char k_gtmenu_mc_save_filename[20] = "BISCPS-10045GT";
-#endif
-int save_load_goto_slot_select();
-void save_load_build_save_data();
+const char k_gtmenu_mc_save_filename[20] = SAVE_PRODUCT_CODE;
+void save_load_goto_slot_select(void);
+void save_load_build_save_data(void);
 
 void save_load_confirm_action(void)
 {
@@ -478,40 +448,36 @@ void save_load_confirm_action(void)
     }
 }
 
-int save_load_retry_or_exit(void)
+void save_load_retry_or_exit(void)
 {
     int cursor;
-    int result;
 
     cursor = *(short *)&g_gtmenu_saveload_cursor;
     if (cursor == 0) {
-        result = save_load_goto_slot_select();
+        save_load_goto_slot_select();
     } else {
-        result = SAVE_LOAD_RETURN_TO_MENU();
+        SAVE_LOAD_RETURN_TO_MENU();
     }
-    return result;
 }
 
-int save_load_retry_or_exit();
+void save_load_retry_or_exit(void);
 
-int save_load_confirm_format(void)
+void save_load_confirm_format(void)
 {
     int saveload_mode;
-    int result;
     int cursor;
 
     saveload_mode = *(short *)&g_gtmenu_saveload_mode;
     if (saveload_mode == 0) {
-        result = save_load_retry_or_exit();
+        save_load_retry_or_exit();
     } else {
         cursor = *(short *)&g_gtmenu_saveload_cursor;
         if (cursor == 0) {
-            result = save_load_set_page_gtmenu(5);
+            save_load_set_page_gtmenu(5);
         } else {
-            result = save_load_goto_slot_select();
+            save_load_goto_slot_select();
         }
     }
-    return result;
 }
 
 void save_load_move_cursor_gtmenu(int delta)
@@ -565,7 +531,7 @@ int save_load_wait_button(MenuEvent *evt, int on_press)
     return result;
 }
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 int save_load_wait_exit_us(MenuEvent *evt)
 #else
 int save_load_wait_exit(MenuEvent *evt)
@@ -579,7 +545,10 @@ int save_load_wait_slot_select(MenuEvent *evt)
     return save_load_wait_button(evt, (int)save_load_goto_slot_select);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_JP
+void SAVE_LOAD_RETURN_TO_MENU(void);
+#endif
+
 void save_load_update(MenuEvent *evt)
 {
     if (g_gtmenu_saveload_state.wait != 0)
@@ -587,11 +556,7 @@ void save_load_update(MenuEvent *evt)
 
     switch (g_gtmenu_saveload_state.page) {
     case SL_PAGE_SLOT_SELECT:
-#ifdef VERSION_US
-        save_load_dispatch_choice_gtmenu(evt, save_load_move_slot_gtmenu, save_load_recheck_card_us, (void (*)(void))SAVE_LOAD_RETURN_TO_MENU);
-#else
-        save_load_dispatch_choice_gtmenu(evt, save_load_move_slot_gtmenu, save_load_start_check_eu, (void (*)(void))SAVE_LOAD_RETURN_TO_MENU);
-#endif
+        save_load_dispatch_choice_gtmenu(evt, save_load_move_slot_gtmenu, save_load_start_check, (void (*)(void))SAVE_LOAD_RETURN_TO_MENU);
         break;
     case SL_PAGE_CONFIRM:
     case SL_PAGE_OVERWRITE:
@@ -602,7 +567,7 @@ void save_load_update(MenuEvent *evt)
         save_load_poll_transfer();
         break;
     case SL_PAGE_COMPLETE:
-#ifdef VERSION_US
+#if GT_LOCALE_US
         save_load_wait_exit_us(evt);
 #else
         save_load_wait_exit(evt);
@@ -633,57 +598,6 @@ void save_load_update(MenuEvent *evt)
         break;
     }
 }
-#endif
-
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-int SAVE_LOAD_RETURN_TO_MENU(void);
-
-void save_load_update(MenuEvent *evt)
-{
-    if (g_gtmenu_saveload_state.wait != 0)
-        return;
-
-    switch (g_gtmenu_saveload_state.page) {
-    case SL_PAGE_SLOT_SELECT:
-        save_load_dispatch_choice_gtmenu(evt, save_load_move_slot_gtmenu, save_load_start_check, (void (*)(void))SAVE_LOAD_RETURN_TO_MENU);
-        break;
-    case SL_PAGE_CONFIRM:
-    case SL_PAGE_OVERWRITE:
-        if (!save_load_check_card_ready())
-            save_load_dispatch_choice_gtmenu(evt, save_load_move_cursor_gtmenu, save_load_confirm_action, (void (*)(void))save_load_goto_slot_select);
-        break;
-    case SL_PAGE_TRANSFERRING:
-        save_load_poll_transfer();
-        break;
-    case SL_PAGE_COMPLETE:
-        save_load_wait_exit(evt);
-        break;
-    case SL_PAGE_FORMATTING:
-        save_load_format_card();
-        break;
-    case SL_PAGE_NOT_FOUND:
-        if (!save_load_check_card_ready())
-            save_load_wait_slot_select(evt);
-        break;
-    case SL_PAGE_NO_CARD:
-        if (!save_load_check_card_inserted())
-            save_load_wait_slot_select(evt);
-        break;
-    case SL_PAGE_CARD_FULL:
-    case SL_PAGE_FORMAT_ERROR:
-        save_load_wait_slot_select(evt);
-        break;
-    case SL_PAGE_UNFORMATTED:
-        if (!save_load_check_card_ready())
-            save_load_dispatch_choice_gtmenu(evt, save_load_move_cursor_gtmenu, (void (*)(void))save_load_confirm_format, (void (*)(void))SAVE_LOAD_RETURN_TO_MENU);
-        break;
-    case SL_PAGE_CARD_BROKEN:
-    case SL_PAGE_IO_ERROR:
-        save_load_dispatch_choice_gtmenu(evt, save_load_move_cursor_gtmenu, (void (*)(void))save_load_retry_or_exit, (void (*)(void))SAVE_LOAD_RETURN_TO_MENU);
-        break;
-    }
-}
-#endif
 
 void save_load_draw(MenuEvent *event);
 void save_load_update(MenuEvent *evt);
@@ -709,7 +623,7 @@ void save_load_open(int mode)
 
 extern int g_gtmenu_saveload_prev_handler;
 
-int save_load_return_to_menu(void)
+void save_load_return_to_menu(void)
 {
     mc_request_finish(&g_gtmenu_saveload_mc_req);
     heap_free(g_gtmenu_saveload_buf_ptr);

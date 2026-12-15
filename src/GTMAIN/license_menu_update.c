@@ -4,15 +4,9 @@
 #include "car_preview.h"
 #include "gt_screen_descriptor.h"
 #include "gtmain_internal.h"
+#include "gtmain_quick_menu_state.h"
 
 /* The license menu's view of g_gtmain_quick_menu_state. */
-struct LicenseMenuState {
-    char header_padding[8];
-    signed char result;
-    char status_padding[2];
-    signed char session;
-    signed char session_count;
-};
 
 extern struct ScrollMenu g_gtmain_license_session_menu;
 extern char g_gtmain_quick_menu_state[];
@@ -43,13 +37,13 @@ static inline unsigned char *selected_test(unsigned char *base)
 int license_menu_update(void)
 {
     struct InputState *input = (struct InputState *)g_gtmain_menu_runner_ptr;
-    struct LicenseMenuState *st;
+    struct GtmainQuickMenuState *st;
     int ret = 0;
     int choice;
     unsigned short buttons;
 
     menu_bgm_poll();
-    st = (struct LicenseMenuState *)g_gtmain_quick_menu_state;
+    st = (struct GtmainQuickMenuState *)g_gtmain_quick_menu_state;
     if (input->active != 0) {
         kanji_enable();
         choice = scroll_menu_input(&g_gtmain_license_session_menu, &input->edge_mask);

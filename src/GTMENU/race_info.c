@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "menu_sfx.h"
 #include "gt_crt.h"
 #include "menu_event.h"
@@ -11,18 +13,18 @@ void load_menu_page(char *page_name);
 void race_info_close(void)
 {
     unsigned short return_page;
-    unsigned short v2;
-    int v3;
-    char *v4;
+    unsigned short prev_page;
+    int prev_handler;
+    char *page_name;
 
     return_page = *(unsigned short *)&g_gtmenu_race_info_page_id;
-    v2 = *(unsigned short *)&g_gtmenu_cur_page_id;
-    v3 = g_gtmenu_race_info_prev_handler;
-    *(short *)&g_gtmenu_prev_page_id = v2;
+    prev_page = *(unsigned short *)&g_gtmenu_cur_page_id;
+    prev_handler = g_gtmenu_race_info_prev_handler;
+    *(short *)&g_gtmenu_prev_page_id = prev_page;
     *(short *)&g_gtmenu_cur_page_id = return_page;
-    g_gtmenu_active_event_handler = v3;
-    v4 = page_id_to_name(return_page << 0x10 >> 0x10);
-    load_menu_page(v4);
+    g_gtmenu_active_event_handler = prev_handler;
+    page_name = page_id_to_name(return_page << 0x10 >> 0x10);
+    load_menu_page(page_name);
 }
 
 void race_info_restore_handler(void)
@@ -30,7 +32,7 @@ void race_info_restore_handler(void)
     g_gtmenu_active_event_handler = g_gtmenu_race_info_prev_handler;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 const char k_gtmenu_race_info_rank_6th[8] = "6th.";
 const char k_gtmenu_race_info_rank_5th[8] = "5th.";
 const char k_gtmenu_race_info_rank_4th[8] = "4th.";
@@ -43,24 +45,24 @@ const char k_gtmenu_race_info_rank_pole[8] = "P.P.";
 int race_info_command(void)
 {
     int cmd;
-    int v2;
+    int handled;
 
     cmd = g_gtmenu_hovered_link_cmd;
-    v2 = 0;
+    handled = 0;
     if (strcmp(cmd, (int)"CARSPEC_BACK") == 0) {
         menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
-        v2 = 1;
+        handled = 1;
         race_info_close();
     } else if (dispatch_menu_command() != 0) {
-        v2 = 1;
+        handled = 1;
         race_info_restore_handler();
     } else {
         menu_play_sfx_gtmenu(MENU_SFX_ERROR);
     }
-    return v2;
+    return handled;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char *k_gtmenu_prize_rank_labels[7] = {
     g_gtmenu_us_loc_str_buf + 0x9b, g_gtmenu_us_loc_str_buf + 0xa0, g_gtmenu_us_loc_str_buf + 0xa5, g_gtmenu_us_loc_str_buf + 0xaa,
     g_gtmenu_us_loc_str_buf + 0xaf, g_gtmenu_us_loc_str_buf + 0xb4, g_gtmenu_us_loc_str_buf + 0xb9,
@@ -90,18 +92,14 @@ static int k_gtmenu_prize_normal_speed[8] = { 1000000, 5000000, 1000000, 500000,
 static int k_gtmenu_prize_lightweight_cup[8] = { 200000, 500000, 300000, 250000, 200000, 100000, 50000, 1000000 };
 static int k_gtmenu_prize_regional_cups[8] = { 300000, 1000000, 700000, 500000, 200000, 100000, 50000, 2000000 };
 static int k_gtmenu_prize_megaspeed_cup[8] = { 500000, 1500000, 1000000, 500000, 200000, 100000, 50000, 3000000 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmenu_loc_champ_info_heading[];
 #endif
 
 int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
-#ifdef VERSION_EU
-#define Y_BASE 16
-#else
-#define Y_BASE 0
-#endif
+#define Y_BASE PAL_Y_OFFSET
 
 enum {
     RACE_INFO_SUNDAY_CUP = 0,
@@ -228,7 +226,7 @@ void race_info_draw(int ot)
 
     menu_font_set_color(0x808080);
     menu_font_select(RACE_INFO_FONT_HEADING);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     title = g_gtmenu_loc_champ_info_heading;
 #else
     title = "CHAMPIONSHIP INFORMATION";
@@ -238,7 +236,7 @@ void race_info_draw(int ot)
     x = 82;
     menu_font_set_color(0x6580);
     menu_font_select(RACE_INFO_FONT_BODY);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     menu_font_draw_text(ot, x, 150 + Y_BASE, g_gtmenu_loc_champ_info_heading + 28);
 #else
     menu_font_draw_text(ot, x, 150 + Y_BASE, "- Courses -");
@@ -246,6 +244,7 @@ void race_info_draw(int ot)
     y = 170 + Y_BASE;
     menu_font_set_color(0x808080);
     menu_font_select(RACE_INFO_FONT_BODY);
+    /* Original: every valid cup_id assigns courses in the switch above. */
     for (i = 0; courses[i] != -1; i++) {
         crt_sprintf_gtos_alias(num_buf, "%d.", i + 1);
         crt_sprintf_gtos_alias(buf, "%s", course_names[(int)courses[i]]);
@@ -258,7 +257,7 @@ void race_info_draw(int ot)
     x = 402;
     menu_font_set_color(0x6580);
     menu_font_select(RACE_INFO_FONT_BODY);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     menu_font_draw_text(ot, x, 150 + Y_BASE, g_gtmenu_loc_champ_info_heading + 45);
 #else
     menu_font_draw_text(ot, x, 150 + Y_BASE, "- P.P. Bonus -");
@@ -269,7 +268,7 @@ void race_info_draw(int ot)
 
     menu_font_set_color(0x6580);
     menu_font_select(RACE_INFO_FONT_BODY);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     menu_font_draw_text(ot, x, 190 + Y_BASE, g_gtmenu_loc_champ_info_heading + 67);
 #else
     menu_font_draw_text(ot, x, 190 + Y_BASE, "- Champion Bonus -");
@@ -280,7 +279,7 @@ void race_info_draw(int ot)
 
     menu_font_set_color(0x6580);
     menu_font_select(RACE_INFO_FONT_BODY);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     menu_font_draw_text(ot, x, 230 + Y_BASE, g_gtmenu_loc_champ_info_heading + 89);
 #else
     menu_font_draw_text(ot, x, 230 + Y_BASE, "- Race Bonus -");
@@ -319,26 +318,26 @@ void race_info_event(MenuEvent *event)
     }
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 static const char s_race_info_htm[16] = "RACE-INFO.HTM";
 #endif
 
 void race_info_open(int page_id)
 {
-    struct CallbackSlot { int callback; } *v1;
-    int v2;
-    unsigned short v3;
+    struct CallbackSlot { int callback; } *handler_slot;
+    int prev_handler;
+    unsigned short prev_page;
 
-    v1 = (struct CallbackSlot *)&g_gtmenu_active_event_handler;
-    v2 = v1->callback;
+    handler_slot = (struct CallbackSlot *)&g_gtmenu_active_event_handler;
+    prev_handler = handler_slot->callback;
     *(short *)&g_gtmenu_race_info_page_id = page_id;
-    g_gtmenu_race_info_prev_handler = v2;
+    g_gtmenu_race_info_prev_handler = prev_handler;
     page_set_carspec2_hidden(1);
-    v3 = *(unsigned short *)&g_gtmenu_cur_page_id;
-    v1->callback = (int)race_info_event;
+    prev_page = *(unsigned short *)&g_gtmenu_cur_page_id;
+    handler_slot->callback = (int)race_info_event;
     *(short *)&g_gtmenu_cur_page_id = 0x297;
-    *(short *)&g_gtmenu_prev_page_id = v3;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+    *(short *)&g_gtmenu_prev_page_id = prev_page;
+#if GT_LOCALE_JP
     load_menu_page((char *)s_race_info_htm);
 #else
     load_menu_page("RACE-INFO.HTM");

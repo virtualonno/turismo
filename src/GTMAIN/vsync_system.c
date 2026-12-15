@@ -10,7 +10,6 @@
 
 struct VSyncNode *g_gtmain_vsync_cb_list_head = 0;
 int g_vsync_list_initialized = 0;
-void vsync_list_dispatch_gtend(void);
 
 int vsync_system_init(int mode)
 {

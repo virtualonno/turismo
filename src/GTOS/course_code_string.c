@@ -1,5 +1,6 @@
+#include "gt_config.h"
 #include "system_dat.h"
-#if !defined(VERSION_EU)
+#if !GT_LOCALE_EU
 char *pstr_skip(char *p, int count);
 
 int course_code_string(int course_index)

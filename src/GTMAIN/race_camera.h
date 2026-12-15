@@ -21,11 +21,11 @@ enum CameraMode {
 typedef struct RaceCamera {
     CameraView view;
     Vec3i pos;
-    unsigned char after_pos_gap[8];
+    unsigned char pad_0[8];
     MATRIX mat;
-    unsigned char padac[8];
+    unsigned char pad_1[8];
     CarSlot *car;
-    PlayerPad *pad;
+    PlayerPad *controller;
     int prev_t[5]; /* mat.t and the 8 bytes after it, as of the previous update */
     Vec3i prev_pos;
     Vec3i delta_pos;
@@ -34,12 +34,12 @@ typedef struct RaceCamera {
     short track_pos;
     short mode;
     short hide_hud;
-    unsigned char padfa[3];
+    unsigned char pad_2[3];
     signed char car_mode; /* 1 during the start countdown, 2 orbiting the car */
     char in_car;
     char look_back;
     signed char replay_angle;
-    unsigned char after_replay_angle_padding;
+    unsigned char pad_3[1];
     short chase_view;     /* the chase view the pad selects; 0 is from the car */
     short chase_view_cur; /* the chase view shown, stepping toward chase_view */
     short proj_dist;      /* camera_set_projection's distance */

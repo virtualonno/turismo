@@ -1,11 +1,13 @@
+#include "gt_config.h"
+#include "region.h"
 #include "menu_sfx.h"
 #include "mc_screen_enums.h"
 #include "replay_file.h"
 #include "card_lists.h"
 #include "gtos_internal.h"
 
-#ifndef VERSION_US
-#ifndef VERSION_EU
+#if !GT_LOCALE_US
+#if !GT_LOCALE_EU
 #include <stdio.h>
 
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
@@ -95,15 +97,15 @@ int replay_list_build(char *buffer, int size, int mode, int execMode, int course
 #endif
 #endif
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 struct ReplayHeader;
-extern int g_gtos_opt_flags_or_replay_entries;
+extern int g_gtos_replay_list_entries_us;
 extern signed char g_gtos_replay_has_new_slot_us;
 extern char *g_gtos_us_replay_work_buf_ptr;
 
 #define RLB_FUNC             replay_list_build
 #define RLB_MENU             g_gtos_replay_list_menu_state
-#define RLB_ENTRIES          g_gtos_opt_flags_or_replay_entries
+#define RLB_ENTRIES          g_gtos_replay_list_entries_us
 #define RLB_NEED_SECTORS     g_gtos_replay_need_sectors
 #define RLB_HAS_NEW_SLOT     g_gtos_replay_has_new_slot_us
 #define RLB_DELETE_MODE      g_gtos_replay_delete_mode_us
@@ -117,7 +119,7 @@ extern char *g_gtos_us_replay_work_buf_ptr;
 #include "replay_list_build_west.h"
 #endif
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 struct ReplayHeader;
 extern short g_gtos_replay_required_blocks_eu;
 extern signed char g_gtos_replay_has_new_slot_eu;
@@ -150,12 +152,12 @@ struct ReplayMenuLayout {
     unsigned char alpha[24];
     short x[24];
     short y[24];
-    short pad[3];
+    unsigned char pad_0[6];
 };
 
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
@@ -164,7 +166,7 @@ void replay_list_draw(int ot, int x, int y, int state, int fade, int replay_op, 
 {
     struct ReplayMenuLayout layout;
     signed char *ip;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     unsigned char *ap;
 #endif
     struct ReplayMenuLayout *lp;
@@ -179,7 +181,7 @@ void replay_list_draw(int ot, int x, int y, int state, int fade, int replay_op, 
     lp = &layout;
     scroll_menu_draw(ot, (struct ScrollMenu *)g_gtos_replay_list_menu_state, x + 160, y + 62, state, fade, 1, (ScrollMenuLayout *)lp);
     font_set_mode(2);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     i = 0;
     ip = layout.idx;
 #else
@@ -193,7 +195,7 @@ void replay_list_draw(int ot, int x, int y, int state, int fade, int replay_op, 
             break;
         if (*ip == ((struct ScrollMenu *)g_gtos_replay_list_menu_state)->selected) {
             selected = 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             font_set_mode(2);
             font_set_face(2);
             font_set_tint(menu_gray_color(fade >> 1));
@@ -202,7 +204,7 @@ void replay_list_draw(int ot, int x, int y, int state, int fade, int replay_op, 
         } else {
             selected = 0;
         }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
         replay_item_draw(ot + 4, lp->x[i], lp->y[i], *ap, *ip, selected, replay_op, show_usage);
         ip++;
         ap++;
@@ -223,11 +225,7 @@ void replay_list_draw(int ot, int x, int y, int state, int fade, int replay_op, 
         draw_spaced_text(ot, x + 24, y + 44, prompt, 0);
     }
     if (show_usage != 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-        replay_usage_bar_draw(ot, x + 160, y + 190, fade, ((struct ScrollMenu *)g_gtos_replay_list_menu_state)->selected, has_prompt);
-#else
-        replay_usage_bar_draw(ot, x + 160, y + 186, fade, ((struct ScrollMenu *)g_gtos_replay_list_menu_state)->selected, has_prompt);
-#endif
+        replay_usage_bar_draw(ot, x + 160, y + MC_REPLAY_USAGE_BAR_Y_OFF, fade, ((struct ScrollMenu *)g_gtos_replay_list_menu_state)->selected, has_prompt);
     }
 }
 
@@ -268,8 +266,8 @@ int mc_select_replay_blocks(PadState *pad)
         char **hp = &g_gtos_replay_header_ptr;
 
         /* The byte after count holds the allocated card blocks. */
-        ((ReplayDir *)*hp)->after_count_padding = n;
-        ((ReplayDir *)*hp)->total_blocks = (((ReplayDir *)*hp)->after_count_padding << 6) - 47;
+        ((ReplayDir *)*hp)->card_blocks = n;
+        ((ReplayDir *)*hp)->total_blocks = (((ReplayDir *)*hp)->card_blocks << 6) - 47;
         sel = *blocks;
     }
     if (buttons & 0x9000) {
@@ -278,7 +276,7 @@ int mc_select_replay_blocks(PadState *pad)
     return sel;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "replay_blocks_draw.inc"
 #else
 /* Memory card: draws the replay-save prompt with the chosen block count and
@@ -290,7 +288,7 @@ extern char k_gtos_jp_replay_select_blocks_prompt[];
 int menu_palette_color(int index, int level);
 void mc_draw_two_line_notice(void *ot, int x, int y, unsigned char *first, unsigned char *second);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 
 void mc_replay_blocks_draw(int ot, int x, int y, int screen_state, int fade)
 {

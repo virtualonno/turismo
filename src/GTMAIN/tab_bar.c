@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "race_font.h"
 #include "tab_bar.h"
 #include "texture_sprite.h"
@@ -14,7 +15,7 @@ void tab_bar_reset(TabBarState *menu)
 
 /* A tab bar's highlight animation, stepped once per frame. */
 struct TabBar {
-    char before_animating_padding[14];
+    char pad_0[14];
     signed char animating;
     unsigned char anim_frame;   /* 0..11 while animating */
 };
@@ -41,7 +42,7 @@ typedef struct MenuButtons {
     unsigned short held;
 } MenuButtons;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void play_sfx_pan(int, int, int, int);
 #define MENU_PLAY_SFX play_sfx_pan
 #else
@@ -96,7 +97,7 @@ int tab_bar_input(TabBarState *menu, MenuButtons *buttons)
                         --index;
                         if (index < 0)
                             index = menu->count - 1;
-                    } while (items[index].flags & 0x40);
+                    } while (items[(int)index].flags & 0x40);
                 } else if (down) {
                     MENU_PLAY_SFX(1, 0x4000, 0x40, 0);
                     switch (mode) {
@@ -113,7 +114,7 @@ int tab_bar_input(TabBarState *menu, MenuButtons *buttons)
                         ++index;
                         if (index >= menu->count)
                             index = 0;
-                    } while (items[index].flags & 0x40);
+                    } while (items[(int)index].flags & 0x40);
                 }
                 menu->selected = index;
                 if (menu->previous != index)
@@ -126,12 +127,8 @@ int tab_bar_input(TabBarState *menu, MenuButtons *buttons)
 
 void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale);
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade_arg);
-int menu_gray_color(int level);
 void font_set_tint(unsigned int rgb);
 void font_set_face(int font);
-void font_set_mode(int mode);
-int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int text);
 
 enum {
     TAB_ITEM_SCALED_SPRITE = 0,
@@ -139,7 +136,7 @@ enum {
     TAB_ITEM_TEXT_LABEL = 2
 };
 
-void menu_list_draw_item(int ot, MenuListItem *item, int cx, int cy, int alpha)
+void menu_list_draw_item(int ot, MenuListItem *item, int cx, int cy, int alpha, int unused_selected)
 {
     switch (item->flags & 0x3f) {
     case TAB_ITEM_SCALED_SPRITE: {

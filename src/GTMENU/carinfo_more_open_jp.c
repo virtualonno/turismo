@@ -1,6 +1,7 @@
 #include "gt_crt.h"
 #include "menu_event.h"
 #include "car_db.h"
+#include "gtmenu_active_event_handler.h"
 
 extern short g_gtmenu_carinfo_more_ret_page;
 extern short g_gtmenu_carinfo_more_option;
@@ -25,7 +26,7 @@ void carinfo_more_open_jp(const unsigned short *car, int page, char option)
     const char *name = (const char *)(offset + base);
 
     if (name[4] != 'r' && name[1] != '-') {
-        struct CallbackSlot { void (*callback)(MenuEvent *); } *handler = (struct CallbackSlot *)&g_gtmenu_active_event_handler;
+        struct GtmenuActiveEventHandler *handler = (struct GtmenuActiveEventHandler *)&g_gtmenu_active_event_handler;
         void (*previous)(MenuEvent *) = handler->callback;
         unsigned short previousPage;
 

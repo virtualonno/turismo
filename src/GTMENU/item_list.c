@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "menu_sfx.h"
 #include "car_list.h"
 #include "carinf_db.h"
@@ -20,7 +22,7 @@ void item_list_init(ItemList *list)
 {
     list->head = 0;
     list->tail = 0;
-    list->cleared_tail_reserved = 0;
+    list->flags = 0;
     list->count = 0;
 }
 
@@ -84,6 +86,7 @@ void car_list_add_trade_garage(void)
         do {
             car = trade_garage_get_car(i);
             item = item_list_alloc_node();
+            /* Original: retail binary assumes menu heap allocation succeeds without null check. */
             item->kind = 0;
             item->list_type = list_type;
             item->entry.car = &entries[*car & 0xfff];
@@ -113,6 +116,7 @@ void car_list_add_garage(unsigned char list_type)
     for (i = 0; i < count; i++) {
         unsigned short *car = (unsigned short *)garage_get_car(i);
         struct CarListItem *item = (struct CarListItem *)item_list_alloc_node();
+        /* Original: retail binary assumes menu heap allocation succeeds without null check. */
         item->kind = 0;
         item->list_type = list_type;
         item->entry.car = &entries[*car & 0x0fff];
@@ -150,6 +154,7 @@ void car_list_add_used(char maker, int list_type)
         CarDbEntry *entry = &entries[index];
         if (find_carcode_index((int)entry) >= 0 && entry->flag == 0) {
             struct CarListItem *item = (struct CarListItem *)item_list_alloc_node();
+            /* Original: retail binary assumes menu heap allocation succeeds without null check. */
             item->kind = 0;
             item->list_type = list_type;
             item->entry.car = entry;
@@ -186,6 +191,7 @@ void car_list_add_dealer(char maker, int list_type, char code_letter, int flag)
         if (entry->code[0] == maker && entry->code[4] == code_letter && entry->dealer_code == code_1bc && entry->flag == flag
             && find_carcode_index((int)entry) >= 0) {
             item = item_list_alloc_node();
+            /* Original: retail binary assumes menu heap allocation succeeds without null check. */
             item->entry.car = entry;
             item->kind = 0;
             item->list_type = list_type;
@@ -229,11 +235,6 @@ void car_list_populate(int maker, int list_type)
 /* Fills the car list with the parts of one parts-database table that fit the
    current garage car. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#define PART_VAR_TAIL_EXTRA 0
-#else
-#define PART_VAR_TAIL_EXTRA 4
-#endif
 
 typedef struct {
     unsigned char before_car_id[14];
@@ -457,6 +458,7 @@ void part_list_populate(signed char unused0, signed char unused1, int part_type)
     for (i = 0; i < hdr->count; i++) {
         if (gtmain_part_fits_car(part_type, base, i, car_id) != 0) {
             struct CarListItem *item = (struct CarListItem *)item_list_alloc_node();
+            /* Original: retail binary assumes menu heap allocation succeeds without null check. */
             item->kind = 1;
             item->list_type = part_type;
             switch (part_type) {
@@ -588,12 +590,7 @@ void save_state_reset(void)
     GtosSpuState *save;
     short *count;
 
-    /* The North American build uses a separately named setter. */
-#ifdef VERSION_US
     credits_set(0x2710);
-#else
-    credits_set(0x2710);
-#endif
     garage_set_current_car(-1);
     game_day_set(1);
     save = (GtosSpuState *)g_gtmenu_gtos_player_state;
@@ -628,7 +625,7 @@ typedef struct {
 
 void parts_mark_car_owned(GarageCar *car);
 
-int garage_add_car(int entry, int flags)
+int garage_add_car_entry(int entry, int flags)
 {
     int index;
     GaragePlayerState *state;
@@ -658,11 +655,7 @@ int garage_add_car(int entry, int flags)
     }
     crt_memset(record, 0, 96);
     data_index = ((CarListItem *)entry)->index;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    template_index = lookup_car_db_entry(car_table + data_index * 424, info, 0);
-#else
-    template_index = lookup_car_db_entry(car_table + data_index * 448, info, 0);
-#endif
+    template_index = lookup_car_db_entry(car_table + data_index * CAR_RECORD_SIZE, info, 0);
     crt_memcpy(record, templates + template_index * 108, 108);
     *(short *)record = (*(unsigned short *)record - 1 & 0xfff) | (signed char)flags << 12;
     parts_mark_car_owned(record);
@@ -680,7 +673,7 @@ int garage_add_car(int entry, int flags)
 /* Remove a car from the player's garage, closing the gap in its cars and prices; -1 when the garage is empty. */
 
 typedef struct {
-    char lead_padding[0x40];
+    char pad_0[0x40];
     GarageSave garage;
 } PlayerStateWithGarage;
 
@@ -844,92 +837,93 @@ void car_list_select_item(int index)
 
 void car_list_load_for_page(int page_id)
 {
-    int v2;
-    int v3;
+    int special_maker;
+    int used_maker;
 
     switch (page_id) {
     case CAR_LIST_PAGE_TOYOTA_SPECIAL:
-        v2 = 0x74;
-        dealer_list_prepare(v2, 1);
+        special_maker = 0x74;
+        dealer_list_prepare(special_maker, 1);
         return;
     case CAR_LIST_PAGE_NISSAN_SPECIAL:
-        v2 = 0x6e;
-        dealer_list_prepare(v2, 1);
+        special_maker = 0x6e;
+        dealer_list_prepare(special_maker, 1);
         return;
     case CAR_LIST_PAGE_HONDA_SPECIAL:
-        v2 = 0x68;
-        dealer_list_prepare(v2, 1);
+        special_maker = 0x68;
+        dealer_list_prepare(special_maker, 1);
         return;
     case CAR_LIST_PAGE_SUBARU_SPECIAL:
-        v2 = 0x73;
-        dealer_list_prepare(v2, 1);
+        special_maker = 0x73;
+        dealer_list_prepare(special_maker, 1);
         return;
     case CAR_LIST_PAGE_MAZDA_SPECIAL:
-        v2 = 0x61;
-        dealer_list_prepare(v2, 1);
+        special_maker = 0x61;
+        dealer_list_prepare(special_maker, 1);
         return;
     case CAR_LIST_PAGE_MITSUBISHI_SPECIAL:
-        v2 = 0x6d;
-        dealer_list_prepare(v2, 1);
+        special_maker = 0x6d;
+        dealer_list_prepare(special_maker, 1);
         return;
     case CAR_LIST_PAGE_ASTON_SPECIAL:
-        v2 = 0x6c;
-        dealer_list_prepare(v2, 1);
+        special_maker = 0x6c;
+        dealer_list_prepare(special_maker, 1);
         return;
     case CAR_LIST_PAGE_TVR_SPECIAL:
-        v2 = 0x76;
-        dealer_list_prepare(v2, 1);
+        special_maker = 0x76;
+        dealer_list_prepare(special_maker, 1);
         return;
     case CAR_LIST_PAGE_CHRYSLER_SPECIAL:
-        v2 = 0x64;
-        dealer_list_prepare(v2, 1);
+        special_maker = 0x64;
+        dealer_list_prepare(special_maker, 1);
         return;
     case CAR_LIST_PAGE_CHEVROLET_SPECIAL:
-        v2 = 0x63;
-        dealer_list_prepare(v2, 1);
+        special_maker = 0x63;
+        dealer_list_prepare(special_maker, 1);
         return;
     case CAR_LIST_PAGE_TOYOTA_USED:
-        v3 = 0x74;
-        dealer_list_prepare(v3, 3);
+        used_maker = 0x74;
+        dealer_list_prepare(used_maker, 3);
         return;
     case CAR_LIST_PAGE_NISSAN_USED:
-        v3 = 0x6e;
-        dealer_list_prepare(v3, 3);
+        used_maker = 0x6e;
+        dealer_list_prepare(used_maker, 3);
         return;
     case CAR_LIST_PAGE_HONDA_USED:
-        v3 = 0x68;
-        dealer_list_prepare(v3, 3);
+        used_maker = 0x68;
+        dealer_list_prepare(used_maker, 3);
         return;
     case CAR_LIST_PAGE_SUBARU_USED:
-        v3 = 0x73;
-        dealer_list_prepare(v3, 3);
+        used_maker = 0x73;
+        dealer_list_prepare(used_maker, 3);
         return;
     case CAR_LIST_PAGE_MAZDA_USED:
-        v3 = 0x61;
-        dealer_list_prepare(v3, 3);
+        used_maker = 0x61;
+        dealer_list_prepare(used_maker, 3);
         return;
     case CAR_LIST_PAGE_MITSUBISHI_USED:
-        v3 = 0x6d;
-        dealer_list_prepare(v3, 3);
+        used_maker = 0x6d;
+        dealer_list_prepare(used_maker, 3);
         return;
     case CAR_LIST_PAGE_ASTON_USED:
-        v3 = 0x6c;
-        dealer_list_prepare(v3, 3);
+        used_maker = 0x6c;
+        dealer_list_prepare(used_maker, 3);
         return;
     case CAR_LIST_PAGE_TVR_USED:
-        v3 = 0x76;
-        dealer_list_prepare(v3, 3);
+        used_maker = 0x76;
+        dealer_list_prepare(used_maker, 3);
         return;
     case CAR_LIST_PAGE_CHRYSLER_USED:
-        v3 = 0x64;
-        dealer_list_prepare(v3, 3);
+        used_maker = 0x64;
+        dealer_list_prepare(used_maker, 3);
         return;
     case CAR_LIST_PAGE_CHEVROLET_USED:
-        v3 = 0x63;
-        dealer_list_prepare(v3, 3);
+        used_maker = 0x63;
+        dealer_list_prepare(used_maker, 3);
         return;
     case CAR_LIST_PAGE_GARAGE:
         garage_catalog_prepare(0x67, 2);
+        /* fallthrough */
     default:
         return;
     }

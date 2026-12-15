@@ -3,10 +3,8 @@
 
 unsigned int calc_edc(const unsigned char *buf, unsigned int len);
 #ifndef GTOS_REPLAY_JOINED
-int printf();
+int printf(const char *fmt, ...);
 #endif
-void load_as_ghost(char *data, int unused_size);
-void load_as_replay(char *data, int unused_size);
 
 int load_replay(int file, int index, int as_ghost)
 {

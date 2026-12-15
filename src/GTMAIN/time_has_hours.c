@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "texture_sprite.h"
 #include "gt_render.h"
@@ -47,11 +48,10 @@ void draw_time_narrow(int ot, int x, int y, char *str)
 }
 
 /* Time text: draw a formatted time glyph by glyph, spacing each position by table. */
-extern const char glyph_text[];
 static char time_char_dx[12] = { 9, 8, 5, 9, 8, 5, 9, 9, 9, 0, 0, 0 };
 static char time_char_dy[12] = { 0, 0, 255, 0, 0, 255, 0, 0, 0, 0, 0, 0 };
 static char hours_time_char_dx[12] = { 9, 6, 9, 9, 3, 9, 8, 6, 9, 9, 9, 0 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char hours_time_char_dy[12] = { 0, 255, 0, 0, 255, 0, 0, 255, 0, 0, 0, 0 };
 #else
 char hours_time_char_dy[20] = {
@@ -63,7 +63,6 @@ asm("\t.globl g_gtmain_kb_measure_char_buf\n"
     "\t.globl k_gtmain_machine_get_flash_colors\n"
     "k_gtmain_machine_get_flash_colors = hours_time_char_dy + 16\n");
 #endif
-int font_print_string(int ot, int x, int y, int text);
 void draw_time(int ot, int x, int y, unsigned char *str)
 {
     char *x_offsets = time_char_dx;
@@ -87,8 +86,8 @@ void draw_time(int ot, int x, int y, unsigned char *str)
 
 /* Sprite drawing: one TextureSprite as an unscaled SPRT with its texture page. */
 
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(void *ot, unsigned short tpage);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade_arg)
 {
@@ -104,8 +103,8 @@ void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade
     int w = (scale * sprite->w) >> 7;
     unsigned int uv = sprite->uvclut;
     int h = (scale * sprite->h) >> 7;
-    struct PolyFT4 **pp = &g_gpu_pkt_ptr;
-    struct PolyFT4 *p = *pp;
+    void **pp = &g_gpu_pkt_ptr;
+    struct PolyFT4 *p = (struct PolyFT4 *)*pp;
     unsigned int shade = *(unsigned char *)&shade_in;
     unsigned int u0, tv0;
     unsigned int ot_next;
@@ -129,14 +128,14 @@ void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade
     p->uv1 = ((u0 + sprite->w - 1) & 0xff) | (tv0 << 8) | (sprite->tpage << 16);
     p->uv2 = u0 | (((tv0 + sprite->h - 1) & 0xff) << 8);
     p->uv3 = ((u0 + sprite->w - 1) & 0xff) | (((tv0 + sprite->h - 1) & 0xff) << 8);
-    p8 = (unsigned int)p << 8;
+    p8 = (unsigned int)((unsigned long)p << 8);
     LWL_OFF(ot_next, ot + 2, 0);
     SWL_OFF(p8, ot, 2);
     SWL_OFF(ot_next, p, 2);
     *pp = p + 1;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "font_text_width.inc"
 #endif
 

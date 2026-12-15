@@ -1,6 +1,8 @@
+#include "gt_config.h"
 #include "tim_block.h"
 #include "heap.h"
 #include "gtmenu_internal.h"
+#include "region.h"
 
 typedef struct {
     short x;
@@ -9,7 +11,7 @@ typedef struct {
 
 static int g_gtmenu_sys_icon_brightness = 7;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 MenuIconCoord g_gtmenu_sys_icon_clut_coords[26] = {
     { 656, 493 }, { 656, 494 }, { 656, 495 }, { 656, 480 },
     { 656, 481 }, { 656, 482 }, { 656, 483 }, { 656, 484 },
@@ -83,11 +85,7 @@ void load_menu_icons(void)
     int i;
 
     buf = p = (char *)menu_img_load("system.tim");
-#if defined(VERSION_US) || defined(VERSION_EU)
-    for (i = 0; i < 27; i++) {
-#else
-    for (i = 0; i < 25; i++) {
-#endif
+    for (i = 0; i < MENU_SYS_ICON_COUNT; i++) {
         char *cur = p;
         int sz = ((TimFile *)p)->first.bnum;
         MenuIconCoord pt1 = g_gtmenu_sys_icon_clut_coords[i];
@@ -127,11 +125,7 @@ void draw_menu_icon(int ot, int x, int y, int icon)
     textureX = g_gtmenu_sys_icon_tex_coords[icon].x;
     u = ((textureX - 960) << 2) & 255;
     uv = (u | (v << 8)) | clut;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    if ((unsigned)(icon - 24) < 3)
-#else
-    if ((unsigned)(icon - 22) < 3)
-#endif
+    if ((unsigned)(icon - MENU_SPECIAL_ICON_BASE) < 3)
         mode = 13;
     brightness = shade & 255;
     emit_sprt_prim(ot, xy, uv, wh,

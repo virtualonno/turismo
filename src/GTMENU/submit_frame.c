@@ -16,10 +16,6 @@ void gtmenu_submit_frame(void)
 
 void flush_menu_frames(void);
 void menu_frame_step(int buffer_select);
-void disp_draw_ot(int back);
-void disp_swap_buffers(int mode);
-void disp_set_mask(int on);
-unsigned int pad_poll_all(void);
 
 int gtmenu_main_loop(void)
 {

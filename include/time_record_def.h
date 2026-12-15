@@ -7,7 +7,7 @@ struct TimeRecord {
     char name[4];
     unsigned int time;
     unsigned short car;
-    char tail_reserved[10];
+    char pad_0[10];
 };
 
 #endif /* TIME_RECORD_DEF_H */

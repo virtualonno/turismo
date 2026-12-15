@@ -19,16 +19,16 @@ static unsigned short g_spu_reverb_presets[10][32] = {
 int spu_set_reverb_mode(int mode, ...)
 {
     int m;
-    va_list ap;
+    int *ap;
     unsigned short *spu;
     unsigned int *src;
     unsigned short *dst;
     int n;
 
     m = mode & 0xff;
-    ap = (va_list)&mode + 4;
+    ap = &mode + 1;
     if (m == 7 || m == 8) {
-        int delay = va_arg(ap, int);
+        int delay = ((ap += 1)[-1]);
         unsigned int d = ((unsigned int)delay << 13) / 127;
         int half = (int)d >> 1;
         unsigned short *p = g_spu_reverb_presets[m];
@@ -40,7 +40,7 @@ int spu_set_reverb_mode(int mode, ...)
         p[27] = p[29] + half;
     }
     if (m == 7) {
-        int fb = va_arg(ap, int);
+        int fb = ((ap += 1)[-1]);
         fb = (fb << 7) + fb;
         fb <<= 8;
         {

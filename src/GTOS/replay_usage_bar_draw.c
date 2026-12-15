@@ -3,32 +3,32 @@
 #include "gtos_internal.h"
 
 typedef struct {
-    char pad[0x22];
+    char pad_0[0x22];
     unsigned short sectors;
-    char tail_padding[0x10];
+    char pad_1[0x10];
 } McSlot;
 
 typedef struct {
     unsigned char file_count;
-    unsigned char after_file_count_padding;
+    unsigned char pad_2[1];
     unsigned short used_sectors;
     unsigned short total_sectors;
-    unsigned short before_entries_padding;
+    unsigned char pad_3[2];
     McSlot entries[15];
 } McInfo;
 
-extern char k_gtos_jp_mc_need_sector_fmt[];
-extern char k_gtos_jp_mc_files_free_sector_fmt[];
+extern char k_gtos_jp_mc_need_sector_fmt[16];
+extern char k_gtos_jp_mc_files_free_sector_fmt[32];
 
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *add_tpage_prim(void *ot, unsigned short mode);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 void replay_usage_bar_draw(int ot, int x, int y, int fade, int sel, int mode)

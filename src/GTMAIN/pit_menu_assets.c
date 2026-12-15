@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "gt_crt.h"
 #include "tune_setting.h"
 #include "gtmain_internal.h"
@@ -6,11 +8,11 @@ extern struct TuneSpriteEntry g_gtmain_frontend_icon_sprites[];
 extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
 extern PitSprite g_gtos_tune_tab_icon_sprs[];
 extern struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[];
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern short g_gtmain_pit_font_clut_a;
 #else
 typedef struct {
-    char pad[61];
+    char pad_0[61];
     unsigned char lang;
 } LangCfg;
 
@@ -36,17 +38,13 @@ void load_pit_menu_assets(void)
     unsigned short h2;
     int j;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-    enum { tim_offset = 0x6000 };
-#else
-    enum { tim_offset = 0 };
-#endif
+    enum { tim_offset = TUNE_PIT_TIM_OFFSET };
 
     n = 0;
     cd_set_drive_mode(0x80);
     i = 0;
     j = 0;
-    h = cd_load_file_retry((char *)crt_getenv((int)"pitmenu.file"), (int)g_gtmain_race_prim_pool_0, 0, 0);
+    h = (int)cd_load_file_retry((char *)crt_getenv((int)"pitmenu.file"), g_gtmain_race_prim_pool_0, 0, 0);
     do {
         if (((PitSprite *)g_gtmain_frontend_icon_sprites)[j].page >= 16) {
             x = (((PitSprite *)g_gtmain_frontend_icon_sprites)[j].page - 16) << 6;
@@ -93,7 +91,7 @@ void load_pit_menu_assets(void)
         j++;
     } while (j < 5);
     i++;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     n += 6;
     row = n++;
     g_gtmain_pit_font_clut_a = row << 6 | 0x20;
@@ -112,7 +110,7 @@ void load_pit_menu_assets(void)
     i++;
     pack_decompress_entry(h, i, (int)(g_gtmain_car_staging_buf_1 + tim_offset), 0);
     tim_upload_image((g_gtmain_car_staging_buf_1 + tim_offset), 0x1f00200, -1, 0x1000200, -1, 0);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     i++;
     pack_decompress_entry(h, i, (int)(g_gtmain_car_staging_buf_1 + tim_offset), 0);
     tim_upload_image((g_gtmain_car_staging_buf_1 + tim_offset), 0x1000240, -1, 0x1000240, -1, 0);
@@ -125,7 +123,7 @@ void load_pit_menu_assets(void)
         clut = (0x1ff - ((PitSprite *)g_gtmain_tune_diagram_sprites)[j].used) << 6 | 0x24;
         ((PitSprite *)g_gtmain_tune_diagram_sprites)[j].uvclut = (unsigned char)((PitSprite *)g_gtmain_tune_diagram_sprites)[j].u | (unsigned char)((PitSprite *)g_gtmain_tune_diagram_sprites)[j].v << 8 | clut << 16;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     pack_decompress_entry(h, i, (int)(g_gtmain_car_staging_buf_1 + tim_offset), 0);
     tim_upload_image((g_gtmain_car_staging_buf_1 + tim_offset), 0x00f00240, -1, 0x240, -1, 0);
     if (*(unsigned char *)&g_gtmain_eu_language_index >= 2) {

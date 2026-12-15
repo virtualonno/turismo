@@ -1,4 +1,5 @@
-#ifdef VERSION_WEST
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 int font_text_width_spaced(int font, char *str, int spacing);
 int crt_strlen(const char *);
 char *crt_strcat(char *dst, const char *src);

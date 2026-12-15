@@ -13,7 +13,7 @@ typedef struct {
 
 typedef struct {
     char tag[12];
-    char after_tag_gap[2];
+    char pad_0[2];
     short count;
     CarcadeEntry entries[1];
 } CarcadeIndex;
@@ -62,11 +62,11 @@ struct CarcadeSlot {
     int model_addr;
     int model_unpacked_size;
     signed char ready;
-    char pad[3];
+    char pad_1[3];
 };
 
 struct CarcadeTexHdr {
-    char pad[14];
+    char pad_2[14];
     short count;
 };
 

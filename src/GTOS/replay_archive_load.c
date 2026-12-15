@@ -7,7 +7,7 @@
 struct ReplayCard {
     ReplayDir dir;
     int edc;
-    char tail_padding[0x1780 - 0x170c];
+    char pad_0[0x1780 - 0x170c];
     char sectors[1024][REPLAY_SECTOR_SIZE];
 };
 

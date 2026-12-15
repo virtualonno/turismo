@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "car_physics.h"
 
@@ -91,11 +92,11 @@ void championship_finish_update(void)
     g_gtmain_finish_phase_timer = count;
 }
 
-#ifndef VERSION_WEST
+#if GT_LOCALE_JP
 const char replay_label[8] = "REPLAY";
 const char next_label[8] = "NEXT";
 #endif
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 void draw_result_banner(int ot, int caption, int bar_color);
 #else
 void draw_result_banner(int ot, int caption, int shade);
@@ -109,13 +110,9 @@ void championship_result_draw(void *ot, int page, int prompt)
     } else {
         draw_championship_standings(ot, 64, cnt, page - 1);
     }
-#ifdef VERSION_EU
     draw_result_banner(ot, 15, 112);
-#else
-    draw_result_banner(ot, 15, 112);
-#endif
     if (prompt != 0 && cnt >= 6) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         draw_two_choice_boxes(ot, g_gtmain_loc_string_block + 0x16ed, g_gtmain_loc_string_block + 0x1689);
 #else
         draw_two_choice_boxes(ot, replay_label, next_label);

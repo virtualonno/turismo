@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "sky_model.h"
 #include "gt_crt.h"
@@ -24,14 +25,14 @@ typedef struct {
     TexturePageUV uv1;
     unsigned int xy2;
     unsigned char u2, v2;
-    unsigned short third_uv_padding;
+    unsigned short third_uv_gap;
 } TexturedTriangle;
 
 typedef struct {
     TexturedTriangle tri;
     unsigned int xy3;
     unsigned char u3, v3;
-    unsigned short fourth_uv_padding;
+    unsigned short fourth_uv_gap;
 } TexturedFace;
 
 TexturedFace *bind_sky_flat_textures(int *textures, TexturedFace *face, int count, int sides)
@@ -76,11 +77,11 @@ typedef struct {
     unsigned int rgb2;
     unsigned int xy2;
     unsigned char u2, v2;
-    unsigned short third_vertex_uv_padding;
+    unsigned short third_vertex_uv_gap;
     unsigned int rgb3;
     unsigned int xy3;
     unsigned char u3, v3;
-    unsigned short fourth_vertex_uv_padding;
+    unsigned short fourth_vertex_uv_gap;
 } ShadedFace;
 
 static ShadedFace *bind_sky_shaded_textures(int *textures, ShadedFace *face, int count, int sides)
@@ -171,44 +172,22 @@ void reset_loaded_sky(void)
     loaded_sky = -1;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "archive_io.h"
 #include "paired_archive.h"
 int find_sky_file_west(void);
 void init_sky_model(SkyModel *data);
-#endif
-
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern char g_gtmain_us_sky_resource_buf[];
 extern char g_gtmain_us_load_scratch_buf[];
-
-void load_sky(int index)
-{
-    int offset;
-    ArchivePairLoad load;
-    ArchivePairLoad *desc;
-    int file;
-    PairedArchive *table;
-    int resource;
-
-    if (loaded_sky != index) {
-        loaded_sky = index;
-        desc = &load;
-        file = find_sky_file_west();
-        table = (PairedArchive *)g_gtmain_us_load_scratch_buf;
-        table = (PairedArchive *)archive_read_header((char *)file, &offset, table, 0x1000);
-        archive_select_pair(desc, table, index);
-        resource = (int)archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 1, g_gtmain_us_load_scratch_buf, 0);
-        tex_table_init((int)__builtin_alloca(tex_table_byte_size(resource)));
-        tex_table_load_tims((struct TexList *)resource);
-        init_sky_model((SkyModel *)archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 0, g_gtmain_us_sky_resource_buf, 0));
-    }
-}
-#endif
-
-#ifdef VERSION_EU
+#define SKY_RESOURCE_BUF g_gtmain_us_sky_resource_buf
+#define SKY_SCRATCH_BUF  g_gtmain_us_load_scratch_buf
+#else
 extern char g_gtmain_eu_sky_resource_buf[];
 extern char g_gtmain_eu_load_scratch_buf[];
+#define SKY_RESOURCE_BUF g_gtmain_eu_sky_resource_buf
+#define SKY_SCRATCH_BUF  g_gtmain_eu_load_scratch_buf
+#endif
 
 void load_sky(int index)
 {
@@ -223,13 +202,13 @@ void load_sky(int index)
         loaded_sky = index;
         desc = &load;
         file = find_sky_file_west();
-        table = (PairedArchive *)g_gtmain_eu_load_scratch_buf;
+        table = (PairedArchive *)SKY_SCRATCH_BUF;
         table = (PairedArchive *)archive_read_header((char *)file, &offset, table, 0x1000);
         archive_select_pair(desc, table, index);
-        resource = (int)archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 1, g_gtmain_eu_load_scratch_buf, 0);
+        resource = (int)archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 1, SKY_SCRATCH_BUF, 0);
         tex_table_init((int)__builtin_alloca(tex_table_byte_size(resource)));
         tex_table_load_tims((struct TexList *)resource);
-        init_sky_model((SkyModel *)archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 0, g_gtmain_eu_sky_resource_buf, 0));
+        init_sky_model((SkyModel *)archive_read_entry((char *)file, (ArchiveHeader *)desc, offset, 0, SKY_RESOURCE_BUF, 0));
     }
 }
 #endif

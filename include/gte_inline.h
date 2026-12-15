@@ -128,8 +128,8 @@
 #ifndef GTE_CTC2_MEM
 #define GTE_CTC2_MEM(reg, val) __asm__ volatile ("ctc2 %0, $" #reg : : "r"(val) : "memory")
 #endif
-#ifndef GTE_CFC2
-#define GTE_CFC2(reg, dst) __asm__ volatile ("cfc2 %0, $" #reg : "=r"(dst))
+#ifndef GTE_GET_CTRL
+#define GTE_GET_CTRL(reg, dst) __asm__ volatile ("cfc2 %0, $" #reg : "=r"(dst))
 #endif
 #ifndef GTE_MTC2
 #define GTE_MTC2(reg, val) \

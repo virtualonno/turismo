@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
 #include "menu_sfx.h"
 #include <stdio.h>
 #include "game_mode.h"
@@ -7,7 +9,7 @@
 
 /* Maker special-car links: a link to a maker's SPECIAL page opens that maker's special car. */
 
-extern SpecialCarLink g_gtmenu_special_car_link_table[];
+extern SpecialCarLink g_gtmenu_special_car_link_table[7];
 unsigned short car_db_find_by_code(char *name);
 int gtmenu_strcasecmp(char *str1, char *str2);
 
@@ -200,7 +202,7 @@ const char k_gtmenu_cmd_special_jb[12] = "SPECIAL_JB";
 const char k_gtmenu_cmd_special_ja[12] = "SPECIAL_JA";
 const char k_gtmenu_cmd_special_mega[16] = "SPECIAL_MEGA";
 const char k_gtmenu_cmd_special_max[12] = "SPECIAL_MAX";
-const char k_gtmenu_cmd_special_1000[16] = "SPECIAL_1000";
+const char k_gtmenu_cmd_special_1000m[16] = "SPECIAL_1000";
 const char k_gtmenu_cmd_special_400[12] = "SPECIAL_400";
 const char k_gtmenu_cmd_spot_deep[12] = "SPOT_DEEP";
 const char k_gtmenu_cmd_spot_trial[12] = "SPOT_TRIAL";
@@ -290,7 +292,7 @@ int check_special_event_entry(int event_id)
         }
         break;
     case SPECIAL_EVT_LIGHTWEIGHT:
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
         printf("lightweight\n");
 #endif
         ok = license_get_award(SPECIAL_LIC_B) != 0;
@@ -495,7 +497,7 @@ static char *g_gtmenu_license_ia_cmd_table[8] = {
 static char *g_gtmenu_us_eu_exit_flags[4] = {
     (void *)&k_gtmenu_cmd_champ_cs, (void *)&k_gtmenu_cmd_champ_cc, (void *)&k_gtmenu_cmd_champ_cg, (void *)&k_gtmenu_cmd_champ_cw,
 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 typedef struct {
     char *name;
     int id;
@@ -510,7 +512,7 @@ EventEntry g_gtmenu_special_champ_cmd_table[6] = {
 };
 EventEntry g_gtmenu_special_event_cmd_table[12] = {
     { (char *)k_gtmenu_cmd_special_400, 3 },
-    { (char *)k_gtmenu_cmd_special_1000, 3 },
+    { (char *)k_gtmenu_cmd_special_1000m, 3 },
     { (char *)k_gtmenu_cmd_special_max, 3 },
     { (char *)k_gtmenu_cmd_special_mega, 1 },
     { (char *)k_gtmenu_cmd_special_ja, 0 },
@@ -529,7 +531,7 @@ char *g_gtmenu_special_champ_cmd_table[6] = {
 };
 
 char *g_gtmenu_special_event_cmd_table[12] = {
-    (void *)&k_gtmenu_cmd_special_400, (void *)&k_gtmenu_cmd_special_1000, (void *)&k_gtmenu_cmd_special_max, (void *)&k_gtmenu_cmd_special_mega,
+    (void *)&k_gtmenu_cmd_special_400, (void *)&k_gtmenu_cmd_special_1000m, (void *)&k_gtmenu_cmd_special_max, (void *)&k_gtmenu_cmd_special_mega,
     (void *)&k_gtmenu_cmd_special_ja, (void *)&k_gtmenu_cmd_special_jb, (void *)&k_gtmenu_cmd_special_ba, (void *)&k_gtmenu_cmd_special_300k,
     (void *)&k_gtmenu_cmd_special_11, (void *)&k_gtmenu_cmd_special_112, (void *)&k_gtmenu_cmd_special_hifi, (void *)&k_gtmenu_cmd_special_ds,
 };
@@ -566,6 +568,7 @@ enum {
     DISPATCH_RET_MACHINE_TEST = 3
 };
 
+/* Validates license tiers, car eligibility, and entry rules for menu race commands before setting GameState mode and return page. */
 int dispatch_race_command(char *cmd)
 {
     int i;
@@ -677,13 +680,13 @@ int dispatch_race_command(char *cmd)
         }
     }
 
-    for (i = 0; dispatch_result == 0 && i < 6; i++) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-        if (strcmp(cmd, g_gtmenu_special_champ_cmd_table[i].name) == 0)
+#if GT_LOCALE_WEST
+#define SPECIAL_CHAMP_CMD_NAME(idx) g_gtmenu_special_champ_cmd_table[idx].name
 #else
-        if (strcmp(cmd, g_gtmenu_special_champ_cmd_table[i]) == 0)
+#define SPECIAL_CHAMP_CMD_NAME(idx) g_gtmenu_special_champ_cmd_table[idx]
 #endif
-        {
+    for (i = 0; dispatch_result == 0 && i < 6; i++) {
+        if (strcmp(cmd, SPECIAL_CHAMP_CMD_NAME(i)) == 0) {
             if (car_ok >= 0) {
                 if (check_special_event_entry(i) != 0 || force != 0) {
                     menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
@@ -703,7 +706,7 @@ int dispatch_race_command(char *cmd)
     }
 
     for (i = 0; dispatch_result == 0 && i < 12; i++) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         if (strcmp(cmd, g_gtmenu_special_event_cmd_table[i].name) == 0) {
             if (car_ok >= 0) {
                 if (check_nationality_event_entry(i) != 0 || force != 0) {
@@ -814,25 +817,19 @@ int dispatch_race_command(char *cmd)
 #undef RETURN_MODE_LICENSE_A
 #undef RETURN_MODE_LICENSE_IA
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define get_race_trophy get_race_trophy
 #define bgm_switch bgm_change_west
 #define setup_racing_mod_preview setup_racing_mod_preview_west
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 #define g_gtmenu_cur_page_id g_gtmenu_eu_cur_page_id
 #else
 #define g_gtmenu_cur_page_id g_gtmenu_eu_active_event_handler
 #endif
 #endif
 
-void bgm_stop(void);
 void bgm_switch(int idx);
-int page_resolve_name(char *name);
-void page_set_hifi_locked(int locked);
 void setup_racing_mod_preview(short page_id);
-int prepare_shop_part_preview(int page_id);
-void used_sell_open(int page);
-void carwash_open(void);
 
 enum {
     ENTER_PAGE_MAP = 1,
@@ -882,14 +879,10 @@ int on_menu_page_enter(char *name)
     case ENTER_PAGE_LICENSE:
     case ENTER_PAGE_GTF:
     case ENTER_PAGE_TEST:
-#if defined(VERSION_US) || defined(VERSION_EU)
-        bgm_switch(3);
-#else
-        bgm_switch(2);
-#endif
+        bgm_switch(MENU_TEST_PAGE_BGM);
         break;
     case ENTER_PAGE_GTF_SPECIAL2:
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         printf("CHECK result GT_I_CUP = %d\n", get_race_trophy(3));
 #endif
         if (get_race_trophy(3) == 1) {
@@ -930,18 +923,14 @@ int on_menu_page_enter(char *name)
         used_sell_open(g_gtmenu_cur_page_id);
         break;
     case ENTER_PAGE_WASH:
-#if defined(VERSION_US) || defined(VERSION_EU)
-        bgm_switch(2);
-#else
-        bgm_switch(3);
-#endif
+        bgm_switch(MENU_WASH_PAGE_BGM);
         carwash_open();
         break;
     }
     return id;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include <sys/types.h>
 #include <stdio.h>
 #endif
@@ -951,18 +940,18 @@ void load_menu_page(char *page_name);
 int dispatch_menu_command(void)
 {
     int cmd;
-    unsigned int v2;
-    int v3;
+    unsigned int sub_id;
+    int race_res;
 
     cmd = g_gtmenu_hovered_link_cmd;
-    v2 = *(unsigned short *)&g_gtmenu_cur_page_sub_id;
+    sub_id = *(unsigned short *)&g_gtmenu_cur_page_sub_id;
     if (cmd == 0) {
         menu_play_sfx_gtmenu(MENU_SFX_ERROR);
         return 0;
     }
-    v3 = dispatch_race_command(cmd);
-    if (v3 != 0) {
-        return (unsigned int)~v3 >> 0x1f;
+    race_res = dispatch_race_command(cmd);
+    if (race_res != 0) {
+        return (unsigned int)~race_res >> 0x1f;
     }
     if (strcmp(cmd, (int)"LIST_MODE1") == 0) {
         if (scroll_list_has_items_gtmenu(0) != 0) {
@@ -989,18 +978,14 @@ int dispatch_menu_command(void)
         open_buy_part_confirm();
         return 0;
     }
-    if (strcmp(cmd, (int)"CARINFO_COLOR_NEXT") == 0 && v2 == 0x19) {
+    if (strcmp(cmd, (int)"CARINFO_COLOR_NEXT") == 0 && sub_id == 0x19) {
         menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         toggle_racing_mod_color();
         return 0;
     }
     if (strcmp(cmd, (int)"VS") == 0) {
         menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
-#ifdef VERSION_US
         vs_screen_enter();
-#else
-        vs_screen_enter();
-#endif
         return 0;
     }
     if (strcmp(cmd, (int)"LOAD") == 0) {
@@ -1033,7 +1018,7 @@ int dispatch_menu_command(void)
         on_menu_page_enter(cmd);
         load_menu_page(cmd);
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     printf("done    ");
 #endif
     return 1;

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "dyno_format.h"
 #include "gear_chart.h"
 #include "gt_crt.h"
@@ -11,28 +12,22 @@ struct GearData4BDFC {
     unsigned short max_rpm[7];
     unsigned short min_spd[7];
     unsigned short max_spd[7];
-    unsigned short pad[2];
+    unsigned char pad_0[4];
 };
 
-extern char g_gtmain_unit_rpm_upper[];
-#if defined(VERSION_US) || defined(VERSION_EU)
+extern char g_gtmain_unit_rpm_upper[4];
+#if GT_LOCALE_WEST
 #define k_gtmain_unit_kmh (g_gtmain_unit_rpm_upper + 4)
 #define k_gtmain_fmt_rpm_lower (g_gtmain_unit_rpm_upper + 9)
 #else
 extern char k_gtmain_unit_kmh[];
 extern char k_gtmain_fmt_rpm_lower[];
 #endif
-extern char *k_gtmain_gear_graph_gear_labels[];
+extern char *k_gtmain_gear_graph_gear_labels[7];
 
 void font_set_face(int font);
-int menu_gray_color(int level);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 void font_set_tint(unsigned int rgb);
-void draw_text_fixed_pitch(int ot, int x, int y, char *str, int pitch, int font);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void car_calc_gear_chart(void *spec, void *chart);
-int menu_palette_color(int index, int level);
-void chart_line_draw(int ot, int x, int y, int x0, int y0, int x1, int y1, struct ChartScale *scale, int palette, int shade);
 
 static inline int text_w1(char *s)
 {
@@ -139,7 +134,7 @@ void gear_chart_draw(int ot, int x, int y, int alpha, int sel_gear, int tx, int 
     draw_text_fixed_pitch(ot, tx + 47, ty + 2, str, 7, 1);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gear_label_6[];
 char *k_gtmain_gear_graph_gear_labels[7] = {
     g_gear_label_1, g_gear_label_2, g_gear_label_3, g_gear_label_4,
@@ -188,7 +183,7 @@ void dyno_peak_draw(int ot, int x, int y, int alpha, int peak_val, char *val_str
     draw_text_fixed_pitch(ot, str_x - crt_strlen(val_str) * 8, y + 9, val_str, 8, 2);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define DYNO_STR_X1000_RPM (g_gtmain_unit_power_ps + 29)
 #define DYNO_STR_TORQUE_UNIT (g_gtmain_unit_power_ps + 38)
 #define DYNO_STR_TORQUE_UNIT_SLASH (g_gtmain_unit_power_ps + 44)
@@ -210,6 +205,7 @@ extern char k_gtmain_str_max_torque[];
 #define DYNO_STR_MAX_TORQUE k_gtmain_str_max_torque
 #endif
 
+/* Renders the 95x100 RPM-scaled power (PS) and torque (kg-m) dyno curves, grid ticks, and peak value callouts. */
 void dyno_chart_draw(int ot, int x, int y, int alpha, struct DynoData *data, int curve_alpha,
                    int px, int py, int tx, int ty, int draw_axes, int draw_text)
 {
@@ -310,13 +306,7 @@ void dyno_chart_draw(int ot, int x, int y, int alpha, struct DynoData *data, int
 
     if (draw_text) {
         crt_sprintf_gtos_alias(str, dyno_decimal_format, curve->peak_power);
-#ifdef VERSION_US
         dyno_peak_draw(ot, px, py, alpha, curve->peak_power_rpm, str, DYNO_STR_POWER_UNIT_SLASH, 2, DYNO_STR_MAX_POWER);
-#elif defined(VERSION_EU)
-        dyno_peak_draw(ot, px, py, alpha, curve->peak_power_rpm, str, DYNO_STR_POWER_UNIT_SLASH, 2, DYNO_STR_MAX_POWER);
-#else
-        dyno_peak_draw(ot, px, py, alpha, curve->peak_power_rpm, str, DYNO_STR_POWER_UNIT_SLASH, 2, DYNO_STR_MAX_POWER);
-#endif
         max_torque = curve->peak_torque;
         i = max_torque / 10;
         crt_sprintf_gtos_alias(str, dyno_decimal_format, i);
@@ -324,12 +314,6 @@ void dyno_chart_draw(int ot, int x, int y, int alpha, struct DynoData *data, int
         str[len] = '.';
         str[len + 1] = (max_torque - i * 10) + '0';
         str[len + 2] = '\0';
-#ifdef VERSION_US
         dyno_peak_draw(ot, tx, ty, alpha, curve->peak_torque_rpm, str, DYNO_STR_TORQUE_UNIT_SLASH, 4, DYNO_STR_MAX_TORQUE);
-#elif defined(VERSION_EU)
-        dyno_peak_draw(ot, tx, ty, alpha, curve->peak_torque_rpm, str, DYNO_STR_TORQUE_UNIT_SLASH, 4, DYNO_STR_MAX_TORQUE);
-#else
-        dyno_peak_draw(ot, tx, ty, alpha, curve->peak_torque_rpm, str, DYNO_STR_TORQUE_UNIT_SLASH, 4, DYNO_STR_MAX_TORQUE);
-#endif
     }
 }

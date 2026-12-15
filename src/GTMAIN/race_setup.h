@@ -16,7 +16,7 @@ struct AiDriveSrc {
     unsigned char lookahead_rate;
     unsigned char lookahead_from;
     unsigned char lookahead_to;
-    unsigned char tail_padding;
+    unsigned char pad_2[1];
 };
 
 /* How a computer driver drives one drivetrain; car_init points the car at its row. Gains are
@@ -45,7 +45,7 @@ struct PlayerControls {
     unsigned char handbrake_fall;
     unsigned char tcs;
     unsigned char abs;
-    unsigned char tail_padding[3];
+    unsigned char pad_0[3];
 };
 
 /* Tire temperature limits: temperatures in units of 10000 (min_temperature below zero),
@@ -84,7 +84,7 @@ struct RaceSetupBlock {
     unsigned char race_assist_option;
     struct AiDriveSrc ai_drive_src[4];
     struct PlayerControls controls[2];
-    unsigned char after_controls_padding[3];
+    unsigned char pad_1[3];
     struct RaceParameters event;
     struct AiDriveParams ai_drive[4];
 };

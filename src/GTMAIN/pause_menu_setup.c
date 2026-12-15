@@ -1,7 +1,8 @@
+#include "gt_config.h"
 #include "pause_menu.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern signed char g_gtmain_us_pad1_unplug_frames;
 extern signed char g_gtmain_us_pad2_unplug_frames;
 extern char *g_gtmain_us_pause_label_table[8];
@@ -12,9 +13,9 @@ extern char k_gtmain_pause_continue_label[];
 
 extern RECT g_gtmain_pause_menu_box;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 unsigned char g_gtmain_default_pause_items[] = { 1, 3, 0 };
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 signed char g_gtmain_eu_pad1_unplug_frames = 0;
 signed char g_gtmain_eu_pad2_unplug_frames = 0;
 #else
@@ -27,11 +28,11 @@ char *g_gtmain_default_pause_items[] = { k_gtmain_pause_continue_label, k_gtmain
 char g_gtmain_pause_selected_idx = 0;
 char g_gtmain_pause_item_count = 0;
 char g_gtmain_pause_blink_frame = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
-unsigned char *g_gtmain_pause_active_list_ptr = g_gtmain_default_pause_items;
+#if GT_LOCALE_WEST
+void *g_gtmain_pause_active_list_ptr = g_gtmain_default_pause_items;
 extern char g_gtmain_str_pause_continue[];
 extern char g_gtmain_str_pause_pit_in[];
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 #define MODE3_TEXT (g_gtmain_str_pause_ghost - 0x10)
 #else
 extern char g_gtmain_str_pause_exit[];
@@ -46,89 +47,61 @@ char *g_gtmain_us_pause_label_table[8] = {
     (void *)&g_gtmain_str_pause_start_qualify, (void *)&g_gtmain_str_pause_start_finals, (void *)&g_gtmain_str_pause_skip_qualify, (void *)&g_gtmain_str_pause_ghost,
 };
 
-#ifdef VERSION_EU
-
-#endif
-
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern signed char g_gtmain_us_pad1_unplug_frames, g_gtmain_us_pad2_unplug_frames;
 extern int g_gtmain_us_replay_flag;
 extern char g_gtmain_us_pause_active;
-int pad_connected(int);
-
-int pause_check_pads_us(void)
-{
-    if (g_gtmain_us_replay_flag == 1) {
-        g_gtmain_us_pad1_unplug_frames = 0;
-        g_gtmain_us_pad2_unplug_frames = 0;
-        return 1;
-    }
-    if (pad_connected(0) == 0) {
-        if (++g_gtmain_us_pad1_unplug_frames >= 3) {
-            g_gtmain_us_pad1_unplug_frames = 3;
-            g_gtmain_us_pause_active = 1;
-            return 0;
-        }
-    } else {
-        g_gtmain_us_pad1_unplug_frames = 0;
-    }
-    if (*(unsigned char *)&g_gtmain_us_active_event_kind == 2) {
-        if (pad_connected(1) == 0) {
-            if (++g_gtmain_us_pad2_unplug_frames >= 3) {
-                g_gtmain_us_pad2_unplug_frames = 3;
-                g_gtmain_us_pause_active = 1;
-                return 0;
-            }
-        } else {
-            g_gtmain_us_pad2_unplug_frames = 0;
-        }
-    }
-    return 1;
-}
-#endif
-
-#ifdef VERSION_EU
+#define PAUSE_PAD1_UNPLUG g_gtmain_us_pad1_unplug_frames
+#define PAUSE_PAD2_UNPLUG g_gtmain_us_pad2_unplug_frames
+#define PAUSE_REPLAY_FLAG g_gtmain_us_replay_flag
+#define PAUSE_ACTIVE_FLAG g_gtmain_us_pause_active
+#define PAUSE_EVENT_KIND  g_gtmain_us_active_event_kind
+#else
 extern signed char g_gtmain_eu_pad1_unplug_frames, g_gtmain_eu_pad2_unplug_frames;
 extern int g_gtmain_eu_replay_flag;
 extern char g_gtmain_eu_pause_active;
 extern unsigned char g_gtmain_eu_active_event_kind;
+#define PAUSE_PAD1_UNPLUG g_gtmain_eu_pad1_unplug_frames
+#define PAUSE_PAD2_UNPLUG g_gtmain_eu_pad2_unplug_frames
+#define PAUSE_REPLAY_FLAG g_gtmain_eu_replay_flag
+#define PAUSE_ACTIVE_FLAG g_gtmain_eu_pause_active
+#define PAUSE_EVENT_KIND  g_gtmain_eu_active_event_kind
+#endif
 int pad_connected(int);
 
-int pause_check_pads_eu(void)
+int pause_check_pads(void)
 {
-    if (g_gtmain_eu_replay_flag == 1) {
-        g_gtmain_eu_pad1_unplug_frames = 0;
-        g_gtmain_eu_pad2_unplug_frames = 0;
+    if (PAUSE_REPLAY_FLAG == 1) {
+        PAUSE_PAD1_UNPLUG = 0;
+        PAUSE_PAD2_UNPLUG = 0;
         return 1;
     }
-    if (!pad_connected(0)) {
-        if (++g_gtmain_eu_pad1_unplug_frames >= 3) {
-            g_gtmain_eu_pad1_unplug_frames = 3;
-            g_gtmain_eu_pause_active = 1;
+    if (pad_connected(0) == 0) {
+        if (++PAUSE_PAD1_UNPLUG >= 3) {
+            PAUSE_PAD1_UNPLUG = 3;
+            PAUSE_ACTIVE_FLAG = 1;
             return 0;
         }
     } else {
-        g_gtmain_eu_pad1_unplug_frames = 0;
+        PAUSE_PAD1_UNPLUG = 0;
     }
-    if (*(unsigned char *)&g_gtmain_eu_active_event_kind != 2) {
-        return 1;
-    }
-    if (!pad_connected(1)) {
-        if (++g_gtmain_eu_pad2_unplug_frames < 3) {
-            return 1;
+    if (*(unsigned char *)&PAUSE_EVENT_KIND == 2) {
+        if (pad_connected(1) == 0) {
+            if (++PAUSE_PAD2_UNPLUG >= 3) {
+                PAUSE_PAD2_UNPLUG = 3;
+                PAUSE_ACTIVE_FLAG = 1;
+                return 0;
+            }
+        } else {
+            PAUSE_PAD2_UNPLUG = 0;
         }
-        g_gtmain_eu_pad2_unplug_frames = 3;
-        g_gtmain_eu_pause_active = 1;
-        return 0;
     }
-    g_gtmain_eu_pad2_unplug_frames = 0;
     return 1;
 }
-#endif
 
 void set_pause_menu_items(void *table)
 #else
-char **g_gtmain_pause_active_list_ptr = g_gtmain_default_pause_items;
+void *g_gtmain_pause_active_list_ptr = g_gtmain_default_pause_items;
 
 void set_pause_menu_items(void *table)
 #endif
@@ -139,10 +112,10 @@ void set_pause_menu_items(void *table)
     g_gtmain_pause_active_list_ptr = table;
 }
 
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
 void init_pause_menu(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int item;
 #else
     char *item;
@@ -151,23 +124,23 @@ void init_pause_menu(void)
     int count;
     int len;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     max = 0;
     g_gtmain_pause_active = 0;
     g_gtmain_us_pad1_unplug_frames = 0;
     g_gtmain_us_pad2_unplug_frames = 0;
     g_gtmain_pause_selected_idx = 0;
     count = 0;
-    item = g_gtmain_pause_active_list_ptr[0];
+    item = ((unsigned char *)g_gtmain_pause_active_list_ptr)[0];
 #else
-    item = g_gtmain_pause_active_list_ptr[0];
+    item = ((char **)g_gtmain_pause_active_list_ptr)[0];
     max = 0;
     g_gtmain_pause_active = 0;
     g_gtmain_pause_selected_idx = 0;
     count = 0;
 #endif
     while (item != 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         len = crt_strlen(g_gtmain_us_pause_label_table[item]);
 #else
         len = crt_strlen(item);
@@ -176,7 +149,11 @@ void init_pause_menu(void)
             max = len - 1;
         }
         count++;
-        item = g_gtmain_pause_active_list_ptr[count];
+#if GT_LOCALE_WEST
+        item = ((unsigned char *)g_gtmain_pause_active_list_ptr)[count];
+#else
+        item = ((char **)g_gtmain_pause_active_list_ptr)[count];
+#endif
     }
     g_gtmain_pause_menu_box.w = max * 9 + 4;
     g_gtmain_pause_menu_box.h = count * 10 + 4;

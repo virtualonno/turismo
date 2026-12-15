@@ -1,7 +1,8 @@
+#include "gt_config.h"
 #include "gtmenu_internal.h"
 #include "gt_crt.h"
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 typedef struct {
     const char *name;
     int value;
@@ -153,37 +154,34 @@ asm("\t.globl\tg_gtmenu_car_logo_offsets_jp\ng_gtmenu_car_logo_offsets_jp = g_gt
 
 struct CarDb;
 void *garage_get_car(int slot_index);
-int garage_get_current_car(void);
-struct CarDb *car_db_get_table(int idx);
-int car_logo_load(const char *name);
 
 int car_logo_load_current(void)
 {
     int logo_table;
-    int v2;
-    int v3;
-    int v4;
+    int loaded;
+    int cur_slot;
+    int car_id;
 
     logo_table = (int)car_db_get_table(0xd) + 0x18;
     if (garage_get_current_car() >= 0) {
-        v3 = garage_get_current_car();
-        v4 = *(unsigned short *)garage_get_car(v3) & 0xfff;
-        v2 = car_logo_load((const char *)(logo_table + (((v4 << 3) - v4) << 6)));
+        cur_slot = garage_get_current_car();
+        car_id = *(unsigned short *)garage_get_car(cur_slot) & 0xfff;
+        loaded = car_logo_load((const char *)(logo_table + (((car_id << 3) - car_id) << 6)));
     } else {
-        v2 = 0;
+        loaded = 0;
     }
-    return v2;
+    return loaded;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 typedef struct {
     short value;
     short xOffset;
-    int pad;
+    unsigned char pad_0[4];
 } CarLogoPlacementEntry;
 extern CarLogoPlacementEntry g_gtmenu_car_logo_offsets_jp[];
 extern int g_gtmenu_car_logo_brightness;
-void draw_menu_icon();
+void draw_menu_icon(int ot, int x, int y, int icon);
 void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
 void *emit_sprt_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 

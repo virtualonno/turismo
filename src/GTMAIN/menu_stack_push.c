@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <strings.h>
 #include "gtmain_internal.h"
 #include "menu_context.h"
@@ -64,7 +65,7 @@ int menu_flash_color(int scale)
 unsigned char k_gtmain_gray_pulse_rgb[16][3] = {
 #include "menu_cursor_colors.inc"
 };
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 char k_gtmain_podium_rank_color_table[4][4] = {
     { 2, 2, 3, 3 }, { 6, 6, 3, 3 }, { 0, 4, 0, 4 }, { 6, 6, 6, 6 },
 };
@@ -102,10 +103,10 @@ int menu_poll_pads(void)
     menu = (struct MenuContext *)g_gtmain_menu_runner_ptr;
     pad_update();
     raw = pad_raw_buffer(0);
-    player_pad_update(&menu->pad[0], raw);
+    player_pad_update(&menu->controllers[0], raw);
     menu->pad_raw[0] = pad_raw_buffer(0);
     raw = pad_raw_buffer(4);
-    player_pad_update(&menu->pad[1], raw);
+    player_pad_update(&menu->controllers[1], raw);
     menu->pad_raw[1] = pad_raw_buffer(4);
     return 1;
 }
@@ -160,7 +161,7 @@ int menu_system_done(void)
     int exiting;
 
     menu = (struct MenuContext *)g_gtmain_menu_runner_ptr;
-    if ((unsigned int)menu->pad == 0) {
+    if ((unsigned int)menu->controllers == 0) {
         exiting = 0;
     } else {
         exiting = (menu->exiting != 0) << 1;

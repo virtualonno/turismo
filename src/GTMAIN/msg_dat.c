@@ -19,7 +19,7 @@ void load_msg_dat(void)
     header = (ArchiveHeader *)archive_read_header(name, &base_sector, header_buf, 0x800);
     archive_read_entry(name, header, base_sector, entry, g_gtmain_eu_hud_locale_text_bank, 0);
     archive_read_entry(name, header, base_sector, entry + 6, g_gtmain_loc_string_block, 0);
-    if (*(unsigned short *)g_gtmain_eu_session_settings == 0x402) {
+    if (*(unsigned short *)(void *)g_gtmain_eu_session_settings == 0x402) {
         archive_read_entry(name, header, base_sector, entry + 0x12, g_gtmain_eu_license_desc_table, 0);
     }
 }

@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
 #include "menu_sfx.h"
 #include <sys/types.h>
 #include <stdio.h>
@@ -32,19 +34,7 @@ int menu_pulse_color(int scale)
 
 unsigned char k_gtos_ui_cursor_pulse_rgb[21][3] = {
 #include "menu_cursor_colors.inc"
-#ifdef VERSION_WEST
-    { 2, 2, 3 },
-    { 3, 6, 6 },
-    { 3, 3, 0 },
-    { 4, 0, 4 },
-    { 6, 6, 6 },
-#else
-    { 2, 2, 3 },
-    { 3, 6, 6 },
-    { 3, 3, 0 },
-    { 0, 3, 3 },
-    { 6, 6, 6 },
-#endif
+    MENU_CURSOR_PALETTE_EXTRA_INIT,
 };
 static unsigned char g_gtos_ui_pulse_pad_const = 6;
 
@@ -73,9 +63,9 @@ int menu_poll_pads(void)
     struct MenuContext *menu = g_gtos_active_menu_ctx;
 
     gtos_pad_update();
-    player_pad_update(&menu->pad[0], pad_raw_buffer(0));
+    player_pad_update(&menu->controllers[0], pad_raw_buffer(0));
     menu->pad_raw[0] = pad_raw_buffer(0);
-    player_pad_update(&menu->pad[1], pad_raw_buffer(4));
+    player_pad_update(&menu->controllers[1], pad_raw_buffer(4));
     menu->pad_raw[1] = pad_raw_buffer(4);
     return 1;
 }
@@ -87,21 +77,18 @@ signed char g_gtos_ui_pulse_frame = 0;
 char g_gtos_menu_overlay_active = 0;
 static unsigned int k_gtos_ui_blink_pattern_mask = 0x00FFFFFF;
 char g_gtos_ui_blink_phase[4] = { 0, 0, 0, 0 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 short kanji_cache_rect[6] = { 0x180, 0x80, 0x40, 0x80, 0x200, 0 };
 #else
 short kanji_cache_rect[4] = { 0x180, 0x80, 0x40, 0x80 };
 #endif
 extern char g_gtmain_shared_kanji_cache[0x830];
 asm("\t.extern\tg_gtmain_shared_kanji_cache, 0x830\n");
-asm(
-    "\t.globl\tblink_on\nblink_on = g_gtos_ui_blink_phase + 1\n"
-#if defined(VERSION_US) || defined(VERSION_EU)
-    "\t.globl\tblink_on\nblink_on = g_gtos_ui_blink_phase + 1\n"
-    "\t.globl\tg_gtos_mc_screen_desc\ng_gtos_mc_screen_desc = kanji_cache_rect + 8\n"
-    "\t.globl\tg_gtos_mc_screen_flags_hi\ng_gtos_mc_screen_flags_hi = kanji_cache_rect + 9\n"
+asm("\t.globl\tblink_on\nblink_on = g_gtos_ui_blink_phase + 1\n");
+#if GT_LOCALE_WEST
+asm("\t.globl\tg_gtos_mc_screen_desc\ng_gtos_mc_screen_desc = kanji_cache_rect + 8\n"
+    "\t.globl\tg_gtos_mc_screen_flags_hi\ng_gtos_mc_screen_flags_hi = kanji_cache_rect + 9\n");
 #endif
-);
 #include <libgte.h>
 #include <libgpu.h>
 #include "kanji_glyph_cache.h"
@@ -112,7 +99,7 @@ struct GlyphCache;
 struct MenuCtx;
 void glyph_cache_reset(struct GlyphCache *cache);
 void glyph_cache_set_rect(struct MenuGlyphCache *cache, struct GlyphVramRect *rect);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 void glyph_draw(MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size);
 
@@ -164,7 +151,7 @@ int menu_is_exiting(void)
     int exiting;
 
     menu = g_gtos_active_menu_ctx;
-    if ((unsigned int)menu->pad == 0) {
+    if ((unsigned int)menu->controllers == 0) {
         exiting = 0;
     } else {
         exiting = (menu->exiting != 0) << 1;
@@ -274,7 +261,7 @@ int menu_update_frame(void)
         switch (action) {
         case MENU_ACTION_STAY: {
             int flags = *(char *)&screen->flags;
-            unsigned short trig = menu->pad[0].trig;
+            unsigned short trig = menu->controllers[0].trig;
             result = 1;
             if (flags != 1) {
                 return result;
@@ -337,7 +324,7 @@ int menu_screen_noop(void)
 void kanji_cache_flush(void)
 {
     if (g_gtos_menu_overlay_active) {
-        glyph_cache_flush((struct GlyphCache *)g_gtmain_shared_kanji_cache);
+        glyph_cache_flush((MenuGlyphCache *)g_gtmain_shared_kanji_cache);
     }
 }
 
@@ -356,9 +343,9 @@ void kanji_cache_init(void)
     cache->color = 0x02c0c0c0;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
 void draw_kanji_string(void *ot, int x, int y, unsigned char *str)
 {
+#if GT_LOCALE_JP
     unsigned int ch;
 
     if (g_gtos_menu_overlay_active != 1) {
@@ -370,16 +357,12 @@ void draw_kanji_string(void *ot, int x, int y, unsigned char *str)
         glyph_draw((MenuGlyphCache *)g_gtmain_shared_kanji_cache, jis_to_sjis(ch & 0x7f7f), ot, (x & 0xffff) | (y << 16), 0x000c000c);
         x += 12;
     }
-}
 #else
-void draw_kanji_string(void *ot, int x, int y, unsigned char *str)
-{
     if (g_gtos_menu_overlay_active == 1) {
         draw_spaced_text((int)ot, x, y + 2, (int)str, 0);
     }
-}
-
 #endif
+}
 
 static void draw_mixed_sjis_string(void *ot, int x, int y, unsigned char *str)
 {
@@ -412,9 +395,9 @@ static void draw_mixed_sjis_string(void *ot, int x, int y, unsigned char *str)
     }
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
 int kanji_string_width(unsigned char *text)
 {
+#if GT_LOCALE_JP
     int width;
 
     width = 0;
@@ -425,14 +408,10 @@ int kanji_string_width(unsigned char *text)
         } while (*text != 0);
     }
     return width;
-}
 #else
-int kanji_string_width(unsigned char *text)
-{
     return font_text_width_spaced(2, (char *)text, 0);
-}
-
 #endif
+}
 
 void kanji_enable(void)
 {

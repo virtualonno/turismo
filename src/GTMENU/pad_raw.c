@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 #include "player_pad.h"
 #include "gtmenu_internal.h"
@@ -45,7 +46,7 @@ void mouse_state_init(MouseState *state)
     state->active_flag = 1;
 }
 
-extern unsigned char g_gtmenu_pad_latched_buf[0xb0];
+extern unsigned char g_gtmenu_pad_latched_buf[];
 
 unsigned char *pad_get_raw_buf(unsigned int port)
 {
@@ -66,7 +67,7 @@ int pad_repeat_step(KeyRepeat *timer, int pressed);
 void pad_update_buttons(PadState *pad, unsigned char *buf)
 {
     PadState *p = pad;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int btn;
     int mask;
     int i;
@@ -102,6 +103,7 @@ void pad_update_buttons(PadState *pad, unsigned char *buf)
                     btn |= 0x0400;
                 }
             }
+            /* fallthrough */
         default:
             pad_buttons_update(pad, btn);
             break;

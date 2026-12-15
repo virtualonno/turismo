@@ -40,7 +40,6 @@ struct EngineSoundChannel {
     signed char handle;         /* +0x00 (reverb targets +0x10 and +0x1c in state) */
     signed char idx;
     signed char cur_idx;
-    char reserved;
     short vol_l;
     short vol_r;
     unsigned short pitch;

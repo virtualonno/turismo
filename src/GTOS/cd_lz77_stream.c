@@ -1,3 +1,4 @@
+#include "gt_config.h"
 static unsigned char **g_cd_ring_ptrs;
 static unsigned char *g_cd_ring_cur_dst;
 static int g_cd_ring_write_idx;
@@ -11,10 +12,10 @@ static int g_cd_ring_rem_sectors;
 
 #include "cd_lz_sector_cb.inc"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-int cd_is_idle();
+#if GT_LOCALE_WEST
+int cd_is_idle(void);
 void cd_read_start_lba(int start_lba);
-int cd_set_sector_cb(int);
+CdSectorCb cd_set_sector_cb(CdSectorCb cb);
 
 int cd_lz_wait_sector(void)
 {
@@ -31,7 +32,7 @@ int cd_lz_wait_sector(void)
             if (g_gtos_cd_drive_ready_state == 4) {
                 return -1;
             }
-            cd_set_sector_cb((int)cd_lz_sector_cb);
+            cd_set_sector_cb(cd_lz_sector_cb);
             cd_read_start_lba(g_gtos_cd_read_cur_lba);
         }
     }

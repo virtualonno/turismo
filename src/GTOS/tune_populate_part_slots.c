@@ -1,15 +1,16 @@
+#include "gt_config.h"
 #include "car_record.h"
 #include "part_table.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtos_internal.h"
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define CURRENT_CAR g_gtmain_us_current_car_ptr
 #define OWNED_PARTS g_gtmain_us_owned_parts_ptr
 #define PART_DATA g_gtos_us_shared_scratch_buf
 #define PART_COUNT car_db_section_count
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define CURRENT_CAR g_gtmain_eu_current_car_ptr
 #define OWNED_PARTS g_gtmain_eu_owned_parts_ptr
 #define PART_DATA g_gtos_eu_shared_scratch_buf
@@ -67,13 +68,13 @@ havePart:
         int byte = owned[(i - 1) >> 3];
         int mask = 1 << ((i - 1) & 7);
         if (byte & mask) {
-            type = part_stage(category, i, PART_DATA);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+            type = part_stage(category, i, (struct DbHdr *)PART_DATA);
+#if GT_LOCALE_JP
             get_part_name(category, i, name);
 #endif
             slot = type + 1;
             if (gtmain_part_fits_car(*(unsigned short *)CURRENT_CAR & 0xfff, category, i, (struct DbHdr *)PART_DATA)) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
                 printf("ENABLE  number<%-3.3d> type<%d> name<%s>\n", i, type, "test");
 #else
                 printf("ENABLE  number<%-3.3d> type<%d> name<%s>\n", i, type, name);

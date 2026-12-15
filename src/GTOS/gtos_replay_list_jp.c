@@ -1,5 +1,6 @@
 /* Replay loader, usage bar renderer, and replay list screen. */
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#include "gt_config.h"
+#if GT_LOCALE_JP
 #include <stdio.h>
 #define GTOS_REPLAY_JOINED
 #include "load_replay.c"
@@ -29,26 +30,27 @@ extern char k_gtos_jp_mc_sector_unit_str[];
 extern char *k_gtos_jp_gt_cup_name_table[];
 extern char *k_gtos_replay_run_mode_table[];
 
-char *strip_arcade_prefix();
+char *strip_arcade_prefix(char *str);
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
 void draw_time(int, int, int, unsigned char *);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *add_tpage_prim(void *ot, unsigned short mode);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 int car_display_name(int);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
-int font_string_width();
+int font_string_width(int font, char *s);
 #ifndef GTOS_REPLAY_JOINED
-int font_print_string();
+void font_print_string(void *ot, int x, int y, const char *str);
 #endif
 char *format_lap_time(char *dst, unsigned int time_ms);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
+/* Draws one replay-list row with car, course, and mode labels, formatted time, block count, and 16-frame slide-out delete fade. */
 void replay_item_draw(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors)
 {
     ScreenRect rect;
@@ -166,6 +168,7 @@ void replay_item_draw(int ot, int x, int y, int alpha, int item, int selected, i
                     course_str = (char *)get_course_name(number);
                     break;
                 }
+                /* fallthrough */
             default:
                 mode_str = k_gtos_replay_run_mode_table[runMode];
                 course_str = (char *)get_course_name(number);

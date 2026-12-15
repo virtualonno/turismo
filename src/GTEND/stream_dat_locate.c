@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include <libspu.h>
@@ -27,9 +28,6 @@ void gtosInit(GtosSpuState *state)
 /* Load system.dat ("@(#)GTENV") into buf and point its table slots at the
    packed tables that follow the header, each starting 4-byte aligned. */
 
-int cd_file_load_retry(char *name, int buf, unsigned int src_len, unsigned int out_len);
-char *skip_len8_records(char *p, int count);
-char *skip_len8_u16_records(char *p, int count);
 
 int system_dat_load(char *path, void *buf, int size)
 {
@@ -40,6 +38,7 @@ int system_dat_load(char *path, void *buf, int size)
     s = cd_file_load_retry(path, (int)buf, size, 0);
     p = (void *)(((unsigned int)(s + 1) + 3) & -4);
 
+    /* Original: system_dat_load assumes cd_file_load_retry succeeds without a null check. */
     course_count = s->course_count;
     s->course_codes = p;
     p = (void *)(((unsigned int)skip_len8_records(p, course_count) + 3) & -4);
@@ -76,7 +75,7 @@ int system_dat_load(char *path, void *buf, int size)
     return 1;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 static int g_gtend_stream_dat_lba;
 #endif
 
@@ -111,7 +110,7 @@ void music_file_locate(void)
 
     spu_set_cd_enable(1);
     if (system_dat_music_count_gtend() != 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         do {
         } while (cd_find_file((char *)get_music_file_path_gtend(), (CdlFILE *)&cd_file) != 0);
         g_gtend_music_file_lba = CdPosToInt((CdlLOC *)&cd_file);

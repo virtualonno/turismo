@@ -6,7 +6,7 @@
 
 static int bar_pulse_step = 1;
 static int bar_pulse_level = 0x7f;
-void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 void draw_selection_bar(int ot, int x, int y, int w, int slow)
 {

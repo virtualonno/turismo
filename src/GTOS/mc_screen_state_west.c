@@ -1,10 +1,11 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "choice.h"
 #include "memory_card_state.h"
 
 extern struct MemoryCardState g_gtos_mc_op_ctx;
-#ifdef VERSION_US
+#if GT_LOCALE_US
 const char k_gtos_mc_prompt_empty_hdr_us[8] = "";
 extern char g_gtos_loc_str_mc_slot1_us[];
 extern char g_gtos_loc_str_mc_slot2_us[];
@@ -48,7 +49,8 @@ static char *g_gtos_mc_reload_help_us[2] = { g_gtos_us_mc_load_again_choice_str,
 static char *g_gtos_mc_retry_help_us[2] = { g_gtos_us_mc_try_again_choice_str, g_gtos_us_mc_choose_other_slot_str };
 
 void setting_load_list_build_us(char *);
-void setting_save_list_build(char *);
+struct SettingListBuffer;
+int setting_save_list_build(struct SettingListBuffer *buf);
 #define MENU_0 (&g_gtmain_mc_dialog_choices_0)
 #define MSG_0 g_gtos_mc_slot_help_us
 #define MENU_1 (&g_gtmain_mc_dialog_choices_1)
@@ -109,7 +111,8 @@ static char *g_gtos_mc_reload_help_eu[2] = { g_gtos_eu_mc_load_again_choice_str,
 static char *g_gtos_mc_retry_help_eu[2] = { g_gtos_eu_mc_try_again_choice_str, g_gtos_eu_mc_choose_other_slot_str };
 
 void setting_load_list_build_eu(char *);
-void setting_save_list_build(char *);
+struct SettingListBuffer;
+int setting_save_list_build(struct SettingListBuffer *buf);
 #define MENU_0 (&g_gtmain_mc_dialog_choices_0)
 #define MSG_0 g_gtos_mc_slot_help_eu
 #define MENU_1 (&g_gtmain_mc_dialog_choices_1)
@@ -186,6 +189,7 @@ enum {
     MC_PORT_WEST_UNFORMATTED = 5
 };
 
+/* Transitions the memory-card state machine, binding the active choice dialog, help prompt pair, and error SFX for each state. */
 void mc_enter_state(int state)
 {
     struct MemoryCardState *mc = &g_gtos_mc_op_ctx;
@@ -204,6 +208,7 @@ void mc_enter_state(int state)
         menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_1);
         mc->help_msgs = MSG_1;
+        /* fallthrough */
     case MC_SCR_WEST_CARD_ERROR:
         menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(MENU_1);
@@ -266,7 +271,7 @@ void mc_enter_state(int state)
         mc->help_msgs = MSG_3;
         break;
     case MC_SCR_WEST_SETTING_SAVE_LIST:
-        INIT_LIST_B(mc->buf);
+        INIT_LIST_B((struct SettingListBuffer *)mc->buf);
         break;
     case MC_SCR_WEST_SETTING_NAME_INPUT:
         setting_name_open(mc->buf, mc->replay_size_or_slot);
@@ -313,6 +318,7 @@ void mc_enter_state(int state)
     case MC_SCR_WEST_SETTING_CORRUPT_OVERWRITE:
     case MC_SCR_WEST_REPLAY_CORRUPT_OVERWRITE:
         menu_play_sfx(MENU_SFX_ERROR);
+        /* fallthrough */
     case MC_SCR_WEST_OVERWRITE_CONFIRM:
         choice_open_second_gtos(MENU_2);
         mc->help_msgs = MSG_2;

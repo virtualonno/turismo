@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -27,7 +28,6 @@ void begin_split_screen_frame(void)
     }
 }
 
-void upload_license_preview_image(void);
 
 void finish_race_frame(void)
 {
@@ -43,8 +43,6 @@ void finish_race_frame(void)
 }
 
 extern int g_gtmain_p1_camera_hud_hide;
-void draw_replay_start_captions(void);
-void draw_mode_race_hud(void);
 void *add_draw_area(unsigned int *ot, unsigned int offset, unsigned int top_left, unsigned int bottom_right);
 
 void draw_race_overlay(int player)
@@ -74,31 +72,31 @@ void draw_race_overlay(int player)
 typedef struct {
     short viewport[60];
     Vec3i pos;
-    int after_pos_padding[2];
+    unsigned char pad_6[8];
     MATRIX mat;
-    int padac[3];
+    unsigned char pad_7[12];
 } MirrorCamera;
 
 /* The render context set_camera fills; the GTE's screen offset and projection distance. */
 typedef struct {
-    char lead_padding[0x18];
+    char pad_0[0x18];
     int ofx;
     int ofy;
     unsigned short proj_dist;
-    char before_ot_padding[0x304 - 0x22];
+    char pad_1[0x304 - 0x22];
     unsigned int *ot;
 } MirrorView;
 
-extern char g_gtmain_mirror_outer_frame_rect[];
-extern char g_gtmain_mirror_inner_frame_rect[];
-extern short k_gtmain_z_flip_matrix[];
+extern char g_gtmain_mirror_outer_frame_rect[8];
+extern char g_gtmain_mirror_inner_frame_rect[8];
+extern short k_gtmain_z_flip_matrix[10];
 extern int g_gtmain_ot_cur_prio4_mirror;
 struct SkyMeshScratch;
 void draw_sky_backdrop(struct SkyMeshScratch *ctx_in);
 struct CourseCtx;
 int draw_course_blocks(struct CourseCtx *work, unsigned int *table, int drawMode);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
-void matrix_mul(short *dst, int *lhs, int *rhs);
+void matrix_mul(void *dst, void *lhs, void *rhs);
 void set_camera(RenderCtx *ctx, CameraPose *cam);
 
 int draw_rear_view_mirror(MirrorView *view)
@@ -122,7 +120,7 @@ int draw_rear_view_mirror(MirrorView *view)
     vp[6] = 0x37;
     vp[7] = 8;
     vp[8] = 8;
-    camera_build_frustum(vp);
+    camera_build_frustum((CameraView *)vp);
     base = (RaceCamera *)g_gtmain_active_camera_ptr;
     rotation_from_yxz((short *)&cam.mat, 0, -32, 0);
     matrix_mul(&cam.mat, &cam.mat, k_gtmain_z_flip_matrix);
@@ -144,7 +142,7 @@ int draw_rear_view_mirror(MirrorView *view)
     buf_y = -(g_gtmain_front_buffer_idx == 0) & 0xf0;
     add_draw_area(g_gtmain_ot_cur_prio4_mirror, buf_y << 11, buf_y << 10, (buf_y + 0xef) << 10 | 0x13f);
     view->ot = &((unsigned int *)g_gtmain_ot_cur_prio4_mirror)[4192];
-    draw_sky_backdrop(view);
+    draw_sky_backdrop((struct SkyMeshScratch *)view);
     draw_course_blocks(view, g_gtmain_ot_cur_prio4_mirror, 1);
     draw_mirror_cars(view, g_gtmain_ot_cur_prio4_mirror);
     draw_rect_outline(g_gtmain_ot_cur_prio4_mirror, g_gtmain_mirror_outer_frame_rect, 0);
@@ -156,11 +154,8 @@ int draw_rear_view_mirror(MirrorView *view)
    mirror); split 1 and 2 are the halves of the split screen, 0 the whole screen. */
 
 extern char g_gtmain_dbg_disable_track_pass[2];
-extern char g_gtmain_mirror_render_enable;
 struct SkyRenderScratch;
 void draw_sky(struct SkyRenderScratch *ctx, int drawBuf, int view);
-int camera_is_forward_bumper(void);
-void draw_smoke_particles(void);
 void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb);
 
 void draw_race_viewport(int split)
@@ -214,22 +209,21 @@ void draw_race_viewport(int split)
 }
 
 typedef struct {
-    char lead_padding[0x10];
+    char pad_2[0x10];
     short value;
 } ScenarioEntry;
 
 typedef struct {
-    char lead_padding[0xb4];
+    char pad_3[0xb4];
     ScenarioEntry *entry;
-    char tail_padding[0x5c];
+    char pad_4[0x5c];
 } ScenarioRecord;
 
 typedef struct {
-    char lead_padding[0x26];
+    char pad_5[0x26];
     char ready;
 } ScenarioSetupState;
 
-extern char g_gtmain_p1_camera_state[];
 
 struct RaceCamera *camera_leading_car_preview(void);
 
@@ -262,7 +256,7 @@ void draw_race_frame(void)
         DrawSync(0);
         ot_clear_pool(1);
         prim_buf_select(1);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_active_camera_ptr = (int)camera_leading_car_preview();
         draw_race_viewport(0);
         draw_race_overlay(0);
@@ -317,16 +311,8 @@ restart:
     result = 3;
     init_race_display();
     init_replay_header();
-#if defined(VERSION_US) || defined(VERSION_EU)
     init_license_screen();
-#else
-    init_license_screen();
-#endif
-#ifdef VERSION_WEST
     load_race_stage_assets();
-#else
-    load_race_stage_assets();
-#endif
     reset_race_timing_state();
     init_race_state();
     begin_license_briefing();

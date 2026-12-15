@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
 #include "gtmenu_internal.h"
 #include "car_db.h"
@@ -7,6 +8,7 @@
 #include "region.h"
 #include "garage_car.h"
 #include "screen_rect.h"
+#include "gtmenu_active_event_handler.h"
 
 extern char g_gtmenu_gamemode_page_name[];
 void load_menu_page(char *page_name);
@@ -67,11 +69,7 @@ static void used_sell_draw_price(int ot)
     char digits[128];
     char text[128];
 
-#ifdef VERSION_EU
-    const int y = 362;
-#else
-    const int y = 346;
-#endif
+    const int y = 346 + PAL_Y_OFFSET;
     if (garage_get_current_car() < 0) {
         menu_font_set_color(0x808080);
         menu_font_select(MENU_FONT_24);
@@ -85,7 +83,7 @@ static void used_sell_draw_price(int ot)
         total += bonus;
         menu_font_set_color(0x808080);
         menu_font_select(MENU_FONT_24);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         total /= 100;
 #endif
         crt_sprintf_gtos_alias(digits, "%Ld", total);
@@ -150,12 +148,8 @@ static void used_sell_event(MenuEvent *event)
             ScreenBox b = { (ScreenPoint){ { 150, 65 } }, (ScreenPoint){ { 458, 252 } } };
             car_preview_rotate_yaw(g_gtmenu_used_sell_rot_step);
             car_preview_set_viewport((unsigned short *)&b);
-            car_preview_draw(0);
-#ifdef VERSION_EU
-            draw_logo(event->param, 192, 80);
-#else
-            draw_logo(event->param, 192, 64);
-#endif
+            menu_car_preview_draw(0);
+            draw_logo(event->param, 192, 64 + PAL_Y_OFFSET);
         }
         break;
     case MENU_EVENT_PAD_PRESS:
@@ -181,13 +175,6 @@ static int used_sell_has_car(void)
 {
     return g_gtmenu_used_sell_has_car;
 }
-#ifdef VERSION_WEST
-#define CAR_MAKE_NAME_OFF  0x188
-#define CAR_MODEL_NAME_OFF 0x18c
-#else
-#define CAR_MAKE_NAME_OFF  0x18c
-#define CAR_MODEL_NAME_OFF 0x194
-#endif
 
 void used_sell_open(int page)
 {
@@ -213,7 +200,6 @@ void used_sell_open(int page)
         g_gtmenu_used_sell_has_car = 1;
     }
 }
-long long __divdi3(long long, long long);
 
 int used_sell_car(void)
 {
@@ -225,11 +211,7 @@ int used_sell_car(void)
 
     car_db_get_table(13);
     bonus = 0;
-#ifdef VERSION_US
     total = (long long)credits_get() * 100;
-#else
-    total = (long long)credits_get() * 100;
-#endif
     if (garage_get_current_car() < 0)
         return 0;
     car = garage_get_car(garage_get_current_car());
@@ -242,11 +224,7 @@ int used_sell_car(void)
     total += (value >> 1) + bonus;
     if (total > 200000000000LL)
         total = 200000000000LL;
-#ifdef VERSION_US
     credits_set(__divdi3(total, 100LL));
-#else
-    credits_set(__divdi3(total, 100LL));
-#endif
     garage_remove_car(entry);
     garage_set_current_car(-1);
     g_gtmenu_used_sell_has_car = 0;
@@ -272,7 +250,7 @@ void carwash_close(void)
 }
 
 typedef struct {
-    unsigned char before_dirty_padding[90];
+    unsigned char pad_0[90];
     unsigned short dirty;
 } CarwashCarRecord;
 extern short carwash_spin;
@@ -281,11 +259,7 @@ extern short carwash_frames;
 int carwash_command(void)
 {
     char *s = g_gtmenu_hovered_link_cmd;
-#ifdef VERSION_US
     long long money = (long long)credits_get() * 100;
-#else
-    long long money = (long long)credits_get() * 100;
-#endif
     int ret = 0;
 
     if (strcmp(s, "CAR_WASH") == 0) {
@@ -300,11 +274,7 @@ int carwash_command(void)
                     carwash_frames = 225;
                     m = (int)__divdi3(money, 100);
                     car->dirty = 0;
-#ifdef VERSION_US
                     credits_set(m);
-#else
-                    credits_set(m);
-#endif
                     ret = 1;
                 } else {
                     menu_play_sfx_gtmenu(MENU_SFX_ERROR);
@@ -332,22 +302,14 @@ void carwash_draw(int ot)
     int flag;
 
     secondValues.p0.s.x = 486;
-#ifdef VERSION_EU
-    secondValues.p0.s.y = 242;
-#else
-    secondValues.p0.s.y = 226;
-#endif
+    secondValues.p0.s.y = 226 + PAL_Y_OFFSET;
     secondValues.p1.s.x = 616;
-#ifdef VERSION_EU
-    secondValues.p1.s.y = 372;
-#else
-    secondValues.p1.s.y = 356;
-#endif
+    secondValues.p1.s.y = 356 + PAL_Y_OFFSET;
     flag = *(char *)&g_gtmenu_carwash_active_flag;
     second = secondValues;
     if (flag != 0) {
         car_preview_set_viewport((unsigned short *)&first);
-        car_preview_draw(0);
+        menu_car_preview_draw(0);
     }
     cur_ot = ot;
     if (garage_get_current_car() >= 0) {
@@ -417,7 +379,7 @@ int g_gtmenu_carwash_active_flag = 0;
 void carwash_open(void)
 {
     GarageCar *car;
-    struct CallbackSlot { void (*callback)(MenuEvent *); } *slot;
+    struct GtmenuActiveEventHandler *slot;
     void (*previousCallback)(MenuEvent *);
 
     if (garage_get_current_car() < 0) {
@@ -425,7 +387,7 @@ void carwash_open(void)
     } else {
         *(char *)&g_gtmenu_carwash_active_flag = 1;
     }
-    slot = (struct CallbackSlot *)&g_gtmenu_active_event_handler;
+    slot = (struct GtmenuActiveEventHandler *)&g_gtmenu_active_event_handler;
     previousCallback = slot->callback;
     carwash_spin = 5;
     carwash_frames = 0;

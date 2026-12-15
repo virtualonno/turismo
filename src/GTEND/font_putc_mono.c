@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -15,7 +16,7 @@ int font_putc_mono(int ch)
     int cursor = fs->cursor_x;
     int pitch = fs->pitch;
     int x = (int)((unsigned int)origin << 16);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int y = origin;
 #else
     int y = origin >> 16;
@@ -26,26 +27,11 @@ int font_putc_mono(int ch)
 
     ch &= 0xff;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-    glyph += ch;
-    y >>= 16;
-    uv_size = glyph->w0;
-    offset = glyph->w1;
-    height = uv_size >> 24;
-    x >>= 16;
-#else
-    x >>= 16;
-    glyph += ch;
-    uv_size = glyph->w0;
-    offset = glyph->w1;
-    height = uv_size >> 24;
-#endif
+    FONT_GLYPH_FETCH(glyph, ch, x, y, uv_size, offset, height, w0, w1);
     if (height != 0) {
         int width = (uv_size >> 16) & 255;
         int px = x + (offset & 0xff) + cursor;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        int py = y + ((offset >> 8) & 0xff) - 4;
-#endif
+        FONT_GLYPH_Y_PRE(py, y, offset);
         SPRT *p = (SPRT *)g_gtend_prim_buf_cur;
         void *ot = fs->ot;
         unsigned int color = fs->color;
@@ -56,11 +42,7 @@ int font_putc_mono(int ch)
         p->tag = 4 << 24;
         *(unsigned int *)&p->r0 = color;
         p->x0 = px;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        p->y0 = py;
-#else
-        p->y0 = y + ((offset >> 8) & 0xff);
-#endif
+        p->y0 = FONT_GLYPH_Y_VAL(py, y, offset);
         p->w = width;
         p->h = height;
         *(unsigned short *)&p->u0 = uv_size;

@@ -18,7 +18,7 @@ typedef struct {
     } code;
 } DrAreaPrim;
 
-void add_draw_area(void *ot, RECT *rect)
+void add_draw_area_rect(void *ot, RECT *rect)
 {
     DrAreaPrim *p1;
     DrAreaPrim *p2;

@@ -3,7 +3,7 @@
 
 int find_sky_or_music_file(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     return crt_getenv((int)"music.file");
 #else
     return crt_getenv((int)"sky.file");

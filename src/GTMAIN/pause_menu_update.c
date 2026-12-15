@@ -1,21 +1,13 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "pause_menu.h"
 #include "player_pad.h"
 #include "race_font.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-extern unsigned char *g_gtmain_pause_active_list_ptr;
-#else
-extern char **g_gtmain_pause_active_list_ptr;
-#endif
-void play_race_sfx(int sfx_id);
+extern void *g_gtmain_pause_active_list_ptr;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#ifdef VERSION_EU
-int pause_check_pads_eu(void);
-#else
-int pause_check_pads_us(void);
-#endif
+#if GT_LOCALE_WEST
+int pause_check_pads(void);
 #endif
 enum {
     PAUSE_PAD_UP = 0x10,
@@ -38,36 +30,33 @@ enum {
     PAUSE_JP_ITEM_REPLAY_EXIT = 0x53
 };
 
+/* Polls P1 (and P2 in 2P battle) start/D-pad/confirm inputs to toggle pause, cycle menu entries, flip ghost visibility, or set session exit codes. */
 void update_pause_menu(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     unsigned short trig;
-    int v3;
-    int v4;
-    unsigned int v5;
-    int v7;
-    int v8;
-    int v9;
+    int sfx_id;
+    int pause_active;
+    unsigned int p1_trig;
+    int selected_idx;
+    int item_count;
+    int dpad_dir;
     unsigned short x;
-    int v10;
+    int item_id;
     unsigned short primaryMask, secondaryMask;
 
     PlayerPad *pad;
     PlayerPad *secondary_controller;
 
-#ifdef VERSION_EU
-    pause_check_pads_eu();
-#else
-    pause_check_pads_us();
-#endif
+    pause_check_pads();
     pad = (PlayerPad *)g_gtmain_p1_pad_state;
     secondary_controller = (PlayerPad *)g_gtmain_p2_pad_state;
-    v5 = ((PlayerPad *)g_gtmain_p1_pad_state)->raw.trig;
+    p1_trig = ((PlayerPad *)g_gtmain_p1_pad_state)->raw.trig;
     x = ((PlayerPad *)g_gtmain_p2_pad_state)->raw.trig;
     if (*(unsigned char *)&g_gtmain_us_active_event_kind != 2) {
         x = 0;
     }
-    trig = v5 | x;
+    trig = p1_trig | x;
     if ((trig & 1) != 0) {
         g_gtmain_ghost_visibility_flag = g_gtmain_ghost_visibility_flag == 0;
     }
@@ -79,8 +68,8 @@ void update_pause_menu(void)
         play_race_sfx(2);
         return;
     }
-    v4 = g_gtmain_pause_active;
-    if (v4 == 0) {
+    pause_active = g_gtmain_pause_active;
+    if (pause_active == 0) {
         return;
     }
     primaryMask = pad->raw.trig | pad->raw.rep;
@@ -89,38 +78,38 @@ void update_pause_menu(void)
         secondaryMask = 0;
     }
     x = primaryMask | secondaryMask;
-    v9 = x & 0x50;
-    v7 = g_gtmain_pause_selected_idx;
-    v8 = g_gtmain_pause_item_count;
-    v3 = -1;
-    switch (v9) {
+    dpad_dir = x & 0x50;
+    selected_idx = g_gtmain_pause_selected_idx;
+    item_count = g_gtmain_pause_item_count;
+    sfx_id = -1;
+    switch (dpad_dir) {
     case PAUSE_PAD_UP:
-        v7 -= 0x1;
-        v3 = 0;
-        if (v7 == -1) {
-            v7 = v8 - 0x1;
+        selected_idx -= 0x1;
+        sfx_id = 0;
+        if (selected_idx == -1) {
+            selected_idx = item_count - 0x1;
         }
         break;
     case PAUSE_PAD_DOWN:
-        ++v7;
-        v3 = 0;
-        if ((unsigned char)(v7 < v8) == 0) {
-            v7 = 0;
+        ++selected_idx;
+        sfx_id = 0;
+        if ((unsigned char)(selected_idx < item_count) == 0) {
+            selected_idx = 0;
         }
         break;
     }
-    g_gtmain_pause_selected_idx = v7;
-    v10 = g_gtmain_pause_active_list_ptr[v7];
-    if (v3 >= 0) {
-        play_race_sfx(v3);
+    g_gtmain_pause_selected_idx = selected_idx;
+    item_id = ((unsigned char *)g_gtmain_pause_active_list_ptr)[selected_idx];
+    if (sfx_id >= 0) {
+        play_race_sfx(sfx_id);
         return;
     }
     if ((trig & 0x6000) != 0) {
-        v3 = 4;
-        switch (v10) {
+        sfx_id = 4;
+        switch (item_id) {
         case PAUSE_ITEM_CONTINUE:
             g_gtmain_pause_active = 0;
-            v3 = 2;
+            sfx_id = 2;
             break;
         case PAUSE_ITEM_EXIT:
             *(char *)&g_gtmain_session_exit_code = 4;
@@ -137,24 +126,24 @@ void update_pause_menu(void)
             break;
         case PAUSE_ITEM_GHOST:
             g_gtmain_ghost_visibility_flag = g_gtmain_ghost_visibility_flag == 0;
-            v3 = 4;
+            sfx_id = 4;
             break;
         }
     }
-    if (v3 < 0) {
+    if (sfx_id < 0) {
         return;
     }
-    play_race_sfx(v3);
+    play_race_sfx(sfx_id);
 #else
     unsigned int trig;
-    int v3;
-    int v4;
-    unsigned short v5;
-    unsigned short v6;
-    int v7;
-    int v8;
-    int v9;
-    int v10;
+    int sfx_id;
+    int pause_active;
+    unsigned short pad_trig;
+    unsigned short pad_rep;
+    int selected_idx;
+    int item_count;
+    int dpad_dir;
+    int item_code;
 
     PlayerPad *pad = (PlayerPad *)g_gtmain_p1_pad_state;
 
@@ -167,41 +156,41 @@ void update_pause_menu(void)
         play_race_sfx(2);
         return;
     }
-    v4 = g_gtmain_pause_active;
-    if (v4 == 0) {
+    pause_active = g_gtmain_pause_active;
+    if (pause_active == 0) {
         return;
     }
-    v5 = pad->raw.trig;
-    v6 = pad->raw.rep;
-    v7 = g_gtmain_pause_selected_idx;
-    v8 = g_gtmain_pause_item_count;
-    v9 = (v5 | v6) & 0x50;
-    v3 = -1;
-    switch (v9) {
+    pad_trig = pad->raw.trig;
+    pad_rep = pad->raw.rep;
+    selected_idx = g_gtmain_pause_selected_idx;
+    item_count = g_gtmain_pause_item_count;
+    dpad_dir = (pad_trig | pad_rep) & 0x50;
+    sfx_id = -1;
+    switch (dpad_dir) {
     case PAUSE_PAD_UP:
-        v7 -= 0x1;
-        v3 = 0;
-        if (v7 == -1) {
-            v7 = v8 - 0x1;
+        selected_idx -= 0x1;
+        sfx_id = 0;
+        if (selected_idx == -1) {
+            selected_idx = item_count - 0x1;
         }
         break;
     case PAUSE_PAD_DOWN:
-        ++v7;
-        v3 = 0;
-        if ((unsigned char)(v7 < v8) == 0) {
-            v7 = 0;
+        ++selected_idx;
+        sfx_id = 0;
+        if ((unsigned char)(selected_idx < item_count) == 0) {
+            selected_idx = 0;
         }
         break;
     }
-    g_gtmain_pause_selected_idx = v7;
-    if (v3 >= 0) {
-        play_race_sfx(v3);
+    g_gtmain_pause_selected_idx = selected_idx;
+    if (sfx_id >= 0) {
+        play_race_sfx(sfx_id);
         return;
     }
     if ((trig & 0x6000) != 0) {
-        v10 = *g_gtmain_pause_active_list_ptr[v7];
-        v3 = 4;
-        switch (v10) {
+        item_code = *((char **)g_gtmain_pause_active_list_ptr)[selected_idx];
+        sfx_id = 4;
+        switch (item_code) {
         case PAUSE_JP_ITEM_EXIT:
             *(char *)&g_gtmain_session_exit_code = 4;
             break;
@@ -216,14 +205,14 @@ void update_pause_menu(void)
             break;
         default:
             g_gtmain_pause_active = 0;
-            v3 = 2;
+            sfx_id = 2;
             break;
         }
     }
-    if (v3 < 0) {
+    if (sfx_id < 0) {
         return;
     }
-    play_race_sfx(v3);
+    play_race_sfx(sfx_id);
 #endif
 }
 
@@ -231,21 +220,19 @@ void update_pause_menu(void)
 
 extern RECT g_gtmain_pause_menu_box;
 extern char g_gtmain_pause_blink_frame;
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 extern char *g_gtmain_us_pause_label_table[8];
 int crt_sprintf_gtos_alias(char *, const char *, ...);
 #endif
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int text);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
+void *add_tpage_prim(void *ot, unsigned short tpage);
 
 void draw_pause_menu(void)
 {
     short bounds[4];
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     char buf[256];
 #endif
     int x;
@@ -257,14 +244,14 @@ void draw_pause_menu(void)
     int count;
     int selected;
     char *str;
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     char *setting_text;
     int item;
 #endif
     int text_width;
     int color;
     int blink_frame;
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     int blink;
     char *out;
 #endif
@@ -292,9 +279,9 @@ void draw_pause_menu(void)
     count = g_gtmain_pause_item_count;
     selected = g_gtmain_pause_selected_idx;
     for (i = 0; i < count; i++) {
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
         blink = blink_frame & 1;
-        item = g_gtmain_pause_active_list_ptr[i];
+        item = ((unsigned char *)g_gtmain_pause_active_list_ptr)[i];
         str = g_gtmain_us_pause_label_table[item];
         color = 0x808080;
         /* preserves buf base pointer reload inside the pause item loop */
@@ -314,7 +301,7 @@ void draw_pause_menu(void)
         }
         text_width = font_string_width(RACE_FONT_8, str);
 #else
-        str = g_gtmain_pause_active_list_ptr[i] + 1;
+        str = ((char **)g_gtmain_pause_active_list_ptr)[i] + 1;
         text_width = font_string_width(RACE_FONT_8, str);
         color = 0x808080;
         if ((blink_frame & 1) && i == selected) {

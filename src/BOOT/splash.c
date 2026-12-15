@@ -1,4 +1,5 @@
 /* Boot splash screens: draws and crossfades the splash pages while gtos.exe loads. */
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -20,7 +21,7 @@ static int k_boot_splash_stage_sentinel[4] = {
 };
 int g_boot_splash_stage_idx = 0;
 int g_boot_splash_frame_timer = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 RECT vram_clear_rect = { 0, 0, 640, 512 };
 #endif
 
@@ -30,11 +31,10 @@ extern KeyRepeat g_boot_key_repeat_default;
 extern char g_boot_prim_buf_0[0x8000];
 extern char g_boot_prim_buf_1[0x8000];
 extern char g_boot_ot_buf[0x100];
-int boot_frame_loop_run(FrameLoop *loop);
-#if defined(VERSION_EU)
+#if GT_LOCALE_EU
 extern char k_boot_splash_eu_warning_gtzip[];
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void show_region_screen(void);
 #endif
 
@@ -117,7 +117,7 @@ int splash_vsync(void)
     return VSync(0);
 }
 
-#if defined(VERSION_EU)
+#if GT_LOCALE_EU
 void show_region_screen(void)
 {
     int i;
@@ -141,7 +141,7 @@ void show_region_screen(void)
         VSync(0);
     }
 }
-#elif defined(VERSION_US)
+#elif GT_LOCALE_US
 void show_region_screen(void)
 {
     int unused[4]; /* kept: this unused local gives the routine its 16-byte stack frame */
@@ -155,11 +155,11 @@ void show_boot_splash(void)
     g_boot_key_repeat_default.delay = 30;
     g_boot_key_repeat_default.repeat = 10;
     ot_init(g_boot_ot_buf, g_boot_ot_buf + 128, 32);
-    prim_buf_init(g_boot_prim_buf_0, g_boot_prim_buf_1, 0x8000);
-#if defined(VERSION_US)
+    prim_buf_init((char *)g_boot_prim_buf_0, (char *)g_boot_prim_buf_1, 0x8000);
+#if GT_LOCALE_US
     show_region_screen();
     disp_set_mode(6);
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
     show_region_screen();
     disp_set_mode(38);
 #else
@@ -175,7 +175,7 @@ void show_boot_splash(void)
     g_boot_splash_ot_node.prio = 0;
     g_boot_splash_ot_node.len = 32;
     boot_ot_insert(&g_boot_splash_ot_node);
-#if defined(VERSION_EU)
+#if GT_LOCALE_EU
     VSync(0);
     disp_set_mask(0);
     VSync(2);

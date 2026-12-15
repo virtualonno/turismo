@@ -164,6 +164,7 @@ extern PageFontDimensions g_gtmenu_page_h5_font_size;
         g_gtmenu_page_cursor_state.font.h = (src).h;      \
     } while (0)
 
+/* Applies opening and closing HTML layout tags (bit 7 = close) to the menu page cursor, updating style flags, line breaks, image wrap, and heading sizes. */
 void apply_page_tag(TagNode *node)
 {
     unsigned short w = g_gtmenu_page_cursor_state.font.w;

@@ -6,7 +6,7 @@ struct RaceEntry {
     short id;
     unsigned char color;
     signed char grid_slot;
-    unsigned char pad[72];
+    unsigned char pad_0[72];
 };
 
 extern struct RaceEntry g_gtmain_race_entries[];

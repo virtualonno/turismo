@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <strings.h>
 #include "gt_crt.h"
 #include "gt_render.h"
@@ -6,7 +7,6 @@
 #include "gtmenu_internal.h"
 
 extern short g_gtmenu_ascii_font_id;
-int menu_font_line_height(int font_id);
 int measure_kerned_string(MenuFont *font, char *str);
 
 int menu_font_measure_text(int unused_mode, char *text)
@@ -105,16 +105,17 @@ void font_add_tpage(MenuFont *font, unsigned int *ot)
     p->cmd = cmd;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern unsigned short k_gtmenu_jp_sjis_char_table[];
 extern MenuFont g_gtmenu_kanji_font_state;
 int find_char_code(unsigned short *table, unsigned short code);
 #endif
 
+/* Emits proportional SPRT glyph packets with 4-bit kerning pairs (and Shift-JIS/katakana page switching on JP) into the menu ordering table. */
 void menu_font_draw_text(int ot, int x, int y, char *str_in)
 {
     unsigned char *str = (unsigned char *)str_in;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     MenuFont *f = (MenuFont *)g_gtmenu_ascii_font_state;
     unsigned int ch = *str;
 
@@ -320,7 +321,7 @@ void font_print_amount(void *ot, int x, int y, int align, long long amount)
     unsigned int c;
     MenuFont *font;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     crt_sprintf_gtos_alias(raw, "%Ld", amount / 100);
 #else
     crt_sprintf_gtos_alias(raw, "%Ld", amount);

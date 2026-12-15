@@ -1,7 +1,8 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 const char k_gtmenu_fallback_spec_str[] = "???";
 #endif
 
@@ -70,7 +71,7 @@ static const char k_gtmenu_special_race_car_nl33r[8] = "nl33r";
 static const char k_gtmenu_special_race_car_tplr[8] = "t-plr";
 static const char k_gtmenu_special_race_car_thvr[8] = "t-hvr";
 static const char k_gtmenu_special_race_car_tsplr[8] = "tsplr";
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 const char g_spec_lbl_0[8] = "LENGTH";
 const char g_spec_lbl_1[8] = "WIDTH";
 const char g_spec_lbl_2[8] = "HEIGHT";

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "engine_curve.h"
 #include "gt_phys_math.h"
 
@@ -126,7 +127,7 @@ void build_engine_curve(CarSpec *car, EngineCurve *eng, void *extra)
 
 typedef struct EngineSpec {
     short count;
-    char before_rpms_padding[10];
+    char pad_0[10];
     int rpms[32];
     unsigned short max_rpm;
 } EngineSpec;
@@ -136,7 +137,7 @@ typedef struct DynoOut {
     short max_ps_rpm;
     short max_torque;
     short max_torque_rpm;
-    short before_count_padding;
+    unsigned char pad_1[2];
     short count;
     short rpms[16];
     short ps[16];
@@ -171,7 +172,7 @@ void compute_dyno_curve(EngineSpec *spec, DynoOut *out)
         int kgm = (int)(((long long)tq_raw << 12) / 40141);
         long long prod;
         int ps;
-#ifdef VERSION_US
+#if GT_LOCALE_US
         tq = (tq * 72329) / 10000;
 #endif
         prod = (long long)kgm * rpm;
@@ -179,9 +180,9 @@ void compute_dyno_curve(EngineSpec *spec, DynoOut *out)
             prod += 4095;
         }
         ps = (int)(((long long)(int)(prod >> 12) << 12) / 2864);
-#ifdef VERSION_US
+#if GT_LOCALE_US
         ps = (ps * 1000) / 1014;
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
         {
             /* Under o1_sched_hf (needed by US), reusing t on += ps matches EU's sched1 order without a barrier. */
             int t = ps * 31;

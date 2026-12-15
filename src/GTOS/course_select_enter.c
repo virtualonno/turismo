@@ -6,9 +6,6 @@
 
 extern char g_gtos_course_unlock_flags_west[];
 void course_movie_init(void);
-void course_movie_select(int clip_id);
-void course_load_preview_tim(int entry);
-void menu_list_reset(struct MenuList *list);
 
 int course_select_enter(void)
 {

@@ -1,4 +1,5 @@
-#ifdef VERSION_EU
+#include "gt_config.h"
+#if GT_LOCALE_EU
 #include "screen_rect.h"
 #include "race_font.h"
 #include "license_icon.h"
@@ -12,7 +13,7 @@ extern void font_set_tint(unsigned int);
 extern void font_set_face(int);
 extern void font_set_mode(int);
 extern int font_string_width(int, char *);
-extern int font_print_string(int, int, int, int);
+extern void font_print_string(void *, int, int, const char *);
 
 void draw_license_test_badge_eu(void *draw, int x, int y, int style, int index)
 {

@@ -1,7 +1,8 @@
+#include "gt_config.h"
 #include "scroll_menu.h"
 #include "gtos_internal.h"
 
-extern char *k_gtos_replay_mc_action_table[][5];
+extern char *k_gtos_replay_mc_action_table[6][5];
 int kanji_string_width(unsigned char *text);
 void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
 
@@ -12,14 +13,14 @@ void replay_item_prompt_draw(int ot, int x, int y, int item_idx, int mode)
         mode = 1;
     }
     str = k_gtos_replay_mc_action_table[g_gtos_replay_list_items[item_idx].param][mode];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     draw_kanji_string(ot, x - (kanji_string_width((int)str) >> 1), y, (int)str);
 #else
     draw_kanji_string((void *)ot, x - (kanji_string_width((unsigned char *)str) >> 1), y, (unsigned char *)str);
 #endif
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_eu_mc_overwrite_txt[], g_rpl_mc_str_1[], g_rpl_mc_str_2[], g_rpl_mc_str_3[], g_rpl_mc_str_4[], g_rpl_mc_str_5[], k_gtmain_eu_mc_new_file_txt[], k_gtmain_eu_mc_cancel_txt[], g_rpl_mc_str_8[];
 
 char g_gtos_replay_list_menu_state[16] = { 0, 0, 0, 4, 0, 0, 0, 0, 0, 36, 4, 1, 0, 0, 0, 0 };

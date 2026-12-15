@@ -1,4 +1,5 @@
-#ifdef VERSION_US
+#include "gt_config.h"
+#if GT_LOCALE_US
 struct ReplayHeader;
 extern char g_gtos_us_replay_new_file_label[];
 extern char g_gtos_us_replay_exit_entry_label[];
@@ -14,8 +15,8 @@ extern char k_gtos_mc_rename_complete_status_jp[];
 extern char g_gtos_us_replay_license_ia_fmt[];
 extern char g_gtos_us_mc_sector_unit_str[];
 extern char *g_gtos_cup_event_names_us[];
-extern char *g_gtos_replay_event_mode_strs_us[];
-extern int g_gtos_opt_flags_or_replay_entries;
+extern char *g_gtos_replay_event_mode_strs[];
+extern int g_gtos_replay_list_entries_us;
 extern int g_gtos_replay_delete_tint_us;
 extern int g_gtos_replay_dim_ineligible_us;
 extern unsigned char g_gtos_replay_delete_anim_us;
@@ -36,8 +37,8 @@ extern struct ReplayHeader *g_gtos_us_replay_header_ptr;
 #define RID_LICENSE_IA_FMT      g_gtos_us_replay_license_ia_fmt
 #define RID_SECTOR_UNIT_STR     g_gtos_us_mc_sector_unit_str
 #define RID_CUP_EVENT_NAMES     g_gtos_cup_event_names_us
-#define RID_EVENT_MODE_STRS     g_gtos_replay_event_mode_strs_us
-#define RID_ENTRIES             g_gtos_opt_flags_or_replay_entries
+#define RID_EVENT_MODE_STRS     g_gtos_replay_event_mode_strs
+#define RID_ENTRIES             g_gtos_replay_list_entries_us
 #define RID_DELETE_TINT         g_gtos_replay_delete_tint_us
 #define RID_DIM_INELIGIBLE      g_gtos_replay_dim_ineligible_us
 #define RID_DELETE_ANIM         g_gtos_replay_delete_anim_us
@@ -80,7 +81,7 @@ char *g_gtos_cup_event_names_us[26] = {
 };
 #endif
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 struct ReplayHeader;
 extern char g_gtos_eu_replay_new_file_label[];
 extern char g_gtos_eu_replay_exit_entry_label[];
@@ -96,7 +97,7 @@ extern char g_gtos_eu_replay_license_a_fmt[];
 extern char g_gtos_eu_replay_license_ia_fmt[];
 extern char g_gtos_eu_mc_sector_unit_str[];
 extern char *g_gtos_cup_event_names_eu[];
-extern char *g_gtos_replay_event_mode_strs_eu[];
+extern char *g_gtos_replay_event_mode_strs[];
 extern int g_gtos_replay_list_entries_eu;
 extern int g_gtos_replay_delete_tint_eu;
 extern int g_gtos_replay_dim_ineligible_eu;
@@ -118,7 +119,7 @@ extern struct ReplayHeader *g_gtos_eu_replay_header_ptr;
 #define RID_LICENSE_IA_FMT      g_gtos_eu_replay_license_ia_fmt
 #define RID_SECTOR_UNIT_STR     g_gtos_eu_mc_sector_unit_str
 #define RID_CUP_EVENT_NAMES     g_gtos_cup_event_names_eu
-#define RID_EVENT_MODE_STRS     g_gtos_replay_event_mode_strs_eu
+#define RID_EVENT_MODE_STRS     g_gtos_replay_event_mode_strs
 #define RID_ENTRIES             g_gtos_replay_list_entries_eu
 #define RID_DELETE_TINT         g_gtos_replay_delete_tint_eu
 #define RID_DIM_INELIGIBLE      g_gtos_replay_dim_ineligible_eu

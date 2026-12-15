@@ -13,7 +13,6 @@ void cursor_move_to_rect(int idx)
 }
 
 int g_gtmenu_cursor_gliding = 0;
-extern int g_gtmenu_nav_rect_count;
 
 int cursor_hit_test_rects(int x, int y)
 {
@@ -48,6 +47,7 @@ int cursor_snap_nearest_rect(int x, int y)
         int cx = g_gtmenu_nav_rects[i].x + g_gtmenu_nav_rects[i].w / 2;
         int cy = g_gtmenu_nav_rects[i].y + g_gtmenu_nav_rects[i].h / 2;
         int dx, dy, m, d;
+        /* kept: loop-note boundary preserves dx/dy allocation and branch layout under GCC 2.7.2. */
         do {
             dx = x - cx;
         } while (0);
@@ -101,7 +101,6 @@ void cursor_update_glide(void)
     }
 }
 
-extern int g_gtmenu_cursor_gliding;
 static short k_gtmenu_nav_dir_vectors[10][2] = {
     { 0, 0 },
     { -2896, 2896 },
@@ -114,11 +113,7 @@ static short k_gtmenu_nav_dir_vectors[10][2] = {
     { 0, -4096 },
     { 2896, -2896 },
 };
-extern int g_gtmenu_cursor_cur_x;
-extern int g_gtmenu_cursor_cur_y;
-extern NavRect *g_gtmenu_nav_rects;
 
-void cursor_move_to_rect(int idx);
 int fixed_sqrt(unsigned int value, int fraction);
 
 int cursor_navigate_dir_gtmenu(int direction)

@@ -5,7 +5,6 @@
    (held, newly pressed, released, auto-repeat). */
 struct InputState {
     char active;
-    char after_active_padding;
     unsigned short edge_mask;        /* a struct MenuInput begins here */
     unsigned short held;
     unsigned short pressed;

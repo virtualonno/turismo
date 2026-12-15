@@ -12,7 +12,7 @@
  * Both ot and p must be stable, word-aligned pointers (p is evaluated twice). */
 #define ADD_PRIM(ot, p) do { \
     unsigned int _tmp; \
-    unsigned int _sh = (unsigned int)(p) << 8; \
+    unsigned int _sh = (unsigned int)((unsigned long)(p) << 8); \
     __asm__ volatile ("lwl %0, 2(%1)" : "=r"(_tmp) : "r"(ot)); \
     __asm__ volatile ("swl %0, 2(%1)" : : "r"(_sh), "r"(ot) : "memory"); \
     __asm__ volatile ("swl %0, 2(%1)" : : "r"(_tmp), "r"(p) : "memory"); \
@@ -115,19 +115,19 @@ typedef struct {
 } GpuLineF2;
 
 struct E52 {
-    char pad[40];
+    char pad_0[40];
     unsigned short next;
-    char tail_padding[10];
+    char pad_1[10];
 };
 
 struct Obj {
-    short rx, ry, rz, pad;
+    short rx, ry, rz;
     int x, y, z;
 };
 
 typedef struct {
     int pos[3];
-    int pad[2];
+    unsigned char pad_4[8];
     short mat[10];
 } ObjXform;
 
@@ -141,25 +141,25 @@ typedef struct {
     short dist;
     short margin_x;
     short margin_y;
-    short before_pos_padding[51];
+    unsigned char pad_5[102];
     int pos[3];
-    int before_rot_padding[2];
+    unsigned char pad_6[8];
     short rot[10];
     unsigned int cam_mat[5];
-    int tail_padding;
+    unsigned char pad_7[4];
 } CamCfg;
 
 typedef struct {
-    int lead_padding[6];
+    unsigned char pad_8[24];
     int ofx;
     int ofy;
     unsigned short dist;
-    short after_proj_padding;
-    char before_obj_padding[828];
+    unsigned char pad_9[2];
+    char pad_2[828];
     int obj_x;
     int obj_y;
     int obj_z;
-    int pad36c[2];
+    unsigned char pad_10[8];
     unsigned int obj_mat[5];
     unsigned int uv_clut_base;
     short flip_cull;
@@ -169,7 +169,6 @@ typedef struct {
     short gte_off_x;
     short gte_off_y;
     short env_fade;
-    short pad39e;
     void *ot;
     void *pkt;
     unsigned short clut;
@@ -198,15 +197,293 @@ struct Sprt {
     unsigned int wh;
 };
 
+/* Packed views of PlayStation GPU primitive packets matching PsyQ libgpu.h
+ * layouts, allowing legal C89 word/halfword stores alongside typed fields. */
+typedef union {
+    struct {
+        unsigned int tag;
+        unsigned char r0, g0, b0, code;
+        short x0, y0;
+        short x1, y1;
+        short x2, y2;
+    } s;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned int xy1;
+        unsigned int xy2;
+    } w;
+} PolyF3Packed;
+
+typedef union {
+    struct {
+        unsigned int tag;
+        unsigned char r0, g0, b0, code;
+        short x0, y0;
+        short x1, y1;
+        short x2, y2;
+        short x3, y3;
+    } s;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned int xy1;
+        unsigned int xy2;
+        unsigned int xy3;
+    } w;
+} PolyF4Packed;
+
+typedef union {
+    struct {
+        unsigned int tag;
+        unsigned char r0, g0, b0, code;
+        short x0, y0;
+        unsigned char u0, v0;
+        unsigned short clut;
+        short x1, y1;
+        unsigned char u1, v1;
+        unsigned short tpage;
+        short x2, y2;
+        unsigned char u2, v2;
+    } s;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned short uv0, clut;
+        unsigned int xy1;
+        unsigned short uv1, tpage;
+        unsigned int xy2;
+        unsigned short uv2;
+    } w;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned int uv0_clut;
+        unsigned int xy1;
+        unsigned int uv1_tpage;
+        unsigned int xy2;
+        unsigned int uv2_pad;
+    } q;
+} PolyFT3Packed;
+
+typedef union {
+    struct {
+        unsigned int tag;
+        unsigned char r0, g0, b0, code;
+        short x0, y0;
+        unsigned char u0, v0;
+        unsigned short clut;
+        short x1, y1;
+        unsigned char u1, v1;
+        unsigned short tpage;
+        short x2, y2;
+        unsigned char u2, v2;
+        unsigned char pad_0[2];
+        short x3, y3;
+        unsigned char u3, v3;
+    } s;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned short uv0, clut;
+        unsigned int xy1;
+        unsigned short uv1, tpage;
+        unsigned int xy2;
+        unsigned short uv2;
+        unsigned int xy3;
+        unsigned short uv3;
+    } w;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned int uv0_clut;
+        unsigned int xy1;
+        unsigned int uv1_tpage;
+        unsigned int xy2;
+        unsigned int uv2_pad;
+        unsigned int xy3;
+        unsigned int uv3_pad;
+    } q;
+} PolyFT4Packed;
+
+typedef union {
+    struct {
+        unsigned int tag;
+        unsigned char r0, g0, b0, code;
+        short x0, y0;
+        unsigned char r1, g1, b1;
+        short x1, y1;
+        unsigned char r2, g2, b2;
+        short x2, y2;
+    } s;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned int rgb1;
+        unsigned int xy1;
+        unsigned int rgb2;
+        unsigned int xy2;
+    } w;
+} PolyG3Packed;
+
+typedef union {
+    struct {
+        unsigned int tag;
+        unsigned char r0, g0, b0, code;
+        short x0, y0;
+        unsigned char r1, g1, b1;
+        short x1, y1;
+        unsigned char r2, g2, b2;
+        short x2, y2;
+        unsigned char r3, g3, b3;
+        short x3, y3;
+    } s;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned int rgb1;
+        unsigned int xy1;
+        unsigned int rgb2;
+        unsigned int xy2;
+        unsigned int rgb3;
+        unsigned int xy3;
+    } w;
+} PolyG4Packed;
+
+typedef union {
+    struct {
+        unsigned int tag;
+        unsigned char r0, g0, b0, code;
+        short x0, y0;
+        unsigned char u0, v0;
+        unsigned short clut;
+        unsigned char r1, g1, b1, p1;
+        short x1, y1;
+        unsigned char u1, v1;
+        unsigned short tpage;
+        unsigned char r2, g2, b2, p2;
+        short x2, y2;
+        unsigned char u2, v2;
+    } s;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned short uv0, clut;
+        unsigned int rgb1;
+        unsigned int xy1;
+        unsigned short uv1, tpage;
+        unsigned int rgb2;
+        unsigned int xy2;
+        unsigned short uv2;
+    } w;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned int uv0_clut;
+        unsigned int rgb1;
+        unsigned int xy1;
+        unsigned int uv1_tpage;
+        unsigned int rgb2;
+        unsigned int xy2;
+        unsigned int uv2_pad;
+    } q;
+} PolyGT3Packed;
+
+typedef union {
+    struct {
+        unsigned int tag;
+        unsigned char r0, g0, b0, code;
+        short x0, y0;
+        unsigned char u0, v0;
+        unsigned short clut;
+        unsigned char r1, g1, b1, p1;
+        short x1, y1;
+        unsigned char u1, v1;
+        unsigned short tpage;
+        unsigned char r2, g2, b2, p2;
+        short x2, y2;
+        unsigned char u2, v2;
+        unsigned char pad_1[2];
+        unsigned char r3, g3, b3, p3;
+        short x3, y3;
+        unsigned char u3, v3;
+    } s;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned short uv0, clut;
+        unsigned int rgb1;
+        unsigned int xy1;
+        unsigned short uv1, tpage;
+        unsigned int rgb2;
+        unsigned int xy2;
+        unsigned short uv2;
+        unsigned int rgb3;
+        unsigned int xy3;
+        unsigned short uv3;
+    } w;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned int uv0_clut;
+        unsigned int rgb1;
+        unsigned int xy1;
+        unsigned int uv1_tpage;
+        unsigned int rgb2;
+        unsigned int xy2;
+        unsigned int uv2_pad;
+        unsigned int rgb3;
+        unsigned int xy3;
+        unsigned int uv3_pad;
+    } q;
+} PolyGT4Packed;
+
+typedef union {
+    struct {
+        unsigned int tag;
+        unsigned char r0, g0, b0, code;
+        short x0, y0;
+        unsigned char u0, v0;
+        unsigned short clut;
+        short w, h;
+    } s;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned short uv0, clut;
+        unsigned int wh;
+    } w;
+    struct {
+        unsigned int tag;
+        unsigned int rgb0;
+        unsigned int xy0;
+        unsigned int uv0_clut;
+        unsigned int wh;
+    } q;
+} SprtPacked;
+
 struct Sub {
     struct E52 items[64];
-    char pad[8];
+    char pad_3[8];
     short tbl[1024];
 };
 
 typedef struct Transmission {
     unsigned char drive_type;
-    unsigned char pad_01;
+    unsigned char pad_11[1];
     unsigned char num_gears;
     unsigned char rear_drive;
     int torque_split;

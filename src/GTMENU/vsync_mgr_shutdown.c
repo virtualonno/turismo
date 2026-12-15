@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libetc.h>
 #include <libapi.h>
@@ -5,13 +6,13 @@
 #include "vsync_node.h"
 
 void PadStopCom(void);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int pad_port_is_idle(int port);
 #endif
 
 void pad_hw_shutdown(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int i;
 
     do {

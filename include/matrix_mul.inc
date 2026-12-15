@@ -1,12 +1,14 @@
-void matrix_mul(short *dst, int *lhs, int *rhs)
+void matrix_mul(void *dst_in, void *lhs_in, void *rhs_in)
 {
+    short *dst = (short *)dst_in;
+    int *rhs = (int *)rhs_in;
     unsigned int w0, w1, w2, w3, w4;
     int c0x, c0y, c0z;
     int c1x, c1y, c1z;
     int c2x, c2y, c2z;
 
     {
-        volatile unsigned int *m = (volatile unsigned int *)lhs;
+        volatile unsigned int *m = (volatile unsigned int *)lhs_in;
         unsigned int m0, m1;
 
         m0 = m[0];

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "race_labels.h"
 #include "gtmain_internal.h"
 
@@ -16,7 +17,7 @@ void center_text_entries(int font, struct RaceResultLabel *entries)
     }
 }
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 #include "gtmain_race_result_labels_west.inc"
 
 void center_race_labels(void)

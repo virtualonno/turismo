@@ -2,7 +2,7 @@
 
 void xa_stream_set_mode(int mode)
 {
-    *(char *)&k_gtmain_transmission_left_rect = (char)(mode ^ 0x68);
+    *(char *)&g_gtos_xa_filter_mode = (char)(mode ^ 0x68);
 }
 
 void xa_stream_set_filter(int file_id, int channel_id)

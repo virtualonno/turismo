@@ -7,6 +7,6 @@
         "lwl %0, 2(%1)\n\t"
         "swl %2, 2(%1)\n\t"
         "swl %0, 2(%3)"
-        : "=&r"(cmd) : "r"(ot), "r"((unsigned int)p << 8), "r"(p) : "memory");
+        : "=&r"(cmd) : "r"(ot), "r"((unsigned int)((unsigned long)p << 8)), "r"(p) : "memory");
     g_gpu_pkt_ptr = p + 2;
     return p;

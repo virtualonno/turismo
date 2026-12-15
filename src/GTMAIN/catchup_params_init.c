@@ -1,9 +1,10 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 
-extern unsigned char g_gtmain_catchup_boost_cfg[3];
+extern unsigned char g_gtmain_catchup_boost_cfg[];
 extern int g_gtmain_catchup_boost_peak_gap;
 extern int g_gtmain_ai_trail_boost_peak_gap;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern int g_gtmain_ai_handicap_global_scale;
 #endif
 
@@ -21,7 +22,7 @@ void catchup_params_init(int enable)
         g_gtmain_ai_trail_boost_start_gap = g_gtmain_boost_and_tire_tune_bytes[7] << 16;
         g_gtmain_ai_trail_boost_peak_gap = g_gtmain_boost_and_tire_tune_bytes[8] * 10 << 16;
         g_gtmain_ai_trail_boost_max_q12 = (g_gtmain_boost_and_tire_tune_bytes[6] << 12) / 100;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_ai_base_handicap_q12 = (g_gtmain_boost_and_tire_tune_bytes[0] * g_gtmain_ai_handicap_global_scale) / 100;
 #else
         g_gtmain_ai_base_handicap_q12 = (g_gtmain_boost_and_tire_tune_bytes[0] << 12) / 100;
@@ -36,7 +37,7 @@ void catchup_params_init(int enable)
         g_gtmain_ai_trail_boost_start_gap = 0;
         g_gtmain_ai_trail_boost_peak_gap = 0;
         g_gtmain_ai_trail_boost_max_q12 = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_ai_base_handicap_q12 = g_gtmain_ai_handicap_global_scale;
 #else
         g_gtmain_ai_base_handicap_q12 = 0x1000;

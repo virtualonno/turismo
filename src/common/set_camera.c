@@ -16,7 +16,7 @@ void set_camera(RenderCtx *ctx, CameraPose *cam)
     ctx->cam_pos[0] = x;
     ctx->cam_pos[1] = y;
     ctx->cam_pos[2] = z;
-    *(CameraMatBlock *)ctx->cam_mat = cam->view_mat;
+    *(CameraMatBlock *)ctx->cam_mat.m = cam->view_mat;
 }
 
 /* GTE depth cueing: far colour and DQA/DQB, mirrored into the render context. */

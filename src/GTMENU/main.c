@@ -1,33 +1,29 @@
+#include "gt_config.h"
 #include "gtmenu_internal.h"
 #include "gtos_state.h"
 
 void garage_unpack_car_ids(void);
 void garage_pack_car_ids(void);
-int game_day_get(void);
-void save_state_reset(void);
-void gtmenu_run(void);
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 int credits_get(void);
 void credits_set(int);
 #endif
 
-void gtmenu_hw_init(void);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int gtmenu_exit_to_exe_west(void);
 #else
 void gtmenu_hw_shutdown(void);
-int cd_load_file_retry(char *path, int buf, unsigned int size, unsigned int unpacked_size);
+void *cd_load_file_retry(char *path, void *buf, unsigned int size, unsigned int out_len);
 void gtosExit(GtosSpuState *);
 int exec_overlay_image(int);
 void heap_init(void);
 #endif
 
-void credits_set(int credits);
 
 int main(int argc, char **argv)
 {
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     char *exe;
     int image;
 
@@ -37,15 +33,9 @@ int main(int argc, char **argv)
         save_state_reset();
     } else {
         garage_unpack_car_ids();
-#ifdef VERSION_US
         if (credits_get() > 2000000000) {
             credits_set(2000000000);
         }
-#else
-        if (credits_get() > 2000000000) {
-            credits_set(2000000000);
-        }
-#endif
     }
     gtmenu_run();
     {
@@ -53,7 +43,7 @@ int main(int argc, char **argv)
         *p |= 0x10c40037;
     }
     garage_pack_car_ids();
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     return gtmenu_exit_to_exe_west();
 #else
     if (g_gtmenu_exit_flags & 1) {
@@ -65,7 +55,7 @@ int main(int argc, char **argv)
         }
     }
     heap_init();
-    image = cd_load_file_retry(exe, 0, 0, 0);
+    image = (int)cd_load_file_retry(exe, 0, 0, 0);
     gtosExit((GtosSpuState *)g_gtmenu_gtos_player_state);
     gtmenu_hw_shutdown();
     return exec_overlay_image(image);
@@ -73,9 +63,7 @@ int main(int argc, char **argv)
 }
 
 struct GtosSpuState;
-void gtmenu_cleanup(void);
 void gtosExit(struct GtosSpuState *state);
-void handoff_state_and_reboot(char *state);
 
 static void gtmenu_exit_save_state(void)
 {

@@ -9,7 +9,7 @@ int vec2_normalize_q12(DVECTOR *dst, DVECTOR *src);
 void camera_build_horiz_planes(CameraView *cam)
 {
     AlignedDvector v;
-    int frame_pad[6]; /* 24-byte stack frame padding matching retail layout */
+    int frame_pad[6]; /* kept: retail binary allocates 24 B untouched stack frame slot. */
     int a, b, cx, px, h;
     unsigned int hi, lo;
     int vy0, vy1;
@@ -52,7 +52,7 @@ void camera_build_horiz_planes(CameraView *cam)
 void camera_build_vert_planes(CameraView *cam)
 {
     AlignedDvector v;
-    int frame_pad[6]; /* 24-byte stack frame padding matching retail layout */
+    int frame_pad[6]; /* kept: retail binary allocates 24 B untouched stack frame slot. */
     int a, b, cy, py, h;
     unsigned int hi, lo;
     int vy0, vy1;

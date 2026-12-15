@@ -1,4 +1,5 @@
-#ifdef VERSION_EU
+#include "gt_config.h"
+#if GT_LOCALE_EU
 /* Loads a background TIM into VRAM and draws it 16 lines lower than the other builds do. */
 #include "heap.h"
 #include "gtmenu_internal.h"

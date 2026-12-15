@@ -3,7 +3,7 @@ int cd_lz_sector_cb(void)
     int idx;
     int cnt;
     int rem;
-    int *ptrs;
+    unsigned char **ptrs;
 
     CdGetSector(g_cd_ring_cur_dst, 512);
     idx = g_cd_ring_write_idx;

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "engine_curve.h"
 #include "gtmain_internal.h"
 #include "gt_phys_math.h"
@@ -125,7 +126,7 @@ typedef struct SignedDynoCurve {
     short peak_power_rpm;
     short peak_torque;
     short peak_torque_rpm;
-    short before_point_count_reserved;
+    unsigned char pad_0[2];
     short n_points;
     short rpm[16];
     short power[16];
@@ -172,7 +173,7 @@ void engine_sample_dyno(EngineCurve *eng, SignedDynoCurve *out)
         raw_torque = curve_eval_i32(eng, (rpm << 12) / 60);
         torque = raw_torque * 10 / 39;
         scaled_torque = ((long long)raw_torque << 12) / 40141;
-#ifdef VERSION_US
+#if GT_LOCALE_US
         torque = torque * 72329 / 10000; /* kgf-m to lb-ft */
 #endif
         product = (long long)scaled_torque * rpm;
@@ -180,9 +181,9 @@ void engine_sample_dyno(EngineCurve *eng, SignedDynoCurve *out)
             product += 4095;
         raw_power = product >> 12;
         power = ((long long)raw_power << 12) / 2864;
-#ifdef VERSION_US
+#if GT_LOCALE_US
         power = power * 1000 / 1014; /* PS to hp */
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
         {
             /* Under o1_sched_hf (needed by US), reusing t on += power matches EU's sched1 order without a barrier. */
             int t = power * 31;

@@ -1,16 +1,16 @@
 # Constructs the original's bytes need
 
 Some routines in this source keep C constructs or compiler constraints that ordinary C would not
-write — for example, `int unused[4];` in `src/BOOT/splash.c` (`show_region_screen`) to
+write, such as `int unused[4];` in `src/BOOT/splash.c` (`show_region_screen()`) to
 preserve an empty US stub's 16-byte stack frame. Each entry below stays because tested plainer
-forms compiled to different bytes under the pinned compiler (which is a negative result about what
-was tried, not a proof that no plainer C exists). Keep three categories distinct: an empty compiler
+forms compiled to different bytes under the pinned compiler (a negative result about what
+was tried, not proof that no plainer C exists). Keep three categories distinct: an empty compiler
 barrier emits no CPU instruction, a literal `nop` emits a real instruction substituting for
 ordinary scheduling, and hardware COP2/GTE instructions (`include/gte_inline.h`, `include/psx_hw.h`)
-have hardware effects and are not compiler-steering debt. The first list records entries with an
+have hardware effects rather than existing to constrain the compiler. The first list records entries with an
 established cause; the second keeps entries whose cause is not yet established.
 
-250 constructs in 77 routines: 83 whose cause is established and 167 whose cause is not.
+256 source constructs (259 expanded sites) in 80 routines and scopes: 83 whose cause is established and 173 (176 expanded) whose cause is not.
 
 ## What the original has, and why
 
@@ -172,16 +172,20 @@ Each construct below is in the source because the original's bytes need it: ever
 - `src/GTMENU/carinfo_overlay.c`, at file scope: `void carinfo_draw(int ot);`
   The definition takes unsigned short; that prototype compiles differently here.
 
-An explicit register pin (`__asm__` register specifier on a declaration) that forces register allocation rather than letting the compiler choose. (15)
+An explicit register pin (`__asm__` register specifier on a declaration) that forces register allocation rather than letting the compiler choose. (17 across 8 files: 16 compiler-steering pins across 7 files plus 1 BIOS `A(0x43)` trampoline pin in `src/common/exec_image.c`)
 
 - `src/GTMAIN/ai_drive_race.c`, `ai_drive_race`: `register int dist_sq __asm__("$21");`; `register int spd0 __asm__("$18");`; `register int spd1 __asm__("$17");`
   Explicit register pins on dist_sq, spd0, and spd1 prevent GCC 2.7.2 global-alloc from reassigning saved registers under peak pressure in the AI steering and braking branches.
 - `src/GTMAIN/ai_drive_race.c`, `ai_sample_lookahead`: `register int dx __asm__("$5");`; `register int dy __asm__("$4");`
   Global-alloc priority puts ay/min in $a0/$a1 before dx/dy without pins.
-- `src/GTMAIN/championship_standings_draw.c`, `sort_car_by_camera_distance`: `register int dx __asm__("$4");`
+- `src/GTMAIN/car_camera_sort.inc` (included into `src/GTMAIN/championship_standings_draw.c`), `sort_car_by_camera_distance`: `register int dx __asm__("$4");`
   Pinning dx to $4 preserves GCC 2.7.2 register allocation across the camera-distance calculation after removing the dz pin.
 - `src/GTMAIN/course_block_draw.c`, `draw_course_block`: `register CourseBlockSubdivVert *p0 __asm__("$6") = stk[0];`; `register unsigned int gt3_tag __asm__("$23") = 0x09000000;`; `register unsigned int s01 __asm__("$3");`
   Explicit register pins on p0, gt3_tag, and s01 preserve GCC 2.7.2 reload and global-alloc assignments under peak 24-GPR pressure, and the remaining tied and empty asm barriers prevent loop-invariant hoisting and sched2 load-ALU reordering across GTE transfers.
+- `src/GTMAIN/scene_mesh_draw.c`, `subdiv_ft3`: `register SceneSubVert *p1 __asm__("$8") = stk[1];`
+  Pinning p1 to $8 preserves GCC 2.7.2 register assignment in the subdivided flat-textured triangle helper.
+- `src/GTMAIN/scene_mesh_draw.c`, `subdiv_ft4`: `register unsigned int s01 __asm__("$3");`
+  Pinning s01 to $3 preserves GCC 2.7.2 register assignment in the subdivided flat-textured quad helper.
 - `src/GTMAIN/scene_mesh_draw.c`, `draw_scene_mesh`: `register unsigned int cur_hdr __asm__("$3");`
   Pinning cur_hdr to $3 preserves packet-header allocation across passes, while the remaining tied and empty asm barriers stop GCC 2.7.2 loop-invariant hoisting and preserve instruction scheduling around GTE transfers.
 - `src/GTMAIN/scene_mesh_draw_clipped.c`, `draw_scene_mesh_clipped`: `register int nf_val __asm__("$23") = *(int *)&nofog_spill;`; `register int rtpt_flag __asm__("$17");`
@@ -192,24 +196,27 @@ An explicit register pin (`__asm__` register specifier on a declaration) that fo
 - `src/common/exec_image.c`, `exec_image`: `register int (*bios)(struct EXEC *, int, int) __asm__("$10");`
   Pinning bios to $10 implements the PlayStation BIOS A(0x43) vector dispatch convention ($t2 = 0xa0, $t1 = 0x43) inside the stack-copied Exec trampoline while main RAM is overwritten.
 
-An empty inline assembly barrier or tied-operand steering shim that emits no instruction of its own and exists only to constrain the compiler. (151)
+An empty inline assembly barrier or tied-operand steering shim that emits no instruction of its own and exists only to constrain the compiler. (155 source occurrences / 158 expanded sites across 22 files)
 
-- `src/GTMAIN/championship_standings_draw.c`, `load_race_car_models`: `__asm__("" : : "r"(q));`
-  The input-only empty asm on q keeps the advanced pointer live across the call so GCC 2.7.2 combine does not fold the page advance into the argument copy.
-- `src/GTMAIN/championship_standings_draw.c`, `tint_car_palette`: `__asm__ ("" : "=r"(texel) : "0"(texel), "r"(&s[x]));`
-  Tied empty asm on the load temp (output texel, inputs '0'(texel) and 'r'(&s[x])) blocks cse.c's set-swap and combine's load-into-copy merge.
 - `src/GTMAIN/course_block_draw.c`, `draw_course_block`: `__asm__ volatile ("" : "=r"(clut) : "0"(clut));`; `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(hd_cp) : "0"(hd_cp));`; `__asm__ volatile ("" : "=r"(pass_i6) : "0"(pass_i6));`; `__asm__ volatile ("" : "=r"(q) : "0"(q));`; `__asm__ volatile ("" : "=r"(tpage) : "0"(tpage));`
 - `src/GTMAIN/course_block_draw_clipped.c`, `draw_course_block_clipped`: `__asm__ ("" : "=r"(near_or_height) : "0"(near_or_height));`; `__asm__ ("" : "=r"(near_z) : "0"(near_z));`; `__asm__ ("" : "=r"(pass_count_flg) : "0"(pass_count_flg));`; `__asm__ ("" : "=r"(pass_flg_near_z) : "0"(pass_flg_near_z));`; `__asm__ ("" : : : "$23");`; `__asm__ volatile ("" : "=r"(ath) : "0"(ath));` (2 places); `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(idx) : "0"(idx));` (4 places); `__asm__ volatile ("" : "=r"(verts) : "0"(verts));` (4 places); `__asm__ volatile ("" : : : "memory");`; `__asm__ volatile ("");` (4 places)
 - `src/GTMAIN/course_block_matrix.c`, `setup_course_block_matrix`: `__asm__ ("" : "=r"(k4) : "0"(k4), "r"(k5));`; `__asm__ ("" : "=r"(lm) : "0"(lm), "r"(s));`; `__asm__ ("" : "=r"(q1) : "0"(q1), "r"(k2));`; `__asm__ ("" : : "r"(b0), "r"(b1));`; `__asm__ ("" : : "r"(l0), "r"(l1), "r"(l1), "r"(l1));`; `__asm__ volatile ("");`
   Same backward sched2 priority inversion on row 1.
 - `src/GTMAIN/prize_screens.c`, `prize_result_init`: `__asm__("" : "=r"(menu) : "0"(&g_gtmain_prize_credit_screen));`
   An empty tied inline-assembly barrier on menu prevents GCC 2.7.2 CSE from collapsing base-plus-offset loads on g_gtmain_prize_credit_screen into direct symbol addresses.
+- `src/GTMAIN/race_car_models_load.inc` (included into `src/GTMAIN/championship_standings_draw.c`), `load_race_car_models`: `__asm__("" : : "r"(q));`
+  The input-only empty asm on q keeps the advanced pointer live across the call so GCC 2.7.2 combine does not fold the page advance into the argument copy.
+- `src/GTMAIN/race_car_models_load.inc` (included into `src/GTMAIN/championship_standings_draw.c`), `tint_car_palette`: `__asm__ ("" : "=r"(texel) : "0"(texel), "r"(&s[x]));`
+  Tied empty asm on the load temp (output texel, inputs '0'(texel) and 'r'(&s[x])) blocks cse.c's set-swap and combine's load-into-copy merge.
 - `src/GTMAIN/race_cars_step.c`, `update_car_render_pose`: `__asm__ volatile ("" : "=r"(z_off) : "0"(z_off));`
   Block sched2 from hoisting m[1] ahead of -axle_midpoint_offset across the 3-cycle load-use delay.
 - `src/GTMAIN/render_shadow_mesh.c`, `car_shadow_render`: `__asm__ ("" : "=r"(qv) : "0"(qv));`; `__asm__ ("" : "=r"(v) : "0"(v));`; `__asm__ ("" : : "r"(ot));`; `__asm__ ("" : : "r"(shift));`; `__asm__ ("" : : "r"(sz3));`; `__asm__ volatile ("");` (3 places)
+- `src/GTMAIN/scene_mesh_draw.c`, `subdiv_ft3`: `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(tpage) : "0"(tpage));`; `__asm__ volatile ("" : "=r"(leaf_words) : "0"(leaf_words));`
+- `src/GTMAIN/scene_mesh_draw.c`, `subdiv_ft4`: `__asm__ volatile ("" : "=r"(sot) : "0"(sot));`; `__asm__ volatile ("" : "=r"(cp) : "0"(cp));`; `__asm__ volatile ("" : "=r"(area) : "0"(area));`
 - `src/GTMAIN/scene_mesh_draw.c`, `draw_scene_mesh`: `__asm__ volatile ("" : "=r"(pkt_len) : "0"(pkt_len));` (3 places); `__asm__ volatile ("");` (8 places)
+- `src/GTMAIN/scene_mesh_draw_clipped.c`, `subdiv_ft4_clipped`: `__asm__ volatile ("" : : : "memory");`
 - `src/GTMAIN/scene_mesh_draw_clipped.c`, `draw_scene_mesh_clipped`: `__asm__ volatile ("" : "=r"(first_vertex_offset) : "0"(first_vertex_offset));`; `__asm__ volatile ("" : "=r"(flg) : "0"(flg));`; `__asm__ volatile ("" : "=r"(ot_shared) : "0"(ot_shared));` (3 places); `__asm__ volatile ("" : "=r"(pass_flg) : "0"(pass_flg));`; `__asm__ volatile ("" : "=r"(pass_r14) : "0"(pass_r14));` (2 places); `__asm__ volatile ("" : "=r"(spkt) : "0"(spkt));`; `__asm__ volatile ("" : "=r"(vert_byte_off) : "0"(vert_byte_off));`; `__asm__ volatile ("" : "=r"(vertex_offset) : "0"(vertex_offset));` (2 places); `__asm__ volatile ("" : "=r"(verts) : "0"(verts));` (4 places)
-- `src/GTMAIN/sky_draw_mesh.c`, `draw_sky_mesh`: `__asm__ volatile ("" : : "r"(0));` (4 places)
+- `src/GTMAIN/sky_draw_mesh.c`, `draw_sky_mesh`: `__asm__ volatile ("" : : "r"(0));` (1 source definition inside `SKY_QUAD_LOOP`, expanded at 4 call sites)
   Zero-input barriers inside SKY_QUAD_LOOP preserve the four dead zero moves across quad passes where plain loop-boundary rewrites drop them.
 - `src/GTMAIN/tex_table_load_tims.c`, `tex_table_load_tims`: `__asm__ ("" : : "r" (name), "r" (i * 20));`
   The input-only empty barrier keeps both name and the 20-byte stride live across the pointer arithmetic so GCC 2.7.2 preserves the original loop induction register assignment and add order.

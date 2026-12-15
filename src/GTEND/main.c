@@ -14,18 +14,9 @@ unsigned int g_crt_heap_buf = 0x20000;
 
 static VSyncNode g_gtend_spu_vsync_cb_node;
 
-void sound_init(void);
-void pad_init(void);
 int vsync_list_init(int mode);
-void sound_update(void);
 void gtosInit(GtosSpuState *state);
-void exec_gtos(void);
 int system_dat_load(char *path, void *buf, int size);
-void stream_dat_locate(void);
-void ending_load_inst_bank(void);
-void music_file_locate(void);
-void spu_set_cd_enable(int en);
-void ending_run(void);
 
 int main(int argc, char **argv)
 {

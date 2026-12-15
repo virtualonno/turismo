@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
 #include "scroll_menu.h"
 #include "gt_screen_descriptor.h"
@@ -6,7 +7,7 @@
 
 /* Replay screen: update handler for its menu (load, edit title, delete, demonstration, exit). */
 static struct ScrollMenu replay_menu;
-extern void *k_gtos_demo_replay_screen_desc[];
+extern void *k_gtos_demo_replay_screen_desc[7];
 /* Keep int g/b here: unsigned char parameters add an andi 0xff at the call sites. */
 void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
@@ -77,7 +78,7 @@ int replay_screen_update(void)
     }
     return result;
 }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 unsigned char *g_gtos_replay_menu_desc_ptrs[5] = {
     (unsigned char *)(g_gtos_loc_strings_buf + 0x1ad2), (unsigned char *)(g_gtos_loc_strings_buf + 0x1ae6),
     (unsigned char *)(g_gtos_loc_strings_buf + 0x1b04), (unsigned char *)(g_gtos_loc_strings_buf + 0x1b29),
@@ -101,7 +102,7 @@ struct ScrollMenuItem g_gtos_replay_menu_items_jp[5] = {
     { 0x0c, 0x02, g_gtos_strings_jp + 0x0764 },
 };
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 struct ScrollMenuItem g_gtos_replay_menu_items_west[5] = {
     { 0x0c, 0x05, g_gtos_loc_strings_buf + 0x1a84 },
     { 0x0c, 0x00, g_gtos_loc_strings_buf + 0x1a9a },
@@ -113,7 +114,7 @@ struct ScrollMenuItem g_gtos_replay_menu_items_west[5] = {
 void draw_kanji_string(void *, int, int, unsigned char *);
 int kanji_string_width(unsigned char *text);
 int scroll_menu_total_height(const struct ScrollMenu *menu);
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 void font_set_mode(int);
 void font_set_face(int);
 int menu_gray_color(int);
@@ -130,7 +131,7 @@ int replay_screen_draw(int ot, int x, int y, int state, int shade)
                   y - panel_offset,
                   state, shade, 0, 0);
     str = g_gtos_replay_menu_desc_ptrs[replay_menu.selected];
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     font_set_mode(0);
     font_set_face(2);
     shade >>= 1;
@@ -141,7 +142,7 @@ int replay_screen_draw(int ot, int x, int y, int state, int shade)
     label_offset = (kanji_string_width(str) >> 1) - 160;
     draw_kanji_string((void *)ot, x - label_offset, y + 208, str);
 #endif
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     draw_menu_background(ot + 8000, x, y, shade >> 1, shade >> 1, shade >> 1);
 #else
     draw_menu_background(ot + 8000, x, y, shade, shade, shade);
@@ -149,7 +150,7 @@ int replay_screen_draw(int ot, int x, int y, int state, int shade)
     return 0;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern struct ScrollMenuItem g_gtos_replay_menu_items_west[];
 #define REPLAY_MENU_ITEMS       g_gtos_replay_menu_items_west
 #define REPLAY_THEATER_TITLE    (g_gtos_loc_strings_buf + 0x1bad)

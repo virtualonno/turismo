@@ -1,6 +1,8 @@
 #ifndef GTOS_INTERNAL_H
 #define GTOS_INTERNAL_H
 
+#include "gt_config.h"
+
 struct FrustumPlaneVec { short x, y; };
 
 struct McEventSpec {
@@ -12,9 +14,12 @@ struct McEventSpec {
 #include "menu_pulse.h"
 #include "model_lod.h"
 #include "mc_screen_state.h"
+#include "cd_sector_cb.h"
+#include "kanji_glyph_cache.h"
+#include "mc_dir_frame.h"
 
 typedef struct {
-    unsigned char header_padding[4];
+    unsigned char pad_0[4];
     unsigned short pressed;
 } GtosControllerInputState;
 
@@ -102,7 +107,6 @@ struct OptionMenu {
     unsigned char item_gap;
     unsigned char wrap_enabled;
     unsigned char previous_selected;
-    unsigned char pad[3];
 };
 
 /* Shared program globals. */
@@ -229,7 +233,7 @@ extern int g_gtos_global_vsync_ticks;
 extern char *g_gpu_pkt_bases[2];
 extern unsigned char g_gtos_gpu_pkt_pool0[3][0x10000];
 extern int g_gpu_pkt_pool_size;
-extern unsigned int *g_gpu_pkt_ptr;
+extern void *g_gpu_pkt_ptr;
 extern char *g_gtos_handling_choice_p1[];
 extern int g_gtos_iso_dir_meta_ptr;
 extern void *g_gtos_iso_path_cursor_ptr;
@@ -305,13 +309,12 @@ extern short g_gtos_xa_loop_enabled;
 extern int g_gtos_xa_track_end_lba;
 extern short gt_sin_tbl[];
 extern char identity_matrix[];
-extern int k_gtmain_car_part_field_offsets;
 extern char k_gtmain_empty_text_label[];
 extern char k_gtmain_eu_mc_exit_label[];
 extern char k_gtmain_eu_mc_new_file_label[];
-extern int k_gtmain_footer_backdrop_rect;
-extern int k_gtmain_footer_choice_right_rect;
-extern unsigned char k_gtmain_transmission_left_rect;
+extern int g_gtos_xa_start_lba;
+extern int g_gtos_xa_cur_lba;
+extern unsigned char g_gtos_xa_filter_mode;
 extern signed char k_gtos_arcade_car_slot_map[][4];
 extern unsigned char k_gtos_arcade_maker_car_counts[];
 extern unsigned char k_gtos_arcade_mode_palette_ids[];
@@ -354,8 +357,8 @@ struct VSyncNode;
 struct VoiceDesc;
 
 void *add_draw_area(unsigned int *ot, unsigned int offset, unsigned int top_left, unsigned int bottom_right);
-void *add_line_f2(unsigned int *ot, unsigned int *coords, unsigned int color);
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_line_f2(void *ot, void *coords, unsigned int color);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 void *add_tpage(unsigned short *font, void *ot);
 void arc_unpack_entry(int arc, int index, int dst, int unpack_flags);
 int arcade_car_color_count(int maker_index, int car_slot);
@@ -389,7 +392,7 @@ void cd_dir_load_start(void);
 int cd_is_idle(void);
 int cd_is_read_state(int cmd_state);
 int cd_lba_advance(int lba, int size);
-int cd_load_file_retry(char *path, int buf, int size, int out_len);
+void *cd_load_file_retry(char *path, void *buf, unsigned int size, unsigned int out_len);
 void cd_load_retry_hook(void);
 int cd_read_lz_stream(unsigned char *dst, unsigned int offset, unsigned int src_len, unsigned int out_len);
 void cd_pause(int wait);
@@ -407,7 +410,7 @@ int cd_read_sync(void *buf, int lba, unsigned int size);
 int cd_read_wait(void);
 void cd_send_cmd(int com, unsigned char *param);
 void cd_set_mode(unsigned char mode);
-int cd_set_sector_cb(int callback);
+CdSectorCb cd_set_sector_cb(CdSectorCb callback);
 void cd_stream_restart(void);
 int check_part(unsigned char *setting, int category);
 int clamp_int(int val, int lo, int hi);
@@ -473,10 +476,10 @@ void gauge_draw_labeled_value(int screen, int label, int x, int y, int number, i
 int gauge_scale_x(int val, int range);
 int get_course_name(int course);
 void get_part_name(int category, int number, char *name);
-int glyph_cache_flush(struct GlyphCache *cache);
+void glyph_cache_flush(MenuGlyphCache *cache);
 void glyph_rasterize_4bpp(unsigned char *dst, const unsigned short *src, int stride);
 void gte_load_clip_planes(unsigned int *ctx);
-void gte_set_rot_neg_y(unsigned int *m);
+void gte_set_rot_neg_y(void *m);
 void gtos_inst_bank_load(struct InstBank *dst, unsigned int spu_addr, void *buf, int size, int index);
 int gtos_pad_update(void);
 void sound_quit(void);
@@ -496,11 +499,11 @@ void load_as_ghost(char *data, int unused_size);
 void load_as_replay(char *data, int unused_size);
 int load_replay(int file, int index, int as_ghost);
 void load_seq_bank(struct InstBank *bank, char *buf, int size);
-void load_tim(int *tim, int clut_xy, int clut_wh, int image_xy, int image_wh, int image_first);
+void load_tim(void *tim, int clut_xy, int clut_wh, int image_xy, int image_wh, int image_first);
 int machine_default_color(int color_count, int color_idx, int from_start);
 void machine_init_maker_stats(unsigned char *dst, int maker);
 void machine_load_image(int car, int selected, int slot);
-void matrix_mul(short *dst, int *lhs, int *rhs);
+void matrix_mul(void *dst, void *lhs, void *rhs);
 void matrix_neg_y(unsigned int *dst, unsigned int *src);
 void matrix_scale(short *dst, int *src, int scale);
 void matrix_shift_right(short *dst, short *src, int shift);
@@ -508,7 +511,7 @@ void matrix_transpose(short *dst, short *src);
 int max_int(int lhs, int rhs);
 void mc_clear_save_buffer(void);
 int mc_close_file(void);
-int mc_delete_file(int slot, int name);
+int mc_delete_file(int port, char *name);
 void mc_disable_cancel(void);
 void mc_enable_cancel(void);
 int mc_event_consume(int mode);
@@ -538,16 +541,16 @@ int mc_io_write_start(int filename, int buf, int start_block, int block_count);
 int mc_list_files(struct DIRENTRY *entries);
 int mc_open_file_gtos(int filename, int flags);
 int mc_read_blocks(int slot, const char *name, void *buf, int blocks);
-int mc_read_dir_frames(char *dst);
+int mc_read_dir_frames(McDirFrame *dir);
 int mc_read_frames(int port, char *name, void *buf, int frame, int count);
-int mc_read_sector(int block, int buf);
+int mc_read_sector(long sector, unsigned char *buf);
 int mc_screen_draw(unsigned int *ot, int x, int y, int state, int bright);
 int mc_screen_enter_us(void);
 int mc_screen_update(void);
 void mc_select_port(int slot);
 int mc_write_blocks(int slot, char *name, void *buf, int blocks);
 int mc_write_frames(int port, char *name, void *buf, int frame, int count);
-int mc_write_raw_sector(int block, int buf);
+int mc_write_raw_sector(long sector, unsigned char *buf);
 void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out);
 void menu_first_screen(struct MenuContext *menu, struct GTScreenDescriptor *screen);
 void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags);
@@ -609,7 +612,7 @@ unsigned char *pad_raw_buffer(unsigned int controller_idx);
 void pad_reset_default_bindings(struct PadConfig *cfg, int kind);
 void pad_sys_stop_jp(void);
 int gtmain_part_fits_car(int car, int category, int part, struct DbHdr *data);
-int part_stage(int category, int part, char *data);
+int part_stage(int category, int part, struct DbHdr *data);
 int part_mask(unsigned char *categories, int count);
 int part_owned_bits(int owned, int category);
 char *phalf_list_skip(char *p, int count);
@@ -687,5 +690,13 @@ void xa_stream_set_filter(int file_id, int channel_id);
 void xa_stream_set_mode(int mode);
 void xa_stream_set_range(int start, int end, int mask);
 void xa_stream_sync_cb(unsigned char intr, int *result);
+
+#if GT_LOCALE_WEST
+void xa_set_loop(int loop_enabled);
+#define GTOS_XA_SET_LOOP(loop_enabled) xa_set_loop(loop_enabled)
+#else
+void xa_set_loop_jp(int loop_enabled);
+#define GTOS_XA_SET_LOOP(loop_enabled) xa_set_loop_jp(loop_enabled)
+#endif
 
 #endif

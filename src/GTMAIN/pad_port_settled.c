@@ -1,4 +1,5 @@
-#if defined(VERSION_US) || defined(VERSION_EU)
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 /* Whether one of the eight controller ports has settled: nothing connected, or a state libpad stays in. */
 int PadGetState(int port);
 enum {

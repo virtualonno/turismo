@@ -13,19 +13,19 @@ void garage_unpack_car_ids(void)
 void garage_pack_car_ids(void)
 {
     int count;
-    int v2;
-    int v3;
-    unsigned short v4;
-    int frame_slots[2];
+    int idx;
+    int car_ptr;
+    unsigned short packed_id;
+    int frame_slots[2]; /* kept: retail binary allocates 8 B untouched stack slot; removing shrinks frame by 8 B. */
 
     count = garage_car_count();
     if (count > 0) {
-        v2 = 0;
+        idx = 0;
         do {
-            v3 = (int)garage_get_car(v2);
-            v4 = *(unsigned short *)v3;
-            ++v2;
-            *(short *)v3 = v4 + 1;
-        } while ((unsigned char)(v2 < count) != 0);
+            car_ptr = (int)garage_get_car(idx);
+            packed_id = *(unsigned short *)car_ptr;
+            ++idx;
+            *(short *)car_ptr = packed_id + 1;
+        } while ((unsigned char)(idx < count) != 0);
     }
 }

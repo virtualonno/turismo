@@ -7,24 +7,23 @@
 #include "psx_hw.h"
 #include "gtos_internal.h"
 
-void camera_build_frustum(void *);
-void camera_build_view_rotation(CameraPose *cam, char *basis);
+void camera_build_frustum(CameraView *cam);
+void camera_build_view_rotation(void *camera, void *basis);
 void set_camera(RenderCtx *ctx, CameraPose *cam);
 void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb);
 VECTOR *vec_sub(VECTOR *dst, VECTOR *a, VECTOR *b);
 int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod);
 
 typedef struct {
-    int lead_padding[6];
+    unsigned char pad_1[24];
     int ofx, ofy;
     unsigned short h;
-    char after_proj_padding[830];
+    char pad_0[830];
     ObjXform obj_xf;
     unsigned int uv_clut_base;
     short flip_cull, env_shift;
     unsigned int env_mask, env_clut_tp;
     short gte_off_x, gte_off_y, env_fade;
-    short pad39e;
     unsigned int *ot;
 } CarPreviewScratch;
 
@@ -49,8 +48,8 @@ void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
     cfg.dist = depth;
     cfg.margin_x = 64;
     cfg.margin_y = 64;
-    camera_build_frustum(cfgp);
-    camera_build_frustum(cfgp);
+    camera_build_frustum((CameraView *)cfgp);
+    camera_build_frustum((CameraView *)cfgp);
     transform_init((struct PlacementTransform *)cfg.pos);
     rotation_from_yxz(cfg.rot, (short)cam_pitch, (short)cam_yaw, (short)cam_roll);
     cfg.pos[0] = 0;

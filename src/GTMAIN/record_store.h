@@ -3,7 +3,7 @@
 
 struct RecordStore {
     short current;
-    char before_records_gap[0x192];
+    char pad_0[0x192];
     char records[0x6a08]; /* 96-byte records */
     unsigned char mode;
 };

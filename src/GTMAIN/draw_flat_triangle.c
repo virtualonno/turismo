@@ -78,7 +78,7 @@ void draw_arrow_left(int ot, int x, int y, int color)
 
 static void emit_gouraud_quad(char *ot, unsigned int *xy, GpuRgbaWord *rgb)
 {
-    unsigned int **pp = &g_gpu_pkt_ptr;
+    void **pp = &g_gpu_pkt_ptr;
     GouraudQuadPacket *p = (GouraudQuadPacket *)*pp;
     unsigned int prev_link;
     unsigned int p8;
@@ -91,11 +91,11 @@ static void emit_gouraud_quad(char *ot, unsigned int *xy, GpuRgbaWord *rgb)
     p->rgb2 = rgb[2].rgba;
     p->xy3 = xy[3];
     p->rgb3 = rgb[3].rgba;
-    p8 = (unsigned int)p << 8;
+    p8 = (unsigned int)((unsigned long)p << 8);
     LWL_OFF(prev_link, ot + 2, 0);
     SWL_OFF(p8, ot, 2);
     SWL_OFF(prev_link, p, 2);
-    *pp = (unsigned int *)(p + 1);
+    *pp = p + 1;
 }
 
 /* Adds a POLY_G4 rectangle shaded from (r0,g0,b0) along its top edge to

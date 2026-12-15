@@ -1,12 +1,13 @@
+#include "carinf_db_def.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
-extern char k_gtmain_carinf_filename[];
+extern char k_gtmain_carinf_filename[12];
 extern char g_gtmain_carinf_filename_buf[];
 
-int carinf_filename(void)
+char *carinf_filename(void)
 {
-    return crt_getenv_csv_field((int)k_gtmain_carinf_filename, 0, (int)g_gtmain_carinf_filename_buf);
+    return (char *)crt_getenv_csv_field((int)k_gtmain_carinf_filename, 0, (int)g_gtmain_carinf_filename_buf);
 }
 
 int carinf_size(void)
@@ -20,20 +21,12 @@ int carinf_size(void)
 
 /* Relocates one car-info table: points it at the packed table after its fixed-size rows and
    indexes that table in place. */
-struct CarInfTable {
-    char before_row_count_padding[14];
-    unsigned short row_count;
-    char *packed;
-    int row_size;
-    char rows[1];
-};
-
-void carinf_relocate_table(struct CarInfTable *data)
+void carinf_relocate_table(CarinfTable *data)
 {
-    char *rows = data->rows;
-    int size = data->row_count * data->row_size;
+    char *rows = (char *)(data + 1);
+    int size = data->count * data->entry_size;
     char *packed = rows + size;
 
-    data->packed = packed;
+    data->strings = (int *)packed;
     index_packed_table(packed);
 }

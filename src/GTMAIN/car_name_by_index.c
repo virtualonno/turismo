@@ -5,7 +5,7 @@ extern int g_gtmain_sysdat_car_names;
 
 int car_name_by_index(int car_index)
 {
-    return packed_str_at(g_gtmain_sysdat_car_names, car_index) + 1;
+    return (int)(packed_str_at((char *)g_gtmain_sysdat_car_names, car_index) + 1);
 }
 
 unsigned char *skip_packed_entries(unsigned char *p, int count)
@@ -26,9 +26,9 @@ void index_packed_table(struct PackedPointerTable *tab)
     int i;
 
     for (i = 0; i < count; i++) {
-        tab->ptrs[i] = (unsigned short *)p;
-        p = skip_packed_entries((unsigned short *)p, *(unsigned short *)p);
-        if ((int)p & 1) {
+        tab->ptrs[i] = (unsigned short *)(void *)p;
+        p = skip_packed_entries(p, *tab->ptrs[i]);
+        if ((unsigned long)p & 1) {
             p++;
         }
     }

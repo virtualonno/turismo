@@ -1,7 +1,6 @@
 #include "page_draw.h"
 #include "gtmenu_internal.h"
 
-void disp_begin_frame(int buf_sel);
 void menu_dispatch_frame(void);
 void menu_frame_step(int buffer_select)
 {
@@ -10,7 +9,7 @@ void menu_frame_step(int buffer_select)
 }
 
 struct PageDocNode {
-    int pad;
+    unsigned char pad_0[4];
     struct PageDocNode *next;
 };
 struct PageDocNodeList {

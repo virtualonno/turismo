@@ -1,10 +1,11 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include "font_glyph.h"
 #include "gt_render.h"
 
-extern unsigned int *g_gpu_pkt_ptr;
+extern void *g_gpu_pkt_ptr;
 
 int font_draw_char(int ch_arg)
 {
@@ -16,7 +17,7 @@ int font_draw_char(int ch_arg)
     int pitch = fs->pitch;
     /* Unpack signed 16-bit X and Y coordinates from the packed 32-bit origin word. */
     int x = (int)((unsigned int)origin << 16);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int y = origin;
 #else
     int y = origin >> 16;
@@ -25,27 +26,11 @@ int font_draw_char(int ch_arg)
     unsigned int metrics;
     int height;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-    glyph += ch;
-    y >>= 16;
-    uv_size = glyph->w0;
-    metrics = glyph->w1;
-    height = uv_size >> 24;
-    x >>= 16;
-#else
-    x >>= 16;
-    glyph += ch;
-    uv_size = glyph->w0;
-    metrics = glyph->w1;
-    height = uv_size >> 24;
-#endif
+    FONT_GLYPH_FETCH(glyph, ch, x, y, uv_size, metrics, height, w0, w1);
     if (height != 0) {
         int width = (uv_size >> 16) & 0xff;
         int px = x + (metrics & 0xff) + cursor;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        /* Actual regional behavior: Western builds shift glyph Y up by 4 px. */
-        int py = y + ((metrics >> 8) & 0xff) - 4;
-#endif
+        FONT_GLYPH_Y_PRE(py, y, metrics);
         GlyphPacket *p = (GlyphPacket *)g_gpu_pkt_ptr;
         void *ot = fs->ot;
         unsigned int rgb_code = fs->color;
@@ -56,11 +41,7 @@ int font_draw_char(int ch_arg)
         p->tag = 4 << 24;
         p->color = rgb_code;
         p->x = px;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        p->y = py;
-#else
-        p->y = y + ((metrics >> 8) & 0xff);
-#endif
+        p->y = FONT_GLYPH_Y_VAL(py, y, metrics);
         p->w = width;
         p->h = height;
         p->uv = uv_size;

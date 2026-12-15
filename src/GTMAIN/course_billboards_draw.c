@@ -9,14 +9,14 @@ typedef struct {
 } BillboardPoly;
 
 typedef struct BillboardRenderCtx {
-    char before_ot_shift_padding[40];
+    char pad_0[40];
     unsigned short ot_shift;
-    char pad2a[184 - 42];
+    char pad_1[184 - 42];
     BillboardVec v[4];
-    char after_verts_padding[920 - 216];
+    char pad_2[920 - 216];
     short billboard_axis_y;
     unsigned short billboard_axis_x;
-    char pad39c[940 - 924];
+    char pad_3[940 - 924];
     unsigned short *fog_lut;
     unsigned int *tex_tbl;
     unsigned int *ot;

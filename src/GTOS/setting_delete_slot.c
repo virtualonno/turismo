@@ -1,6 +1,7 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <stdio.h>
-#ifndef VERSION_US
+#if !GT_LOCALE_US
 #include <string.h>
 #endif
 #include "setting.h"
@@ -45,7 +46,7 @@ int setting_load_slot(struct SettingData *settings, int index)
 {
     if (index < SETTING_SLOTS) {
         const struct SettingEntry *entries = settings->entries;
-#ifdef VERSION_US
+#if GT_LOCALE_US
         *(struct CarSetting *)g_gtos_current_car_setting_ptr = *(const struct CarSetting *)entries[index].data;
 #else
         memcpy((void *)g_gtos_current_car_setting_ptr, entries[index].data, sizeof(entries[index].data));

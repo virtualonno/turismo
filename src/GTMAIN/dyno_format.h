@@ -7,7 +7,7 @@ struct DynoCurve {
     unsigned short peak_power_rpm;
     unsigned short peak_torque;
     unsigned short peak_torque_rpm;
-    unsigned short after_peak_torque_rpm_reserved;
+    unsigned char pad_0[2];
     unsigned short n_points;
     unsigned short rpm[16];
     unsigned short power[16];

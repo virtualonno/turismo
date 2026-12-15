@@ -1,5 +1,6 @@
-void gte_set_rot_neg_y(unsigned int *mat)
+void gte_set_rot_neg_y(void *mat_in)
 {
+    unsigned int *mat = (unsigned int *)mat_in;
     unsigned int mask = 0xffff0000;
     unsigned int add = 0x10000;
     unsigned int w2 = mat[2];

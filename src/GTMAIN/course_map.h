@@ -4,7 +4,6 @@
 typedef struct {
     int xz;
     short y;
-    short pad;
 } CourseVert;
 
 typedef struct {
@@ -17,13 +16,13 @@ typedef struct {
 } CourseGrid;
 
 typedef struct {
-    char lead_padding[0x30];
+    char pad_0[0x30];
     int x;
     int y;
     int z;
-    char pad3c[0x9c - 0x3c];
+    char pad_1[0x9c - 0x3c];
     CourseGrid *grid;
-    int before_verts_padding;
+    unsigned char pad_2[4];
     CourseVert *verts;
 } CourseMap;
 

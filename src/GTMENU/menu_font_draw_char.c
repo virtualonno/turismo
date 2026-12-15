@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -6,13 +7,11 @@
 #define offsetof(type, member) ((unsigned long)&((type *)0)->member)
 #endif
 #include "menu_font.h"
+#include "font_glyph.h"
 #include "gtmenu_internal.h"
 #include <strings.h>
 #include "gt_render.h"
 
-extern unsigned char g_gtmenu_ascii_font_state[];
-extern int g_gtmenu_ascii_font_pen_x;
-extern unsigned int *g_gpu_pkt_ptr;
 
 int menu_font_draw_char(int ch)
 {
@@ -22,7 +21,7 @@ int menu_font_draw_char(int ch)
     int cursor = fs->cursor;
     int pitch = fs->pitch;
     int x = origin << 16;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int y = origin;
 #else
     int y = origin >> 16;
@@ -31,26 +30,11 @@ int menu_font_draw_char(int ch)
     unsigned int offset;
     int height;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-    glyph += (unsigned char)ch;
-    y >>= 16;
-    uv_size = glyph->uvSize;
-    offset = glyph->offset;
-    height = uv_size >> 24;
-    x >>= 16;
-#else
-    x >>= 16;
-    glyph += (unsigned char)ch;
-    uv_size = glyph->uvSize;
-    offset = glyph->offset;
-    height = uv_size >> 24;
-#endif
+    FONT_GLYPH_FETCH(glyph, (unsigned char)ch, x, y, uv_size, offset, height, uvSize, offset);
     if (height != 0) {
         int width = (uv_size >> 16) & 255;
         int px = x + (offset & 0xff) + cursor;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        int py = y + ((offset >> 8) & 0xff) - 4;
-#endif
+        FONT_GLYPH_Y_PRE(py, y, offset);
         SPRT *p = (SPRT *)g_gpu_pkt_ptr;
         void *ot = ((MenuFont *)g_gtmenu_ascii_font_state)->ot;
         unsigned int color = ((MenuFont *)g_gtmenu_ascii_font_state)->color;
@@ -61,11 +45,7 @@ int menu_font_draw_char(int ch)
         p->tag = 4 << 24;
         *(unsigned int *)&p->r0 = color;
         p->x0 = px;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        p->y0 = py;
-#else
-        p->y0 = y + ((offset >> 8) & 0xff);
-#endif
+        p->y0 = FONT_GLYPH_Y_VAL(py, y, offset);
         p->w = width;
         p->h = height;
         *(unsigned short *)&p->u0 = uv_size;
@@ -116,7 +96,7 @@ int menu_font_draw_amount_char(char ch)
     if (height != 0) {
         int width = (uvSize >> 16) & 255;
         int px = x + (offset & 255) + cursor;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         int py = y + ((offset >> 8) & 255) - 4;
 #endif
         SPRT *p = (SPRT *)g_gpu_pkt_ptr;
@@ -126,7 +106,7 @@ int menu_font_draw_amount_char(char ch)
 
         p->tag = 4 << 24;
         *(unsigned int *)&p->r0 = color;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         p->x0 = px;
         p->y0 = py;
 #else

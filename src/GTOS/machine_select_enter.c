@@ -1,18 +1,12 @@
+#include "gt_config.h"
 #include "menu_list.h"
 #include "gtos_internal.h"
 /* Enter handler for the Machine Selection screen. */
 
-int arcade_car_color_count(int maker_index, int car_slot);
-void carcade_select_car_slot(int car, int slot);
-void machine_load_image(int car, int selected, int slot);
 struct BannerSlot;
 void machine_bind_banner_slot(struct BannerSlot *slots, char *flags, int slot, int banner);
-int machine_default_color(int color_count, int color_idx, int from_start);
-void carcade_queue_player_load(int bank);
-void carcade_cancel_all_loads(void);
-void menu_list_reset(struct MenuList *list);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtos_car_spec_sprite_idx_04;
 extern char g_gtos_car_spec_sprite_idx_06;
 #endif
@@ -25,7 +19,7 @@ int machine_select_enter(void)
 {
     signed char *car;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (g_gtos_us_selected_language == 0) {
         g_gtos_car_spec_sprite_idx_04 = 12;
         g_gtos_car_spec_sprite_idx_06 = 12;

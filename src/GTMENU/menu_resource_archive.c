@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "archive.h"
 #include "gt_crt.h"
 #include "menu_browser_config.h"
@@ -10,21 +12,13 @@ void init_menu_config(void)
     g_gtmenu_browser_config.ot_len = 0x801;
     g_gtmenu_browser_config.prim_buf_size = 0x4000;
     g_gtmenu_browser_config.screen_w = 640;
-#ifdef VERSION_EU
-    g_gtmenu_browser_config.screen_h = 512;
-#else
-    g_gtmenu_browser_config.screen_h = 480;
-#endif
+    g_gtmenu_browser_config.screen_h = MENU_DISP_HEIGHT;
     g_gtmenu_browser_config.viewport_w = 640;
     g_gtmenu_browser_config.viewport_h = 56;
     g_gtmenu_browser_config.page_left = 10;
     g_gtmenu_browser_config.page_right = 630;
     g_gtmenu_browser_config.page_top = 42;
-#ifdef VERSION_EU
-    g_gtmenu_browser_config.page_bottom = 502;
-#else
-    g_gtmenu_browser_config.page_bottom = 470;
-#endif
+    g_gtmenu_browser_config.page_bottom = MENU_DISP_HEIGHT - 10;
     g_gtmenu_browser_config.body_font_w = 16;
     g_gtmenu_browser_config.body_font_h = 16;
     g_gtmenu_browser_config.body_font_dy = 3;
@@ -41,14 +35,10 @@ void init_menu_config(void)
     g_gtmenu_browser_config.h5_font_h = 18;
     g_gtmenu_browser_config.hr_height = 4;
     g_gtmenu_browser_config.table_border = 2;
-    g_gtmenu_browser_config.cell_padding = 2;
+    g_gtmenu_browser_config.cell_inset = 2;
     g_gtmenu_browser_config.cell_spacing = 2;
     g_gtmenu_browser_config.cursor_area_w = 624;
-#ifdef VERSION_EU
-    g_gtmenu_browser_config.cursor_area_h = 480;
-#else
-    g_gtmenu_browser_config.cursor_area_h = 448;
-#endif
+    g_gtmenu_browser_config.cursor_area_h = MENU_DISP_HEIGHT - 32;
     g_gtmenu_browser_config.icon_texture_x = 984;
     g_gtmenu_browser_config.icon_texture_y = 384;
     g_gtmenu_browser_config.icon_clut_x = 640;

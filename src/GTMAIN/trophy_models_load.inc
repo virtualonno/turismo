@@ -9,7 +9,7 @@ extern const unsigned short k_gtmain_car_vram_clut_coords[];
 
 int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *tex_stage_buf);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define SCRATCH_SIZE 0x5000
 #else
 #define SCRATCH_SIZE 0x4000
@@ -19,7 +19,7 @@ static inline void clear_entries(void)
     crt_memset(g_gtmain_race_entries, 0, 6 * sizeof(CarModelLoadEntry));
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 const char k_gtmain_license_ia_demo_id[8] = "lplin";
 const char k_gtmain_license_a_demo_id[8] = "lplan";
 const char k_gtmain_license_b_demo_id[8] = "lplbn";

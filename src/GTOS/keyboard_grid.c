@@ -60,6 +60,7 @@ int keyboard_input_update(KbState *kb, int pad_arg)
         break;
     case KEYBOARD_LAST_CHAR_ROW:
         i = 15;
+        /* fallthrough */
     default:
         kb->col = menu_step_value(buttons, kb->col, i, 0x80, 0x20, MENU_SFX_CURSOR, 1);
         break;
@@ -128,10 +129,10 @@ int keyboard_input_update(KbState *kb, int pad_arg)
     return ret;
 }
 
-int menu_pulse_channel(int, int); int font_string_width(int, char *);
-void draw_arrow_up(int, int, int, int); void draw_arrow_down(int, int, int, int);
+int menu_pulse_channel(int, int); 
+ 
 int menu_gray_color(int); void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
-void font_set_face(int); extern int font_print_string(int, int, int, int);
+void font_set_face(int); extern void font_print_string(void *, int, int, const char *);
 
 void keyboard_draw_field_var(int ot, KbState *edit, int x, int y, int shade) {
     int col; char *str; char *cp; unsigned char saved; int cx; PackedScreenRect r, r2;

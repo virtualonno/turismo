@@ -9,6 +9,7 @@ asm("\t.extern\tg_gtmain_car_render_sort_head, 4\n");
 void sort_car_by_camera_distance(CarSlot *car)
 {
     RaceCamera *cam;
+    /* kept: GCC 2.7.2 global-alloc diverges across sort_car_by_camera_distance when dx is unpinned. */
     register int dx __asm__("$4");
     int dy;
     int temp;

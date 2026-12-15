@@ -5,7 +5,7 @@
 int menu_palette_color(int index, int level);
 void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int text);
+void font_print_string(void *ot, int x, int y, const char *text);
 
 void result_draw_names(int ot, int x, int y, int brightness)
 {

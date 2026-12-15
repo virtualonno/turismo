@@ -6,7 +6,7 @@
 typedef struct CourseMesh {
     Vec3Word *verts;         /* 0 */
     void *polys;             /* 4 */
-    int after_polys_padding[10]; /* 8..47 */
+    unsigned char pad_0[40]; /* 8..47 */
     unsigned short n_f3;     /* 48 */
     unsigned short n_f4;     /* 50 */
     unsigned short n_g3;     /* 52 */

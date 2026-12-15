@@ -1,6 +1,8 @@
 /* Championship and arcade race car, course, and prize tables. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#include "gt_config.h"
+#include "gt_race_manifests.h"
+#if GT_LOCALE_WEST
 char *g_gtmain_arcade_class_a_cars[49] = {
     "hnsnn", "hnsrn", "hnssn", "siprn", "hnsbn", "nv22n",
     "mlnon", "sipbn", "tsonn", "tspnn", "sipan", "afa7n",
@@ -25,7 +27,7 @@ char *g_gtmain_arcade_class_a_cars[48] = {
 };
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char *g_gtmain_arcade_class_b_cars[40] = {
     "mgaln", "tsoan", "mecln", "tsoon", "nplon", "nt33n",
     "ns15n", "ns14n", "tsgtn", "acoen", "afc7n", "ns23n",
@@ -47,7 +49,7 @@ char *g_gtmain_arcade_class_b_cars[40] = {
 };
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char *g_gtmain_arcade_class_c_cars[46] = {
     "hcvon", "nm32n", "mftgn", "texvn", "tceln", "mftrn",
     "hpren", "mmgon", "hcrxn", "hcvrn", "nq14n", "nq15n",
@@ -71,169 +73,21 @@ char *g_gtmain_arcade_class_c_cars[45] = {
 };
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_ff_cup_opponent_cars[14] = {
-    "hinrn", "hpnvn", "mecln", "hcrxn", "mftnn", "hcvon",
-    "tlevn", "nprin", "hcvrn", "tstln", "altsn", "hdesn",
-    "tceln", 0,
-};
-#else
-char *g_gtmain_ff_cup_opponent_cars[14] = {
-    "hinrn", "hcvrn", "mftnn", "mecln", "hpnvn", "hcrxn",
-    "hcvon", "tlevn", "hdesn", "tstln", "tceln", "altsn",
-    "nprin", 0,
-};
-#endif
+char *g_gtmain_ff_cup_opponent_cars[14] = GT_FF_CUP_OPPONENTS_INIT;
+char *g_gtmain_fr_cup_opponent_cars[13] = GT_FR_CUP_OPPONENTS_INIT;
+char *g_gtmain_4wd_cup_opponent_cars[11] = GT_4WD_CUP_OPPONENTS_INIT;
+char *g_gtmain_normal_cup_opponent_cars[9] = GT_NORMAL_CUP_OPPONENTS_INIT;
+char *g_gtmain_tuned_cup_opponent_cars[7] = GT_TUNED_CUP_OPPONENTS_INIT;
+char *g_gtmain_lightweight_cup_cars[13] = GT_LIGHTWEIGHT_CUP_CARS_INIT;
+char *g_gtmain_us_jp_cup_opponent_cars[12] = GT_US_JP_CUP_OPPONENTS_INIT;
+char *g_gtmain_uk_jp_cup_opponent_cars[12] = GT_UK_JP_CUP_OPPONENTS_INIT;
+char *g_gtmain_uk_us_cup_opponent_cars[12] = GT_UK_US_CUP_OPPONENTS_INIT;
+char *g_gtmain_mega_speed_opponent_cars[10] = GT_MEGA_SPEED_OPPONENTS_INIT;
+char *g_gtmain_sunday_cup_opponent_cars[10] = GT_SUNDAY_CUP_OPPONENTS_INIT;
+char *g_gtmain_clubman_cup_opponent_cars[11] = GT_CLUBMAN_CUP_OPPONENTS_INIT;
+char *g_gtmain_gt_cup_opponent_cars[9] = GT_GT_CUP_OPPONENTS_INIT;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_fr_cup_opponent_cars[13] = {
-    "tspnn", "afd7n", "ns15n", "ns14n", "tspon", "ns23n",
-    "nzxsn", "n180n", "n18nn", "afc7n", "ttron", "tlvon",
-    0,
-};
-#else
-char *g_gtmain_fr_cup_opponent_cars[13] = {
-    "afd7n", "tspnn", "tspon", "nzxsn", "afc7n", "ns14n",
-    "ns15n", "ns23n", "n180n", "n18nn", "tlvon", "ttron",
-    0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_4wd_cup_opponent_cars[11] = {
-    "mgtmn", "siprn", "mlnon", "sipcn", "nr34n", "mlnnn",
-    "tcegn", "nplon", "slgan", "ssvxn", 0,
-};
-#else
-char *g_gtmain_4wd_cup_opponent_cars[11] = {
-    "siprn", "mlnon", "mlnnn", "slgan", "nplon", "tcegn",
-    "nr34n", "sipcn", "mgtmn", "ssvxn", 0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_normal_cup_opponent_cars[9] = {
-    "hnsrn", "tspnn", "afd7n", "nv34n", "nn32n", "mlnon",
-    "tchvn", "hcvnn", 0,
-};
-#else
-char *g_gtmain_normal_cup_opponent_cars[9] = {
-    "hnsrn", "mlnon", "afd7n", "tchvn", "nn32n", "tspnn",
-    "nv34n", "hcvnn", 0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_tuned_cup_opponent_cars[7] = {
-    "hnsnn", "t-rdn", "sipbn", "afa7n", "nr34n", "mlnnn",
-    0,
-};
-#else
-char *g_gtmain_tuned_cup_opponent_cars[7] = {
-    "sipbn", "hnsnn", "afa7n", "mlnnn", "t-rdn", "nr34n",
-    0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_lightweight_cup_cars[13] = {
-    "hinrn", "hcvon", "hcvrn", "tlvon", "ttron", "tlevn",
-    "ttrnn", "h-rxn", "mmgrn", "ademn", "mmgon", "tstln",
-    0,
-};
-#else
-char *g_gtmain_lightweight_cup_cars[13] = {
-    "hinrn", "hcvrn", "mmgon", "h-rxn", "mmgrn", "hcvon",
-    "tlevn", "ttrnn", "tstln", "tlvon", "ttron", "ademn",
-    0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_us_jp_cup_opponent_cars[12] = {
-    "sipxr", "nr32r", "dvprr", "ccrvr", "ccrcr", "dvpgr",
-    "mgntr", "ccamr", "mlnnr", "n-00r", "dcphn", 0,
-};
-#else
-char *g_gtmain_us_jp_cup_opponent_cars[12] = {
-    "sipxr", "dvprr", "dvpgr", "n-00r", "ccrvr", "ccrcr",
-    "dcphn", "mlnnr", "nr32r", "ccamr", "mgntr", 0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_uk_jp_cup_opponent_cars[12] = {
-    "afa7r", "vgrfr", "afd7r", "tspnr", "hnsnr", "tspor",
-    "vcrbr", "vgr5r", "ld7cr", "ld7vr", "acoer", 0,
-};
-#else
-char *g_gtmain_uk_jp_cup_opponent_cars[12] = {
-    "vgr5r", "vcrbr", "vgrfr", "hnsnr", "afa7r", "afd7r",
-    "tspnr", "tspor", "ld7cr", "ld7vr", "acoer", 0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_uk_us_cup_opponent_cars[12] = {
-    "dvpgr", "ccrvr", "ccrcr", "dvprr", "vgrfr", "vcrbr",
-    "ld7cr", "ld7vr", "ccamr", "vgr5r", "dcphn", 0,
-};
-#else
-char *g_gtmain_uk_us_cup_opponent_cars[12] = {
-    "vgr5r", "vcrbr", "vgrfr", "dvprr", "dvpgr", "ccrvr",
-    "ccrcr", "dcphn", "ccamr", "ld7cr", "ld7vr", 0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_mega_speed_opponent_cars[10] = {
-    "nv34n", "mgntn", "tspnn", "hnssn", "tsoan", "tspon",
-    "tmr2n", "nzx2n", "acoen", 0,
-};
-#else
-char *g_gtmain_mega_speed_opponent_cars[10] = {
-    "hnssn", "tmr2n", "tspnn", "tspon", "nv34n", "tsoan",
-    "nzx2n", "acoen", "mgntn", 0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_sunday_cup_opponent_cars[10] = {
-    "tstln", "tmrln", "hcfon", "tlevn", "ademn", "mmgon",
-    "hcvnn", "mmgrn", "nq15n", 0,
-};
-#else
-char *g_gtmain_sunday_cup_opponent_cars[10] = {
-    "mmgon", "mmgrn", "tlevn", "hcvnn", "hcfon", "tstln",
-    "tmrln", "nq15n", "ademn", 0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_clubman_cup_opponent_cars[11] = {
-    "sipcn", "tmr2n", "n18nn", "ns15n", "nt33n", "mftnn",
-    "mecln", "hinrn", "hpnvn", "hcvrn", 0,
-};
-#else
-char *g_gtmain_clubman_cup_opponent_cars[11] = {
-    "tmr2n", "nt33n", "hinrn", "sipcn", "ns15n", "hcvrn",
-    "mftnn", "mecln", "n18nn", "hpnvn", 0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtmain_gt_cup_opponent_cars[9] = {
-    "hnsnn", "vgr5n", "dvpgn", "mgtmn", "tspnn", "nv34n",
-    "sipbn", "mlnnn", 0,
-};
-#else
-char *g_gtmain_gt_cup_opponent_cars[9] = {
-    "vgr5n", "dvpgn", "sipbn", "hnsnn", "mlnnn", "tspnn",
-    "nv34n", "mgtmn", 0,
-};
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char *g_gtmain_world_cup_opponent_cars[13] = {
     "mgntr", "sipxr", "nr32r", "tcegr", "tsplr", "hnslr",
     "nl33r", "mlnnr", "npror", "hacsr", "texvr", "altsr",
@@ -247,7 +101,7 @@ char *g_gtmain_world_cup_opponent_cars[14] = {
 };
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char *g_gtmain_gv300_enduro_cars[13] = {
     "nr32r", "mgntr", "hnslr", "tsplr", "sipxr", "nl33r",
     "tcegr", "mlnnr", "npror", "texvr", "hacsr", "altsr",
@@ -261,7 +115,7 @@ char *g_gtmain_gv300_enduro_cars[14] = {
 };
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char *g_gtmain_ssr11_enduro_cars[21] = {
     "mgntr", "nr32r", "tsplr", "hnslr", "nl33r", "sipxr",
     "tcegr", "npror", "mlnnr", "texvr", "hacsr", "altsr",

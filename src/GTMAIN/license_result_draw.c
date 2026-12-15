@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "race_ctrl.h"
 #include "gtmain_internal.h"
 #include "race_font.h"
@@ -20,7 +22,7 @@ int draw_license_result_screen(void)
     struct RaceResultLabel *label;
     int ot;
     char buf[32];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int w;
 #endif
 
@@ -36,7 +38,7 @@ int draw_license_result_screen(void)
     font_print_string(ot, g_gtmain_license_test_result_label.x, 0x40, g_gtmain_license_test_result_label.text);
     if (g_gtmain_race_ctrl_state.time < 3600000) {
         format_race_time(buf, g_gtmain_race_ctrl_state.time);
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
         w = font_string_width(2, buf);
         font_print_string(ot, (320 - w) >> 1, 0x90, buf);
 #else
@@ -59,20 +61,11 @@ void draw_license_test_hud(void)
 
     ot = (int)g_gtmain_ot_cur_prio2_hud;
     draw_race_title_countdown(ot, 0x44, -1);
-#ifdef VERSION_EU
-    draw_total_time(ot, 0x10, 0x08);
-    draw_lap_time_list(ot, 0x10, 0x1e);
-#else
-    draw_total_time(ot, 0x10, 0x10);
-    draw_lap_time_list(ot, 0x10, 0x26);
-#endif
+    draw_total_time(ot, 0x10, 0x10 - GTMAIN_HUD_PAL_Y_SHIFT);
+    draw_lap_time_list(ot, 0x10, 0x26 - GTMAIN_HUD_PAL_Y_SHIFT);
     draw_lap_time_banner();
     car = (struct CarSlot *)g_gtmain_car_slots;
-#ifdef VERSION_EU
-    draw_meter(ot, 0xee, 0x9e, car);
-#else
-    draw_meter(ot, 0xee, 0x96, car);
-#endif
+    draw_meter(ot, 0xee, 0x96 + GTMAIN_HUD_PAL_Y_SHIFT, car);
     draw_race_status_banner(ot, 0x44, car);
 }
 
@@ -106,13 +99,13 @@ void draw_license_overlay(void)
 struct LicenseProgress {
     unsigned char rank[24];
     unsigned char entry[3][8][8][28];
-    unsigned char pad[0x2B4C];
+    unsigned char pad_0[0x2B4C];
     unsigned char group;
 };
 
 extern struct LicenseProgress g_gtmain_license_progress;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char **g_gtmain_license_title_ptrs[3] = {
     &g_gtmain_lic_desc_ptrs[0], &g_gtmain_lic_desc_ptrs[9], &g_gtmain_lic_desc_ptrs[18],
 };
@@ -200,7 +193,7 @@ int license_earlier_tests_passed(void)
     return 1;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char **g_gtmain_license_title_ptrs[3];
 #else
 extern const char **g_gtmain_license_title_ptrs[3];
@@ -211,14 +204,14 @@ int license_test_names(void)
     return (int)g_gtmain_license_title_ptrs[g_gtmain_active_series_or_license_class];
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 const char g_lic_class_ia[4] = "IA";
 const char g_lic_class_a[4] = "A";
 const char g_lic_class_b[4] = "B";
 #endif
 extern const char *k_gtmain_license_class_codes[3];
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_license_prefix[];
 #else
 extern char g_gtmain_jp_license_title_buf[16];
@@ -227,7 +220,7 @@ asm("\t.extern\tg_gtmain_jp_license_title_buf, 16\n");
 
 void license_set_title(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     crt_sprintf_gtos_alias(g_gtmain_license_title_buf, "%s/%s-%d", g_gtmain_str_license_prefix, k_gtmain_license_class_codes[g_gtmain_active_series_or_license_class], g_gtmain_active_round_or_license_test + 1);
     set_race_title_text(g_gtmain_license_title_buf);
 #else

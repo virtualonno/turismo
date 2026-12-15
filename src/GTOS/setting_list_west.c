@@ -1,6 +1,7 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
-#ifdef VERSION_WEST
-#ifdef VERSION_EU
+#if GT_LOCALE_WEST
+#if GT_LOCALE_EU
 #define SL_MENU               g_gtmain_mc_setting_list_menu
 #define SL_NEW_SLOT_IDX       g_gtos_setting_new_slot_idx_eu
 #define SL_DATA_PTR           g_gtos_setting_data_ptr_eu
@@ -11,7 +12,7 @@
 #define SL_PENDING_FLAG       g_gtos_setting_pending_flag_eu
 #define SL_LOAD_BUILD         setting_load_list_build_eu
 #define SL_LOAD_INPUT         setting_load_list_input
-#define SL_DRAW               mc_setting_list_draw_eu
+#define SL_DRAW               setting_load_list_draw
 #define SL_SAVE_BUILD         setting_save_list_build
 #define SL_SAVE_INPUT         setting_save_list_input
 #else
@@ -25,7 +26,7 @@
 #define SL_PENDING_FLAG       g_gtos_setting_pending_flag_us
 #define SL_LOAD_BUILD         setting_load_list_build_us
 #define SL_LOAD_INPUT         setting_load_list_input
-#define SL_DRAW               mc_setting_list_draw_us
+#define SL_DRAW               setting_load_list_draw
 #define SL_SAVE_BUILD         setting_save_list_build
 #define SL_SAVE_INPUT         setting_save_list_input
 #endif
@@ -55,11 +56,11 @@ void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int
 void mc_setting_delete(struct SettingData *, int);
 void setting_list_draw_status(int, int, int, int);
 void setting_list_draw_row(int, int, int, int, int, int, int, int);
-int check_car_parts();
+int check_car_parts(unsigned short *target);
 void font_set_face(int);
 void font_set_mode(int);
 void font_set_tint(unsigned int);
-void SL_SAVE_BUILD(char *);
+int SL_SAVE_BUILD(struct SettingListBuffer *buffer);
 
 void SL_LOAD_BUILD(char *buf)
 {
@@ -190,7 +191,7 @@ void SL_DRAW(int ot, int x, int y, int state, int brightness)
     }
 }
 
-void SL_SAVE_BUILD(char *buffer)
+int SL_SAVE_BUILD(struct SettingListBuffer *buffer)
 {
     int freeSlot = -1;
     struct SettingEntry *setting;
@@ -244,7 +245,7 @@ void SL_SAVE_BUILD(char *buffer)
     SL_MENU.items = list;
     scroll_menu_reset_gtos((int)&SL_MENU);
     SL_MENU.selected = cursor;
-    scroll_menu_sync_previous_gtos((int)&SL_MENU);
+    return scroll_menu_sync_previous_gtos((int)&SL_MENU);
 }
 
 int SL_SAVE_INPUT(char *buffer, unsigned short *pad)
@@ -259,7 +260,7 @@ int SL_SAVE_INPUT(char *buffer, unsigned short *pad)
         if (SL_OPS[2] == 0) {
             printf("delete<%d>\n", SL_MENU.selected);
             mc_setting_delete((struct SettingData *)buffer, SL_MENU.selected);
-            SL_SAVE_BUILD(buffer);
+            SL_SAVE_BUILD((struct SettingListBuffer *)buffer);
             SL_OPS[1] = 1;
         }
     } else {

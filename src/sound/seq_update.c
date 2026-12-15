@@ -161,12 +161,7 @@ done_trk:
 }
 
 
-int seq_fade_tick(struct GtosSeqFade *f);
-void seq_update_volumes(struct GtosSequence *s);
 static void seq_update_voices(void);
-void voice_key_off(signed char *h);
-void voice_release(signed char *h);
-void voice_set_pitch(signed char *h, unsigned short pitch);
 
 void seq_update(void)
 {
@@ -226,11 +221,11 @@ static void seq_update_voices(void)
         if (slot->trk->cur_vol != slot->vol || slot->trk->pan != slot->pan) {
             struct Prog *prog = slot->prog;
             struct VolPair vp;
-            int v1, v2, v;
+            int trk_vol, vel_vol, v;
             int pan;
-            v1 = (int)(slot->trk->cur_vol * prog->vol) >> 14;
-            v2 = (int)(seq_velocity_table[slot->vel] * v1) >> 14;
-            v = (int)(slot->smpl->vol * v2) >> 14;
+            trk_vol = (int)(slot->trk->cur_vol * prog->vol) >> 14;
+            vel_vol = (int)(seq_velocity_table[slot->vel] * trk_vol) >> 14;
+            v = (int)(slot->smpl->vol * vel_vol) >> 14;
             pan = slot->smpl->pan + slot->trk->pan + prog->pan - 128;
             if (pan < 0) {
                 pan = 0;

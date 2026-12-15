@@ -4,7 +4,6 @@
 
 /* A car's gear chart from its spec. */
 
-void build_engine_curve(CarSpec *car, EngineCurve *eng, void *extra);
 void build_transmission_spec(TransmissionCarSpec *car, Transmission *trans, EngineCurve *eng, int unused);
 void build_gear_chart(Transmission *trans, EngineCurve *eng, GearChart *out);
 

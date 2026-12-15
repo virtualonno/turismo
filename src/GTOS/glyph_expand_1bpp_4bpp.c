@@ -3,6 +3,7 @@ static unsigned short k_gtos_glyph_1bpp_to_4bpp_masks[16] = {
     0x00ff, 0xf0ff, 0x0fff, 0xffff,
 };
 
+/* Expands a 16x15 1bpp font bitmap into 4bpp PSX VRAM texels using foreground/background nibbles, handling halfword misalignment and negative stride. */
 void glyph_expand_1bpp_4bpp(unsigned int *dst, const unsigned short *src, unsigned int colors, int stride)
 {
     unsigned int low = colors & 15;

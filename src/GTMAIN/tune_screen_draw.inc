@@ -1,6 +1,6 @@
 #include "race_font.h"
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 struct TuneViewportCursor;
 extern void *setup_help_pages[3];
 extern char g_gtmain_eu_tune_sub_active[];
@@ -37,7 +37,7 @@ int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)
     page = (char *)tune_setup_page(selection);
     setup_page_draw(ot, page, x + 0x40, list_y, fb_y, shade, g_gtmain_eu_tune_sub_active[0]);
     if (g_gtmain_eu_tune_sub_active[0]) {
-        tune_help_text_draw(ot, (int)((char **)setup_help_pages[selection])[page[1]], x, y, shade);
+        tune_help_text_draw(ot, (int)((char **)setup_help_pages[selection])[(int)page[1]], x, y, shade);
     } else {
         tune_help_text_draw(ot, (int)g_gtmain_eu_str_tune_setup_help, x, y, shade);
     }

@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include <sys/types.h>
 #include <libetc.h>
 #include <stdio.h>
@@ -27,16 +29,15 @@ void init_session_state(void)
 
 /* First step of a race session: memory report, display mode, fonts and cleared race state. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void xa_init_stream_sector(void);
-void spu_enable_audio_west(void);
 void load_font_page(int);
 void show_loading_screen_west(void);
 #else
 extern char g_gtmain_replay_bgm_shuffle_bag[];
-void spu_enable_audio(void);
 void shuffle_init(char *, int);
 #endif
+void spu_enable_audio(void);
 
 void init_session(void)
 {
@@ -50,18 +51,14 @@ void init_session(void)
         printf("Warning: not enough memory.\n");
     }
     printf("GAMESTATUS: %d byte\n", 27560);
-#ifdef VERSION_EU
-    video_set_mode(33);
-#else
-    video_set_mode(1);
-#endif
+    video_set_mode(GTOS_MENU_DISP_MODE);
     video_set_disp_mask(0);
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     VSync(0);
     load_font_page(5);
     show_loading_screen_west();
     xa_init_stream_sector();
-    spu_enable_audio_west();
+    spu_enable_audio();
 #else
     xa_init_stream_sector();
     spu_enable_audio();
@@ -85,7 +82,7 @@ int race_and_replay(void)
 {
     int result;
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     g_gtmain_us_race_finished_flag = 0;
 #endif
     replay_mode = 0;

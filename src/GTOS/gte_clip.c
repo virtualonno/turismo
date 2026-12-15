@@ -3,7 +3,7 @@
 
 /* Render context: loads mat with its second row negated into COP2 and stores the read-back rotation as ctx->mv_mat. */
 
-void set_mv_matrix_neg_y(RenderCtx *ctx, short *mat)
+void set_mv_matrix_neg_y(RenderCtx *ctx, void *mat)
 {
     int rxx_rxy;
     int rxz_ryx;

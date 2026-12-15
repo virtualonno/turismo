@@ -27,7 +27,7 @@
 #define GTE_ST_RGB1(mem)   __asm__ volatile ("swc2 $21, %0" : "=m"(mem))
 #define GTE_ST_RGB2(mem)   __asm__ volatile ("swc2 $22, %0" : "=m"(mem))
 
-#define GTE_LD_RGB_RD_OPZ_SZ0_P(poly_ptr, opz, sz0) __asm__ ( \
+#define GTE_LD_RGB_RD_OPZ_SZ0_P(poly_ptr, opz, sz0) __asm__ volatile ( \
     ".set noreorder\n\t" \
     "lwc2 $6, 8(%2)\n\t" \
     "mfc2 %0, $24\n\t" \
@@ -138,6 +138,7 @@ static inline void *subdiv_ft3(SceneMeshRenderCtx *sc)
 tri_top:
     {
         SceneSubVert *p0 = stk[0];
+        /* kept: GCC 2.7.2 global-alloc reassigns $t0 across 54 insns when unpinned. */
         register SceneSubVert *p1 __asm__("$8") = stk[1];
         va = stk[2];
         { int a = p0->pos.s.vx, b = p1->pos.s.vx, c = va->pos.s.vx; vp[0].pos.s.vx = (a + b) >> 1; vp[1].pos.s.vx = (b + c) >> 1; vp[2].pos.s.vx = (c + a) >> 1; }
@@ -157,11 +158,13 @@ tri_top:
         unsigned int tpage;
         int edge;
         int prev;
+        /* kept: pins instruction order across GTE/packet boundary in GCC 2.7.2 sched2. */
         __asm__ volatile ("" : "=r"(cp) : "0"(cp));
         index_or_words = 7;
         rgb = sc->clip_rgb;
         LWL_OFF(clut, sc, 165);
         tpage = sc->clip_tex.w;
+        /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
         __asm__ volatile ("" : "=r"(tpage) : "0"(tpage));
         edge = 2;
         prev = 1;
@@ -265,6 +268,7 @@ tri_top:
                     LWR_OFF(tpage, c2, 2);
                     cp->rgb0 = rgb0;
                     leaf_words = 7;
+                    /* kept: prevents GCC 2.7.2 loop pass from hoisting constant packet length to preheader. */
                     __asm__ volatile ("" : "=r"(leaf_words) : "0"(leaf_words));
                     cp->uv2.w = tpage;
                     np = cp + 1;
@@ -424,6 +428,7 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
         }
         GTE_LD_SUBDIV_V012(sc->subdiv_v[5].pos, sc->subdiv_v[6].pos, sc->subdiv_v[7].pos);
         {
+            /* kept: GCC 2.7.2 global-alloc reassigns $v1 across 158 insns when unpinned. */
             register unsigned int s01 __asm__("$3");
             {
                 unsigned int u0, u1, u2, u3;
@@ -493,6 +498,7 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
         {
             unsigned int *sot = (unsigned int *)sc->clip_ot;
             unsigned int old, qsh;
+            /* kept: pins instruction order across GTE/packet boundary in GCC 2.7.2 sched2. */
             __asm__ volatile ("" : "=r"(sot) : "0"(sot));
             sc->subdiv_last = &q[5];
             sc->clip_pkt_out = &q[6];
@@ -612,6 +618,7 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
             int ft3_words;
             unsigned int tpage;
             unsigned int clut;
+            /* kept: pins instruction order across GTE/packet boundary in GCC 2.7.2 sched2. */
             __asm__ volatile ("" : "=r"(cp) : "0"(cp));
             ft3_words = 7;
             LOAD_SUBDIV_TEX(tpage, clut, sc->clip_tex.w);
@@ -711,6 +718,7 @@ static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
                         sub4_r3 = sc->subdiv_max_depth;
                         GTE_MFC2(24, area2);
                         area = sc->subdiv_thresh;
+                        /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
                         __asm__ volatile ("" : "=r"(area) : "0"(area));
                         area2 = area1 - area2;
                         GTE_ST_SXY1(quad.pkt->xy1);
@@ -775,11 +783,11 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             unsigned int *ot = ctx->ot;
             unsigned short *flut = ctx->fog_lut;
             int shift = ctx->pos_shift;
-            Vec3Word *v0, *v1, *v2;
+            Vec3Word *vert0, *vert1, *vert2;
             pass_hdr_ft3pkt = p->hdr;
-            v0 = &verts[pass_hdr_ft3pkt & 0x3ff];
-            v1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
-            v2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
+            vert0 = &verts[pass_hdr_ft3pkt & 0x3ff];
+            vert1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
+            vert2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
             while (pass_cnt_f3_bias != 0) {
                 unsigned int cur_hdr;
                 unsigned int w1;
@@ -788,21 +796,22 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 int bias;
                 int z0, z1, z2;
                 int cull;
-                GTE_LOAD_V012(v2, v1, v0);
+                GTE_LOAD_V012(vert2, vert1, vert0);
                 pass_cnt_f3_bias--;
                 cur_hdr = pass_hdr_ft3pkt;
                 GTE_RTPT();
                 pass_hdr_ft3pkt = p[1].hdr;
                 w1 = p->flags;
-                v0 = &verts[pass_hdr_ft3pkt & 0x3ff];
-                v1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
-                v2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
+                vert0 = &verts[pass_hdr_ft3pkt & 0x3ff];
+                vert1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
+                vert2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
                 hdr_sh = (cur_hdr >> 30) & 1;
                 nofog = w1 & 0x400;
                 GTE_NCLIP();
                 bias = (-hdr_sh) & 0x60;
                 {
                     int pkt_len = 4;
+                    /* kept: prevents GCC 2.7.2 loop pass from hoisting constant packet length to preheader. */
                     __asm__ volatile ("" : "=r"(pkt_len) : "0"(pkt_len));
                     GTE_LD_RGB_RD_OPZ_SZ0_P(p, cull, z0);
                     cull &= (int)cur_hdr;
@@ -817,10 +826,12 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     cmp = z0 < z1;
                     GTE_ST_SXY0(pkt->x2);
                     if (cmp == hdr_sh) z0 = z1;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     cmp = z0 < z2;
                     GTE_ST_SXY1(pkt->x1);
                     if (cmp == hdr_sh) z0 = z2;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     z0 <<= shift;
                     z0 >>= 13;
@@ -857,8 +868,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             unsigned int *ot = ctx->ot;
             unsigned short *flut = ctx->fog_lut;
             int shift = ctx->pos_shift;
-            Vec3Word *v0;
-            v0 = &verts[hdr & 0x3ff];
+            Vec3Word *vert0;
+            vert0 = &verts[hdr & 0x3ff];
             second_vertex = &verts[(hdr >> 10) & 0x3ff];
             pass_w1 = (unsigned int)&verts[(hdr >> 20) & 0x3ff];
             while (quad_count != 0) {
@@ -868,18 +879,18 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 int z0, z1, z2;
                 unsigned int nofog;
                 int cmp;
-                Vec3Word *v3;
-                GTE_LOAD_V012(second_vertex, (Vec3Word *)pass_w1, v0);
+                Vec3Word *vert3;
+                GTE_LOAD_V012(second_vertex, (Vec3Word *)pass_w1, vert0);
                 quad_count--;
                 pass_c0 = hdr;
                 GTE_RTPT();
                 f4_word1 = p->w1;
                 hdr = p[1].hdr;
-                v3 = &verts[f4_word1 & 0x3ff];
-                v3_0 = v3->w.xy;
-                v3_1 = v3->w.zp;
+                vert3 = &verts[f4_word1 & 0x3ff];
+                v3_0 = vert3->w.xy;
+                v3_1 = vert3->w.zp;
                 GTE_NCLIP_SYNC();
-                v0 = &verts[hdr & 0x3ff];
+                vert0 = &verts[hdr & 0x3ff];
                 second_vertex = &verts[(hdr >> 10) & 0x3ff];
                 SMD_MTC2_NR(0, v3_0);
                 SMD_MTC2_NR(1, v3_1);
@@ -946,12 +957,12 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
         unsigned int *ot = ctx->ot;
         unsigned short *flut = ctx->fog_lut;
         int shift = ctx->pos_shift;
-        Vec3Word *v2, *v1, *v0;
+        Vec3Word *vert2, *vert1, *vert0;
         pass_z3_s = (int)ctx->pkt;
         pass_hdr_ft3pkt = ((ScenePolyG3 *)pass_w1)->hdr;
-        v0 = &verts[pass_hdr_ft3pkt & 0x3ff];
-        v1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
-        v2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
+        vert0 = &verts[pass_hdr_ft3pkt & 0x3ff];
+        vert1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
+        vert2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
         while (gouraud_tri_count != 0) {
             ScenePolyG3 *g3 = (ScenePolyG3 *)pass_w1;
             unsigned int cur_hdr;
@@ -961,21 +972,22 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             int bias;
             int z0, z1, z2;
             int cull;
-            GTE_LOAD_V012(v2, v1, v0);
+            GTE_LOAD_V012(vert2, vert1, vert0);
             gouraud_tri_count--;
             cur_hdr = pass_hdr_ft3pkt;
             GTE_RTPT();
             pass_hdr_ft3pkt = g3[1].hdr;
             w1 = g3->flags;
-            v0 = &verts[pass_hdr_ft3pkt & 0x3ff];
-            v1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
-            v2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
+            vert0 = &verts[pass_hdr_ft3pkt & 0x3ff];
+            vert1 = &verts[(pass_hdr_ft3pkt >> 10) & 0x3ff];
+            vert2 = &verts[(pass_hdr_ft3pkt >> 20) & 0x3ff];
             hdr_sh = (cur_hdr >> 30) & 1;
             nofog = w1 & 0x400;
             GTE_NCLIP();
             bias = (-hdr_sh) & 0x60;
             {
                 int pkt_len = 6;
+                /* kept: prevents GCC 2.7.2 loop pass from hoisting constant packet length to preheader. */
                 __asm__ volatile ("" : "=r"(pkt_len) : "0"(pkt_len));
                 pass_c0 = g3->rgb[0];
                 GTE_MFC2(24, cull);
@@ -992,10 +1004,12 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 cmp = z0 < z1;
                 GTE_ST_SXY0(((POLY_G3 *)pass_z3_s)->x2);
                 if (cmp == hdr_sh) z0 = z1;
+                /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                 __asm__ volatile ("");
                 cmp = z0 < z2;
                 GTE_ST_SXY1(((POLY_G3 *)pass_z3_s)->x1);
                 if (cmp == hdr_sh) z0 = z2;
+                /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                 __asm__ volatile ("");
                 z0 <<= shift;
                 z0 >>= 13;
@@ -1032,36 +1046,36 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             unsigned int *ot;
             unsigned short *flut;
             int shift;
-            Vec3Word *v0;
-            Vec3Word *v1;
-            Vec3Word *v2;
+            Vec3Word *vert0;
+            Vec3Word *vert1;
+            Vec3Word *vert2;
             pass_cur_hdr = p->hdr;
             pkt = (POLY_G4 *)ctx->pkt;
             verts = ctx->verts;
             ot = ctx->ot;
             flut = ctx->fog_lut;
             shift = ctx->pos_shift;
-            v0 = &verts[pass_cur_hdr & 0x3ff];
-            v1 = &verts[(pass_cur_hdr >> 10) & 0x3ff];
-            v2 = &verts[(pass_cur_hdr >> 20) & 0x3ff];
+            vert0 = &verts[pass_cur_hdr & 0x3ff];
+            vert1 = &verts[(pass_cur_hdr >> 10) & 0x3ff];
+            vert2 = &verts[(pass_cur_hdr >> 20) & 0x3ff];
             while (quad_count != 0) {
                 unsigned int v3_0, v3_1;
                 int opz2;
                 int z0, z1, z2, z3;
                 int cmp;
-                Vec3Word *v3;
-                GTE_LOAD_V012(v1, v2, v0);
+                Vec3Word *vert3;
+                GTE_LOAD_V012(vert1, vert2, vert0);
                 quad_count--;
                 pass_poly_hdr = pass_cur_hdr;
                 GTE_RTPT();
                 pass_w1 = p->w1;
                 pass_cur_hdr = p[1].hdr;
-                v3 = &verts[pass_w1 & 0x3ff];
-                v3_0 = v3->w.xy;
-                v3_1 = v3->w.zp;
+                vert3 = &verts[pass_w1 & 0x3ff];
+                v3_0 = vert3->w.xy;
+                v3_1 = vert3->w.zp;
                 GTE_NCLIP_SYNC();
-                v0 = &verts[pass_cur_hdr & 0x3ff];
-                v1 = &verts[(pass_cur_hdr >> 10) & 0x3ff];
+                vert0 = &verts[pass_cur_hdr & 0x3ff];
+                vert1 = &verts[(pass_cur_hdr >> 10) & 0x3ff];
                 SMD_MTC2_NR(0, v3_0);
                 SMD_MTC2_NR(1, v3_1);
                 GTE_MFC2_NR(24, pass_opz_first);
@@ -1077,7 +1091,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 cmp = z0 < z2;
                 pass_w1 = pass_w1 & 0x400;
                 if (cmp == quad_depth_mode) z0 = z2;
-                v2 = &verts[(pass_cur_hdr >> 20) & 0x3ff];
+                vert2 = &verts[(pass_cur_hdr >> 20) & 0x3ff];
                 GTE_LD_RGB_RD_SZ2(p->rgb[0], z3);
                 { int _c = (int)pass_poly_hdr & pass_opz_first; pass_opz_first = _c; }
                 cmp = z0 < z3;
@@ -1142,17 +1156,18 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             unsigned short *flut;
             unsigned int hdr;
             int shift;
-            Vec3Word *v0, *v1, *v2;
+            Vec3Word *vert0, *vert1, *vert2;
             pass_hdr_ft3pkt = (unsigned int)ctx->pkt;
             verts = ctx->verts;
             ot = ctx->ot;
             flut = ctx->fog_lut;
             hdr = p->hdr;
             shift = ctx->pos_shift;
-            v0 = &verts[hdr & 0x3ff];
-            v1 = &verts[(hdr >> 10) & 0x3ff];
-            v2 = &verts[(hdr >> 20) & 0x3ff];
+            vert0 = &verts[hdr & 0x3ff];
+            vert1 = &verts[(hdr >> 10) & 0x3ff];
+            vert2 = &verts[(hdr >> 20) & 0x3ff];
             while (count != 0) {
+                /* kept: GCC 2.7.2 local-alloc qty_size prefers shorter p->flags over cur_hdr ($v1/$a0 swap). */
                 register unsigned int cur_hdr __asm__("$3");
                 unsigned int w1;
                 int z1, z2;
@@ -1161,15 +1176,15 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 int opz;
                 int cull;
                 int cmp;
-                GTE_LOAD_V012(v2, v1, v0);
+                GTE_LOAD_V012(vert2, vert1, vert0);
                 count--;
                 cur_hdr = hdr;
                 GTE_RTPT();
                 hdr = p[1].hdr;
                 w1 = p->flags;
-                v0 = &verts[hdr & 0x3ff];
-                v1 = &verts[(hdr >> 10) & 0x3ff];
-                v2 = &verts[(hdr >> 20) & 0x3ff];
+                vert0 = &verts[hdr & 0x3ff];
+                vert1 = &verts[(hdr >> 10) & 0x3ff];
+                vert2 = &verts[(hdr >> 20) & 0x3ff];
                 hdr_sh = (cur_hdr >> 30) & 1;
                 nofog = w1 & 0x400;
                 GTE_NCLIP();
@@ -1187,10 +1202,12 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     cmp = pass_cull < z1;
                     GTE_ST_SXY0(((GpuPolyFT3 *)pass_hdr_ft3pkt)->xy2);
                     if (cmp == hdr_sh) pass_cull = z1;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     cmp = pass_cull < z2;
                     GTE_ST_SXY1(((GpuPolyFT3 *)pass_hdr_ft3pkt)->xy1);
                     if (cmp == hdr_sh) pass_cull = z2;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     pass_cull <<= shift;
                     pass_cull >>= 13;
@@ -1266,9 +1283,9 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             unsigned short *flut = ctx->fog_lut;
             unsigned int hdr = p->hdr;
             int shift = ctx->pos_shift;
-            Vec3Word *v0 = &verts[hdr & 0x3ff];
-            Vec3Word *v1 = &verts[(hdr >> 10) & 0x3ff];
-            Vec3Word *v2 = &verts[(hdr >> 20) & 0x3ff];
+            Vec3Word *vert0 = &verts[hdr & 0x3ff];
+            Vec3Word *vert1 = &verts[(hdr >> 10) & 0x3ff];
+            Vec3Word *vert2 = &verts[(hdr >> 20) & 0x3ff];
             while (count != 0) {
                 unsigned int w1;
                 unsigned int v3_0, v3_1;
@@ -1277,19 +1294,19 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 int z0, z1, z2;
                 unsigned int nofog;
                 int cmp;
-                Vec3Word *v3;
-                GTE_LWC2_V3_SAVE0(v1, v2, v0, ctx->subdiv_v[1].pos.w.xy, ctx->subdiv_v[1].pos.w.zp);
+                Vec3Word *vert3;
+                GTE_LWC2_V3_SAVE0(vert1, vert2, vert0, ctx->subdiv_v[1].pos.w.xy, ctx->subdiv_v[1].pos.w.zp);
                 count--;
                 pass_cur_hdr = hdr;
                 GTE_RTPT();
                 w1 = p->w1;
                 hdr = p[1].hdr;
-                v3 = &verts[w1 & 0x3ff];
-                v3_0 = v3->w.xy;
-                v3_1 = v3->w.zp;
+                vert3 = &verts[w1 & 0x3ff];
+                v3_0 = vert3->w.xy;
+                v3_1 = vert3->w.zp;
                 GTE_NCLIP_SYNC();
-                v0 = &verts[hdr & 0x3ff];
-                v1 = &verts[(hdr >> 10) & 0x3ff];
+                vert0 = &verts[hdr & 0x3ff];
+                vert1 = &verts[(hdr >> 10) & 0x3ff];
                 SMD_MTC2_NR(0, v3_0);
                 SMD_MTC2_NR(1, v3_1);
                 GTE_MFC2_NR(24, opz1);
@@ -1306,7 +1323,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 cmp = z0 < z2;
                 nofog = w1 & 0x400;
                 if (cmp == quad_depth_mode) z0 = z2;
-                v2 = &verts[(hdr >> 20) & 0x3ff];
+                vert2 = &verts[(hdr >> 20) & 0x3ff];
                 GTE_LD_RGB_RD_SZ2(p->rgb, z3);
                 pass_cull = (int)pass_cur_hdr & opz1;
                 cmp = z0 < z3;
@@ -1396,10 +1413,10 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             unsigned int *ot = ctx->ot;
             unsigned short *flut = ctx->fog_lut;
             int shift = ctx->pos_shift;
-            Vec3Word *v2, *v0;
-            v0 = &verts[hdr & 0x3ff];
+            Vec3Word *vert2, *vert0;
+            vert0 = &verts[hdr & 0x3ff];
             second_vertex = &verts[(hdr >> 10) & 0x3ff];
-            v2 = &verts[(hdr >> 20) & 0x3ff];
+            vert2 = &verts[(hdr >> 20) & 0x3ff];
             while (gouraud_tri_count != 0) {
                 int gt3_ot_index;
                 unsigned int cur_hdr;
@@ -1408,21 +1425,22 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 unsigned int nofog;
                 int z0, z1, z2;
                 int cull;
-                GTE_LOAD_V012(v2, second_vertex, v0);
+                GTE_LOAD_V012(vert2, second_vertex, vert0);
                 gouraud_tri_count--;
                 cur_hdr = hdr;
                 GTE_RTPT();
                 hdr = p[1].hdr;
                 w1 = p->flags;
-                v0 = &verts[hdr & 0x3ff];
+                vert0 = &verts[hdr & 0x3ff];
                 second_vertex = &verts[(hdr >> 10) & 0x3ff];
-                v2 = &verts[(hdr >> 20) & 0x3ff];
+                vert2 = &verts[(hdr >> 20) & 0x3ff];
                 hdr_sh = (cur_hdr >> 30) & 1;
                 nofog = w1 & 0x400;
                 GTE_NCLIP();
                 gt3_ot_index = (-hdr_sh) & 0x60;
                 {
                     int pkt_len = 9;
+                    /* kept: prevents GCC 2.7.2 loop pass from hoisting constant packet length to preheader. */
                     __asm__ volatile ("" : "=r"(pkt_len) : "0"(pkt_len));
                     pass_c0 = p->rgb0;
                     GTE_MFC2(24, cull);
@@ -1440,10 +1458,12 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     cmp = z0 < z1;
                     GTE_ST_SXY0(pkt->xy2);
                     if (cmp == hdr_sh) z0 = z1;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     cmp = z0 < z2;
                     GTE_ST_SXY1(pkt->xy1);
                     if (cmp == hdr_sh) z0 = z2;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     z0 <<= shift;
                     z0 >>= 13;
@@ -1493,13 +1513,13 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             unsigned int *ot = ctx->ot;
             unsigned short *flut = ctx->fog_lut;
             int shift = ctx->pos_shift;
-            Vec3Word *v0;
-            Vec3Word *v1;
-            Vec3Word *v2;
+            Vec3Word *vert0;
+            Vec3Word *vert1;
+            Vec3Word *vert2;
             pass_poly_hdr = p->hdr;
-            v0 = &verts[pass_poly_hdr & 0x3ff];
-            v1 = &verts[(pass_poly_hdr >> 10) & 0x3ff];
-            v2 = &verts[(pass_poly_hdr >> 20) & 0x3ff];
+            vert0 = &verts[pass_poly_hdr & 0x3ff];
+            vert1 = &verts[(pass_poly_hdr >> 10) & 0x3ff];
+            vert2 = &verts[(pass_poly_hdr >> 20) & 0x3ff];
             while (count != 0) {
                 unsigned int w1;
                 unsigned int v3_0, v3_1;
@@ -1507,19 +1527,19 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 int z0, z1, z2;
                 unsigned int nofog;
                 int cmp;
-                Vec3Word *v3;
-                GTE_LOAD_V012(v1, v2, v0);
+                Vec3Word *vert3;
+                GTE_LOAD_V012(vert1, vert2, vert0);
                 count--;
                 pass_c0 = pass_poly_hdr;
                 GTE_RTPT();
                 w1 = p->w1;
                 pass_poly_hdr = p[1].hdr;
-                v3 = &verts[w1 & 0x3ff];
-                v3_0 = v3->w.xy;
-                v3_1 = v3->w.zp;
+                vert3 = &verts[w1 & 0x3ff];
+                v3_0 = vert3->w.xy;
+                v3_1 = vert3->w.zp;
                 GTE_NCLIP_SYNC();
-                v0 = &verts[pass_poly_hdr & 0x3ff];
-                v1 = &verts[(pass_poly_hdr >> 10) & 0x3ff];
+                vert0 = &verts[pass_poly_hdr & 0x3ff];
+                vert1 = &verts[(pass_poly_hdr >> 10) & 0x3ff];
                 SMD_MTC2_NR(0, v3_0);
                 SMD_MTC2_NR(1, v3_1);
                 GTE_MFC2_NR(24, pass_opz_first);
@@ -1535,7 +1555,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 cmp = z0 < z2;
                 nofog = w1 & 0x400;
                 if (cmp == quad_depth_mode) z0 = z2;
-                v2 = &verts[(pass_poly_hdr >> 20) & 0x3ff];
+                vert2 = &verts[(pass_poly_hdr >> 20) & 0x3ff];
                 GTE_LD_RGB_RD_SZ2(p->rgb0, pass_z3_s);
                 { int _c = (int)pass_c0 & pass_opz_first; pass_opz_first = _c; }
                 cmp = z0 < pass_z3_s;

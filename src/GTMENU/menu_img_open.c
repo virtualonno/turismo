@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "archive.h"
 #include "resource_name_index.h"
 #include "gtmenu_internal.h"
@@ -6,7 +7,7 @@
 static int g_gtmenu_img_arc_toc_ptr;
 static int g_gtmenu_img_arc_base_lba;
 static MenuResourceNames g_gtmenu_img_name_index;
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 static struct { int header; int reserved; } image_archive;
 #endif
 static int g_gtmenu_seq_arc_base_ptr;
@@ -19,16 +20,14 @@ void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size
 
 const char g_menu_img_arc[] = "menu_img.arc";
 
-void menu_img_open(
-#if defined(VERSION_US) || defined(VERSION_EU)
-    int index
+#if GT_LOCALE_WEST
+void menu_img_open(int index)
 #else
-    void
+void menu_img_open(void)
 #endif
-)
 {
     int arc_val;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     ArchiveHeader *arc;
     char *base;
     int lba;
@@ -50,14 +49,14 @@ void menu_img_open(
 }
 
 extern const char g_menu_img_arc[];
-void * archive_read_entry();
+void *archive_read_entry(char *name, ArchiveHeader *header, int base_sector, int index, void *dst, unsigned int max_size);
 
 int menu_img_load(char *name)
 {
     int index;
 
     index = find_resource_name(&g_gtmenu_img_name_index.index, name);
-    return archive_read_entry((int)g_menu_img_arc, g_gtmenu_img_arc_toc_ptr, g_gtmenu_img_arc_base_lba, index, 0, 0);
+    return (int)archive_read_entry((char *)g_menu_img_arc, (ArchiveHeader *)g_gtmenu_img_arc_toc_ptr, g_gtmenu_img_arc_base_lba, index, 0, 0);
 }
 
 void menu_img_load_tim(int name, int clut_xy, int clut_wh, int pixel_xy, int pixel_wh, int pixels_first)

@@ -3,7 +3,7 @@
 
 void font_render_string(BitmapFontState *fs, void *ot, int x, int y, char *s);
 
-int font_print_string(int ot, int x, int y, int text)
+void font_print_string(void *ot, int x, int y, const char *text)
 {
-    font_render_string(&g_gtmain_font_state, (void *)ot, x, y, (char *)text);
+    font_render_string(&g_gtmain_font_state, ot, x, y, (char *)text);
 }

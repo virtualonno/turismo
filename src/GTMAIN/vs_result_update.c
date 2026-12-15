@@ -40,6 +40,7 @@ int vs_result_update(void)
         break;
     case VS_RESULT_TICK_HEADER:
         menu_play_sfx(MENU_SFX_SLIDE);
+        /* fallthrough */
     default:
         menu->timer++;
         break;

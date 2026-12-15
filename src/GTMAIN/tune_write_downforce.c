@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_setup.h"
 #include "tune_setting.h"
 #include "gtmain_internal.h"
@@ -11,7 +12,7 @@ static void tune_write_downforce(void)
     (*car_ptr)->downforce_r = (unsigned char)g_gtmain_slider_downforce[1].value;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_jp_tune_spring_rate_title[];
 extern char k_gtmain_jp_tune_ride_height_title[];
 extern char k_gtmain_jp_tune_damper_title[];
@@ -41,7 +42,7 @@ extern SettingItem g_gtmain_slider_camber[];
 extern SettingItem g_gtmain_slider_stabilizer[2];
 extern SettingItem g_gtmain_slider_brake_balance[];
 extern SettingItem g_gtmain_slider_turbo_boost;
-extern SettingItem g_gtmain_slider_gear_ratios[];
+extern SettingItem g_gtmain_slider_gear_ratios[8];
 static void tune_write_downforce(void);
 
 unsigned char k_gtmain_setup_suspension_slider_counts[8] = { 2, 2, 2, 2, 2, 2 };
@@ -56,7 +57,7 @@ struct TuneSettingSelection {
     SettingItem *items;
     unsigned char visible;
 } tune_setting_selection = { 2, 0, g_gtmain_slider_spring_rate, 2 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char *k_gtmain_setup_suspension_titles[6] = { g_gtmain_str_tune_change_parts_title + 0x15, g_gtmain_str_tune_change_parts_title + 0x39, g_gtmain_str_tune_change_parts_title + 0x57,
                        g_gtmain_str_tune_change_parts_title + 0x73, k_gt_tune_title_stabilizer, k_gt_tune_title_brake_balance };
 char *k_gtmain_setup_engine_titles[2] = { k_gt_tune_title_brake_balance + 0x2d, k_gt_tune_title_brake_balance + 0x14 };

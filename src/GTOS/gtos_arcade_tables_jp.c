@@ -9,18 +9,18 @@
 #include "gtos_internal.h"
 
 extern TextureSprite g_gtos_arcade_mode_banner_sprs[];
-extern char k_gtos_str_single_race_jp[];
-extern char k_gtos_str_time_attack_jp[];
-extern char k_gtos_jp_arcade_goodies_label[];
-extern char k_gtos_jp_course_grand_valley[];
-extern char k_gtos_jp_course_grand_valley_east[];
-extern char k_gtos_jp_course_autumn_ring[];
-extern char k_gtos_jp_course_ss_route_11[];
-extern char k_gtos_jp_course_ss_route_5[];
-extern char k_gtos_jp_course_clubman_route_5[];
-extern char k_gtos_jp_course_high_speed_ring[];
-extern char k_gtos_jp_course_deep_forest[];
-extern char k_gtos_jp_course_trial_mountain[];
+extern char k_gtos_str_single_race_jp[12];
+extern char k_gtos_str_time_attack_jp[12];
+extern char k_gtos_jp_arcade_goodies_label[8];
+extern char k_gtos_jp_course_grand_valley[16];
+extern char k_gtos_jp_course_grand_valley_east[48];
+extern char k_gtos_jp_course_autumn_ring[12];
+extern char k_gtos_jp_course_ss_route_11[24];
+extern char k_gtos_jp_course_ss_route_5[24];
+extern char k_gtos_jp_course_clubman_route_5[64];
+extern char k_gtos_jp_course_high_speed_ring[16];
+extern char k_gtos_jp_course_deep_forest[12];
+extern char k_gtos_jp_course_trial_mountain[16];
 
 const char k_gtos_arcade_track_len_grand_valley[8] = "4.960km";
 const char k_gtos_arcade_track_len_ss_route_5[8] = "3.776km";
@@ -45,92 +45,112 @@ signed char k_gtos_carcade_maker_base_entries[12] = {
 };
 
 static TextureSprite s_arcade_preview_tpage_sprites[2] = {
-    { 0x16, 0, 0x7ff80000u, 255, 255, (255 << 16) | 255 },
-    { 0x18, 0, 0x7ff80000u, 255, 255, (255 << 16) | 255 },
+    { 0x16, 0x7ff80000u, 255, 255, (255 << 16) | 255 },
+    { 0x18, 0x7ff80000u, 255, 255, (255 << 16) | 255 },
 };
 
 TextureSprite g_gtos_arcade_maker_logo_sprites[21] = {
-    { 0x1f, 0, 0x7c3c0000u, 168, 24, (24 << 16) | 168 },
-    { 0x1f, 0, 0x7c3d1800u, 136, 24, (24 << 16) | 136 },
-    { 0x1f, 0, 0x7c3e1888u, 120, 24, (24 << 16) | 120 },
-    { 0x1f, 0, 0x7c3f3000u, 160, 24, (24 << 16) | 160 },
-    { 0x1f, 0, 0x7c7c4800u, 112, 24, (24 << 16) | 112 },
-    { 0x1f, 0, 0x7c7d6000u, 160, 24, (24 << 16) | 160 },
-    { 0x1f, 0, 0x7c7e7800u, 232, 24, (24 << 16) | 232 },
-    { 0x1f, 0, 0x7c7f9000u, 216, 24, (24 << 16) | 216 },
-    { 0x1f, 0, 0x7cbc4870u, 144, 24, (24 << 16) | 144 },
-    { 0x1f, 0, 0x7cbd30a0u, 92, 24, (24 << 16) | 92 },
-    { 0x1f, 0, 0x7cbe60a0u, 96, 24, (24 << 16) | 96 },
-    { 0x1f, 0, 0x7cbfa800u, 96, 24, (24 << 16) | 96 },
-    { 0x1f, 0, 0x7cfca860u, 144, 24, (24 << 16) | 144 },
-    { 0x1f, 0, 0x7cfd00a8u, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7cfe00b8u, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7cff00c8u, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7d3c00d8u, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7d3d00e8u, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7d3e78e8u, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7d3f88e8u, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7d7c90d8u, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7c3c0000u, 168, 24, (24 << 16) | 168 },
+    { 0x1f, 0x7c3d1800u, 136, 24, (24 << 16) | 136 },
+    { 0x1f, 0x7c3e1888u, 120, 24, (24 << 16) | 120 },
+    { 0x1f, 0x7c3f3000u, 160, 24, (24 << 16) | 160 },
+    { 0x1f, 0x7c7c4800u, 112, 24, (24 << 16) | 112 },
+    { 0x1f, 0x7c7d6000u, 160, 24, (24 << 16) | 160 },
+    { 0x1f, 0x7c7e7800u, 232, 24, (24 << 16) | 232 },
+    { 0x1f, 0x7c7f9000u, 216, 24, (24 << 16) | 216 },
+    { 0x1f, 0x7cbc4870u, 144, 24, (24 << 16) | 144 },
+    { 0x1f, 0x7cbd30a0u, 92, 24, (24 << 16) | 92 },
+    { 0x1f, 0x7cbe60a0u, 96, 24, (24 << 16) | 96 },
+    { 0x1f, 0x7cbfa800u, 96, 24, (24 << 16) | 96 },
+    { 0x1f, 0x7cfca860u, 144, 24, (24 << 16) | 144 },
+    { 0x1f, 0x7cfd00a8u, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7cfe00b8u, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7cff00c8u, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7d3c00d8u, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7d3d00e8u, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7d3e78e8u, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7d3f88e8u, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7d7c90d8u, 16, 16, (16 << 16) | 16 },
 };
 
 TextureSprite g_gtos_arcade_car_badge_sprites[3] = {
-    { 0x1f, 0, 0x7d7dc000u, 88, 16, (16 << 16) | 88 },
-    { 0x1f, 0, 0x7d7ec058u, 40, 24, (24 << 16) | 40 },
-    { 0x1f, 0, 0x7d7fc080u, 40, 24, (24 << 16) | 40 },
+    { 0x1f, 0x7d7dc000u, 88, 16, (16 << 16) | 88 },
+    { 0x1f, 0x7d7ec058u, 40, 24, (24 << 16) | 40 },
+    { 0x1f, 0x7d7fc080u, 40, 24, (24 << 16) | 40 },
 };
 
 TextureSprite g_gtos_arcade_drivetrain_sprites[4] = {
-    { 0x1f, 0, 0x7dbcc0a8u, 48, 16, (16 << 16) | 48 },
-    { 0x1f, 0, 0x7dbdd000u, 48, 16, (16 << 16) | 48 },
-    { 0x1f, 0, 0x7dbed0a8u, 48, 16, (16 << 16) | 48 },
-    { 0x1f, 0, 0x7dbfd830u, 48, 16, (16 << 16) | 48 },
+    { 0x1f, 0x7dbcc0a8u, 48, 16, (16 << 16) | 48 },
+    { 0x1f, 0x7dbdd000u, 48, 16, (16 << 16) | 48 },
+    { 0x1f, 0x7dbed0a8u, 48, 16, (16 << 16) | 48 },
+    { 0x1f, 0x7dbfd830u, 48, 16, (16 << 16) | 48 },
 };
 
 unsigned char k_gtos_arcade_maker_car_counts[12] = {
     4, 4, 4, 4, 4, 4, 2, 3, 3, 3, 0, 0,
 };
 
-ArcadeCarSpec g_gtos_arcade_car_spec_table[40] = {
-    {  0, 0x32, { 0x9b, 0xff, 0xff }, 0, 18, 280 },
-    {  0, 0x32, { 0x9b, 0x9b, 0xcd }, 0, 16, 280 },
-    {  0, 0x32, { 0x9b, 0xff, 0xff }, 0, 19, 280 },
-    {  0, 0x32, { 0x9b, 0x9b, 0xff }, 0, 17, 280 },
-    {  1, 0x12, { 0xcd, 0xcd, 0xff }, 0, 22, 280 },
-    {  1, 0x30, { 0x9b, 0xcd, 0xcd }, 0, 20, 255 },
-    {  1, 0x20, { 0xcd, 0xcd, 0xff }, 0, 21, 245 },
-    {  1, 0x90, { 0x69, 0x37, 0x9b }, 0, 23, 130 },
-    {  2, 0x30, { 0xcd, 0xff, 0xff }, 0, 15, 280 },
-    {  2, 0x50, { 0x9b, 0x9b, 0x9b }, 0, 14, 205 },
-    {  2, 0x50, { 0x9b, 0x9b, 0x9b }, 0, 12, 205 },
-    {  2, 0x80, { 0x69, 0x37, 0x9b }, 0, 13, 150 },
-    {  3, 0x20, { 0xcd, 0xff, 0xff }, 0,  6, 280 },
-    {  3, 0x40, { 0x9b, 0x9b, 0x9b }, 0,  7, 200 },
-    {  3, 0x40, { 0x9b, 0x69, 0xff }, 0,  5, 200 },
-    {  3, 0x80, { 0x69, 0x69, 0x9b }, 0,  4, 170 },
-    {  4, 0x12, { 0xcd, 0xff, 0xff }, 0,  0, 265 },
-    {  4, 0x50, { 0x69, 0x9b, 0xcd }, 0,  1, 215 },
-    {  4, 0x90, { 0x37, 0x37, 0xcd }, 0,  3, 130 },
-    {  4, 0x80, { 0x69, 0x69, 0xff }, 0,  2, 170 },
-    {  5, 0x32, { 0xcd, 0xff, 0xcd }, 0,  9, 280 },
-    {  5, 0x30, { 0x9b, 0xff, 0xff }, 0, 10, 280 },
-    {  5, 0x40, { 0x9b, 0x9b, 0xff }, 0,  8, 200 },
-    {  5, 0x80, { 0x69, 0x69, 0xcd }, 0, 11, 175 },
-    {  6, 0x10, { 0xcd, 0xff, 0x69 }, 0, 24, 340 },
-    {  6, 0x10, { 0xcd, 0xff, 0x69 }, 0, 25, 340 },
-    {  6, 0x10, { 0xff, 0xff, 0xff }, 0, 24, 280 },
-    {  6, 0x10, { 0xff, 0xff, 0xff }, 0, 24, 280 },
-    {  7, 0x10, { 0xcd, 0xcd, 0x69 }, 0, 31, 289 },
-    {  7, 0x10, { 0xff, 0xff, 0x9b }, 0, 30, 335 },
-    {  7, 0x10, { 0xff, 0xff, 0x9b }, 0, 29, 335 },
-    {  7, 0x10, { 0xff, 0xff, 0xff }, 0, 29, 280 },
-    {  9, 0x10, { 0xff, 0xff, 0xcd }, 0, 28, 223 },
-    {  9, 0x10, { 0xff, 0xff, 0xcd }, 0, 27, 456 },
-    {  9, 0x10, { 0xff, 0xff, 0xcd }, 0, 26, 400 },
-    {  9, 0x10, { 0xff, 0xff, 0xff }, 0, 27, 455 },
-    { 11, 0x10, { 0xff, 0xff, 0x9b }, 0, 32, 355 },
-    { 11, 0x10, { 0xff, 0xff, 0xcd }, 0, 33, 345 },
-    { 11, 0x10, { 0xff, 0xff, 0xcd }, 0, 34, 340 },
-    { 11, 0x10, { 0xff, 0xff, 0xff }, 0, 34, 280 },
+ArcadeCarSpec g_gtos_arcade_car_spec_table[10][4] = {
+    {
+        {  0, 0x32, { 0x9b, 0xff, 0xff }, 18, 280 },
+        {  0, 0x32, { 0x9b, 0x9b, 0xcd }, 16, 280 },
+        {  0, 0x32, { 0x9b, 0xff, 0xff }, 19, 280 },
+        {  0, 0x32, { 0x9b, 0x9b, 0xff }, 17, 280 },
+    },
+    {
+        {  1, 0x12, { 0xcd, 0xcd, 0xff }, 22, 280 },
+        {  1, 0x30, { 0x9b, 0xcd, 0xcd }, 20, 255 },
+        {  1, 0x20, { 0xcd, 0xcd, 0xff }, 21, 245 },
+        {  1, 0x90, { 0x69, 0x37, 0x9b }, 23, 130 },
+    },
+    {
+        {  2, 0x30, { 0xcd, 0xff, 0xff }, 15, 280 },
+        {  2, 0x50, { 0x9b, 0x9b, 0x9b }, 14, 205 },
+        {  2, 0x50, { 0x9b, 0x9b, 0x9b }, 12, 205 },
+        {  2, 0x80, { 0x69, 0x37, 0x9b }, 13, 150 },
+    },
+    {
+        {  3, 0x20, { 0xcd, 0xff, 0xff },  6, 280 },
+        {  3, 0x40, { 0x9b, 0x9b, 0x9b },  7, 200 },
+        {  3, 0x40, { 0x9b, 0x69, 0xff },  5, 200 },
+        {  3, 0x80, { 0x69, 0x69, 0x9b },  4, 170 },
+    },
+    {
+        {  4, 0x12, { 0xcd, 0xff, 0xff },  0, 265 },
+        {  4, 0x50, { 0x69, 0x9b, 0xcd },  1, 215 },
+        {  4, 0x90, { 0x37, 0x37, 0xcd },  3, 130 },
+        {  4, 0x80, { 0x69, 0x69, 0xff },  2, 170 },
+    },
+    {
+        {  5, 0x32, { 0xcd, 0xff, 0xcd },  9, 280 },
+        {  5, 0x30, { 0x9b, 0xff, 0xff }, 10, 280 },
+        {  5, 0x40, { 0x9b, 0x9b, 0xff },  8, 200 },
+        {  5, 0x80, { 0x69, 0x69, 0xcd }, 11, 175 },
+    },
+    {
+        {  6, 0x10, { 0xcd, 0xff, 0x69 }, 24, 340 },
+        {  6, 0x10, { 0xcd, 0xff, 0x69 }, 25, 340 },
+        {  6, 0x10, { 0xff, 0xff, 0xff }, 24, 280 },
+        {  6, 0x10, { 0xff, 0xff, 0xff }, 24, 280 },
+    },
+    {
+        {  7, 0x10, { 0xcd, 0xcd, 0x69 }, 31, 289 },
+        {  7, 0x10, { 0xff, 0xff, 0x9b }, 30, 335 },
+        {  7, 0x10, { 0xff, 0xff, 0x9b }, 29, 335 },
+        {  7, 0x10, { 0xff, 0xff, 0xff }, 29, 280 },
+    },
+    {
+        {  9, 0x10, { 0xff, 0xff, 0xcd }, 28, 223 },
+        {  9, 0x10, { 0xff, 0xff, 0xcd }, 27, 456 },
+        {  9, 0x10, { 0xff, 0xff, 0xcd }, 26, 400 },
+        {  9, 0x10, { 0xff, 0xff, 0xff }, 27, 455 },
+    },
+    {
+        { 11, 0x10, { 0xff, 0xff, 0x9b }, 32, 355 },
+        { 11, 0x10, { 0xff, 0xff, 0xcd }, 33, 345 },
+        { 11, 0x10, { 0xff, 0xff, 0xcd }, 34, 340 },
+        { 11, 0x10, { 0xff, 0xff, 0xff }, 34, 280 },
+    },
 };
 
 struct ArcadeSimpleMenuItem g_gtos_quick_arcade_menu_items_jp[6] = {
@@ -198,7 +218,7 @@ struct ArcadeDualMenuItem g_gtos_course_list_normal_items_jp[8] = {
 };
 
 struct MenuList g_gtos_course_list_normal_west = {
-    8, 0, 256, 16, 0, (char *)g_gtos_course_list_normal_items_jp, 0, 0, 0, 0,
+    8, 0, 256, 16, { 0, 0 }, (char *)g_gtos_course_list_normal_items_jp, 0, 0, 0, 0,
 };
 
 unsigned char g_gtos_course_movie_ids_hifi_west[4] = { 3, 6, 8, 0 };
@@ -216,7 +236,7 @@ struct ArcadeDualMenuItem g_gtos_course_list_hifi_items_jp[3] = {
 };
 
 struct MenuList g_gtos_course_list_hifi_west = {
-    3, 0, 256, 16, 0, (char *)g_gtos_course_list_hifi_items_jp, 0, 0, 0, 0,
+    3, 0, 256, 16, { 0, 0 }, (char *)g_gtos_course_list_hifi_items_jp, 0, 0, 0, 0,
 };
 
 struct ScrollMenuItem g_gtos_2p_maker_menu_items_jp[10] = {

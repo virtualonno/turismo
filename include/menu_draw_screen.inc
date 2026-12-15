@@ -17,29 +17,28 @@ enum {
 };
 
 typedef struct {
-    char lead_padding[1];
+    char pad_0[1];
     signed char align;
-    char after_align_padding[2];
     char *str;
-    int u08;
-    int u0c;
-    int u10;
-    int u14;
-    unsigned char u18;
+    int update_cb;
+    int draw_cb;
+    int enter_cb;
+    int leave_cb;
+    unsigned char palette_id;
 } HeaderEntry;
 
 typedef struct MenuCtx {
-    char lead_padding[152];
-    unsigned char *u98;
-    char pad9c[28];
+    char pad_1[152];
+    unsigned char *pad_raw0;
+    char pad_2[28];
     unsigned int *ot;
     HeaderEntry *alt_entry;
     HeaderEntry *entries[16];
     signed char cur_idx;
-    unsigned char after_cur_idx_padding;
-    unsigned char u102;
-    char before_mode_flag_padding[15];
-    unsigned char u112;
+    unsigned char pad_4[1];
+    unsigned char footer_mode;
+    char pad_3[15];
+    unsigned char use_bmp_header;
 } MenuCtx;
 
 typedef union {
@@ -52,7 +51,7 @@ typedef union {
     unsigned int words[2];
 } MenuDrawRect;
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern struct FontGlyph k_gtmain_ui_font_glyphs[];
 extern unsigned short g_gtmain_ui_font_clut_id;
 #endif
@@ -60,20 +59,20 @@ extern IconInfo k_gtos_frontend_icon_table[];
 extern int g_gtmain_active_draw_buf_idx;
 
 int menu_palette_color(int index, int level);
-#if defined(VERSION_US) || defined(VERSION_EU)
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+#if GT_LOCALE_WEST
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 #else
 int font_text_width(unsigned char *);
 #endif
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void *add_tpage_prim(void *ot, unsigned short mode);
 void *add_draw_area(unsigned int *ot, unsigned int offset, unsigned int top_left, unsigned int bottom_right);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 
 static __inline__ void draw_box_ot(MenuDrawRect *dst, unsigned int *ot, short left, short top, short right, short bottom, unsigned int col)
 {
@@ -98,9 +97,10 @@ static __inline__ void set_rect(MenuDrawRect *dst, short left, short top, short 
     draw_rect_poly((ot_), box.words, (col_)); \
 } while (0)
 
+/* Fades header text linearly across a 180-pixel vertical slide and draws into the active 240-line framebuffer half. */
 void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     MenuDrawRect box;
     unsigned int *ot;
     int fb_y;
@@ -117,7 +117,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
 
     ot = ctx->ot + 1;
     fb_y = (g_gtmain_active_draw_buf_idx == 0) ? 240 : 0;
-    flag = ctx->u112;
+    flag = ctx->use_bmp_header;
     t = y_off;
     if (y_off < 0) {
         t = -y_off;
@@ -165,7 +165,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                 font_set_face(3);
                 font_set_mode(2);
                 font_set_tint((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
-                draw_spaced_text((int)ot4, x, y - 5, (int)str, 0);
+                draw_spaced_text(ot4, x, y - 5, str, 0);
             }
         } else {
             bright = t >> 1;
@@ -187,12 +187,12 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
         draw_sys_text:
             {
                 unsigned int *ot4 = ot + 4;
-                font_print_string((int)ot4, x, y, (int)str);
+                font_print_string(ot4, x, y, str);
                 DRAW_BAR(ot4, x, y + 24, x + w - 1, y + 24, (unsigned char)t);
             }
         }
 
-        col = menu_palette_color(entry->u18, t);
+        col = menu_palette_color(entry->palette_id, t);
         if (!centered) {
             DRAW_BAR(ot + 4, x_off, y_off, x_off + 319, y_off + 27, col);
         } else {
@@ -208,13 +208,13 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             DRAW_BAR(ot4, rx, y + 13, rx + left_w - 3, y + 14, col);
         }
 
-        call_draw_callback(entry->u0c, (int)(ot + 8), x_off, y_off, fb_y, t);
+        call_draw_callback(entry->draw_cb, (int)(ot + 8), x_off, y_off, fb_y, t);
 
         if (flag == 0) {
             add_draw_area(ot + 16, fb_y << 11, fb_y << 10, ((fb_y + 207) << 10) | 0x13f);
             col = 0x00808080;
             if (mode == 0) {
-                switch (ctx->u102 & 0xf) {
+                switch (ctx->footer_mode & 0xf) {
                     case MENU_FOOTER_DEFAULT:
                     case MENU_FOOTER_SELECT:
                     case MENU_FOOTER_NONE:
@@ -227,8 +227,8 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                         break;
                 }
                 x = 192;
-                y = ((ctx->u98[1] & 0xf0) == 0x20) ? 1 : 0;
-                if (ctx->u102 & 0x10) {
+                y = ((ctx->pad_raw0[1] & 0xf0) == 0x20) ? 1 : 0;
+                if (ctx->footer_mode & 0x10) {
                     x = 160;
                     y += 2;
                 }
@@ -261,7 +261,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
     t = y_off;
     ot = ctx->ot + 1;
     fb_y = (g_gtmain_active_draw_buf_idx == 0) ? 240 : 0;
-    flag = ctx->u112;
+    flag = ctx->use_bmp_header;
     if (y_off < 0) {
         t = -y_off;
     }
@@ -334,11 +334,11 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             }
             y = y_off + 17;
         draw_sys_text:
-            font_print_string((int)(ot + 4), x, y, (int)str);
+            font_print_string(ot + 4, x, y, str);
             DRAW_LINE(ot + 4, x, y + 24, x + w - 1, y + 24, (unsigned char)t);
         }
 
-        col = menu_palette_color(entry->u18, t);
+        col = menu_palette_color(entry->palette_id, t);
         if (!centered) {
             DRAW_BAR(ot + 4, x_off, y_off, x_off + 319, y_off + 27, col);
         } else {
@@ -351,13 +351,13 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             DRAW_BAR(ot + 4, rx, y + 13, rx + left_w - 3, y + 14, col);
         }
 
-        call_draw_callback(entry->u0c, (int)(ot + 8), x_off, y_off, fb_y, t);
+        call_draw_callback(entry->draw_cb, (int)(ot + 8), x_off, y_off, fb_y, t);
 
         if (flag == 0) {
             add_draw_area(ot + 16, fb_y << 11, fb_y << 10, ((fb_y + 207) << 10) | 0x13f);
             col = 0x00808080;
             if (mode == 0) {
-                switch (ctx->u102 & 0xf) {
+                switch (ctx->footer_mode & 0xf) {
                     case MENU_FOOTER_DEFAULT:
                         x = 112;
                         y = 4;
@@ -385,8 +385,8 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                     add_sprite_prim(ot, (x & 0xffff) | 0x00d00000, ic->uv, ic->wh, col);
                 }
                 x = 192;
-                y = ((ctx->u98[1] & 0xf0) == 0x20) ? 1 : 0;
-                if (ctx->u102 & 0x10) {
+                y = ((ctx->pad_raw0[1] & 0xf0) == 0x20) ? 1 : 0;
+                if (ctx->footer_mode & 0x10) {
                     x = 160;
                     y += 2;
                 }

@@ -20,7 +20,7 @@ struct GtosSeqTrack {
     unsigned short vol;
     unsigned short cur_vol;
     short pitch;
-    short after_pitch_gap; /* nothing reads it */
+    unsigned char pad_0[2]; /* nothing reads it */
     unsigned char pan;
     unsigned char prog;
     signed char sp;

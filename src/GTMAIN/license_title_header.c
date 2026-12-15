@@ -13,12 +13,9 @@ void step_title_animation(void)
     g_gtmain_title_anim_blink_parity = (g_gtmain_title_anim_blink_parity + 1) & 1;
 }
 
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-int menu_gray_color(int level);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 void font_set_tint(unsigned int rgb);
 void font_set_face(int font);
-void font_set_mode(int mode);
-int font_print_string(int ot, int x, int y, int text);
 
 void draw_license_header(void *ot, int x, int y, int alpha)
 {

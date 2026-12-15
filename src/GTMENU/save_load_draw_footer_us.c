@@ -1,44 +1,33 @@
+#include "gt_config.h"
 #include "menu_box.h"
 #include "gtmenu_internal.h"
 
 /* Save/load screen: the memory-card "checking" line in its footer box, over darkened choices. */
 
-void draw_text_in_box(int ot, struct MenuBounds *box, int color, char *text);
-int save_load_darken_choices(int ot);
 
-#ifdef VERSION_US
-
-int save_load_draw_checking_us(int ot)
-{
-    struct MenuBounds box;
-
-    box.top = 350;
-    box.right = 640;
-    box.left = 0;
-    box.bottom = 356;
-    draw_text_in_box(ot, &box, 0x707070, g_gtmenu_us_loc_mc_checking_str);
-    return save_load_darken_choices(ot);
-}
-#endif
-
-/* Save/load screen: the memory-card "checking" line in its footer box, over darkened choices. */
-#ifdef VERSION_EU
+#if GT_LOCALE_WEST
+#include "region.h"
+#if GT_LOCALE_EU
 extern char g_gtmenu_eu_loc_mc_checking_str[];
+#define SL_CHECKING_STR g_gtmenu_eu_loc_mc_checking_str
+#else
+#define SL_CHECKING_STR g_gtmenu_us_loc_mc_checking_str
+#endif
 
-int save_load_draw_checking_eu(int ot)
+int save_load_draw_checking(int ot)
 {
     struct MenuBounds box;
 
-    box.top = 366;
+    box.top = 350 + PAL_Y_OFFSET;
     box.right = 640;
     box.left = 0;
-    box.bottom = 372;
-    draw_text_in_box(ot, &box, 0x707070, g_gtmenu_eu_loc_mc_checking_str);
+    box.bottom = 356 + PAL_Y_OFFSET;
+    draw_text_in_box(ot, &box, 0x707070, SL_CHECKING_STR);
     return save_load_darken_choices(ot);
 }
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "save_load_state.h"
 
 const char load_notfound_htm[20] = "load-notfound.htm";
@@ -70,10 +59,9 @@ void pulse_box(int, int, struct PulseState *);
 void save_load_draw_choice(int, int);
 void save_load_darken_other(int, int, int);
 int save_load_hide_other(int, int, int);
-int save_load_draw_checking_eu(int ot);
-int save_load_draw_checking_us(int);
+int save_load_draw_checking(int ot);
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 int g_mc_rect_0[4] = { 0x00da007d, 0x0152013f, 0x00da0142, 0x01520204 };
 int g_mc_rect_1[4] = { 0x014100e5, 0x019a013b, 0x01410142, 0x019a0198 };
 int g_mc_rect_2[4] = { 0x011000a1, 0x01710109, 0x01100180, 0x017101e8 };
@@ -125,11 +113,7 @@ void save_load_draw_page(int ot)
         if (g_gtmenu_saveload_state.checking == 0)
             save_load_draw_choice(ot, g_gtmenu_saveload_state.cursor);
         else {
-#ifdef VERSION_EU
-            save_load_draw_checking_eu(ot);
-#else
-            save_load_draw_checking_us(ot);
-#endif
+            save_load_draw_checking(ot);
         }
         break;
     case SL_WEST_PAGE_ACCESSING:

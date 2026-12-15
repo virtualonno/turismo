@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 #include "replay_file.h"
 #include "scroll_menu.h"
@@ -14,31 +15,31 @@ enum {
     REPLAY_SLOT_CONFIRM_OK = 5
 };
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern const char ellipsis_text[4];
 extern const char replay_sector_format[8];
 #endif
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern const char replay_missing_car[4];
 #define REPLAY_MISSING_CAR ((char *)replay_missing_car)
-#elif defined(VERSION_US)
+#elif GT_LOCALE_US
 #define REPLAY_MISSING_CAR ((char *)ellipsis_text)
 #else
 #define REPLAY_MISSING_CAR "..."
 #endif
-#ifndef VERSION_US
+#if !GT_LOCALE_US
 #define replay_sector_format "%d"
 #endif
 
 extern char k_gtmain_eu_mc_overwrite_txt[];
 extern char g_mc_act_1[];
-extern char g_mc_act_2[];
-extern char g_mc_act_3[];
-extern char g_mc_act_4[];
-extern char g_mc_act_5[];
+extern unsigned char g_mc_act_2[20];
+extern unsigned char g_mc_act_3[16];
+extern unsigned char g_mc_act_4[28];
+extern unsigned char g_mc_act_5[40];
 extern char k_gtmain_eu_mc_new_file_txt[];
 extern char k_gtmain_eu_mc_cancel_txt[];
-extern char g_mc_act_8[];
+extern unsigned char g_mc_act_8[16];
 static char *k_gtmain_replay_list_action_prompts[6][5] = {
     { (char *)k_gtmain_eu_mc_overwrite_txt, (char *)g_mc_act_1, (char *)g_mc_act_2, (char *)g_mc_act_3, (char *)g_mc_act_3 },
     { (char *)g_mc_act_4, (char *)g_mc_act_1, (char *)g_mc_act_2, g_tune_empty, (char *)g_mc_act_5 },
@@ -47,20 +48,20 @@ static char *k_gtmain_replay_list_action_prompts[6][5] = {
     { (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt, (char *)k_gtmain_eu_mc_cancel_txt },
     { (char *)g_mc_act_8, (char *)g_mc_act_8, (char *)g_mc_act_8, g_tune_empty, g_tune_empty },
 };
-extern char k_gtmain_eu_mc_new_file_label[];
-extern char k_gtmain_eu_mc_exit_label[];
-extern char k_gtmain_replay_list_str_ok[];
-extern char k_gtmain_replay_str_time_attack[];
-extern char k_gtmain_replay_str_0_400m[];
-extern char k_gtmain_replay_str_0_1000m[];
-extern char k_gtmain_replay_str_max_speed[];
-extern char k_gtmain_replay_str_test_course[];
-extern char k_gtmain_replay_str_license[];
-extern char k_gtmain_replay_fmt_license_b[];
-extern char k_gtmain_replay_fmt_license_a[];
-extern char k_gtmain_replay_fmt_license_ia[];
-extern char k_gtmain_replay_str_sector_unit[];
-#if defined(VERSION_US) || defined(VERSION_EU)
+extern char k_gtmain_eu_mc_new_file_label[16];
+extern char k_gtmain_eu_mc_exit_label[12];
+extern char k_gtmain_replay_list_str_ok[8];
+extern char k_gtmain_replay_str_time_attack[12];
+extern char k_gtmain_replay_str_0_400m[8];
+extern char k_gtmain_replay_str_0_1000m[8];
+extern char k_gtmain_replay_str_max_speed[12];
+extern char k_gtmain_replay_str_test_course[12];
+extern char k_gtmain_replay_str_license[8];
+extern char k_gtmain_replay_fmt_license_b[16];
+extern char k_gtmain_replay_fmt_license_a[16];
+extern char k_gtmain_replay_fmt_license_ia[16];
+extern char k_gtmain_replay_str_sector_unit[8];
+#if GT_LOCALE_WEST
 extern const char *frontend_label_slots[];
 #define FRONTEND_LABELS frontend_label_slots
 #else
@@ -68,37 +69,28 @@ extern char *k_gtmain_cup_event_name_table[];
 #define FRONTEND_LABELS k_gtmain_cup_event_name_table
 #endif
 extern char *k_gtmain_replay_event_type_ptrs[];
-#if defined(VERSION_US) || defined(VERSION_EU)
-int kanji_string_width(int);
-void draw_kanji_string(int ot, int x, int y, unsigned char *str);
+#if GT_LOCALE_WEST
+int kanji_string_width(unsigned char *);
+void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
 void gtmain_string_truncate_ellipsis(char *str, int width);
 #else
-int kanji_string_width(int str);
+int kanji_string_width(unsigned char *str);
 #endif
-int font_string_width(int font, char *s);
-int car_name_by_index(int car_index);
-int course_name_by_index(int course_index);
 char *format_race_time(char *buf, unsigned int time_ms);
-int menu_pulse_channel(int channel, int scale);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
-void font_set_mode(int mode);
-int menu_gray_color(int level);
 void font_set_tint(unsigned int rgb);
 void font_set_face(int font);
-int font_print_string(int ot, int x, int y, int text);
-int menu_palette_color(int index, int level);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-char *strip_arcade_course_prefix(char *name);
 int font_text_width_spaced(int face, char *text, int spacing);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
+void *add_tpage_prim(void *ot, unsigned short tpage);
 
+/* Renders one memory-card replay list row with car, course, mode badge, formatted time, block count, and 16-frame slide-out delete animation. */
 void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int flags, int style, int show_size)
 {
     PackedScreenRect entry_box;
     char car_name[256];
     char lic_buf[256];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     char trunc_buf[256];
 #endif
     char time_buf[16];
@@ -106,7 +98,7 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
     PackedScreenRect box;
     int has_detail = 0;
     int sectors = 0;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     int truncated = 0;
 #endif
     ReplayDir *list = (ReplayDir *)g_gtmain_mc_replay_header_ptr;
@@ -218,6 +210,7 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
                     str1 = (char *)course_name_by_index(f29);
                     break;
                 }
+                /* fallthrough */
             default:
                 str2 = k_gtmain_replay_event_type_ptrs[f28];
                 str1 = (char *)course_name_by_index(f29);
@@ -262,7 +255,7 @@ void mc_replay_entry_draw(void *ctx, int x, int y, int alpha, int index, int fla
     if (has_detail) {
         font_set_tint(menu_palette_color(7, alpha));
         font_set_face(RACE_FONT_8);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         crt_strcpy(trunc_buf, str2);
         gtmain_string_truncate_ellipsis(trunc_buf, 112);
         draw_spaced_text(ctx, text_x + 16, text_y + 18, trunc_buf, 0);
@@ -327,7 +320,7 @@ void mc_replay_action_draw(int ot, int x, int y, int index, int mode)
         mode = 1;
     }
     str = k_gtmain_replay_list_action_prompts[g_gtmain_replay_list_items_ptr[index].param][mode];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     draw_kanji_string(ot, x - (kanji_string_width((int)str) >> 1), y, (int)str);
 #else
     draw_kanji_string(ot, x - (kanji_string_width(str) >> 1), y, str);

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "screen_rect.h"
 #include "gtos_internal.h"
 
@@ -7,7 +8,7 @@ static __inline__ void set_rect(ScreenRect *dst, short x0, short y0, short x1, s
     *dst = t;
 }
 int menu_gray_color(int gray);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 static void draw_stat_bar(int ot, int bar_x, int y, int brightness, int val, int limit)
 {
@@ -34,15 +35,15 @@ static void draw_stat_bar(int ot, int bar_x, int y, int brightness, int val, int
 }
 
 static void draw_stat_bar(int, int, int, int, int, int);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern char g_gtos_us_car_stat_labels[];
 #define STAT_LABELS g_gtos_us_car_stat_labels
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern char g_gtos_eu_car_stat_labels[];
 #define STAT_LABELS g_gtos_eu_car_stat_labels
 #else
@@ -55,7 +56,7 @@ void draw_car_stat_bars(int ot, int stats_buf, int x, int y, int brightness, int
     unsigned char *stats = (unsigned char *)stats_buf + index * 4;
     int limit;
     int barX;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int labelX;
     char *labels;
 #endif
@@ -76,7 +77,7 @@ void draw_car_stat_bars(int ot, int stats_buf, int x, int y, int brightness, int
     font_set_tint(menu_gray_color(brightness >> 2));
     font_set_face(1);
     font_set_mode(0);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     labelX = x - 2;
     labels = STAT_LABELS;
     draw_spaced_text(ot, labelX, y - 1, (int)labels, 0);

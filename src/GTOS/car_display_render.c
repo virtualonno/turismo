@@ -1,5 +1,6 @@
 /* Draws a car model in the showroom view: the car, its mirror image below the floor (flags & 1)
  * and a shaded floor disc over a cleared screen (flags & 2; flags & 4 skips the clear). */
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -9,14 +10,14 @@
 #include "camera_view.h"
 #include "car_model_render.h"
 #include "shadow.h"
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #ifndef GTMAIN_CAR_DISPLAY
 #include "texture_sprite.h"
 TextureSprite g_gtos_car_banner_sprites[4] = {
-    { 0x1e, 0, 0x7ff80000, 256, 48, (48 << 16) | 256 },
-    { 0x1e, 0, 0x7ff93000, 256, 48, (48 << 16) | 256 },
-    { 0x1e, 0, 0x7ffa6000, 256, 48, (48 << 16) | 256 },
-    { 0x1e, 0, 0x7ffb9000, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0x7ff80000, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0x7ff93000, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0x7ffa6000, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0x7ffb9000, 256, 48, (48 << 16) | 256 },
 };
 #endif
 short car_display_pitch = -96;
@@ -41,14 +42,14 @@ extern RECT car_display_bg_rect;
 
 extern short gt_cos_tbl[];
 
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-void camera_build_frustum(void *);
-void camera_build_view_rotation(CameraPose *cam, char *basis);
+void *add_tpage_prim(void *ot, unsigned short mode);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
+void camera_build_frustum(CameraView *cam);
+void camera_build_view_rotation(void *camera, void *basis);
 void set_camera(RenderCtx *ctx, CameraPose *cam);
 void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb);
 int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod);
-void car_wheels_render(char *ctx, WheelSpec *spec, int bank_in, int steer, int spin);
+void car_wheels_render(void *ctx, WheelSpec *spec, int bank_in, int steer, int spin);
 struct ShadowRenderCtx;
 void car_shadow_render(struct ShadowRenderCtx *, ShadowMesh *);
 void set_rot_matrix_neg_y(unsigned int *m);
@@ -56,12 +57,7 @@ void set_rot_matrix_neg_y(unsigned int *m);
 /* The head of a car model: its wheels (as car_wheels_render reads them), its shadow mesh
  * and the body's level-of-detail table. */
 typedef struct {
-    int lead_padding[4];
-    SVECTOR wheel_pos[4];
-    short front_w;
-    short front_r;
-    short rear_w;
-    short rear_r;
+    WheelSpec wheels;
     void *shadow;
     int body;
 } DisplayCarModel;
@@ -84,8 +80,8 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
     cfg.margin_x = 64;
     cfg.margin_y = 64;
 
-    camera_build_frustum(cfgp);
-    camera_build_frustum(cfgp);
+    camera_build_frustum((CameraView *)cfgp);
+    camera_build_frustum((CameraView *)cfgp);
     transform_init((struct PlacementTransform *)cfg.pos);
     rotation_from_yxz(cfg.rot, (short)(yaw + 2048), car_display_pitch, 0);
     cfg.pos[0] = 0;
@@ -115,14 +111,14 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
     sp->env_shift = 6;
     transform_init((struct PlacementTransform *)&sp->obj_x);
 
-    car_y = (car->front_r - car->wheel_pos[0].vy) << 4;
+    car_y = (car->wheels.front_r - car->wheels.pos[0].vy) << 4;
     sp->obj_y = car_y;
     sp->flip_cull = 0;
     sp->ot = (void *)ot;
     car_body_render((CarBodyRenderCtx *)PSX_SCRATCHPAD_ADDR, (CarLodTable *)&car->body, 1);
     sp->clut = clut;
     sp->tpage = tpage;
-    car_wheels_render((void *)PSX_SCRATCHPAD_ADDR, car, car_display_wheel_bank, 0, 0);
+    car_wheels_render((void *)PSX_SCRATCHPAD_ADDR, &car->wheels, car_display_wheel_bank, 0, 0);
 
     sp->obj_y = 0;
     car_shadow_render((void *)sp, car->shadow);
@@ -135,7 +131,7 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
         car_body_render((CarBodyRenderCtx *)PSX_SCRATCHPAD_ADDR, (CarLodTable *)&car->body, 1);
         sp->clut = clut;
         sp->tpage = tpage;
-        car_wheels_render((void *)PSX_SCRATCHPAD_ADDR, car, car_display_wheel_bank, 0, 0);
+        car_wheels_render((void *)PSX_SCRATCHPAD_ADDR, &car->wheels, car_display_wheel_bank, 0, 0);
     }
 
     if (flags & 2) {

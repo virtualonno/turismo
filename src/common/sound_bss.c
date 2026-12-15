@@ -5,9 +5,9 @@
 
 struct SoundDriverState {
     struct SpuVoiceState voice_pool;
-    unsigned char voice_pool_tail_gap[8];
+    unsigned char pad_3c8[8];
     struct GtosSequencer sequencer;
-    unsigned char sequencer_tail_gap[12];
+    unsigned char pad_6a4[12];
 };
 
 BSS_ASSERT(sizeof(struct SpuVoiceState) == 968);

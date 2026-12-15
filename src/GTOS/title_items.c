@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -6,11 +8,7 @@
 /* Title menu items: bit i of shown loads item i's picture (image i + 4) into
    VRAM, a clear bit the plain picture under it (image i). */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#define IMAGE_BYTES 27840
-#else
-#define IMAGE_BYTES 26880
-#endif
+#define IMAGE_BYTES TITLE_ITEM_IMAGE_BYTES
 
 void title_show_items(int shown)
 {
@@ -19,9 +17,9 @@ void title_show_items(int shown)
 
     do {
         image = (shown & 1) * 4 + i;
-#if defined(VERSION_US)
+#if GT_LOCALE_US
         LoadImage((RECT *)g_gtos_title_btn_vram_rects_jp + i, (u_long *)(g_gtos_us_shared_scratch_buf + image * IMAGE_BYTES));
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
         LoadImage((RECT *)g_gtos_title_btn_vram_rects_jp + i, (u_long *)(g_gtos_eu_shared_scratch_buf + image * IMAGE_BYTES));
 #else
         LoadImage((RECT *)g_gtos_title_btn_vram_rects_jp + i, (u_long *)(g_gtos_jp_shared_scratch_buf + image * IMAGE_BYTES));
@@ -42,9 +40,9 @@ void title_blink_cursor(void)
     title_show_items((on << cursor) | ~(1 << cursor));
 }
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define IDLE_TIMEOUT_FRAMES (30 * 60)
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define IDLE_TIMEOUT_FRAMES (30 * 50)
 #else
 #define IDLE_TIMEOUT_FRAMES (15 * 60)
@@ -100,6 +98,6 @@ void title_screen_update(void)
     }
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 
 #endif

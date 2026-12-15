@@ -7,7 +7,7 @@
 /* CdSyncCallback while the CD is idle: record the interrupt and status, and
    report an opened shell. */
 
-int cd_idle_sync_callback(unsigned char intr, int *result)
+void cd_idle_sync_callback(unsigned char intr, int *result)
 {
     int status;
 
@@ -16,9 +16,8 @@ int cd_idle_sync_callback(unsigned char intr, int *result)
     g_gtend_cd_last_result = status;
     status &= CdlStatShellOpen;
     if (status != 0) {
-        status = cd_on_shell_open();
+        cd_on_shell_open();
     }
-    return status;
 }
 
 void spu_set_cd_vol_shift(int shift)
@@ -27,6 +26,7 @@ void spu_set_cd_vol_shift(int shift)
     int v;
 
     v = g_gtend_cd_audio_volume;
+    /* kept: under o2_hf (-O2), loop-note boundary blocks cse2 from folding SPU_REG_BASE+offset (+2 insns). */
     do {
         spu = (short *)SPU_REG_BASE;
     } while (0);
@@ -74,13 +74,13 @@ int cd_read_disk_error(int intr, int status)
 int cd_read_seek(void)
 {
     int lba;
-    int v2;
+    int pos_ptr;
     int cd_loc;
 
     lba = g_gtend_cd_read_lba;
     *(char *)&g_gtend_cd_error_code = 0;
-    v2 = CdIntToPos(lba, (int)&cd_loc);
-    CdControlF(2, v2);
+    pos_ptr = CdIntToPos(lba, (int)&cd_loc);
+    CdControlF(2, pos_ptr);
     *(char *)&g_gtend_cd_cmd_state = 3;
     return 3;
 }
@@ -118,7 +118,6 @@ enum {
 };
 
 /* Array view matches original address materialization in cd_read_sync_callback. */
-int cd_poll_disc_ready(void);
 static void cd_read_ready_callback(unsigned char, int *);
 
 static void cd_read_sync_callback(unsigned char intr, int *result)
@@ -290,18 +289,18 @@ static void cd_read_abort(void)
     ExitCriticalSection();
 }
 
-int cd_set_sector_cb(int callback)
+CdSectorCb cd_set_sector_cb(CdSectorCb callback)
 {
-    int prev_cb;
-    int v2;
+    CdSectorCb prev_cb;
+    CdSectorCb next_cb;
 
     prev_cb = g_gtend_cd_sector_callback;
     if (callback == 0) {
-        v2 = (int)cd_read_default_sector_cb;
+        next_cb = cd_read_default_sector_cb;
     } else {
-        v2 = callback;
+        next_cb = callback;
     }
-    g_gtend_cd_sector_callback = v2;
+    g_gtend_cd_sector_callback = next_cb;
     return prev_cb;
 }
 

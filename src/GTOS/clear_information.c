@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
 #include "menu_sfx.h"
 #include "arcade_bonus.h"
 #include "arcade_unlock.h"
@@ -10,9 +12,9 @@
 #include "gtos_internal.h"
 
 #define SPRITE_25(uvclut, w, h) \
-    { 25, 0, (uvclut), (w), (h), ((unsigned int)(h) << 16) | (w) }
+    { 25, (uvclut), (w), (h), ((unsigned int)(h) << 16) | (w) }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 static TextureSprite s_clear_hdr_sprites_west[7] = {
     SPRITE_25(0x7c240000u, 128, 13),
     SPRITE_25(0x7c250080u, 128, 13),
@@ -30,7 +32,7 @@ static TextureSprite s_clear_hdr_sprites_jp[1] = {
 asm("\t.globl\tk_gtos_clear_info_hdr_sprites\nk_gtos_clear_info_hdr_sprites = s_clear_hdr_sprites_jp\n");
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 TextureSprite k_gtos_clear_info_difficulty_sprites[3] = {
     SPRITE_25(0x7ca42790u, 16, 16),
     SPRITE_25(0x7ca527a0u, 16, 16),
@@ -96,6 +98,7 @@ void clear_info_draw_course_card(int ot, int x, int y, int fade, int idx)
         int halfFade;
         int dx;
         TextureSprite *spr;
+        /* kept: loop-note wrapper preserves outer-loop register priority and frame layout under GCC 2.7.2. */
         do {
             i = 0;
             bits = g_gtos_arcade_clear_badges[idx];
@@ -180,34 +183,20 @@ done:
     return result;
 }
 
-extern char k_gtos_jp_bonus_locked_qmark_str[];
+extern char k_gtos_jp_bonus_locked_qmark_str[4];
 extern TextureSprite k_gtos_clear_info_hdr_sprites[];
-#if defined(VERSION_US) || defined(VERSION_EU)
-TextureSprite k_gtos_clear_info_bonus_sprites[4] = {
-    SPRITE_25(0x7d646400u, 56, 24),
-    SPRITE_25(0x7d656438u, 56, 24),
-    SPRITE_25(0x7d666770u, 56, 24),
-    SPRITE_25(0x7d6767a8u, 56, 24),
-};
-#else
-TextureSprite k_gtos_clear_info_bonus_sprites[4] = {
-    SPRITE_25(0x7ce73d38u, 56, 24),
-    SPRITE_25(0x7ce63d00u, 56, 24),
-    SPRITE_25(0x7d244070u, 56, 24),
-    SPRITE_25(0x7d2540a8u, 56, 24),
-};
-#endif
+TextureSprite k_gtos_clear_info_bonus_sprites[4] = CLEAR_INFO_BONUS_SPRITES_INIT;
 
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 
-extern char k_gtos_jp_bonus_ending_movie_label[];
-extern char k_gtos_jp_bonus_gt_hifi_label[];
+extern char k_gtos_jp_bonus_ending_movie_label[28];
+extern char k_gtos_jp_bonus_gt_hifi_label[32];
 
 int clear_information_draw(int ot, int x, int y, int state, int fade)
 {
@@ -219,7 +208,7 @@ int clear_information_draw(int ot, int x, int y, int state, int fade)
     char *str;
     int pos;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     draw_sprite(&k_gtos_clear_info_hdr_sprites[g_gtos_us_selected_language], (unsigned int *)ot, x + 96, y + 49, fade >> 1);
 #else
     draw_sprite(k_gtos_clear_info_hdr_sprites, (unsigned int *)ot, x + 96, y + 49, fade >> 1);

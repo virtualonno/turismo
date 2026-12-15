@@ -12,7 +12,7 @@ struct QuickMenuState {
     struct ScrollMenu *menu;
     char *actions;              /* action of each menu row */
     signed char show_car;
-    signed char after_show_car_padding;
+    unsigned char pad_0[1];
     signed char has_next_session;
     signed char kind;
     unsigned char course;       /* records row drawn highlighted */

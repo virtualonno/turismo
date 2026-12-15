@@ -4,7 +4,7 @@
 /* The used-car lot table: per sale cycle, the offset from the table's start to that cycle's
  * maker lists. */
 typedef struct {
-    char header_padding[0xe];
+    char pad_0[0xe];
     short cycle_count;
     int cycle_offsets[1];
 } UsedCarLot;

@@ -1,5 +1,6 @@
 /* C runtime startup: records linker section extents, clears .bss, runs
    crt_runtime_init, and passes main's return status to crt_exit. */
+#include "gt_config.h"
 #include "gt_crt.h"
 
 /* The linker supplies the bounds of .text, .data and .bss. */
@@ -16,7 +17,7 @@ static int programBssSize = 0;
 extern int main(int, char **);
 extern void crt_exit(int status);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int g_crt_main_argc = 0;
 char **g_crt_main_argv = 0;
 #else

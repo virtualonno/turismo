@@ -1,4 +1,5 @@
-#if defined(VERSION_US) || defined(VERSION_EU)
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 enum {
     GTOS_STOP_PAD_DISCON = 0,
     GTOS_STOP_PAD_FIND_CTP1 = 2,
@@ -21,7 +22,7 @@ int pad_port_is_ready(int port)
 }
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include <sys/types.h>
 #include <libetc.h>
 void PadStopCom(void);

@@ -6,7 +6,7 @@ extern unsigned char g_gtmain_replay_primary_event_kind;
 int menu_screen_noop(void);
 int replay_total_byte_size(void);
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "gtmain_memcard_data_jp.h"
 #endif
 #include "game_mode.h"
@@ -26,8 +26,8 @@ void mc_prepare_setting_file(int vsync_func, int is_load)
     state->blocks = 2;
     state->mode = 2;
     state->is_load = is_load;
-#if defined(VERSION_US) || defined(VERSION_EU)
-#ifdef VERSION_US
+#if GT_LOCALE_WEST
+#if GT_LOCALE_US
     state->filename = "BASCUS-94194CS";
 #else
     state->filename = "BESCES-00984CS";
@@ -42,7 +42,7 @@ void mc_prepare_setting_file(int vsync_func, int is_load)
 
 #include <sys/types.h>
 #include <stdio.h>
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include <string.h>
 #endif
 extern short s_g_gtmain_mc_replay_size_field_work;
@@ -56,12 +56,12 @@ void mc_prepare_ghost_load(int vsync_func, int draw_func, int exec_mode, int cou
     struct mc_file *state = (struct mc_file *)g_gtmain_mc_screen_state;
     const char *rule;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     state->draw_func = draw_func;
     state->buf = g_gtmain_menu_work_area;
     state->mode = 1;
     state->is_load = 1;
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     state->filename = "BESCES-00984RT";
 #else
     state->filename = "BASCUS-94194RT";
@@ -96,14 +96,14 @@ void mc_prepare_ghost_load(int vsync_func, int draw_func, int exec_mode, int cou
 
 void mc_prepare_replay_load(int vsync_func, int draw_func)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     struct mc_file *state = (struct mc_file *)g_gtmain_mc_screen_state;
 
     state->draw_func = draw_func;
     state->buf = g_gtmain_menu_work_area;
     state->mode = 1;
     state->is_load = 1;
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     state->filename = "BESCES-00984RT";
 #else
     state->filename = "BASCUS-94194RT";
@@ -131,7 +131,7 @@ extern char g_gtmain_mc_replay_subindex;
 extern short g_gtmain_mc_replay_car_id;
 extern int gt_g_gtmain_mc_replay_total_time;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void mc_prepare_replay_save(int replay_size, int replay_op, int car_id, int course, int run_mode, int exec_mode,
                             int mode_detail, int best_time, int vsync_func, int draw_func)
 {
@@ -140,7 +140,7 @@ void mc_prepare_replay_save(int replay_size, int replay_op, int car_id, int cour
     state->buf = g_gtmain_menu_work_area;
     state->mode = 1;
     state->is_load = 0;
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     state->filename = "BESCES-00984RT";
 #else
     state->filename = "BASCUS-94194RT";

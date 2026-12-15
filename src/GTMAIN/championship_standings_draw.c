@@ -1,4 +1,5 @@
 /* Draws the championship standings: each car's place, name and points, player 1's car in yellow. */
+#include "gt_config.h"
 #include "car_physics.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
@@ -46,7 +47,7 @@ void draw_championship_standings(int ot, int y, int rows, int totals_only)
     }
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "gtmain_replay_course_names_jp.inc"
 #endif
 #include "car_camera_sort.inc"
@@ -55,7 +56,7 @@ void draw_championship_standings(int ot, int y, int rows, int totals_only)
 #include "race_cars_draw.inc"
 #include "ghost_replay_update.inc"
 #include "course_car_lighting.inc"
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "replay_car_count_west.inc"
 #endif
 #include "race_car_models_load.inc"

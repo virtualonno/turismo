@@ -1,18 +1,19 @@
+#include "gt_config.h"
 #include "gtos_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 
-int cd_load_file_retry(char *path, int buf, int size, int out_len);
+void *cd_load_file_retry(char *path, void *buf, unsigned int size, unsigned int out_len);
 int replay_archive_load_by_name(int replay, char *name, int output);
 int crt_sprintf_gtos_alias(char *, const char *, ...);
 
 void start_demo(void)
 {
     char name[32];
-#if defined(VERSION_US)
-    int replay = cd_load_file_retry("replay.dat", (int)g_gtos_us_shared_scratch_buf, 0, 0);
+#if GT_LOCALE_US
+    int replay = (int)cd_load_file_retry("replay.dat", g_gtos_us_shared_scratch_buf, 0, 0);
 #else
-    int replay = cd_load_file_retry("replay.dat", (int)g_gtos_eu_shared_scratch_buf, 0, 0);
+    int replay = (int)cd_load_file_retry("replay.dat", g_gtos_eu_shared_scratch_buf, 0, 0);
 #endif
     unsigned char *launch = (unsigned char *)&g_gtos_exec_launch_kind;
     unsigned char *demo = launch - 27574;

@@ -1,10 +1,11 @@
+#include "gt_config.h"
 #include "xa_track.h"
 #include "gtmain_internal.h"
 
 extern struct XaTrack *g_gtmain_sysdat_xa_tracks;
 extern int g_gtmain_xa_track_byte_size;
 void cd_set_drive_mode(unsigned char);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void font_set_spacing(int);
 #else
 void xa_set_repeat(int);
@@ -25,7 +26,7 @@ int xa_set_track(int track, int loop)
     end = xa_end_sector(start, size);
     xa_set_mode(0);
     xa_set_filter(1, track & 3);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_set_spacing(loop);
 #else
     xa_set_repeat(loop);

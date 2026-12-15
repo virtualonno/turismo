@@ -1,10 +1,11 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "record_entry.h"
 #include "lap_times.h"
 #include "gt_crt.h"
 #include "race_font.h"
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern int g_gtmain_us_finish_phase;
 extern char g_gtmain_us_car_slots[];
 extern short g_gtmain_us_speed_test_max_speed;
@@ -21,7 +22,7 @@ extern char g_gtmain_us_str_goal_time[];
 #define G_STR_GOALTIME g_gtmain_us_str_goal_time
 #define Y_METER 150
 #define Y_TOTALREC 16
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern short g_gtmain_eu_finish_phase;
 extern char g_gtmain_eu_car_slots[];
 extern short g_gtmain_eu_speed_test_max_speed;
@@ -64,7 +65,7 @@ enum {
 static inline void draw_goal_banner(int ctx)
 {
     char buf1[64];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     char buf2[64];
     switch (G_MODE) {
     case SPEED_TEST_BANNER_GOAL_TIME:
@@ -128,7 +129,7 @@ static inline void draw_phase_2(void)
     draw_race_status_banner(ctx, 68, state);
     font_set_face(RACE_FONT_12);
     font_set_tint(0x80);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_printf(ctx, 16, 200, "Max %d%s", G_MAXSPEED, !G_SPEEDUNIT ? "km/h" : "mph");
 #else
     font_printf(ctx, 16, 200, "MAX %3dkm/h", G_MAXSPEED);
@@ -148,7 +149,7 @@ void speed_test_draw(void)
     }
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 /* JP labels used by the speed and distance tests. */
 const char k_gtmain_speed_test_max_label[12] = "Max Speed";
 const char k_gtmain_speed_test_1000m_label[8] = "0-1000";

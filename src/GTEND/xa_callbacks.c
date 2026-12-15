@@ -26,13 +26,13 @@ void xa_mute_and_pause(void)
 int xa_send_filter(void)
 {
     unsigned char file_num;
-    unsigned char v2;
+    unsigned char channel;
     char xa_filter[2];
 
     file_num = *(unsigned char *)&g_gtend_xa_filter_file;
-    v2 = *(unsigned char *)&g_gtend_xa_filter_channel;
+    channel = *(unsigned char *)&g_gtend_xa_filter_channel;
     xa_filter[0] = file_num;
-    xa_filter[1] = v2;
+    xa_filter[1] = channel;
     spu_set_cd_vol_shift(0);
     CdControlF(0xd, (int)&xa_filter);
     g_cd_lz_abort = 0;

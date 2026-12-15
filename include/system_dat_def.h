@@ -17,7 +17,6 @@ typedef struct {
     short arcade_car_count;
     short music_count;
     short movie_count;
-    short after_movie_count_padding;
     char *course_codes;
     char *course_info;
     char *course_names;

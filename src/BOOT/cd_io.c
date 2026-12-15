@@ -39,10 +39,6 @@ unsigned char g_boot_cd_toc_track = 0;    /* BCD track for CdlGetTD; 0: the lead
 int g_boot_cd_toc_mode = 0;                /* CdlSetmode parameter */
 int g_boot_cd_toc_loc = 0x200;             /* CdlSetloc parameter: 00:02:00, the first sector */
 extern struct Toc g_boot_cd_toc_entries[104];
-int cd_reset_disc_state(void);
-unsigned int bcd_to_uint(unsigned int bcd);
-unsigned int uint_to_bcd(unsigned int value);
-void cd_issue_cmd(int com, int param);
 
 static void cd_toc_sync_cb(unsigned char status, unsigned char *res)
 {

@@ -2,7 +2,7 @@
    packed tables that follow the header, each starting 4-byte aligned. */
 #include "system_dat_def.h"
 
-void *cd_load_file_retry(char *path, void *buf, int size, int out_len);
+void *cd_load_file_retry(char *path, void *buf, unsigned int size, unsigned int out_len);
 char *packed_str_at(char *table, int idx);
 char *packed_u16_list_at(char *table, int idx);
 

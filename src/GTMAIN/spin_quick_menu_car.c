@@ -11,15 +11,9 @@ void spin_quick_menu_car(void)
 
 /* Car and course labels above the race menu. */
 
-char *strip_arcade_course_prefix(char *name);
-int menu_palette_color(int index, int level);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int face, char *text, int spacing);
-int car_name_by_index(int car_index);
 void font_set_face(int font);
-void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
-int course_name_by_index(int course_index);
 
 void draw_race_menu_names(int ot, int x, int y, int shade, int show_course)
 {

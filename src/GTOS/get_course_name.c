@@ -1,5 +1,6 @@
+#include "gt_config.h"
 #include "system_dat.h"
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 /* Course name: entry N of the length-prefixed course name list, past its length byte. */
 char *pstr_skip(char *p, int count);
 

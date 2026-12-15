@@ -1,4 +1,5 @@
 /* Memory-card screen with externally defined caption strings. */
+#include "gt_config.h"
 #define GTOS_MC_JOINED
 #define GTMAIN_EXTERNAL_MC_STRINGS
 extern char k_gtos_mc_title_save_replay_jp[];
@@ -52,21 +53,14 @@ extern char k_gtos_mc_jp_str_deleting[];
 extern char k_gtos_mc_jp_str_renaming[];
 #include "mc_screen.c"
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "mc_set_file.inc"
 
 /* File parameters for saving or loading the game data on a memory card. */
 #include "mcfile.h"
 #include "gt_crt.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-char mc_game_data_title[20] = {
-    0xa3, 0xc7, 0xa3, 0xd4, 0xa5, 0xb2, 0xa1, 0xbc, 0xa5, 0xe0, 0xa5, 0xc7, 0xa1, 0xbc, 0xa5, 0xbf,
-    0x00, 0x00, 0x00, 0x00,
-};
-#else
 #include "gtmain_memcard_data_jp.h"
-#endif
 extern char g_gtmain_menu_work_area[];
 
 static void mc_prepare_game_data_jp(int is_load, void (*vsync_func)(void), void (*draw_func)(int, int, int, int))

@@ -1,4 +1,4 @@
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 const char g_lic_crs_testline[12] = "testline";
 const char g_lic_car_amian[8] = "amian";
 const char g_lic_crs_HSR_lisence[12] = "HSR_lisence";
@@ -189,7 +189,7 @@ const char g_lic_car_dvpgn[8] = "dvpgn";
 const char g_lic_car_vgrfn[8] = "vgrfn";
 #endif
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 const char *g_lic_desc_0_0[8] = { g_lic_hint_000, g_lic_hint_001, g_lic_hint_002, g_lic_hint_003, g_lic_hint_004, g_lic_hint_005, g_lic_hint_006, 0 };
 const char *g_lic_desc_0_1[8] = { g_lic_hint_007, g_lic_hint_008, g_lic_hint_009, g_lic_hint_010, g_lic_hint_011, g_lic_hint_012, g_lic_hint_013, 0 };
 const char *g_lic_desc_0_2[8] = { g_lic_hint_014, g_lic_hint_015, g_lic_hint_016, g_lic_hint_017, g_lic_hint_018, g_lic_hint_019, g_lic_hint_020, 0 };
@@ -222,7 +222,7 @@ struct LicenseTestInfo g_lic_tests_b[8] = {
         36000,
         g_lic_car_ademn,
         g_lic_crs_TC_lisence,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         0,
 #else
         g_lic_desc_0_0,
@@ -234,7 +234,7 @@ struct LicenseTestInfo g_lic_tests_b[8] = {
         27000,
         g_lic_car_mgntn,
         g_lic_crs_TC_lisence,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         1,
 #else
         g_lic_desc_0_1,
@@ -243,14 +243,14 @@ struct LicenseTestInfo g_lic_tests_b[8] = {
     },
     {
         2,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         30000,
 #else
         29000,
 #endif
         g_lic_car_hdeln,
         g_lic_crs_DF_lisence,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         2,
 #else
         g_lic_desc_0_2,
@@ -262,7 +262,7 @@ struct LicenseTestInfo g_lic_tests_b[8] = {
         26000,
         g_lic_car_ns15n,
         g_lic_crs_DF_lisence,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         3,
 #else
         g_lic_desc_0_3,
@@ -274,7 +274,7 @@ struct LicenseTestInfo g_lic_tests_b[8] = {
         25000,
         g_lic_car_mgntn,
         g_lic_crs_DF_lisence,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         4,
 #else
         g_lic_desc_0_4,
@@ -286,7 +286,7 @@ struct LicenseTestInfo g_lic_tests_b[8] = {
         28000,
         g_lic_car_mftnn,
         g_lic_crs_HSR_lisence,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         5,
 #else
         g_lic_desc_0_5,
@@ -298,7 +298,7 @@ struct LicenseTestInfo g_lic_tests_b[8] = {
         27000,
         g_lic_car_ns15n,
         g_lic_crs_HSR_lisence,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         6,
 #else
         g_lic_desc_0_6,
@@ -310,7 +310,7 @@ struct LicenseTestInfo g_lic_tests_b[8] = {
         82000,
         g_lic_car_amian,
         g_lic_crs_testline,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         7,
 #else
         g_lic_desc_0_7,
@@ -325,7 +325,7 @@ struct LicenseTestInfo g_lic_tests_a[8] = {
         34000,
         g_lic_car_tspnn,
         g_lic_crs_DF_lisence_2,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         8,
 #else
         g_lic_desc_1_0,
@@ -337,7 +337,7 @@ struct LicenseTestInfo g_lic_tests_a[8] = {
         26000,
         g_lic_car_tspnn,
         g_lic_crs_autumn_license,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         9,
 #else
         g_lic_desc_1_1,
@@ -349,7 +349,7 @@ struct LicenseTestInfo g_lic_tests_a[8] = {
         44000,
         g_lic_car_afd7n,
         g_lic_crs_gv1_license,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         10,
 #else
         g_lic_desc_1_2,
@@ -361,7 +361,7 @@ struct LicenseTestInfo g_lic_tests_a[8] = {
         39000,
         g_lic_car_nr34n,
         g_lic_crs_TMt_lisence,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         11,
 #else
         g_lic_desc_1_3,
@@ -373,7 +373,7 @@ struct LicenseTestInfo g_lic_tests_a[8] = {
         32000,
         g_lic_car_hpnvn,
         g_lic_crs_gv2_license,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         12,
 #else
         g_lic_desc_1_4,
@@ -385,7 +385,7 @@ struct LicenseTestInfo g_lic_tests_a[8] = {
         27000,
         g_lic_car_tmr2n,
         g_lic_crs_DF_lisence_3,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         13,
 #else
         g_lic_desc_1_5,
@@ -397,7 +397,7 @@ struct LicenseTestInfo g_lic_tests_a[8] = {
         33000,
         g_lic_car_sipbn,
         g_lic_crs_gv4_license,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         14,
 #else
         g_lic_desc_1_6,
@@ -409,7 +409,7 @@ struct LicenseTestInfo g_lic_tests_a[8] = {
         68000,
         g_lic_car_tspnn,
         g_lic_crs_gv3_license,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         15,
 #else
         g_lic_desc_1_7,
@@ -424,7 +424,7 @@ struct LicenseTestInfo g_lic_tests_ia[8] = {
         67000,
         g_lic_car_vgrfn,
         g_lic_crs_testline,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         16,
 #else
         g_lic_desc_2_0,
@@ -436,7 +436,7 @@ struct LicenseTestInfo g_lic_tests_ia[8] = {
         90000,
         g_lic_car_dvpgn,
         g_lic_crs_highway,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         17,
 #else
         g_lic_desc_2_1,
@@ -448,7 +448,7 @@ struct LicenseTestInfo g_lic_tests_ia[8] = {
         123000,
         g_lic_car_vgrfn,
         g_lic_crs_circuit,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         18,
 #else
         g_lic_desc_2_2,
@@ -457,14 +457,14 @@ struct LicenseTestInfo g_lic_tests_ia[8] = {
     },
     {
         3,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         84000,
 #else
         83000,
 #endif
         g_lic_car_dvpgn,
         g_lic_crs_test_in2,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         19,
 #else
         g_lic_desc_2_3,
@@ -476,7 +476,7 @@ struct LicenseTestInfo g_lic_tests_ia[8] = {
         84000,
         g_lic_car_vgrfn,
         g_lic_crs_autumn,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         20,
 #else
         g_lic_desc_2_4,
@@ -488,7 +488,7 @@ struct LicenseTestInfo g_lic_tests_ia[8] = {
         93000,
         g_lic_car_dvpgn,
         g_lic_crs_mountain,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         21,
 #else
         g_lic_desc_2_5,
@@ -497,14 +497,14 @@ struct LicenseTestInfo g_lic_tests_ia[8] = {
     },
     {
         3,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         134000,
 #else
         131000,
 #endif
         g_lic_car_vgrfn,
         g_lic_crs_outbahn,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         22,
 #else
         g_lic_desc_2_6,
@@ -516,7 +516,7 @@ struct LicenseTestInfo g_lic_tests_ia[8] = {
         119000,
         g_lic_car_dvpgn,
         g_lic_crs_rev_circuit,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         23,
 #else
         g_lic_desc_2_7,

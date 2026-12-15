@@ -1,7 +1,8 @@
+#include "gt_config.h"
 #include "gtmenu_internal.h"
 
-extern const char card_checking_msg[];
-extern const char please_wait_msg[];
+extern const char card_checking_msg[36];
+extern const char please_wait_msg[24];
 
 int save_load_draw_checking(int ot)
 {
@@ -10,7 +11,7 @@ int save_load_draw_checking(int ot)
     return save_load_darken_choices(ot);
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "save_load_state.h"
 
 const char load_notfound_htm[20] = "load-notfound.htm";

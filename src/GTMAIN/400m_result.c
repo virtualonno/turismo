@@ -1,4 +1,5 @@
-#ifdef VERSION_WEST
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 #include "gt_screen_descriptor.h"
 extern struct GTScreenDescriptor speed_test_results_screen;
 int arc_result_menu(int new_record, int rank, int lap_records, int total_records, int laps, int lap_count, int total, int mode, int theme_color, int give_machine);

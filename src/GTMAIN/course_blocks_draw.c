@@ -8,28 +8,28 @@
 #include "race_font.h"
 
 typedef struct {
-    int lead_padding[2];
+    unsigned char pad_8[8];
     unsigned char *tex;
     CourseBlock *block[1];
 } CourseRenderData;
 
 typedef struct CourseCtx {
-    char before_frame_padding[0x20];
+    char pad_0[0x20];
     unsigned short frame;
-    char before_pos_padding[0x2c - 0x22];
+    char pad_1[0x2c - 0x22];
     int x, y, z;
-    char before_matrix_padding[0x40 - 0x38];
+    char pad_2[0x40 - 0x38];
     MATRIX m;
-    char before_corners_padding[0xb8 - 0x60];
+    char pad_3[0xb8 - 0x60];
     SVECTOR corner[8];
-    char before_light_matrix_padding[0x360 - 0xf8];
+    char pad_4[0x360 - 0xf8];
     MATRIX lm;
     long lv[3];
-    char pad38c[0x398 - 0x38c];
+    char pad_5[0x398 - 0x38c];
     short half_cam_sin;
     short half_cam_cos;
     int mode;
-    char before_fog_lut_padding[0x3ac - 0x3a0];
+    char pad_6[0x3ac - 0x3a0];
     unsigned short *fog_lut;
     unsigned char *tex;
     unsigned int *ot;
@@ -37,7 +37,7 @@ typedef struct CourseCtx {
 } CourseCtx;
 
 typedef struct {
-    char before_angle_padding[0x86];
+    char pad_7[0x86];
     unsigned short angle;
 } CourseCar;
 
@@ -47,7 +47,7 @@ void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod);
 void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod);
 void font_printf(int ot, int x, int y, char *fmt, ...);
 void font_set_face(int font);
-void gte_set_rot_neg_y(unsigned int *mat);
+void gte_set_rot_neg_y(void *mat);
 void gte_load_clip_planes(unsigned int *ctx);
 unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 

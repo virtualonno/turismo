@@ -15,6 +15,7 @@ void tex_table_load_tims(struct TexList *list)
     for (i = 0; i < list->count; i++) {
         name = (char *)(i * 20 + (int)list);
         name += 4;
+        /* kept: keeps i * 20 live so GCC 2.7.2 preserves original IV multiply and register coloring. */
         __asm__ ("" : : "r" (name), "r" (i * 20));
         slot = &((struct TexSlot *)g_gtmain_tex_slot_array_ptr)[i];
         crt_strcpy(slot->name, name);

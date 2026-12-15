@@ -18,7 +18,7 @@ int mc_io_create_file(int name, int blocks)
 
 typedef struct {
     int type;
-    char before_name_padding[6];
+    char pad_0[6];
     char name[22];
 } Entry;
 

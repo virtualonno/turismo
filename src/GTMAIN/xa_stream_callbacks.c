@@ -3,7 +3,7 @@
 
 /* XA streaming: install the stream's CD sync and ready callbacks. */
 
-extern u_char g_cd_lz_abort;
+extern unsigned char g_cd_lz_abort;
 
 void xa_set_cd_callbacks(void)
 {
@@ -90,7 +90,7 @@ int gtmain_xa_check_end(CdlLOC *loc)
     return state;
 }
 
-int cd_reset_disc_state(void);
+void cd_reset_disc_state(void);
 
 void xa_handle_disc_error(u_char intr, int flags)
 {

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_physics.h"
 #include "total_time.h"
 #include "lap_times.h"
@@ -18,7 +19,7 @@ void update_race_timers(void)
     if (limit == 0)
         limit = 100;
     if (count < limit) {
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
         set_total_time(g_gtmain_race_clock_ticks);
         set_current_lap_time(g_gtmain_race_clock_ticks - player->phys.lap_start_time);
 #else
@@ -40,12 +41,12 @@ void update_race_timers(void)
 void draw_lap_time_banner(void)
 {
     int frames;
-    int v2;
+    int style_idx;
 
     frames = lap_time_display_frames;
     if (frames != 0) {
-        v2 = g_gtmain_lap_banner_style_idx;
-        draw_lap_record_banner(v2, g_gtmain_lap_time_text_buf);
+        style_idx = g_gtmain_lap_banner_style_idx;
+        draw_lap_record_banner(style_idx, g_gtmain_lap_time_text_buf);
     }
 }
 

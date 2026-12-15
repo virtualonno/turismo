@@ -6,11 +6,11 @@ typedef struct {
     unsigned int mask;
     unsigned int diff;
     unsigned char types[8];
-    unsigned char before_counts_padding[64];
+    unsigned char pad_0[64];
     unsigned char counts[16];
 } ControllerPortPollState;
 
-extern char g_gtmenu_pad_latched_buf[];
+extern unsigned char g_gtmenu_pad_latched_buf[];
 int pad_scan_ports(PadMgr *mgr);
 
 unsigned int pad_poll_all(void)

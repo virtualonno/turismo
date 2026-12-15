@@ -4,6 +4,7 @@
 #include <libgpu.h>
 #include "disp_state.h"
 #include "gtmenu_internal.h"
+#include "region.h"
 
 extern MenuVideoMode k_gtmenu_video_modes[];
 
@@ -44,11 +45,7 @@ void disp_set_video_mode(int flags)
         if (flags & 8)
             video->disp[i].isinter = 1;
         if (flags & 0x20) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-            if (mode == 7 || mode == 37)
-#else
-            if (mode == 6)
-#endif
+            if (IS_SCREEN_Y_16_MODE(mode))
                 video->disp[i].screen.y = 16;
             else
                 video->disp[i].screen.y = 24;

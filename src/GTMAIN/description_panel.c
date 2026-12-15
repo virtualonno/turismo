@@ -1,8 +1,9 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "race_font.h"
 
 void *add_draw_area(unsigned int *ot, unsigned int offset, unsigned int top_left, unsigned int bottom_right);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void font_set_face(int font);
 void font_set_tint(unsigned int);
 #else
@@ -13,7 +14,7 @@ void draw_description_panel(int ot, int text)
 {
     int y;
     int offset;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int packed;
 
     y = 64;

@@ -18,7 +18,7 @@ void car_model_half_extents(char *model, char *out)
     int min_z;
     int max_z;
     if (model != 0) {
-        bounds = (struct Model *)((struct CarSlotData *)model)->size;
+        bounds = (struct Model *)((struct CarSlotData *)(void *)model)->size;
         shift = bounds->shift;
         min_z = bounds->bbox_min.vz;
         max_z = bounds->bbox_max.vz;

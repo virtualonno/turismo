@@ -1,6 +1,7 @@
 /* Per-car physics state and suspension parameters. */
 #ifndef GTMAIN_CAR_PHYSICS_H
 #define GTMAIN_CAR_PHYSICS_H
+#include "gt_config.h"
 
 #include "psx_hw.h"
 #include "ai_params.h"
@@ -85,7 +86,6 @@ typedef struct {
     short front_half_track;
     short rear_half_track;
     unsigned char physics_mode;
-    char pad1d;
     short cg_track_ratio;       /* lateral load transfer ratio (CG height / track) */
     short cg_wheelbase_ratio;   /* longitudinal load transfer ratio (CG height / wheelbase) */
     short ride_height;
@@ -115,7 +115,6 @@ typedef struct {
     int turbo_spool_rate[2];
     int turbo_scale[2];
     short has_turbo;
-    short after_has_turbo_padding;
     SuspSpec susp_f;
     SuspSpec susp_r;
     int top_speed;
@@ -258,11 +257,11 @@ typedef struct CarPhys {
     /* Physics coordinates put height in the third component. */
     int pos[3];
     short axis_x[3];
-    short pad4e;
+    unsigned char pad_0[2];
     short axis_y[3];
     short axis_y_align;
     short axis_z[3];
-    short pad5e;
+    unsigned char pad_1[2];
     int body_pos[3];
     short body_axis_x[3];
     short body_axis_x_align;
@@ -385,7 +384,6 @@ typedef struct CarSlot {
     struct CarSlot *next;       /* the championship standings list */
     int flags;
     short entry;                /* index of the car's race entry */
-    char after_entry_align[2];
     int track_pos;
     short ctrl_type;
     short driver; /* 0 computer, 1 and 2 the players, 3 the ghost */
@@ -404,7 +402,6 @@ typedef struct CarSlot {
     signed char turbo_voice_handle;
     unsigned short skid_volume_sum;
     short camera_visibility;
-    char after_camera_visibility_align[2];
     RenderPose pose[2];        /* [0] chassis pose (0x8b4), [1] body pose (0x8dc) */
     Vec3i old_pos;
     Vec3i delta;               /* 0x910: frame-to-frame render position delta */
@@ -453,7 +450,7 @@ typedef struct {
     signed char reverse_cmd;    /* nonzero asks for reverse (gear 0) */
     unsigned char clutch_cmd;   /* 1 engages clutch in car_calc_drivetrain */
     signed char shift_cmd;      /* manual shift input: >0 up, <0 down */
-    unsigned char reserved;
+    unsigned char pad_2[1];
 } CarCtrlScratch;
 
 /* The scratchpad (0x1f800000) during a physics step. */
@@ -466,8 +463,8 @@ typedef struct {
 #define PHYS_SCRATCH ((PhysScratch *)PSX_SCRATCHPAD_ADDR)
 
 #define DIV4096(x) ({ int _t = (x); if (_t < 0) _t += 4095; _t >> 12; })
-#define MUL_FX12(a, b) ({ long long _p = (long long)(a) * (b); if (_p < 0) _p += 4095; (int)(_p >> 12); })
-#define MUL_FX16(a, b) ({ long long _p = (long long)(a) * (b); if (_p < 0) _p += 65535; (int)(_p >> 16); })
+#define MUL_FX12(a, b) ({ long long _p_mfx12 = (long long)(a) * (b); if (_p_mfx12 < 0) _p_mfx12 += 4095; (int)(_p_mfx12 >> 12); })
+#define MUL_FX16(a, b) ({ long long _p_mfx16 = (long long)(a) * (b); if (_p_mfx16 < 0) _p_mfx16 += 65535; (int)(_p_mfx16 >> 16); })
 
 void car_reset_wheels(CarPhys *car);
 void car_reset_tires(CarPhys *car);
@@ -482,7 +479,7 @@ int solve_wheel_suspension(CarPhys *car, WheelPhys *wheel, int comp,
                           SuspSpec *spec, int *air_count);
 void step_car_dynamics(CarSlot *cars, int count);
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 int car_select_gear(CarPhys *car, signed char *ctrl, int hold_shift);
 #else
 int car_select_gear(CarPhys *car, signed char *ctrl);

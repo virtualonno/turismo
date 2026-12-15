@@ -1,10 +1,11 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gt_crt.h"
 #include "carcade.h"
 #include "gtos_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtos_localized_course_str_buf[];
 #endif
 
@@ -22,7 +23,7 @@ void shell_load_arcade2_assets(int replay)
     if (replay)
         index = 5;
 
-    archive = cd_load_file_retry((char *)crt_getenv((int)"arcade2.file"), (int)g_gtos_arcade_archive_buf, 0, 0);
+    archive = (int)cd_load_file_retry((char *)crt_getenv((int)"arcade2.file"), g_gtos_arcade_archive_buf, 0, 0);
     arc_unpack_entry(archive, index, (int)g_gtos_p1_car_model_buf, 0);
     load_tim((int *)g_gtos_p1_car_model_buf, 0xff0300, -1, 0x300, -1, 1);
     arc_unpack_entry(archive, 0, (int)g_gtos_p1_car_model_buf, 0);
@@ -39,13 +40,13 @@ void shell_load_arcade2_assets(int replay)
     }
     arc_unpack_entry(archive, 2, (int)g_gtos_p1_car_model_buf, 0);
     car_model_relocate(g_gtos_p1_car_model_buf, 21);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     index = (*(unsigned char *)&g_gtos_us_selected_language + 1) * 2;
     arc_unpack_entry(archive, index + 8, (int)g_gtos_localized_course_str_buf, 0);
     arc_unpack_entry(archive, index + 9, (int)g_gtos_loc_strings_buf, 0);
 #endif
     if (replay)
-        cd_load_file_retry("replay.dat", (int)g_gtos_arcade_archive_buf, 0, 0);
+        cd_load_file_retry("replay.dat", g_gtos_arcade_archive_buf, 0, 0);
 }
 
 void option_screen_run(void)

@@ -16,20 +16,20 @@
     : : "r"(val))
 
 typedef struct CourseBlockCam {
-    char lead_padding[0x28];
+    char pad_0[0x28];
     short scale;
     short shift;
     int x, y, z;
     SVECTOR org;
     MATRIX m;
     MATRIX sm;
-    char before_light_matrix_padding[0x360 - 0x80];
+    char pad_1[0x360 - 0x80];
     MATRIX lm;
     long lv[3];
 } CourseBlockCam;
 
 typedef struct CourseBlockTarget {
-    char lead_padding[0x2c];
+    char pad_2[0x2c];
     int w;
     int x, y, z;
 } CourseBlockTarget;
@@ -144,7 +144,7 @@ void setup_course_block_matrix(CourseBlockCam *c, CourseBlockTarget *t)
     GTE_SET_V0_XY_Z((fx & 0xffff) | (fz << 16), fy);
     u0 = lt[0];
     u1 = lt[1];
-    light = (volatile int *)lm;
+    light = (int *)lm;
     GTE_RTV0();
     dx = (tx - u0) >> 20;
     dy = (ty - u1) >> 20;

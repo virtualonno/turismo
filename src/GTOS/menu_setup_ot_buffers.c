@@ -4,7 +4,7 @@
 extern char g_gtmain_shared_kanji_cache[];
 extern char g_gtmain_shared_kanji_cache_end[];
 asm("\t.extern\tg_gtmain_shared_kanji_cache_end, 1\n");
-void ot_init_buffers();
+void ot_init_buffers(u_long *ot0, u_long *ot1, unsigned int limit);
 
 void menu_setup_ot_buffers(void)
 {

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
 #include "carinfo.h"
 #include "region.h"
@@ -26,10 +27,10 @@ const char k_gtmenu_drivetrain_mr_str[4] = "MR";
 const char k_gtmenu_drivetrain_4wd_str[4] = "4WD";
 const char k_gtmenu_drivetrain_ff_str[4] = "FF";
 const char k_gtmenu_drivetrain_fr_str[4] = "FR";
-extern char *drive_type_names[];
+extern char *drive_type_names[5];
 extern int carinfo_blink_timer;
 extern short g_gtmenu_carinfo_car_weight;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmenu_loc_price_label[];
 extern char g_gtmenu_loc_drivetrain_label[];
 int convert_ps_to_hp(int power);
@@ -55,11 +56,12 @@ typedef union {
     int w[2];
 } CarInfoOverlayBox;
 
+/* Overlays the dealership or garage car's color name, price, drivetrain, power, weight, manufacturer logo, and purchase/color availability boxes. */
 void carinfo_draw_overlay(void)
 {
     int ot = get_front_ot();
     CarDbEntry *car = ((CarListItem *)carinfo_item)->entry.car;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     char *hp_unit;
     char *wt_unit;
 #endif
@@ -69,7 +71,7 @@ void carinfo_draw_overlay(void)
     int y;
     int dy = 30;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (is_imperial_units()) {
         hp_unit = g_gtmenu_loc_power_unit_label;
         wt_unit = k_gtmenu_unit_lb_ptr;
@@ -108,7 +110,7 @@ void carinfo_draw_overlay(void)
         }
         menu_font_set_color(col);
         menu_font_select(MENU_FONT_16);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         menu_font_draw_text(ot, 0x6c, y, g_gtmenu_loc_price_label);
         x = menu_font_measure_text(0, g_gtmenu_loc_price_label) + 0x7c;
 #else
@@ -126,7 +128,7 @@ void carinfo_draw_overlay(void)
     menu_font_select(MENU_FONT_24);
     x = 0x6c;
     y += dy;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     crt_sprintf_gtos_alias(buf, "%s %s", g_gtmenu_loc_drivetrain_label, drive_type_names[car->drivetrain]);
 #else
     crt_sprintf_gtos_alias(buf, "TYPE %s", drive_type_names[car->drivetrain]);
@@ -134,7 +136,7 @@ void carinfo_draw_overlay(void)
     menu_font_draw_text(ot, x, y, buf);
 
     y += dy;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (*(unsigned char *)&carinfo_mode < 2) {
         crt_sprintf_gtos_alias(buf, "%d%s", convert_ps_to_hp(car->power), hp_unit);
     } else {
@@ -150,7 +152,7 @@ void carinfo_draw_overlay(void)
     menu_font_draw_text(ot, x, y, buf);
 
     y += dy;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (*(unsigned char *)&carinfo_mode < 2) {
         crt_sprintf_gtos_alias(buf, "%d%s\n", convert_weight_units(car->mass), wt_unit);
     } else {
@@ -254,7 +256,7 @@ int carinfo_command(void)
         handled = 1;
     } else if (strcmp(command, "CARINFO_MORE") == 0) {
         menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         carinfo_more_open(&carinfo_car.code, carinfo_return_page, 0);
 #else
         carinfo_more_open_jp(&carinfo_car, carinfo_return_page, 0);
@@ -287,7 +289,6 @@ int carinfo_command(void)
     return handled;
 }
 
-/* kept: the definition takes unsigned short; that prototype compiles differently here */
 void carinfo_draw(int ot);
 void draw_game_day(int ot);
 
@@ -345,38 +346,32 @@ void car_preview_set_viewport(unsigned short *viewport);
 void carinfo_draw(int ot)
 {
     PackedScreenBox view = { (PackedScreenPoint){{150, 55}}, (PackedScreenPoint){{458, 242}} };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     PackedScreenBox more_box, values;
 
     values.p0.s.x = 448;
-#ifdef VERSION_EU
-    values.p0.s.y = 338;
+    values.p0.s.y = 322 + PAL_Y_OFFSET;
     values.p1.s.x = 517;
-    values.p1.s.y = 407;
-#else
-    values.p0.s.y = 322;
-    values.p1.s.x = 517;
-    values.p1.s.y = 391;
-#endif
+    values.p1.s.y = 391 + PAL_Y_OFFSET;
     more_box = values;
 #endif
     carinfo_draw_overlay();
     car_preview_set_viewport((unsigned short *)&view);
-    car_preview_draw(0);
-#if defined(VERSION_US) || defined(VERSION_EU)
+    menu_car_preview_draw(0);
+#if GT_LOCALE_WEST
     if (carinfo_no_more != 0) {
         darken_box(ot, (int)&more_box, 96);
     }
 #endif
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 /* Car-info screen: whether MORE has nothing to show (no more-info page, not on a maker's special page). */
 int car_has_more_info(const char *code);
 
 int carinfo_more_unavailable(const char *name)
 {
-#ifdef VERSION_US
+#if GT_LOCALE_US
     unsigned short page = g_gtmenu_eu_active_event_handler;
 #else
     unsigned short page = g_gtmenu_eu_cur_page_id;
@@ -393,7 +388,7 @@ int carinfo_more_unavailable(const char *name)
 
 /* Car-info screen: open it for a list page's car offer; also the screen's state. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char carinfo_no_more = 0;
 #endif
 char carinfo_active = 0;
@@ -408,7 +403,7 @@ char *drive_type_names[5] = {
 int carinfo_blink_timer = 0;   /* frames, 0..55 */
 void page_open_carinfo(int page_id);
 void carinfo_event(MenuEvent *event);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int carinfo_more_unavailable(const char *name);
 #endif
 struct MenuCarRequest;
@@ -421,87 +416,83 @@ int get_car_color_name(int car, int code, CarinfDb *db);
 int carinfo_open_list(CarListItem *item, int return_page)
 {
     int db_base;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
-    int v6;
-    int v9;
-    int v8;
-    int v10;
+    int car_entry;
+    int carcode_idx;
+    int color_count;
+    int color_table;
+    int color_idx;
+    int color_names;
+    int idx;
+    int color_name;
     int gear_chart[18];
-    unsigned short v11;
+    unsigned short prev_page;
 
     db_base = car_db_get_base();
-    v2 = (int)item->entry.car;
+    car_entry = (int)item->entry.car;
     carinfo_return_page = return_page;
     carinfo_item = (int)item;
     crt_memset((int)g_gtmenu_carinfo_confirm_text, 0, 0x80);
     carinfo_active = 1;
     carinfo_mode = 1;
     crt_memset(&carinfo_car, 0, sizeof(carinfo_car));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     {
-        int unavailable = carinfo_more_unavailable(v2);
+        int unavailable = carinfo_more_unavailable(car_entry);
         int car = (int)item->entry.car;
         carinfo_no_more = unavailable;
-        v3 = find_carcode_index(car);
+        carcode_idx = find_carcode_index(car);
     }
 #else
-    v3 = find_carcode_index((int)item->entry.car);
+    carcode_idx = find_carcode_index((int)item->entry.car);
 #endif
-    v4 = get_car_color_count_gtmenu(v3);
-    v5 = get_car_color_table(v3);
-    v6 = find_car_color_by_key(item->color, v5);
-    if (v6 >= v4 || v6 < 0) {
-        v6 = 0;
+    color_count = get_car_color_count_gtmenu(carcode_idx);
+    color_table = get_car_color_table(carcode_idx);
+    color_idx = find_car_color_by_key(item->color, color_table);
+    if (color_idx >= color_count || color_idx < 0) {
+        color_idx = 0;
     }
-    car_preview_set_color_gtmenu(0, v6);
-    carinfo_car.code = (short)(item->index + 1 | v6 << 0xc);
-    v8 = 0;
-    if (v4 > 0) {
-        v9 = (int)g_gtmenu_carinfo_color_names;
+    car_preview_set_color_gtmenu(0, color_idx);
+    carinfo_car.code = (short)(item->index + 1 | color_idx << 0xc);
+    idx = 0;
+    if (color_count > 0) {
+        color_names = (int)g_gtmenu_carinfo_color_names;
         do {
-            v10 = get_car_color_name(carinfo_car.code & 0xfff, find_car_color_code(v8, v5) << 0x18 >> 0x18, db_base);
-            crt_strcpy((v8 << 6) + v9, v10);
-            ++v8;
-        } while (v8 < v4);
+            color_name = get_car_color_name(carinfo_car.code & 0xfff, find_car_color_code(idx, color_table) << 0x18 >> 0x18, db_base);
+            crt_strcpy((idx << 6) + color_names, color_name);
+            ++idx;
+        } while (idx < color_count);
     }
     build_tuned_car_spec((int)g_gtmenu_carinfo_car_spec, (int)&carinfo_car, db_base);
     compute_car_dyno_and_gears((int)g_gtmenu_carinfo_car_spec, (int)&gear_chart, (int)g_gtmenu_carinfo_perf_stats);
-    v11 = *(unsigned short *)&g_gtmenu_cur_page_id;
+    prev_page = *(unsigned short *)&g_gtmenu_cur_page_id;
     g_gtmenu_active_event_handler = (int)carinfo_event;
     *(short *)&g_gtmenu_cur_page_id = CARINFO_PAGE;
-    *(short *)&g_gtmenu_prev_page_id = v11;
+    *(short *)&g_gtmenu_prev_page_id = prev_page;
     page_open_carinfo(return_page);
     car_preview_open_gtmenu((struct MenuCarRequest *)carinfo_item, g_gtmenu_carinfo_model_rect, 0, 0);
     car_preview_set_dirt(0);
-    return car_logo_load(v2);
+    return car_logo_load(car_entry);
 }
 
 /* Car-info screen: open it for a car by its database index (colour in the top 4 bits). */
 
 void carinfo_open_car(unsigned short car_id, int return_page)
 {
-    int v4;
-    int v2;
-    int v7;
-    int v8;
-    int v9;
-    int v10;
-    int v13;
+    int car_entry;
+    int db_base;
+    int carcode_idx;
+    int color_count;
+    int color_table;
+    int idx;
+    int color_name;
     int gear_chart[18];
-    unsigned short v14;
+    unsigned short prev_page;
 
-    v4 = (int)car_db_get_table(13)->entries;
-    v2 = car_db_get_base();
-#if defined(VERSION_US) || defined(VERSION_EU)
-    v4 += (car_id & 0xfff) * 424;
-#else
-    v4 += (car_id & 0xfff) * 448;
-#endif
+    car_entry = (int)car_db_get_table(13)->entries;
+    db_base = car_db_get_base();
+    car_entry += (car_id & 0xfff) * CAR_RECORD_SIZE;
     g_gtmenu_carinfo_dealer_offer.kind = 0;
-    g_gtmenu_carinfo_dealer_offer.entry.car = (CarDbEntry *)v4;
+    g_gtmenu_carinfo_dealer_offer.entry.car = (CarDbEntry *)car_entry;
     if (g_gtmenu_carinfo_dealer_offer.entry.car->price == 0) {
         g_gtmenu_carinfo_dealer_offer.not_for_sale = 1;
     } else {
@@ -515,31 +506,31 @@ void carinfo_open_car(unsigned short car_id, int return_page)
     carinfo_mode = 0;
     crt_memset(&carinfo_car, 0, sizeof(carinfo_car));
     carinfo_car.code = (short)((car_id & 0xfff) + 1);
-#if defined(VERSION_US) || defined(VERSION_EU)
-    carinfo_no_more = carinfo_more_unavailable(v4);
+#if GT_LOCALE_WEST
+    carinfo_no_more = carinfo_more_unavailable(car_entry);
 #endif
-    v7 = find_carcode_index(v4);
-    v8 = get_car_color_count_gtmenu(v7);
-    v9 = get_car_color_table(v7);
-    v10 = 0;
-    if (v8 > 0) {
+    carcode_idx = find_carcode_index(car_entry);
+    color_count = get_car_color_count_gtmenu(carcode_idx);
+    color_table = get_car_color_table(carcode_idx);
+    idx = 0;
+    if (color_count > 0) {
         do {
-            v13 = get_car_color_name((car_id & 0xfff) + 1, find_car_color_code(v10, v9) << 0x18 >> 0x18, v2);
-            crt_strcpy((v10 << 6) + (int)g_gtmenu_carinfo_color_names, v13);
-            ++v10;
-        } while (v10 < v8);
+            color_name = get_car_color_name((car_id & 0xfff) + 1, find_car_color_code(idx, color_table) << 0x18 >> 0x18, db_base);
+            crt_strcpy((idx << 6) + (int)g_gtmenu_carinfo_color_names, color_name);
+            ++idx;
+        } while (idx < color_count);
     }
     car_preview_set_color_gtmenu(0, car_id >> 0xc);
-    build_tuned_car_spec((int)g_gtmenu_carinfo_car_spec, (int)&carinfo_car, v2);
+    build_tuned_car_spec((int)g_gtmenu_carinfo_car_spec, (int)&carinfo_car, db_base);
     compute_car_dyno_and_gears((int)g_gtmenu_carinfo_car_spec, (int)&gear_chart, (int)g_gtmenu_carinfo_perf_stats);
-    v14 = *(unsigned short *)&g_gtmenu_cur_page_id;
+    prev_page = *(unsigned short *)&g_gtmenu_cur_page_id;
     g_gtmenu_active_event_handler = (int)carinfo_event;
     *(short *)&g_gtmenu_cur_page_id = CARINFO_PAGE;
-    *(short *)&g_gtmenu_prev_page_id = v14;
+    *(short *)&g_gtmenu_prev_page_id = prev_page;
     page_open_carinfo(return_page);
     car_preview_open_gtmenu((struct MenuCarRequest *)carinfo_item, g_gtmenu_carinfo_model_rect, 0, 0);
     car_preview_set_dirt(0);
-    car_logo_load(v4);
+    car_logo_load(car_entry);
 }
 
 /* Car-info screen: open it for a car of the player's garage. */
@@ -569,7 +560,7 @@ int carinfo_open_garage(int slot, int return_page)
     code = car->code;
     g_gtmenu_carinfo_garage_item.kind = 0;
     carinfo_item = (int)&g_gtmenu_carinfo_garage_item;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     carinfo_active = 1;
     carinfo_return_page = return_page;
     g_gtmenu_carinfo_garage_item.index = slot;
@@ -620,17 +611,16 @@ int carinfo_open_garage(int slot, int return_page)
 }
 
 typedef struct {
-    unsigned char lead_padding[388];
+    unsigned char pad_0[388];
     unsigned int price;
 } CarInfoBuySpec;
 
 typedef struct {
-    unsigned char lead_padding[12];
+    unsigned char pad_1[12];
     CarInfoBuySpec *spec;
     int price;
 } CarInfoBuyOffer;
 
-long long __divdi3(long long, long long);
 
 int carinfo_buy_car(void)
 {
@@ -643,7 +633,7 @@ int carinfo_buy_car(void)
     if (money < price) {
         return 2;
     }
-    if (garage_add_car((int)car, (signed char)car_preview_get_color_gtmenu(0)) != 0) {
+    if (garage_add_car_entry((int)car, (signed char)car_preview_get_color_gtmenu(0)) != 0) {
         ret = 3;
     } else {
         if (car->price != 0) {

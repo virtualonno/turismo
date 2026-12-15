@@ -21,7 +21,7 @@ int tire_temperature_color(int temperature)
 }
 
 /* Race display: one tyre's temperature bar, filled in the colour of its temperature. */
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 void draw_tire_temperature_bar(int ot, int x, int y, int temperature_index)
 {
@@ -36,8 +36,8 @@ void draw_tire_temperature_bar(int ot, int x, int y, int temperature_index)
     draw_rect_poly(ot, rect, color);
 }
 
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(void *ot, unsigned short tpage);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 void draw_wheel_icon(unsigned int *ot, int x, int y, CarSlot *car)
 {

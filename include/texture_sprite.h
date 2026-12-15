@@ -4,7 +4,6 @@
 /* uvclut: u in bits 0-7, v in 8-15, CLUT in 16-31; wh: (h << 16) | w */
 typedef struct TextureSprite {
     short tpage;
-    unsigned short pad;
     unsigned int uvclut;
     unsigned short w;
     unsigned short h;
@@ -28,9 +27,9 @@ struct PolyFT4 {
 extern TextureSprite g_gtos_car_spinner_sprite;
 
 typedef struct {
-    unsigned char before_tpage_padding;
+    unsigned char used;
     unsigned char tpage;
-    unsigned char before_wh_padding[6];
+    unsigned char pad_02[6];
     unsigned int wh;
     unsigned int uv;
 } IconInfo;

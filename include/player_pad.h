@@ -56,7 +56,7 @@ typedef struct PlayerPad {
     signed char steer;
     unsigned char throttle;
     unsigned char brake;
-    unsigned char tail_padding[10];
+    unsigned char pad_0[10];
 } PlayerPad;
 
 #endif

@@ -7,7 +7,7 @@
 #include "texture_sprite.h"
 #include "options.h"
 
-extern int menu_screen_noop();
+extern int menu_screen_noop(void);
 extern int root_screen_update(void);
 extern int exit_screen_update(void);
 extern int root_screen_draw(void);
@@ -15,19 +15,19 @@ extern int root_screen_enter(void);
 extern int root_screen_return(void);
 extern int exit_screen_draw(void);
 extern int exit_screen_enter(void);
-extern char k_gtos_jp_opt_tire_damage_label[];
-extern char k_gtos_jp_opt_laps_label[];
-extern char k_gtos_jp_opt_handicap_label[];
-extern char k_gtos_jp_opt_music_label[];
-extern char k_gtos_jp_opt_effect_label[];
-extern char k_gtos_jp_opt_vibration_label[];
-extern char k_gtos_jp_opt_none_label[];
-extern char k_gtos_jp_opt_slow_label[];
-extern char k_gtos_jp_opt_fast_label[];
-extern char k_gtos_jp_opt_off_label[];
-extern char k_gtos_jp_opt_on_label[];
-extern char k_gtos_jp_opt_low_label[];
-extern char k_gtos_jp_opt_high_label[];
+extern char k_gtos_jp_opt_tire_damage_label[12];
+extern char k_gtos_jp_opt_laps_label[8];
+extern char k_gtos_jp_opt_handicap_label[12];
+extern char k_gtos_jp_opt_music_label[8];
+extern char k_gtos_jp_opt_effect_label[8];
+extern char k_gtos_jp_opt_vibration_label[28];
+extern char k_gtos_jp_opt_none_label[8];
+extern char k_gtos_jp_opt_slow_label[8];
+extern char k_gtos_jp_opt_fast_label[8];
+extern char k_gtos_jp_opt_off_label[4];
+extern char k_gtos_jp_opt_on_label[4];
+extern char k_gtos_jp_opt_low_label[4];
+extern char k_gtos_jp_opt_high_label[28];
 
 const char k_gtos_jp_opt_laps_free[8] = "FREE";
 const char k_gtos_jp_opt_laps_30[8] = "30 LAPS";
@@ -41,10 +41,10 @@ const char k_gtos_jp_opt_laps_2[8] = "2 LAPS";
 const char k_gtos_jp_opt_laps_1[8] = "1 LAP";
 
 TextureSprite g_gtos_car_banner_sprites[4] = {
-    { 0x1e, 0, 0x7ff80000u, 256, 48, (48 << 16) | 256 },
-    { 0x1e, 0, 0x7ff93000u, 256, 48, (48 << 16) | 256 },
-    { 0x1e, 0, 0x7ffa6000u, 256, 48, (48 << 16) | 256 },
-    { 0x1e, 0, 0x7ffb9000u, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0x7ff80000u, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0x7ff93000u, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0x7ffa6000u, 256, 48, (48 << 16) | 256 },
+    { 0x1e, 0x7ffb9000u, 256, 48, (48 << 16) | 256 },
 };
 
 struct GTScreenDescriptor g_gtos_root_screen = {

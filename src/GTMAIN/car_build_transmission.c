@@ -25,6 +25,7 @@ enum {
 
 struct LinearCurve;
 int curve_eval_i32(struct LinearCurve *, int);
+/* Derives Q12 total gear ratios, tire radii, reciprocal drivetrain inertia per gear, and auto-shift RPM thresholds from car specs. */
 void car_build_transmission(TransmissionCarSpec *car, Transmission *trans, EngineCurve *eng, int unused)
 {
     int i;
@@ -129,7 +130,7 @@ void car_build_transmission(TransmissionCarSpec *car, Transmission *trans, Engin
     }
 
     for (k = 0; k < 2; k++) {
-        Transmission *tp = (Transmission *)((k << 1) + (int)trans);
+        Transmission *tp = (Transmission *)((k << 1) + (unsigned long)trans);
         long long w = tp->wheel_inertia[0];
         long long sq = (long long)tp->inv_tire_radius[0] * tp->inv_tire_radius[0];
         short *dst = &tp->wheel_eff_mass[0];
@@ -150,7 +151,7 @@ void car_build_transmission(TransmissionCarSpec *car, Transmission *trans, Engin
         int i2;
         max_trq = 0;
         for (i2 = 0; i2 < eng->count; i2++) {
-            int trq = curve_eval_i32(eng, eng->xs[i2]);
+            int trq = curve_eval_i32((struct LinearCurve *)eng, eng->xs[i2]);
             if (max_trq < trq) {
                 max_trq = trq;
             }

@@ -1,16 +1,17 @@
+#include "gt_config.h"
 #include "system_dat.h"
 /* The course table index of a course code string, and a car's machine name. */
-#ifdef VERSION_EU
-int car_table_count();
+#if GT_LOCALE_EU
+int car_table_count(void);
 int car_display_name(int index);
 char *pstr_skip(char *p, int count);
-int strcmp();
+int strcmp(const char *a, const char *b);
 
 int course_index(char *name)
 {
     int count;
     int i;
-    int stack_slot[2];
+    int stack_slot[2]; /* kept: retail binary allocates 8 B untouched stack slot; removing shrinks frame by 8 B. */
 
     count = car_table_count();
     if (count <= 0) {
@@ -18,7 +19,7 @@ int course_index(char *name)
     }
     i = 0;
     do {
-        if (strcmp(name, car_display_name(i)) == 0) {
+        if (strcmp(name, (const char *)car_display_name(i)) == 0) {
             return i;
         }
         ++i;

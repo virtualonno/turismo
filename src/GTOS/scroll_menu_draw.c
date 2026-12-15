@@ -38,14 +38,15 @@ int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
 void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale);
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *add_tpage_prim(void *ot, unsigned short mode);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 
+/* Renders the visible scroll-menu window with an 8-frame vertical slide/fade transition, selection pulse, and optional row-layout capture. */
 void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int bright, int record_layout, ScrollMenuLayout *layout)
 {
     ScreenRect rect;
@@ -164,12 +165,14 @@ void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int
         case SCROLL_ITEM_CUSTOM_GAP:
         case SCROLL_ITEM_CUSTOM_SPRITE_GAP:
             draw_y += extra_y;
+            /* fallthrough */
         case SCROLL_ITEM_CUSTOM:
         case SCROLL_ITEM_CUSTOM_SPRITE:
             draw_x = x;
             break;
         case SCROLL_ITEM_SPRITE_SCALED_GAP:
             draw_y += extra_y;
+            /* fallthrough */
         case SCROLL_ITEM_SPRITE_SCALED:
             spr = (TextureSprite *)it->data;
             switch (align) {
@@ -184,6 +187,7 @@ void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int
             break;
         case SCROLL_ITEM_SPRITE_GAP:
             draw_y += extra_y;
+            /* fallthrough */
         case SCROLL_ITEM_SPRITE: {
             int off;
             spr = (TextureSprite *)it->data;
@@ -207,6 +211,7 @@ void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int
             goto draw_bar;
         case SCROLL_ITEM_BAR_FULL_GAP:
             draw_y += extra_y;
+            /* fallthrough */
         case SCROLL_ITEM_BAR_FULL:
             w = 320;
             str = (char *)it->data;
@@ -230,6 +235,7 @@ void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int
         }
         case SCROLL_ITEM_FONT2_GAP:
             draw_y += extra_y;
+            /* fallthrough */
         case SCROLL_ITEM_FONT2: {
             char *str = (char *)it->data;
             font_set_face(2);
@@ -246,6 +252,7 @@ void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int
         }
         case SCROLL_ITEM_FONT3_GAP:
             draw_y += extra_y;
+            /* fallthrough */
         case SCROLL_ITEM_FONT3:
         default: {
             char *str = (char *)it->data;

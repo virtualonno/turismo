@@ -8,7 +8,6 @@ typedef struct GlyphEntry {
     unsigned short u;
     unsigned short v;
     unsigned short code;
-    short pad;
 } GlyphEntry;
 
 /* VRAM rectangle descriptor passed to glyph_cache_set_rect. */

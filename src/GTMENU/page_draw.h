@@ -8,14 +8,14 @@
 void draw_menu_page(int ot);
 
 typedef struct {
-    unsigned char lead_padding[72];
+    unsigned char pad_0[72];
     int has_hit_rects;
     unsigned short font_w;
     unsigned short font_h;
     unsigned short font_dy;
-    unsigned char after_font_metrics_padding[10];
+    unsigned char pad_1[10];
     int font_attr;
-    unsigned char tail_padding[132];
+    unsigned char pad_2[132];
 } MenuPageDocState;
 
 extern MenuPageDocState g_gtmenu_page_doc_list;

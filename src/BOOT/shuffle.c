@@ -1,7 +1,8 @@
+#include "gt_config.h"
 #include "pad_bindings.h"
 #include "cd_load.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 /* Starts a shuffled play order: position 0, then count, then a random order of 0..count-1. */
 void fill_random_order(unsigned char *order, int count);
 

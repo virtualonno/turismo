@@ -1,10 +1,12 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "menu_scroll.h"
 #include "car_preview.h"
 #include "gt_screen_descriptor.h"
 #include "quick_menu.h"
 #include "gtmain_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "gtmain_race_menu_data_west.inc"
 #else
 #include "gtmain_race_menu_data_jp.inc"
@@ -12,41 +14,13 @@
 
 extern char g_gtmain_session_settings[];
 void quick_menu_car_preview(int, int, int);
-void quick_menu_car_preview_us(int, int, int);
-void quick_menu_car_preview_eu(int, int, int);
-
-#ifdef VERSION_US
-#define MENU_PREVIEW_CALLBACK quick_menu_car_preview_us
-#elif defined(VERSION_EU)
-#define MENU_PREVIEW_CALLBACK quick_menu_car_preview_eu
-#else
 #define MENU_PREVIEW_CALLBACK quick_menu_car_preview
-#endif
-
-#if !defined(VERSION_US) && !defined(VERSION_EU)
 
 void quick_menu_car_preview(int ot, int x, int y)
 {
     menu_bgm_poll();
     draw_car_preview(ot, x + 0xa0, y + 0x88, -512, 0x208, 0, 2, 1);
 }
-#endif
-
-#ifdef VERSION_EU
-void quick_menu_car_preview_eu(int ot, int x, int y)
-{
-    menu_bgm_poll();
-    draw_car_preview(ot, x + 0xa0, y + 0x88, -512, 0x208, 0, 2, 1);
-}
-#endif
-
-#ifdef VERSION_US
-void quick_menu_car_preview_us(int ot, int x, int y)
-{
-    menu_bgm_poll();
-    draw_car_preview(ot, x + 0xa0, y + 0x88, -512, 0x208, 0, 2, 1);
-}
-#endif
 
 int quick_menu_update(void)
 {
@@ -87,7 +61,7 @@ int quick_menu_update(void)
                 menu_stack_push(&g_gtmain_menu_exit_screen_desc);
                 ret = 3;
                 break;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             case 4:
                 menu_play_sfx(MENU_SFX_CONFIRM);
                 g_gtmain_ghost_visibility_flag ^= 1;
@@ -103,32 +77,20 @@ int quick_menu_update(void)
                     menu_play_sfx(MENU_SFX_ERROR);
                 }
                 break;
-#if defined(VERSION_US) || defined(VERSION_EU)
-            case 5:
-#else
-            case 4:
-#endif
+            case QM_ITEM_SAVE_REPLAY:
                 p->show_car = 0;
                 menu_play_sfx(MENU_SFX_SELECT);
                 mc_prepare_current_replay_save((int)menu_bgm_poll, (int)MENU_PREVIEW_CALLBACK);
                 menu_stack_push((struct GTScreenDescriptor *)g_gtos_memcard_screen_desc);
                 ret = 3;
                 break;
-#if defined(VERSION_US) || defined(VERSION_EU)
-            case 6:
-#else
-            case 5:
-#endif
+            case QM_ITEM_RACE_GRID:
                 p->show_car = 0;
                 menu_play_sfx(MENU_SFX_SELECT);
                 menu_stack_push(&g_gtmain_race_grid_menu_screen.screen);
                 ret = 3;
                 break;
-#if defined(VERSION_US) || defined(VERSION_EU)
-            case 7:
-#else
-            case 6:
-#endif
+            case QM_ITEM_RECORDS:
                 if (p->kind == 7 || p->kind == 9) {
                     menu_stack_push(&g_gtmain_time_records_screen);
                 } else {
@@ -137,20 +99,12 @@ int quick_menu_update(void)
                 ret = 3;
                 menu_play_sfx(MENU_SFX_SELECT);
                 break;
-#if defined(VERSION_US) || defined(VERSION_EU)
-            case 9:
-#else
-            case 8:
-#endif
+            case QM_ITEM_CHALLENGE_RECORDS:
                 menu_play_sfx(MENU_SFX_SELECT);
                 menu_stack_push(&g_gtmain_challenge_records_screen);
                 ret = 3;
                 break;
-#if defined(VERSION_US) || defined(VERSION_EU)
-            case 8:
-#else
-            case 7:
-#endif
+            case QM_ITEM_LOAD_GHOST:
                 p->show_car = 0;
                 menu_play_sfx(MENU_SFX_SELECT);
                 mc_prepare_ghost_load((int)menu_bgm_poll, (int)MENU_PREVIEW_CALLBACK, *(unsigned char *)g_gtmain_session_settings, current_course, g_gtmain_active_event_kind);
@@ -169,7 +123,7 @@ int quick_menu_update(void)
 #include "scroll_menu.h"
 #include "race_font.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern short g_gtmain_us_session_options_block;
 extern char g_gtmain_str_menu_ghost[];
 void font_set_face(int font);
@@ -186,11 +140,11 @@ int quick_menu_draw(int ot, int x, int y, int state, int shade)
 {
     struct {
         ScrollMenuLayout m;
-        short tail_padding[3];
+        unsigned char pad_4[6];
     } layout;
     struct QuickMenuState *qm = (struct QuickMenuState *)g_gtmain_quick_menu_state;
     int dy;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int i;
     int idx;
     char *label;
@@ -202,7 +156,7 @@ int quick_menu_draw(int ot, int x, int y, int state, int shade)
     dy = (scroll_menu_height(qm->menu) >> 1) - 128;
     scroll_menu_draw((int)(ot + 4), qm->menu, x + 32, y - dy, state, shade, 1, &layout.m);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     ghost_action = 4;
     i = 0;
     idx = layout.m.idx[0];
@@ -275,9 +229,6 @@ int race_grid_update(void)
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 int font_text_width_spaced(int face, char *text, int spacing);
-int menu_gray_color(int level);
-int menu_pulse_channel(int channel, int scale);
-int car_name_by_index(int car_index);
 
 int race_grid_draw(int ot, int x, int y, int state, int bright)
 {
@@ -348,7 +299,7 @@ int course_ranking_update(void)
     menu_bgm_poll();
     if (input->active != 0) {
         int choice;
-        tab_bar_input(frontend_grid_state, &input->edge_mask);
+        tab_bar_input((struct TabBarState *)&frontend_grid_state, &input->edge_mask);
         choice = scroll_menu_input((struct ScrollMenu *)g_gtos_frontend_scroll_state, &input->edge_mask);
         scroll_menu_clamp_window((struct ScrollMenu *)g_gtos_frontend_scroll_state);
         if (choice == SCROLL_MENU_CANCEL) {
@@ -391,22 +342,22 @@ void draw_course_ranking(void *ot, int x, int y, int bright, int course, ScrollM
 }
 
 struct CourseRankingTabState {
-    signed char f0;
-    signed char f1;
-    short f2;
-    short f4;
-    short f6;
-    short f8;
-    unsigned char fa;
-    unsigned char fb;
-    unsigned char pad[4];
+    signed char current_idx;
+    signed char prev_idx;
+    short cur_x;
+    short cur_y;
+    short prev_x;
+    short prev_y;
+    unsigned char cur_alpha;
+    unsigned char prev_alpha;
+    unsigned char pad_0c[4];
 };
 extern signed char g_gtmain_quick_menu_kind;
 extern signed char g_gtmain_records_selected_course;
 struct ChoiceDraw;
 struct MenuList;
 void menu_list_draw(void *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 enum {
     QUICK_MENU_RANKING_HIFI = 8
@@ -428,14 +379,14 @@ int course_ranking_draw(void *ot, int x, int y, int fb_y, int alpha)
         info = &k_gtmain_ranking_course_names;
     }
     menu_list_draw(&tab, ot, &frontend_grid_state, x + 160, y + 56, alpha, 1);
-    idx = tab.f1;
+    idx = tab.prev_idx;
     if (idx >= 0) {
-        scroll_menu_draw((int)ot, &g_gtos_frontend_scroll_state, tab.f6, y + 76, fb_y, tab.fb, 1, buf);
-        draw_course_ranking(ot, tab.f6, y, tab.fb, idx, buf, base + idx * 180 + 20, info, idx == g_gtmain_records_selected_course);
+        scroll_menu_draw((int)ot, &g_gtos_frontend_scroll_state, tab.prev_x, y + 76, fb_y, tab.prev_alpha, 1, buf);
+        draw_course_ranking(ot, tab.prev_x, y, tab.prev_alpha, idx, buf, base + idx * 180 + 20, info, idx == g_gtmain_records_selected_course);
     }
-    idx = tab.f0;
-    scroll_menu_draw((int)ot, &g_gtos_frontend_scroll_state, tab.f2, y + 76, fb_y, tab.fa, 1, buf);
-    draw_course_ranking(ot, tab.f2, y, tab.fa, idx, buf, base + idx * 180 + 20, info, idx == g_gtmain_records_selected_course);
+    idx = tab.current_idx;
+    scroll_menu_draw((int)ot, &g_gtos_frontend_scroll_state, tab.cur_x, y + 76, fb_y, tab.cur_alpha, 1, buf);
+    draw_course_ranking(ot, tab.cur_x, y, tab.cur_alpha, idx, buf, base + idx * 180 + 20, info, idx == g_gtmain_records_selected_course);
     r = screen_rect_make(x, y + 48, x + 319, y + 64);
     draw_rect_poly((unsigned int *)ot, (unsigned int *)&r, menu_palette_color(5, alpha >> 1));
     draw_backdrop(ot, x, y, alpha);
@@ -446,7 +397,7 @@ int course_ranking_draw(void *ot, int x, int y, int fb_y, int alpha)
 
 struct RecordsMenuItem {
     volatile unsigned char flags;
-    unsigned char pad[11];
+    unsigned char pad_0[11];
 };
 
 struct RankingRecordsWork {
@@ -457,7 +408,7 @@ struct RankingRecordsWork {
 struct RecordsMenu {
     unsigned char count;
     unsigned char selected;
-    unsigned char pad[6];
+    unsigned char pad_1[6];
     struct RecordsMenuItem *items;
     unsigned char nav_flags;
     unsigned char prev_selected;
@@ -468,7 +419,7 @@ extern char g_gtmain_menu_work_area[];
 int ranking_records_init(void)
 {
     struct ScrollMenu *list = (struct ScrollMenu *)g_gtos_frontend_scroll_state;
-    struct RecordsMenu *menu = (struct RecordsMenu *)frontend_grid_state;
+    struct RecordsMenu *menu = (struct RecordsMenu *)&frontend_grid_state;
     struct RankingRecordsWork *work = (struct RankingRecordsWork *)g_gtmain_menu_work_area;
     struct QuickMenuState *state = (struct QuickMenuState *)g_gtmain_quick_menu_state;
     int item_count;
@@ -625,7 +576,7 @@ int time_records_update(void)
     menu_bgm_poll();
     if (pad->active != 0) {
         unsigned short buttons;
-        tab_bar_input(frontend_grid_state, (char *)&pad->edge_mask);
+        tab_bar_input((struct TabBarState *)&frontend_grid_state, (char *)&pad->edge_mask);
         buttons = pad->pressed;
         if (buttons & 0x6000) {
             menu_play_sfx(MENU_SFX_SELECT);
@@ -644,7 +595,7 @@ int time_records_update(void)
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 typedef struct TimeEntry {
-    char lead_padding[12];
+    char pad_2[12];
     int time;
     unsigned short flags;
 } TimeEntry;
@@ -674,7 +625,7 @@ void draw_record_time(int layer, int x, int y, int fade, TimeEntry *entry, const
 
 /* A course name over its Total Time and Lap Time records, on the course-times Records screen. */
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_total_time_2[];
 #endif
 struct TimeEntry;
@@ -700,7 +651,7 @@ void draw_course_times(int layer, int x, int y, int fade, int course, char *reco
     name = strip_arcade_course_prefix(course_name_by_index(find_course_by_name(name)));
     draw_spaced_text(layer, x - (font_text_width_spaced(2, name, 0) >> 1), y + 0x30, (int)name, 0);
     record = records + course * 56;
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     draw_record_time(layer, x, y + 0x68, fade, record + 0x1c, g_gtmain_str_total_time_2, 4);
     draw_record_time(layer, x, y + 0xb0, fade, record, g_gtmain_str_total_time_2 + 13, 0);
 #else
@@ -722,7 +673,7 @@ int time_records_draw(int layer, int x, int y, int state, int alpha)
     int idx;
 
     records = g_gtmain_time_records_table_ptr;
-    menu_list_draw(&layout, layer, frontend_grid_state, x + 160, y + 56, alpha, 1);
+    menu_list_draw(&layout, layer, (struct MenuList *)&frontend_grid_state, x + 160, y + 56, alpha, 1);
     idx = layout.id[1];
     if (idx >= 0) {
         draw_course_times(layer, layout.x1, y, layout.alpha[1], idx, records, idx == g_gtmain_records_selected_course);
@@ -745,9 +696,9 @@ int time_records_draw(int layer, int x, int y, int state, int alpha)
 /* Init of the Records screen showing course times: the course grid over the Time Trial or GT HiFi records. */
 
 struct TimeRecordsWork {
-    int lead_reserved;
+    unsigned char pad_5[4];
     void *records;
-    unsigned char pad[520 - 8];
+    unsigned char pad_3[520 - 8];
     struct RecordsTabBarItem items[21];
 };
 extern unsigned char g_gtmain_course_time_records_primary[];
@@ -761,11 +712,7 @@ int time_records_init(void)
     struct LicenseRecordsTabBar *menu = &frontend_grid_state;
     work->records = g_gtmain_course_time_records_primary;
     if (state->kind == 9) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-        count = 3;
-#else
-        count = 6;
-#endif
+        count = QM_SECONDARY_RECORD_COUNT;
         work->records = g_gtmain_course_time_records_secondary;
     }
     for (i = 0; i < count; i++) {
@@ -814,33 +761,18 @@ static int quick_menu_start_init(void)
     return 0;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
 int quick_menu_time_attack_init(void)
 {
     menu_bgm_play(22);
     g_gtmain_qm_time_attack_items[0].flags &= 0x3f;
-    g_gtmain_qm_time_attack_items[4].flags &= 0x3f;
+    g_gtmain_qm_time_attack_items[QM_TIME_ATTACK_REPLAY_SLOT].flags &= 0x3f;
     if (QUICK_MENU_STATE.can_replay == 0) {
         g_gtmain_qm_time_attack_items[0].flags |= 0x40;
-        g_gtmain_qm_time_attack_items[4].flags |= 0x40;
+        g_gtmain_qm_time_attack_items[QM_TIME_ATTACK_REPLAY_SLOT].flags |= 0x40;
     }
     scroll_menu_reset_gtmain(&g_gtmain_qm_time_attack_menu);
     return 0;
 }
-#else
-int quick_menu_time_attack_init(void)
-{
-    menu_bgm_play(22);
-    g_gtmain_qm_time_attack_items[0].flags &= 0x3f;
-    g_gtmain_qm_time_attack_items[3].flags &= 0x3f;
-    if (QUICK_MENU_STATE.can_replay == 0) {
-        g_gtmain_qm_time_attack_items[0].flags |= 0x40;
-        g_gtmain_qm_time_attack_items[3].flags |= 0x40;
-    }
-    scroll_menu_reset_gtmain(&g_gtmain_qm_time_attack_menu);
-    return 0;
-}
-#endif
 
 static int quick_menu_2p_battle_init(void)
 {
@@ -915,17 +847,9 @@ int quick_menu_run(struct GTScreenDescriptor *screen, int can_replay, struct Scr
     QUICK_MENU_STATE.course = g_gtmain_course_ranking_idx;
     race_menu_set_initial_screen(screen);
     race_menu_set_root((struct MenuContext *)g_gtmain_menu_root_ctx, &g_gtmain_menu_root_screen_desc);
-#if defined(VERSION_US) || defined(VERSION_EU)
     xa_init_stream_sector();
-#else
-    xa_init_stream_sector();
-#endif
     xa_stop(1);
-#ifdef VERSION_EU
-    race_menu_run_loop_eu();
-#else
     race_menu_run_loop();
-#endif
     xa_stop(1);
     printf("---- quick end ( ret = %d ) -----\n", QUICK_MENU_STATE.result);
     return QUICK_MENU_STATE.result;
@@ -1009,59 +933,40 @@ int quick_menu_challenge(int can_replay, int kind, int title, int records_title)
     return quick_menu_run((int)&g_gtmain_qm_challenge_screen, can_replay, (int)&g_gtmain_qm_challenge_menu, (int)k_gtmain_qm_challenge_actions, kind);
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-extern char k_gtmain_str_0_400m_records[];
-#endif
-
-#ifdef VERSION_US
-
-int quick_menu_400m(int can_replay)
-{
-    return quick_menu_challenge(can_replay, 0, (int)g_gtmain_us_str_challenge_400m, (int)(g_gtmain_us_str_challenge_400m + 66));
-}
-#elif defined(VERSION_EU)
-
-int quick_menu_400m(int can_replay)
-{
-    return quick_menu_challenge(can_replay, 0, (int)g_gtmain_eu_str_challenge_400m, (int)(g_gtmain_eu_str_challenge_400m + 66));
-}
+#if GT_LOCALE_US
+extern char g_gtmain_us_str_challenge_1000m[];
+#define QM_400M_TITLE    g_gtmain_us_str_challenge_400m
+#define QM_400M_RECORDS  (g_gtmain_us_str_challenge_400m + 66)
+#define QM_1000M_TITLE   g_gtmain_us_str_challenge_1000m
+#define QM_1000M_RECORDS (g_gtmain_us_str_challenge_1000m + 68)
+#elif GT_LOCALE_EU
+extern char g_gtmain_eu_str_challenge_1000m[];
+#define QM_400M_TITLE    g_gtmain_eu_str_challenge_400m
+#define QM_400M_RECORDS  (g_gtmain_eu_str_challenge_400m + 66)
+#define QM_1000M_TITLE   g_gtmain_eu_str_challenge_1000m
+#define QM_1000M_RECORDS (g_gtmain_eu_str_challenge_1000m + 68)
 #else
-int quick_menu_400m(int can_replay)
-{
-    return quick_menu_challenge(can_replay, 0, (int)k_gtmain_str_0_400m_challenge, (int)k_gtmain_str_0_400m_records);
-}
-#endif
-
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+extern char k_gtmain_str_0_400m_records[];
 extern char k_gtmain_str_0_1000m_challenge[];
 extern char k_gtmain_str_0_1000m_records[];
+#define QM_400M_TITLE    k_gtmain_str_0_400m_challenge
+#define QM_400M_RECORDS  k_gtmain_str_0_400m_records
+#define QM_1000M_TITLE   k_gtmain_str_0_1000m_challenge
+#define QM_1000M_RECORDS k_gtmain_str_0_1000m_records
 #endif
 
-#ifdef VERSION_US
-extern char g_gtmain_us_str_challenge_1000m[];
+int quick_menu_400m(int can_replay)
+{
+    return quick_menu_challenge(can_replay, 0, (int)QM_400M_TITLE, (int)QM_400M_RECORDS);
+}
 
 int quick_menu_1000m(int can_replay)
 {
-    return quick_menu_challenge(can_replay, 1, (int)g_gtmain_us_str_challenge_1000m, (int)(g_gtmain_us_str_challenge_1000m + 68));
+    return quick_menu_challenge(can_replay, 1, (int)QM_1000M_TITLE, (int)QM_1000M_RECORDS);
 }
-#else
-#ifdef VERSION_EU
-extern char g_gtmain_eu_str_challenge_1000m[];
 
-int quick_menu_1000m(int can_replay)
-{
-    return quick_menu_challenge(can_replay, 1, (int)g_gtmain_eu_str_challenge_1000m, (int)(g_gtmain_eu_str_challenge_1000m + 68));
-}
-#else
-int quick_menu_1000m(int can_replay)
-{
-    return quick_menu_challenge(can_replay, 1, (int)k_gtmain_str_0_1000m_challenge, (int)k_gtmain_str_0_1000m_records);
-}
-#endif
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-#ifdef VERSION_US
+#if GT_LOCALE_WEST
+#if GT_LOCALE_US
 extern char g_gtmain_str_challenge_max_speed_or_eu_rpm[];
 #else
 extern char g_gtmain_eu_str_challenge_max_speed[];
@@ -1073,8 +978,8 @@ extern char k_gtmain_str_max_speed_records[];
 
 int max_speed_menu(int can_replay)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
-#ifdef VERSION_US
+#if GT_LOCALE_WEST
+#if GT_LOCALE_US
     return quick_menu_challenge(can_replay, 2, (int)g_gtmain_str_challenge_max_speed_or_eu_rpm, (int)(g_gtmain_str_challenge_max_speed_or_eu_rpm + 70));
 #else
     return quick_menu_challenge(can_replay, 2, (int)g_gtmain_eu_str_challenge_max_speed, (int)(g_gtmain_eu_str_challenge_max_speed + 70));

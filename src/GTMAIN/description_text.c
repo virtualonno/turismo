@@ -1,5 +1,6 @@
 /* Text layout for the Western releases. */
-#if defined(VERSION_US) || defined(VERSION_EU)
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 
 #include "race_font.h"
 extern int g_gtmain_eu_language_index;
@@ -7,7 +8,7 @@ extern unsigned short g_gtmain_license_desc_b_offsets[];
 
 void font_set_face(int font);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int text);
+void font_print_string(void *ot, int x, int y, const char *text);
 
 int draw_description_text(int id, int draw, int y, int ot)
 {

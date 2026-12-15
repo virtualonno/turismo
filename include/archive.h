@@ -13,9 +13,9 @@ typedef struct ArchiveEntry {
 } ArchiveEntry;
 
 typedef struct ArchiveHeader {
-    int header_lead_gap;
-    int header_mid_gap;
-    int header_tail_gap;
+    unsigned char pad_0[4];
+    unsigned char pad_1[4];
+    unsigned char pad_2[4];
     short flags;
     short count;
     ArchiveEntry entries[1];

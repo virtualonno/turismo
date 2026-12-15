@@ -3,10 +3,7 @@
 
 char *part_format_name(CarListItem *part, int short_only);
 void scroll_list_draw_divider(int ot, int x, int y, int w, int h);
-void menu_font_select(int id);
-void menu_font_set_color(int color);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-void font_print_amount(void *ot, int x, int y, int align, long long amount);
 
 void scroll_list_draw_part_row(void *ctx, int x, int y, int width, void *item)
 {

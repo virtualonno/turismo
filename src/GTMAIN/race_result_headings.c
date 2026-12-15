@@ -1,3 +1,6 @@
+#include "gt_config.h"
+#include "region.h"
+#include "game_mode.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 
@@ -5,16 +8,16 @@
    name without its "ARCADE " or "2P " prefix. */
 #include <strings.h>
 
-extern char *g_gtmain_ordinal_suffix_table[];
+extern const char *g_gtmain_ordinal_suffix_table[4];
 extern char *g_gtmain_result_session_heading_ptr[];
 extern int g_gtmain_car0_model_id;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char session_text[];
 #endif
 void set_race_result_headings(int session)
 {
     char *course_name;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     char **tab;
 #endif
 
@@ -24,7 +27,7 @@ void set_race_result_headings(int session)
     } else if (strncmp(course_name, "2P ", 3) == 0) {
         course_name += 3;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     crt_sprintf_gtos_alias(g_gtmain_result_session_heading_ptr[0], "%s %s", g_gtmain_ordinal_suffix_table[session], session_text);
 #else
     tab = g_gtmain_ordinal_suffix_table;
@@ -45,7 +48,7 @@ char *set_race_title_text(const char *title)
 #include "race_labels.h"
 #include "race_font.h"
 
-extern struct RaceResultLabel g_gtmain_track_banner_labels[];
+extern struct RaceResultLabel g_gtmain_track_banner_labels[10];
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
@@ -68,7 +71,7 @@ void draw_race_status_banner(int ot, int y, CarSlot *car)
     int index;
     int color;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (g_gtmain_finish_phase != STATUS_BANNER_PHASE_RUNNING)
         return;
 #endif
@@ -101,22 +104,39 @@ void draw_race_status_banner(int ot, int y, CarSlot *car)
         font_set_tint(color);
         font_print_string(ot, g_gtmain_track_banner_labels[index].x, y,
                      (int)g_gtmain_track_banner_labels[index].text);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         hide_lap_checkpoint_time();
 #endif
     }
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-
+#if GT_LOCALE_JP
 const char g_gtmain_decimal_format[4] = "%d";
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+#endif
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 /* Draws a car's race position: the rank (car +0x6c9, 1-based) in font 3,
    its ordinal suffix in font 2, and the box behind them. */
 void draw_race_position(int ot, int x, int y, short *box, CarSlot *car)
 {
     int position;
+#if GT_LOCALE_WEST
+    char *ordinal;
+    char text[2];
+
+    position = car->phys.rank;
+    if (position != 0) {
+        position -= 1;
+    }
+    ordinal = g_gtmain_ordinal_suffix_table[position];
+    text[0] = position + '1';
+    text[1] = 0;
+    font_set_tint(0x4080);
+    font_set_face(RACE_FONT_24);
+    font_print_string(ot, x + 3, y, (int)text);
+    font_set_face(RACE_FONT_12);
+    font_print_string(ot, x + 16, y + 7, (int)(ordinal + 1));
+#else
     int suffix;
     char text[32];
 
@@ -135,97 +155,40 @@ void draw_race_position(int ot, int x, int y, short *box, CarSlot *car)
     crt_sprintf_gtos_alias(text, g_gtmain_decimal_format, position);
     font_set_face(RACE_FONT_24);
     font_print_string(ot, x + 3, y, (int)text);
+#endif
     draw_rect_poly((unsigned int *)ot, (unsigned int *)box, 0);
 }
 
 /* The race position box of a one-player race, and the boxes split_hud draws for each player of a
    split-screen race. */
-
+#if GT_LOCALE_US
+short k_gtmain_us_hud_pos_rects[12] = { 64, 16, 98, 40, 64, 16, 98, 40, 64, 4, 98, 28 };
+asm("\t.globl k_gtmain_us_split_hud_p2_pos_rect\nk_gtmain_us_split_hud_p2_pos_rect = k_gtmain_us_hud_pos_rects + 8\n"
+    "\t.globl k_gtmain_us_split_hud_p1_pos_rect\nk_gtmain_us_split_hud_p1_pos_rect = k_gtmain_us_hud_pos_rects + 16\n");
+#define HUD_POS_RECT_1P k_gtmain_us_hud_pos_rects
+#elif GT_LOCALE_EU
+short g_gtmain_eu_hud_pos_rects[12] = { 64, 8, 98, 32, 64, 8, 98, 32, 64, 4, 98, 28 };
+asm("\t.globl g_gtmain_eu_split_p1_pos_rect\ng_gtmain_eu_split_p1_pos_rect = g_gtmain_eu_hud_pos_rects + 8\n"
+    "\t.globl g_gtmain_eu_split_p2_pos_rect\ng_gtmain_eu_split_p2_pos_rect = g_gtmain_eu_hud_pos_rects + 16\n");
+#define HUD_POS_RECT_1P g_gtmain_eu_hud_pos_rects
+#else
 static short k_gtmain_hud_pos_rect_1p[4] = { 64, 16, 98, 40 };
 short k_gtmain_split_hud_p2_pos_rect[4] = { 64, 16, 98, 40 };
 short k_gtmain_split_hud_p1_pos_rect[4] = { 64, 4, 98, 28 };
+#define HUD_POS_RECT_1P k_gtmain_hud_pos_rect_1p
+#endif
 
 void draw_player_race_position(int ot, CarSlot *car, int unused)
 {
-    unsigned char kind;
-
-    kind = g_gtmain_active_event_kind;
-    if (kind != 1 && (kind != 3 || *(unsigned char *)&g_gtmain_active_stage_phase != 2)) {
-        draw_race_position(ot, 0x40, 0x10, k_gtmain_hud_pos_rect_1p, car);
-    }
-}
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-
-void draw_race_position(int ot, int x, int y, short *box, CarSlot *car)
-{
-    int position;
-    char *ordinal;
-    char text[2];
-
-    position = car->phys.rank;
-    if (position != 0) {
-        position -= 1;
-    }
-    ordinal = g_gtmain_ordinal_suffix_table[position];
-    text[0] = position + '1';
-    text[1] = 0;
-    font_set_tint(0x4080);
-    font_set_face(RACE_FONT_24);
-    font_print_string(ot, x + 3, y, (int)text);
-    font_set_face(RACE_FONT_12);
-    font_print_string(ot, x + 16, y + 7, (int)(ordinal + 1));
-    draw_rect_poly((unsigned int *)ot, (unsigned int *)box, 0);
-}
-
-#ifdef VERSION_US
-/* Player's race position box, left out in time trial and in the championship's test run. */
-#include "game_mode.h"
-
-short k_gtmain_us_hud_pos_rects[12] = { 64, 16, 98, 40, 64, 16, 98, 40, 64, 4, 98, 28 };
-
-void draw_player_race_position_us(int ot, CarSlot *car, int unused)
-{
     unsigned char mode;
 
     mode = g_gtmain_active_event_kind;
     if (mode != GAME_MODE_TIME_TRIAL && (mode != GAME_MODE_CHAMPIONSHIP || *(unsigned char *)&g_gtmain_active_stage_phase != 2)) {
-        draw_race_position(ot, 0x40, 0x10, k_gtmain_us_hud_pos_rects, car);
+        draw_race_position(ot, 0x40, 0x10 - GTMAIN_HUD_PAL_Y_SHIFT, HUD_POS_RECT_1P, car);
     }
 }
-#endif
 
-#ifdef VERSION_US
-asm("\t.globl k_gtmain_us_split_hud_p2_pos_rect\nk_gtmain_us_split_hud_p2_pos_rect = k_gtmain_us_hud_pos_rects + 8\n"
-    "\t.globl k_gtmain_us_split_hud_p1_pos_rect\nk_gtmain_us_split_hud_p1_pos_rect = k_gtmain_us_hud_pos_rects + 16\n");
-#endif
-
-#ifdef VERSION_EU
-/* Player's race position box, left out in time trial and in the championship's test run. */
-#include "game_mode.h"
-
-short g_gtmain_eu_hud_pos_rects[12] = { 64, 8, 98, 32, 64, 8, 98, 32, 64, 4, 98, 28 };
-
-void draw_player_race_position_eu(int ot, CarSlot *car, int unused)
-{
-    unsigned char mode;
-
-    mode = g_gtmain_active_event_kind;
-    if (mode != GAME_MODE_TIME_TRIAL && (mode != GAME_MODE_CHAMPIONSHIP || *(unsigned char *)&g_gtmain_active_stage_phase != 2)) {
-        draw_race_position(ot, 0x40, 8, g_gtmain_eu_hud_pos_rects, car);
-    }
-}
-#endif
-
-#ifdef VERSION_EU
-asm("\t.globl g_gtmain_eu_split_p1_pos_rect\ng_gtmain_eu_split_p1_pos_rect = g_gtmain_eu_hud_pos_rects + 8\n"
-    "\t.globl g_gtmain_eu_split_p2_pos_rect\ng_gtmain_eu_split_p2_pos_rect = g_gtmain_eu_hud_pos_rects + 16\n");
-#endif
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char k_gtmain_hud_lap_label[];
 #else
 const char k_gtmain_hud_lap_label[4] = "LAP";
@@ -252,7 +215,7 @@ void draw_lap_counter(int ot, int x, int y, CarSlot *car)
     }
     font_set_tint(16512);
     font_set_face(RACE_FONT_8);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_print_string(ot, x, y, (int)k_gtmain_hud_lap_label);
 #else
     font_printf(ot, x, y, (char *)k_gtmain_hud_lap_label);
@@ -270,7 +233,7 @@ void draw_lap_record_banner(int style, char *text)
 
     ot = (int)g_gtmain_ot_cur_prio2_hud;
     font_set_tint(0x80);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     font_set_face(RACE_FONT_8);
     font_printf(ot, 0x60, 0x44, "Lap ");
 #endif
@@ -321,14 +284,14 @@ void draw_split_time_delta(char *text)
 /* Blinking replay label in the lower left corner during a replay. */
 
 extern signed char g_gtmain_replay_blink_counter;
-extern char g_gtmain_replay_label[];
+extern const char g_gtmain_replay_label[8];
 
 void draw_replay_label(void)
 {
     if (replay_mode == 1 && g_gtmain_replay_blink_counter >= 0) {
         font_set_face(RACE_FONT_8);
         font_set_tint(0x808080);
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
         font_print_string((int)g_gtmain_ot_cur_prio2_hud, REPLAY_LABEL_X, REPLAY_LABEL_Y, (int)g_gtmain_replay_label);
 #else
         font_draw_mono_string((int)g_gtmain_ot_cur_prio2_hud, REPLAY_LABEL_X, REPLAY_LABEL_Y, g_gtmain_replay_label);
@@ -336,11 +299,11 @@ void draw_replay_label(void)
     }
 }
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define k_gtmain_split_hud_p2_pos_rect k_gtmain_us_split_hud_p2_pos_rect
 #define k_gtmain_split_hud_p1_pos_rect k_gtmain_us_split_hud_p1_pos_rect
 #define g_gtmain_ot_cur_prio2_hud g_gtmain_us_ot_cur_prio2_hud
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define k_gtmain_split_hud_p2_pos_rect g_gtmain_eu_split_p1_pos_rect
 #define k_gtmain_split_hud_p1_pos_rect g_gtmain_eu_split_p2_pos_rect
 #define g_gtmain_ot_cur_prio2_hud g_gtmain_eu_ot_cur_prio2_hud
@@ -350,15 +313,9 @@ extern short k_gtmain_split_hud_p2_pos_rect[];
 extern short k_gtmain_split_hud_p1_pos_rect[];
 void draw_wheel_icon(unsigned int *ot, int x, int y, CarSlot *car);
 
-#ifdef VERSION_EU
-#define OFF_STEP 4
-#define X_BASE 8
-#define OFF2_Y 38
-#else
-#define OFF_STEP 12
-#define X_BASE 16
-#define OFF2_Y 30
-#endif
+#define OFF_STEP (12 - GTMAIN_HUD_PAL_Y_SHIFT)
+#define X_BASE   (16 - GTMAIN_HUD_PAL_Y_SHIFT)
+#define OFF2_Y   (30 + GTMAIN_HUD_PAL_Y_SHIFT)
 
 void draw_split_hud(int player, struct CarSlot *car)
 {
@@ -394,7 +351,7 @@ static void draw_race_label_by_index(int ot, int y, int color, int index)
     font_print_string(ot, g_gtmain_track_banner_labels[index].x, y, (int)g_gtmain_track_banner_labels[index].text);
 }
 
-extern struct RaceResultLabel g_gtmain_race_caption_labels[];
+extern struct RaceResultLabel g_gtmain_race_caption_labels[22];
 
 void draw_caption(int ot, int y, int color, int index)
 {
@@ -405,22 +362,15 @@ void draw_caption(int ot, int y, int color, int index)
 
 void draw_race_times(int ot)
 {
-#ifdef VERSION_EU
-    draw_total_time(ot, 0x10, 0x28);
-    draw_lap_time_list(ot, 0x10, 0x3e);
-    draw_total_record(ot, 0xe0, 0x08);
-    draw_fastest_lap(ot, 0xe0, 0x1e);
-#else
-    draw_total_time(ot, 0x10, 0x30);
-    draw_lap_time_list(ot, 0x10, 0x46);
-    draw_total_record(ot, 0xe0, 0x10);
-    draw_fastest_lap(ot, 0xe0, 0x26);
-#endif
+    draw_total_time(ot, 0x10, 0x30 - GTMAIN_HUD_PAL_Y_SHIFT);
+    draw_lap_time_list(ot, 0x10, 0x46 - GTMAIN_HUD_PAL_Y_SHIFT);
+    draw_total_record(ot, 0xe0, 0x10 - GTMAIN_HUD_PAL_Y_SHIFT);
+    draw_fastest_lap(ot, 0xe0, 0x26 - GTMAIN_HUD_PAL_Y_SHIFT);
 }
 
 extern char g_gtmain_car_slots[];
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(void *ot, unsigned short tpage);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 typedef struct {
     short x0, y0, x1, y1;
@@ -480,22 +430,11 @@ void draw_course_map(unsigned int *ot, int x, int y)
 int draw_race_hud(int ot)
 {
     CarSlot *p = (CarSlot *)g_gtmain_car_slots;
-#ifdef VERSION_EU
-    draw_meter(ot, 238, 158, p);
+    draw_meter(ot, 238, 150 + GTMAIN_HUD_PAL_Y_SHIFT, p);
     draw_race_status_banner(ot, 68, p);
-    draw_lap_counter(ot, 16, 8, p);
-#else
-    draw_meter(ot, 238, 150, p);
-    draw_race_status_banner(ot, 68, p);
-    draw_lap_counter(ot, 16, 16, p);
-#endif
-#ifdef VERSION_US
-    draw_player_race_position_us(ot, p, 0);
-#elif defined(VERSION_EU)
-    draw_player_race_position_eu(ot, p, 0);
-#else
+    draw_lap_counter(ot, 16, 16 - GTMAIN_HUD_PAL_Y_SHIFT, p);
     draw_player_race_position(ot, p, 0);
-#endif
+    /* Original: arcade_finish.c captures $v0 left by the draw_course_map tail call. */
     draw_course_map((unsigned int *)ot, 16, 144);
 }
 
@@ -529,13 +468,7 @@ void draw_mode_race_hud(void)
     int choosing;
     unsigned char mode;
 
-#ifdef VERSION_US
     draw_replay_label();
-#elif defined(VERSION_EU)
-    draw_replay_label();
-#else
-    draw_replay_label();
-#endif
     choosing = g_gtmain_prestart_gear_select;
     if (choosing != 0) {
         draw_transmission_choice_boxes();
@@ -559,7 +492,7 @@ void draw_mode_race_hud(void)
         break;
     case GAME_MODE_2P_BATTLE:
         draw_race_gap_banner();
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         draw_start_countdown((int)g_gtmain_ot_cur_prio2_hud, 0x6e);
 #endif
         break;
@@ -589,7 +522,7 @@ void draw_start_countdown(int ot, int y)
         colour = start_countdown_colours[blink & 1];
         font_set_tint(colour);
         if (seconds != 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             font_printf(ot, 0x97, y, "%d", seconds);
 #else
             font_printf(ot, 0x97, y, (char *)g_gtmain_decimal_format, seconds);
@@ -726,13 +659,9 @@ short g_gtmain_footer_choice_index = 0;
 short g_gtmain_footer_choice_blink = 0;
 short k_gtmain_footer_choice_left_rect[4] = { 64, 209, 160, 225 };
 short k_gtmain_footer_choice_right_rect[4] = { 160, 209, 256, 225 };
-#if defined(VERSION_US) || defined(VERSION_EU)
-short k_gtmain_footer_backdrop_rect[12] = { 0, 216, 320, 240, 64, 184, 160, 200, 160, 184, 256, 200 };
-#else
 short k_gtmain_footer_backdrop_rect[4] = { 0, 216, 320, 240 };
 short k_gtmain_transmission_left_rect[4] = { 64, 184, 160, 200 };
 short k_gtmain_transmission_right_rect[4] = { 160, 184, 256, 200 };
-#endif
 
 void draw_choice_footer_bar(int ot)
 {
@@ -781,8 +710,3 @@ void choice_box_init_transmission(void)
 {
     g_gtmain_footer_choice_index = g_gtmain_car0_trans_mode != 0;
 }
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-asm("\t.globl k_gtmain_transmission_left_rect\nk_gtmain_transmission_left_rect = k_gtmain_footer_backdrop_rect + 8\n"
-    "\t.globl k_gtmain_transmission_right_rect\nk_gtmain_transmission_right_rect = k_gtmain_footer_backdrop_rect + 16\n");
-#endif

@@ -1,5 +1,6 @@
 /* The race standings list: each car's place and name, the leader's total time
    and every other car's gap to it ("Running..." until it finishes). */
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "car_physics.h"
 #include "gt_crt.h"
@@ -8,8 +9,7 @@
 signed char g_gtmain_champ_place_points[20] = { 9, 6, 4, 3, 2, 1 };
 int g_gtmain_race_order_list_head = 0;
 int g_gtmain_champ_standings_head = 0;
-int car_name_by_index(int car_index);
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 void font_set_spacing_west(int);
 #else
 void font_set_spacing(int);
@@ -17,8 +17,6 @@ void font_set_spacing(int);
 void font_draw_mono_string(int ot, int x, int y, char *s);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int text);
 char *format_race_time(char *buf, unsigned int time_ms);
 
 void draw_race_standings(int ot, int y, int rows)
@@ -34,7 +32,7 @@ void draw_race_standings(int ot, int y, int rows)
     int seconds;
 
     font_set_face(RACE_FONT_12);
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     font_set_spacing_west(10);
 #else
     font_set_spacing(10);
@@ -58,7 +56,7 @@ void draw_race_standings(int ot, int y, int rows)
                 time = leader_time;
                 if (place != 0) {
                     if (car->finish_time == -1) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
                         crt_sprintf_gtos_alias(text, g_gtmain_eu_hud_locale_text_bank + 0x20f);
 #else
                         crt_sprintf_gtos_alias(text, "Running...");

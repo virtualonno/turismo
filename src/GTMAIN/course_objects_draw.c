@@ -6,22 +6,19 @@
 #include "gtmain_internal.h"
 #include "model_lod.h"
 #include "scene_mesh_draw.h"
+#include "gtmain_active_camera_ptr.h"
 
-struct SceneView {
-    char pad[134];
-    unsigned short angle;
-};
 
 struct Mesh {
-    int f0;
-    int f4;
-    char poly_counts_padding[56];
+    int verts;
+    int polys;
+    char pad_0[56];
     unsigned short billboard_count;
     unsigned short flare_count;
     short min[3];
-    short after_min_padding;
+    unsigned char pad_5[2];
     short max[3];
-    short after_max_padding;
+    unsigned char pad_6[2];
     short shift;
 };
 
@@ -55,32 +52,31 @@ struct ObjectList {
 
 typedef struct Matrix {
     short m[3][3];
-    short pad;
     int t[3];
 } Matrix;
 
 typedef struct DrawContext {
     CameraView *camera;
-    char before_shift_padding[36];
+    char pad_1[36];
     short shift;
     short scaleShift;
     int eye[3];
     short localEye[4];
     Matrix light;
     Matrix draw;
-    char before_box_padding[56];
+    char pad_2[56];
     short box[8][4];
     int rel[3];
     short srel[4];
     Matrix inverse;
-    char before_depth_padding[564];
+    char pad_3[564];
     short depth;
     short sinHalf, cosHalf;
-    short before_pos_padding;
+    unsigned char pad_7[2];
     Vec3i pos;
-    char before_world_padding[8];
+    char pad_4[8];
     short world[3][3];
-    short before_mesh_padding;
+    unsigned char pad_8[2];
     struct Mesh *mesh;
     int mesh_verts;
     char *workspace;
@@ -95,11 +91,11 @@ CourseMesh *draw_scene_mesh(struct SceneMeshRenderCtx *ctx, CourseMesh *mesh);
 CourseMesh *draw_scene_mesh_clipped(struct SceneMeshClippedCtx *ctx, CourseMesh *mesh);
 struct BillboardPolyCtx;
 void *draw_billboard_polys(struct BillboardPolyCtx *ctx, void *poly_ptr, int count);
-void draw_object_light_flares();
-void gte_set_rot_neg_y(unsigned int *mat);
+void draw_object_light_flares(void *ctx, void *flares, int count);
+void gte_set_rot_neg_y(void *mat);
 void gte_load_clip_planes(unsigned int *ctx);
 unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
-void matrix_mul(short *dst, int *lhs, int *rhs);
+void matrix_mul(void *dst, void *lhs, void *rhs);
 void matrix_scale_vec(MATRIX *dst, MATRIX *src, SVECTOR *scale);
 int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
 void matrix_scale(short *dst, int *src, int scale);
@@ -107,6 +103,7 @@ void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 
 #define WRITE_CTC2(n,x) __asm__ volatile ("ctc2 %0,$" #n : : "r"(x))
 
+/* Selects object LOD by FOV-scaled distance, shifts world deltas into GTE 16-bit range, frustum-culls the AABB, and dispatches mesh, billboards, and flares. */
 static void draw_course_object_list(DrawContext *ctx, void *arg)
 {
     struct ObjectList *list = arg;
@@ -210,7 +207,7 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                 matrix_mul(draw, light, world);
                 matrix_scale(draw, draw, (short)scale);
                 matrix_shift_right(draw, draw, sh);
-                set_mv_matrix_neg_y((RenderCtx *)r, (int)draw);
+                set_mv_matrix_neg_y((RenderCtx *)r, draw);
                 gte_load_clip_planes(r);
                 minx = mesh->min[0];
                 miny = mesh->min[1];
@@ -232,18 +229,10 @@ static void draw_course_object_list(DrawContext *ctx, void *arg)
                     matrix_transpose(inverse, world);
                     matrix_scale(inverse, inverse, (short)-scale);
                     matrix_mul_svec(r->localEye, inverse, r->srel);
-                    {
-                        volatile int *mat = (volatile int *)r->draw.m;
-                        int even, odd;
-                        even = mat[0]; odd = mat[1]; WRITE_CTC2(0, even);
-                        even = mat[2]; WRITE_CTC2(1, odd);
-                        odd = mat[3]; WRITE_CTC2(2, even);
-                        even = mat[4]; WRITE_CTC2(3, odd);
-                        WRITE_CTC2(4, even);
-                    }
+                    GTE_LOAD_MAT5((const int *)r->draw.m, 0, 1, 2, 3, 4);
                     ctx->mesh = mesh;
-                    ctx->mesh_verts = mesh->f0;
-                    ctx->mesh_polys = mesh->f4;
+                    ctx->mesh_verts = mesh->verts;
+                    ctx->mesh_polys = mesh->polys;
                     if (((clip >> 16) & 0x3f) == 0) {
                         mesh = (struct Mesh *)draw_scene_mesh((struct SceneMeshRenderCtx *)ctx, (CourseMesh *)mesh);
                     } else {
@@ -262,9 +251,9 @@ void draw_course_objects(void *scratch, unsigned int mask)
     DrawContext *ctx = scratch;
     int data = g_gtmain_ot_cur_prio5_world;
     unsigned int *primitive = g_gpu_pkt_ptr;
-    struct SceneView *view = (struct SceneView *)g_gtmain_active_camera_ptr;
+    struct GtmainActiveCameraPtr *view = (struct GtmainActiveCameraPtr *)g_gtmain_active_camera_ptr;
     int i;
-    /* Unused 8-byte stack slot matching the original 40-byte frame layout. */
+    /* kept: retail binary allocates 8 B untouched stack slot in the 40-byte frame. */
     char unused[8];
 
     ctx->workspace = g_gtmain_course_fog_lut;
@@ -289,7 +278,7 @@ typedef struct {
     int a;
     int b;
     unsigned short n;
-    unsigned short pad;
+    unsigned char pad_9[2];
     unsigned short count[8];
     unsigned short na;
     unsigned short nb;

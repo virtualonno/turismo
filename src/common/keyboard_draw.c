@@ -3,20 +3,20 @@
 #include "screen_rect.h"
 #include "menu_pulse.h"
 
-extern char g_gtmain_kb_measure_char_buf[];
-extern char k_osk_end_key_str[];
+extern char g_gtmain_kb_measure_char_buf[4];
+extern char k_osk_end_key_str[4];
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
 int keyboard_grid_char(signed char col, signed char row);
 void keyboard_draw_field_var(int ot, KbState *edit, int x, int y, int shade);
 void keyboard_draw_field_fixed(int ot, KbState *edit, int cx, int y0, int fade);
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *add_tpage_prim(void *ot, unsigned short mode);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 
 void keyboard_draw(int ot, KbState *edit, int x, int y, int shade)
 {

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 extern char g_gtos_replay_exit_timer[];
 int mc_exit_delay_draw(void);
 int mc_exit_delay_enter(void);
@@ -21,7 +22,7 @@ void *k_gtos_replay_launch_screen_desc[7] = {
     (void *)menu_screen_noop,
     (void *)0,
 };
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 static struct {
     unsigned char slot_flag;
     unsigned char tpage;

@@ -1,5 +1,6 @@
 /* Sets up both display buffers for a video mode: flags & 7 picks the row,
    0x08 interlace, 0x10 24-bit colour, 0x20 PAL, 0x40 keeps front and back. */
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libetc.h>
 #include <libgte.h>
@@ -10,13 +11,14 @@
 /* Each row: flag, width, height, then the second buffer's x and y;
    only these five columns are read. */
 #include "boot_internal.h"
+#include "region.h"
 unsigned short k_boot_disp_mode_table[][10] = {
     { 0x0000, 0x0100, 0x00f0, 0x0100, 0x0000, 0x00f0, 0x0200, 0x0010, 0x00ff, 0x0000 },
     { 0x0000, 0x0140, 0x00f0, 0x0000, 0x00f0, 0x01e0, 0x0140, 0x0020, 0x001f, 0x001f },
     { 0x0000, 0x0170, 0x00f0, 0x0180, 0x0000, 0x00f0, 0x0300, 0x0010, 0x0fff, 0x0000 },
     { 0x0000, 0x0200, 0x00f0, 0x0200, 0x0000, 0x00f0, 0x0400, 0x0010, 0xffff, 0x0000 },
     { 0x0000, 0x0280, 0x00f0, 0x0000, 0x00f0, 0x01e0, 0x0280, 0x0020, 0x03ff, 0x03ff },
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     { 0x0000, 0x0280, 0x0100, 0x0000, 0x0100, 0x0000, 0x0000, 0x0000, 0x03ff, 0x03ff },
 #endif
     { 0x0001, 0x0280, 0x01e0, 0x0000, 0x0000, 0x01e0, 0x0280, 0x0020, 0x03ff, 0x03ff },
@@ -55,11 +57,7 @@ void disp_set_mode(int flags)
             v->disp[i].isinter = 1;
         }
         if (flags & 0x20) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-            if (mode == 7 || mode == 37) {
-#else
-            if (mode == 6) {
-#endif
+            if (IS_SCREEN_Y_16_MODE(mode)) {
                 v->disp[i].screen.y = 0x10;
             } else {
                 v->disp[i].screen.y = 0x18;

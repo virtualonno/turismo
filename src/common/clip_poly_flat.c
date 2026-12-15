@@ -126,32 +126,32 @@ int clip_poly_flat(ClipPolyCtx *ctx)
             while (sh_n_rgb != 0) {
                 unsigned int o0;
                 unsigned int o1;
-                FrustumClipVert *v0 = in_p[0];
-                FrustumClipVert *v1 = in_p[1];
-                o0 = v0->outcode;
-                o1 = v1->outcode;
+                FrustumClipVert *vert0 = in_p[0];
+                FrustumClipVert *vert1 = in_p[1];
+                o0 = vert0->outcode;
+                o1 = vert1->outcode;
                 o0 &= mask;
                 o1 &= mask;
 
                 if (o0 == 0) {
-                    *out_p++ = v0;
+                    *out_p++ = vert0;
                 }
                 sh_n_rgb--;
                 if (o0 != o1) {
                     FrustumClipVert *new_v;
                     int d0;
                     if (o0 != 0) {
-                        new_v = v0;
-                        v0 = v1;
-                        v1 = new_v;
+                        new_v = vert0;
+                        vert0 = vert1;
+                        vert1 = new_v;
                     }
                     d0 = ctx->cross_budget;
                     if (--d0 != -1) {
                         int d1;
                         unsigned int w1;
                         ctx->cross_budget = d0;
-                        d0 = v0->dist[plane];
-                        d1 = v1->dist[plane];
+                        d0 = vert0->dist[plane];
+                        d1 = vert1->dist[plane];
                         w1 = d0 - d1;
                         if (d0 != 0) {
                             unsigned int w0;
@@ -165,19 +165,19 @@ int clip_poly_flat(ClipPolyCtx *ctx)
                             GTE_CTC2(4, w1);
                             GTE_MTC2(0, 0);
                             GTE_MTC2(1, 4096);
-                            w0 = v0->pos.w[0];
-                            w1 = v1->pos.w[0];
+                            w0 = vert0->pos.w[0];
+                            w1 = vert1->pos.w[0];
                             GTE_RTPS();
 
                             GTE_CTC2(8, w0);
                             /* kept: balance global-alloc priority so v1 beats ctx ($a3 vs $t0) */
-                            __asm__ volatile ("ctc2 %0, $10" : : "r"(w1), "r"(v1));
+                            __asm__ volatile ("ctc2 %0, $10" : : "r"(w1), "r"(vert1));
                             w0 &= 0xffff0000;
                             w1 &= 0xffff;
                             w0 |= w1;
                             GTE_CTC2(9, w0);
-                            w0 = v0->pos.w[1];
-                            w1 = v1->pos.w[1];
+                            w0 = vert0->pos.w[1];
+                            w1 = vert1->pos.w[1];
                             GTE_CTC2_MEM(11, w0);
                             GTE_CTC2(12, w1);
 
@@ -299,6 +299,7 @@ int clip_poly_flat(ClipPolyCtx *ctx)
                 sxy3 = vb->sxy;
                 /* kept: keep last_pkt = pkt after sxy2/sxy3 loads in backward sched2 */
                 __asm__ volatile ("");
+                /* kept: volatile stores pin sxy1/rgb ordering around the loop comparison in sched2. */
                 *(volatile unsigned int *)&q->sxy1 = sxy2;
                 more = (head < tail);
                 *(volatile unsigned int *)&q->rgb = sh_n_rgb;

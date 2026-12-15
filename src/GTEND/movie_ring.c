@@ -38,9 +38,9 @@ typedef struct {
     unsigned short chunk;
     unsigned short total_chunks;
     unsigned int frame;
-    unsigned int after_frame_reserved;
+    unsigned char pad_0[4];
     unsigned int end_frame;
-    unsigned int tail_reserved;
+    unsigned char pad_1[4];
 } StrHdr;
 
 int movie_ring_read_sector(MovieRing *s)

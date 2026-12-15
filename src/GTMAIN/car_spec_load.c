@@ -1,3 +1,6 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
+#include "region.h"
 #include "car_record.h"
 #include "car_setup.h"
 #include "engine_curve.h"
@@ -7,64 +10,59 @@
 #include "record_store.h"
 #include "start_kind.h"
 #include "gtmain_internal.h"
+#include "gtmain_player_car_records.h"
 
 struct CarSpecSectionEntry {
-    int f0, f4, f8;
+    int offset, size, count;
 };
 struct CarDbDirectory {
-    int pad[4];
+    unsigned char pad_00[16];
     struct CarSpecSectionEntry ents[1];
 };
 
 char *find_car_spec_record(int car_idx, struct CarDbDirectory *db, int section)
 {
-    int idx = db_find_car_entry(car_code_by_index(car_idx), db, section);
+    int idx = db_find_car_entry((int)car_code_by_index(car_idx), (int)db, section);
     char *base;
     if (idx < 0) {
         idx = 0;
     }
-    base = (char *)db + db->ents[section].f0 + 24;
+    base = (char *)db + db->ents[section].offset + 24;
     return base + idx * 108;
 }
 
 struct ArcadeCarSelectEntry {
     unsigned short id;
-    unsigned char f2, f3, f4, f5;
-};
-struct ArcadeCarSpecRecord {
-    unsigned short flags;
-    char pad[90];
-    unsigned char b92, b93, b94;
+    unsigned char color, control_mode, transmission_mode, physics_mode;
 };
 struct CarDbDirectory;
 void load_arcade_player_car_gtmain(int player_idx, char *buf)
 {
     struct ArcadeCarSelectEntry *e = (struct ArcadeCarSelectEntry *)&g_gtmain_player_car_entry + player_idx;
     short id = e->id;
-    struct ArcadeCarSpecRecord *rec;
+    struct GtmainPlayerCarRecords *rec;
     int t;
     int n;
 
     g_gtmain_player_car_ids[player_idx] = id;
     t = id;
-    rec = (struct ArcadeCarSpecRecord *)g_gtmain_player_car_records + player_idx;
+    rec = (struct GtmainPlayerCarRecords *)g_gtmain_player_car_records + player_idx;
     n = 1;
-    if (e->f5) {
+    if (e->physics_mode) {
         n = 2;
     }
-    crt_memcpy(rec, find_car_spec_record(t, buf, n), 96);
-    t = rec->flags;
-    rec->flags = t | (e->f2 << 12);
-    rec->b92 = e->f3;
-    rec->b93 = e->f4;
-    rec->b94 = e->f5;
+    crt_memcpy(rec, find_car_spec_record(t, (struct CarDbDirectory *)(void *)buf, n), 96);
+    t = rec->car_id;
+    rec->car_id = t | (e->color << 12);
+    rec->b92 = e->control_mode;
+    rec->b93 = e->transmission_mode;
+    rec->b94 = e->physics_mode;
 }
 
 /* Resolves a player's car to its index in the car list from the car's code
    in the car database; with the record's halfword at 34 set, the code's
    variant with 'r' fifth. */
 
-int find_car_index_by_code(int code);
 
 void resolve_car_model_id(int player, int car_db)
 {
@@ -73,19 +71,14 @@ void resolve_car_model_id(int player, int car_db)
     int variant;
     int n;
     int off = player * sizeof(struct CarParts);
-    struct CarParts *first = (struct CarParts *)g_gtmain_player_car_records;
+    struct CarParts *first = (struct CarParts *)(void *)g_gtmain_player_car_records;
 
     /* each player's car record is 96 bytes; its first halfword's low 12 bits number the car */
-    id = *(unsigned short *)(g_gtmain_player_car_records + off);
+    id = ((struct CarParts *)(void *)(g_gtmain_player_car_records + off))->setup.car_id;
     id &= 0xfff;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    n = id * 53;
-    id = find_car_index_by_code((int)crt_strcpy(code, (char *)(car_db + ((struct DbHdr *)car_db)->ents[13].off + n * 8 - 400)));
-#else
-    n = id * 7;
-    id = find_car_index_by_code((int)crt_strcpy(code, (char *)(car_db + ((struct DbHdr *)car_db)->ents[13].off + n * 64 - 424)));
-#endif
-    if (*(unsigned short *)((char *)&first->setup.parts[PART_TABLE_RACING_MOD - PART_TABLE_ENGINE_BALANCE] + off) != 0) {
+    n = id * CAR_SPEC_DB_ID_MUL;
+    id = find_car_index_by_code((int)crt_strcpy(code, (char *)((char *)car_db + ((struct DbHdr *)car_db)->ents[13].off + n * CAR_SPEC_DB_ID_SCALE - (CAR_RECORD_SIZE - 24))));
+    if (((struct CarParts *)(void *)((char *)first + off))->setup.parts[PART_TABLE_RACING_MOD - PART_TABLE_ENGINE_BALANCE] != 0) {
         code[4] = 'r';
         variant = find_car_index_by_code((int)code);
         if (variant >= 0) {
@@ -105,7 +98,7 @@ void load_garage_player_car(int player_slot, int garage_idx, int param)
 
 void load_player_car_record(int player, int record, int car_db)
 {
-    crt_memcpy(g_gtmain_player_car_records + player * 96, record, 96);
+    crt_memcpy(g_gtmain_player_car_records + player * 96, (const void *)record, 96);
     resolve_car_model_id(player, car_db);
 }
 
@@ -128,7 +121,7 @@ void build_opponent_car_specs(char *db, int section)
 {
     int i;
     for (i = 1; i < 6; i++) {
-        void *p = find_car_spec_record(g_gtmain_ai_car_packed_base[i] & 0x1ff, db, section);
+        void *p = find_car_spec_record(g_gtmain_ai_car_packed_base[i] & 0x1ff, (struct CarDbDirectory *)(void *)db, section);
         build_car_spec_from_parts((CarSpec *)(g_gtmain_car_specs + i * 386), (TuneCar *)p, (struct DbHdr *)db);
     }
 }
@@ -148,7 +141,7 @@ void init_race_car_specs(char *buf, int start_kind, int game_mode, int opponent_
     int i;
 
     g_gtmain_replay_primary_spec_param = opponent_table;
-    load_carinf_db((int)buf);
+    load_carinf_db(buf);
     build_opponent_car_specs(buf, opponent_table);
     n = 1;
     switch (game_mode) {
@@ -168,6 +161,7 @@ void init_race_car_specs(char *buf, int start_kind, int game_mode, int opponent_
     case GAME_MODE_TIME_TRIAL:
         load_player_car_record(1, (int)g_gtmain_replay_ghost_car_spec, (int)buf);
         n = 2;
+        /* fallthrough */
     default:
         switch (start_kind) {
         case START_GTOS:
@@ -189,7 +183,7 @@ void rebuild_player_car_spec(void)
     build_car_spec_from_parts((CarSpec *)g_gtmain_car_specs, (TuneCar *)g_gtmain_player_car_records, (struct DbHdr *)g_gtmain_car_param_db_buf);
 }
 
-int get_car_name_stub(int id)
+int get_car_name_by_code(int id)
 {
     struct NameEntry *rows = (struct NameEntry *)car_db_section_ptr(PART_TABLE_CAR);
     return car_name_by_index(find_car_index_by_code((int)rows[id - 1].name));
@@ -199,14 +193,14 @@ int car_db_section_ptr(int table)
 {
     struct DbHdr *db = (struct DbHdr *)g_gtmain_car_param_db_buf;
 
-    return (int)((struct Tab *)((char *)db + db->ents[table].off))->data;
+    return (int)((struct Tab *)(void *)((char *)db + db->ents[table].off))->data;
 }
 
 int car_db_section_count(int table)
 {
     struct DbHdr *db = (struct DbHdr *)g_gtmain_car_param_db_buf;
 
-    return ((struct Tab *)((char *)db + db->ents[table].off))->count;
+    return ((struct Tab *)(void *)((char *)db + db->ents[table].off))->count;
 }
 
 /* Copies a part's name into name: the texts its row refers to, each reference a group in
@@ -221,10 +215,10 @@ void get_part_name(int table, int id, char *name)
     tab = (struct Tab *)((char *)db + db->ents[table].off);
     refs = (unsigned int *)part_info_ptr(table, id, (int)db);
     ref = refs[0];
-    crt_strcpy(name, skip_packed_entries(tab->text->groups[ref >> 16], ref & 0xffff) + 1);
+    crt_strcpy(name, (const char *)skip_packed_entries(tab->text->groups[ref >> 16], ref & 0xffff) + 1);
     ref = refs[1];
-    crt_strcat(name, skip_packed_entries(tab->text->groups[ref >> 16], ref & 0xffff) + 1);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+    crt_strcat(name, (const char *)skip_packed_entries(tab->text->groups[ref >> 16], ref & 0xffff) + 1);
+#if GT_LOCALE_JP
     switch (table) {
     case 15:
     case 17:
@@ -233,7 +227,7 @@ void get_part_name(int table, int id, char *name)
         return;
     }
     ref = refs[2];
-    crt_strcat(name, skip_packed_entries(tab->text->groups[ref >> 16], ref & 0xffff) + 1);
+    crt_strcat(name, (const char *)skip_packed_entries(tab->text->groups[ref >> 16], ref & 0xffff) + 1);
 #endif
 }
 

@@ -1,11 +1,12 @@
 /* Battle races: sets one car's catch-up scale (CarPhys.mass, 1/4096) from how far
  * the other car leads it, as ai_catchup_boost does for computer cars. */
+#include "gt_config.h"
 #include "car_physics.h"
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
 
 extern int g_gtmain_catchup_boost_peak_gap;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern int g_gtmain_ai_handicap_global_scale;
 #endif
 
@@ -23,7 +24,7 @@ void battle_apply_catchup(CarPhys *other, CarPhys *car, int lap_diff, int pos_di
     } else {
         scale = 0x1000;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     car->mass = FMUL32(scale, g_gtmain_ai_handicap_global_scale);
 #else
     car->mass = scale;

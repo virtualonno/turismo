@@ -71,24 +71,28 @@ int negcon_calib_move_cursor(int sel, PadState *pad, int slot, PlayerPadBindings
         switch (sel) {
         case NEGCON_CALIB_ROW_EXIT:
             sel = NEGCON_CALIB_ROW_BRAKE_LOCK;
+            /* fallthrough */
         case NEGCON_CALIB_ROW_BRAKE_LOCK:
         case NEGCON_CALIB_ROW_BRAKE_MARGIN:
             if (brake >= 16) {
                 break;
             }
             sel = NEGCON_CALIB_ROW_ACCEL_MARGIN;
+            /* fallthrough */
         case NEGCON_CALIB_ROW_ACCEL_LOCK:
         case NEGCON_CALIB_ROW_ACCEL_MARGIN:
             if (accel >= 16) {
                 break;
             }
             sel = NEGCON_CALIB_ROW_STEER_LOCK;
+            /* fallthrough */
         case NEGCON_CALIB_ROW_STEER_CENTER:
         case NEGCON_CALIB_ROW_STEER_LOCK:
         case NEGCON_CALIB_ROW_STEER_MARGIN:
             if (steer >= 16) {
                 break;
             }
+            /* fallthrough */
         case NEGCON_CALIB_ROW_WRAP_TOP:
             sel = NEGCON_CALIB_ROW_EXIT;
             break;
@@ -99,6 +103,7 @@ int negcon_calib_move_cursor(int sel, PadState *pad, int slot, PlayerPadBindings
         switch (sel) {
         case NEGCON_CALIB_ROW_WRAP_BOTTOM:
             sel = NEGCON_CALIB_ROW_STEER_CENTER;
+            /* fallthrough */
         case NEGCON_CALIB_ROW_STEER_CENTER:
         case NEGCON_CALIB_ROW_STEER_LOCK:
         case NEGCON_CALIB_ROW_STEER_MARGIN:
@@ -106,12 +111,14 @@ int negcon_calib_move_cursor(int sel, PadState *pad, int slot, PlayerPadBindings
                 break;
             }
             sel = NEGCON_CALIB_ROW_ACCEL_LOCK;
+            /* fallthrough */
         case NEGCON_CALIB_ROW_ACCEL_LOCK:
         case NEGCON_CALIB_ROW_ACCEL_MARGIN:
             if (accel >= 16) {
                 break;
             }
             sel = NEGCON_CALIB_ROW_BRAKE_LOCK;
+            /* fallthrough */
         case NEGCON_CALIB_ROW_BRAKE_LOCK:
         case NEGCON_CALIB_ROW_BRAKE_MARGIN:
             if (brake >= 16) {

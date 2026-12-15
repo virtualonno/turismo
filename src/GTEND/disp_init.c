@@ -3,6 +3,7 @@
 #include <libgpu.h>
 #include "disp_state.h"
 #include "gtend_internal.h"
+#include "region.h"
 
 /* Puts the front (back 0) or back buffer's drawing environment. */
 
@@ -28,13 +29,13 @@ void ot_pool_init(unsigned long *ot0, unsigned long *ot1, unsigned int limit)
 
 /* GPU packet buffers: set the two frame buffers' packet areas and their size. */
 
-void prim_buf_init(int buf0, int buf1, int size)
+void prim_buf_init(char *pool0, char *pool1, int size)
 {
     /* post-increment pointer keeps both buffer stores on one base register */
     int *p = g_gtend_gpu_pkt_bufs_buf;
 
-    *p++ = buf0;
-    *p = buf1;
+    *p++ = (int)pool0;
+    *p = (int)pool1;
     g_gtend_gpu_pkt_buf_size = size;
 }
 
@@ -77,11 +78,7 @@ void disp_set_mode(int flags)
             ds->disp[i].isinter = 1;
         }
         if (flags & 0x20) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-            if (mode == 7 || mode == 37) {
-#else
-            if (mode == 6) {
-#endif
+            if (IS_SCREEN_Y_16_MODE(mode)) {
                 ds->disp[i].screen.y = 16;
             } else {
                 ds->disp[i].screen.y = 24;

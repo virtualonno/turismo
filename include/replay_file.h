@@ -11,7 +11,6 @@ typedef struct ReplayDirEntry {
     unsigned char mode_detail;
     unsigned char run_mode;
     unsigned char course;
-    short after_course_padding;
     int time;
     int edc;                    /* calc_edc() over the replay's blocks */
 } ReplayDirEntry;
@@ -22,10 +21,9 @@ typedef struct ReplayDirEntry {
 
 typedef struct ReplayDir {
     unsigned char count;
-    unsigned char after_count_padding;
+    unsigned char card_blocks;
     unsigned short used_blocks;
     unsigned short total_blocks;
-    unsigned short after_total_blocks_padding;
     ReplayDirEntry entries[64];
     short fat[1024];
 } ReplayDir;
@@ -36,7 +34,7 @@ typedef struct ReplayFileHeader {
     char title_frames[0x200];   /* card title frame ("SC") and icon frames */
     ReplayDir dir;
     int edc;
-    char tail_padding[0x1780 - 0x170c];
+    char pad_0[0x1780 - 0x170c];
 } ReplayFileHeader;
 
 int mc_replay_get_block(ReplayFileHeader *file, int entry_idx, int step);

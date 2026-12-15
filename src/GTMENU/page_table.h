@@ -14,7 +14,7 @@ typedef struct PageCell {
     short attr_mask_02;
     short attr_mask_08;
     short attr_mask_20;
-    short before_color_padding;
+    unsigned char pad_0[2];
     unsigned int bg_color;
     struct PageNode *head;
     struct PageNode *tail;
@@ -34,7 +34,7 @@ typedef struct {
     short attr_width;
     short cols;
     short rows;
-    short before_dims_padding;
+    unsigned char pad_1[2];
     struct {
         unsigned short w;
         unsigned short h;

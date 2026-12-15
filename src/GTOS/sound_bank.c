@@ -29,18 +29,18 @@ void gtos_inst_bank_load(struct InstBank *dst, unsigned int spu_addr, void *buf,
 void sound_play_stereo(int sample, int is_stereo)
 {
     int pitch;
-    int v2;
-    int v3;
+    int sample_id;
+    int pan;
 
     if (is_stereo == 0) {
         pitch = 0x4000;
-        v3 = 0x40;
-        v2 = sample;
+        pan = 0x40;
+        sample_id = sample;
     } else {
         sound_play_sample(sample, 0x4000, 0, 0);
-        v2 = sample + 0x14;
+        sample_id = sample + 0x14;
         pitch = 0x4000;
-        v3 = 0x7f;
+        pan = 0x7f;
     }
-    sound_play_sample(v2, pitch, v3, 0);
+    sound_play_sample(sample_id, pitch, pan, 0);
 }

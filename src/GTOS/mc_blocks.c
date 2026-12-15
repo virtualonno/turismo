@@ -15,26 +15,26 @@ int mc_read_frames(int port, char *name, void *buf, int frame, int count)
 
 /* Memory card: erases a file on the card in the given slot; 1 when it is gone. */
 
-int mc_delete_file(int slot, int name)
+int mc_delete_file(int port, char *name)
 {
-    mc_select_port(slot);
+    mc_select_port(port);
     if (mc_wait() == 1) {
-        mc_io_erase_start(name);
+        mc_io_erase_start((int)name);
         return mc_wait() == 1;
     } else {
         return 0;
     }
 }
 
-int mc_read_dir_frames(char *dst)
+int mc_read_dir_frames(McDirFrame *dir)
 {
-    char buf[128];
+    unsigned char buf[128];
     int i;
     for (i = 0; i < 15; i++) {
         if (mc_read_sector(i + 1, buf) == 0) {
             return 0;
         }
-        crt_memcpy(dst + i * 32, buf, 32);
+        crt_memcpy((char *)&dir[i], buf, 32);
     }
     return 1;
 }
@@ -95,9 +95,9 @@ int mc_resolve_sector(McDirFrame *dir, char *name, int sector)
 
 /* Memory card: writes one 128-byte sector of the card; 1 on success. */
 
-int mc_write_raw_sector(int block, int buf)
+int mc_write_raw_sector(long sector, unsigned char *buf)
 {
-    if (mc_wait() != 1 || mc_io_raw_write_start(block, buf) == 0) {
+    if (mc_wait() != 1 || mc_io_raw_write_start(sector, buf) == 0) {
         return 0;
     }
     return mc_wait() == 1;
@@ -116,9 +116,9 @@ int mc_write_frames(int port, char *name, void *buf, int frame, int count)
 
 /* Memory card: reads one 128-byte sector of the card; 1 on success. */
 
-int mc_read_sector(int block, int buf)
+int mc_read_sector(long sector, unsigned char *buf)
 {
-    if (mc_wait() != 1 || mc_io_raw_read_start(block, buf) == 0) {
+    if (mc_wait() != 1 || mc_io_raw_read_start(sector, buf) == 0) {
         return 0;
     }
     return mc_wait() == 1;

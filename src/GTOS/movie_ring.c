@@ -46,9 +46,9 @@ struct MovieSectorHeader {
     unsigned short sector;
     unsigned short sectors;
     unsigned int frame;
-    unsigned int after_frame_reserved;
+    unsigned char pad_0[4];
     unsigned int last_frame;
-    unsigned int tail_reserved[3];
+    unsigned char pad_1[12];
 };
 
 /* The XA subheader, then the movie header, as CdGetSector reads them. */

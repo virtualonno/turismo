@@ -34,6 +34,7 @@ int iso_dir_walk_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == 1) {
+                    /* kept: loop-note boundary stops GCC 2.7.2 CSE/sched from merging sector walk (+7 insns). */
                     do {
                         int lba = p->root.lba;
                         ent = g_gtos_iso_dir_meta_ptr;
@@ -65,6 +66,7 @@ int iso_dir_walk_sector_cb(void)
                 *dst = 0;
                 ent = iso_find_dir_entry(name, 1, buf);
                 if (ent != 0) {
+                    /* kept: loop-note boundary keeps LBA store separate from sector_dest_ptr setup. */
                     do {
                         g_gtos_cd_read_cur_lba = ((DirRec *)ent)->lba;
                     } while (0);
@@ -73,6 +75,7 @@ int iso_dir_walk_sector_cb(void)
                 }
             }
         }
+        /* fallthrough */
     default:
         state = ISO_WALK_IDLE;
         ret = 1;
@@ -93,7 +96,7 @@ void cd_dir_load_start(void)
 {
     g_gtos_iso_walk_state = ISO_WALK_PVD;
     g_gtmain_cd_sector_dest_ptr = g_iso_sector_buf;
-    cd_set_sector_cb((int)iso_dir_walk_sector_cb);
+    cd_set_sector_cb(iso_dir_walk_sector_cb);
     cd_read_start_lba(0x10);
 }
 

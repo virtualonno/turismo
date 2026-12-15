@@ -1,6 +1,5 @@
 #include "gtos_internal.h"
 
-void mc_event_set_flag(unsigned short flag);
 
 void mc_event_sw_ioe(void)
 {
@@ -42,7 +41,7 @@ void mc_event_hw_new(void)
     mc_event_set_flag(0x80);
 }
 
-extern struct McEventSpec k_gtos_mc_event_specs[];
+extern struct McEventSpec k_gtos_mc_event_specs[8];
 
 void mc_events_open(void)
 {

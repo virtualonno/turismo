@@ -6,11 +6,11 @@
 static unsigned char k_gtmain_part_car_id_offsets[];
 struct DbHdr;
 char *table_row(int table, int id, struct DbHdr *db);
-int gtmain_part_fits_car(int car_id, int category, int part, int db)
+int gtmain_part_fits_car(int car_id, int category, int part, struct DbHdr *db)
 {
     int row_car_id;
 
-    row_car_id = *(short *)(table_row(category, part, db) + k_gtmain_part_car_id_offsets[category - 15]);
+    row_car_id = *(short *)(void *)(table_row(category, part, db) + k_gtmain_part_car_id_offsets[category - 15]);
     return car_id == row_car_id;
 }
 
@@ -29,11 +29,11 @@ int part_stage(int part_category, int id, struct DbHdr *db)
 static unsigned char k_gtmain_part_stage_offsets[24] = { PART_STAGE_OFFSETS };
 
 /* Part database: the text references in a part row, at its table's offset (tables 15 on). */
-extern unsigned char k_gtmain_part_text_offsets[];
+extern unsigned char k_gtmain_part_text_offsets[24];
 
 int part_info_ptr(int table, int id, int db)
 {
-    return table_row(table, id, db) + k_gtmain_part_text_offsets[table - 15];
+    return (int)(table_row(table, id, (struct DbHdr *)db) + k_gtmain_part_text_offsets[table - 15]);
 }
 unsigned char k_gtmain_part_text_offsets[24] = { PART_TEXT_OFFSETS };
 unsigned char k_gtmain_car_part_slot_offsets[24] = { CAR_PART_SLOT_OFFSETS };

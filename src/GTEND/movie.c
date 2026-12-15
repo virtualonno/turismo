@@ -118,7 +118,6 @@ int movie_poll_status(void)
 
 
 void mdec_slice_stop(MdecSlice *m);
-void xa_request_stop();
 
 void movie_stop(void)
 {

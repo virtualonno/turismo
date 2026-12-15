@@ -15,7 +15,7 @@ struct MenuGameMode {
     char version;
     char mode;
     char course;
-    char after_course_reserved;
+    unsigned char pad_0[1];
     char selection;
     char license_test;
     struct LaunchCarEntry players[2];

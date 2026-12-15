@@ -1,13 +1,14 @@
 /* Maker select screen, Western builds: enter handler; the maker menu gets one
    item per bonus maker the arcade has unlocked. */
+#include "gt_config.h"
 #include "gtos_internal.h"
 #include "arcade_bonus.h"
 #include "scroll_menu.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern struct ScrollMenuItem g_gtos_maker_menu_item_01_us;
 void arcade_midi_start(int track_index);
-void arcade_xa_stop();
+void arcade_xa_stop(void);
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 
 int maker_select_enter(void)

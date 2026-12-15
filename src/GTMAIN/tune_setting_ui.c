@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "choice.h"
 #include "setting_slider.h"
 #include "tune_setting.h"
@@ -11,7 +12,7 @@ enum {
 };
 
 extern struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[];
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 void tune_diagram_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
 {
@@ -25,11 +26,9 @@ typedef struct {
 } TuneCarRecordSnapshot;
 
 typedef struct {
-    short lead_padding;
-    short mid_padding;
-    short before_limit_padding;
-    unsigned short f6;
-    short f8;
+    unsigned char pad_00[6];
+    unsigned short max;
+    short value;
 } TuneSliderItem;
 
 typedef struct {
@@ -86,17 +85,13 @@ static TuneDiagramPartRow *k_gtmain_diagram_layout_table[7] = {
 };
 extern int g_gtmain_tune_help_text_ptr;
 
-void rebuild_player_car_spec(void);
-void tune_help_text_draw(int ot, int text, int x, int y, int shade);
-void dyno_chart_draw(int ot, int x, int y, int alpha, struct DynoData *data, int curve_alpha, int px, int py, int tx, int ty, int draw_axes, int draw_text);
 struct GearChart;
 struct DynoCurve;
 void dyno_bounds_update(struct DynoData *dyno, struct GearChart *chart, struct DynoCurve *curve);
-void dyno_bounds_reset(struct DynoData *dyno);
 void setting_slider_list_draw(unsigned int *ot, SettingSliderList *list, int x, int top, int unused, int shade);
 struct DynoCurve;
 int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve);
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
+void *add_tpage_prim(void *ot, unsigned short tpage);
 
 int tune_setting_draw(int ot, int origin_x, int origin_y, int screen_state, int shade)
 {
@@ -128,13 +123,13 @@ int tune_setting_draw(int ot, int origin_x, int origin_y, int screen_state, int 
     case 4:
         {
             TuneSliderItem *obj = g_gtmain_active_slider_items_ptr;
-            int old_f8 = obj->f8;
-            obj->f8 = obj->f6 - 1;
+            int old_value = obj->value;
+            obj->value = obj->max - 1;
             tune_setting_write(s4_val, *(signed char *)&g_gtmain_tune_setup_tab_index);
             dyno_bounds_reset(w.buf_f0);
             car_measure_dyno(g_gtmain_car_specs, w.buf_7c, w.buf_e8);
             dyno_bounds_update(w.buf_f0, w.buf_7c, w.buf_e8);
-            obj->f8 = old_f8;
+            obj->value = old_value;
             tune_setting_write(s4_val, *(signed char *)&g_gtmain_tune_setup_tab_index);
             car_measure_dyno(g_gtmain_car_specs, w.buf_7c, w.buf_e8);
             dyno_chart_draw(ot, origin_x + 176, origin_y + 80, shade, w.buf_f0, shade, origin_x + 140, origin_y + 100, origin_x + 140, origin_y + 132, 1, 1);
@@ -227,7 +222,6 @@ static TuneDiagramPartRow tune_part_sprites[17] = {
     { 104, 142, 0, 0 },
     { -1, -1, -1, -1 },
 };
-void menu_bgm_poll(void);
 
 void tune_part_sprites_draw(int ot, int x, int y, int shade)
 {
@@ -270,51 +264,29 @@ static void choice_reopen(Choice *choice)
 /* Choice prompt input: left and right pick an option once the box has slid in.
  * Returns the option confirmed, -2 when cancelled and -1 otherwise. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void play_sfx_pan(int, int, int, int);
-int choice_input(Choice *choice, unsigned short *pad)
-{
-    int result = -1;
-    if (choice->countdown <= 0) {
-        unsigned int keys = pad[2] | pad[4];
-        if (keys & 0x80) {
-            play_sfx_pan(0, 16384, 64, 0);
-            choice->selected = 0;
-        }
-        if (keys & 0x20) {
-            play_sfx_pan(0, 16384, 64, 0);
-            choice->selected = 1;
-        }
-        if (pad[2] & 0x6000) {
-            result = choice->selected;
-        }
-        if (pad[2] & 0x9000) {
-            result = -2;
-        }
-    }
-    return result;
-}
-#else
-int choice_input(Choice *choice, unsigned short *pad)
-{
-    int result = -1;
-    if (choice->countdown <= 0) {
-        unsigned int keys = pad[2] | pad[4];
-        if (keys & 0x80) {
-            play_sfx_pan(0, 16384, 64, 0);
-            choice->selected = 0;
-        }
-        if (keys & 0x20) {
-            play_sfx_pan(0, 16384, 64, 0);
-            choice->selected = 1;
-        }
-        if (pad[2] & 0x6000) {
-            result = choice->selected;
-        }
-        if (pad[2] & 0x9000) {
-            result = -2;
-        }
-    }
-    return result;
-}
 #endif
+
+int choice_input(Choice *choice, unsigned short *pad)
+{
+    int result = -1;
+    if (choice->countdown <= 0) {
+        unsigned int keys = pad[2] | pad[4];
+        if (keys & 0x80) {
+            play_sfx_pan(0, 16384, 64, 0);
+            choice->selected = 0;
+        }
+        if (keys & 0x20) {
+            play_sfx_pan(0, 16384, 64, 0);
+            choice->selected = 1;
+        }
+        if (pad[2] & 0x6000) {
+            result = choice->selected;
+        }
+        if (pad[2] & 0x9000) {
+            result = -2;
+        }
+    }
+    return result;
+}

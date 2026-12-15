@@ -1,4 +1,5 @@
 /* Western middle .bss globals. */
+#include "gt_config.h"
 #include "bss_layout.h"
 #include "spu_voice.h"
 #include "sequencer.h"
@@ -18,7 +19,7 @@ struct GtmenuMidBssWest {
     char g_gtmenu_tune_spec_after[0x188];
     char g_gtmenu_tune_stats_before[0x70];
     int g_gtmenu_tune_stats_after;
-    unsigned char bss_padding_5[0x68];
+    unsigned char pad_5[0x68];
     void *g_gtmenu_tune_selected_part_ptr;
     char g_gtmenu_ot_layer0_node[0x18];
     int g_gtmenu_ot_layer0_ptr;
@@ -35,23 +36,23 @@ struct GtmenuMidBssWest {
     unsigned char g_gtmenu_car_preview_slots[0x4c0];
     unsigned char g_gtmenu_car_preview_viewport[0x8];
     int g_gtmenu_car_preview_flags;
-    unsigned char bss_padding_6[0x4];
+    unsigned char pad_6[0x4];
     int g_gtmenu_car_spec_prev_handler;
     char g_gtmenu_jp_loaded_logo_name[0x8];
     int g_gtmenu_jp_carinfo_prev_handler;
-    unsigned char bss_padding_7[0x4];
+    unsigned char pad_7[0x4];
     char g_gtmenu_jp_carinfo_page1_htm[0x40];
     char g_gtmenu_jp_carinfo_page3_htm[0x40];
     unsigned char g_gtmenu_confirm_prev_handler[0x4];
     char g_gtmenu_page_img_cache_names[0x40];
     int g_gtmenu_page_img_cache_vram;
-    unsigned char bss_padding_8[0x83c];
+    unsigned char pad_8[0x83c];
     char g_gtmenu_glyph_cache_state[0x2030];
     char g_gtmenu_glyph_vram_clear_buf[0x8000];
     int g_gtmenu_nav_rect_state;
     char g_gtmenu_nav_rect_default_buf[0x19c];
     int g_gtmenu_html_arc_base;
-    unsigned char bss_padding_9[0x4];
+    unsigned char pad_9[0x4];
     unsigned char g_gtmenu_html_name_index[0x12c8];
     char g_gtmenu_html_decomp_buf[0x400];
     unsigned char g_gtmenu_frame_draw_event[0x18];
@@ -61,7 +62,7 @@ struct GtmenuMidBssWest {
     char g_gtmenu_used_sell_car_name[0x80];
     int g_gtmenu_carwash_prev_handler;
     int g_gtmenu_saveload_buf_ptr;
-    unsigned char bss_padding_10[0x4];
+    unsigned char pad_10[0x4];
     unsigned char g_gtmenu_saveload_state[0x2];
     unsigned char g_gtmenu_saveload_cursor[0x2];
     unsigned char g_gtmenu_saveload_mode[0x2];
@@ -74,12 +75,12 @@ struct GtmenuMidBssWest {
     unsigned char g_gtmenu_saveload_ok_sfx[0x2];
     short g_gtmenu_saveload_cancel_sfx;
     int g_gtmenu_saveload_prev_handler;
-    unsigned char bss_padding_11[0x4];
+    unsigned char pad_11[0x4];
     int g_gtmenu_race_info_prev_handler;
     unsigned char g_gtmenu_pad_input_event[0x18];
     unsigned char g_gtmenu_page_saved_font_size[0x4];
-    struct { struct SpuVoiceState state; unsigned char tail_gap[8]; } spu_voice_mgr;
-    struct { struct GtosSequencer state; unsigned char tail_gap[12]; } sequencer;
+    struct { struct SpuVoiceState state; unsigned char pad_0[8]; } spu_voice_mgr;
+    struct { struct GtosSequencer state; unsigned char pad_0[12]; } sequencer;
 };
 BSS_ASSERT(sizeof(struct GtmenuMidBssWest) == 0x193c8);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuMidBssWest, g_gtmenu_car_file_io_buf) == 0x4bc);
@@ -92,8 +93,8 @@ BSS_ASSERT(BSS_OFFSETOF(struct GtmenuMidBssWest, sequencer) == 0x190e8);
 
 static struct GtmenuMidBssWest s_gtmenu_mid_bss;
 
+#if GT_LOCALE_US
 asm(
-#ifdef VERSION_US
     "\t.globl\tg_gtmenu_vs_save_buf_ptr\ng_gtmenu_vs_save_buf_ptr = s_gtmenu_mid_bss\n"
     "\t.globl\tg_gtmenu_vs_state_ptr\ng_gtmenu_vs_state_ptr = s_gtmenu_mid_bss + 0x4\n"
     "\t.globl\tg_gtmenu_us_vs_screen_state\ng_gtmenu_us_vs_screen_state = g_gtmenu_vs_state_ptr\n"
@@ -175,7 +176,9 @@ asm(
     "\t.globl\tg_sound_voices\ng_sound_voices = s_gtmenu_mid_bss + 0x18d20\n"
     "\t.globl\tg_seq_state\ng_seq_state = s_gtmenu_mid_bss + 0x190e8\n"
     "\t.globl\tg_seq_tick_rate\ng_seq_tick_rate = s_gtmenu_mid_bss + 0x190ec\n"
+);
 #else
+asm(
     "\t.globl\tg_gtmenu_vs_save_buf_ptr\ng_gtmenu_vs_save_buf_ptr = s_gtmenu_mid_bss\n"
     "\t.globl\tg_gtmenu_vs_state_ptr\ng_gtmenu_vs_state_ptr = s_gtmenu_mid_bss + 0x4\n"
     "\t.globl\tg_gtmenu_eu_vs_screen_state\ng_gtmenu_eu_vs_screen_state = g_gtmenu_vs_state_ptr\n"
@@ -255,5 +258,5 @@ asm(
     "\t.globl\tg_sound_voices\ng_sound_voices = s_gtmenu_mid_bss + 0x18d20\n"
     "\t.globl\tg_seq_state\ng_seq_state = s_gtmenu_mid_bss + 0x190e8\n"
     "\t.globl\tg_seq_tick_rate\ng_seq_tick_rate = s_gtmenu_mid_bss + 0x190ec\n"
-#endif
 );
+#endif

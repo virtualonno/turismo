@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libapi.h>
 #include <libetc.h>
@@ -124,6 +125,7 @@ static int mc_io_step_inner(void)
     case MC_IO_IDLE:
         _card_info(g_gtos_mc_active_port);
         state = MC_IO_CARD_INFO;
+        /* fallthrough */
     default:
         status = MC_IO_STAT_BUSY;
         break;
@@ -169,16 +171,16 @@ static int mc_io_step_inner(void)
     return state;
 }
 
-static int mc_io_step_inner();
+static int mc_io_step_inner(void);
 
 int mc_step(void)
 {
     int state;
-    unsigned int v2;
+    unsigned int port_state;
 
     state = mc_io_step_inner();
-    v2 = *(unsigned short *)&g_mc_port_state;
-    if (state == 3 && v2 == 1) {
+    port_state = *(unsigned short *)&g_mc_port_state;
+    if (state == 3 && port_state == 1) {
         state = mc_io_step_inner();
     }
     return state;
@@ -231,14 +233,14 @@ int mc_io_erase_start(int filename)
 static int mc_io_rename_start(int old_name, int new_name)
 {
     int old_path_str;
-    int v2;
+    int new_path_str;
     int old_path[8];
     int new_path[8];
 
     mc_event_consume(MC_IO_EV_POLL);
     old_path_str = mc_format_path_gtos((int)&old_path, old_name);
-    v2 = mc_format_path_gtos((int)&new_path, new_name);
-    rename(old_path_str, v2);
+    new_path_str = mc_format_path_gtos((int)&new_path, new_name);
+    rename(old_path_str, new_path_str);
     *(short *)&g_gtos_mc_poll_state = 7;
     return 7;
 }
@@ -287,6 +289,6 @@ int mc_io_raw_write_start(long block, unsigned char *buf)
     return _card_write(g_gtos_mc_active_port, block, buf);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 
 #endif

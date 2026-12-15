@@ -69,7 +69,7 @@ int tune_part_list_input(void)
     if (input->valid != 0) {
         int sel;
         menu_set_fade_speed(1);
-        sel = scroll_menu_input((struct ScrollMenu *)&g_gtmain_tune_part_list_menu, input->pad + 1);
+        sel = scroll_menu_input((struct ScrollMenu *)&g_gtmain_tune_part_list_menu, input->ctrl_bytes + 1);
         if (sel == -2) {
             menu_play_sfx(MENU_SFX_BACK);
             ret = 1;
@@ -97,7 +97,7 @@ void tire_compound_draw(int ot, int x, int y, int flags)
 {
     char buf[16];
     char *s;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 
     if (flags & 4) {
         s = g_gtmain_loc_string_block + 0xfd5;
@@ -144,11 +144,11 @@ void tire_compound_draw(int ot, int x, int y, int flags)
 
 /* What the menu draw leaves for each row it drew. */
 struct MenuRowLayout {
-    char before_shade_padding[26];
+    char pad_0[26];
     unsigned char shade[9];
-    char before_row_y_padding[63];
+    char pad_1[63];
     short y[9];
-    char tail_padding[36];
+    char pad_2[36];
 };
 
 extern TuneMenuSpriteInfo g_gtmain_tune_part_preview_sprites[];
@@ -158,10 +158,10 @@ int menu_gray_color(int level);
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(void *ot, unsigned short tpage);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define LIST_X      160
 #define LIST_X_DYNO 120
 #else
@@ -207,6 +207,7 @@ int tune_part_list_draw(int ot, int x, int y, int fb_y, int shade)
         break;
     case PART_TABLE_NA_TUNE:
         sprite_shade = 0;
+        /* fallthrough */
     case PART_TABLE_TURBO:
         sprite_shade >>= 2;
         if (list->pending < 0) {
@@ -224,10 +225,10 @@ int tune_part_list_draw(int ot, int x, int y, int fb_y, int shade)
         break;
     }
     c = sprite_shade & 0xff;
-    sp = &g_gtmain_tune_part_preview_sprites[g_gtmain_tune_part_preview_style[0]];
+    sp = &g_gtmain_tune_part_preview_sprites[(int)g_gtmain_tune_part_preview_style[0]];
     add_sprite_prim(ot, ((x + 180) & 0xffff) | ((y + 80) << 16),
                   sp->wc, sp->w8, c | (c << 8) | (c << 16) | 0x03000000);
-    add_tpage_prim((unsigned int *)ot, (signed char)(sp->f1 | 0x20) | 0x200);
+    add_tpage_prim((unsigned int *)ot, (signed char)(sp->page | 0x20) | 0x200);
     tune_help_text_draw(ot, g_gtmain_tune_part_desc_ptrs[((struct ScrollMenu *)&g_gtmain_tune_part_list_menu)->selected], x, y, shade);
     return 0;
 }
@@ -237,11 +238,11 @@ int tune_part_list_draw(int ot, int x, int y, int fb_y, int shade)
 /* Tune part list screen entry: on the dyno screens, the chart starts from the
  * car's own curve and every listed part not flagged 0x40 is queued to measure. */
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define g_gtmain_tune_part_category_id g_gtmain_us_tune_category_idx
 #define g_gtmain_car_specs g_gtmain_us_car_specs
 #define g_gtmain_menu_work_area g_gtmain_us_menu_work_area
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define g_gtmain_tune_part_category_id g_gtmain_eu_tune_category_idx
 #define g_gtmain_car_specs g_gtmain_eu_car_specs
 #define g_gtmain_menu_work_area g_gtmain_eu_menu_work_area

@@ -1,10 +1,11 @@
+#include "gt_config.h"
 #include "gtos_internal.h"
 #include "menu_sfx.h"
 /* Memory-card menu screens, state transitions, and prompt handlers. */
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #define GTOS_MC_JOINED
 #include "gtos_mc_strings_jp.inc"
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "choice.h"
 #include "gt_screen_descriptor.h"
 #include "memory_card_state.h"
@@ -61,7 +62,8 @@ asm(
 void choice_open_first_gtos(Choice *);
 void choice_open_second_gtos(Choice *);
 void setting_load_list_init(char *);
-void setting_save_list_build(char *);
+struct SettingListBuffer;
+int setting_save_list_build(struct SettingListBuffer *buf);
 void setting_name_open(char *, int);
 void replay_blocks_init(char *, int);
 void replay_name_open(void);
@@ -115,6 +117,7 @@ enum {
     MC_PORT_JP_UNFORMATTED = 5
 };
 
+/* Transitions the memory-card state machine, opening the matching confirmation choice dialog, help prompt pair, and error SFX. */
 void mc_enter_state(int state)
 {
     struct MemoryCardState *mc = &g_gtos_mc_op_ctx;
@@ -133,6 +136,7 @@ void mc_enter_state(int state)
         menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_1);
         mc->help_msgs = mc_slot_change_cancel_help;
+        /* fallthrough */
     case MC_SCR_JP_CARD_ERROR:
         menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first_gtos(&g_gtmain_mc_dialog_choices_1);
@@ -195,7 +199,7 @@ void mc_enter_state(int state)
         mc->help_msgs = mc_slot_change_end_help;
         break;
     case MC_SCR_JP_SETTING_SAVE_LIST:
-        setting_save_list_build(mc->buf);
+        setting_save_list_build((struct SettingListBuffer *)mc->buf);
         break;
     case MC_SCR_JP_SETTING_NAME_INPUT:
         setting_name_open(mc->buf, mc->replay_size_or_slot);
@@ -242,6 +246,7 @@ void mc_enter_state(int state)
     case MC_SCR_JP_SETTING_CORRUPT_OVERWRITE:
     case MC_SCR_JP_REPLAY_CORRUPT_OVERWRITE:
         menu_play_sfx(MENU_SFX_ERROR);
+        /* fallthrough */
     case MC_SCR_JP_OVERWRITE_CONFIRM:
         choice_open_second_gtos(&g_gtmain_mc_dialog_choices_2);
         mc->help_msgs = mc_overwrite_help;
@@ -273,7 +278,7 @@ void mc_update_status(void)
 #include "mc_screen.c"
 #endif
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "mc_file_setup.inc"
 
 /* File parameters for saving or loading the game data on a memory card. */
@@ -304,7 +309,7 @@ void mc_setup_game_data(int is_load, void (*vsync_func)(void), void (*draw_func)
     g_gtos_mc_busy_vsync_cb = (int)vsync_func;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "gt_crt.h"
 #include "memory_card_state.h"
 
@@ -330,14 +335,7 @@ void mc_setup_setting(void (*vsync_func)(void), int is_load)
 #endif
 
 const char mc_replay_filename[] = "BISCPS-10045RT";
-#if defined(VERSION_US) || defined(VERSION_EU)
-char mc_replay_title[20] = {
-    163, 199, 163, 212, 165, 234, 165, 215, 165, 236, 165, 164, 165, 199, 161, 188, 165, 191, 0,
-    0,
-};
-#else
 extern char mc_replay_title[];
-#endif
 
 static void mc_setup_ghost_load(void (*vsync_func)(void), void (*draw_func)(int, int, int, int), int exec_mode,
                    int course, int run_mode)
@@ -387,7 +385,7 @@ extern int g_gtos_mc_op_course_id;
 extern int g_gtos_mc_op_car_id;
 extern int g_gtos_mc_op_best_time;
 extern int g_gtos_mc_op_run_mode;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 void mc_setup_replay_save(int size, int replay_op, int car_id, int course, volatile int run_mode_arg,
                           volatile int exec_mode_arg, volatile int mode_detail_arg, volatile int time_arg,
                           void (*volatile vsync_func)(void), void (*volatile draw_func)(int, int, int, int))

@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "course_data.h"
 #include "license_test_info.h"
 #include "race_camera.h"
@@ -5,13 +7,13 @@
 #include "race_font.h"
 #include "gtmain_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern short description_panel_rect[4];
 #else
 short description_panel_rect[4] = { 8, 56, 312, 198 };
 #endif
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
+void *add_tpage_prim(void *ot, unsigned short tpage);
 
 void shade_description_panel(int ot)
 {
@@ -19,44 +21,43 @@ void shade_description_panel(int ot)
     add_tpage_prim((unsigned int *)ot, 0x200);
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char g_gtmain_jp_license_title_buf[];
 #endif
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-int font_print_string(int ot, int x, int y, int text);
 
 void draw_license_title(int ot)
 {
     font_set_face(RACE_FONT_24);
     font_set_tint(0x808080);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_print_string(ot, 0x10, 0x11, (int)g_gtmain_license_title_buf);
 #else
     font_print_string(ot, 0x10, 0x10, (int)g_gtmain_jp_license_title_buf);
 #endif
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int font_string_width(int font, char *s);
 #endif
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern char g_gtmain_us_str_license_test[];
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern char g_gtmain_eu_str_license_test[];
 #endif
 
 void draw_license_examination(int ot)
 {
-#if defined(VERSION_US)
+#if GT_LOCALE_US
     int width;
 
     width = font_string_width(1, g_gtmain_us_str_license_test);
     font_set_face(RACE_FONT_8);
     font_set_tint(0x808080);
     font_print_string(ot, 304 - width, 0x20, (int)g_gtmain_us_str_license_test);
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
     int width;
 
     width = font_string_width(1, g_gtmain_eu_str_license_test);
@@ -75,7 +76,6 @@ void draw_transmission_box(unsigned int *ot, unsigned int color, const char *lab
                            const short box[4], int x);
 
 extern short g_gtmain_license_hdr_bar_rect[4], g_gtmain_license_subhdr_rect[4], g_gtmain_license_footer_rect[4], g_gtmain_license_divider_line[4];
-void *draw_line_f2(unsigned int *ot, unsigned int *coords, unsigned int color);
 
 int draw_license_header_bars(int ot)
 {
@@ -104,38 +104,30 @@ void draw_transmission_box(unsigned int *ot, unsigned int color, const char *lab
     draw_rect_poly(ot, (unsigned int *)box, color);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char g_gtmain_default_steer_axis_cal[4] = { (char)128, 37, 120, 0 };
 char g_gtmain_default_pedal_axis_cal[4] = { 0, (char)255, 0, 0 };
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 unsigned char g_gtmain_license_ui_phase = 0;
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 signed char license_scroll_reverse = 0;
 signed char license_scroll_repeat = 0;
 asm("\t.globl g_gtmain_license_ui_choice\n"
     "g_gtmain_license_ui_choice = license_scroll_reverse\n");
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 signed char g_gtmain_license_desc_scroll_row = 0;
 #else
 asm("\t.extern\tg_gtmain_license_ui_phase, 1\n"
     "\t.extern\tg_gtmain_license_desc_scroll_row, 1\n");
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#define SCROLL_STEP 12
-#else
-#define SCROLL_STEP 18
-#endif
+#define SCROLL_STEP LICENSE_DESC_SCROLL_STEP
 
 extern short g_gtmain_license_at_btn_rect[4], g_gtmain_license_mt_btn_rect[4];
 
-void init_glyph_cache(void);
-int license_cursor_colour(int code);
-void draw_description_panel(int ot, int text);
-void font_set_mode(int mode);
 
 void draw_license_briefing_screen(int ot, int at_label, int mt_label, int desc_text)
 {
@@ -143,7 +135,7 @@ void draw_license_briefing_screen(int ot, int at_label, int mt_label, int desc_t
     int right;
     int swap_color;
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     init_glyph_cache();
 #endif
     left = license_cursor_colour(0);
@@ -191,32 +183,29 @@ void tick_license_cursor_blink(void)
     g_gtmain_license_ui_phase++;
 }
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 int license_description_scroll_limit(int desc_id)
+#else
+int license_description_scroll_limit(int *lines)
+#endif
 {
     int limit;
 
+#if GT_LOCALE_WEST
     limit = draw_description_text(desc_id, 0, 0, 0) - 0xb;
+#else
+    limit = 0;
+    while (*lines != 0) {
+        lines++;
+        limit++;
+    }
+    limit -= 7;
+#endif
     if (limit < 0) {
         limit = 0;
     }
     return limit;
 }
-#else
-int license_description_scroll_limit(int *lines)
-{
-    int n = 0;
-    while (*lines != 0) {
-        lines++;
-        n++;
-    }
-    n -= 7;
-    if (n < 0) {
-        n = 0;
-    }
-    return n;
-}
-#endif
 
 int license_cursor_colour(int code)
 {
@@ -329,17 +318,17 @@ void start_license_test(void)
     race_ctrl_init(mode, &((CarSlot *)car)->phys, target, limit);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 signed char license_scroll_max = 0;
 asm("\t.globl g_gtmain_license_desc_scroll_max\ng_gtmain_license_desc_scroll_max = license_scroll_max\n");
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 signed char g_gtmain_license_desc_scroll_subpx = 0;
 signed char g_gtmain_license_desc_scroll_vel = 0;
 #else
 asm("\t.extern\tg_gtmain_license_desc_scroll_vel, 1\n");
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 signed char license_result = 0;
 int license_result_medal = 0;
 asm("\t.globl g_gtmain_license_test_outcome\ng_gtmain_license_test_outcome = license_result\n"

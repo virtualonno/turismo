@@ -8,7 +8,6 @@ enum { DIR_LOOKUP_IDLE, DIR_LOOKUP_VOLUME, DIR_LOOKUP_PATH };
 
 static void *dir_read_buf = 0;
 static signed char dir_lookup_state = 0;
-void dir_lookup_reset();
 unsigned char *dir_find_record(char *name, int is_dir, unsigned char *buf);
 
 static int dir_lookup_sector_cb(void)
@@ -35,6 +34,7 @@ static int dir_lookup_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == 1) {
+                    /* kept: loop-note boundary stops GCC 2.7.2 CSE/sched from merging sector walk (+7 insns). */
                     do {
                         int lba = p->root.lba;
                         ent = dir_root_buf;
@@ -66,6 +66,7 @@ static int dir_lookup_sector_cb(void)
                 *dst = 0;
                 ent = dir_find_record(name, 1, buf);
                 if (ent != 0) {
+                    /* kept: loop-note boundary keeps LBA store separate from dir_read_buf setup. */
                     do {
                         g_gtend_cd_read_lba = ent->lba;
                     } while (0);
@@ -74,6 +75,7 @@ static int dir_lookup_sector_cb(void)
                 }
             }
         }
+        /* fallthrough */
     default:
         state = DIR_LOOKUP_IDLE;
         ret = 1;

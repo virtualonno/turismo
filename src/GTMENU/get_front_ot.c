@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gtmenu_internal.h"
 
 extern int g_gtmenu_ot_layer0_ptr;
@@ -14,10 +15,10 @@ int get_car_preview_ot_us(void)
     return g_gtmenu_ot_layer1_ptr;
 }
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern int g_gtmenu_us_overlay_ot_cur;
 #define OVERLAY_OT_CUR g_gtmenu_us_overlay_ot_cur
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern int g_gtmenu_eu_overlay_ot_cur;
 #define OVERLAY_OT_CUR g_gtmenu_eu_overlay_ot_cur
 #else

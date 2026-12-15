@@ -1,6 +1,9 @@
 #ifndef CAMERA_VIEW_H
 #define CAMERA_VIEW_H
 
+#include <sys/types.h>
+#include <libgte.h>
+
 /* A camera: its screen window and view volume (scale is dist / (w / 2), 4.12 fixed point),
  * the slopes of its window edges and its light matrices, packed as the GTE loads them. */
 typedef struct CameraView {
@@ -15,7 +18,6 @@ typedef struct CameraView {
     short margin_y;
     short w;
     short h;
-    short after_height_padding;
     int scale;
     int scale_sq;
     int scale_log2;
@@ -25,10 +27,10 @@ typedef struct CameraView {
     short edge_bottom;
     short corners[8];
     short clip_left;
-    short after_clip_left_gap[2];
+    unsigned char pad_0[4];
     short clip_top;
     short clip_right;
-    short after_clip_right_gap[2];
+    unsigned char pad_1[4];
     short clip_bottom;
     int light_mat[5];
     int color_mat[5];
@@ -46,8 +48,7 @@ typedef struct {
 typedef struct {
     CameraView view;
     int pos[3];
-    short angles[3];
-    short after_angles_pad;
+    SVECTOR angles;
     CameraMatBlock rot_mat;
     CameraMatBlock view_mat;
 } CameraPose;
@@ -68,11 +69,11 @@ typedef struct {
     short dist;
     short dqa;
     int dqb;
-    unsigned char after_dqb_padding[4];
+    short pos_shift;
+    short mat_shift;
     int cam_pos[3];
-    unsigned char after_cam_pos_padding[8];
-    int cam_mat[5];
-    unsigned char after_cam_mat_padding[12];
+    SVECTOR obj_cam;
+    MATRIX cam_mat;
     int mv_mat[5];
     int light_mat[5];
     int color_mat[5];
@@ -90,7 +91,7 @@ typedef struct FrustumPoint {
 } FrustumPoint;
 
 typedef struct FrustumView {
-    int camera_ptr_gap;
+    CameraView *camera;
     short w;
     short h;
     unsigned short near_z;

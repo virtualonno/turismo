@@ -1,9 +1,11 @@
 #ifndef GTEND_INTERNAL_H
 #define GTEND_INTERNAL_H
+#include "gt_config.h"
 
 #include "font_glyph.h"
 #include "pad_mgr.h"
 #include "gtos_state.h"
+#include "cd_sector_cb.h"
 
 typedef struct {
     int type;
@@ -18,13 +20,13 @@ extern int credits_phase;
 extern int dir_lba;
 extern char *dir_path_next;
 extern void *dir_root_buf;
-extern char font0_glyphs[];
+extern GlyphInfo font0_glyphs[];
 extern unsigned int *font0_kerns[];
-extern char font1_glyphs[];
+extern GlyphInfo font1_glyphs[];
 extern unsigned int *font1_kerns[];
-extern char font2_glyphs[];
+extern GlyphInfo font2_glyphs[];
 extern unsigned int *font2_kerns[];
-extern char font3_glyphs[];
+extern GlyphInfo font3_glyphs[];
 extern unsigned int *font3_kerns[];
 extern short g_gtend_cd_audio_volume;
 extern unsigned char g_gtend_cd_cmd_state;
@@ -60,7 +62,7 @@ extern unsigned char g_gtend_pad_packets[][64];
 extern unsigned int *g_gtend_prim_buf_cur;
 extern int g_gtend_session_vsync_ticks;
 extern int g_sound_initialized;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern int g_gtend_stream_dat_lba;
 #endif
 extern unsigned char g_gtend_xa_cd_mode;
@@ -85,11 +87,11 @@ int bcd_to_int(unsigned int bcd);
 void cd_disk_error(unsigned char intr, int status);
 int cd_file_load(char *name, int buf, unsigned int src_len, unsigned int out_len);
 int cd_file_load_retry(char *name, int buf, unsigned int src_len, unsigned int out_len);
-int cd_idle_sync_callback(unsigned char intr, int *result);
+void cd_idle_sync_callback(unsigned char intr, int *result);
 int cd_is_idle(void);
 void cd_issue_cmd(int com, int param);
 int cd_read_lz_stream(unsigned char *dst, unsigned int offset, unsigned int src_len, unsigned int out_len);
-int cd_on_shell_open(void);
+void cd_on_shell_open(void);
 int cd_poll_disc_ready(void);
 void cd_read_async(void *dst, int lba, int size);
 int cd_read_can_start(int cmd_state);
@@ -97,7 +99,7 @@ int cd_read_default_sector_cb(void);
 int cd_read_disk_error(int intr, int status);
 int cd_read_finish_idle(void);
 int cd_read_seek(void);
-int cd_set_sector_cb(int callback);
+CdSectorCb cd_set_sector_cb(CdSectorCb callback);
 void cd_read_start_lba(int lba);
 int cd_read_stop_to_idle(void);
 int cd_read_stop_to_reseek(void);
@@ -179,12 +181,13 @@ unsigned char *pad_get_raw_packet(unsigned int port_slot);
 void pad_init(void);
 void pad_shutdown(void);
 int pad_update(void);
-void prim_buf_init(int buf0, int buf1, int size);
+void prim_buf_init(char *pool0, char *pool1, int size);
 void prim_buf_select(int idx);
 int psx_exe_launch(int image);
 char *skip_len8_records(char *p, int count);
 char *skip_len8_u16_records(char *p, int count);
-void voice_pan_volume(short *dst, int vol, int pan);
+struct VolPair;
+void voice_pan_volume(struct VolPair *dst, int vol, int pan);
 unsigned short voice_note_to_pitch(int note, int base);
 void sound_init(void);
 void sound_quit(void);

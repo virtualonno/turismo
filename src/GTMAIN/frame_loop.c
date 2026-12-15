@@ -11,19 +11,18 @@ void frame_loop_noop_vsync(void)
 int frame_loop_vsync_cb(void)
 {
     int ticks;
-    int v2;
+    int vsync_cb;
 
     ticks = g_gtmain_loop_frame_ticks;
-    v2 = g_gtmain_loop_vsync_cb;
+    vsync_cb = g_gtmain_loop_vsync_cb;
     g_gtmain_loop_frame_ticks = ticks + 1;
     g_gtmain_loop_total_ticks += 1;
-    return ((int (*)())v2)();
+    return ((int (*)())vsync_cb)();
 }
 
 /* Runs a frame loop: calls a FrameLoop's callbacks each frame until its is_done returns nonzero. */
 
 extern int g_gtmain_active_loop_desc;
-void video_reset_alias(void);
 
 int run_frame_loop(FrameLoop *loop)
 {

@@ -1,13 +1,14 @@
-#ifdef VERSION_EU
+#include "gt_config.h"
+#if GT_LOCALE_EU
 #include "frame_loop.h"
 #include "player_pad.h"
 extern KeyRepeat g_key_repeat_default;
 extern int g_gtmain_eu_key_repeat_rate;
 void menu_system_draw(void);
-int menu_system_done();
-int menu_system_update();
+int menu_system_done(void);
+int menu_system_update(void);
 void kanji_cache_flush(void);
-void menu_setup_ot_buffers();
+void menu_setup_ot_buffers(void);
 void video_set_mode(int video_flags);
 void video_set_vsync_interval(int interval);
 void video_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b);

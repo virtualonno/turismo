@@ -1,12 +1,13 @@
+#include "gt_config.h"
 #include "screen_rect.h"
 #include "texture_sprite.h"
 #include "gtos_internal.h"
 
 extern TextureSprite k_gtos_analog_gauge_cursor_sprite;
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern char g_gtos_us_ctrl_steering_label[];
 #define GAUGE_LABELS g_gtos_us_ctrl_steering_label
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern char g_gtos_eu_ctrl_steering_label[];
 #define GAUGE_LABELS g_gtos_eu_ctrl_steering_label
 #else
@@ -15,13 +16,19 @@ extern char k_gtos_jp_ctrl_handle_label[];
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
 void draw_sprite(TextureSprite *, unsigned int *, int, int, int);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
+void *add_tpage_prim(void *ot, unsigned short mode);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
+
+#if GT_LOCALE_WEST
+#define NEGCON_NOT_AVAIL_LABEL(base) ((int)((base) + 204))
+#else
+#define NEGCON_NOT_AVAIL_LABEL(base) ((int)k_gtos_jp_ctrl_not_avail_label)
+#endif
 
 void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, int y, int shade, int reference)
 {
@@ -29,7 +36,7 @@ void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, i
     ScreenRect coords;
     int halfShade;
     int span;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     char *labels;
 #endif
 
@@ -38,7 +45,7 @@ void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, i
     halfShade = shade >> 1;
     font_set_tint(menu_palette_color(7, halfShade));
     span = hi - lo;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     labels = GAUGE_LABELS;
     draw_spaced_text(ot, x, y + 14, (int)labels, 0);
 #else
@@ -46,11 +53,7 @@ void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, i
 #endif
     if (value < 0) {
         font_set_tint(menu_gray_color(halfShade));
-#if defined(VERSION_US) || defined(VERSION_EU)
-        draw_spaced_text(ot, x + 128, y + 14, (int)(labels + 204), 0);
-#else
-        draw_spaced_text(ot, x + 128, y + 14, (int)k_gtos_jp_ctrl_not_avail_label, 0);
-#endif
+        draw_spaced_text(ot, x + 128, y + 14, NEGCON_NOT_AVAIL_LABEL(labels), 0);
     } else {
         short top;
         short y1;
@@ -97,10 +100,10 @@ void negcon_draw_steer_capture_gauge(int value, int lo, int hi, int ot, int x, i
     }
 }
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define GAUGE_LABELS g_gtos_us_ctrl_steering_label
 #define GAUGE_SUBLABELS g_gtos_us_ctrl_gauge_sublabels
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define GAUGE_LABELS g_gtos_eu_ctrl_steering_label
 #define GAUGE_SUBLABELS g_gtos_eu_ctrl_gauge_sublabels
 #else
@@ -109,6 +112,7 @@ extern char k_gtos_jp_ctrl_center_label[];
 
 int menu_pulse_channel(int channel, int scale);
 
+/* Plots the 256-pixel steering axis gauge with live cursor sprite, captured travel bounds, center tick, and active dead-zone/limit markers. */
 void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, int limit,
                    int ot, int x, int y, int shade, int selection, int lower, int upper)
 {
@@ -117,7 +121,7 @@ void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, 
     int span;
     int halfShade;
     int labelY;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     char *s_handle;
 #endif
 
@@ -127,7 +131,7 @@ void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, 
     font_set_tint(menu_palette_color(7, halfShade));
     labelY = y + 14;
     span = hi - lo;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     s_handle = GAUGE_LABELS;
     draw_spaced_text(ot, x, labelY, (int)s_handle, 0);
 #else
@@ -135,16 +139,12 @@ void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, 
 #endif
     if (value < 0) {
         font_set_tint(menu_gray_color(halfShade));
-#if defined(VERSION_US) || defined(VERSION_EU)
-        draw_spaced_text(ot, x + 128, labelY, (int)(s_handle + 204), 0);
-#else
-        draw_spaced_text(ot, x + 128, labelY, (int)k_gtos_jp_ctrl_not_avail_label, 0);
-#endif
+        draw_spaced_text(ot, x + 128, labelY, NEGCON_NOT_AVAIL_LABEL(s_handle), 0);
     } else {
         int cursorShade;
         int centerOffset;
         int labelX;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         int lineX;
         short lineY;
         int cx;
@@ -159,7 +159,7 @@ void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, 
         int marginLo, marginHi;
         short tx, ty;
         int v;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         char *s_center;
 #endif
 
@@ -209,7 +209,7 @@ void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, 
         font_set_face(1);
         font_set_mode(0);
         centerOffset = center - lo;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         lineX = x + 180;
         centerX = x + gauge_scale_x(centerOffset, span);
         top = y;
@@ -257,7 +257,7 @@ void negcon_draw_steer_gauge(int value, int lo, int hi, int center, int margin, 
         coords.y1 = ty;
         rect = coords;
         draw_rect_poly((unsigned int *)ot, (unsigned int *)&rect, menu_palette_color(6, shade));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         s_center = GAUGE_SUBLABELS;
         labelX = x + 192;
         gauge_draw_labeled_value(ot, (int)s_center, labelX, centerY, center - 128, shade, selection == 0);

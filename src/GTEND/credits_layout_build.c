@@ -1,6 +1,17 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
+#include <sys/types.h>
+#include <libcd.h>
+#include <libspu.h>
+#include "gt_crt.h"
+#include "gtos_state.h"
+#include "ot_layer.h"
+#include "screen_rect.h"
+#include "system_dat_def.h"
 #include "credits.h"
 #include "gtend_internal.h"
 #include "credit_entry_heading.h"
+#include "region.h"
 
 enum {
     CREDIT_SRC_HEADING = 0,
@@ -20,7 +31,7 @@ enum {
     CREDIT_FONT_LARGE = 3
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "gtend_credits_west.inc"
 #define GTEND_CREDIT_ITEM_COUNT 296
 int g_gtend_credits_source_count = 296;
@@ -36,7 +47,6 @@ static CreditItem credit_items[GTEND_CREDIT_ITEM_COUNT];
 static int credits_first;
 static int credits_scroll;
 static int credits_hold;
-int font_string_width(int font, char *s);
 
 void credits_layout_build(void)
 {
@@ -48,19 +58,13 @@ void credits_layout_build(void)
             break;
         }
         if (k_gtend_credits_source_table[i].type == CREDIT_SRC_SPACER) {
-#if defined(VERSION_EU)
-            g_gtend_credits_total_height += 62;
-#elif defined(VERSION_US)
-            g_gtend_credits_total_height += 82;
-#else
-            g_gtend_credits_total_height += 104;
-#endif
+            g_gtend_credits_total_height += CREDITS_SPACER_HEIGHT;
             continue;
         }
         credit_items[g_gtend_credits_item_count].type = k_gtend_credits_source_table[i].type;
         credit_items[g_gtend_credits_item_count].str = (char *)k_gtend_credits_source_table[i].text;
         switch (k_gtend_credits_source_table[i].type) {
-#if defined(VERSION_EU)
+#if GT_LOCALE_EU
         case CREDIT_SRC_HEADING: g_gtend_credits_total_height += 210; credit_items[g_gtend_credits_item_count].font = CREDIT_FONT_LARGE; break;
         case CREDIT_SRC_ROLE: g_gtend_credits_total_height += 58;  credit_items[g_gtend_credits_item_count].font = CREDIT_FONT_LARGE; break;
         case CREDIT_SRC_PERSON: g_gtend_credits_total_height += 14;  credit_items[g_gtend_credits_item_count].font = CREDIT_FONT_LARGE; break;
@@ -69,7 +73,7 @@ void credits_layout_build(void)
         case CREDIT_SRC_TITLE_LARGE_CENTER: g_gtend_credits_total_height += 60;  credit_items[g_gtend_credits_item_count].font = CREDIT_FONT_LARGE; break;
         case CREDIT_SRC_TITLE_SMALL_RIGHT:
         case CREDIT_SRC_TITLE_SMALL_CENTER: g_gtend_credits_total_height += 14;  credit_items[g_gtend_credits_item_count].font = CREDIT_FONT_SMALL; break;
-#elif defined(VERSION_US)
+#elif GT_LOCALE_US
         case CREDIT_SRC_HEADING: g_gtend_credits_total_height += 240; credit_items[g_gtend_credits_item_count].font = CREDIT_FONT_LARGE; break;
         case CREDIT_SRC_ROLE: g_gtend_credits_total_height += 76;  credit_items[g_gtend_credits_item_count].font = CREDIT_FONT_LARGE; break;
         case CREDIT_SRC_PERSON: g_gtend_credits_total_height += 20;  credit_items[g_gtend_credits_item_count].font = CREDIT_FONT_LARGE; break;
@@ -91,28 +95,20 @@ void credits_layout_build(void)
         }
         switch (credit_items[g_gtend_credits_item_count].font) {
         case CREDIT_FONT_SMALL:
-#if defined(VERSION_US) || defined(VERSION_EU)
-            credit_items[g_gtend_credits_item_count].h = 20;
-#else
-            credit_items[g_gtend_credits_item_count].h = 19;
-#endif
+            credit_items[g_gtend_credits_item_count].h = CREDITS_SMALL_FONT_HEIGHT;
             break;
         case CREDIT_FONT_LARGE:
             credit_items[g_gtend_credits_item_count].h = 26;
             break;
         default:
-#if defined(VERSION_US) || defined(VERSION_EU)
-            credit_items[g_gtend_credits_item_count].h = 20;
-#else
-            credit_items[g_gtend_credits_item_count].h = 19;
-#endif
+            credit_items[g_gtend_credits_item_count].h = CREDITS_SMALL_FONT_HEIGHT;
             break;
         }
         credit_items[g_gtend_credits_item_count].y = g_gtend_credits_total_height;
         credit_items[g_gtend_credits_item_count].w = font_string_width(credit_items[g_gtend_credits_item_count].font, credit_items[g_gtend_credits_item_count].str);
         credit_items[g_gtend_credits_item_count].x = 608 - credit_items[g_gtend_credits_item_count].w;
         switch (k_gtend_credits_source_table[i].type) {
-#if defined(VERSION_EU)
+#if GT_LOCALE_EU
         case CREDIT_SRC_HEADING: g_gtend_credits_total_height += 88; break;
         case CREDIT_SRC_ROLE: case CREDIT_SRC_PERSON: case CREDIT_SRC_TITLE_LARGE_RIGHT: g_gtend_credits_total_height += 26; break;
         case CREDIT_SRC_TITLE_LARGE_CENTER:
@@ -124,7 +120,7 @@ void credits_layout_build(void)
             g_gtend_credits_total_height += 12;
             credit_items[g_gtend_credits_item_count].x = 320 - credit_items[g_gtend_credits_item_count].w / 2;
             break;
-#elif defined(VERSION_US)
+#elif GT_LOCALE_US
         case CREDIT_SRC_HEADING: g_gtend_credits_total_height += 100; break;
         case CREDIT_SRC_ROLE: case CREDIT_SRC_PERSON: case CREDIT_SRC_TITLE_LARGE_RIGHT: g_gtend_credits_total_height += 26; break;
         case CREDIT_SRC_TITLE_LARGE_CENTER:
@@ -154,15 +150,6 @@ void credits_layout_build(void)
     }
 }
 
-#include <sys/types.h>
-#include <libcd.h>
-#include <libspu.h>
-#include "gt_crt.h"
-#include "gtos_state.h"
-#include "ot_layer.h"
-#include "screen_rect.h"
-#include "system_dat_def.h"
-
 /* Starts the credits roll at its top, with no fade and the hold after the last
    line set to its full length. */
 
@@ -173,13 +160,7 @@ void credits_reset(void)
     credits_phase = CREDITS_SCROLL;
     credits_first = 0;
     credits_fade = 0;
-#if defined(VERSION_EU)
-    credits_hold = 75;
-#elif defined(VERSION_US)
-    credits_hold = 90;
-#else
-    credits_hold = 150;
-#endif
+    credits_hold = CREDITS_HOLD_FRAMES;
 }
 
 /* Draws the credits lines now on screen, each in its type's colour, the colours
@@ -287,13 +268,7 @@ void credits_roll(OtLayer *layer)
         switch (credits_phase) {
         case CREDITS_SCROLL:
             credits_phase = CREDITS_HOLD;
-#ifdef VERSION_EU
-            credits_hold = 75;
-#elif defined(VERSION_US)
-            credits_hold = 90;
-#else
-            credits_hold = 150;
-#endif
+            credits_hold = CREDITS_HOLD_FRAMES;
             break;
         case CREDITS_HOLD:
             if (--credits_hold == 0) {
@@ -303,11 +278,7 @@ void credits_roll(OtLayer *layer)
         }
     }
     if (credits_phase == CREDITS_FADE) {
-#ifdef VERSION_EU
-        if (credits_fade < 250) {
-#else
-        if (credits_fade < 300) {
-#endif
+        if (credits_fade < FPS_FULL * 5) {
             credits_fade += 3;
         }
     }

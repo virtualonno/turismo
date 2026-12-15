@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -53,25 +54,29 @@ void decode_image(u_short *data, RECT *rect)
 extern int g_gtos_title_btn_vram_rects_y_jp;
 void decode_image(u_short *data, RECT *rect);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 #define TITLE_TILES g_gtos_title_tile_map_us
 #define TITLE_RECTS g_gtos_title_btn_vram_rects_us
 #define TITLE_LANGUAGE g_gtos_us_selected_language
+asm("\t.globl\tg_gtos_title_tile_map_upper\ng_gtos_title_tile_map_upper = g_gtos_title_tile_map_us + 6\n");
+asm("\t.globl\tg_gtos_title_btn_vram_rects_jp\ng_gtos_title_btn_vram_rects_jp = g_gtos_title_btn_vram_rects_us\n");
 #else
 #define TITLE_TILES g_gtos_title_tile_map_eu
 #define TITLE_RECTS g_gtos_title_btn_vram_rects_eu
 #define TITLE_LANGUAGE g_gtos_eu_selected_language
+asm("\t.globl\tg_gtos_title_tile_map_upper\ng_gtos_title_tile_map_upper = g_gtos_title_tile_map_eu + 6\n");
+asm("\t.globl\tg_gtos_title_btn_vram_rects_jp\ng_gtos_title_btn_vram_rects_jp = g_gtos_title_btn_vram_rects_eu\n");
 #endif
 
 struct TitleEntry {
     int offset;
-    int tail_reserved[2];
+    unsigned char pad_0[8];
 };
 
 unsigned char TITLE_TILES[4 * 2 * 6] = {
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     14, 14, 14, 14, 14, 14,
     17, 17, 17, 17, 17, 17,
     18, 22, 19, 20, 22, 21,
@@ -91,11 +96,6 @@ unsigned char TITLE_TILES[4 * 2 * 6] = {
     39, 39, 39, 36, 37, 38,
 #endif
 };
-#ifdef VERSION_US
-asm("\t.globl\tg_gtos_title_tile_map_upper_us\ng_gtos_title_tile_map_upper_us = g_gtos_title_tile_map_us + 6\n");
-#else
-asm("\t.globl\tg_gtos_title_tile_map_upper_eu\ng_gtos_title_tile_map_upper_eu = g_gtos_title_tile_map_eu + 6\n");
-#endif
 extern unsigned char TITLE_LANGUAGE;
 RECT TITLE_RECTS[4] = {
     { 168, 336, 336, 40 },
@@ -103,24 +103,15 @@ RECT TITLE_RECTS[4] = {
     { 168, 376, 336, 40 },
     { 504, 376, 336, 40 },
 };
-#ifdef VERSION_US
-asm("\t.globl\tg_gtos_title_btn_vram_rects_jp\ng_gtos_title_btn_vram_rects_jp = g_gtos_title_btn_vram_rects_us\n");
-#else
-asm("\t.globl\tg_gtos_title_btn_vram_rects_jp\ng_gtos_title_btn_vram_rects_jp = g_gtos_title_btn_vram_rects_eu\n");
-#endif
-int cd_load_file_retry(char *, int, int, int);
+void *cd_load_file_retry(char *path, void *buf, unsigned int size, unsigned int out_len);
 #endif
 
 void title_load_graphics(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
-#ifdef VERSION_US
-    extern unsigned char g_gtos_title_tile_map_upper_us[];
-#else
-    extern unsigned char g_gtos_title_tile_map_upper_eu[];
-#endif
+#if GT_LOCALE_WEST
+    extern unsigned char g_gtos_title_tile_map_upper[];
     struct TitleHeader {
-        int lead_reserved[4];
+        unsigned char pad_1[16];
         struct TitleEntry entry[40];
     };
     RECT rect;
@@ -130,10 +121,10 @@ void title_load_graphics(void)
     unsigned char *upper;
     unsigned char *lower;
 
-#ifdef VERSION_US
-    archive = (char *)cd_load_file_retry("title.dat", (int)(g_gtos_us_shared_scratch_buf + 0x40000), 0, 0);
+#if GT_LOCALE_US
+    archive = (char *)cd_load_file_retry("title.dat", g_gtos_us_shared_scratch_buf + 0x40000, 0, 0);
 #else
-    archive = (char *)cd_load_file_retry("title.dat", (int)(g_gtos_eu_shared_scratch_buf + 0x40000), 0, 0);
+    archive = (char *)cd_load_file_retry("title.dat", g_gtos_eu_shared_scratch_buf + 0x40000, 0, 0);
 #endif
     i = 0;
     do {
@@ -145,12 +136,8 @@ void title_load_graphics(void)
     } while (++i < 12);
 
     i = 0;
-#ifdef VERSION_US
-    upper = g_gtos_title_tile_map_upper_us;
-#else
-    upper = g_gtos_title_tile_map_upper_eu;
-#endif
-#ifdef VERSION_US
+    upper = g_gtos_title_tile_map_upper;
+#if GT_LOCALE_US
     images = (int)g_gtos_us_shared_scratch_buf;
 #else
     images = (int)g_gtos_eu_shared_scratch_buf;

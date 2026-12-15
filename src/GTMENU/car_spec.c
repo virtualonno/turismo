@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "menu_sfx.h"
 #include "car_db.h"
 #include "car_list.h"
@@ -16,12 +18,12 @@ void page_open_carinfo(int page_id);
 void car_spec_close(void)
 {
     int prev_handler;
-    int v2;
+    int return_page;
 
     prev_handler = g_gtmenu_car_spec_prev_handler;
-    v2 = car_spec_return_page;
+    return_page = car_spec_return_page;
     g_gtmenu_active_event_handler = prev_handler;
-    page_open_carinfo(v2);
+    page_open_carinfo(return_page);
 }
 
 void menu_default_event(MenuEvent *event);
@@ -33,7 +35,7 @@ void car_spec_restore_default_event(void)
 
 /* Rotor count of a car from the first four letters of its code; 0 for a piston engine. */
 
-extern RotaryCar g_gtmenu_rotary_car_table[];
+extern RotaryCar g_gtmenu_rotary_car_table[12];
 
 int rotor_count(char *car_code)
 {
@@ -73,19 +75,17 @@ char *part_format_name(CarListItem *part, int short_only);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 struct FittedPartQuery {
-    int f0;
-    char before_kind_padding[5];
+    struct CarListItem *prev;
+    struct CarListItem *next;
+    unsigned char item_kind;
     char kind;
     short idx;
-    char padc[12];
+    unsigned char pad_0c[12];
 };
 
-#ifdef VERSION_EU
-#define PART_LIST_Y 116
-#else
-#define PART_LIST_Y 100
-#endif
+#define PART_LIST_Y (100 + PAL_Y_OFFSET)
 
+/* Lists every installed tuning part from the garage record in two columns (20-pixel row pitch, wrapping to x=328 past y=320). */
 void car_spec_draw_fitted_parts(unsigned short *car)
 {
     int ot = get_front_ot();
@@ -93,7 +93,7 @@ void car_spec_draw_fitted_parts(unsigned short *car)
     short y;
     char buf[64];
     struct FittedPartQuery q;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     char s_brake[] = "\203u\203\214\201[\203L";
     char s_na[] = "NA\203`\203\205\201[\203\223";
     char s_clutch[] = "\203N\203\211\203b\203`";
@@ -110,6 +110,14 @@ void car_spec_draw_fitted_parts(unsigned short *car)
     menu_font_set_color(0x7f7f7f);
     menu_font_select(MENU_FONT_16);
     x = 100;
+#if GT_LOCALE_WEST
+#define FORMAT_PART_SUFFIX(buf, q, suffix)         crt_strcpy(buf, part_format_name(&(q), 1))
+#define FORMAT_PART_PREFIXED(buf, pfx, cat, q)     crt_strcpy(buf, part_format_name(&(q), 1))
+#else
+#define FORMAT_PART_SUFFIX(buf, q, suffix)         crt_sprintf_gtos_alias(buf, "%s%s", part_format_name(&(q), 1), suffix)
+#define FORMAT_PART_PREFIXED(buf, pfx, cat, q)     crt_sprintf_gtos_alias(buf, "%s%s%s%s", pfx, cat, ": ", part_format_name(&(q), 1))
+#endif
+
     y = PART_LIST_Y;
     if (car[0x1a / 2] != 0) {
         q.kind = 0x1a;
@@ -120,11 +128,7 @@ void car_spec_draw_fitted_parts(unsigned short *car)
     if (car[0x06 / 2] != 0) {
         q.kind = 0x10;
         q.idx = car[0x06 / 2] - 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        crt_strcpy(buf, part_format_name(&q, 1));
-#else
-        crt_sprintf_gtos_alias(buf, "%s%s", part_format_name(&q, 1), s_brake);
-#endif
+        FORMAT_PART_SUFFIX(buf, q, s_brake);
         menu_font_draw_text(ot, x, y, buf);
         y += 20;
     }
@@ -155,11 +159,7 @@ void car_spec_draw_fitted_parts(unsigned short *car)
     if (car[0x1c / 2] != 0) {
         q.kind = 0x1b;
         q.idx = car[0x1c / 2] - 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        crt_strcpy(buf, part_format_name(&q, 1));
-#else
-        crt_sprintf_gtos_alias(buf, "%s%s", part_format_name(&q, 1), s_na);
-#endif
+        FORMAT_PART_SUFFIX(buf, q, s_na);
         menu_font_draw_text(ot, x, y, buf);
         y += 20;
     }
@@ -172,33 +172,21 @@ void car_spec_draw_fitted_parts(unsigned short *car)
     if (car[0x14 / 2] != 0) {
         q.kind = 0x17;
         q.idx = car[0x14 / 2] - 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        crt_strcpy(buf, part_format_name(&q, 1));
-#else
-        crt_sprintf_gtos_alias(buf, "%s%s", part_format_name(&q, 1), s_mission);
-#endif
+        FORMAT_PART_SUFFIX(buf, q, s_mission);
         menu_font_draw_text(ot, x, y, buf);
         y += 20;
     }
     if (car[0x0a / 2] != 0) {
         q.kind = 0x12;
         q.idx = car[0x0a / 2] - 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        crt_strcpy(buf, part_format_name(&q, 1));
-#else
-        crt_sprintf_gtos_alias(buf, "%s%s", part_format_name(&q, 1), s_clutch);
-#endif
+        FORMAT_PART_SUFFIX(buf, q, s_clutch);
         menu_font_draw_text(ot, x, y, buf);
         y += 20;
     }
     if (car[0x12 / 2] != 0) {
         q.kind = 0x16;
         q.idx = car[0x12 / 2] - 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        crt_strcpy(buf, part_format_name(&q, 1));
-#else
-        crt_sprintf_gtos_alias(buf, "%s%s", part_format_name(&q, 1), s_flywheel);
-#endif
+        FORMAT_PART_SUFFIX(buf, q, s_flywheel);
         menu_font_draw_text(ot, x, y, buf);
         y += 20;
     }
@@ -217,7 +205,7 @@ void car_spec_draw_fitted_parts(unsigned short *car)
     if (car[0x2c / 2] != 0) {
         q.kind = 0x23;
         q.idx = car[0x2c / 2] - 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         crt_strcpy(buf, part_format_name(&q, 1));
 #else
         crt_sprintf_gtos_alias(buf, "%s%s", s_turbine, part_format_name(&q, 1));
@@ -228,11 +216,7 @@ void car_spec_draw_fitted_parts(unsigned short *car)
     if (car[0x28 / 2] != 0) {
         q.kind = 0x21;
         q.idx = car[0x28 / 2] - 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        crt_strcpy(buf, part_format_name(&q, 1));
-#else
-        crt_sprintf_gtos_alias(buf, "%s%s", part_format_name(&q, 1), s_susp);
-#endif
+        FORMAT_PART_SUFFIX(buf, q, s_susp);
         menu_font_draw_text(ot, x, y, buf);
         y += 20;
     }
@@ -243,22 +227,14 @@ void car_spec_draw_fitted_parts(unsigned short *car)
     if (car[0x24 / 2] != 0) {
         q.kind = 0x1f;
         q.idx = car[0x24 / 2] - 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        crt_strcpy(buf, part_format_name(&q, 1));
-#else
-        crt_sprintf_gtos_alias(buf, "%s%s%s%s", s_front, s_stab, ": ", part_format_name(&q, 1));
-#endif
+        FORMAT_PART_PREFIXED(buf, s_front, s_stab, q);
         menu_font_draw_text(ot, x, y, buf);
         y += 20;
     }
     if (car[0x26 / 2] != 0) {
         q.kind = 0x20;
         q.idx = car[0x26 / 2] - 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        crt_strcpy(buf, part_format_name(&q, 1));
-#else
-        crt_sprintf_gtos_alias(buf, "%s%s%s%s", s_rear, s_stab, ": ", part_format_name(&q, 1));
-#endif
+        FORMAT_PART_PREFIXED(buf, s_rear, s_stab, q);
         menu_font_draw_text(ot, x, y, buf);
         y += 20;
     }
@@ -269,7 +245,7 @@ void car_spec_draw_fitted_parts(unsigned short *car)
     if (car[0x2a / 2] != 0) {
         q.kind = 0x22;
         q.idx = car[0x2a / 2] - 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         crt_strcpy(buf, part_format_name(&q, 1));
 #else
         crt_sprintf_gtos_alias(buf, "%s%s%s", s_tire, ": ", part_format_name(&q, 1));
@@ -291,23 +267,23 @@ void car_spec_draw_fitted_parts(unsigned short *car)
    A tyre is shown as width/aspect rim, width = tire_width * 10 + 5 mm and aspect =
    tire_aspect * 5; [0] is the front, [1] the rear. */
 typedef struct {
-    unsigned char before_width_padding[12];
+    unsigned char pad_0[12];
     short width;
     short height;
     short wheelbase;
-    unsigned char before_tread_padding[2];
+    unsigned char pad_1[2];
     short tread_front;
     short tread_rear;
-    unsigned char before_mass_padding[66];
+    unsigned char pad_2[66];
     short mass;
-    unsigned char pad5C[10];
+    unsigned char pad_3[10];
     unsigned char tire_rim[2];
     unsigned char tire_width[2];
     unsigned char tire_aspect[2];
-    unsigned char pad6C[278];
+    unsigned char pad_4[278];
 } TunedCarSpec;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char *k_gtmenu_aspiration_names[];
 extern char *k_gtmenu_engine_layout_names[];
 extern char *k_gtmenu_valvetrain_names[];
@@ -326,23 +302,20 @@ int convert_length_units(int);
 int convert_displacement_units(int);
 #endif
 
-#ifdef VERSION_EU
-#define SPEC_Y_OFFSET 16
-#else
-#define SPEC_Y_OFFSET 0
-#endif
+#define SPEC_Y_OFFSET PAL_Y_OFFSET
 
 #define MENU_BOX(l, t, r, b) ({ struct MenuBounds _box; _box.left = (l); _box.top = (t); _box.right = (r); _box.bottom = (b); _box; })
 
+/* Draws the 16-row car specification table (dimensions, mass, output, torque, tires) converted to the active metric or imperial unit mode. */
 void car_spec_draw_specs(unsigned short *car_record, CarDbEntry *car)
 {
     int ot;
     TunedCarSpec *spec;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     struct CarDb *db;
 #endif
     int rotors;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int y_offset;
     const char *u_hp;
     const char *u_wt;
@@ -358,14 +331,14 @@ void car_spec_draw_specs(unsigned short *car_record, CarDbEntry *car)
 
     ot = get_front_ot();
     spec = (TunedCarSpec *)g_gtmenu_car_spec_record;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     car_db_get_table(13);
 #else
     db = car_db_get_table(13);
 #endif
     rotors = rotor_count(car->code);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     y_offset = SPEC_Y_OFFSET;
     {
         int imperial = (*(unsigned char *)&g_gtmenu_lang_unit_mode == 0);
@@ -630,11 +603,7 @@ void car_spec_draw_specs(unsigned short *car_record, CarDbEntry *car)
 
 /* Car-spec page: the car's name, the page box, then the page's spec text. */
 
-#ifdef VERSION_EU
-#define NAME_Y_OFFSET 16
-#else
-#define NAME_Y_OFFSET 0
-#endif
+#define NAME_Y_OFFSET PAL_Y_OFFSET
 
 struct PulseState;
 
@@ -781,7 +750,7 @@ void car_spec_open(int car, int record, const CarSpecDyno *power, int return_pag
     load_menu_page((int)g_car_spec_htm);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 
 static __inline__ int use_imperial_units(unsigned int mode)
 {

@@ -1,5 +1,6 @@
 /* The setting save list on the memory-card screen: the count of free files,
    the delete-mode prompt and one row per setting file. */
+#include "gt_config.h"
 #include "gtos_internal.h"
 #include "menu_context.h"
 #include "menu_pulse.h"
@@ -7,14 +8,14 @@
 #include "scroll_menu.h"
 #include "gt_crt.h"
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 #define g_gtmain_mc_setting_list_menu g_gtmain_mc_setting_list_menu
 #define g_gtos_setting_new_slot_idx g_gtos_setting_new_slot_idx_us
 #define g_gtos_setting_menu_entries g_gtos_setting_list_entries_us
 #define g_gtos_setting_entry_flags g_gtos_setting_compat_flags_us
 #define g_gtos_setting_ui_flags g_gtos_setting_list_ops_us
 #define g_gtos_setting_delete_mode g_gtos_setting_delete_mode_us
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define g_gtmain_mc_setting_list_menu g_gtmain_mc_setting_list_menu
 #define g_gtos_setting_new_slot_idx g_gtos_setting_new_slot_idx_eu
 #define g_gtos_setting_menu_entries g_gtos_setting_list_entries_eu
@@ -34,14 +35,14 @@ extern char g_gtos_setting_delete_mode;
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 void setting_list_draw_status(int ot, int x, int y, int status);
 void setting_list_draw_row(int ot, int x, int y, int brightness, int slot, int dim, int highlight, int alternate);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int bright, int record_layout, ScrollMenuLayout *layout);
 
 void setting_save_list_draw_us(struct SettingData *file, int ot, int x, int y, int state, int bright)
@@ -59,7 +60,7 @@ void setting_save_list_draw_us(struct SettingData *file, int ot, int x, int y, i
 
     prompt = k_gtos_replay_delete_prompt;
     if ((((struct MenuContext *)g_gtos_active_menu_ctx)->pad_raw[0][1] & 0xf0) == PAD_TYPE_NEGCON) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         prompt += 31;
 #else
         prompt = k_gtos_replay_delete_prompt_negcon;
@@ -100,7 +101,7 @@ void setting_save_list_draw_us(struct SettingData *file, int ot, int x, int y, i
         selected = 0;
         if (item == g_gtmain_mc_setting_list_menu.selected) {
             selected = 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             font_set_mode(2);
             font_set_face(2);
             font_set_tint(menu_gray_color(bright >> 1));

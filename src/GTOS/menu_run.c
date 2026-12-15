@@ -3,7 +3,6 @@
 #include "frame_loop.h"
 #include "gtos_internal.h"
 
-int ot_pool_insert(struct OtNode *node);
 void player_pad_init(PadState *pad);
 int invoke_callback(int (*fn)(void));
 
@@ -12,8 +11,8 @@ static void menu_activate(struct MenuContext *menu)
     menu->ot_node.prio = 0;
     menu->ot_node.len = 0x1001;
     ot_pool_insert(&menu->ot_node);
-    player_pad_init(&menu->pad[0]);
-    player_pad_init(&menu->pad[1]);
+    player_pad_init(&menu->controllers[0]);
+    player_pad_init(&menu->controllers[1]);
     menu->exiting = 0;
     menu->slide = MENU_SCREEN_SLIDE_NONE;
     g_gtos_active_menu_ctx = menu;

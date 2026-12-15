@@ -129,6 +129,7 @@ void input_stream_put_run(struct InputStream *stream)
         repeat >>= 3;
         high = 0;
         mid = 0;
+        /* kept: break-out do-while(0) avoids +9 insn branch/register divergence under GCC 2.7.2. */
         do {
             if (repeat <= 0x1fffff) {
                 if (repeat >= 0x4000) {

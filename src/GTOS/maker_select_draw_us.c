@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gtos_internal.h"
 #include "scroll_menu.h"
 #include "texture_sprite.h"
@@ -8,8 +9,19 @@ int menu_pulse_channel(int channel, int scale);
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
 void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int bright, int record_layout, ScrollMenuLayout *layout);
 
-#ifdef VERSION_US
+#if GT_LOCALE_WEST
+#if GT_LOCALE_US
 extern TextureSprite g_gtos_arcade_maker_sprites_us[12];
+#define MAKER_SCROLL_MENU g_gtos_maker_scroll_menu_us
+#define MAKER_SPRITES     g_gtos_arcade_maker_sprites_us
+#define MAKER_LANG        g_gtos_us_selected_language
+#else
+extern struct ScrollMenu g_gtos_maker_scroll_menu_eu;
+extern TextureSprite g_gtos_arcade_maker_sprites_eu[];
+#define MAKER_SCROLL_MENU g_gtos_maker_scroll_menu_eu
+#define MAKER_SPRITES     g_gtos_arcade_maker_sprites_eu
+#define MAKER_LANG        g_gtos_eu_selected_language
+#endif
 
 int maker_select_draw(int ot, int x, int y, int state, int brightness)
 {
@@ -17,51 +29,22 @@ int maker_select_draw(int ot, int x, int y, int state, int brightness)
     int i;
     int idx;
 
-    scroll_menu_draw(ot, &g_gtos_maker_scroll_menu_us, x + 160, y + 60, state, brightness, 1, &layout);
-    if (g_gtos_us_selected_language == 0) {
+    scroll_menu_draw(ot, &MAKER_SCROLL_MENU, x + 160, y + 60, state, brightness, 1, &layout);
+    if (MAKER_LANG == 0) {
         i = 0;
         idx = layout.idx[0];
         while (idx >= 0) {
             if (idx == 1) {
                 int shade = layout.alpha[i];
-                int left = g_gtos_arcade_maker_sprites_us[0].w;
-                int right = g_gtos_arcade_maker_sprites_us[11].w;
+                int left = MAKER_SPRITES[0].w;
+                int right = MAKER_SPRITES[11].w;
 
-                if (g_gtos_maker_scroll_menu_us.selected == 1)
+                if (MAKER_SCROLL_MENU.selected == 1)
                     shade = menu_pulse_channel(PULSE_CH_R, shade);
-                draw_sprite(&g_gtos_arcade_maker_sprites_us[0], (unsigned int *)(ot + 4), layout.x[i] - ((left + right) >> 1), layout.y[i], shade);
-                draw_sprite(&g_gtos_arcade_maker_sprites_us[11], (unsigned int *)(ot + 4), layout.x[i] - ((right - left) >> 1), layout.y[i], shade);
+                draw_sprite(&MAKER_SPRITES[0], (unsigned int *)(ot + 4), layout.x[i] - ((left + right) >> 1), layout.y[i], shade);
+                draw_sprite(&MAKER_SPRITES[11], (unsigned int *)(ot + 4), layout.x[i] - ((right - left) >> 1), layout.y[i], shade);
             }
             idx = layout.idx[++i];
-        }
-    }
-    return 0;
-}
-
-#endif
-
-#ifdef VERSION_EU
-extern struct ScrollMenu g_gtos_maker_scroll_menu_eu;
-extern TextureSprite g_gtos_arcade_maker_sprites_eu[];
-
-int maker_select_draw(int ot, int x, int y, int state, int brightness)
-{
-    ScrollMenuLayout layout;
-    int i, idx;
-
-    scroll_menu_draw(ot, &g_gtos_maker_scroll_menu_eu, x + 160, y + 60, state, brightness, 1, &layout);
-    if (g_gtos_eu_selected_language == 0) {
-        for (i = 0; (idx = layout.idx[i]) >= 0; i++) {
-            if (idx == 1) {
-                int shade = layout.alpha[i];
-                int left = g_gtos_arcade_maker_sprites_eu[0].w;
-                int right = g_gtos_arcade_maker_sprites_eu[11].w;
-
-                if (g_gtos_maker_scroll_menu_eu.selected == idx)
-                    shade = menu_pulse_channel(PULSE_CH_R, shade);
-                draw_sprite(&g_gtos_arcade_maker_sprites_eu[0], (unsigned int *)(ot + 4), layout.x[i] - ((left + right) >> 1), layout.y[i], shade);
-                draw_sprite(&g_gtos_arcade_maker_sprites_eu[11], (unsigned int *)(ot + 4), layout.x[i] - ((right - left) >> 1), layout.y[i], shade);
-            }
         }
     }
     return 0;

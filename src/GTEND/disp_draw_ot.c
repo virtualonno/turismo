@@ -29,8 +29,6 @@ void disp_begin_frame(int buf_sel)
 }
 
 void disp_set_mask(int on);
-void disp_apply_envs(void);
-void disp_wait_vsync(void);
 
 enum {
     GTEND_DISP_SWAP_VSYNC = 1,

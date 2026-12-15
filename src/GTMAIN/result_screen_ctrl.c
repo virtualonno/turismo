@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 #include "result_menu.h"
 #include "scroll_menu.h"
@@ -5,7 +6,6 @@
 
 /* Results screens: starts the results music, track 16 or 18 by mode, new
    record and rank. */
-void menu_bgm_play(int song_id);
 
 enum {
     RESULT_MUSIC_ARCADE_TT = 0,
@@ -46,7 +46,7 @@ void result_spin_car(void)
     }
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 signed char record_time_colors[4] = { 22, 0, 22, 0 };
 signed char record_caption_colors[4] = { 5, 7, 5, 7 };
 #else
@@ -56,22 +56,16 @@ extern signed char g_gtmain_result_lap_color_index;
 extern const char k_gtmain_str_lap[];
 extern const char k_gtmain_str_new_record[];
 #endif
-int menu_palette_color(int index, int level);
-int menu_gray_color(int level);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void draw_time(int ot, int x, int y, unsigned char *str);
 void font_set_tint(unsigned int rgb);
-int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int text);
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern signed char g_gtmain_us_result_lap_color_index;
 extern const char g_gtmain_us_str_lap_caption[];
 extern const char g_gtmain_us_str_new_record_caption[];
 #define lapColorIndex g_gtmain_us_result_lap_color_index
 #define lapCaption g_gtmain_us_str_lap_caption
 #define recordCaption g_gtmain_us_str_new_record_caption
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern signed char g_gtmain_eu_result_lap_color_index;
 extern const char g_gtmain_eu_str_lap_caption[];
 extern const char g_gtmain_eu_str_new_record_caption[];
@@ -103,7 +97,7 @@ void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int 
         color = menu_gray_color(brightness);
     }
     font_set_tint(color);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (alternate)
         draw_spaced_text(ot, x + 8, y, (int)text, 0);
     else
@@ -116,7 +110,7 @@ void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int 
 #endif
     if (lap >= 0) {
         lapLabel = lapCaption;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         draw_spaced_text(ot, x - 63, y, (int)lapLabel, 0);
         labelWidth = font_text_width_spaced(2, (int)lapLabel, 0) - 60;
 #else
@@ -127,7 +121,7 @@ void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int 
         crt_sprintf_gtos_alias(number, "%d", lap);
         for (i = 0; number[i] != '\0'; ) {
             digit[0] = number[i];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             draw_spaced_text(ot, x, y, (int)digit, 0);
 #else
             font_print_string(ot, x, y, (int)digit);
@@ -156,7 +150,7 @@ void draw_text_slide_in_fast(int ctx, int x, int y, char *text, int brightness, 
     slid_x = x + remaining * 24;
     rgb = menu_palette_color(color, (brightness - brightness * remaining / 6) >> 1);
     font_set_tint(rgb);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     draw_spaced_text(ctx, slid_x, y, text, 0);
 #else
     font_print_string(ctx, slid_x, y, text);

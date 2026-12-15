@@ -166,13 +166,13 @@ void pad_detect_kind(unsigned char *raw_buf, int port)
 
 #include "screen_rect.h"
 
-extern char k_gtos_jp_ctrl_digital_label[];
-extern TextureSprite k_gtos_ctrl_button_sprites[];
+extern char k_gtos_jp_ctrl_digital_label[28];
+extern TextureSprite k_gtos_ctrl_button_sprites[33];
 void font_set_face(int font);
 int menu_gray_color(int gray);
 void font_set_tint(unsigned int rgb);
 int font_text_width_spaced(int font, char *str, int spacing);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
 int menu_palette_color(int index, int level);
 int menu_pulse_channel(int channel, int scale);
@@ -182,6 +182,7 @@ static inline int offset_left(int x, int dx)
     return x - dx;
 }
 
+/* Draws the active steering input badge (D-pad, left/right DualShock stick, or neGcon twist) with callout lines to the controller diagram. */
 void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int alpha, int mode, int shade, int right)
 {
     ScreenRect line;
@@ -477,7 +478,7 @@ static void pad_draw_button_icon(int code, int ot, int x, int y, int alpha, int 
     }
 }
 
-extern char k_gtos_jp_opt_default_label[];
+extern char k_gtos_jp_opt_default_label[8];
 
 void pad_config_draw_column(int ot, int col_x, int screen_y, int brightness, short *row_y, PadProfile *profile, int slot, int selected_row, int unused_edge_x, int edit_focus)
 {

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include "gtos_internal.h"
@@ -43,7 +44,7 @@ int cd_find_file(const char *name, CdlFILE *file)
     int records;
     struct IsoDirRecord *rec;
     int size;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     unsigned int caller;
     PSX_GET_RETURN_ADDRESS(caller);
 #endif
@@ -74,7 +75,7 @@ int cd_find_file(const char *name, CdlFILE *file)
     }
     rec = (struct IsoDirRecord *)iso_find_dir_entry(crt_strrchr(path, '/') + 1, 0, records);
     if (rec == 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         printf("CDFileQuery: %s not found, call from %08X\n", path, caller);
 #endif
         errno = GTOS_CD_FIND_ERR_NOENT;
@@ -89,7 +90,6 @@ int cd_find_file(const char *name, CdlFILE *file)
 }
 
 /* CD read: sets the destination and size, then starts reading at a sector. */
-void cd_read_start_lba(int start_lba);
 
 void cd_read_start(void *buf, int lba, int size)
 {
@@ -119,7 +119,6 @@ void cd_issue_pause(void)
 
 /* A CD read's interrupt other than completion: a disc error stops the read, finishing it when the shell is open. */
 
-int cd_read_pause_stop(void);
 void disc_check_reset(void);
 
 int cd_read_on_error(int intr, int status)
@@ -144,13 +143,13 @@ int cd_read_on_error(int intr, int status)
 int cd_read_seek_gtos(void)
 {
     int lba;
-    int v2;
+    int pos_ptr;
     int cd_loc;
 
     lba = g_gtos_cd_read_cur_lba;
     *(char *)&g_gtos_cd_drive_ready_state = 0;
-    v2 = CdIntToPos(lba, (int)&cd_loc);
-    CdControlF(2, v2);
+    pos_ptr = CdIntToPos(lba, (int)&cd_loc);
+    CdControlF(2, pos_ptr);
     *(char *)&cd_pending_cmd = 3;
     return 3;
 }

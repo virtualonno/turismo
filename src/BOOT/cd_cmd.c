@@ -41,7 +41,7 @@ void cd_issue_cmd(int com, int param)
    the disc state when the result shows the shell open. */
 
 
-int cd_idle_sync_cb(unsigned char intr, int *result)
+void cd_idle_sync_cb(unsigned char intr, int *result)
 {
     int status;
 
@@ -50,7 +50,6 @@ int cd_idle_sync_cb(unsigned char intr, int *result)
     g_boot_cd_result = status;
     status &= 0x10;
     if (status != 0) {
-        status = cd_reset_disc_state();
+        cd_reset_disc_state();
     }
-    return status;
 }

@@ -1,9 +1,15 @@
+#include "gt_config.h"
 #include "gtos_internal.h"
 #include "menu_sfx.h"
 #include "menu_list.h"
 #include "menu_command.h"
 #include "menu_input.h"
 #include "choice.h"
+#include "arcade_bonus.h"
+#include "scroll_menu.h"
+#include "screen_rect.h"
+#include "texture_sprite.h"
+#include "menu_pulse.h"
 
 char g_gtos_2p_car_items_p1[48] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -11,28 +17,27 @@ char g_gtos_2p_car_items_p1[48] = {
     0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
 };
 extern signed char g_gtos_car_sel_p2_img_slot;
-struct MenuList g_gtos_2p_car_list_p1 = { 4, 0, 128, 24, 0, g_gtos_2p_car_items_p1, 0, 0, 0, 0 };
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtos_handling_choice_p1[4] = {
-    g_gtos_loc_strings_buf + 0x1c02, g_gtos_loc_strings_buf + 0x1c1d, g_gtos_loc_strings_buf + 0x1c13, 0,
-};
-char *g_gtos_gear_choice_p1[4] = {
-    g_gtos_loc_strings_buf + 0x1c26, g_gtos_loc_strings_buf + 0x1c35, g_gtos_loc_strings_buf + 0x1c42, 0,
-};
+#if GT_LOCALE_WEST
+#define BATTLE_2P_HANDLING_CHOICE_INIT \
+    { g_gtos_loc_strings_buf + 0x1c02, g_gtos_loc_strings_buf + 0x1c1d, g_gtos_loc_strings_buf + 0x1c13, 0 }
+#define BATTLE_2P_GEAR_CHOICE_INIT \
+    { g_gtos_loc_strings_buf + 0x1c26, g_gtos_loc_strings_buf + 0x1c35, g_gtos_loc_strings_buf + 0x1c42, 0 }
 #else
-char *g_gtos_handling_choice_p1[4] = {
-    g_gtos_strings_jp + 0x1448, g_gtos_strings_jp + 0x1460, g_gtos_strings_jp + 0x1458, 0,
-};
-char *g_gtos_gear_choice_p1[4] = {
-    g_gtos_strings_jp + 0x1468, g_gtos_strings_jp + 0x1474, g_gtos_strings_jp + 0x1478, 0,
-};
+#define BATTLE_2P_HANDLING_CHOICE_INIT \
+    { g_gtos_strings_jp + 0x1448, g_gtos_strings_jp + 0x1460, g_gtos_strings_jp + 0x1458, 0 }
+#define BATTLE_2P_GEAR_CHOICE_INIT \
+    { g_gtos_strings_jp + 0x1468, g_gtos_strings_jp + 0x1474, g_gtos_strings_jp + 0x1478, 0 }
 #endif
+
+struct MenuList g_gtos_2p_car_list_p1 = { 4, 0, 128, 24, { 0, 0 }, g_gtos_2p_car_items_p1, 0, 0, 0, 0 };
+char *g_gtos_handling_choice_p1[4] = BATTLE_2P_HANDLING_CHOICE_INIT;
+char *g_gtos_gear_choice_p1[4] = BATTLE_2P_GEAR_CHOICE_INIT;
 char g_gtos_2p_car_items_p2[48] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
 };
-struct MenuList g_gtos_2p_car_list_p2 = { 4, 0, 128, 24, 0, g_gtos_2p_car_items_p2, 0, 0, 0, 0 };
+struct MenuList g_gtos_2p_car_list_p2 = { 4, 0, 128, 24, { 0, 0 }, g_gtos_2p_car_items_p2, 0, 0, 0, 0 };
 
 struct Ent;
 
@@ -81,7 +86,7 @@ void choice_open_first_gtos(Choice *choice);
 static int battle_2p_update_player(int player, char *input, char *maker_menu, signed char *car_list, char *banner_dst, char *banner_src, Choice *setting_choice, Choice *gear_choice)
 {
     int r = 0;
-    int pad_sp[2];
+    int pad_sp[2]; /* kept: retail binary allocates 8 B untouched stack slot; removing shrinks frame by 8 B. */
 
     carcade_poll_player_load(player);
     carcade_upload_car_step(g_gtos_menu_cmd_maker_p1[player], car_list[1], player);
@@ -211,21 +216,8 @@ static int battle_2p_update_player(int player, char *input, char *maker_menu, si
 
 extern struct ScrollMenu g_gtos_2p_maker_menu_p1;
 extern struct ScrollMenu g_gtos_2p_maker_menu_p2;
-#if defined(VERSION_US) || defined(VERSION_EU)
-char *g_gtos_handling_choice_p2[4] = {
-    g_gtos_loc_strings_buf + 0x1c02, g_gtos_loc_strings_buf + 0x1c1d, g_gtos_loc_strings_buf + 0x1c13, 0,
-};
-char *g_gtos_gear_choice_p2[4] = {
-    g_gtos_loc_strings_buf + 0x1c26, g_gtos_loc_strings_buf + 0x1c35, g_gtos_loc_strings_buf + 0x1c42, 0,
-};
-#else
-char *g_gtos_handling_choice_p2[4] = {
-    g_gtos_strings_jp + 0x1448, g_gtos_strings_jp + 0x1460, g_gtos_strings_jp + 0x1458, 0,
-};
-char *g_gtos_gear_choice_p2[4] = {
-    g_gtos_strings_jp + 0x1468, g_gtos_strings_jp + 0x1474, g_gtos_strings_jp + 0x1478, 0,
-};
-#endif
+char *g_gtos_handling_choice_p2[4] = BATTLE_2P_HANDLING_CHOICE_INIT;
+char *g_gtos_gear_choice_p2[4] = BATTLE_2P_GEAR_CHOICE_INIT;
 struct GTScreenDescriptor;
 enum {
     BATTLE_2P_UPDATE_STEP_READY = 3
@@ -259,154 +251,7 @@ int battle_2p_update(void)
     return r;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-#include "arcade_bonus.h"
-#include "scroll_menu.h"
-
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-#include "choice.h"
-#include "menu_list.h"
-#include "screen_rect.h"
-
-struct ScrollMenu;
-extern char k_gtos_jp_select_1p_label[];
-extern char k_gtos_jp_select_2p_label[];
-extern struct MenuList g_gtos_2p_car_list_p1;
-extern struct MenuList g_gtos_2p_car_list_p2;
-
-enum {
-    BATTLE_2P_STEP_MAKER = 0,
-    BATTLE_2P_STEP_MODEL = 1,
-    BATTLE_2P_STEP_HANDLING = 2,
-    BATTLE_2P_STEP_GEAR = 24
-};
-
-int menu_gray_color(int);
-void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade, int highlight, int from_left, int below);
-void *add_tpage_prim(unsigned int *, unsigned short);
-void *draw_rect_poly(unsigned int *, unsigned int *, unsigned int);
-void font_set_face(int);
-void font_set_mode(int);
-void font_set_tint(unsigned int);
-int font_string_width(int, char *);
-int font_print_string(int ot, int x, int y, int str);
-
-int battle_2p_draw(int ot, int x, int y, int state, int fade)
-{
-    short info[8];
-    ScreenRect rect;
-    int w;
-
-    w = font_string_width(2, k_gtos_jp_select_2p_label);
-    font_set_tint(menu_gray_color(fade >> 2));
-    font_set_face(2);
-    font_set_mode(0);
-    font_print_string(ot, x + 16, y + 16, k_gtos_jp_select_1p_label);
-    {
-        int dx = w - 303;
-        font_print_string(ot, x - dx, y + 208, k_gtos_jp_select_2p_label);
-    }
-
-    switch (g_gtos_car_sel_step_p1[0]) {
-    case BATTLE_2P_STEP_MAKER:
-        scroll_menu_draw(ot, &g_gtos_2p_maker_menu_p1, x + 198, y + 34, state, fade, 0, 0);
-        break;
-    case BATTLE_2P_STEP_MODEL:
-        menu_list_draw((struct Info *)info, ot, &g_gtos_2p_car_list_p1, x + 96, y + 52, fade, 1);
-        goto p1_draw;
-    case BATTLE_2P_STEP_HANDLING:
-        menu_list_draw((struct Info *)info, ot, &g_gtos_2p_car_list_p1, x + 96, y + 52, fade, 0);
-        choice_draw((unsigned int *)ot, (Choice *)g_gtos_handling_choice_p1, x + 204, y + 86, fade, 1, 1, 0);
-        goto p1_draw;
-    case BATTLE_2P_STEP_GEAR:
-        choice_draw((unsigned int *)ot, (Choice *)g_gtos_gear_choice_p1, x + 204, y + 86, fade, 0, 1, 0);
-    default:
-        menu_list_draw((struct Info *)info, ot, &g_gtos_2p_car_list_p1, x + 96, y + 52, fade, 0);
-    p1_draw:
-        draw_machine_card_overlay(ot, (struct Info *)info, (int)g_gtos_car_sel_p1_stats, 0, 0, 0, 0, 150, y + 86, 1, 54, y + 93, -76, y + 76);
-        draw_player_car(ot, info[1] + 134, y + 48, 0, g_gtos_car_sel_color_idx[0], g_gtos_car_sel_rot_angle[0], 470, 6);
-        g_gtos_car_sel_rot_angle[0] += 10;
-        if (g_gtos_car_sel_rot_angle[0] >= 4096) {
-            g_gtos_car_sel_rot_angle[0] = 0;
-        }
-        break;
-    }
-
-    switch (g_gtos_car_sel_step_p2) {
-    case BATTLE_2P_STEP_MAKER:
-        scroll_menu_draw(ot, &g_gtos_2p_maker_menu_p2, x + 122, y + 152, state, fade, 0, 0);
-        break;
-    case BATTLE_2P_STEP_MODEL:
-        menu_list_draw((struct Info *)info, ot, &g_gtos_2p_car_list_p2, x + 224, y + 188, fade, 1);
-        goto p2_draw;
-    case BATTLE_2P_STEP_HANDLING:
-        choice_draw((unsigned int *)ot, (Choice *)g_gtos_handling_choice_p2, x + 116, y + 143, fade, 1, 0, 1);
-        goto p2_list;
-    case BATTLE_2P_STEP_GEAR:
-        choice_draw((unsigned int *)ot, (Choice *)g_gtos_gear_choice_p2, x + 116, y + 143, fade, 0, 0, 1);
-    default:
-    p2_list:
-        menu_list_draw((struct Info *)info, ot, &g_gtos_2p_car_list_p2, x + 224, y + 188, fade, 0);
-    p2_draw:
-        draw_machine_card_overlay(ot, (struct Info *)info, (int)g_gtos_car_sel_p2_stats, 1, 0, 0, 0, -102, y + 143, 1, -198, y + 150, -39, y + 144);
-        draw_player_car(ot, info[1] - 134, y + 186, 1, g_gtos_car_sel_color_idx[1], g_gtos_car_sel_rot_angle[1], 470, 6);
-        g_gtos_car_sel_rot_angle[1] += 10;
-        if (g_gtos_car_sel_rot_angle[1] >= 4096) {
-            g_gtos_car_sel_rot_angle[1] = 0;
-        }
-        break;
-    }
-
-    {
-        short x0 = x;
-        short y0 = y;
-        short x1 = x + 319;
-        short y1 = y + 239;
-        ScreenRect t = { x0, y0, x1, y1 };
-        rect = t;
-    }
-    draw_rect_poly(&((unsigned int *)ot)[1024], (unsigned int *)&rect, 0x02000000);
-    add_tpage_prim(&((unsigned int *)ot)[1024], 0x200);
-    return 0;
-}
-#endif
-
-void scroll_menu_reset_gtos(struct ScrollMenu *menu);
-enum {
-    BATTLE_2P_ENTER_STEP_MAKER = 0
-};
-
-int battle_2p_enter(void)
-{
-    int count;
-    struct ScrollMenu *list0;
-    struct ScrollMenu *list1;
-
-    count = arcade_bonus_maker_count() + 6;
-    list0 = &g_gtos_2p_maker_menu_p1;
-    list1 = &g_gtos_2p_maker_menu_p2;
-    list0->count = count;
-    list1->count = count;
-    arcade_xa_stop();
-    arcade_midi_start(1);
-    carcade_cancel_all_loads();
-    carcade_cancel_player_load(0);
-    carcade_cancel_player_load(1);
-    carcade_select_car_slot(0, 0);
-    carcade_select_car_slot(0, 1);
-    g_gtos_car_sel_step_p1[0] = BATTLE_2P_ENTER_STEP_MAKER;
-    g_gtos_car_sel_step_p2 = BATTLE_2P_ENTER_STEP_MAKER;
-    scroll_menu_reset_gtos(list0);
-    scroll_menu_reset_gtos(list1);
-    return 0;
-}
-#else
-#include "texture_sprite.h"
-#include "menu_pulse.h"
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-#include "scroll_menu.h"
-
+#if GT_LOCALE_WEST
 extern TextureSprite g_gtos_arcade_maker_sprites_us[12];
 int menu_pulse_channel(int, int);
 void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale);
@@ -439,55 +284,69 @@ void battle_2p_maker_draw(struct ScrollMenu *menu, int ot, int x, int y, int sta
         }
     }
 }
-#endif
-
-#if defined(VERSION_US) || defined(VERSION_EU)
-#include "choice.h"
-#include "menu_list.h"
-#include "screen_rect.h"
-#include "scroll_menu.h"
 
 extern char g_gtos_us_versus_player_labels[][16];
+extern struct ScrollMenu g_gtos_2p_maker_menu_p1_us;
+extern struct ScrollMenu g_gtos_2p_maker_menu_p2_us;
+extern signed char g_gtos_us_versus_p2_ready_flag;
+#define BATTLE_2P_1P_LABEL        g_gtos_us_versus_player_labels[0]
+#define BATTLE_2P_2P_LABEL        g_gtos_us_versus_player_labels[1]
+#define BATTLE_2P_DRAW_MAKER(m, ot, x, y, st, f) battle_2p_maker_draw(m, ot, x, y, st, f)
+#define BATTLE_2P_ENTER_LIST0     (&g_gtos_2p_maker_menu_p1_us)
+#define BATTLE_2P_ENTER_LIST1     (&g_gtos_2p_maker_menu_p2_us)
+#define BATTLE_2P_ENTER_P2_STEP   g_gtos_us_versus_p2_ready_flag
+#else
+extern char k_gtos_jp_select_1p_label[];
+extern char k_gtos_jp_select_2p_label[];
+#define BATTLE_2P_1P_LABEL        k_gtos_jp_select_1p_label
+#define BATTLE_2P_2P_LABEL        k_gtos_jp_select_2p_label
+#define BATTLE_2P_DRAW_MAKER(m, ot, x, y, st, f) scroll_menu_draw(ot, m, x, y, st, f, 0, 0)
+#define BATTLE_2P_ENTER_LIST0     (&g_gtos_2p_maker_menu_p1)
+#define BATTLE_2P_ENTER_LIST1     (&g_gtos_2p_maker_menu_p2)
+#define BATTLE_2P_ENTER_P2_STEP   g_gtos_car_sel_step_p2
+#endif
 
-int menu_gray_color(int);
-void battle_2p_maker_draw(struct ScrollMenu *menu, int ot, int x, int y, int state, int brightness);
-void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade, int highlight, int from_left, int below);
-void *add_tpage_prim(unsigned int *, unsigned short);
-void *draw_rect_poly(unsigned int *, unsigned int *, unsigned int);
-void font_set_face(int);
-void font_set_mode(int);
-void font_set_tint(unsigned int);
-int font_string_width(int, char *);
-int font_print_string(int ot, int x, int y, int str);
+extern struct MenuList g_gtos_2p_car_list_p1;
+extern struct MenuList g_gtos_2p_car_list_p2;
 
 enum {
     BATTLE_2P_STEP_MAKER = 0,
-    BATTLE_2P_STEP_CAR = 1,
+    BATTLE_2P_STEP_MODEL = 1,
     BATTLE_2P_STEP_HANDLING = 2,
     BATTLE_2P_STEP_GEAR = 24
 };
 
-int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade)
+int menu_gray_color(int);
+void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade, int highlight, int from_left, int below);
+void *add_tpage_prim(void *, unsigned short);
+void *draw_rect_poly(void *, const void *, unsigned int);
+void font_set_face(int);
+void font_set_mode(int);
+void font_set_tint(unsigned int);
+int font_string_width(int, char *);
+void font_print_string(void *ot, int x, int y, const char *str);
+
+int battle_2p_draw(int ot, int x, int y, int state, int fade)
 {
     short info[8];
     ScreenRect rect;
     int w;
 
-    w = font_string_width(2, g_gtos_us_versus_player_labels[1]);
+    w = font_string_width(2, BATTLE_2P_2P_LABEL);
     font_set_tint(menu_gray_color(fade >> 2));
     font_set_face(2);
     font_set_mode(0);
-    font_print_string(ot, x + 16, y + 16, (int)g_gtos_us_versus_player_labels[0]);
+    font_print_string(ot, x + 16, y + 16, BATTLE_2P_1P_LABEL);
     {
         int dx = w - 303;
-        font_print_string(ot, x - dx, y + 208, (int)g_gtos_us_versus_player_labels[1]);
+        font_print_string(ot, x - dx, y + 208, BATTLE_2P_2P_LABEL);
     }
 
     switch (g_gtos_car_sel_step_p1[0]) {
     case BATTLE_2P_STEP_MAKER:
-        battle_2p_maker_draw(&g_gtos_2p_maker_menu_p1, ot, x + 198, y + 34, fb_y, fade);
+        BATTLE_2P_DRAW_MAKER(&g_gtos_2p_maker_menu_p1, ot, x + 198, y + 34, state, fade);
         break;
-    case BATTLE_2P_STEP_CAR:
+    case BATTLE_2P_STEP_MODEL:
         menu_list_draw((struct Info *)info, ot, &g_gtos_2p_car_list_p1, x + 96, y + 52, fade, 1);
         goto p1_draw;
     case BATTLE_2P_STEP_HANDLING:
@@ -496,6 +355,7 @@ int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade)
         goto p1_draw;
     case BATTLE_2P_STEP_GEAR:
         choice_draw((unsigned int *)ot, (Choice *)g_gtos_gear_choice_p1, x + 204, y + 86, fade, 0, 1, 0);
+        /* fallthrough */
     default:
         menu_list_draw((struct Info *)info, ot, &g_gtos_2p_car_list_p1, x + 96, y + 52, fade, 0);
     p1_draw:
@@ -510,9 +370,9 @@ int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade)
 
     switch (g_gtos_car_sel_step_p2) {
     case BATTLE_2P_STEP_MAKER:
-        battle_2p_maker_draw(&g_gtos_2p_maker_menu_p2, ot, x + 122, y + 152, fb_y, fade);
+        BATTLE_2P_DRAW_MAKER(&g_gtos_2p_maker_menu_p2, ot, x + 122, y + 152, state, fade);
         break;
-    case BATTLE_2P_STEP_CAR:
+    case BATTLE_2P_STEP_MODEL:
         menu_list_draw((struct Info *)info, ot, &g_gtos_2p_car_list_p2, x + 224, y + 188, fade, 1);
         goto p2_draw;
     case BATTLE_2P_STEP_HANDLING:
@@ -520,6 +380,7 @@ int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade)
         goto p2_list;
     case BATTLE_2P_STEP_GEAR:
         choice_draw((unsigned int *)ot, (Choice *)g_gtos_gear_choice_p2, x + 116, y + 143, fade, 0, 0, 1);
+        /* fallthrough */
     default:
     p2_list:
         menu_list_draw((struct Info *)info, ot, &g_gtos_2p_car_list_p2, x + 224, y + 188, fade, 0);
@@ -545,18 +406,11 @@ int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade)
     add_tpage_prim(&((unsigned int *)ot)[1024], 0x200);
     return 0;
 }
-#endif
 
-/* Entry handler for the 2P BATTLE screen. */
-#include "arcade_bonus.h"
-
-#ifdef VERSION_WEST
-#include "scroll_menu.h"
-
-extern struct ScrollMenu g_gtos_2p_maker_menu_p1_us;
-extern struct ScrollMenu g_gtos_2p_maker_menu_p2_us;
-extern signed char g_gtos_us_versus_p2_ready_flag;
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
+enum {
+    BATTLE_2P_ENTER_STEP_MAKER = 0
+};
 
 int battle_2p_enter(void)
 {
@@ -564,12 +418,14 @@ int battle_2p_enter(void)
     struct ScrollMenu *list0;
     struct ScrollMenu *list1;
 
+#if GT_LOCALE_WEST
     if (g_gtos_us_selected_language == 0) {
         g_gtos_2p_maker_menu_p1_us.items[1].flags = 8;
     }
+#endif
     count = arcade_bonus_maker_count() + 6;
-    list0 = &g_gtos_2p_maker_menu_p1_us;
-    list1 = &g_gtos_2p_maker_menu_p2_us;
+    list0 = BATTLE_2P_ENTER_LIST0;
+    list1 = BATTLE_2P_ENTER_LIST1;
     list0->count = count;
     list1->count = count;
     arcade_xa_stop();
@@ -579,14 +435,12 @@ int battle_2p_enter(void)
     carcade_cancel_player_load(1);
     carcade_select_car_slot(0, 0);
     carcade_select_car_slot(0, 1);
-    g_gtos_car_sel_step_p1[0] = 0;
-    g_gtos_us_versus_p2_ready_flag = 0;
+    g_gtos_car_sel_step_p1[0] = BATTLE_2P_ENTER_STEP_MAKER;
+    BATTLE_2P_ENTER_P2_STEP = BATTLE_2P_ENTER_STEP_MAKER;
     scroll_menu_reset_gtos(list0);
     scroll_menu_reset_gtos(list1);
     return 0;
 }
-#endif
-#endif
 
 #include <sys/types.h>
 #include <stdio.h>

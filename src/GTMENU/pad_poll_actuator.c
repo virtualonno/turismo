@@ -67,7 +67,7 @@ int pad_poll_actuator(PadMgr *mgr, int port, int idx)
 /* Polls the pads on both ports, each slot of a multitap in turn. Returns the
  * present bits of PadMgr. */
 
-extern char g_gtmenu_pad_latched_buf[];
+extern unsigned char g_gtmenu_pad_latched_buf[];
 int pad_poll_actuator(PadMgr *, int, int);
 
 int pad_scan_ports(PadMgr *mgr)

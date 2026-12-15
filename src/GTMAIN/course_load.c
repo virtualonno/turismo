@@ -1,6 +1,7 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include <sys/types.h>
 #include <stdio.h>
 int course_code_by_index(int);
@@ -28,7 +29,7 @@ void load_course(int index)
         g_gtmain_loaded_course_idx = index;
         desc = &load;
         reset_loaded_cars();
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         printf("Loading: %d(%s) - %s\n", index, (char *)course_code_by_index(index), (char *)course_name_by_index(index));
 #endif
         file = course_archive_path();

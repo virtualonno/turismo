@@ -27,7 +27,6 @@ void pad_init(void)
 
 VSyncNode *g_gtend_vsync_cb_list_head = 0;
 int g_gtend_vsync_cb_initialized = 0;
-void vsync_list_dispatch_gtend(void);
 
 int vsync_list_init(int mode)
 {

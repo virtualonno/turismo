@@ -6,11 +6,6 @@
 #include <strings.h>
 #include <libapi.h>
 
-extern unsigned char g_boot_cd_intr_status;
-extern unsigned char g_boot_cd_err_code;
-extern unsigned char g_boot_cd_io_state;
-extern int g_boot_cd_result;
-int cd_reset_disc_state(void);
 
 /* ISO 9660 volume descriptor types. */
 #define ISO_VD_PRIMARY          1
@@ -29,10 +24,6 @@ static char *g_boot_cd_dir_path_cursor = g_boot_cd_dir_path_buf;
 void *g_boot_cd_root_dir_buf = 0;
 static void *g_boot_cd_dir_read_buf = 0;
 static signed char g_boot_cd_dir_walk_state = 0;
-int cd_set_sector_handler(int handler);
-void iso_dir_reset(void);
-void *iso_dir_find_entry(char *, int, unsigned char *);
-void cd_read_lba(int lba);
 
 static int iso_dir_sector_cb(void)
 {
@@ -58,6 +49,7 @@ static int iso_dir_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == ISO_VD_PRIMARY) {
+                    /* kept: loop-note boundary stops GCC 2.7.2 CSE/sched from merging sector walk (+7 insns). */
                     do {
                         int lba = p->root.lba;
                         ent = g_boot_cd_root_dir_buf;
@@ -89,6 +81,7 @@ static int iso_dir_sector_cb(void)
                 *dst = 0;
                 ent = iso_dir_find_entry(name, 1, buf);
                 if (ent != 0) {
+                    /* kept: loop-note boundary keeps LBA store separate from dir_read_buf setup. */
                     do {
                         g_boot_cd_lba = ((const DirRec *)ent)->lba;
                     } while (0);
@@ -97,6 +90,7 @@ static int iso_dir_sector_cb(void)
                 }
             }
         }
+        /* fallthrough */
     default:
         state = ISO_DIR_IDLE;
         ret = 1;
@@ -120,7 +114,6 @@ void iso_dir_start(void)
     cd_set_sector_handler((int)iso_dir_sector_cb);
     cd_read_lba(0x10);
 }
-extern char g_boot_cd_dir_path_buf[];
 
 int iso_dir_cache_lookup(char *dir_path)
 {
@@ -132,7 +125,6 @@ int iso_dir_cache_lookup(char *dir_path)
     return -1;
 }
 
-extern unsigned char g_boot_cd_sector_buf[];
 
 void *iso_dir_find_entry(char *name, int is_dir, unsigned char *dir)
 {
@@ -225,13 +217,13 @@ int cd_handle_error_boot(int intr, int status)
 int cd_seek_sector_boot(void)
 {
     int lba;
-    int v2;
+    int pos_ptr;
     int cd_loc;
 
     lba = g_boot_cd_lba;
     *(char *)&g_boot_cd_err_code = 0;
-    v2 = CdIntToPos(lba, (int)&cd_loc);
-    CdControlF(2, v2);
+    pos_ptr = CdIntToPos(lba, (int)&cd_loc);
+    CdControlF(2, pos_ptr);
     *(char *)&g_boot_cd_io_state = 3;
     return 3;
 }
@@ -273,19 +265,8 @@ enum {
     BOOT_CD_REQ_STOP = 2
 };
 
-extern unsigned char g_boot_cd_pending_cmd;
-extern int g_boot_cd_setmode_param;
-int cd_read_sector_default_boot(void);
 int (*g_boot_cd_sector_cb)(void) = cd_read_sector_default_boot;
-extern unsigned int g_boot_cd_read_rem;
-extern int g_boot_cd_lba;
-extern char *g_boot_cd_read_dst;
 int cd_toc_step_boot(void);
-int cd_set_idle(void);
-int cd_handle_error_boot(int intr, int status);
-int cd_seek_sector_boot(void);
-int cd_pause_to_stop_boot(void);
-int cd_pause_to_seek_boot(void);
 void cd_read_ready_cb_boot(unsigned char status, int *res);
 
 void cd_read_sync_cb_boot(unsigned char status, int *res)

@@ -1,5 +1,6 @@
 #ifndef GTMAIN_REPLAY_SESSION_STATE_H
 #define GTMAIN_REPLAY_SESSION_STATE_H
+#include "gt_config.h"
 
 typedef struct {
     unsigned char id;
@@ -37,12 +38,12 @@ typedef struct {
     unsigned char mode;
     unsigned char sub;
     unsigned char opt;
-    unsigned char pad;
+    unsigned char pad_2[1];
     ReplayCarData car;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    char before_save_padding[38];
+#if GT_LOCALE_WEST
+    char pad_0[38];
 #else
-    char before_save_padding[34];
+    char pad_1[34];
 #endif
     SaveHead save;
 } GameState;

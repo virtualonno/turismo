@@ -12,7 +12,7 @@ struct Sample {
     unsigned char prio;
     unsigned char pan;
     unsigned char rev;
-    unsigned char pad;
+    unsigned char pad_0[1];
     unsigned char min_note;
     unsigned char max_note;
     unsigned char bend_down;

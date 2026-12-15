@@ -1,6 +1,7 @@
+#include "gt_config.h"
 #include "texture_sprite.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 IconInfo k_gtos_frontend_icon_table[] = {
     { 1, 8, { 0, 0, 24, 0, 0, 0 }, 0x00100070u, 0x00000000u },
     { 1, 8, { 0, 0, 88, 0, 0, 0 }, 0x00100070u, 0x00000000u },

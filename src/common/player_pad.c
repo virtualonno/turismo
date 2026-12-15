@@ -1,5 +1,6 @@
 /* Player pad management: initialize repeat timers, resolve raw controller/multitap
  * packet buffers, and decode buttons, edges, and auto-repeat state. */
+#include "gt_config.h"
 #include "player_pad.h"
 #include "pad_mgr.h"
 
@@ -31,7 +32,7 @@ unsigned char *pad_raw_buffer(unsigned int port)
 void player_pad_update(PadState *pad, unsigned char *buf)
 {
     PadState *p = pad;  /* local alias keeps pad in saved register across pad_repeat_step calls */
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int btn;
     int mask;
     int i;

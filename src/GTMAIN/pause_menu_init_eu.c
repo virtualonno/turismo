@@ -1,8 +1,9 @@
+#include "gt_config.h"
 #include "pause_menu.h"
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 extern signed char g_gtmain_eu_pad1_unplug_frames, g_gtmain_eu_pad2_unplug_frames;
 extern char g_gtmain_pause_selected_idx, g_gtmain_pause_item_count, g_gtmain_eu_pause_active;
-extern unsigned char *g_gtmain_pause_active_list_ptr;
+extern void *g_gtmain_pause_active_list_ptr;
 extern char *g_gtmain_us_pause_label_table[];
 extern int crt_strlen(const char *text);
 
@@ -10,7 +11,7 @@ extern RECT g_gtmain_eu_pause_menu_box;
 
 void init_pause_menu(void)
 {
-    unsigned char *table = g_gtmain_pause_active_list_ptr;
+    unsigned char *table = (unsigned char *)g_gtmain_pause_active_list_ptr;
     int item;
     int max = 0;
     int count;
@@ -28,7 +29,7 @@ void init_pause_menu(void)
             max = len - 1;
         }
         count++;
-        item = g_gtmain_pause_active_list_ptr[count];
+        item = ((unsigned char *)g_gtmain_pause_active_list_ptr)[count];
     }
     g_gtmain_eu_pause_menu_box.w = max * 9 + 4;
     g_gtmain_eu_pause_menu_box.h = count * 10 + 4;

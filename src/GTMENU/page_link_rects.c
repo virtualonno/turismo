@@ -151,7 +151,7 @@ int alloc_page_link_rect(void)
 }
 
 struct PageLinkRectState {
-    int pad[11];
+    unsigned char pad_0[44];
     struct PageLinkRectNode *head;
     struct PageLinkRectNode *tail;
 };

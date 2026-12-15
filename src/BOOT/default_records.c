@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
 #include "records.h"
 #include "boot_internal.h"
 
@@ -30,18 +32,10 @@ int k_boot_default_record_times[3][8][2] = {
         { 0x0000f9f6, 0x0000feb0 },
         { 0x0001514e, 0x000153d8 },
         { 0x0001cc78, 0x0001d45c },
-#if defined(VERSION_US) || defined(VERSION_EU)
-        { 0x00013326, 0x00013a74 },
-#else
-        { 0x00013326, 0x000135c4 },
-#endif
+        { 0x00013326, BOOT_RECORD_TIME_1 },
         { 0x00013970, 0x00013ccc },
         { 0x000159dc, 0x00015d9c },
-#if defined(VERSION_US) || defined(VERSION_EU)
-        { 0x0001ed7a, 0x0001fbd0 },
-#else
-        { 0x0001ed7a, 0x0001f2d4 },
-#endif
+        { 0x0001ed7a, BOOT_RECORD_TIME_4 },
         { 0x0001c2e4, 0x0001c778 },
     },
 };
@@ -64,13 +58,9 @@ void init_default_records(SaveRecords *board)
  * - g_boot_gtzip_unpack_buf_data: TIM unpack scratch buffer (160 KiB JP, 320 KiB
  *   US/EU), used by load_gtzip_tim(). */
 GtosSpuStateBuf g_boot_gtos_state;
-#if defined(VERSION_US) || defined(VERSION_EU)
-char g_boot_gtzip_unpack_buf_data[0x50000];
-#else
-char g_boot_gtzip_unpack_buf_data[0x28000];
-#endif
+char g_boot_gtzip_unpack_buf_data[BOOT_GTZIP_UNPACK_BUF_SIZE];
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void init_shuffle(unsigned char *shuffle, int count);
 #endif
 
@@ -82,7 +72,7 @@ void init_gtos_state_tables(void)
     unsigned char *save = (unsigned char *)&g_boot_gtos_state.state.elapsed_seconds;
 
     init_default_records((SaveRecords *)(save + SAVE_OFFSET(records)));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     init_shuffle(save + SAVE_OFFSET(shuffle_0), 10);
     init_shuffle(save + SAVE_OFFSET(shuffle_1), 10);
 #endif

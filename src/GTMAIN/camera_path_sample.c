@@ -25,7 +25,7 @@ typedef struct PathCameraEvent {
     CameraEvent event;
     unsigned short dist_start;
     unsigned short dist_end;
-    unsigned char before_path_padding[4];
+    unsigned char pad_0[4];
     CameraPath path;
 } PathCameraEvent;
 

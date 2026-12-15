@@ -15,28 +15,26 @@ int cd_read_is_idle(void)
     return (unsigned char)(*(unsigned char *)&g_gtmain_cd_active_cmd_state == GTMAIN_CD_CMD_IDLE);
 }
 
-int cd_copy_sector_cb(void);
 
-int cd_set_sector_cb(int callback)
+CdSectorCb cd_set_sector_cb(CdSectorCb callback)
 {
-    int prev_cb;
-    int v2;
+    CdSectorCb prev_cb;
+    CdSectorCb next_cb;
 
     prev_cb = g_gtmain_cd_ready_handler;
     if (callback == 0) {
-        v2 = (int)cd_copy_sector_cb;
+        next_cb = cd_copy_sector_cb;
     } else {
-        v2 = callback;
+        next_cb = callback;
     }
-    g_gtmain_cd_ready_handler = v2;
+    g_gtmain_cd_ready_handler = next_cb;
     return prev_cb;
 }
 
 /* Starts an asynchronous CD read of size bytes from sector lba into dst. */
-int cd_set_read_buffer(char *dst_buf, int byte_len);
-void cd_read_start(int dst, int lba, int size)
+void cd_read_start(void *buf, int lba, int size)
 {
-    cd_set_read_buffer((char *)dst, size);
+    cd_set_read_buffer((char *)buf, size);
     cd_read_start_lba(lba);
 }
 
@@ -61,8 +59,7 @@ void cd_read_pause(void)
     CdControlF(9, 0);
 }
 
-int cd_read_stop_async(void);
-int cd_reset_disc_state(void);
+void cd_reset_disc_state(void);
 int cd_read_handle_error(int intr_status, int cd_status)
 {
     int next_state;
@@ -85,13 +82,13 @@ int cd_read_handle_error(int intr_status, int cd_status)
 int cd_read_seek_gtmain(void)
 {
     int lba;
-    int v2;
+    int pos_ptr;
     int cd_loc;
 
     lba = g_gtmain_cd_read_lba;
     *(char *)&g_gtmain_cd_status_code = 0;
-    v2 = CdIntToPos(lba, (int)&cd_loc);
-    CdControlF(2, v2);
+    pos_ptr = CdIntToPos(lba, (int)&cd_loc);
+    CdControlF(2, pos_ptr);
     *(char *)&g_gtmain_cd_active_cmd_state = GTMAIN_CD_CMD_SEEKING;
     return 3;
 }

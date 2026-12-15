@@ -7,7 +7,6 @@
 
 extern CarModelLoadEntry g_gtmenu_car_preview_slots[16];
 extern char g_gtmenu_car_model_mem_buf[];
-int get_car_color_count_gtmenu(int car_index);
 int load_car_slots(CarModelLoadEntry *slots, int count, void **bufs, void *tex_buf);
 
 static void load_car_preview_slots(int car_index, int load_flags)
@@ -39,10 +38,6 @@ static const unsigned short k_gtmenu_car_vram_cluts[16] = {
 };
 int loaded_car_index = -1;
 extern char g_gtmenu_car_file_io_buf[];
-int find_carcode_index(int code);
-void car_file_set_base(int second_set);
-int car_file_path(void);
-void car_file_open(int buf, int size);
 
 int load_car(struct MenuCarRequest *request, int option, int load_flags)
 {
@@ -131,12 +126,12 @@ int car_preview_get_distance_gtmenu(void)
 int car_preview_prev_color_gtmenu(void)
 {
     int color_count;
-    int v2;
+    int next_color;
 
     color_count = get_car_color_count_gtmenu(loaded_car_index);
-    v2 = *(unsigned short *)&g_gtmenu_showroom_color_idx - 0x1;
-    *(short *)&g_gtmenu_showroom_color_idx = v2;
-    if (v2 << 0x10 < 0) {
+    next_color = *(unsigned short *)&g_gtmenu_showroom_color_idx - 0x1;
+    *(short *)&g_gtmenu_showroom_color_idx = next_color;
+    if (next_color << 0x10 < 0) {
         *(short *)&g_gtmenu_showroom_color_idx = color_count;
     }
     return color_count;
@@ -145,12 +140,12 @@ int car_preview_prev_color_gtmenu(void)
 void car_preview_next_color_gtmenu(int car_slot)
 {
     int color_count;
-    int v2;
+    int next_color;
 
     color_count = get_car_color_count_gtmenu(loaded_car_index);
-    v2 = *(unsigned short *)&g_gtmenu_showroom_color_idx + 1;
-    *(short *)&g_gtmenu_showroom_color_idx = v2;
-    if ((unsigned char)(v2 << 0x10 >> 0x10 < color_count) == 0) {
+    next_color = *(unsigned short *)&g_gtmenu_showroom_color_idx + 1;
+    *(short *)&g_gtmenu_showroom_color_idx = next_color;
+    if ((unsigned char)(next_color << 0x10 >> 0x10 < color_count) == 0) {
         *(short *)&g_gtmenu_showroom_color_idx = 0;
     }
 }

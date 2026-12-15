@@ -12,7 +12,7 @@ typedef struct ShadowRenderCtx {
     short scr_w;        /* 4 */
     short scr_h;        /* 6 */
     unsigned short near_z; /* 8 */
-    short after_near_z_padding[15];
+    unsigned char pad_0[30];
     unsigned short pos_shift; /* 40 */
     short mat_shift;    /* 42 */
     int cam_pos[3];     /* 44, 48, 52 */
@@ -20,25 +20,25 @@ typedef struct ShadowRenderCtx {
     short cam_mat[10];  /* 64 */
     int cam_trans[3];   /* 84, 88, 92 */
     short mv_mat[10];   /* 96 */
-    int after_mv_mat_padding[10];
+    unsigned char pad_1[40];
     unsigned int clip_rgb; /* 156 */
-    int after_clip_rgb_padding[2];
+    unsigned char pad_2[8];
     void *clip_ot;      /* 168 */
     void *clip_pkt;     /* 172 */
-    int after_clip_pkt_padding;
+    unsigned char pad_3[4];
     void *clip_pkt_out; /* 180 */
     union {
         SVECTOR bbox[8];
         short clip_nverts;
-    } u184;             /* 184..247 */
+    } cull_or_clip;             /* 184..247 */
     short inv_mat[10];  /* 248 */
     int rel_pos[3];     /* 268, 272, 276 */
     SVECTOR rel_svec;   /* 280 */
-    int after_rel_svec_padding[9];
+    unsigned char pad_4[36];
     ClipVert clip_v[4]; /* 324, 356, 388, 420 */
-    int after_clip_verts_padding[103];
+    unsigned char pad_5[412];
     ObjXform obj_xf;    /* 864..903 */
-    int after_obj_xf_padding[6];
+    unsigned char pad_6[24];
     unsigned int *ot;   /* 928 */
     unsigned int *pkt;  /* 932 */
 } ShadowRenderCtx;

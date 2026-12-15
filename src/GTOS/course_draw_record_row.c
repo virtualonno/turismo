@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "gtos_internal.h"
 #include "menu_list.h"
 #include "texture_sprite.h"
@@ -11,19 +13,19 @@ typedef union {
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
 void draw_time(int, int, int, unsigned char *);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 int car_display_name(int);
 void font_set_tint(unsigned int rgb);
 char *format_lap_time(char *dst, unsigned int time_ms);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 int machine_name(int car);
 #endif
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern char g_gtos_us_no_records_label[];
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern char g_gtos_eu_no_records_label[];
 #else
 extern char k_gtos_jp_record_none_label[];
@@ -37,9 +39,9 @@ void course_draw_record_row(int screen, int x, int y, int brightness, struct Tim
 
     font_set_tint(menu_palette_color(0, brightness));
     if (record->time == 0) {
-#if defined(VERSION_US)
+#if GT_LOCALE_US
         draw_spaced_text(screen, x - 40, y, (int)g_gtos_us_no_records_label, 0);
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
         draw_spaced_text(screen, x - 40, y, (int)g_gtos_eu_no_records_label, 0);
 #else
         draw_spaced_text(screen, x - 40, y, (int)k_gtos_jp_record_none_label, 0);
@@ -52,7 +54,7 @@ void course_draw_record_row(int screen, int x, int y, int brightness, struct Tim
         draw_time(screen, x - 40, y, time);
         font_set_tint(menu_gray_color(brightness));
         row = y + 10;
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
         car = machine_name(record->car);
 #else
         car = car_display_name(record->car);
@@ -84,8 +86,8 @@ void course_draw_record_row(int screen, int x, int y, int brightness, struct Tim
 extern char *g_gtos_course_title_ptrs_normal[];
 extern char *g_gtos_course_title_ptrs_hifi[];
 extern unsigned char g_gtos_course_select_theme_color;
-extern char k_gtos_jp_record_total_label[];
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+extern char k_gtos_jp_record_total_label[16];
+#if GT_LOCALE_JP
 extern char k_gtos_jp_record_fastest_lap_label[];
 #endif
 extern char g_gtos_arcade_tt_records[];
@@ -93,11 +95,11 @@ extern char g_gtos_arcade_hifi_records[];
 
 struct TimeRecord;
 
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void *add_tpage_prim(void *ot, unsigned short mode);
 void font_set_face(int font);
 void font_set_mode(int code);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 
 void course_draw_card(int ot, int x, int y, int fade, int idx, int drawFlag, int yOff, int parity)
 {
@@ -134,7 +136,7 @@ void course_draw_card(int ot, int x, int y, int fade, int idx, int drawFlag, int
         int lx = x - 144;
         int y1 = y + 176;
         int y2 = y + 200;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         char *lbl = k_gtos_jp_record_total_label;
         draw_spaced_text(ot, lx, y1, (int)lbl, 0);
         draw_spaced_text(ot, lx, y2, (int)(lbl + 14), 0);
@@ -193,21 +195,13 @@ int course_select_draw(int ot, int x, int y, int fb_y, int fade)
     y_off = 0;
     list = (struct MenuList *)&g_gtos_course_list_normal_west;
     sprites = (TextureSprite *)g_gtos_arcade_course_sprs;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    parity = 36;
-#else
-    parity = 35;
-#endif
+    parity = COURSE_PREVIEW_TIM_NORMAL;
     mode = g_gtos_main_menu_dest_id;
     if (mode != 2) {
         if (mode == 6) {
             list = (struct MenuList *)&g_gtos_course_list_hifi_west;
             sprites = (TextureSprite *)g_gtos_arcade_bonus_course_sprs;
-#if defined(VERSION_US) || defined(VERSION_EU)
-            parity = 44;
-#else
-            parity = 43;
-#endif
+            parity = COURSE_PREVIEW_TIM_HIFI;
         }
     } else {
         y_off = 16;
@@ -216,13 +210,13 @@ int course_select_draw(int ot, int x, int y, int fb_y, int fade)
     if (info.previous >= 0) {
         alpha = info.prev_alpha >> 1;
         course_draw_card(ot, info.prev_x, y, alpha, info.previous, 0, y_off, parity);
-        draw_sprite(&sprites[info.previous], ot, info.prev_x - 144, y + 84 + y_off, alpha);
+        draw_sprite(&sprites[(int)info.previous], ot, info.prev_x - 144, y + 84 + y_off, alpha);
     }
     alpha = info.alpha >> 1;
     shown = course_movie_shown_buf();
     card_ot = ot + 4;
     course_draw_card(card_ot, info.x, y, alpha, info.current, shown < 0, y_off, parity);
-    draw_sprite(&sprites[info.current], card_ot, info.x - 144, y + 84 + y_off, alpha);
+    draw_sprite(&sprites[(int)info.current], card_ot, info.x - 144, y + 84 + y_off, alpha);
     if (shown >= 0) {
         add_sprite_prim(card_ot, ((info.x - 16) & 0xffff) | ((y + 88 + y_off) << 16), ((shown << 15) & 0x8000) | 0x3ff00000, 0x5000a0, 0);
         add_tpage_prim(card_ot, 0x327);

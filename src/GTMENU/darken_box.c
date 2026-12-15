@@ -1,8 +1,8 @@
+#include "gt_config.h"
 #include "gtmenu_internal.h"
 
 /* Darkens a box: a grey semi-transparent quad drawn in subtractive mode. */
-void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
-void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
+void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 int darken_box(int ot, int box, int level)
 {
@@ -13,10 +13,10 @@ int darken_box(int ot, int box, int level)
 
 /* A darkened box whose shade pulses between calls. */
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern char g_gtmenu_us_default_pulse_state[];
 #define DEFAULT_PULSE_STATE g_gtmenu_us_default_pulse_state
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern char g_gtmenu_eu_default_pulse_state[];
 #define DEFAULT_PULSE_STATE g_gtmenu_eu_default_pulse_state
 #else

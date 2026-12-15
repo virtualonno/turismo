@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
 #include "car_db.h"
 #include "font_glyph.h"
 #include "gt_crt.h"
@@ -6,9 +8,6 @@
 #include "screen_rect.h"
 #include "gtmenu_internal.h"
 
-void draw_menu_icon(int ot, int x, int y, int icon);
-void menu_font_set_color(int color);
-void menu_font_select(int id);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 enum {
@@ -36,25 +35,13 @@ static void draw_trophy_or_rank(int ot, short x, short y, int rank)
     }
     switch (rank) {
     case TROPHY_RANK_GOLD:
-#if defined(VERSION_US) || defined(VERSION_EU)
-        draw_menu_icon(ot, x, y, 19);
-#else
-        draw_menu_icon(ot, x, y, 17);
-#endif
+        draw_menu_icon(ot, x, y, MENU_TROPHY_ICON_BASE);
         break;
     case TROPHY_RANK_SILVER:
-#if defined(VERSION_US) || defined(VERSION_EU)
-        draw_menu_icon(ot, x, y, 20);
-#else
-        draw_menu_icon(ot, x, y, 18);
-#endif
+        draw_menu_icon(ot, x, y, MENU_TROPHY_ICON_BASE + 1);
         break;
     case TROPHY_RANK_BRONZE:
-#if defined(VERSION_US) || defined(VERSION_EU)
-        draw_menu_icon(ot, x, y, 21);
-#else
-        draw_menu_icon(ot, x, y, 19);
-#endif
+        draw_menu_icon(ot, x, y, MENU_TROPHY_ICON_BASE + 2);
         break;
     default:
         crt_sprintf_gtos_alias(buf, "%d", rank);
@@ -66,15 +53,10 @@ static void draw_trophy_or_rank(int ot, short x, short y, int rank)
 }
 
 extern short g_gtmenu_event_badge_blink_timer;
-int license_get_award(int idx);
 
 int get_race_trophy(int cup);
 
-#ifdef VERSION_WEST
-#define EVENT_BADGE_ICON 0x17
-#else
-#define EVENT_BADGE_ICON 0x15
-#endif
+#define EVENT_BADGE_ICON MENU_EVENT_BADGE_ICON
 
 void draw_event_trophies(int ot)
 {
@@ -158,7 +140,7 @@ void draw_event_trophies(int ot)
     }
 }
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 int credits_get(void);
 #else
 #endif
@@ -168,14 +150,10 @@ void draw_credit_balance(int ot)
     long long credits;
     MenuTextPosition pos;
 
-#ifdef VERSION_US
     credits = (long long)credits_get() * 100;
-#else
-    credits = (long long)credits_get() * 100;
-#endif
     pos.s.x = 310;
     pos.s.y = 416;
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     pos.s.y += 16;
 #endif
     menu_font_set_color(credits < 0 ? 0x80 : 0x8080);
@@ -183,9 +161,7 @@ void draw_credit_balance(int ot)
     font_print_amount(ot, pos.s.x, pos.s.y, 1, credits);
 }
 
-int garage_get_current_car(void);
 void *garage_get_car(int slot_index);
-unsigned char *string_table_nth(unsigned char *p, int count);
 
 void draw_current_car_name(int ot)
 {
@@ -201,7 +177,7 @@ void draw_current_car_name(int ot)
         menu_font_select(MENU_FONT_16);
         pos.s.x = 400;
         pos.s.y = 416;
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
         pos.s.y += 16;
 #endif
         model_name = entries[*car & 0xfff].model_name;
@@ -212,16 +188,15 @@ void draw_current_car_name(int ot)
 
 /* The game day label at the foot of a menu page. */
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 extern char g_gtmenu_eu_loc_day_fmt[];
 #define DAY_FMT g_gtmenu_eu_loc_day_fmt
-#elif defined(VERSION_US)
+#elif GT_LOCALE_US
 extern char g_gtmenu_us_loc_day_fmt[];
 #define DAY_FMT g_gtmenu_us_loc_day_fmt
 #else
 extern char k_gtmenu_jp_str_day_suffix[];
 #endif
-int game_day_get(void);
 int menu_font_measure_text(int unused_mode, char *text);
 
 void draw_game_day(int ot)
@@ -232,7 +207,7 @@ void draw_game_day(int ot)
     menu_font_set_color(0x808080);
     menu_font_select(MENU_FONT_16);
     day = game_day_get();
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     crt_sprintf_gtos_alias((char *)text, DAY_FMT, day);
     menu_font_draw_text(ot, 0x18, 0x1a0 + PAL_Y_OFFSET, (char *)text);
 #else
@@ -241,9 +216,8 @@ void draw_game_day(int ot)
 #endif
 }
 
-char *license_get_results(int idx);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern unsigned char g_gtmenu_intl_license_times[];
 int license_get_award(int);
 void menu_font_select(int);
@@ -268,11 +242,12 @@ enum {
     LIC_RES_FONT_TIME = 0
 };
 
+/* Draws the 8-test license grade icons (38-pixel vertical pitch), Western best/total times, active license badge, and event trophies. */
 void draw_license_results(int ot)
 {
     int count = 0;
     char *results = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int total_time = 0;
     int license_idx = 0;
     int cleared = 0;
@@ -284,38 +259,38 @@ void draw_license_results(int ot)
 
     switch (g_gtmenu_cur_page_id) {
     case LIC_PAGE_B:
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         cleared = license_get_award(LIC_RES_TIER_B);
 #endif
         results = license_get_results(LIC_RES_TIER_B);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         license_idx = 0;
 #endif
         count = 8;
         break;
     case LIC_PAGE_A:
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         cleared = license_get_award(LIC_RES_TIER_A);
 #endif
         results = license_get_results(LIC_RES_TIER_A);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         license_idx = 1;
 #endif
         count = 8;
         break;
     case LIC_PAGE_IA:
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         cleared = license_get_award(LIC_RES_TIER_IA);
 #endif
         results = license_get_results(LIC_RES_TIER_IA);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         license_idx = 2;
 #endif
         count = 8;
         break;
     }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (show_times) {
         y = 58;
         x = 138;
@@ -323,7 +298,7 @@ void draw_license_results(int ot)
         y = 75;
         x = 267;
     }
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     y += 16;
 #endif
     for (i = 0; i < count; i++) {
@@ -372,13 +347,9 @@ void draw_license_results(int ot)
 #endif
 
     if (g_gtmenu_cur_page_id != 0x297) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         x = 110;
-#ifdef VERSION_EU
-        y = 436;
-#else
-        y = 412;
-#endif
+        y = MENU_STATUS_WEST_SUB_Y;
 #else
         x = 127;
         y = 410;
@@ -396,7 +367,7 @@ void draw_license_results(int ot)
 
 void draw_menu_page_pulse(int ot)
 {
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     PackedScreenRect short_rect = ({ PackedScreenRect r; r.s.x0 = 546; r.s.y0 = 58 + 16; r.s.x1 = 615; r.s.y1 = 93 + 16; r; });
     PackedScreenRect tall_rect = ({ PackedScreenRect r; r.s.x0 = 546; r.s.y0 = 58 + 16; r.s.x1 = 615; r.s.y1 = 129 + 16; r; });
 #else

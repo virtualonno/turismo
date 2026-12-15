@@ -19,6 +19,7 @@ void copy_camera(CopyCameraTarget *ctx, CopyCameraSource *cam)
     ctx->m2[2] = w0; w0 = cam->m2[4];
     ctx->m2[3] = w1; ctx->m2[4] = w0;
     w0 = cam->near_z; w1 = cam->far_z;
+    /* kept: loop-note boundary stops GCC 2.7.2 sched1 from reordering sll ahead of near_z store. */
     do {
         ctx->near_z = w0; ctx->far_z = w1;
     } while (0);

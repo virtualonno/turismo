@@ -25,6 +25,7 @@ enum {
     TRANS_DRIVE_AWD_VARIABLE = 4
 };
 
+/* Computes Q12 total gear ratios, front/rear tire radii, per-gear reciprocal drivetrain inertia, and shift RPM thresholds for menu dyno previews. */
 void build_transmission_spec(TransmissionCarSpec *car, Transmission *trans, EngineCurve *eng, int unused)
 {
     int i;

@@ -4,9 +4,6 @@
 #include "lap_times.h"
 
 extern char g_gtmain_car_slots[];
-void race_finish();
-void update_total_record(int time);
-void update_fastest_lap(int time);
 struct CarPhys;
 void car_mark_finished(struct CarPhys *car);
 /* Matches lap_time_display.c included in the same GTMAIN_US/EU translation unit. */

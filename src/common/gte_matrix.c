@@ -57,8 +57,9 @@ int select_lod(ModelLodTable *tbl, int *pos, int fov_scale)
 
 /* Matrix library: loads the GTE rotation matrix from a packed MATRIX with its second row negated. */
 
-void gte_set_rot_neg_y(unsigned int *m)
+void gte_set_rot_neg_y(void *mat)
 {
+    unsigned int *m = (unsigned int *)mat;
     unsigned int mask = 0xffff0000;
     unsigned int one = 0x10000;
     unsigned int w2 = m[2];

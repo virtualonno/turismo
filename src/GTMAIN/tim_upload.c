@@ -62,7 +62,7 @@ struct TimClutBits {
 };
 
 struct TimClutOut {
-    char pad[16];
+    char pad_0[16];
     union {
         unsigned short value;
         struct TimClutBits bits;
@@ -106,7 +106,7 @@ enum {
 };
 
 struct TimUploadTpageInfo {
-    char pad[0x12];
+    char pad_1[0x12];
     unsigned short tx : 4;
     unsigned short ty : 1;
     unsigned short abr : 2;

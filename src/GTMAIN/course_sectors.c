@@ -187,17 +187,17 @@ typedef struct {
 
 typedef struct {
     unsigned int xz;
-    int pad;
+    unsigned char pad_5[4];
 } CourseWallVertex;
 
 typedef struct WallIntersectCourseMap {
-    char lead_padding[0x30];
+    char pad_0[0x30];
     int x;
     int y;
     int z;
-    char pad3c[0x98 - 0x3c];
+    char pad_1[0x98 - 0x3c];
     CourseWallEdgeList *walls;
-    char pad9c[0xa4 - 0x9c];
+    char pad_2[0xa4 - 0x9c];
     CourseWallVertex *verts;
 } WallIntersectCourseMap;
 
@@ -357,7 +357,6 @@ struct CameraEventList {
     unsigned short mod;
     CameraEvent *items[1];
 };
-extern int *g_gtmain_track_nodes_ptr;
 
 CameraEvent *camera_event_find(int lap, int course_dist)
 {
@@ -392,7 +391,7 @@ CameraEvent *camera_event_find(int lap, int course_dist)
 }
 
 typedef struct {
-    char lead_padding[0x110];
+    char pad_3[0x110];
     char *lists[33];
     char data[1];
 } CourseHeaderLists;
@@ -449,14 +448,14 @@ void *course_skip_wall_edges(int *edges)
 }
 
 typedef struct {
-    int pad[2];
+    unsigned char pad_6[8];
     unsigned short counts[16];
     unsigned int *lists[16];
     unsigned int entries[1];
 } ListBlock;
 
 typedef struct {
-    int pad[42];
+    unsigned char pad_7[168];
     int offsets[8];
 } ListOffsets;
 
@@ -488,7 +487,7 @@ typedef struct CourseBlockNode {
     unsigned short b;
     struct CourseBlockNode *pa;
     struct CourseBlockNode *pb;
-    char pad[136];
+    char pad_4[136];
     char *lod_mesh;
     char *wall_edges;
     char *surface_grid;
@@ -496,7 +495,7 @@ typedef struct CourseBlockNode {
 } CourseBlockNode;
 
 typedef struct {
-    int pad;
+    unsigned char pad_8[4];
     unsigned short count;
     unsigned short tex_entry_count;
     char *tail;
@@ -567,12 +566,11 @@ void *course_fixup_models(unsigned int *tbl_raw)
 }
 
 struct CourseModelLodEntry {
-    int pad;
+    unsigned char pad_9[4];
     int idx;
 };
 struct CourseModelLodTable {
     unsigned short count;
-    unsigned short pad;
     struct CourseModelLodEntry items[1];
 };
 struct CourseModelLodList {
@@ -580,7 +578,7 @@ struct CourseModelLodList {
     struct CourseModelLodTable *ptrs[1];
 };
 struct RefList {
-    int pad;
+    unsigned char pad_10[4];
     int ptrs[1];
 };
 void course_bind_model_meshes(struct CourseModelLodList *lods, struct RefList *meshes)
@@ -591,7 +589,7 @@ void course_bind_model_meshes(struct CourseModelLodList *lods, struct RefList *m
         struct CourseModelLodTable *obj = lods->ptrs[i];
         unsigned int m;
         unsigned int j;
-        model_lod_square_dists((struct LodTable *)obj);
+        model_lod_square_dists((ModelLodTable *)obj);
         m = obj->count;
         for (j = 0; j < m; j++) {
             int idx = obj->items[j].idx;
@@ -602,7 +600,6 @@ void course_bind_model_meshes(struct CourseModelLodList *lods, struct RefList *m
     }
 }
 
-void *course_mesh_pool_relocate(void *q);
 
 void *course_fixup_meshes(unsigned int *tbl_raw)
 {
@@ -633,7 +630,6 @@ void *course_skip_camera_path(unsigned short *path)
 
 struct CourseCameraEventTable {
     unsigned short count;
-    unsigned short pad;
     unsigned char *ptrs[1];
 };
 unsigned char *course_fixup_camera_events(struct CourseCameraEventTable *tbl)

@@ -13,22 +13,22 @@ static void shell_xa_mark_playing(void)
 }
 
 extern char g_gtos_menu_xa_bgm_active_eu[];
-void shell_xa_stop();
+void shell_xa_stop(void);
 
 void shell_xa_play(int track_id)
 {
     int active_ptr;
-    char v2;
-    int v3;
+    char bgm_active;
+    int xa_track;
 
     active_ptr = (int)g_gtos_menu_xa_bgm_active_eu;
-    v2 = *(char *)active_ptr;
-    if (v2 != 0) {
+    bgm_active = *(char *)active_ptr;
+    if (bgm_active != 0) {
         shell_xa_stop();
     }
     *(char *)active_ptr = 1;
-    v3 = music_track_from_id(track_id);
-    xa_set_track(v3, 1);
+    xa_track = music_track_from_id(track_id);
+    xa_set_track(xa_track, 1);
 }
 
 void shell_xa_stop(void)
@@ -55,22 +55,22 @@ extern int g_gtos_root_exiting_flag_eu;
 int root_screen_update(void)
 {
     int exiting;
-    int v2;
-    int v3;
+    int action;
+    int timer;
 
     exiting = *(char *)&g_gtos_root_exiting_flag_eu;
-    v2 = 0;
+    action = 0;
     if (exiting == 0) {
         menu_stack_push((struct GTScreenDescriptor *)g_gtos_root_child_screen_eu);
-        v2 = 3;
+        action = 3;
     } else {
-        v3 = *(unsigned char *)g_gtos_exit_fade_timer_eu - 0x1;
-        *(char *)g_gtos_exit_fade_timer_eu = v3;
-        if (v3 << 0x18 <= 0) {
-            v2 = 7;
+        timer = *(unsigned char *)g_gtos_exit_fade_timer_eu - 0x1;
+        *(char *)g_gtos_exit_fade_timer_eu = timer;
+        if (timer << 0x18 <= 0) {
+            action = 7;
         }
     }
-    return v2;
+    return action;
 }
 
 int root_screen_draw(void)

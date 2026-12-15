@@ -1,4 +1,5 @@
 /* Race time display resets and distance checkpoints. */
+#include "gt_config.h"
 #include "race_timing.h"
 #include "gtmain_internal.h"
 
@@ -12,7 +13,7 @@ void reset_race_time_displays(void)
     gap_display_frames = 0;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void hide_lap_checkpoint_time(void)
 {
     lap_time_display_frames = 0;

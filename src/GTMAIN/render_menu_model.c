@@ -15,20 +15,19 @@ int car_body_render(void *, void *, int);
 
 typedef struct {
     CameraPose pose;
-    int tail_padding;
+    unsigned char pad_1[4];
 } MenuModelCameraCfg;
 
 typedef struct {
-    int before_ofx_padding[6];
+    unsigned char pad_2[24];
     int ofx, ofy;
     unsigned short h;
-    char before_obj_xform_padding[830];
+    char pad_0[830];
     ObjXform obj_xf;
     unsigned int uv_clut_base;
     short flip_cull, env_shift;
     unsigned int env_mask, env_clut_tp;
     short gte_off_x, gte_off_y, env_fade;
-    short pad39e;
     unsigned int *ot;
 } ScratchCtx3C6;
 

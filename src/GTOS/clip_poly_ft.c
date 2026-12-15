@@ -154,30 +154,30 @@ int clip_poly_ft(ClipPolyCtx *ctx)
             ctx->cross_budget = 2;
 
             while (n != 0) {
-                FrustumClipVert *v0 = in_p[0];
-                FrustumClipVert *v1 = in_p[1];
-                unsigned int o0 = v0->outcode;
-                unsigned int o1 = v1->outcode;
+                FrustumClipVert *vert0 = in_p[0];
+                FrustumClipVert *vert1 = in_p[1];
+                unsigned int o0 = vert0->outcode;
+                unsigned int o1 = vert1->outcode;
                 o0 &= mask;
                 o1 &= mask;
 
                 if (o0 == 0)
-                    *out_p++ = v0;
+                    *out_p++ = vert0;
                 n--;
                 if (o0 != o1) {
                     FrustumClipVert *new_v;
                     int budget;
                     if (o0 != 0) {
-                        new_v = v0;
-                        v0 = v1;
-                        v1 = new_v;
+                        new_v = vert0;
+                        vert0 = vert1;
+                        vert1 = new_v;
                     }
                     budget = ctx->cross_budget;
                     if (--budget != -1) {
                         int d0, d1, diff;
                         ctx->cross_budget = budget;
-                        d0 = v0->dist[plane];
-                        d1 = v1->dist[plane];
+                        d0 = vert0->dist[plane];
+                        d1 = vert1->dist[plane];
                         diff = d0 - d1;
                         if (d0 != 0) {
                             unsigned int w0, w1;
@@ -190,8 +190,8 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                             GTE_CTC2(4, diff);
                             GTE_MTC2(0, 0);
                             GTE_MTC2(1, 4096);
-                            w0 = v0->pos.w[0];
-                            w1 = v1->pos.w[0];
+                            w0 = vert0->pos.w[0];
+                            w1 = vert1->pos.w[0];
                             GTE_RTPS();
 
                             GTE_CTC2(8, w0);
@@ -200,8 +200,8 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                             w1 &= 0xffff;
                             w0 |= w1;
                             GTE_CTC2(9, w0);
-                            w0 = v0->pos.w[1];
-                            w1 = v1->pos.w[1];
+                            w0 = vert0->pos.w[1];
+                            w1 = vert1->pos.w[1];
                             GTE_CTC2_MEM(11, w0);
                             GTE_CTC2(12, w1);
 
@@ -220,12 +220,12 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                             ctx->vert_pool = new_v + 1;
                             /* kept: balance global-alloc weights for new_v ($5) */
                             {
-                                unsigned int u0 = v0->uv.s.u;
-                                unsigned int vv0 = v0->uv.s.v;
+                                unsigned int u0 = vert0->uv.s.u;
+                                unsigned int vv0 = vert0->uv.s.v;
                                 GTE_CTC2(16, u0);
-                                u0 = v1->uv.s.u;
+                                u0 = vert1->uv.s.u;
                                 GTE_CTC2(19, vv0);
-                                vv0 = v1->uv.s.v;
+                                vv0 = vert1->uv.s.v;
                                 GTE_CTC2(17, u0);
                                 GTE_CTC2(20, vv0);
                             }
@@ -340,6 +340,7 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                     unsigned int uv;
                     uv = va->uv.w;
                     q->sxy0 = s;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     uv >>= 7;
                     q->u0 = uv;
@@ -350,6 +351,7 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                     unsigned int uv;
                     uv = vb->uv.w;
                     q->sxy2 = s;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     uv >>= 7;
                     q->u2 = uv;
@@ -360,9 +362,11 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                 {
                     unsigned int s = va->sxy;
                     unsigned int uv;
+                    /* kept: pins instruction order across GTE/packet boundary in GCC 2.7.2 sched2. */
                     __asm__ volatile ("");
                     uv = va->uv.w;
                     q->sxy1 = s;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     uv >>= 7;
                     q->u1 = uv;
@@ -373,6 +377,7 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                     unsigned int uv;
                     uv = vb->uv.w;
                     q->sxy3 = s;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     uv >>= 7;
                     q->u3 = uv;
@@ -395,6 +400,7 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                 unsigned int uv;
                 uv = va->uv.w;
                 tri->sxy0 = s;
+                /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                 __asm__ volatile ("");
                 uv >>= 7;
                 tri->u0 = uv;
@@ -405,6 +411,7 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                 unsigned int uv;
                 uv = vb->uv.w;
                 tri->sxy2 = s;
+                /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                 __asm__ volatile ("");
                 uv >>= 7;
                 tri->u2 = uv;
@@ -420,6 +427,7 @@ int clip_poly_ft(ClipPolyCtx *ctx)
                 unsigned int uv;
                 uv = va->uv.w;
                 tri->sxy1 = s;
+                /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                 __asm__ volatile ("");
                 uv >>= 7;
                 tri->u1 = uv;

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <abs.h>
 #include "angle_delta.h"
 #include "car_physics.h"
@@ -293,7 +294,6 @@ enum {
     CLUTCH_SHIFTING = 3
 };
 
-long long __divdi3(long long, long long);
 
 /* Q12 (unity 4096) longitudinal wheel-slip ratio for one axle.
  * Near-zero wheel speed ([-568, 568] inclusive) stores magnitude 4096 (or 0 if
@@ -379,7 +379,7 @@ void car_calc_drivetrain(CarPhys *car, int idx)
     switch (car->clutch_state) {
         case CLUTCH_DISENGAGED:
             if ((signed char)PHYS_SCRATCH->ctrl[idx].clutch_cmd == 1) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
                 if (car->fwd_speed < -11380 || car->fwd_speed > 11380) {
                     car->clutch_state = CLUTCH_SHIFTING;
                 } else {
@@ -409,7 +409,7 @@ void car_calc_drivetrain(CarPhys *car, int idx)
     } else {
         if (spec->drivetrain == DRIVETRAIN_4WD_FRONT) {
             int k = FMUL32(spec->tire_radius[1], spec->inv_tire_radius[0]);
-            vcd_torque = FMUL(FMUL(k, car->axle_fwd_speed[0]) - car->axle_fwd_speed[1], spec->vcd_ratio);
+            vcd_torque = FMUL(FMUL_INNER(k, car->axle_fwd_speed[0]) - car->axle_fwd_speed[1], spec->vcd_ratio);
         } else {
             vcd_torque = 0;
         }
@@ -600,7 +600,7 @@ void car_calc_drivetrain(CarPhys *car, int idx)
     PHYS_SCRATCH->car[idx].inv_inertia = 0x1000000 / (short)inertia;
 }
 
-int curve_table_lookup();
+int curve_table_lookup(void *curve, short x);
 
 void car_calc_longitudinal_forces(CarPhys *sub, int car_idx)
 {
@@ -736,12 +736,12 @@ void car_update_gearbox(CarPhys *car, int idx)
     CarCfg *cfg = &car->cfg;
     int wheel_rpm;
     int gear;
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     int hold_shift = 0;
 #endif
 
     if (car->clutch_state == CLUTCH_DISENGAGED) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         wheel_rpm = FMUL(car_engine_torque(car), cfg->clutch_k);
         car->engine_speed += FMUL_16(wheel_rpm, SCRATCH_STEP_TIME);
 #else
@@ -773,7 +773,7 @@ void car_update_gearbox(CarPhys *car, int idx)
         } else if (car->clutch_state == CLUTCH_ENGAGING || car->clutch_state == CLUTCH_SHIFTING) {
             if ((PHYS_SCRATCH->car[idx].gear_rpm >= PHYS_SCRATCH->car[idx].rpm_copy && car->engine_speed >= wheel_rpm)
              || (PHYS_SCRATCH->car[idx].gear_rpm <= PHYS_SCRATCH->car[idx].rpm_copy && wheel_rpm >= car->engine_speed)) {
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
                 hold_shift = 1;
 #endif
                 car->clutch_state = CLUTCH_ENGAGED;
@@ -786,7 +786,7 @@ void car_update_gearbox(CarPhys *car, int idx)
             car->engine_speed = ((cfg->rev_limit + 10) << 12) / 60;
         }
     }
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     gear = car_select_gear(car, (signed char *)&PHYS_SCRATCH->ctrl[idx], hold_shift);
 #else
     gear = car_select_gear(car, (signed char *)&PHYS_SCRATCH->ctrl[idx]);
@@ -859,7 +859,7 @@ void car_apply_collision_force(CarPhys *car, int idx)
         g2 = p / 2;
         car->collision_lon_force += g2;
         car->lon_force_total += g2;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         car->collision_lat_force -= q;
 #else
         car->collision_lat_force += q;
@@ -1301,7 +1301,7 @@ void car_integrate_yaw_and_lateral(CarPhys *car, int idx)
         car->lat_accel = 0;
         return;
     }
-    car->yaw_vel = FMUL_16(FMUL(FMUL(front, cfg->front_axle_arm) - FMUL(rear, cfg->rear_axle_arm), cfg->inv_yaw_inertia), SCRATCH_STEP_TIME) + car->yaw_vel;
+    car->yaw_vel = FMUL_16(FMUL(FMUL_INNER(front, cfg->front_axle_arm) - FMUL_INNER(rear, cfg->rear_axle_arm), cfg->inv_yaw_inertia), SCRATCH_STEP_TIME) + car->yaw_vel;
     if (car->yaw_vel > 4096) {
         car->yaw_vel = 4096;
     } else if (car->yaw_vel < -4096) {
@@ -1441,6 +1441,7 @@ void car_update_tire_wear(CarPhys *car)
     }
 }
 
+/* Advances all cars through drivetrain, half-step axle speed integration, longitudinal/lateral tire forces, yaw/world velocity, and tire wear. */
 void step_car_dynamics(CarSlot *cars, int count)
 {
     int i, j, k;
@@ -1487,7 +1488,8 @@ void step_car_dynamics(CarSlot *cars, int count)
 
     for (i = 0; i < count; i++) {
         CarPhys *sub = &cars[i].phys;
-        ((volatile PhysScratch *)PHYS_SCRATCH)->step_time = sub->dt >> 1;
+        volatile PhysScratch *scratch = PHYS_SCRATCH;
+        scratch->step_time = sub->dt >> 1;
         for (j = 0; j < 2; j++) {
             car_integrate_axle_speed(sub, i, j);
         }
@@ -1548,7 +1550,8 @@ void step_car_dynamics(CarSlot *cars, int count)
 
     for (i = 0; i < count; i++) {
         CarPhys *sub = &cars[i].phys;
-        ((volatile PhysScratch *)PHYS_SCRATCH)->step_time = sub->dt - (sub->dt >> 1);
+        volatile PhysScratch *scratch = PHYS_SCRATCH;
+        scratch->step_time = sub->dt - (sub->dt >> 1);
         for (j = 0; j < 2; j++) {
             car_integrate_axle_speed(sub, i, j);
         }

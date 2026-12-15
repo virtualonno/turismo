@@ -1,9 +1,10 @@
+#include "gt_config.h"
 #include "system_dat.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include "gtos_internal.h"
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 extern int g_gtos_stream_dat_base_lba;
 #else
 static int g_gtos_stream_dat_base_lba;
@@ -41,7 +42,7 @@ void music_file_init(void)
 
     spu_set_cd_enable(1);
     if (music_track_count() != 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         do {
         } while (cd_find_file((const char *)env_get_music_file(), (CdlFILE *)file) != 0);
         music_file_pos = CdPosToInt((CdlLOC *)file);

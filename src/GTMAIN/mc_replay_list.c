@@ -6,15 +6,9 @@
 #include "replay_list_mode.h"
 #include "gtmain_internal.h"
 
-typedef struct {
-    unsigned char lead_reserved;
-    unsigned char entry_kind;
-    unsigned char tail_reserved[6];
-} ReplayListItemEntry;
-
 void mc_replay_entry_delete(ReplayFileHeader *file, int slot);
 
-int mc_replay_save_input(unsigned short *input, int replay_file, int replay_size)
+int mc_replay_save_input(unsigned short *input, ReplayFileHeader *replay_file, int replay_size)
 {
     int result = -1;
     int index;
@@ -26,7 +20,7 @@ int mc_replay_save_input(unsigned short *input, int replay_file, int replay_size
         if (--(*(unsigned char *)g_gtmain_replay_list_delete_timer) == 0) {
             printf("delete<%d>\n", g_gtmain_mc_replay_list_cursor[0]);
             mc_replay_entry_delete(replay_file, g_gtmain_mc_replay_list_cursor[0]);
-            mc_build_replay_list(replay_file, replay_size, REPLAY_LIST_SAVE, 0, 0, 0);
+            mc_build_replay_list((char *)replay_file, replay_size, REPLAY_LIST_SAVE, 0, 0, 0);
             (*(char *)&g_gtmain_replay_list_delete_active) = 1;
             (*(char *)&g_gtmain_replay_list_delete_pulse) = 1;
             (*(char *)&g_gtmain_replay_list_dim_slots) = 1;
@@ -54,7 +48,7 @@ int mc_replay_save_input(unsigned short *input, int replay_file, int replay_size
                 result = -3;
             break;
         default:
-            type = ((ReplayListItemEntry *)g_gtmain_replay_list_items_ptr)[index].entry_kind;
+            type = g_gtmain_replay_list_items_ptr[index].param;
             if ((*(char *)&g_gtmain_replay_list_delete_active)) {
                 if (type < 2) {
                     (*(unsigned char *)g_gtmain_replay_list_delete_timer) = 16;
@@ -92,7 +86,7 @@ void replay_list_clear_dirty(void)
     *(char *)&g_gtmain_replay_title_edited_flag = 0;
 }
 
-int mc_replay_delete_input(int input, int replay_file)
+int mc_replay_delete_input(unsigned short *input, ReplayFileHeader *replay_file)
 {
     unsigned char *timer;
     int count;
@@ -113,16 +107,16 @@ int mc_replay_delete_input(int input, int replay_file)
         count--;
         *timer = count;
         if ((count & 0xff) == 0) {
-            printf((int)"delete<%d>\n", g_gtmain_mc_replay_list_cursor[0]);
+            printf("delete<%d>\n", g_gtmain_mc_replay_list_cursor[0]);
             mc_replay_entry_delete(replay_file, g_gtmain_mc_replay_list_cursor[0]);
-            mc_build_replay_list(replay_file, 0, REPLAY_LIST_DELETE, 0, 0, 0);
+            mc_build_replay_list((char *)replay_file, 0, REPLAY_LIST_DELETE, 0, 0, 0);
         }
     } else {
-        selected = scroll_menu_input((struct ScrollMenu *)g_gtmain_mc_replay_list_menu, (unsigned short *)(input));
+        selected = scroll_menu_input((struct ScrollMenu *)g_gtmain_mc_replay_list_menu, input);
         if (selected == -2) {
             result = -2;
         } else if (selected != -1) {
-            kind = ((ReplayListItemEntry *)g_gtmain_replay_list_items_ptr)[selected].entry_kind;
+            kind = g_gtmain_replay_list_items_ptr[selected].param;
             if ((unsigned char)((unsigned int)kind < 2) != 0) {
                 *timer = 0x10;
                 *(char *)&g_gtmain_replay_title_edited_flag = one;
@@ -132,13 +126,13 @@ int mc_replay_delete_input(int input, int replay_file)
             } else {
                 result = 0x40;
             }
-            printf((int)"select %d\n", result);
+            printf("select %d\n", result);
         }
     }
     return result;
 }
 
-int mc_replay_rename_input(int input)
+int mc_replay_rename_input(unsigned short *input, void *unused_buf)
 {
     int ret = -1;
     int sel;
@@ -148,11 +142,11 @@ int mc_replay_rename_input(int input)
     *(char *)&g_gtmain_replay_list_delete_pulse = 1;
     *(char *)&g_gtmain_replay_list_dim_slots = 1;
     *(char *)&g_gtmain_replay_list_normal_select = 0;
-    sel = scroll_menu_input((struct ScrollMenu *)g_gtmain_mc_replay_list_menu, (unsigned short *)(input));
+    sel = scroll_menu_input((struct ScrollMenu *)g_gtmain_mc_replay_list_menu, input);
     if (sel == -2) {
         ret = -2;
     } else if (sel != -1) {
-        kind = ((ReplayListItemEntry *)g_gtmain_replay_list_items_ptr)[sel].entry_kind;
+        kind = g_gtmain_replay_list_items_ptr[sel].param;
         if (kind < 2) {
             *(short *)&g_gtmain_replay_list_selected_idx = sel;
             ret = sel;
@@ -179,7 +173,7 @@ int replay_load_list_input(int input, void *unused)
     if (sel == -2) {
         ret = -2;
     } else if (sel != -1) {
-        if (((ReplayListItemEntry *)g_gtmain_replay_list_items_ptr)[sel].entry_kind < 2) {
+        if (g_gtmain_replay_list_items_ptr[sel].param < 2) {
             ret = sel;
         } else {
             ret = 0x40;
@@ -189,7 +183,7 @@ int replay_load_list_input(int input, void *unused)
     return ret;
 }
 
-int mc_replay_load_input(int input)
+int mc_replay_load_input(unsigned short *input, void *unused_buf)
 {
     int ret;
     int selected;
@@ -200,11 +194,11 @@ int mc_replay_load_input(int input)
     *(char *)&g_gtmain_replay_list_dim_slots = 0;
     *(char *)&g_gtmain_replay_list_normal_select = 0;
     ret = -1;
-    selected = scroll_menu_input((struct ScrollMenu *)g_gtmain_mc_replay_list_menu, (unsigned short *)(input));
+    selected = scroll_menu_input((struct ScrollMenu *)g_gtmain_mc_replay_list_menu, input);
     if (selected == -2) {
         ret = -2;
     } else if (selected != ret) {
-        kind = ((ReplayListItemEntry *)g_gtmain_replay_list_items_ptr)[selected].entry_kind;
+        kind = g_gtmain_replay_list_items_ptr[selected].param;
         if (kind == 0) {
             ret = selected;
         } else if (kind == 4) {
@@ -212,7 +206,7 @@ int mc_replay_load_input(int input)
         } else {
             menu_play_sfx(MENU_SFX_ERROR);
         }
-        printf((int)"select %d\n", ret);
+        printf("select %d\n", ret);
     }
     return ret;
 }

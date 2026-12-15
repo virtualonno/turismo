@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "menu_sfx.h"
 #include <sys/types.h>
 #include <libetc.h>
@@ -13,7 +15,7 @@ static struct VSyncNode sound_vsync_node;
 static int bgm_current;
 static unsigned short bgm_volume;
 static unsigned short se_volume;
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 static int g_gtmenu_west_sfx_desc_offset;
 #endif
 static struct VoiceDesc g_gtmenu_sfx_voice_desc;
@@ -21,7 +23,7 @@ static struct GtosSequence bgm_seq;
 static char inst_bank_buf[0x2800];
 static int inst_bank;
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 /* Set the sequencer and sound-effect volumes from the saved 0-255 volume options. */
 extern int option_bgm_volume;
 extern int option_se_volume;
@@ -48,15 +50,10 @@ void gtmenu_sound_init(void)
     spu_set_reverb_mode(4);
     spu_set_reverb_enable(1);
     spu_set_reverb_volume(0x1520, 0x1520);
-#ifdef VERSION_EU
-    sound_set_rate(50);
-    seq_set_rate(50);
-#else
-    sound_set_rate(60);
-    seq_set_rate(60);
-#endif
+    sound_set_rate(FPS_FULL);
+    seq_set_rate(FPS_FULL);
     bgm_current = -1;
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     sound_apply_volume_options();
 #else
     bgm_volume = 0x3fff;
@@ -101,7 +98,7 @@ void gtmenu_load_inst_bank(char *name)
     struct InstBank *file;
     struct InstBank *bank;
     char *buf;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int sum, i;
     int count;
     struct Prog **progs;
@@ -114,7 +111,7 @@ void gtmenu_load_inst_bank(char *name)
     crt_memcpy(buf, file, bank->header_size);
     inst_bank = (int)inst_bank_relocate((struct InstBank *)buf, 0x1010);
     heap_free(file);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     sum = 0;
     count = 9;
     progs = ((struct InstBank *)inst_bank)->progs;
@@ -170,14 +167,14 @@ void bgm_change(int idx)
     int data;
 
     if (idx != cur) {
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
         bgm_stop();
 #endif
         data = menu_seq_find(bgm_seq_names[idx]);
         seq_bank_relocate((struct SeqBank *)data);
         seq_open(&bgm_seq, ((struct SeqBank *)data)->entries, (void *)bank);
         bgm_current = idx;
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
         bgm_start();
 #endif
     }
@@ -258,7 +255,7 @@ struct SeEntry {
     unsigned char pan;
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 struct SeEntry g_gtmenu_sfx_entry_table[12] = {
     { 0, -1, 40, 64 }, { 1, -1, 70, 64 }, { 2, -1, 70, 64 }, { 3, -1, 60, 64 },
     { 4, -1, 80, 64 }, { 5, -1, 50, 64 }, { 6, -1, 50, 64 }, { 7, -1, 80, 64 },
@@ -274,6 +271,12 @@ struct SeEntry g_gtmenu_sfx_entry_table[13] = {
 #endif
 int g_gtmenu_exit_flags = 0;
 
+#if GT_LOCALE_WEST
+#define GTMENU_SFX_SAMPLE_IDX(id) ((id) + g_gtmenu_west_sfx_desc_offset)
+#else
+#define GTMENU_SFX_SAMPLE_IDX(id) (id)
+#endif
+
 void menu_play_sfx_gtmenu(int id)
 {
     int vol;
@@ -287,15 +290,7 @@ void menu_play_sfx_gtmenu(int id)
     if (id == SHOP_SFX_BUY || id == SHOP_SFX_SELL) {
         struct SeEntry *pair = g_gtmenu_sfx_entry_table + (id + 1);
         int pair_vol = se_volume * pair->vol >> 7;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        sfx_trigger_voice(((struct InstBank *)bank)->samples + (pair->id + g_gtmenu_west_sfx_desc_offset), 0, pair->note, pair_vol, pair->pan);
-#else
-        sfx_trigger_voice(((struct InstBank *)bank)->samples + pair->id, 0, pair->note, pair_vol, pair->pan);
-#endif
+        sfx_trigger_voice(((struct InstBank *)bank)->samples + GTMENU_SFX_SAMPLE_IDX(pair->id), 0, pair->note, pair_vol, pair->pan);
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
-    sfx_trigger_voice(((struct InstBank *)bank)->samples + (e->id + g_gtmenu_west_sfx_desc_offset), 0, e->note, vol, e->pan);
-#else
-    sfx_trigger_voice(((struct InstBank *)bank)->samples + e->id, 0, e->note, vol, e->pan);
-#endif
+    sfx_trigger_voice(((struct InstBank *)bank)->samples + GTMENU_SFX_SAMPLE_IDX(e->id), 0, e->note, vol, e->pan);
 }

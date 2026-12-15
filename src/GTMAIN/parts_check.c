@@ -1,5 +1,6 @@
 #include <sys/types.h>
 #include <stdio.h>
+#include "car_record.h"
 #include "car_setup.h"
 #include "gtmain_internal.h"
 static char k_gtmain_setting_check_part_categories[32] = {
@@ -12,15 +13,15 @@ int check_car_parts(unsigned short *target)
     short *part;
     int result;
     int same;
-    int *current;
+    struct CarParts **current;
     int type;
     int car;
 
     printf("    -- parts check --\n");
     current = &g_gtmain_tune_car_record_ptr;
     printf("\tcurrent car num <%d>    target car <%d>\n",
-           *(unsigned short *)*current & 0xfff, target[0] & 0xfff);
-    car = *(unsigned short *)*current & 0xfff;
+           (*current)->setup.car_id & 0xfff, target[0] & 0xfff);
+    car = (*current)->setup.car_id & 0xfff;
     same = 1;
     if (car != (target[0] & 0xfff))
         return -1;
@@ -36,17 +37,17 @@ int check_car_parts(unsigned short *target)
         goto read_part;
     }
 
-    if (target[15] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[13])
+    if (target[15] != g_gtmain_tune_car_record_ptr->setup.parts[13])
         same = 0;
-    if (target[17] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[15])
+    if (target[17] != g_gtmain_tune_car_record_ptr->setup.parts[15])
         same = 0;
-    if (target[2] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[0])
+    if (target[2] != g_gtmain_tune_car_record_ptr->setup.parts[0])
         same = 0;
-    if (target[6] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[4])
+    if (target[6] != g_gtmain_tune_car_record_ptr->setup.parts[4])
         same = 0;
-    if (target[8] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[6])
+    if (target[8] != g_gtmain_tune_car_record_ptr->setup.parts[6])
         same = 0;
-    if (target[12] != ((TuneCar *)g_gtmain_tune_car_record_ptr)->parts[10])
+    if (target[12] != g_gtmain_tune_car_record_ptr->setup.parts[10])
         same = 0;
     return -(same ^ 1) & -2;
 }

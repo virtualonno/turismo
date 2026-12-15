@@ -16,7 +16,7 @@ typedef struct Tachometer {
     short max_rpm_round;
     short num_ticks;
     short redline_idx;
-    short padA;
+    unsigned char pad_0a[2];
     TachTick ticks[64];
 } Tachometer;
 

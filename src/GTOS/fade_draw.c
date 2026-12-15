@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -23,8 +24,8 @@ short g_gtos_movie_decode_vram_xy[4][2] = {
     { 320, 240 },
 };
 static struct OtNode g_gtos_fade_ot_node;
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *add_tpage_prim(void *ot, unsigned short mode);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 void fade_draw(void)
 {
@@ -52,7 +53,6 @@ int fade_vsync(void)
 }
 
 void ot_init_buffers(u_long *ot0, u_long *ot1, unsigned int limit);
-int frame_loop_exec(FrameLoop *loop);
 
 void fade_to_black(void)
 {
@@ -60,9 +60,9 @@ void fade_to_black(void)
 
     ot_init_buffers(g_gtos_ot_double_buf, g_gtos_ot_double_buf + 0x5000, 0x1400);
     prim_buf_init(g_gtos_gpu_pkt_pool0, g_gtos_gpu_pkt_pool1, 0x10000);
-#ifdef VERSION_US
+#if GT_LOCALE_US
     disp_init_mode(6);
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
     disp_init_mode(6 | 0x20);
 #else
     disp_init_mode(5);

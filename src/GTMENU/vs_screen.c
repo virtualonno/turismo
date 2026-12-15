@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
 #include "car_db.h"
 #include "font_glyph.h"
@@ -98,7 +99,7 @@ char *g_gtmenu_lightweight_eligible_cars[69] = {
 };
 
 struct MenuBounds;
-void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 void draw_choice_pair(int unused, int selected, int ot, int box1, int box2, int label1, int label2, int pulse_tick)
 {
@@ -191,7 +192,7 @@ static const char g_car_code_0[8] = "tstln";
 
 void draw_text_centered(int ot, struct MenuBounds *bounds, int y, unsigned int color, char *text);
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 const char k_gtmenu_vs_mc_slot2_jp[20] = "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa3\xb2";
 const char k_gtmenu_vs_mc_slot1_jp[20] = "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa3\xb1";
 const char k_gtmenu_vs_loading_data_jp[32] = "\xa5\xb2\xa1\xbc\xa5\xe0\xa5\xc7\xa1\xbc\xa5\xbf\xa4\xf2\xc6\xc9\xa4\xdf\xb9\xfe\xa4\xf3\xa4\xc7\xa4\xa4\xa4\xde\xa4\xb9";
@@ -232,35 +233,8 @@ char *g_gtmenu_vs_mc_error_labels_jp[8] = {
 };
 int g_gtmenu_vs_start_exit_boxes_jp[4] = { 0x004d0101, 0x005d0161, 0x004d0161, 0x005d01c1 };
 asm("\t.globl\tg_gtmenu_vs_exit_box_jp\ng_gtmenu_vs_exit_box_jp = g_gtmenu_vs_start_exit_boxes_jp + 8\n");
-
-void vs_draw_card_error(short *menu, int row, int draw, ScreenRect *bounds)
-{
-    int heading = 0x70;
-    int color = 0x7070;
-    int choice = menu[row + 16];
-    int y;
-    int center;
-    ScreenRect yes, exit;
-
-    if (choice == 0) {
-        heading = 0x707000;
-        color = 0x707070;
-    }
-    y = bounds->y0;
-    draw_text_centered(draw, (struct MenuBounds *)bounds, y + 16, heading, g_gtmenu_vs_mc_headings_jp[row]);
-    draw_text_centered(draw, (struct MenuBounds *)bounds, y + 40, color, g_gtmenu_vs_mc_error_labels_jp[choice]);
-    draw_text_centered(draw, (struct MenuBounds *)bounds, y + 64, color, (char *)k_gtmenu_vs_swap_mc_prompt_jp);
-    draw_text_centered(draw, (struct MenuBounds *)bounds, y + 80, color, (char *)k_gtmenu_vs_retry_load_prompt_jp);
-    center = (bounds->x0 + bounds->x1) >> 1;
-    yes.x0 = center - 96;
-    yes.y0 = y + 108;
-    yes.x1 = center;
-    yes.y1 = y + 132;
-    exit = yes;
-    exit.x1 = center + 96;
-    exit.x0 = center;
-    draw_choice_pair((int)menu, menu[row + 1], draw, (int)&yes, (int)&exit, (int)g_yes_str, (int)g_exit_str, menu[0x56b4 / 2]);
-}
+#define VS_MC_HEADINGS g_gtmenu_vs_mc_headings_jp
+#define VS_MC_ERRORS   g_gtmenu_vs_mc_error_labels_jp
 #else
 extern char g_gtmenu_loc_mc_slot1_label[];
 extern char g_gtmenu_loc_mc_slot2_label[];
@@ -280,11 +254,10 @@ extern char g_gtmenu_loc_mc_load_failed[];
 extern char g_gtmenu_loc_mc_data_corrupt[];
 extern char g_gtmenu_loc_mc_swap_retry_prompt[];
 extern char g_gtmenu_loc_mc_no_garage_cars[];
-#ifdef VERSION_EU
-int k_gtmenu_vs_player_boxes[4] = { 0x006d0076, 0x00fd024d, 0x01260076, 0x01b6024d };
-#else
-int k_gtmenu_vs_player_boxes[4] = { 0x005d0076, 0x00ed024d, 0x01160076, 0x01a6024d };
-#endif
+int k_gtmenu_vs_player_boxes[4] = {
+    0x005d0076 + PAL_PACKED_Y_OFFSET, 0x00ed024d + PAL_PACKED_Y_OFFSET,
+    0x01160076 + PAL_PACKED_Y_OFFSET, 0x01a6024d + PAL_PACKED_Y_OFFSET,
+};
 char *k_gtmenu_vs_mc_headings[2] = { g_gtmenu_loc_mc_slot1_label, g_gtmenu_loc_mc_slot2_label };
 char *k_gtmenu_vs_status_labels[9] = {
     g_gtmenu_loc_mc_status_ok, g_gtmenu_loc_mc_status_err, g_gtmenu_loc_mc_select_gear, g_gtmenu_loc_mc_select_done,
@@ -295,14 +268,16 @@ char *k_gtmenu_vs_mc_error_labels[8] = {
     g_gtmenu_loc_mc_please_wait, g_gtmenu_loc_mc_not_inserted, g_gtmenu_loc_mc_comm_failed, g_gtmenu_loc_mc_unformatted,
     g_gtmenu_loc_mc_load_failed, g_gtmenu_loc_mc_data_corrupt, g_gtmenu_loc_mc_no_game_data, g_gtmenu_loc_mc_no_garage_cars,
 };
-#ifdef VERSION_EU
-int k_gtmenu_vs_start_btn_box[4] = { 0x005d0101, 0x006d0161, 0x005d0161, 0x006d01c1 };
-#else
-int k_gtmenu_vs_start_btn_box[4] = { 0x004d0101, 0x005d0161, 0x004d0161, 0x005d01c1 };
-#endif
+int k_gtmenu_vs_start_btn_box[4] = {
+    0x004d0101 + PAL_PACKED_Y_OFFSET, 0x005d0161 + PAL_PACKED_Y_OFFSET,
+    0x004d0161 + PAL_PACKED_Y_OFFSET, 0x005d01c1 + PAL_PACKED_Y_OFFSET,
+};
 asm("\t.globl\tk_gtmenu_vs_cancel_btn_box\nk_gtmenu_vs_cancel_btn_box = k_gtmenu_vs_start_btn_box + 8\n");
+#define VS_MC_HEADINGS k_gtmenu_vs_mc_headings
+#define VS_MC_ERRORS   k_gtmenu_vs_mc_error_labels
+#endif
 
-void vs_draw_card_error_west(short *menu, int row, int draw, ScreenRect *bounds)
+void vs_draw_card_error(short *menu, int row, int draw, ScreenRect *bounds)
 {
     int heading = 0x70;
     int color = 0x7070;
@@ -310,17 +285,24 @@ void vs_draw_card_error_west(short *menu, int row, int draw, ScreenRect *bounds)
     int y;
     int center;
     ScreenRect yes, exit;
+#if GT_LOCALE_WEST
     char *text;
+#endif
 
     if (choice == 0) {
         heading = 0x707000;
         color = 0x707070;
     }
     y = bounds->y0;
-    draw_text_centered(draw, (struct MenuBounds *)bounds, y + 16, heading, k_gtmenu_vs_mc_headings[row]);
-    draw_text_centered(draw, (struct MenuBounds *)bounds, y + 40, color, k_gtmenu_vs_mc_error_labels[choice]);
+    draw_text_centered(draw, (struct MenuBounds *)bounds, y + 16, heading, VS_MC_HEADINGS[row]);
+    draw_text_centered(draw, (struct MenuBounds *)bounds, y + 40, color, VS_MC_ERRORS[choice]);
+#if GT_LOCALE_WEST
     text = g_gtmenu_loc_mc_swap_retry_prompt;
     draw_text_centered(draw, (struct MenuBounds *)bounds, y + 64, color, text);
+#else
+    draw_text_centered(draw, (struct MenuBounds *)bounds, y + 64, color, (char *)k_gtmenu_vs_swap_mc_prompt_jp);
+    draw_text_centered(draw, (struct MenuBounds *)bounds, y + 80, color, (char *)k_gtmenu_vs_retry_load_prompt_jp);
+#endif
     center = (bounds->x0 + bounds->x1) >> 1;
     yes.x0 = center - 96;
     yes.y0 = y + 108;
@@ -329,9 +311,12 @@ void vs_draw_card_error_west(short *menu, int row, int draw, ScreenRect *bounds)
     exit = yes;
     exit.x1 = center + 96;
     exit.x0 = center;
+#if GT_LOCALE_WEST
     draw_choice_pair((int)menu, menu[row + 1], draw, (int)&yes, (int)&exit, (int)(text + 79), (int)(text + 83), menu[0x56b4 / 2]);
-}
+#else
+    draw_choice_pair((int)menu, menu[row + 1], draw, (int)&yes, (int)&exit, (int)g_yes_str, (int)g_exit_str, menu[0x56b4 / 2]);
 #endif
+}
 
 /* A garage car's name from the car database: its model name, then a space and its suffix name unless that begins with '-'. */
 
@@ -354,7 +339,7 @@ char *format_car_name(unsigned short *car, char *dst)
 
 /* The VS screen's START/EXIT and AT/MT choices. */
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 extern int k_gtmenu_vs_start_btn_box[];
 extern MenuBounds k_gtmenu_vs_cancel_btn_box[];
 extern char g_gtmenu_loc_trans_at_mt_labels[];
@@ -367,7 +352,7 @@ extern struct MenuBounds g_gtmenu_vs_exit_box_jp[];
 void draw_start_choice(VsState *vs, int player, int ot)
 {
     if (player == 0) {
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
         draw_choice_pair((int)vs, vs->button[0], ot, (int)k_gtmenu_vs_start_btn_box, (int)k_gtmenu_vs_cancel_btn_box,
                       (int)(g_gtmenu_loc_mc_swap_retry_prompt + 91), (int)(g_gtmenu_loc_mc_swap_retry_prompt + 83), vs->frame);
 #else
@@ -383,7 +368,7 @@ short mt_boxes[8] = { 353, 237 + PAL_Y_OFFSET, 433, 253 + PAL_Y_OFFSET, 353, 422
 
 void draw_transmission_choice(VsState *vs, int player, int ot, int steady)
 {
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     int choice = ((VsState *)((char *)vs + player * 2))->transmission[0];
     draw_choice_pair((int)vs, choice, ot, (int)&at_boxes[player * 4], (int)&mt_boxes[player * 4],
                      (int)g_gtmenu_loc_trans_at_mt_labels, (int)(g_gtmenu_loc_trans_at_mt_labels + 13), steady ? 0 : vs->frame);
@@ -446,23 +431,22 @@ void vs_draw_cursor(VsState *vs, int player, int ot, struct MenuBounds *bounds, 
 
 /* The VS screen's panel for one player, drawn by the player's state. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern int k_gtmenu_vs_player_boxes[];
 extern char *k_gtmenu_vs_mc_headings[];
 extern char *k_gtmenu_vs_status_labels[];
 void draw_start_choice(VsState *vs, int player, int ot);
 void draw_transmission_choice(VsState *vs, int player, int ot, int steady);
-void vs_draw_card_error_west(short *menu, int row, int draw, ScreenRect *bounds);
 #else
 extern int g_gtmenu_vs_panel_bounds_jp[];
 extern char *g_gtmenu_vs_mc_headings_jp[];
 extern char *g_gtmenu_vs_state_labels_jp[];
-void vs_draw_card_error(short *menu, int row, int draw, ScreenRect *bounds);
 #endif
+void vs_draw_card_error(short *menu, int row, int draw, ScreenRect *bounds);
 
 void vs_draw_player(VsState *vs, int player, int ot)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     struct MenuBounds *bounds = &((struct MenuBounds *)k_gtmenu_vs_player_boxes)[player];
 #else
     struct MenuBounds *bounds = &((struct MenuBounds *)g_gtmenu_vs_panel_bounds_jp)[player];
@@ -475,21 +459,20 @@ void vs_draw_player(VsState *vs, int player, int ot)
     switch (state) {
     case VS_TO_COURSE:
         draw_start_choice(vs, player, ot);
+        /* fallthrough */
     case VS_CHOSEN:
         steady = 1;
+        /* fallthrough */
     case VS_CHOOSE_GEAR:
         draw_transmission_choice(vs, player, ot, steady);
         brightness = 256;
+        /* fallthrough */
     case VS_CHOOSE_CAR:
         vs_draw_garage(vs, player, ot, bounds);
         vs_draw_cursor(vs, player, ot, bounds, brightness);
         break;
     case VS_CARD_ERROR:
-#if defined(VERSION_US) || defined(VERSION_EU)
-        vs_draw_card_error_west(vs, player, ot, bounds);
-#else
         vs_draw_card_error(vs, player, ot, bounds);
-#endif
         break;
     case VS_QUIT:
     case VS_CHECK_CARD:
@@ -498,7 +481,7 @@ void vs_draw_player(VsState *vs, int player, int ot)
         if (vs->card != player) {
             brightness = 128;
         }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         draw_text_centered(ot, bounds, y + 16, ((brightness & 0xff) << 8) | 0x00800000, k_gtmenu_vs_mc_headings[player]);
         draw_text_centered(ot, bounds, y + 64, 0x00808080, k_gtmenu_vs_status_labels[state]);
 #else
@@ -555,13 +538,7 @@ void vs_read_card(VsState *vs)
         error = VS_ERROR_NONE;
         break;
     case VS_READ_CARD: {
-#ifdef VERSION_US
-        const char *save_name = "BASCUS-94194GT";
-#elif defined(VERSION_EU)
-        const char *save_name = "BESCES-00984GT";
-#else
-        const char *save_name = "BISCPS-10045GT";
-#endif
+        const char *save_name = SAVE_PRODUCT_CODE;
         switch (mc_request_read(mc, save_name, g_gtmenu_vs_save_buf_ptr, 5)) {
         case MC_IO_ERROR:
             state = VS_CARD_ERROR;
@@ -587,6 +564,7 @@ void vs_read_card(VsState *vs)
         unsigned char *hdr = file->header;
         VsGarage *garage = &file->garage;
         if (save_checksum_ok(hdr) == 0) {
+            /* kept: stops GCC 2.7.2 jump threading from folding corrupt-card branch into error path. */
             __asm__("");
             state = VS_CARD_ERROR;
             error = VS_ERROR_CORRUPT;
@@ -694,6 +672,7 @@ void vs_screen_update(VsState *vs)
     }
 }
 
+/* Steps one player's 2P VS lobby state (garage scroll over 8 visible rows, AT/MT gear pick, card error retry, and course confirmation). */
 void vs_player_input(VsState *m, MenuEvent *evt, int player)
 {
     int type = evt->type;

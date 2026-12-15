@@ -1,8 +1,9 @@
 /* Draws a list widget of a menu page through its scroll list. */
-#ifdef VERSION_WEST
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 #include "page_widget.h"
 
-int scroll_list_render_gtmenu(int ot, int widget);
+void scroll_list_render_gtmenu(int ot, int widget);
 
 void list_menu_draw(int ot, PageWidget *widget)
 {

@@ -1,39 +1,38 @@
+#include "gt_config.h"
 #include "texture_sprite.h"
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 TextureSprite g_gtos_arcade_maker_logo_sprites[21] = {
-    { 0x1f, 0, 0x7c3e1888, 120, 24, (24 << 16) | 120 },
-    { 0x1f, 0, 0x7c3f3000, 160, 24, (24 << 16) | 160 },
-    { 0x1f, 0, 0x7c7c4800, 112, 24, (24 << 16) | 112 },
-    { 0x1f, 0, 0x7c7d6000, 160, 24, (24 << 16) | 160 },
-    { 0x1f, 0, 0x7c7e7800, 232, 24, (24 << 16) | 232 },
-    { 0x1f, 0, 0x7c7f9000, 216, 24, (24 << 16) | 216 },
-    { 0x1f, 0, 0x7c3d1800, 136, 24, (24 << 16) | 136 },
-    { 0x1f, 0, 0x7c3c0000, 168, 24, (24 << 16) | 168 },
-    { 0x1f, 0, 0x7cbc4870, 144, 24, (24 << 16) | 144 },
-    { 0x1f, 0, 0x7cbe30a0, 96, 24, (24 << 16) | 96 },
-    { 0x1f, 0, 0x7cbda800, 152, 24, (24 << 16) | 152 },
-    { 0x1f, 0, 0x7cbfc000, 160, 24, (24 << 16) | 160 },
-    { 0x1f, 0, 0x7cfcd800, 120, 24, (24 << 16) | 120 },
-    { 0x1f, 0, 0x7e3d60f0, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7e3e70f0, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7e3f80e8, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7e7cd0a0, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7e7dd0b0, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7e7ed0c0, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7e7fd0d0, 16, 16, (16 << 16) | 16 },
-    { 0x1f, 0, 0x7ebcd0e0, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7c3e1888, 120, 24, (24 << 16) | 120 },
+    { 0x1f, 0x7c3f3000, 160, 24, (24 << 16) | 160 },
+    { 0x1f, 0x7c7c4800, 112, 24, (24 << 16) | 112 },
+    { 0x1f, 0x7c7d6000, 160, 24, (24 << 16) | 160 },
+    { 0x1f, 0x7c7e7800, 232, 24, (24 << 16) | 232 },
+    { 0x1f, 0x7c7f9000, 216, 24, (24 << 16) | 216 },
+    { 0x1f, 0x7c3d1800, 136, 24, (24 << 16) | 136 },
+    { 0x1f, 0x7c3c0000, 168, 24, (24 << 16) | 168 },
+    { 0x1f, 0x7cbc4870, 144, 24, (24 << 16) | 144 },
+    { 0x1f, 0x7cbe30a0, 96, 24, (24 << 16) | 96 },
+    { 0x1f, 0x7cbda800, 152, 24, (24 << 16) | 152 },
+    { 0x1f, 0x7cbfc000, 160, 24, (24 << 16) | 160 },
+    { 0x1f, 0x7cfcd800, 120, 24, (24 << 16) | 120 },
+    { 0x1f, 0x7e3d60f0, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7e3e70f0, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7e3f80e8, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7e7cd0a0, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7e7dd0b0, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7e7ed0c0, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7e7fd0d0, 16, 16, (16 << 16) | 16 },
+    { 0x1f, 0x7ebcd0e0, 16, 16, (16 << 16) | 16 },
 };
 TextureSprite g_gtos_arcade_car_badge_sprites[3] = {
-    { 0x1f, 0, 0x7dbe00a8, 88, 16, (16 << 16) | 88 },
-    { 0x1f, 0, 0x7dbf60a0, 40, 24, (24 << 16) | 40 },
-    { 0x1f, 0, 0x7dfc60c8, 40, 24, (24 << 16) | 40 },
+    { 0x1f, 0x7dbe00a8, 88, 16, (16 << 16) | 88 },
+    { 0x1f, 0x7dbf60a0, 40, 24, (24 << 16) | 40 },
+    { 0x1f, 0x7dfc60c8, 40, 24, (24 << 16) | 40 },
 };
-asm(
-    "\t.globl\tg_gtos_arcade_maker_sprites_us\ng_gtos_arcade_maker_sprites_us = g_gtos_arcade_maker_logo_sprites + 16\n"
-#ifdef VERSION_EU
-    "\t.globl\tg_gtos_arcade_maker_sprites_eu\ng_gtos_arcade_maker_sprites_eu = g_gtos_arcade_maker_logo_sprites + 16\n"
+asm("\t.globl\tg_gtos_arcade_maker_sprites_us\ng_gtos_arcade_maker_sprites_us = g_gtos_arcade_maker_logo_sprites + 16\n");
+#if GT_LOCALE_EU
+asm("\t.globl\tg_gtos_arcade_maker_sprites_eu\ng_gtos_arcade_maker_sprites_eu = g_gtos_arcade_maker_logo_sprites + 16\n");
 #endif
-);
 #else
 extern TextureSprite g_gtos_arcade_car_badge_sprites[];
 #endif
@@ -72,24 +71,20 @@ void draw_car_badge(int badge_type, int ot, int right_x, int y, int shade)
 #define GTOS_DEFINE_CAR_SPEC_TABLE
 #include "car_spec.h"
 
-extern TextureSprite g_gtos_arcade_drivetrain_sprites[];
+extern TextureSprite g_gtos_arcade_drivetrain_sprites[4];
 int menu_gray_color(int gray);
 void draw_text_spaced(int ot, int x, int y, char *text, int pitch, int font);
 void format_power(char *text, int value, char *suffix);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 
-extern const char k_gtos_str_ps_unit_jp[];
-extern const char k_gtos_jp_car_class_label[];
-#if defined(VERSION_US) || defined(VERSION_EU)
+extern char k_gtos_str_ps_unit_jp[104];
+extern char k_gtos_jp_car_class_label[8];
 extern ArcadeCarSpec g_gtos_arcade_car_spec_table[10][4];
-#else
-extern ArcadeCarSpec g_gtos_arcade_car_spec_table[];
-#endif
 
 void draw_car_specs(int ot, int maker, int car, int x, int y, int label_x, int label_y, int shade, int small)
 {
@@ -138,81 +133,81 @@ void draw_car_specs(int ot, int maker, int car, int x, int y, int label_x, int l
     font_print_string(ot, label_x + label_width + 2, label_y - 7, text);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 TextureSprite g_gtos_arcade_drivetrain_sprites[4] = {
-    { 31, 0, 0x7dfda898u, 48, 16, 0x00100030u },
-    { 31, 0, 0x7dfeb0c8u, 48, 16, 0x00100030u },
-    { 31, 0, 0x7dffc0a0u, 48, 16, 0x00100030u },
-    { 31, 0, 0x7e3cc0d0u, 48, 16, 0x00100030u },
+    { 31, 0x7dfda898u, 48, 16, 0x00100030u },
+    { 31, 0x7dfeb0c8u, 48, 16, 0x00100030u },
+    { 31, 0x7dffc0a0u, 48, 16, 0x00100030u },
+    { 31, 0x7e3cc0d0u, 48, 16, 0x00100030u },
 };
 
 unsigned char k_gtos_arcade_maker_car_counts[12] = { 4, 4, 4, 4, 2, 4, 4, 4, 3, 3, 0, 0 };
 
 ArcadeCarSpec g_gtos_arcade_car_spec_table[10][4] = {
     {
-        {  0, 0x30, { 0xcd, 0xff, 0xff }, 0, 15, 280 },
-        {  0, 0x10, { 0xcd, 0xcd, 0x9b }, 0, 14, 280 },
-        {  0, 0x50, { 0x9b, 0x9b, 0x9b }, 0, 12, 205 },
-        {  0, 0x80, { 0x69, 0x37, 0x9b }, 0, 13, 150 },
+        {  0, 0x30, { 0xcd, 0xff, 0xff }, 15, 280 },
+        {  0, 0x10, { 0xcd, 0xcd, 0x9b }, 14, 280 },
+        {  0, 0x50, { 0x9b, 0x9b, 0x9b }, 12, 205 },
+        {  0, 0x80, { 0x69, 0x37, 0x9b }, 13, 150 },
     },
     {
-        {  1, 0x20, { 0xcd, 0xff, 0xff }, 0,  6, 280 },
-        {  1, 0x40, { 0x9b, 0x9b, 0x9b }, 0,  7, 200 },
-        {  1, 0x40, { 0x9b, 0x69, 0xff }, 0,  5, 200 },
-        {  1, 0x80, { 0x69, 0x69, 0x9b }, 0,  4, 170 },
+        {  1, 0x20, { 0xcd, 0xff, 0xff },  6, 280 },
+        {  1, 0x40, { 0x9b, 0x9b, 0x9b },  7, 200 },
+        {  1, 0x40, { 0x9b, 0x69, 0xff },  5, 200 },
+        {  1, 0x80, { 0x69, 0x69, 0x9b },  4, 170 },
     },
     {
-        {  2, 0x12, { 0xcd, 0xff, 0xff }, 0,  0, 265 },
-        {  2, 0x50, { 0x69, 0x9b, 0xcd }, 0,  1, 215 },
-        {  2, 0x90, { 0x37, 0x37, 0xcd }, 0,  2, 130 },
-        {  2, 0x90, { 0x69, 0x69, 0xcd }, 0,  3, 130 },
+        {  2, 0x12, { 0xcd, 0xff, 0xff },  0, 265 },
+        {  2, 0x50, { 0x69, 0x9b, 0xcd },  1, 215 },
+        {  2, 0x90, { 0x37, 0x37, 0xcd },  2, 130 },
+        {  2, 0x90, { 0x69, 0x69, 0xcd },  3, 130 },
     },
     {
-        {  3, 0x32, { 0xcd, 0xff, 0xcd }, 0,  9, 280 },
-        {  3, 0x40, { 0x9b, 0xff, 0xff }, 0, 10, 230 },
-        {  3, 0x40, { 0x9b, 0x9b, 0xff }, 0,  8, 200 },
-        {  3, 0x80, { 0x69, 0x69, 0xcd }, 0, 11, 175 },
+        {  3, 0x32, { 0xcd, 0xff, 0xcd },  9, 280 },
+        {  3, 0x40, { 0x9b, 0xff, 0xff }, 10, 230 },
+        {  3, 0x40, { 0x9b, 0x9b, 0xff },  8, 200 },
+        {  3, 0x80, { 0x69, 0x69, 0xcd }, 11, 175 },
     },
     {
-        {  4, 0x10, { 0xcd, 0xff, 0x69 }, 0, 24, 340 },
-        {  4, 0x10, { 0xcd, 0xff, 0x69 }, 0, 25, 340 },
-        {  4, 0x10, { 0xff, 0xff, 0xff }, 0, 24, 280 },
-        {  4, 0x10, { 0xff, 0xff, 0xff }, 0, 24, 280 },
+        {  4, 0x10, { 0xcd, 0xff, 0x69 }, 24, 340 },
+        {  4, 0x10, { 0xcd, 0xff, 0x69 }, 25, 340 },
+        {  4, 0x10, { 0xff, 0xff, 0xff }, 24, 280 },
+        {  4, 0x10, { 0xff, 0xff, 0xff }, 24, 280 },
     },
     {
-        {  5, 0x10, { 0xcd, 0xcd, 0x69 }, 0, 31, 289 },
-        {  5, 0x10, { 0xff, 0xff, 0x9b }, 0, 30, 335 },
-        {  5, 0x10, { 0xff, 0xff, 0x9b }, 0, 29, 335 },
-        {  5, 0x10, { 0xff, 0xff, 0x37 }, 0, 32, 441 },
+        {  5, 0x10, { 0xcd, 0xcd, 0x69 }, 31, 289 },
+        {  5, 0x10, { 0xff, 0xff, 0x9b }, 30, 335 },
+        {  5, 0x10, { 0xff, 0xff, 0x9b }, 29, 335 },
+        {  5, 0x10, { 0xff, 0xff, 0x37 }, 32, 441 },
     },
     {
-        {  6, 0x12, { 0xcd, 0xcd, 0xff }, 0, 22, 280 },
-        {  6, 0x30, { 0x9b, 0xcd, 0xcd }, 0, 20, 255 },
-        {  6, 0x20, { 0xcd, 0xcd, 0xff }, 0, 21, 245 },
-        {  6, 0x50, { 0x69, 0x9b, 0x9b }, 0, 23, 240 },
+        {  6, 0x12, { 0xcd, 0xcd, 0xff }, 22, 280 },
+        {  6, 0x30, { 0x9b, 0xcd, 0xcd }, 20, 255 },
+        {  6, 0x20, { 0xcd, 0xcd, 0xff }, 21, 245 },
+        {  6, 0x50, { 0x69, 0x9b, 0x9b }, 23, 240 },
     },
     {
-        {  7, 0x32, { 0x9b, 0xff, 0xff }, 0, 18, 280 },
-        {  7, 0x32, { 0x9b, 0x9b, 0xcd }, 0, 16, 280 },
-        {  7, 0x32, { 0x9b, 0xff, 0xff }, 0, 19, 280 },
-        {  7, 0x32, { 0x9b, 0x9b, 0xff }, 0, 17, 280 },
+        {  7, 0x32, { 0x9b, 0xff, 0xff }, 18, 280 },
+        {  7, 0x32, { 0x9b, 0x9b, 0xcd }, 16, 280 },
+        {  7, 0x32, { 0x9b, 0xff, 0xff }, 19, 280 },
+        {  7, 0x32, { 0x9b, 0x9b, 0xff }, 17, 280 },
     },
     {
-        { 10, 0x10, { 0xff, 0xff, 0xcd }, 0, 28, 223 },
-        { 10, 0x10, { 0xff, 0xff, 0xcd }, 0, 27, 456 },
-        { 10, 0x10, { 0xff, 0xff, 0xcd }, 0, 26, 400 },
-        { 10, 0x10, { 0xff, 0xff, 0xff }, 0, 27, 455 },
+        { 10, 0x10, { 0xff, 0xff, 0xcd }, 28, 223 },
+        { 10, 0x10, { 0xff, 0xff, 0xcd }, 27, 456 },
+        { 10, 0x10, { 0xff, 0xff, 0xcd }, 26, 400 },
+        { 10, 0x10, { 0xff, 0xff, 0xff }, 27, 455 },
     },
     {
-        {  9, 0x10, { 0xff, 0xff, 0x9b }, 0, 33, 355 },
-        {  9, 0x10, { 0xff, 0xff, 0xcd }, 0, 34, 345 },
-        {  9, 0x10, { 0xff, 0xff, 0xcd }, 0, 35, 340 },
-        {  9, 0x10, { 0xff, 0xff, 0xff }, 0, 35, 280 },
+        {  9, 0x10, { 0xff, 0xff, 0x9b }, 33, 355 },
+        {  9, 0x10, { 0xff, 0xff, 0xcd }, 34, 345 },
+        {  9, 0x10, { 0xff, 0xff, 0xcd }, 35, 340 },
+        {  9, 0x10, { 0xff, 0xff, 0xff }, 35, 280 },
     },
 };
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 asm(
     "\t.globl\tg_gtos_arcade_car_spec_stats_base\ng_gtos_arcade_car_spec_stats_base = g_gtos_arcade_car_spec_table + 4\n"
     "\t.globl\tg_gtos_car_spec_sprite_idx_04\ng_gtos_car_spec_sprite_idx_04 = g_gtos_arcade_car_spec_table + 40\n"
@@ -221,9 +216,9 @@ asm(
 #endif
 
 #include "menu_list.h"
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 typedef struct {
-    char pad[9];
+    char pad_00[9];
     unsigned char badge_flags;
 } ArcadeCarBadgeEntry;
 extern ArcadeCarBadgeEntry k_gtos_arcade_car_badge_base[][4];
@@ -241,10 +236,10 @@ void draw_machine_card_overlay(int ot, struct Info *info, int stats_buf, int pla
     v = info->prev_alpha >> 1;
     if (info->previous >= 0) {
         if (show_badge != 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-            draw_car_badge(g_gtos_arcade_car_spec_table[g_gtos_menu_cmd_maker_p1[player]][info->previous].flags & 0xf, ot, info->prev_x + badge_x, badge_y, v);
+#if GT_LOCALE_WEST
+            draw_car_badge(g_gtos_arcade_car_spec_table[(int)g_gtos_menu_cmd_maker_p1[player]][(int)info->previous].flags & 0xf, ot, info->prev_x + badge_x, badge_y, v);
 #else
-            draw_car_badge(k_gtos_arcade_car_badge_base[g_gtos_menu_cmd_maker_p1[player]][info->previous].badge_flags & 0xf, ot, info->prev_x + badge_x, badge_y, v);
+            draw_car_badge(k_gtos_arcade_car_badge_base[(int)g_gtos_menu_cmd_maker_p1[player]][(int)info->previous].badge_flags & 0xf, ot, info->prev_x + badge_x, badge_y, v);
 #endif
         }
         if (g_gtos_car_sel_step_p1[player] == 1) {
@@ -254,10 +249,10 @@ void draw_machine_card_overlay(int ot, struct Info *info, int stats_buf, int pla
     }
     v = info->alpha >> 1;
     if (show_badge != 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-        draw_car_badge(g_gtos_arcade_car_spec_table[g_gtos_menu_cmd_maker_p1[player]][info->current].flags & 0xf, ot, info->x + badge_x, badge_y, v);
+#if GT_LOCALE_WEST
+        draw_car_badge(g_gtos_arcade_car_spec_table[(int)g_gtos_menu_cmd_maker_p1[player]][(int)info->current].flags & 0xf, ot, info->x + badge_x, badge_y, v);
 #else
-        draw_car_badge(k_gtos_arcade_car_badge_base[g_gtos_menu_cmd_maker_p1[player]][info->current].badge_flags & 0xf, ot, info->x + badge_x, badge_y, v);
+        draw_car_badge(k_gtos_arcade_car_badge_base[(int)g_gtos_menu_cmd_maker_p1[player]][(int)info->current].badge_flags & 0xf, ot, info->x + badge_x, badge_y, v);
 #endif
     }
     if (g_gtos_car_sel_step_p1[player] == 1) {
@@ -294,9 +289,9 @@ void course_load_preview_tim(int entry)
     int arc;
     int slot;
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
     tim = (int)g_gtos_us_shared_scratch_buf;
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
     tim = (int)g_gtos_eu_shared_scratch_buf;
 #else
     tim = (int)g_gtos_jp_shared_scratch_buf;
@@ -317,7 +312,6 @@ void carcade_queue_player_load(int bank)
 }
 
 extern int g_gtos_carcade_stream_owner;
-int carcade_begin_read(void);
 int carcade_read_maker_step(int maker, int player);
 
 int carcade_poll_player_load(int player)
@@ -345,11 +339,11 @@ void carcade_abort_read(void);
 void carcade_cancel_player_load(int player)
 {
     int owner_ptr;
-    int v2;
+    int owner;
 
     owner_ptr = (int)(char *)&g_gtos_carcade_stream_owner;
-    v2 = *(char *)owner_ptr;
-    if (v2 == player + 1) {
+    owner = *(char *)owner_ptr;
+    if (owner == player + 1) {
         carcade_abort_read();
         *(char *)owner_ptr = 0;
     }
@@ -368,7 +362,7 @@ void carcade_cancel_all_loads(void)
 #include "carcade.h"
 #include "screen_rect.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern TextureSprite g_gtos_arcade_maker_logo_sprites[];
 extern TextureSprite g_gtos_arcade_mode_banner_sprs[];
 int arcade_top_update(void);
@@ -393,7 +387,7 @@ int course_select_update(void);
 int course_select_draw(int ot, int x, int y, int fb_y, int fade);
 int course_select_enter(void);
 int battle_2p_update(void);
-int battle_2p_select_draw(int ot, int x, int y, int fb_y, int fade);
+int battle_2p_draw(int ot, int x, int y, int fb_y, int fade);
 int battle_2p_return(void);
 
 static struct ArcadeSimpleMenuItem s_quick_arcade_menu_items[6] = {
@@ -473,8 +467,8 @@ signed char k_gtos_carcade_maker_base_entries[12] = {
     0x30, 0x18, 0x00, 0x28, 0x20, 0x08, 0x40, 0x38, 0x10, 0x48, 0x00, 0x00,
 };
 static TextureSprite s_arcade_preview_tpage_sprites[2] = {
-    { 0x16, 0, 0x7ff80000, 255, 255, (255 << 16) | 255 },
-    { 0x18, 0, 0x7ff80000, 255, 255, (255 << 16) | 255 },
+    { 0x16, 0x7ff80000, 255, 255, (255 << 16) | 255 },
+    { 0x18, 0x7ff80000, 255, 255, (255 << 16) | 255 },
 };
 unsigned short g_gtos_course_movie_vram_xy_west[4] = { 0x01c0, 0x0000, 0x01c0, 0x0080 };
 int g_gtos_carcade_stream_owner = 0;
@@ -500,7 +494,7 @@ static void *s_course_select_screen_desc[7] = {
     (void *)course_select_enter, (void *)menu_screen_noop, (void *)0,
 };
 static void *s_two_player_machine_screen_desc[7] = {
-    (void *)0x300, g_gtos_loc_strings_buf + 0x1b60, (void *)battle_2p_update, (void *)battle_2p_select_draw,
+    (void *)0x300, g_gtos_loc_strings_buf + 0x1b60, (void *)battle_2p_update, (void *)battle_2p_draw,
     (void *)battle_2p_enter, (void *)battle_2p_return, (void *)0,
 };
 asm("\t.globl\tg_gtos_quick_arcade_menu\n"
@@ -632,7 +626,7 @@ void arcade_set_screen_colors(int idx)
 }
 
 int menu_palette_color(int index, int level);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 void draw_color_swatch(int ot, int x, int y, int palette_idx, int shade)
 {

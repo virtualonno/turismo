@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -21,7 +22,7 @@ typedef struct {
 extern PagePrevDrawnNode g_gtmenu_page_prev_drawn_node;
 
 void draw_page_text(void *ot, PageTextDrawNode **node_p);
-void apply_volume_noop_us(void *ot, PageImage *node);
+void draw_page_image_or_bg(void *ot, PageImage *node);
 void begin_page_anchor(MenuNode *node);
 void draw_page_table(void *ot, PageTable **table_p);
 void draw_page_box(u_long *ot, PageBox *box);
@@ -40,7 +41,7 @@ void draw_page_nodes(void *ot, PageNode **head)
             break;
         case PAGE_NODE_IMAGE:
             g_gtmenu_page_last_drawn_nodes.image_node = cur;
-            apply_volume_noop_us(ot, cur->data.image);
+            draw_page_image_or_bg(ot, cur->data.image);
             g_gtmenu_page_last_drawn_nodes.image_type = cur->data.type;
             break;
         case PAGE_NODE_ANCHOR:
@@ -249,7 +250,7 @@ int load_background_image(const char *name, unsigned int clut_xy, unsigned int i
 
 /* Loads a background TIM from menu_img.arc into VRAM and redraws the
    background tiles. */
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
 int menu_img_load(char *name);
 void load_background_tim(int *tim, unsigned int clut_xy, unsigned int img_xy);
 void draw_background_tiles(int unused, short y_off);

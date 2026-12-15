@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -6,7 +7,7 @@
 unsigned short jis_to_sjis(unsigned short jis);
 void glyph_cache_draw_kanji(struct MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size);
 
-void draw_kanji_string(int ot, int x, int y, unsigned char *str)
+void draw_kanji_string(void *ot, int x, int y, unsigned char *str)
 {
     unsigned int c;
 
@@ -19,13 +20,13 @@ void draw_kanji_string(int ot, int x, int y, unsigned char *str)
         glyph_cache_draw_kanji(
             g_gtmain_kanji_glyph_cache,
             (unsigned short)jis_to_sjis(c & 0x7f7f),
-            ot,
+            (P_TAG *)ot,
             (x & 0xffff) | (y << 16),
             0x000c000c
         );
         x += 12;
     }
 }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 
 #endif

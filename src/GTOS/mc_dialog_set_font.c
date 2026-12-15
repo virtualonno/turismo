@@ -1,4 +1,5 @@
-#if defined(VERSION_US) || defined(VERSION_EU)
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 int menu_gray_color(int gray);
 void font_set_face(int font);
 void font_set_mode(int code);

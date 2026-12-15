@@ -13,6 +13,7 @@ void *draw_rect_outline(void *ot, const void *rect, unsigned int color)
     const int *words = rect;
     int w0 = words[0];
     int w1 = words[1];
+    /* kept: GCC 2.7.2 local-alloc keeps ot in $a0 without the entry $t3 copy when $4 is unpinned. */
     register int y0 __asm__("$4") = w0 >> 16;
     int t;
     int x0;

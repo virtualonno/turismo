@@ -1,8 +1,9 @@
-#ifdef VERSION_WEST
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 void apply_volume(void)
 {
 }
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 
 #endif
 #endif

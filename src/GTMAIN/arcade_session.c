@@ -1,29 +1,23 @@
+#include "gt_config.h"
 #include "pause_menu.h"
 #include "arcade_opponents.h"
 #include "course_indices.h"
 #include "replay_session_state.h"
 #include "gtmain_internal.h"
 
-extern unsigned char g_gtmain_selectable_lap_counts[];
-extern int replay_mode;
-extern int frame_rate_mode;
-extern short g_gtmain_race_lap_limit;
-extern unsigned char g_gtmain_configured_car_count;
-extern unsigned char current_course;
-extern unsigned char g_gtmain_course_ranking_idx;
-extern signed char g_gtmain_player_car_slot_meta[];
+extern unsigned char g_gtmain_selectable_lap_counts[12];
 extern unsigned char g_gtmain_arcade_2p_lap_index;
 extern ReplayModeTag g_gtmain_arcade_replay_tag;
 extern char g_gtmain_session_settings[];
-extern char g_gtmain_car_param_db_buf[];
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 unsigned char g_arcade_tt_pause_menu[] = { 1, PAUSE_ITEM_GHOST, 3, 0 };
 unsigned char g_gtmain_selectable_lap_counts[12] = { 1, 2, 3, 5, 7, 10, 15, 20, 30 };
 #endif
 
 void set_pause_menu_items(void *table);
 
+/* Dispatches arcade submodes (6-car race, time attack, 2P split battle, hi-fi time attack) and loops through quick-menu retry/replay. */
 void run_arcade_session(void)
 {
     GameState *session = (GameState *)g_gtmain_session_settings;
@@ -77,7 +71,7 @@ void run_arcade_session(void)
         init_race_car_specs(g_gtmain_car_param_db_buf, 1, 1, 3);
         reset_loaded_course();
         set_race_result_headings(0);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         set_pause_menu_items(g_arcade_tt_pause_menu);
 #endif
         load_course(current_course);

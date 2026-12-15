@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "car_physics.h"
 #include "course_data.h"
 #include "game_mode.h"
@@ -233,7 +235,7 @@ int race_ctrl_check_car(CarPhys *car)
             race_ctrl_abort(car);
             return 4;
         }
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
         if (frame_rate_mode == 1) {
             bonus = (speed * 20) / 0x472;
         } else {
@@ -281,11 +283,7 @@ void race_timing_reset(void)
     g_gtmain_race_clock_ticks = 0;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 6; j++) {
-#ifdef VERSION_EU
-            g_gtmain_gap_sector_times[i][j] = 0x157529ff;
-#else
-            g_gtmain_gap_sector_times[i][j] = 0x405f7dfd;
-#endif
+            g_gtmain_gap_sector_times[i][j] = GAP_SECTOR_INIT_TIME;
         }
         g_gtmain_gap_sector_lap_prio[i] = -1;
         g_gtmain_gap_sector_write_cnt[i] = 0;
@@ -298,7 +296,7 @@ void race_timing_reset(void)
 
 extern int g_gtmain_gap_sector_lap_prio[8], g_gtmain_gap_sector_write_cnt[8], g_gtmain_gap_sector_read_idx[8];
 extern int g_gtmain_gap_sector_times[8][6], g_gtmain_gap_sector_car_ids[8][6];
-void race_on_sector_delta_noop();
+void race_on_sector_delta_noop(int car_id, int lap_delta);
 
 void race_record_gap_crossing(CarPhys *car, int lap, int gap, unsigned int time, int delta, int car_id)
 {
@@ -325,8 +323,8 @@ void race_record_gap_crossing(CarPhys *car, int lap, int gap, unsigned int time,
         g_gtmain_gap_sector_times[gap][pos] = time;
         g_gtmain_gap_sector_car_ids[gap][pos] = car_id;
         ++g_gtmain_gap_sector_write_cnt[gap];
-#if !defined(VERSION_US) && !defined(VERSION_EU)
     } else {
+#if GT_LOCALE_JP
         race_on_sector_delta_noop(car_id, g_gtmain_gap_sector_lap_prio[gap] - lap);
 #endif
     }
@@ -334,10 +332,9 @@ void race_record_gap_crossing(CarPhys *car, int lap, int gap, unsigned int time,
 
 extern unsigned char g_gtmain_lap_record_enable;
 extern unsigned char g_gtmain_distance_checkpoint_enable;
-void record_distance_checkpoint(int player, int index, int value);
 void record_lap(int car, int lap, int race_time, int lap_time);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-void race_on_lap_split_noop();
+#if GT_LOCALE_JP
+void race_on_lap_split_noop(int car_id, int lap, int gap_point, unsigned int time, int delta);
 #endif
 
 /* Times the car's crossings between course distance prev_dist and car->course_dist;
@@ -371,7 +368,7 @@ int car_update_lap_and_splits(CarPhys *car, int prev_dist, int car_id)
             if (g_gtmain_distance_checkpoint_enable != 0 && car->next_checkpoint < distance_checkpoint_count) {
                 int cp1 = distance_checkpoints[car->next_checkpoint] << 16;
                 if ((car->flags_3a & 2) == 0 && prev_dist < cp1 && car->course_dist >= cp1) {
-#if defined(VERSION_EU)
+#if GT_LOCALE_EU
                     int span = car->course_dist - prev_dist;
                     int d = cp1 - prev_dist;
                     if (frame_rate_mode == 1) {
@@ -401,7 +398,7 @@ int car_update_lap_and_splits(CarPhys *car, int prev_dist, int car_id)
                     int d = cp - prev_dist;
                     int span = car->course_dist - prev_dist;
                     int time, delta;
-#if defined(VERSION_EU)
+#if GT_LOCALE_EU
                     if (frame_rate_mode == 1) {
                         d = (d * 20) / span;
                     } else {
@@ -421,7 +418,7 @@ int car_update_lap_and_splits(CarPhys *car, int prev_dist, int car_id)
                     if (g_gtmain_race_setup_block.gap_record_enable != 0) {
                         race_record_gap_crossing(car, lap_idx, car->next_gap_point, time, delta, car_id);
                     }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
                     if (car->collision_disabled == 0 && g_gtmain_lap_record_enable != 0) {
                         race_on_lap_split_noop(car_id, car->lap, car->next_gap_point, time, delta);
                     }
@@ -446,24 +443,16 @@ int car_update_lap_and_splits(CarPhys *car, int prev_dist, int car_id)
             } else {
                 int d = lap_len - prev_dist;
                 int span = d + car->course_dist;
-#if defined(VERSION_EU)
                 if (frame_rate_mode == 1) {
-                    d = (d * 20) / span;
+                    d = (d * RACE_CLOCK_STEP_HALF) / span;
                 } else {
-                    d = (d * 40) / span;
+                    d = (d * RACE_CLOCK_STEP_FULL) / span;
                 }
-#else
-                if (frame_rate_mode == 1) {
-                    d = (d * 50) / span;
-                } else {
-                    d = (d * 100) / span;
-                }
-#endif
                 if (car->finished == 0) {
                     int time, delta;
                     time = d;
                     time += g_gtmain_race_clock_ticks;
-#if !defined(VERSION_EU)
+#if !GT_LOCALE_EU
                     time /= 3;
 #endif
                     delta = time - car->lap_start_time;
@@ -560,11 +549,11 @@ void car_update_progress(CarPhys *car, int index)
 }
 
 extern int g_gtmain_gap_sector_car_ids[][6];
-void race_on_lead_car_noop();
-void race_on_last_car_noop();
-void race_on_trailing_car_noop();
-void race_on_gap_ahead_noop();
-void race_on_gap_behind_noop();
+void race_on_lead_car_noop(int car_id);
+void race_on_last_car_noop(int car_id);
+void race_on_trailing_car_noop(int car_id);
+void race_on_gap_ahead_noop(int car_id, int time_delta);
+void race_on_gap_behind_noop(int car_id, int time_delta);
 
 void update_race_progress(CarSlot *car_slots, int count)
 {
@@ -580,7 +569,7 @@ void update_race_progress(CarSlot *car_slots, int count)
         if (g_gtmain_gap_sector_read_idx[i] != g_gtmain_gap_sector_write_cnt[i]) {
             for (j = g_gtmain_gap_sector_read_idx[i]; j < g_gtmain_gap_sector_write_cnt[i]; j++) {
                 obj = g_gtmain_gap_sector_car_ids[i][j];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
                 if (j != 0) {
                     pos = g_gtmain_gap_sector_times[i][j];
                     race_set_gap(obj, pos - g_gtmain_gap_sector_times[i][0]);
@@ -610,16 +599,16 @@ void update_race_progress(CarSlot *car_slots, int count)
 void race_clock_tick(void)
 {
     int countdown;
-    int v2;
+    int next_ticks;
 
     countdown = start_countdown_seconds;
     if (countdown == 0) {
         if (frame_rate_mode == 1) {
-            v2 = g_gtmain_race_clock_ticks + RACE_CLOCK_STEP_HALF;
+            next_ticks = g_gtmain_race_clock_ticks + RACE_CLOCK_STEP_HALF;
         } else {
-            v2 = g_gtmain_race_clock_ticks + RACE_CLOCK_STEP_FULL;
+            next_ticks = g_gtmain_race_clock_ticks + RACE_CLOCK_STEP_FULL;
         }
-        g_gtmain_race_clock_ticks = v2;
+        g_gtmain_race_clock_ticks = next_ticks;
     }
 }
 

@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "menu_sfx.h"
 #include <sys/types.h>
 #include <libgte.h>
@@ -15,23 +17,23 @@
 void free_page_node(int node)
 {
     int payload;
-    int v2;
+    int node_data;
 
     payload = *(int *)node;
     if (*(int *)payload == 0x8004) {
         free_page_table(payload);
-        v2 = *(int *)node;
+        node_data = *(int *)node;
     } else {
-        v2 = payload;
+        node_data = payload;
     }
-    heap_free((void *)v2);
+    heap_free((void *)node_data);
     heap_free((void *)node);
 }
 
 typedef struct {
     int type;
     int port;
-    int before_buttons_reserved;
+    unsigned char pad_1[4];
     int buttons;
     short x;
     short y;
@@ -91,27 +93,27 @@ int send_pad_event(PadState *pad, int port)
 int hit_test_cursor(void)
 {
     int cursor_x_ptr;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
-    int v6;
+    int cursor_y_ptr;
+    int widget_x;
+    int widget_y;
+    int link_x;
+    int link_y;
 
     cursor_x_ptr = (int)(char *)&g_gtmenu_cursor_target_x;
-    v2 = (int)(char *)&g_gtmenu_cursor_target_y;
-    v3 = *(short *)cursor_x_ptr;
-    v4 = *(short *)v2;
-    page_widgets_hit_test(v3, v4);
-    v5 = *(short *)cursor_x_ptr;
-    v6 = *(short *)v2;
-    g_gtmenu_hovered_link_cmd = page_link_hit_test(v5, v6);
+    cursor_y_ptr = (int)(char *)&g_gtmenu_cursor_target_y;
+    widget_x = *(short *)cursor_x_ptr;
+    widget_y = *(short *)cursor_y_ptr;
+    page_widgets_hit_test(widget_x, widget_y);
+    link_x = *(short *)cursor_x_ptr;
+    link_y = *(short *)cursor_y_ptr;
+    g_gtmenu_hovered_link_cmd = page_link_hit_test(link_x, link_y);
     return 0;
 }
 
 static short saved_x[2] = {0, 0};
 static short saved_y[2] = {0, 0};
 struct CursorState {
-    char lead_padding[24];
+    char pad_0[24];
     unsigned char bg_saved;
     unsigned char draw_active;
 };
@@ -143,11 +145,7 @@ void draw_cursor(int ot, short x, short y, int save_bg, int by_field)
         }
         page_widgets_draw(ot);
         if (*(char *)&g_gtmenu_bg_redraw_flag != 0) {
-#ifdef VERSION_EU
-            draw_background_tiles(0, 16);
-#else
-            draw_background_tiles(0, 0);
-#endif
+            draw_background_tiles(0, PAL_Y_OFFSET);
         }
         if (st->bg_saved != 0 && save_bg != 0) {
             if (field < 0) {
@@ -294,13 +292,9 @@ int load_mdec_image(void *path, RECT *rect);
 PageCursorPoint load_page_tim_tex(ImgNode *node, int clut_xy, int img_xy);
 PageCursorPoint draw_page_cached_image(void *ot, PageImage *image);
 
-#ifdef VERSION_EU
-#define BG_TOP_Y 16
-#else
-#define BG_TOP_Y 0
-#endif
+#define BG_TOP_Y PAL_Y_OFFSET
 
-void apply_volume_noop_us(void *ot, PageImage *node)
+void draw_page_image_or_bg(void *ot, PageImage *node)
 {
     PageLinkAreaAnchor *anchor = 0;
     int width = g_gtmenu_page_cursor_state.font.right - g_gtmenu_page_cursor_state.font.left;

@@ -4,7 +4,7 @@
 #include "tune_setting.h"
 #include "scroll_menu.h"
 
-#ifndef VERSION_US
+#if !GT_LOCALE_US
 struct PadInput;
 struct TuneSettingSelection;
 extern unsigned char k_gtmain_setup_suspension_slider_counts[8], k_gtmain_setup_engine_slider_counts[4], k_gtmain_setup_aero_slider_counts[4];
@@ -12,12 +12,12 @@ extern SettingItem *tune_suspension_settings[6], *tune_engine_settings[2], *tune
 extern char *k_gtmain_setup_suspension_titles[6], *k_gtmain_setup_engine_titles[2], *k_gtmain_setup_aero_titles[1];
 extern char *tune_suspension_details[6], *tune_engine_details[2], *tune_aero_details[1];
 extern unsigned char k_gtmain_setup_suspension_diagram_styles[8], k_gtmain_setup_engine_diagram_styles[4], k_gtmain_setup_aero_diagram_styles[4];
-int tune_setting_input();
+int tune_setting_input(void);
 int tune_setting_draw(int ot, int origin_x, int origin_y, int screen_state, int shade);
-int tune_setting_init();
+int tune_setting_init(void);
 struct MenuScreen g_gtmain_setup_slider_screen_desc = {
     0x200,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_str_tune_setup_title,
 #else
     k_gtmain_jp_tune_setup_title,
@@ -140,7 +140,7 @@ int tune_setup_input(void)
     }
     return result;
 }
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
 extern unsigned char k_gtmain_jp_change_parts_title[];
 int tune_part_summary_input(void);
 int tune_part_summary_draw_jp(int, int, int, int, int);

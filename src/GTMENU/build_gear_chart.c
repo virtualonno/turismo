@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gear_chart.h"
 
 #include "gt_render.h"
@@ -34,9 +35,9 @@ void build_gear_chart(Transmission *trans, EngineCurve *eng, GearChart *out)
         }
         out->rpm_lo[i - 1] = rpm;
         spd = (int)(((long long)((rpm << 12) / 60) << 12) / trans->speed_factor[i]);
-#if defined(VERSION_US)
+#if GT_LOCALE_US
         out->speed_lo[i - 1] = mul_q12(spd, 9164) >> 12;
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
         out->speed_lo[i - 1] = mul_q12(spd, 14745) >> 12;
 #else
         spd = mul_q12(spd, 14745) >> 12;
@@ -50,9 +51,9 @@ void build_gear_chart(Transmission *trans, EngineCurve *eng, GearChart *out)
         }
         out->rpm_hi[i - 1] = rpm;
         spd = (int)(((long long)((rpm << 12) / 60) << 12) / trans->speed_factor[i]);
-#if defined(VERSION_US)
+#if GT_LOCALE_US
         out->speed_hi[i - 1] = mul_q12(spd, 9164) >> 12;
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
         out->speed_hi[i - 1] = mul_q12(spd, 14745) >> 12;
 #else
         spd = mul_q12(spd, 14745) >> 12;

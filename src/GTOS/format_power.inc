@@ -8,7 +8,7 @@ void format_power(char *text, int value, char *suffix)
     int digit;
     int started;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     value = value * 1000 / 1014;
 #endif
     started = 0;

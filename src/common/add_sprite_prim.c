@@ -2,7 +2,7 @@
 
 extern void *g_gpu_pkt_ptr;
 
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0)
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0)
 {
     struct Sprt *p = g_gpu_pkt_ptr;
 

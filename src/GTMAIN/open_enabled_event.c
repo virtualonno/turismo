@@ -8,7 +8,7 @@ int open_enabled_event(int desc, int spec, int mode, int func)
     int event;
 
     EnterCriticalSection();
-    event = OpenEvent(desc, spec, mode, func);
+    event = OpenEvent(desc, spec, mode, (long (*)())func);
     if (event != -1) {
         EnableEvent(event);
     }

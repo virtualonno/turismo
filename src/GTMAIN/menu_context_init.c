@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "frame_loop.h"
 #include "menu_context.h"
@@ -7,18 +8,16 @@
 
 void player_pad_init(PadState *pad);
 
-void menu_context_init_gtmain(int menu)
+void menu_context_init_gtmain(struct MenuContext *ctx)
 {
-    struct MenuContext *ctx = (struct MenuContext *)menu;
-
     ctx->ot_node.prio = 0;
     ctx->ot_node.len = 0x1001;
     ot_register(&ctx->ot_node);
-    player_pad_init(&ctx->pad[0]);
-    player_pad_init(&ctx->pad[1]);
+    player_pad_init(&ctx->controllers[0]);
+    player_pad_init(&ctx->controllers[1]);
     ctx->exiting = 0;
     ctx->slide = MENU_SCREEN_SLIDE_NONE;
-    g_gtmain_menu_runner_ptr = menu;
+    g_gtmain_menu_runner_ptr = (struct PadInput *)ctx;
 }
 
 /* Root screen setup for the full-height race menus. */
@@ -38,53 +37,47 @@ void race_menu_set_root(struct MenuContext *menu, struct GTScreenDescriptor *scr
 }
 
 extern int g_gtmain_pit_dialog_open_flag;
-extern int g_gtmain_pit_dialog_width;
-extern int g_gtmain_pit_dialog_height;
-extern int g_gtmain_pit_dialog_margin_y;
-extern int g_gtmain_pit_dialog_row_step;
-extern int g_gtmain_pit_dialog_scroll_pos;
+extern short g_gtmain_pit_dialog_width;
+extern short g_gtmain_pit_dialog_height;
+extern short g_gtmain_pit_dialog_margin_y;
+extern short g_gtmain_pit_dialog_row_step;
+extern char g_gtmain_pit_dialog_scroll_pos;
 
 void pit_menu_open(struct MenuContext *menu, struct GTScreenDescriptor *screen)
 {
-    int *root_slot;
+    struct GTScreenDescriptor **root_slot;
 
     menu_call_callback(screen->init);
     *(char *)&g_gtmain_pit_dialog_open_flag = 0;
-    root_slot = (int *)&menu->screens[0];
-    *root_slot = (int)screen;
-    *(short *)&g_gtmain_pit_dialog_width = 0x140;
-    *(short *)&g_gtmain_pit_dialog_height = 0xd0;
-    *(short *)&g_gtmain_pit_dialog_margin_y = 0x14;
-    *(char *)&g_gtmain_pit_dialog_scroll_pos = 0;
-    *(short *)&g_gtmain_pit_dialog_row_step = 0xd;
+    root_slot = &menu->screens[0];
+    *root_slot = screen;
+    g_gtmain_pit_dialog_width = 0x140;
+    g_gtmain_pit_dialog_height = 0xd0;
+    g_gtmain_pit_dialog_margin_y = 0x14;
+    g_gtmain_pit_dialog_scroll_pos = 0;
+    g_gtmain_pit_dialog_row_step = 0xd;
 }
 
-#ifndef VERSION_EU
+#if GT_LOCALE_EU
+extern char g_gtmain_eu_menu_root_state[];
+void race_menu_loop_setup_eu(FrameLoop *loop);
+#else
 void race_menu_loop_setup(FrameLoop *loop);
-void menu_context_init_gtmain(int menu);
+#endif
+void menu_context_init_gtmain(struct MenuContext *ctx);
 
 int race_menu_run_loop(void)
 {
     int loop_ctx[10];
 
-    *(char *)&g_gtmain_menu_xa_bgm_active = 0;
-    race_menu_loop_setup((FrameLoop *)&loop_ctx);
-    menu_context_init_gtmain((int)g_gtmain_menu_root_ctx);
-    return 0 - (unsigned char)((run_frame_loop((FrameLoop *)&loop_ctx) ^ 2) == 0);
-}
-#endif
-
-#ifdef VERSION_EU
-extern char g_gtmain_eu_menu_root_state[];
-void race_menu_loop_setup_eu(FrameLoop *loop);
-
-int race_menu_run_loop_eu(void)
-{
-    int loop_ctx[10];
-
+#if GT_LOCALE_EU
     *(char *)&g_gtmain_eu_xa_poll_state = 0;
     race_menu_loop_setup_eu((FrameLoop *)&loop_ctx);
-    menu_context_init_gtmain((int)g_gtmain_eu_menu_root_state);
+    menu_context_init_gtmain((struct MenuContext *)g_gtmain_eu_menu_root_state);
+#else
+    *(char *)&g_gtmain_menu_xa_bgm_active = 0;
+    race_menu_loop_setup((FrameLoop *)&loop_ctx);
+    menu_context_init_gtmain((struct MenuContext *)g_gtmain_menu_root_ctx);
+#endif
     return 0 - (unsigned char)((run_frame_loop((FrameLoop *)&loop_ctx) ^ 2) == 0);
 }
-#endif

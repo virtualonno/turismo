@@ -2,8 +2,8 @@
 #include "race_font.h"
 
 int menu_palette_color(int index, int level);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
+void *add_tpage_prim(void *ot, unsigned short tpage);
 
 union MeterCorners {
     struct { short x0, y0, x1, y1; } xy;
@@ -76,7 +76,7 @@ static void draw_record_row_box(unsigned int *ot, int value, int maximum, int x,
 }
 
 int menu_gray_color(int level);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int face, char *text, int spacing);
 void draw_time(int ot, int x, int y, unsigned char *str);
 static void draw_record_row_box(unsigned int *ot, int value, int maximum, int x, int y, int intensity, int fullHeight);
@@ -84,10 +84,10 @@ int car_name_by_index(int car_index);
 void font_set_face(int font);
 void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
-int font_print_string(int ot, int x, int y, int text);
+void font_print_string(void *ot, int x, int y, const char *text);
 char *format_race_time(char *buf, unsigned int time_ms);
-extern char g_gtmain_str_no_entry[];
-extern char g_gtmain_fmt_speed_kmh[];
+extern char g_gtmain_str_no_entry[16];
+extern char g_gtmain_fmt_speed_kmh[8];
 
 void draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity,
                    char *name, int speed, int car, int flags, int fullHeight)

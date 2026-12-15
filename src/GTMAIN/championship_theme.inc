@@ -23,40 +23,40 @@ enum {
 int championship_result_theme(void)
 {
     unsigned char series_id;
-    int v2;
+    int theme_id;
 
     series_id = *(unsigned char *)&g_gtmain_active_series_or_license_class;
     switch (series_id) {
     case CHAMP_SERIES_SUNDAY_CUP:
-        v2 = 9;
+        theme_id = 9;
         break;
     case CHAMP_SERIES_CLUBMAN_CUP:
-        v2 = 0xa;
+        theme_id = 0xa;
         break;
     case CHAMP_SERIES_GT_CUP:
-        v2 = 0xb;
+        theme_id = 0xb;
         break;
     case CHAMP_SERIES_TUNED_CUP: case CHAMP_SERIES_LIGHTWEIGHT_CUP:
-        v2 = 6;
+        theme_id = 6;
         break;
     case CHAMP_SERIES_FF_CUP: case CHAMP_SERIES_FR_CUP: case CHAMP_SERIES_4WD_CUP:
-        v2 = 4;
+        theme_id = 4;
         break;
     case CHAMP_SERIES_MEGA_SPEED_CUP:
-        v2 = 8;
+        theme_id = 8;
         break;
     case CHAMP_SERIES_US_VS_JP: case CHAMP_SERIES_UK_VS_JP: case CHAMP_SERIES_UK_VS_US:
-        v2 = 5;
+        theme_id = 5;
         break;
     case CHAMP_SERIES_GT_WORLD_CUP: case CHAMP_SERIES_GV300_ENDURO: case CHAMP_SERIES_SSR11_ENDURO_1:
-        v2 = 0xc;
+        theme_id = 0xc;
         break;
     case CHAMP_SERIES_NORMAL_CUP: case CHAMP_SERIES_SSR11_ENDURO_2:
-        v2 = 7;
+        theme_id = 7;
         break;
     default:
-        v2 = 3;
+        theme_id = 3;
         break;
     }
-    return v2;
+    return theme_id;
 }

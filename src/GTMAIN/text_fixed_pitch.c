@@ -1,7 +1,6 @@
 #include "gtmain_internal.h"
 
 /* Text width with extra spacing: the font's width of the string plus spacing - 1 pixels per character. */
-int font_string_width(int font, char *s);
 
 int font_text_width_spaced(int face, char *text, int spacing)
 {

@@ -2,6 +2,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "gt_crt.h"
+#include "kanji_glyph_cache.h"
 /* Glyph cache: uploads its pixels to VRAM and empties it (entry tree, node pool and cursor). */
 
 struct GlyphCache {
@@ -10,15 +11,16 @@ struct GlyphCache {
     int root;
     int next;
     RECT rect;
-    int before_used_padding;
+    unsigned char pad_0[4];
     int used;
-    int before_color_padding;
+    unsigned char pad_1[4];
     unsigned int color;
     int palette;                    /* two 4bpp pixel values, in bits 0-3 and 16-19 */
 };
 
-int glyph_cache_flush(struct GlyphCache *cache)
+void glyph_cache_flush(MenuGlyphCache *cache_in)
 {
+    struct GlyphCache *cache = (struct GlyphCache *)cache_in;
     int pool;
 
     DrawSync(0);
@@ -27,7 +29,6 @@ int glyph_cache_flush(struct GlyphCache *cache)
     cache->root = 0;
     cache->used = 0;
     cache->next = pool;
-    return pool;
 }
 
 /* Glyph cache: clears a cache's header and sets its default colour and palette. */

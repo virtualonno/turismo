@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "menu_scroll.h"
 #include "gt_screen_descriptor.h"
 #include "tune_setting.h"
@@ -15,7 +17,7 @@ struct GTScreenDescriptor;
 /* The race grid and qualifying details use the same screen descriptor. */
 extern struct GTScreenDescriptor g_gtmain_entry_grid_screen_desc, tune_details_screen;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_tune_transmission[];
 extern char g_gtmain_str_tune_at[];
 extern char g_gtmain_str_tune_mt[];
@@ -35,7 +37,7 @@ extern char k_gtmain_str_confirm_skip_qualify[];
 extern char k_gtmain_jp_machine_setting_title[];
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 struct MenuChoice g_gtmain_pit_choice_transmission = { { g_gtmain_str_tune_transmission, g_gtmain_str_tune_at, g_gtmain_str_tune_mt } };
 struct MenuChoice g_gtmain_pit_choice_start_confirm = { { g_gtmain_str_start_qualify_prompt, g_gtmain_str_pit_choice_yes, g_gtmain_str_pit_choice_no } };
 struct MenuChoice g_gtmain_pit_choice_exit_confirm = { { g_gtmain_str_skip_qualify_prompt, g_gtmain_str_pit_choice_yes, g_gtmain_str_pit_choice_no } };
@@ -47,7 +49,7 @@ struct MenuChoice g_gtmain_pit_choice_exit_confirm = { { k_gtmain_str_confirm_sk
 
 struct MenuScreen g_gtmain_tune_file_screen_desc = {
     0x200,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_str_tune_file_title,
 #else
     k_gtmain_jp_machine_setting_title,
@@ -69,7 +71,7 @@ enum {
 
 enum {
     PIT_ROW_START = 0,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     PIT_ROW_TRANSMISSION = 1,
     PIT_ROW_TUNE_FILE = 2,
 #else
@@ -203,22 +205,22 @@ int tune_pit_draw(int ot, int x, int y, int fb_y, int shade)
 
 /* Tune pit menu init: qualifying or race wording for its rows, help and prompts. */
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_jp_help_start_race[];
 #endif
-extern char k_gtmain_jp_qualify_entry_title[];
-extern char k_gtmain_jp_race_grid_title[];
-extern char k_gtmain_jp_qualify_pit_title[];
-extern char k_gtmain_jp_race_pit_title[];
-extern char k_gtmain_jp_help_start_qualify[];
-extern char k_gtmain_jp_help_skip_qualify[];
-extern char k_gtmain_jp_help_exit_race[];
-extern char k_gtmain_jp_help_entry_list[];
-extern char k_gtmain_jp_help_check_grid[];
+extern char k_gtmain_jp_qualify_entry_title[12];
+extern unsigned char k_gtmain_jp_race_grid_title[16];
+extern unsigned char k_gtmain_jp_qualify_pit_title[16];
+extern unsigned char k_gtmain_jp_race_pit_title[16];
+extern unsigned char k_gtmain_jp_help_start_qualify[8];
+extern unsigned char k_gtmain_jp_help_skip_qualify[12];
+extern unsigned char k_gtmain_jp_help_exit_race[8];
+extern unsigned char k_gtmain_jp_help_entry_list[8];
+extern unsigned char k_gtmain_jp_help_check_grid[16];
 extern int g_gtmain_pit_menu_start_label_ptr;
 extern unsigned char g_gtmain_pit_menu_setting_row_flags;
 extern int g_gtmain_pit_menu_grid_label_ptr;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_pitmenu_locale_text_bank[];
 #endif
 
@@ -228,28 +230,28 @@ extern int g_gtmain_pit_screen_title_ptr;
 extern struct MenuChoice g_gtmain_pit_choice_start_confirm;
 extern struct MenuChoice g_gtmain_pit_choice_exit_confirm;
 
-extern char k_gtmain_pit_str_entry_list[];
-extern char k_gtmain_str_pit_start_qualify[];
-extern char k_gtmain_pit_str_check_grid[];
-extern char k_gtmain_pit_str_start_race[];
-extern char k_gtmain_str_confirm_exit_champ[];
-extern char k_gtmain_str_confirm_start_race[];
+extern char k_gtmain_pit_str_entry_list[16];
+extern char k_gtmain_str_pit_start_qualify[16];
+extern char k_gtmain_pit_str_check_grid[16];
+extern char k_gtmain_pit_str_start_race[12];
+extern char k_gtmain_str_confirm_exit_champ[20];
+extern char k_gtmain_str_confirm_start_race[16];
 
 int tune_pit_init(void)
 {
     char **help;
     int mode;
     unsigned char flags;
-    unsigned char v4;
+    unsigned char event_kind;
     int kept;
-    unsigned char v6;
+    unsigned char series_class;
 
     help = tune_pit_help;
     *(char *)&g_gtmain_tune_mc_reload_pending = 0;
     *(char *)&g_gtmain_tune_submenu_state = 0;
     tune_car_info_init();
     set_part_masks();
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_pit_screen_title_ptr = (int)(g_gtmain_pitmenu_locale_text_bank + 0x43);
     g_gtmain_entry_grid_screen_desc.title = (g_gtmain_pitmenu_locale_text_bank + 0x12);
     *(int *)&g_gtmain_pit_choice_start_confirm = (int)(g_gtmain_str_start_qualify_prompt + 0x1c);
@@ -295,11 +297,11 @@ int tune_pit_init(void)
     }
 #endif
     flags = g_gtmain_pit_menu_setting_row_flags;
-    v4 = *(unsigned char *)&g_gtmain_active_event_kind;
+    event_kind = *(unsigned char *)&g_gtmain_active_event_kind;
     kept = flags & 0x3f;
     g_gtmain_pit_menu_setting_row_flags = kept;
-    v6 = *(unsigned char *)&g_gtmain_active_series_or_license_class;
-    if (((unsigned char)((v4 ^ 3) == 0) & (unsigned char)((v6 ^ 4) == 0)) != 0) {
+    series_class = *(unsigned char *)&g_gtmain_active_series_or_license_class;
+    if (((unsigned char)((event_kind ^ 3) == 0) & (unsigned char)((series_class ^ 4) == 0)) != 0) {
         g_gtmain_pit_menu_setting_row_flags = (char)(kept | 0x40);
     }
     menu_bgm_play(0x10);
@@ -323,7 +325,7 @@ int tune_details_input(void)
     return result;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_unit_weight_kg[];
 #endif
 typedef union {
@@ -331,7 +333,7 @@ typedef union {
         short x, y;
     } s;
     int w;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int weight;
 #endif
 } Pt;
@@ -341,8 +343,8 @@ typedef struct {
 } Seg;
 
 extern char *k_gtmain_drivetrain_label_table[];
-#if defined(VERSION_US) || defined(VERSION_EU)
-#ifdef VERSION_US
+#if GT_LOCALE_WEST
+#if GT_LOCALE_US
 extern unsigned char g_gtmain_us_language_index;
 #else
 #endif
@@ -353,7 +355,7 @@ void font_set_tint(unsigned int rgb);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 struct DynoCurve;
 int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_fmt_points[];
 #endif
 void format_power(char *text, int value, char *suffix);
@@ -379,7 +381,7 @@ void tune_details_row_draw(int ot, int x, int y, int color, int car, int rank)
     short sx1;
     int one;
     int w;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int weight;
 #endif
 
@@ -411,13 +413,13 @@ void tune_details_row_draw(int ot, int x, int y, int color, int car, int rank)
     one = 1;
     draw_text_fixed_pitch(ot, x, y + 4, buf, 8, one);
     font_set_tint(menu_gray_color(color));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (car == 0) {
         font_set_tint(menu_palette_color(7, color));
     }
 #endif
     draw_spaced_text(ot, x + 24, y - 1, icon, 0);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     crt_sprintf_gtos_alias(buf, g_gtmain_loc_string_block + 0xc24, g_gtmain_champ_points[car]);
 #else
     crt_sprintf_gtos_alias(buf, k_gtmain_fmt_points, g_gtmain_champ_points[car]);
@@ -426,36 +428,29 @@ void tune_details_row_draw(int ot, int x, int y, int color, int car, int rank)
     draw_text_fixed_pitch(ot, x - w, y + 4, buf, 8, 2);
     font_set_face(RACE_FONT_8);
     font_set_tint(menu_palette_color(0, color));
-#if defined(VERSION_US) || defined(VERSION_EU)
-    draw_text_fixed_pitch(ot, x + 32, y + 16, name, 8, one);
-#else
-    draw_text_fixed_pitch(ot, x + 48, y + 16, name, 8, one);
-#endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+    draw_text_fixed_pitch(ot, x + TUNE_PIT_CAR_NAME_X_OFF, y + 16, name, 8, one);
+#if GT_LOCALE_WEST
     format_power(buf, car_measure_dyno(rec, work1, work2), g_gtmain_loc_string_block + 0xc1e);
 #else
     format_power(buf, car_measure_dyno(rec, work1, work2), g_gtmain_unit_power_ps);
 #endif
     draw_text_fixed_pitch(ot, x + 88, y + 16, buf, 8, one);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     weight = rec->weight;
-#ifdef VERSION_US
-    if (g_gtmain_us_language_index == 0)
-#else
-    if (*(unsigned char *)&g_gtmain_eu_language_index == 0)
-#endif
-    {
+#if GT_LOCALE_US
+    if (g_gtmain_us_language_index == 0) {
         weight = weight * 22046 / 10000;
     }
+#else
+    if (*(unsigned char *)&g_gtmain_eu_language_index == 0) {
+        weight = weight * 22046 / 10000;
+    }
+#endif
     format_power(buf, weight, g_gtmain_loc_string_block + 0xc21);
 #else
     format_power(buf, rec->weight, k_gtmain_unit_weight_kg);
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
-    draw_text_fixed_pitch(ot, x + 152, y + 16, buf, 8, one);
-#else
-    draw_text_fixed_pitch(ot, x + 144, y + 16, buf, 8, one);
-#endif
+    draw_text_fixed_pitch(ot, x + TUNE_PIT_WEIGHT_X_OFF, y + 16, buf, 8, one);
 }
 
 /* Tune details screen: draws the six entry rows, in grid order once the grid is set. */

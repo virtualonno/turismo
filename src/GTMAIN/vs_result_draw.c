@@ -6,11 +6,7 @@
    total time and the winner's turning car. */
 #include "gtmain_internal.h"
 void font_set_face(int font);
-void font_set_mode(int mode);
-void result_draw_names(int ot, int x, int y, int brightness);
-int menu_gray_color(int level);
 void font_set_tint(unsigned int rgb);
-void draw_text_slide_in_fast(int ctx, int x, int y, char *text, int brightness, int frames, int color);
 void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int slide, int record, int lap, int alternate);
 
 int vs_result_draw(int ot, int x, int y, int state, int brightness)

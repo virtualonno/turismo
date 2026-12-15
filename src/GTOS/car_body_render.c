@@ -2,12 +2,13 @@
 #include <libgte.h>
 #include <inline_c.h>
 #include "camera_view.h"
+#include "gt_mesh_render.h"
 #include "gt_render.h"
 #include "car_model_render.h"
 #include "gtos_internal.h"
 
 int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
-void set_mv_matrix_neg_y(RenderCtx *ctx, short *mat);
+void set_mv_matrix_neg_y(RenderCtx *ctx, void *mat);
 unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 struct Model;
@@ -21,7 +22,7 @@ int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     CarBodyRenderCtx *p1 = ctx;
     CarBodyRenderCtx *p2 = ctx;
     ObjXform *xf = &ctx->obj_xf;
-    CarModelDrawState *ms = &ctx->u936.ms;
+    CarModelDrawState *ms = &ctx->pass_state.ms;
     int scale;
     int fov_scale;
     int lod;
@@ -118,8 +119,8 @@ int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
 
     cam_mat = p1->cam_mat;
     gte_set_rot_neg_y(cam_mat);
-    GTE_LWC2(0, *(int *)&p2->rel_svec.vx);
-    GTE_LWC2(1, *(int *)&p2->rel_svec.vz);
+    GTE_LWC2(0, p2->rel_svec.vx);
+    GTE_LWC2(1, p2->rel_svec.vz);
     GTE_RTV0();
     GTE_SWC2_V(9, p1->cam_trans[0]);
     GTE_SWC2_V(10, p1->cam_trans[1]);
@@ -138,15 +139,16 @@ int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     env_mat = ms->env_mat;
     matrix_mul(env_mat, cam_mat, xf->mat);
     mv_mat = p1->mv_mat;
-    matrix_scale(mv_mat, env_mat, (short)scale);
+    matrix_scale(mv_mat, (int *)env_mat, (short)scale);
     matrix_shift_right(mv_mat, mv_mat, s);
     set_mv_matrix_neg_y((RenderCtx *)p1, mv_mat);
-    gte_load_clip_planes((RenderCtx *)p1);
+    gte_load_clip_planes((unsigned int *)p1);
 
     {
         SVECTOR *b = p2->bbox;
-        int xy0 = *(volatile int *)&model->bbox_min;
-        int xy1 = *(volatile int *)&model->bbox_max;
+        /* kept: volatile stops GCC 2.7.2 combine from folding lw+shifts into separate lh loads. */
+        int xy0 = (int)((volatile GtVec3Word *)&model->bbox_min)->w.xy;
+        int xy1 = (int)((volatile GtVec3Word *)&model->bbox_max)->w.xy;
         int z0 = model->bbox_min.vz;
         int z1 = model->bbox_max.vz;
         int x0 = (xy0 << 16) >> 16;
@@ -171,7 +173,7 @@ int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     {
         short *inv = p2->inv_mat;
         matrix_transpose(inv, xf->mat);
-        matrix_scale(inv, inv, (short)-scale);
+        matrix_scale(inv, (int *)inv, (short)-scale);
         matrix_mul_svec(&p1->obj_cam, (const MATRIX *)inv, &p2->rel_svec);
     }
 
@@ -196,7 +198,7 @@ int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
         ms->env_rgb4 = level | 0x2e000000;
         matrix_shift_right(ms->env_mat, ms->env_mat, ctx->env_shift);
         if (ctx->flip_cull == 0) {
-            matrix_neg_y(ms->env_mat, ms->env_mat);
+            matrix_neg_y((unsigned int *)ms->env_mat, (unsigned int *)ms->env_mat);
         }
         {
             int ox = ctx->gte_off_x;
@@ -205,7 +207,7 @@ int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
             GTE_CTC2(14, oy);
         }
         {
-            const unsigned int *mat = (const unsigned int *)ctx->u936.ms.env_mat;
+            const unsigned int *mat = (const unsigned int *)ctx->pass_state.ms.env_mat;
             unsigned int even, odd;
             even = mat[0];
             odd = mat[1];

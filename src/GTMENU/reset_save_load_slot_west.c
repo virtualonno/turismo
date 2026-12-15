@@ -1,5 +1,6 @@
-#ifdef VERSION_WEST
-#ifdef VERSION_EU
+#include "gt_config.h"
+#if GT_LOCALE_WEST
+#if GT_LOCALE_EU
 #define DEFAULT_PULSE_STATE g_gtmenu_eu_default_pulse_state
 #else
 #define DEFAULT_PULSE_STATE g_gtmenu_us_default_pulse_state

@@ -2,10 +2,11 @@
 #define GT_PHYS_MATH_H
 
 /* Truncating signed fixed-point multiplies using signed power-of-2 shifts. */
-#define FMUL(a, b) ({ long long _p = (long long)(a) * (long long)(b); if (_p < 0) _p += 4095; (int)(_p >> 12); })
-#define FMUL_16(a, b) ({ long long _p = (long long)(a) * (long long)(b); if (_p < 0) _p += 65535; (int)(_p >> 16); })
-#define FMUL32(a, b) ({ int _p = (a) * (b); if (_p < 0) _p += 4095; _p >> 12; })
-#define FMUL32_16(a, b) ({ int _p = (a) * (b); if (_p < 0) _p += 65535; _p >> 16; })
+#define FMUL(a, b) ({ long long _p_fm12 = (long long)(a) * (long long)(b); if (_p_fm12 < 0) _p_fm12 += 4095; (int)(_p_fm12 >> 12); })
+#define FMUL_INNER(a, b) ({ long long _p_fm12_in = (long long)(a) * (long long)(b); if (_p_fm12_in < 0) _p_fm12_in += 4095; (int)(_p_fm12_in >> 12); })
+#define FMUL_16(a, b) ({ long long _p_fm16 = (long long)(a) * (long long)(b); if (_p_fm16 < 0) _p_fm16 += 65535; (int)(_p_fm16 >> 16); })
+#define FMUL32(a, b) ({ int _p_fm32 = (a) * (b); if (_p_fm32 < 0) _p_fm32 += 4095; _p_fm32 >> 12; })
+#define FMUL32_16(a, b) ({ int _p_fm32_16 = (a) * (b); if (_p_fm32_16 < 0) _p_fm32_16 += 65535; _p_fm32_16 >> 16; })
 
 static inline int gt_in_sym_limit(int v, int lim)
 {

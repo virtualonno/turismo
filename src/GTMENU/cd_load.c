@@ -6,7 +6,7 @@
 
 int cd_find_file(char *name, CdlFILE *file);
 
-int cd_load_file(char *path, int buf, unsigned int size, unsigned int unpacked_size)
+void *cd_load_file(char *path, void *buf, unsigned int size, unsigned int unpacked_size)
 {
     CdlFILE file;
     int ok_mask;
@@ -49,7 +49,7 @@ int cd_load_file(char *path, int buf, unsigned int size, unsigned int unpacked_s
         buf = 0;
     }
     ok_mask = -(errno == 0);
-    return ok_mask & buf;
+    return (void *)(ok_mask & (int)buf);
 }
 
 void cd_load_retry_hook(void)

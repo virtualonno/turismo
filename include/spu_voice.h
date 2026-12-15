@@ -39,14 +39,12 @@ struct Voice {
     unsigned int timer;
     unsigned int elapsed;
     unsigned char rev;
-    unsigned char pad_25[3];
 };
 
 struct SpuVoiceState {
     unsigned char last_voice;
     unsigned char reverb_configured;
     unsigned char dirty_rev;
-    unsigned char before_rate_padding;
     short rate;
     short scale; /* rate / 60, with 8 fractional bits */
     struct Voice voices[24];

@@ -1,8 +1,9 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include <libetc.h>
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 short cd_audio_volume = 0x7fff;
 unsigned char cd_last_intr = 0;
 unsigned char g_gtos_cd_subrequest_state = 0;

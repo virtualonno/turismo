@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_spec.h"
 #include "gtos_internal.h"
 
@@ -7,9 +8,9 @@ void machine_load_image(int car, int selected, int slot)
     int archive;
     int image;
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
     buf = (int)g_gtos_us_shared_scratch_buf;
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
     buf = (int)g_gtos_eu_shared_scratch_buf;
 #else
     buf = (int)g_gtos_jp_shared_scratch_buf;

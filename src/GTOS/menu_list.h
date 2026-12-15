@@ -7,7 +7,7 @@ struct MenuList {
     char count;
     char selected;
     short width, height;
-    short after_height_padding;
+    unsigned char pad_06[2];
     char *items;
     unsigned char flags;
     char previous, direction, timer;

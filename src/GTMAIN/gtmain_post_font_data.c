@@ -1,4 +1,5 @@
 /* Mode header strings and display, controller, and CD configuration tables. */
+#include "gt_config.h"
 #include "pad_mgr.h"
 #include "video_mode_info.h"
 
@@ -10,7 +11,7 @@ const char g_gtmain_mode_s_2[12] = "2P BATTLE";
 const char g_gtmain_mode_s_1[12] = "TIME TRIAL";
 const char g_gtmain_mode_s_0[12] = "SINGLE RACE";
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 VideoModeInfo k_gtmain_video_mode_table[8] = {
     { 0x0000, 0x0100, 0x00f0, 0x0100, 0x0000, { 0x00f0, 0x0200, 0x0010, 0x00ff, 0x0000 } },
     { 0x0000, 0x0140, 0x00f0, 0x0000, 0x00f0, { 0x01e0, 0x0140, 0x0020, 0x001f, 0x001f } },
@@ -48,7 +49,7 @@ struct AnalogControllerBindings k_gtmain_default_negcon_pad_cfg = {
     { 10, 11, 18, 14, 15, 12, 9, 8, 13, 0, 255, 0, 255, 14, 15 },
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 unsigned char g_gtmain_cd_toc_track_arg[4] = { 0, 0, 0, 0 };
 unsigned char g_gtmain_cd_default_mode_arg[4] = { 0, 0, 0, 0 };
 unsigned char g_gtmain_cd_initial_msf_arg[4] = { 0, 2, 0, 0 };

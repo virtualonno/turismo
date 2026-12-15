@@ -5,7 +5,7 @@
 #include "vector_math.h"
 
 struct CopyPkt {
-    unsigned char pad[3];
+    unsigned char pad_0[3];
     unsigned char len;
     unsigned int save_cmd;
     unsigned int save_src;
@@ -56,7 +56,7 @@ void car_emit_clut_swap(unsigned int *ot, unsigned int car_idx, unsigned int scr
     g_gpu_pkt_ptr = p + 1;
 }
 
-void matrix_mul(short *, int *, int *);
+void matrix_mul(void *, void *, void *);
 
 #include "wheel_apply_matrix.inc"
 

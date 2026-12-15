@@ -1,8 +1,11 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "menu_scroll.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 #include "race_font.h"
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#include "license_icon.h"
+#if GT_LOCALE_JP
 extern char k_gtmain_str_try_session[];
 extern char k_gtmain_fmt_decimal[];
 #endif
@@ -10,24 +13,16 @@ extern char k_gtmain_fmt_decimal[];
 char k_gtmain_license_tier_icon_tim[288] = {
 #include "content/gtmain_license_tier_icon_tim.inc"
 };
-struct SessionTierIcon {
-    unsigned short tpage, pad;
-    unsigned char u, v;
-    unsigned short clut;
-    unsigned short w, h;
-    unsigned short draw_w, draw_h;
-};
-
 #define SESSION_TIER_ICONS k_gtmain_license_tier_icons
 
-struct SessionTierIcon SESSION_TIER_ICONS[4] = {
-    { 25, 0, 0, 0, 0x4025, 16, 16, 16, 16 },
-    { 25, 0, 0, 0, 0x4065, 16, 16, 16, 16 },
-    { 25, 0, 0, 0, 0x40a5, 16, 16, 16, 16 },
-    { 25, 0, 0, 0, 0x40e5, 16, 16, 16, 16 },
+Icon SESSION_TIER_ICONS[4] = {
+    { 25, { 0, 0 }, 0, 0, 0x4025, 16, 16, 16, 16 },
+    { 25, { 0, 0 }, 0, 0, 0x4065, 16, 16, 16, 16 },
+    { 25, { 0, 0 }, 0, 0, 0x40a5, 16, 16, 16, 16 },
+    { 25, { 0, 0 }, 0, 0, 0x40e5, 16, 16, 16, 16 },
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_menu_start[], g_gtmain_str_menu_records[], g_tune_empty[], g_rpl_lbl_4[];
 struct MenuLabelItem g_gtmain_license_session_items[6] = {
     { 0x000c, g_gtmain_str_menu_records + 0x14 }, { 0x040c, g_gtmain_str_menu_start + 9 }, { 0x0008, g_tune_empty },
@@ -49,25 +44,14 @@ asm("\t.extern\tg_gtmain_quick_menu_show_car_flag, 1\n");
 struct ScrollMenu g_gtmain_license_session_menu = {
     6, 0, 6, 13, (struct ScrollMenuItem *)g_gtmain_license_session_items, 1, 13, 5, 1, 0, 0, 0,
 };
-int license_group_test_count(void);
-int license_earlier_tests_passed(void);
-void menu_bgm_play(int song_id);
-void menu_bgm_stop(void);
-void scroll_menu_set_selected(struct ScrollMenu *menu, int selected);
-void tim_upload_image(int *tim, int clut_xy, int clut_wh, int pixel_xy, int pixel_wh, int pixels_first);
 
 struct LicenseBadgeRect { short x0, y0, x1, y1; } __attribute__((aligned(4)));
-unsigned char *license_group_ranks(void);
-int menu_gray_color(int level);
 struct TextureSprite;
 void draw_sprite(struct TextureSprite *sprite, unsigned int *ot, int x, int y, int shade_arg);
 void font_set_face(int font);
-void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
-int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int text);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
 void draw_license_test_badge(int ot, int x, int y, int col, int n)
 {
     char buf[2];
@@ -99,21 +83,12 @@ void draw_license_test_badge(int ot, int x, int y, int col, int n)
 #endif
 
 extern char g_gtmain_quick_menu_state[];
-int license_test_names(void);
-int menu_palette_color(int index, int level);
-int menu_pulse_channel(int channel, int scale);
-int kanji_string_width(int str);
-void draw_license_header(void *ot, int x, int y, int alpha);
-void draw_full_screen_image(int ot, int x, int y, int red, int green, int blue);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 int font_text_width_spaced(int face, char *text, int spacing);
-void draw_arrow_right(int ot, int x, int y, int color);
-void draw_arrow_left(int ot, int x, int y, int color);
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
-void draw_license_test_badge_eu(void *draw, int x, int y, int style, int index);
 
+/* Draws the license hub header, centered test rank badges (24-pixel pitch), active test selector, and scroll menu into the ordering table. */
 int license_menu_draw(int ot, int x, int y, int input, int alpha)
 {
     char text[256];
@@ -140,22 +115,14 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
     font_set_mode(0);
     font_set_tint(menu_palette_color(6, alpha >> 1));
     session = g_gtmain_active_round_or_license_test;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     crt_sprintf_gtos_alias(text, g_gtmain_str_results_title + 0x2df, session + 1);
 #else
     crt_sprintf_gtos_alias(text, k_gtmain_fmt_session_num, session + 1);
 #endif
     i = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
     width = kanji_string_width(sessions[session]);
-#else
-    width = kanji_string_width(sessions[session]);
-#endif
-#if defined(VERSION_US) || defined(VERSION_EU)
-    draw_kanji_string(ot, (x + 160) - (width >> 1), y + 40, sessions[session]);
-#else
-    draw_kanji_string(ot, (x + 160) - (width >> 1), y + 44, sessions[session]);
-#endif
+    draw_kanji_string(ot, (x + 160) - (width >> 1), y + LICENSE_MENU_SESSION_Y_OFF, sessions[session]);
     {
         short left = x, top = y + 42, right = x + 319, bottom = y + 57;
         corners.x0 = left;
@@ -177,7 +144,7 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
         dx = 0;
         do {
             int center = count * 12 - 168;
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
             draw_license_test_badge_eu(ot, dx - center, y + 62, alpha, i);
 #else
             draw_license_test_badge(ot, dx - center, y + 62, alpha, i);
@@ -193,7 +160,7 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
     active = on;
     session = state->session;
     font_set_tint(menu_gray_color(half));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     label = g_gtmain_str_results_title + 0x2c8;
 #else
     label = k_gtmain_str_try_session;
@@ -211,7 +178,7 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
             draw_arrow_right(ot, end_x + 19, y + 140, color);
         }
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     crt_sprintf_gtos_alias(text, label + 20, session + 1);
 #else
     crt_sprintf_gtos_alias(text, k_gtmain_fmt_decimal, session + 1);
@@ -222,17 +189,12 @@ int license_menu_draw(int ot, int x, int y, int input, int alpha)
         font_set_tint(menu_gray_color(menu_pulse_channel(PULSE_CH_R, half)));
     }
     draw_spaced_text(ot, x + 72 + width, label_y, text, 0);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_set_face(RACE_FONT_8);
     font_set_tint(menu_palette_color(6, half));
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
     kanji_string_width(sessions[session]);
-    draw_kanji_string(ot, x + 80, y + 149, sessions[session]);
-#else
-    kanji_string_width(sessions[session]);
-    draw_kanji_string(ot, x + 96, y + 149, sessions[session]);
-#endif
+    draw_kanji_string(ot, x + LICENSE_MENU_RESULT_X_OFF, y + 149, sessions[session]);
     color = menu_palette_color(4, alpha);
     corners.y0 = y + 162;
     corners.x1 = x + 391;
@@ -275,7 +237,7 @@ int license_menu_init(void)
     }
     g_gtmain_license_next_test_idx = sel;
     scroll_menu_reset_gtmain(&g_gtmain_license_session_menu);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (g_gtmain_license_award_status == 0) {
         scroll_menu_set_selected(&g_gtmain_license_session_menu, 1);
     }

@@ -3,7 +3,7 @@
 
 typedef struct {
     unsigned int flags;
-    char after_flags_padding[88];
+    char pad_0[88];
     MenuNode *pending;
 } PageAnchorState;
 

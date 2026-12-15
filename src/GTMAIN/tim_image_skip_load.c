@@ -19,14 +19,16 @@ unsigned char *load_tim_image_skip(unsigned char *tim, int xy)
 
 extern unsigned char k_gtmain_smoke_textures_lz[612];
 
-int gtzip_unpack();
+#include "gtzip.h"
+
+void *gtzip_unpack(void *dst, GtZip *zip);
 
 void load_smoke_textures(void)
 {
     unsigned char *tim;
     int buf[2048];
 
-    gtzip_unpack((int)buf, (int)k_gtmain_smoke_textures_lz);
+    gtzip_unpack(buf, (GtZip *)k_gtmain_smoke_textures_lz);
     tim = load_tim_image_skip((unsigned char *)buf, 0x1a0);
     tim = load_tim_image_skip(tim, 0x1a4);
     tim = load_tim_image_skip(tim, 0x1a8);

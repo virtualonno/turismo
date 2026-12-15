@@ -7,21 +7,17 @@
 #include "xa_stream.h"
 #include "gtmain_internal.h"
 
-int cd_reset_disc_state(void);
+void cd_reset_disc_state(void);
 
-int cd_default_sync_cb(int intr_status, int cd_result)
+void cd_default_sync_cb(int intr_status, int cd_result)
 {
-    
-    
-
     cd_last_intr = intr_status;
     cd_result = *(int *)cd_result;
     g_gtmain_cd_last_status = cd_result;
     cd_result = cd_result & 0x10;
     if (cd_result != 0) {
-        cd_result = cd_reset_disc_state();
+        cd_reset_disc_state();
     }
-    return cd_result;
 }
 
 void xa_set_cd_volume_shift(int shift)
@@ -30,6 +26,7 @@ void xa_set_cd_volume_shift(int shift)
     int v;
 
     v = g_gtmain_spu_cd_volume;
+    /* kept: under o2_hf (-O2), loop-note boundary blocks cse2 from folding SPU_REG_BASE+offset (+2 insns). */
     do {
         spu = (short *)SPU_REG_BASE;
     } while (0);
@@ -40,7 +37,7 @@ void xa_set_cd_volume_shift(int shift)
 
 void iso_dir_cache_reset(void);
 
-int cd_reset_disc_state(void)
+void cd_reset_disc_state(void)
 {
     *(char *)&g_gtmain_cd_status_code = 4;
     cd_mode[0] = 0;

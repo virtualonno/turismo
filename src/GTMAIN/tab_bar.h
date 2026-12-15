@@ -6,7 +6,7 @@
 typedef struct TabBarState {
     char count;
     char selected;
-    char before_items_padding[6];
+    char pad_0[6];
     MenuListItem *items;
     unsigned char flags;
     char previous;

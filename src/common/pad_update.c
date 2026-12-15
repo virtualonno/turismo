@@ -1,7 +1,8 @@
+#include "gt_config.h"
 #include "pad_input.h"
 #include "gt_crt.h"
 
-#ifdef PROGRAM_GTOS
+#if GT_PROG_GTOS
 int pad_act_poll_all(PadMgr *mgr);
 #else
 int pad_poll_ports(int state);
@@ -11,7 +12,7 @@ unsigned char *pad_raw_buffer(unsigned int port);
 
 /* Snapshot both receive buffers before polling; report slots that changed
    presence and tally the connected controllers by type. */
-#ifdef PROGRAM_GTOS
+#if GT_PROG_GTOS
 int gtos_pad_update(void)
 #else
 int pad_update(void)
@@ -28,7 +29,7 @@ int pad_update(void)
     crt_memcpy(g_pad_snapshot_buf, PAD_DMA_BUFFERS, sizeof(g_pad_snapshot_buf));
     mgr = (PadMgr *)PAD_MANAGER;
     crt_memset(mgr->type_count, 0, sizeof(mgr->type_count));
-#ifdef PROGRAM_GTOS
+#if GT_PROG_GTOS
     present = pad_act_poll_all(mgr);
 #else
     present = pad_poll_ports((int)mgr);

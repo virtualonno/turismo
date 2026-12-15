@@ -11,6 +11,7 @@ void car_clear_proximity(CarPhys *car)
     }
 }
 
+/* Evaluates 8-sector AI traffic clearance, forward closing-rate lane blocks, and slipstream draft gain (Q12 up to 4096) between two cars. */
 int car_update_proximity(CarPhys *a, CarPhys *b)
 {
     int dist;

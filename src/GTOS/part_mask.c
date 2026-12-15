@@ -1,11 +1,12 @@
+#include "gt_config.h"
 #include "gtos_internal.h"
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define CURRENT_CAR g_gtmain_us_current_car_ptr
 #define OWNED_PARTS g_gtmain_us_owned_parts_ptr
 #define PART_DATA g_gtos_us_shared_scratch_buf
 #define PART_COUNT car_db_section_count
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define CURRENT_CAR g_gtmain_eu_current_car_ptr
 #define OWNED_PARTS g_gtmain_eu_owned_parts_ptr
 #define PART_DATA g_gtos_eu_shared_scratch_buf

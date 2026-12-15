@@ -1,11 +1,20 @@
 /* The CD and XA driver data block, the XA song-name table and the lookup of a song's track. */
+#include "gt_config.h"
 #include "gtmain_internal.h"
 
-asm("\t.data\n"
-#if defined(VERSION_US) || defined(VERSION_EU)
-    "\t.globl\tg_gtmain_gamefont_loaded_page\ng_gtmain_gamefont_loaded_page:\n"
+#if GT_LOCALE_WEST
+#define XA_DATA_GAMEFONT_PAGE \
+    "\t.globl\tg_gtmain_gamefont_loaded_page\ng_gtmain_gamefont_loaded_page:\n" \
     "\t.word\t0x000000ff\n"
+#define XA_DATA_FONT_GLYPH_WIDTH \
+    "\t.globl\tg_gtmain_font_glyph_width\ng_gtmain_font_glyph_width:\n"
+#else
+#define XA_DATA_GAMEFONT_PAGE ""
+#define XA_DATA_FONT_GLYPH_WIDTH ""
 #endif
+
+asm("\t.data\n"
+    XA_DATA_GAMEFONT_PAGE
     "\t.globl\tk_gtmain_view_identity_matrix\nk_gtmain_view_identity_matrix:\n"
     "\t.globl\tidentity_matrix\nidentity_matrix:\n"
     "\t.word\t0x00001000, 0x00000000, 0x00001000, 0x00000000, 0x00001000\n"
@@ -21,9 +30,7 @@ asm("\t.data\n"
     "\t.globl\tg_gtmain_xa_sector_callback\ng_gtmain_xa_sector_callback:\n"
     "\t.word\t0x00000000\n"
     "\t.globl\txa_repeat\nxa_repeat:\n"
-#if defined(VERSION_US) || defined(VERSION_EU)
-    "\t.globl\tg_gtmain_font_glyph_width\ng_gtmain_font_glyph_width:\n"
-#endif
+    XA_DATA_FONT_GLYPH_WIDTH
     "\t.word\t0x00000000\n"
     "\t.globl\tg_gtmain_xa_filter_file\ng_gtmain_xa_filter_file:\n"
     "\t.byte\t1\n"
@@ -55,7 +62,7 @@ char *xa_song_names[26] = {
 };
 
 short k_gtmain_z_flip_matrix[10] = { 4096, 0, 0, 0, 4096, 0, 0, 0, -4096, 0 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int g_sfx_master_volume = 0x4000;
 #endif
 

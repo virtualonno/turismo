@@ -1,6 +1,6 @@
 #include "race_font.h"
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 struct TuneCursorHeader;
 extern char **k_gtmain_tune_group_help_tables[];
 extern char g_gtmain_us_str_change_parts_help[];
@@ -31,7 +31,7 @@ int tune_part_summary_draw(int ot, int x, int y, int state, int shade)
     group = (char *)tune_group_menu(selection);
     setup_page_draw(ot, group, x + 0x40, list_y, state, shade, g_gtmain_us_tune_sub_active[0]);
     if (g_gtmain_us_tune_sub_active[0]) {
-        tune_help_text_draw(ot, (int)k_gtmain_tune_group_help_tables[selection][group[1]], x, y, shade);
+        tune_help_text_draw(ot, (int)k_gtmain_tune_group_help_tables[selection][(int)group[1]], x, y, shade);
     } else {
         tune_help_text_draw(ot, (int)g_gtmain_us_str_change_parts_help, x, y, shade);
     }
@@ -40,7 +40,7 @@ int tune_part_summary_draw(int ot, int x, int y, int state, int shade)
 #endif
 
 /* Change parts screen: the part group list, the chosen group and its help line. */
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 struct TuneCursorHeader;
 extern char **k_gtmain_tune_group_help_tables[];
 extern char g_gtmain_eu_str_change_parts_help[];
@@ -87,7 +87,7 @@ int tune_part_summary_draw(int ot, int x, int y, int phase, int shade)
     group_shown = *state;
 
     if (group_shown) {
-        tune_help_text_draw(ot, (int)k_gtmain_tune_group_help_tables[selection][group[1]], x, y, shade);
+        tune_help_text_draw(ot, (int)k_gtmain_tune_group_help_tables[selection][(int)group[1]], x, y, shade);
     } else {
         tune_help_text_draw(ot, (int)g_gtmain_eu_str_change_parts_help, x, y, shade);
     }

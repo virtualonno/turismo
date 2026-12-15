@@ -1,8 +1,9 @@
+#include "gt_config.h"
 #include "wheel_contact.h"
 #include "game_mode.h"
 #include "gtmain_internal.h"
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 #define race_clock_tick race_clock_tick
 #endif
 
@@ -74,16 +75,16 @@ int pit_jack_lift_height(int timer, int *phase)
 
     rate = frame_rate;
     if (timer >= (rate << 2) + rate - rate / 2) {
-        int rate;
+        int hz;
 
         *phase = 1;
-        rate = frame_rate;
-        return ((rate << 2) + rate - timer) * 1228 / (rate / 2);
+        hz = frame_rate;
+        return ((hz << 2) + hz - timer) * 1228 / (hz / 2);
     } else {
-        int rate;
+        int hz;
 
-        rate = frame_rate;
-        if (timer < rate / 2) {
+        hz = frame_rate;
+        if (timer < hz / 2) {
             *phase = 0;
             height = 0;
         } else {

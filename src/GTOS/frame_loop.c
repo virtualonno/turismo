@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libetc.h>
@@ -8,6 +9,7 @@
 #include "ordering_table.h"
 #include "video_mode_info.h"
 #include "gtos_internal.h"
+#include "region.h"
 
 extern VideoModeInfo k_gtos_video_mode_presets[];
 
@@ -43,11 +45,7 @@ void disp_init_mode(int flags)
         if (flags & 8)
             p->disp[i].isinter = 1;
         if (flags & 0x20) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-            if (mode == 7 || mode == 37)
-#else
-            if (mode == 6)
-#endif
+            if (IS_SCREEN_Y_16_MODE(mode))
                 p->disp[i].screen.y = 16;
             else
                 p->disp[i].screen.y = 24;
@@ -143,27 +141,27 @@ void frame_loop_nop_cb(void)
 int frame_loop_vsync_cb(void)
 {
     int total_vsyncs;
-    int v2;
+    int vsync_cb;
 
     total_vsyncs = g_gtos_frame_total_vsyncs;
-    v2 = g_gtos_frame_vsync_cb;
+    vsync_cb = g_gtos_frame_vsync_cb;
     g_gtos_frame_total_vsyncs = total_vsyncs + 1;
     g_gtos_frame_vsync_count += 1;
-    return ((int (*)())v2)();
+    return ((int (*)())vsync_cb)();
 }
 
 /* The frame loop: runs a FrameLoop's callbacks once per frame, paced by the vertical blank,
    until its is_done returns nonzero. */
 
 extern FrameLoop *g_gtos_frame_loop_desc;
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 void frame_loop_nop_cb(void);
 #endif
 void vsync_cb_register(VSyncNode *node);
 
 int frame_loop_exec(FrameLoop *loop)
 {
-    int *vsyncs;
+    volatile int *vsyncs;
     int (*vsync)(void);
     DispState *ds;
     VSyncNode node;
@@ -176,11 +174,7 @@ int frame_loop_exec(FrameLoop *loop)
     g_gtos_frame_loop_desc = loop;
     g_gtos_frame_vsync_count = 0;
     if (vsync == 0) {
-#ifdef VERSION_WEST
         vsync = (int (*)(void))frame_loop_nop_cb;
-#else
-        vsync = (int (*)(void))frame_loop_nop_cb;
-#endif
     }
     g_gtos_frame_vsync_cb = (int)vsync;
     *vsyncs = 0;
@@ -212,7 +206,7 @@ int frame_loop_exec(FrameLoop *loop)
             loop->after_draw();
         }
         vsync_wait = ds->vsync;
-        while (*(volatile int *)vsyncs < vsync_wait) {
+        while (*vsyncs < vsync_wait) {
         }
         if (loop->wait_vsync != 0) {
             *vsyncs = 0;

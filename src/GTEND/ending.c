@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
 #include "credits.h"
 #include "gt_render.h"
 #include "gtend_internal.h"
@@ -6,6 +8,7 @@
 #include <libetc.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "region.h"
 
 /* Builds a POLY_FT4 textured quad from a screen and a texture rectangle and links it
    into an ordering table. */
@@ -59,8 +62,6 @@ void add_textured_rect(void *ot, unsigned int xy, unsigned int wh, unsigned shor
 
 static OtLayer g_gtend_ending_ot_layer;
 extern unsigned int g_gtend_movie_frame_count;
-extern int g_gtend_ending_done;
-extern int credits_fade;
 void credits_draw_text(OtLayer *layer);
 void credits_roll(OtLayer *layer);
 
@@ -106,11 +107,7 @@ void ending_draw(void)
         }
     }
     credits_roll(&g_gtend_ending_ot_layer);
-#ifdef VERSION_EU
-    if (credits_fade >= 250) {
-#else
-    if (credits_fade >= 300) {
-#endif
+    if (credits_fade >= FPS_FULL * 5) {
         g_gtend_ending_done = 1;
     }
 }
@@ -142,11 +139,7 @@ void wait_one_second(void)
     do {
         VSync(0);
         ++frame;
-#if defined(VERSION_EU)
-    } while ((unsigned char)(frame < 0x32) != 0);
-#else
-    } while ((unsigned char)(frame < 0x3c) != 0);
-#endif
+    } while ((unsigned char)(frame < FPS_FULL) != 0);
 }
 
 /* Waits for the next vblank; nothing calls it. */
@@ -180,24 +173,10 @@ void clear_screen(void)
 #include "gt_crt.h"
 
 extern KeyRepeat g_gtend_pad_repeat_cfg;
-extern char g_gtend_gpu_packet_pool[];
-extern char g_gtend_ot_buffer[];
-void credits_layout_build(void);
-void credits_reset(void);
-void ot_pool_init(unsigned long *ot0, unsigned long *ot1, unsigned int limit);
-void prim_buf_init(int buf0, int buf1, int size);
-void disp_set_mode(int);
-int cd_poll_disc_ready(void);
-void cd_set_speed_mode(unsigned char mode);
-void ending_movie_init(void);
-void ending_movie_open(int movie);
-void disp_set_vsync_mode(int);
+extern char g_gtend_gpu_packet_pool[0x8000];
+extern char g_gtend_ot_buffer[0x100];
 void disp_set_mask(int on);
-void disp_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b);
-void ending_pad_reset(void);
-void font_init_alias(int);
 void movie_request_stop(void);
-void movie_close(void);
 
 void ending_run(void)
 {
@@ -209,14 +188,8 @@ void ending_run(void)
     g_gtend_pad_repeat_cfg.delay = 30;
     g_gtend_pad_repeat_cfg.repeat = 10;
     ot_pool_init((unsigned long *)g_gtend_ot_buffer, &((unsigned long *)g_gtend_ot_buffer)[32], 32);
-    prim_buf_init((int)g_gtend_gpu_packet_pool, (int)(g_gtend_gpu_packet_pool + 0x4000), 0x4000);
-#if defined(VERSION_EU)
-    disp_set_mode(46);
-#elif defined(VERSION_US)
-    disp_set_mode(14);
-#else
-    disp_set_mode(13);
-#endif
+    prim_buf_init(g_gtend_gpu_packet_pool, g_gtend_gpu_packet_pool + 0x4000, 0x4000);
+    disp_set_mode(ENDING_DISP_VIDEO_MODE);
     while (cd_poll_disc_ready() != 0) {
     }
     cd_set_speed_mode(128);
@@ -259,11 +232,7 @@ void ending_run(void)
 #include "vsync_list.h"
 #include "psx_hw.h"
 
-#ifdef VERSION_EU
-#define DRAW_TIMER_TARGET 0x4e20
-#else
-#define DRAW_TIMER_TARGET 0x1838
-#endif
+#define DRAW_TIMER_TARGET GTEND_DRAW_TIMER_TARGET
 
 static int s_gtend_draw_timer_pending = 0;
 int g_gtend_draw_timer_ticks = 0;
@@ -306,7 +275,7 @@ static void frame_loop_vsync_handler(void)
 
 int frame_loop_run(FrameLoop *loop)
 {
-    int vblank_ptr;
+    volatile int *vblank_ptr;
     int vsync_node[4];
     int timer_event;
     int draw_timer_pending_ptr;
@@ -317,10 +286,10 @@ int frame_loop_run(FrameLoop *loop)
     int (*is_done)(void);
     void (*draw)();
 
-    vblank_ptr = (int)(char *)&g_gtend_frame_vblank_count;
+    vblank_ptr = &g_gtend_frame_vblank_count;
     g_gtend_active_frame_loop = loop;
     g_gtend_frame_loop_vsync_total = 0;
-    *(int *)vblank_ptr = 0;
+    *vblank_ptr = 0;
     vsync_node[2] = (int)frame_loop_vsync_handler;
     vsync_node[3] = 0;
     vsync_list_add((VSyncNode *)vsync_node);
@@ -335,7 +304,7 @@ int frame_loop_run(FrameLoop *loop)
     timer_event = event_open_enable(RCntCNT2, EvSpINT, RCntMdINTR, (int)draw_timer_handler);
     gpu_status = *(volatile int *)GPU_STATUS_ADDR;
     g_gtend_draw_timer_event = timer_event;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (gpu_status >= 0) {
         do {
         } while ((*(volatile int *)GPU_STATUS_ADDR & GPUSTAT_INTERLACE_FIELD) == 0);
@@ -350,7 +319,7 @@ int frame_loop_run(FrameLoop *loop)
     do {
     } while ((*(volatile int *)GPU_STATUS_ADDR & GPUSTAT_INTERLACE_FIELD) == 0);
 #endif
-    *(volatile int *)vblank_ptr = 0;
+    *vblank_ptr = 0;
     vblank_interval = 2;
     for (;;) {
         disp_begin_frame(0);
@@ -372,8 +341,8 @@ int frame_loop_run(FrameLoop *loop)
         disp_swap_buffers(0);
         *(int *)draw_timer_pending_ptr = vblank_interval;
         do {
-        } while ((unsigned char)(*(volatile int *)vblank_ptr < 2) != 0);
-        *(int *)vblank_ptr = 0;
+        } while ((unsigned char)(*vblank_ptr < 2) != 0);
+        *vblank_ptr = 0;
     }
     DrawSync(0);
     vsync_list_remove((VSyncNode *)vsync_node);

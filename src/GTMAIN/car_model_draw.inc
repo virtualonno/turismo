@@ -11,65 +11,66 @@ enum {
 
 struct RenderCtx;
 struct ShadowMesh;
-struct RenderInfo { int pad[6]; int scale; };
+struct RenderInfo { unsigned char pad_0[24]; int scale; };
 struct RenderPlacement {
     Vec3i pos;
     int rest[7];
 };
 struct RenderAssets {
-    char pad[0x38];
+    char pad_0[0x38];
     struct ShadowMesh *shadow;
     int models[1];
 };
 struct RenderWheel {
     Vec3i pos;
-    short x, y, z, pad;
+    short x, y, z;
+    unsigned char pad_0[2];
     short scale, angle;
 };
 struct RenderAngle {
-    char before_angle_padding[0x22];
+    char pad_1[0x22];
     short angle;
-    char after_angle_padding[0x20];
+    char pad_2[0x20];
 };
 struct CarRenderInput {
-    char before_image_padding[0x10];
+    char pad_3[0x10];
     short image;
-    char before_steer_padding[0x24];
+    char pad_4[0x24];
     short steer;
-    char before_draw_image_padding[4];
+    char pad_5[4];
     short drawImage;
-    char pad3e[0x52];
+    char pad_6[0x52];
     union {
         struct RenderAngle angles[4];
-        struct { char pad[0x49]; unsigned char mode; } image;
+        struct { char pad_0[0x49]; unsigned char mode; } image;
     } visual;
-    char before_heading_padding[0x438];
+    char pad_7[0x438];
     short heading[2];
-    char pad5dc[0x1fc];
+    char pad_8[0x1fc];
     int progress;
-    char pad7dc[12];
+    char pad_9[12];
     struct RenderWheel wheels[4];
-    char before_near_placement_padding[0x6c];
+    char pad_10[0x6c];
     struct RenderPlacement nearPlacement;
     struct RenderPlacement farPlacement;
-    char before_assets_padding[0x1c];
+    char pad_11[0x1c];
     struct RenderAssets *assets;
-    short before_flags_padding;
+    unsigned char pad_14[2];
     unsigned short flags;
 };
 struct CarModelRenderCtx {
     struct RenderInfo *info;
-    char before_view_padding[0x28];
+    char pad_12[0x28];
     Vec3i view;
-    char before_placement_padding[0x328];
+    char pad_13[0x328];
     struct RenderPlacement placement;
     int image;
-    char pad38c[0x10];
+    char pad_14[0x10];
     short progress;
-    char pad39e[10];
+    char pad_15[10];
     unsigned short location, flags;
     Vec3i wheel;
-    char before_rotation_padding[8];
+    char pad_16[8];
     short rotation[10];
 };
 
@@ -160,7 +161,7 @@ int draw_car_model(struct CarModelRenderCtx *out, struct CarRenderInput *in, int
     }
     if ((unsigned int)result < 2) {
         out->placement = in->farPlacement;
-        car_shadow_render((struct RenderCtx *)out, assets->shadow);
+        car_shadow_render((struct ShadowRenderCtx *)out, assets->shadow);
     }
     return result;
 }

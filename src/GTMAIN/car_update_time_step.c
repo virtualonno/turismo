@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "step_scratch.h"
 #include "car_physics.h"
 #include "psx_hw.h"
@@ -233,7 +234,7 @@ void car_collision_project_corners(CarSlot *cars, int count)
     }
 }
 
-#define OUTCODE_61F1C(x, y, ymax, ymin, xmin, xmax) ({ \
+#define COLL_BOX_OUTCODE(x, y, ymax, ymin, xmin, xmax) ({ \
     int _c = 0; \
     if ((y) >= (ymax)) _c |= 8; \
     if ((y) <= (ymin)) _c |= 4; \
@@ -266,14 +267,14 @@ static int car_collision_sweep_pair(int i, int k, CarPhys *sub, int *out_c, int 
 
         x0 = g_gtmain_coll_local_corners[1 - buf][i][k][c][0];
         y0 = g_gtmain_coll_local_corners[1 - buf][i][k][c][1];
-        code0 = OUTCODE_61F1C(x0, y0, y_max, -y_min_neg, -x_max, x_max);
+        code0 = COLL_BOX_OUTCODE(x0, y0, y_max, -y_min_neg, -x_max, x_max);
         if (code0 == 0) {
             continue;
         }
 
         x1 = g_gtmain_coll_local_corners[buf][i][k][c][0];
         y1 = g_gtmain_coll_local_corners[buf][i][k][c][1];
-        code1 = OUTCODE_61F1C(x1, y1, y_max, -y_min_neg, -x_max, x_max);
+        code1 = COLL_BOX_OUTCODE(x1, y1, y_max, -y_min_neg, -x_max, x_max);
         if ((code0 & code1) != 0) {
             continue;
         }
@@ -356,11 +357,11 @@ void car_collision_detect_pairs(CarSlot *cars, int count)
 
 typedef struct {
     int vec[3];
-    int vec_align_padding;
+    unsigned char pad_0[4];
     short disp[3];
-    short disp_align_padding;
+    unsigned char pad_1[2];
     short norm[3];
-    short norm_align_padding;
+    unsigned char pad_2[2];
 } CollWork;
 
 enum {
@@ -435,8 +436,9 @@ void car_collision_resolve(CarSlot *cars, int count)
                 }
 
                 imp_mag = 0;
+                /* Original: face is always one of the four COLL_FACE_* enum values. */
                 for (k = 0; k < 3; k++) {
-                    imp_mag += FMUL(work.norm[k], FMUL(carA->mass, carA->vel[k]) - FMUL(carB->mass, carB->vel[k]));
+                    imp_mag += FMUL(work.norm[k], FMUL_INNER(carA->mass, carA->vel[k]) - FMUL_INNER(carB->mass, carB->vel[k]));
                 }
                 imp_mag = (int)(((long long)imp_mag << 12) / (carA->mass + carB->mass));
                 for (k = 0; k < 3; k++) {
@@ -643,6 +645,7 @@ enum {
     COLL_SIDE_RIGHT = 3
 };
 
+/* Projects overlapping car corners into local hull space (15/16 hull margin) and applies repulsive external forces along the minimum-penetration face. */
 void car_collision_separate(CarSlot *cars, int count)
 {
     int i, j, k;
@@ -880,9 +883,9 @@ struct CarControllerInput {
     short steer;
     short brake;
     short accel;
-    unsigned char f8;
-    signed char f9;
-    signed char fa;
+    unsigned char gear_shift;
+    signed char reverse;
+    signed char handbrake;
 };
 
 extern int g_gtmain_steer_spring_gain_q12;
@@ -899,8 +902,9 @@ short g_gtmain_brake_fall_rate[2] = { 4096, 4096 };
 short g_gtmain_handbrake_rise_rate[2] = { 4096, 4096 };
 short g_gtmain_handbrake_fall_rate[2] = { 4096, 4096 };
 
-int curve_table_lookup();
+int curve_table_lookup(void *curve, short x);
 
+/* Integrates digital spring-damper or nonlinear analog steering against speed/slip limits, plus Q12 pedal ramps and auto-clutch engagement. */
 void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsigned char *out, int rate_idx)
 {
     CarCfg *sub;
@@ -914,7 +918,7 @@ void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsi
     sub = &car->cfg;
 
     if (car->fwd_speed > 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         int t = car->fwd_speed * 461;
         if (t < 0) t += 4095;
         spd = t >> 12;
@@ -977,11 +981,11 @@ void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsi
             acc -= return_term >> 12;
         }
         {
-            int d1 = acc * *(volatile int *)PSX_SCRATCHPAD_ADDR;
+            int d1 = acc * PHYS_SCRATCH->step_time;
             int d2, prev;
             if (d1 < 0) d1 += 65535;
             car->steer_vel += d1 >> 16;
-            d2 = car->steer_vel * *(volatile int *)PSX_SCRATCHPAD_ADDR;
+            d2 = car->steer_vel * PHYS_SCRATCH->step_time;
             prev = car->steer_angle;
             if (d2 < 0) d2 += 65535;
             next_steer = prev + (d2 >> 16);
@@ -1024,7 +1028,7 @@ void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsi
     }
 
     if ((input->flags & 2) == 0) {
-        if (input->f9 != 0 && car->pit_stop_timer == 0) {
+        if (input->reverse != 0 && car->pit_stop_timer == 0) {
             out[0] = 1;
             car->throttle_pedal += g_gtmain_throttle_rise_rate[rate_idx];
             if (car->throttle_pedal > 4096) {
@@ -1045,7 +1049,7 @@ void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsi
             }
         }
     } else {
-        if (input->f9 != 0) {
+        if (input->reverse != 0) {
             out[0] = 1;
             car->throttle_pedal = 4096;
         } else {
@@ -1077,12 +1081,12 @@ void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsi
     }
 
     if (car->pit_stop_timer == 0) {
-        out[2] = input->f8;
+        out[2] = input->gear_shift;
     } else {
         out[2] = 0;
     }
 
-    if (input->fa != 0) {
+    if (input->handbrake != 0) {
         car->handbrake += g_gtmain_handbrake_rise_rate[rate_idx];
         if (car->handbrake > 4096) {
             car->handbrake = 4096;
@@ -1097,7 +1101,7 @@ void car_apply_player_input(CarPhys *car, struct CarControllerInput *input, unsi
     if (car->start_countdown_active == 0 && car->pit_stop_timer == 0 && car->drive_mode != DRIVE_STOPPED && (sub->auto_clutch_flag != 1 || car->handbrake != 4096)) {
         if (car->clutch_state == 0) {
             out[1] = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             if (car->brake_pedal != 4096 && (car->rpm > sub->clutch_rpm || car->fwd_speed < -11380 || car->fwd_speed > 11380)) {
                 out[1] = 1;
             }
@@ -1129,7 +1133,10 @@ void car_set_notice(CarPhys *car, int notice, int timer)
 }
 
 struct AiAssistConfig {
-    unsigned char f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, fa;
+    unsigned char pad_00[5];
+    unsigned char tcs_enable;
+    unsigned char abs_enable;
+    unsigned char pad_07[4];
 };
 extern struct AiAssistConfig g_gtmain_ai_assist_cfg_table[];
 struct CarControllerInput;
@@ -1143,10 +1150,10 @@ void car_update_player_controls(CarPhys *car, struct CarControllerInput *input, 
     car->throttle = car->throttle_pedal;
     car->brake_front = car->brake_pedal;
     car->brake_rear = car->brake_pedal;
-    if (g_gtmain_ai_assist_cfg_table[car_idx].f6 != 0) {
+    if (g_gtmain_ai_assist_cfg_table[car_idx].abs_enable != 0) {
         car_apply_abs(car);
     }
-    if (car->gear == 0 || g_gtmain_ai_assist_cfg_table[car_idx].f5 != 0) {
+    if (car->gear == 0 || g_gtmain_ai_assist_cfg_table[car_idx].tcs_enable != 0) {
         car_apply_tcs(car);
     }
 }

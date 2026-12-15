@@ -1,9 +1,9 @@
-#ifdef VERSION_US
+#if GT_LOCALE_US
     "gar", "ash", "gar", "high", "aut", "oxy", "oxy", "skel",
     "aut", "ind", "sq", "sr", "eq", "er", "ret", "wr",
     "los", "ran", "gc", "gold", "silv", "bro", "info", "ma",
     "qm", "good",
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
     "gar", "ash", "swt", "coab", "sha", "tan", "oxy", "skel",
     "aut", "ind", "sq", "sr", "eq", "er", "ret", "wr",
     "los", "ran", "gc", "gold", "silv", "bro", "info", "ma",

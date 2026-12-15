@@ -3,7 +3,7 @@
     unsigned int ot_next;
 
     p[0] = 0x03000000;
-    link = (unsigned int)p << 8;
+    link = (unsigned int)((unsigned long)p << 8);
     p[1] = top_left | 0xe3000000;
     p[2] = bottom_right | 0xe4000000;
     p[3] = offset | 0xe5000000;

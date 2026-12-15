@@ -13,15 +13,9 @@ enum {
     GTOS_XA_START_REQ_RESTART = 1
 };
 
-int disc_check_step(void);
-int xa_get_status(int poll_cd);
-void xa_install_callbacks(void);
 int xa_apply_filter(void);
 int xa_can_start(int state);
 
-#if defined(VERSION_US)
-#elif defined(VERSION_EU)
-#endif
 
 void cd_stream_restart(void)
 {
@@ -32,17 +26,11 @@ void cd_stream_restart(void)
     }
     EnterCriticalSection();
     state = cd_pending_cmd;
-    k_gtmain_footer_choice_right_rect = k_gtmain_footer_backdrop_rect;
+    g_gtos_xa_cur_lba = g_gtos_xa_start_lba;
     if (xa_can_start(state) != 0) {
         int req;
         if (state == 0) {
-#if defined(VERSION_US)
             xa_install_callbacks();
-#elif defined(VERSION_EU)
-            xa_install_callbacks();
-#else
-            xa_install_callbacks();
-#endif
             xa_apply_filter();
             req = 0;
         } else {
@@ -71,13 +59,7 @@ void xa_stream_start(void)
             req = GTOS_XA_START_REQ_NONE;
             break;
         case GTOS_XA_START_IDLE:
-#if defined(VERSION_US)
             xa_install_callbacks();
-#elif defined(VERSION_EU)
-            xa_install_callbacks();
-#else
-            xa_install_callbacks();
-#endif
             xa_apply_filter();
             req = GTOS_XA_START_REQ_NONE;
             break;

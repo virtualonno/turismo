@@ -6,8 +6,6 @@ typedef struct {
 
 struct PulseState;
 
-void pulse_box(int ot, int box, struct PulseState *state);
-int darken_box(int ot, int box, int level);
 
 void save_load_draw_choice(int ot, int choice)
 {

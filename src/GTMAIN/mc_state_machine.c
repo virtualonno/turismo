@@ -1,5 +1,6 @@
-#if defined(VERSION_US) || defined(VERSION_EU)
-#ifdef VERSION_US
+#include "gt_config.h"
+#if GT_LOCALE_WEST
+#if GT_LOCALE_US
 const char k_gtmain_us_mc_dialog_empty_hdr[4] = "";
 #else
 const char k_gtmain_eu_mc_dialog_empty_hdr[4] = "";
@@ -11,7 +12,7 @@ const char k_gtmain_eu_mc_dialog_empty_hdr[4] = "";
 #include "memory_card_state.h"
 #include "gtmain_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char k_gtmain_mc_save_game_label[];
 int mc_screen_update(void);
 int mc_screen_draw(unsigned int *ot, int x, int y, int state, int bright);
@@ -26,7 +27,7 @@ asm("\t.globl g_gtos_memcard_screen_desc\ng_gtos_memcard_screen_desc = memcard_s
     "\t.globl g_gtos_mc_screen_mode_id\ng_gtos_mc_screen_mode_id = memcard_screen + 24\n");
 #endif
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern const char k_gtmain_us_mc_dialog_empty_hdr[];
 extern char g_gtmain_us_mc_opt_slot_1[];
 extern char g_gtmain_us_mc_opt_slot_2[];
@@ -71,7 +72,7 @@ char *g_gtmain_us_memcard_prompt_mismatch[2] = { g_gtmain_us_mc_str_try_again, g
 #define MC_MSG_6 g_gtmain_us_memcard_prompt_format
 #define MC_MSG_7 g_gtmain_us_memcard_prompt_no_space
 #define MC_MSG_8 g_gtmain_us_memcard_prompt_mismatch
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern const char k_gtmain_eu_mc_dialog_empty_hdr[];
 extern char g_gtmain_eu_mc_opt0_choice_a[];
 extern char g_gtmain_eu_mc_opt0_choice_b[];
@@ -222,6 +223,7 @@ enum {
     MC_POLL_NEW_CARD = 5
 };
 
+/* Transitions the memory-card UI state machine, binding the active choice dialog, help prompt pair, and error SFX for each state. */
 void mc_enter_state(int state)
 {
     struct MemoryCardState *mc = (struct MemoryCardState *)g_gtmain_mc_screen_state;
@@ -240,6 +242,7 @@ void mc_enter_state(int state)
         menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_1);
         mc->help_msgs = MC_MSG_1;
+        /* fallthrough */
     case MC_FSM_CARD_IO_ERROR:
         menu_play_sfx(MENU_SFX_ERROR);
         choice_open_first(MC_OPT_1);
@@ -349,6 +352,7 @@ void mc_enter_state(int state)
     case MC_FSM_CONFIRM_DELETE:
     case MC_FSM_CONFIRM_REPLAY_OVERWRITE:
         menu_play_sfx(MENU_SFX_ERROR);
+        /* fallthrough */
     case MC_FSM_CONFIRM_OVERWRITE:
         choice_open_second(MC_OPT_2);
         mc->help_msgs = MC_MSG_2;

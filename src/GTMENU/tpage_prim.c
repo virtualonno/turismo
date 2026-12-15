@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -20,7 +21,7 @@ int measure_kerned_string(MenuFont *font, char *str)
     kerning = font->kerns;
     total = 0;
     while (c != 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         unsigned int next = *(unsigned char *)++str;
         int word = next >> 3;
         int shift = (next & 7) << 2;

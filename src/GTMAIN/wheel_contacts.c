@@ -160,9 +160,9 @@ void update_wheel_offsets(CarPhys *car)
 }
 
 typedef struct {
-    char lead_padding[8];
+    char pad_0[8];
     short id;
-    short after_id_padding;
+    unsigned char pad_10[2];
     int x, z, y;
 } WheelRay;
 
@@ -270,9 +270,9 @@ typedef struct {
     unsigned char surface;
     unsigned char detail;
     unsigned char flags;
-    unsigned char after_flags_padding;
+    unsigned char pad_11[1];
     unsigned short sector;
-    short after_sector_padding;
+    unsigned char pad_12[2];
     int query_x;
     int query_y;
     int query_z;

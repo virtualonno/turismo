@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "scroll_menu.h"
 #include "menu_scroll.h"
 /* Car-setting load and save list menus. */
@@ -48,9 +49,9 @@ void mc_setting_load_list_build(struct SettingListBuffer *buf)
     for (i = 0; i < SETTING_SLOTS; i++) {
         if (cars[i].used != 0) {
             int status;
-            printf("LIST %d : car<%-3.3d> setting <%s> --------------\n", i, *(unsigned short *)cars[i].data, &cars[i]);
+            printf("LIST %d : car<%-3.3d> setting <%s> --------------\n", i, *(unsigned short *)(void *)cars[i].data, &cars[i]);
             entries[count].flags = 8;
-            g_gtmain_setting_list_items_ptr[count].data = (void *)i;
+            g_gtmain_setting_list_items_ptr[count].data = (void *)(long)i;
             switch (check_car_parts((unsigned short *)cars[i].data)) {
             case PARTS_CHECK_OK:
                 printf("\t<  oooo ENABLE DATA>\n");
@@ -71,7 +72,7 @@ void mc_setting_load_list_build(struct SettingListBuffer *buf)
     }
 
     entries[count].flags = 8;
-    g_gtmain_setting_list_items_ptr[count].data = (void *)-2;
+    g_gtmain_setting_list_items_ptr[count].data = (void *)(long)-2;
     g_gtmain_setting_list_flags_ptr[count] = 2;
     count++;
 
@@ -108,7 +109,7 @@ int setting_load_list_input(struct MenuInput *input)
     } else if (index != -1) {
         kind = g_gtmain_setting_list_flags_ptr[index];
         if (kind == 0) {
-            result = (int)g_gtmain_setting_list_items_ptr[index].data;
+            result = (int)(long)g_gtmain_setting_list_items_ptr[index].data;
         } else if (kind == 2) {
             result = SETTING_SLOTS;
         } else {
@@ -118,102 +119,53 @@ int setting_load_list_input(struct MenuInput *input)
     }
     return result;
 }
-void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int bright, int record_layout, ScrollMenuLayout *layout);
+void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 void setting_list_draw_status(int ot, int x, int y, int status);
 void setting_list_draw_row(int ot, int x, int y, int brightness, int slot, int dim, int highlight, int alternate);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
-#ifdef VERSION_US
-void mc_setting_list_draw_us(int ot, int x, int y, int state, int brightness)
+void setting_load_list_draw(int ot, int x, int y, int state, int brightness)
 {
     ScrollMenuLayout layout;
     int i;
+#if GT_LOCALE_US
     int index;
-    signed char *item;
-
-    scroll_menu_draw((int)ot, &g_gtmain_mc_setting_list_menu, x + 160, y + 59, state, brightness, 1, &layout);
-    font_set_mode(2);
-    i = 0;
-    item = layout.idx;
-    for (;;) {
-        int selected;
-        index = *item;
-        if (index < 0)
-            break;
-        if (index == g_gtmain_mc_setting_list_menu.selected) {
-            selected = 1;
-            font_set_mode(2);
-            font_set_face(2);
-            font_set_tint(menu_gray_color(brightness >> 1));
-            setting_list_draw_status(ot, x + 160, y + 192, g_gtmain_setting_list_flags_ptr[*item]);
-        } else {
-            selected = 0;
-        }
-        setting_list_draw_row(ot, layout.x[i], layout.y[i], layout.alpha[i],
-                      (int)g_gtmain_setting_list_items_ptr[*item].data, g_gtmain_setting_list_flags_ptr[*item], selected, 0);
-        i++;
-        item++;
-    }
-}
-#elif defined(VERSION_EU)
-void mc_setting_list_draw_eu(int ot, int x, int y, int state, int brightness)
-{
-    ScrollMenuLayout layout;
-    int i;
-    signed char *item;
-
-    scroll_menu_draw((int)ot, &g_gtmain_mc_setting_list_menu, x + 160, y + 59, state, brightness, 1, &layout);
-    font_set_mode(2);
-    i = 0;
-    item = layout.idx;
-    for (;;) {
-        int selected;
-        if (*item < 0)
-            break;
-        if (*item == g_gtmain_mc_setting_list_menu.selected) {
-            selected = 1;
-            font_set_mode(2);
-            font_set_face(2);
-            font_set_tint(menu_gray_color(brightness >> 1));
-            setting_list_draw_status(ot, x + 160, y + 192, g_gtmain_setting_list_flags_ptr[*item]);
-        } else {
-            selected = 0;
-        }
-        setting_list_draw_row(ot, layout.x[i], layout.y[i], layout.alpha[i],
-                      (int)g_gtmain_setting_list_items_ptr[*item].data, g_gtmain_setting_list_flags_ptr[*item], selected, 0);
-        i++;
-        item++;
-    }
-}
-#else
-void setting_load_list_draw(int ot, int x, int y, int state, int bright)
-{
-    ScrollMenuLayout layout;
-    int row;
-    signed char *idx;
-
-    scroll_menu_draw((int)ot, &g_gtmain_mc_setting_list_menu, x + 160, y + 59, state, bright, 1, &layout);
-    font_set_mode(2);
-    row = 0;
-    idx = layout.idx;
-    for (;;) {
-        int selected;
-        if (*idx < 0)
-            break;
-        if (*idx == g_gtmain_mc_setting_list_menu.selected) {
-            selected = 1;
-            setting_list_draw_status(ot, x + 160, y + 192, g_gtmain_setting_list_flags_ptr[*idx]);
-        } else {
-            selected = 0;
-        }
-        setting_list_draw_row(ot, layout.x[row], layout.y[row], layout.alpha[row],
-                      (int)g_gtmain_setting_list_items_ptr[*idx].data, g_gtmain_setting_list_flags_ptr[*idx], selected, 0);
-        row++;
-        idx++;
-    }
-}
 #endif
+    signed char *item;
+
+    scroll_menu_draw((int)ot, &g_gtmain_mc_setting_list_menu, x + 160, y + 59, state, brightness, 1, &layout);
+    font_set_mode(2);
+    i = 0;
+    item = layout.idx;
+    for (;;) {
+        int selected;
+#if GT_LOCALE_US
+        index = *item;
+#define CUR_ITEM_IDX index
+#else
+#define CUR_ITEM_IDX (*item)
+#endif
+        if (CUR_ITEM_IDX < 0)
+            break;
+        if (CUR_ITEM_IDX == g_gtmain_mc_setting_list_menu.selected) {
+#undef CUR_ITEM_IDX
+            selected = 1;
+#if GT_LOCALE_WEST
+            font_set_mode(2);
+            font_set_face(2);
+            font_set_tint(menu_gray_color(brightness >> 1));
+#endif
+            setting_list_draw_status(ot, x + 160, y + 192, g_gtmain_setting_list_flags_ptr[*item]);
+        } else {
+            selected = 0;
+        }
+        setting_list_draw_row(ot, layout.x[i], layout.y[i], layout.alpha[i],
+                      (int)(long)g_gtmain_setting_list_items_ptr[*item].data, g_gtmain_setting_list_flags_ptr[*item], selected, 0);
+        i++;
+        item++;
+    }
+}
 
 int setting_save_list_build(struct SettingListBuffer *buf)
 {
@@ -240,9 +192,9 @@ int setting_save_list_build(struct SettingListBuffer *buf)
     count = 0;
     for (i = 0; i < SETTING_SLOTS; i++) {
         if (cars[i].used != 0) {
-            printf("%d : car<%-3.3d> setting <%s>.\n", i, *(unsigned short *)cars[i].data, &cars[i]);
+            printf("%d : car<%-3.3d> setting <%s>.\n", i, *(unsigned short *)(void *)cars[i].data, &cars[i]);
             entries[count].flags = 8;
-            g_gtmain_setting_list_items_ptr[count].data = (void *)i;
+            g_gtmain_setting_list_items_ptr[count].data = (void *)(long)i;
             g_gtmain_setting_list_flags_ptr[count] = 1;
             count++;
         } else if (freeSlot < 0) {
@@ -256,7 +208,7 @@ int setting_save_list_build(struct SettingListBuffer *buf)
         g_gtmain_setting_new_slot_index = count;
         printf("%d : new setting\n", freeSlot);
         entries[count].flags = 8;
-        g_gtmain_setting_list_items_ptr[count].data = (void *)freeSlot;
+        g_gtmain_setting_list_items_ptr[count].data = (void *)(long)freeSlot;
         g_gtmain_setting_list_flags_ptr[count] = 3;
         count++;
         g_gtmain_setting_has_free_slot = 1;
@@ -265,7 +217,7 @@ int setting_save_list_build(struct SettingListBuffer *buf)
     }
 
     entries[count].flags = 8;
-    g_gtmain_setting_list_items_ptr[count].data = (void *)-2;
+    g_gtmain_setting_list_items_ptr[count].data = (void *)(long)-2;
     g_gtmain_setting_list_flags_ptr[count] = 2;
     count++;
     g_gtmain_mc_setting_list_menu.count = count;
@@ -280,13 +232,13 @@ int setting_save_list_build(struct SettingListBuffer *buf)
     return scroll_menu_sync_previous_gtmain(&g_gtmain_mc_setting_list_menu);
 }
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 #define SETTING_LIST_ENTRIES g_gtos_setting_list_entries_us
 #define SETTING_LIST_FLAGS g_gtos_setting_compat_flags_us
 #define SETTING_LIST_UI_STATE g_gtos_setting_list_ops_us
 #define SETTING_DELETE_MODE g_gtos_setting_delete_mode_us
 #define SETTING_DELETE_SLOT mc_setting_delete
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define SETTING_LIST_ENTRIES g_gtos_setting_list_entries_eu
 #define SETTING_LIST_FLAGS g_gtos_setting_compat_flags_eu
 #define SETTING_LIST_UI_STATE g_gtos_setting_list_ops_eu
@@ -363,7 +315,7 @@ int setting_save_list_input(char *buffer, unsigned short *pad)
                 if (SETTING_LIST_FLAGS[item] == 2) {
                     result = SETTING_SLOTS;
                 } else {
-                    result = (int)SETTING_LIST_ENTRIES[item].data;
+                    result = (int)(long)SETTING_LIST_ENTRIES[item].data;
                 }
                 printf("select %d\n", result);
             }

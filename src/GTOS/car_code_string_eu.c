@@ -1,6 +1,7 @@
+#include "gt_config.h"
 #include "system_dat.h"
 /* Car code table: the code string of entry idx (6-byte entries after a 32-byte header). */
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 
 void *car_code_string(int idx)
 {
@@ -9,7 +10,7 @@ void *car_code_string(int idx)
 }
 #endif
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 char *pstr_skip(char *p, int count);
 
 int car_table_count(void)

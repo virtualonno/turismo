@@ -1,4 +1,5 @@
 /* Frontend menu scroll state and shared menu icon sprites. */
+#include "gt_config.h"
 #include "scroll_menu.h"
 
 static struct ScrollMenu frontend_scroll_state = { 1, 0, 4, 16, 0, 1, 16, 18, 1, 0, 0, 0 };
@@ -29,13 +30,13 @@ asm("\t.globl g_gtos_frontend_scroll_state\n"
     "\t.globl g_gtmain_tuning_digit_and_cursor_sprites\n"
     "g_gtmain_tuning_digit_and_cursor_sprites = k_gtos_frontend_icon_table + 0x110\n");
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 asm("\t.globl k_gtos_front_icon0_tpage\nk_gtos_front_icon0_tpage = k_gtos_frontend_icon_table + 1\n"
     "\t.globl k_gtos_front_icon8_uv\nk_gtos_front_icon8_uv = k_gtos_frontend_icon_table + 0x8c\n"
     "\t.globl k_gtos_front_icon9_wh\nk_gtos_front_icon9_wh = k_gtos_frontend_icon_table + 0x98\n"
     "\t.globl g_gtos_tune_tab_icon_sprs\ng_gtos_tune_tab_icon_sprs = k_gtos_frontend_icon_table + 0x1c0\n");
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 asm("\t.globl g_gtos_tune_tab_icon_sprs\ng_gtos_tune_tab_icon_sprs = k_gtos_frontend_icon_table + 0x1c0\n");
 #endif

@@ -17,11 +17,12 @@ static void *k_gtmenu_wheel_mesh_lods[5] = {
     (void *)&k_gtmenu_wheel_mesh_lod4,
 };
 
-void gte_load_clip_planes(RenderCtx *ctx);
+void gte_load_clip_planes(unsigned int *ctx);
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 
-void set_mv_matrix_neg_y(RenderCtx *ctx, short *m);
+void set_mv_matrix_neg_y(RenderCtx *ctx, void *m);
 
+/* Shifts wheel world offsets into GTE 16-bit space, builds the camera-to-wheel modelview matrix, and projects the wheel LOD's textured quads. */
 void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
 {
     WheelMeshRenderCtx *p1 = ctx;
@@ -122,7 +123,7 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
     matrix_scale(mv_mat, (int *)mv_mat, (short)scale);
     matrix_shift_right(mv_mat, mv_mat, s);
     set_mv_matrix_neg_y((RenderCtx *)p1, mv_mat);
-    gte_load_clip_planes((RenderCtx *)p1);
+    gte_load_clip_planes((unsigned int *)p1);
 
     mesh = k_gtmenu_wheel_mesh_lods[model_idx];
     count = mesh->quad_count;

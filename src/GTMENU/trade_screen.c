@@ -1,3 +1,6 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
+#include "region.h"
 #include "menu_sfx.h"
 #include "garage_car.h"
 #include "gt_crt.h"
@@ -40,7 +43,7 @@ void trade_select_car(void)
 }
 
 typedef struct {
-    unsigned char before_count_padding[90];
+    unsigned char pad_0[90];
     short count;
     int ids[100];
     unsigned char cars[100][96];
@@ -56,20 +59,12 @@ int trade_buy_car(void)
     if (idx >= 100) {
         return 7;
     }
-#ifdef VERSION_US
     money = (long long)credits_get() * 100;
-#else
-    money = (long long)credits_get() * 100;
-#endif
     cost = trade_state.costs.parts + trade_state.costs.car.value;
     if (money < cost) {
         return 6;
     }
-#ifdef VERSION_US
     credits_set((int)__divdi3(money - cost, 100));
-#else
-    credits_set((int)__divdi3(money - cost, 100));
-#endif
     g->ids[idx] = trade_state.costs.car.id;
     crt_memcpy(g->cars[idx], trade_state.car, 96);
     parts_mark_traded_owned(trade_state.car);
@@ -77,13 +72,14 @@ int trade_buy_car(void)
     return 5;
 }
 
-#ifdef VERSION_EU
-struct TradePageBox g_trade_pair_0[2] = { { 0x012e008b, 0x01970105 }, { 0x012a0165, 0x019801eb } };
-struct TradePageBox g_trade_pair_1[2] = { { 0x01300101, 0x01940171 }, { 0x01300101, 0x01940171 } };
-#else
-struct TradePageBox g_trade_pair_0[2] = { { 0x011e008b, 0x01870105 }, { 0x011a0165, 0x018801eb } };
-struct TradePageBox g_trade_pair_1[2] = { { 0x01200101, 0x01840171 }, { 0x01200101, 0x01840171 } };
-#endif
+struct TradePageBox g_trade_pair_0[2] = {
+    { 0x011e008b + PAL_PACKED_Y_OFFSET, 0x01870105 + PAL_PACKED_Y_OFFSET },
+    { 0x011a0165 + PAL_PACKED_Y_OFFSET, 0x018801eb + PAL_PACKED_Y_OFFSET },
+};
+struct TradePageBox g_trade_pair_1[2] = {
+    { 0x01200101 + PAL_PACKED_Y_OFFSET, 0x01840171 + PAL_PACKED_Y_OFFSET },
+    { 0x01200101 + PAL_PACKED_Y_OFFSET, 0x01840171 + PAL_PACKED_Y_OFFSET },
+};
 static const char g_trade_htm_0[];
 static const char g_trade_htm_1[];
 static const char g_trade_htm_2[];
@@ -144,15 +140,9 @@ static const char g_trade_htm_0[12] = "trade.htm";
 
 int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
-#ifdef VERSION_US
-#define PRICE_Y 205
-#elif defined(VERSION_EU)
-#define PRICE_Y 221
-#else
-#define PRICE_Y 212
-#endif
+#define PRICE_Y TRADE_PRICE_Y
 
 void trade_draw_car_info(int ot)
 {
@@ -167,7 +157,7 @@ void trade_draw_car_info(int ot)
     long long total;
     struct TradeCosts *costs = &trade_state.costs;
     struct TradeState *trade = (struct TradeState *)((char *)costs - BSS_OFFSETOF(struct TradeState, costs));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     char *name = trade->name;
 #else
     char *name = (char *)costs - sizeof(trade->name);
@@ -179,7 +169,7 @@ void trade_draw_car_info(int ot)
     x = (640 - width) / 2;
     if (trade->state == 4)
         y = 172;
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     y += 16;
 #endif
     menu_font_set_color(0x7f7f7f);
@@ -195,7 +185,7 @@ void trade_draw_car_info(int ot)
     box = titleBox;
     draw_filled_rect(ot, &box, 0);
     if (trade_state.state == 4) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         total /= 100;
 #endif
         crt_sprintf_gtos_alias(digits, "%Ld", total);
@@ -291,7 +281,7 @@ void trade_list_draw(int ot, struct PageWidget *element)
 /* Trade screen: the number of cars in the garage read from the other memory card. */
 
 typedef struct {
-    char lead_padding[0x200];
+    char pad_1[0x200];
     GarageSave garage;
 } TradeSaveBuf;
 
@@ -324,7 +314,7 @@ static void trade_draw_options(int ot)
     darken_box(ot, (int)trade_state.boxes, 0xff);
     darken_box(ot, (int)&trade_state.boxes[1], 0xff);
 }
-#ifndef VERSION_WEST
+#if GT_LOCALE_JP
 const char k_gtmenu_trade_mc_checking_jp[36] = {
     165, 225, 165, 226, 165, 234, 161, 188, 165, 171, 161, 188, 165, 201, 164, 242, 165, 193, 165,
     167, 165, 195, 165, 175, 195, 230, 164, 199, 164, 185, 161, 163, 0, 0, 0, 0,
@@ -337,19 +327,13 @@ const char k_gtmenu_trade_please_wait_jp[24] = {
 
 void trade_draw_card_check(int ot)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     short rect[4];
 
     rect[0] = 0;
-#ifdef VERSION_EU
-    rect[1] = 366;
+    rect[1] = 350 + PAL_Y_OFFSET;
     rect[2] = 640;
-    rect[3] = 382;
-#else
-    rect[1] = 350;
-    rect[2] = 640;
-    rect[3] = 366;
-#endif
+    rect[3] = 366 + PAL_Y_OFFSET;
     draw_text_in_box(ot, rect, 0x707070, g_gtmenu_us_loc_mc_checking_str);
 #else
     draw_kanji_text(ot, 0xc8, 0x154, 0x707070, 0, (int)k_gtmenu_trade_mc_checking_jp);
@@ -476,20 +460,14 @@ void trade_draw(MenuEvent *event)
     }
 }
 
-#ifdef VERSION_US
-const char game_data_file_name[16] = "BASCUS-94194GT";
-#elif defined(VERSION_EU)
-const char game_data_file_name[16] = "BESCES-00984GT";
-#else
-const char game_data_file_name[16] = "BISCPS-10045GT";
-#endif
+const char game_data_file_name[16] = SAVE_PRODUCT_CODE;
 
 void trade_poll_card(void)
 {
     mc_request_poll(&trade_state.mc_req);
 }
 
-extern const char game_data_file_name[];
+extern const char game_data_file_name[16];
 
 void trade_read_card(void)
 {
@@ -529,11 +507,11 @@ void trade_read_card(void)
 void save_unpack_car_ids(GarageSave *save);
 
 typedef struct {
-    char card_header_padding[0x200];
-    int save_header_reserved;
+    char pad_2[0x200];
+    unsigned char pad_4[4];
     int credits;
     int game_day;
-    char pad20c[0xe];
+    char pad_3[0xe];
     short car_count;
 } GameDataFile;
 
@@ -562,11 +540,7 @@ void trade_check_data(void)
             break;
         }
         save_unpack_car_ids(g_gtmenu_trade_save_buf_ptr + 0x200);
-#ifdef VERSION_WEST
         shop_build_trade_list();
-#else
-        shop_build_trade_list();
-#endif
         trade_set_page(3);
         break;
     case TRADE_CHK_MC_NO_CARD:
@@ -738,7 +712,7 @@ void trade_update_state(MenuEvent *event)
             trade_event_full((int)event);
             break;
         case TRADE_ST_UNFORMATTED: {
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
             extern void trade_choice_noop(void);
             void (*adjust)(int) = (void (*)(int))trade_choice_noop;
 #else

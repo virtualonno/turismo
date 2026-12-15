@@ -3,23 +3,14 @@
 /* dist is q14 as loaded, an integer square after model_lod_square_dists. */
 #include "gtmain_internal.h"
 
-struct LodTable {
-    unsigned short count;
-    unsigned short after_count_padding;
-    struct {
-        int dist;
-        void *model;
-    } level[1];
-};
-
-void model_lod_square_dists(struct LodTable *table)
+void model_lod_square_dists(ModelLodTable *table)
 {
     int i;
     int count = table->count;
 
     for (i = 0; i < count; i++) {
-        int dist = table->level[i].dist >> 14;
-        table->level[i].dist = dist * dist;
+        int dist = table->lods[i].dist >> 14;
+        table->lods[i].dist = dist * dist;
     }
 }
 

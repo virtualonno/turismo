@@ -8,11 +8,10 @@ typedef struct SoundEntry {
     unsigned short base_note;
     unsigned short adsr1;
     unsigned char prio;
-    unsigned char after_prio_padding;
+    unsigned char pad_0[1];
     unsigned char rev;
-    unsigned char padb;
+    unsigned char pad_1[1];
     unsigned char note;
-    unsigned char padd[3];
     int adsr;
 } SoundEntry;
 

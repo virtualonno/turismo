@@ -1,4 +1,4 @@
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtos_replay_selected_blocks_eu[];
 extern signed char g_gtmain_eu_mc_replay_max_blocks;
 extern char g_gtmain_eu_mc_replay_blocks_hdr[];
@@ -11,7 +11,7 @@ void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 
 void mc_draw_replay_blocks(int ot, int x, int y, int fb_y, int fade)
 {
@@ -32,7 +32,7 @@ void mc_draw_replay_blocks(int ot, int x, int y, int fb_y, int fade)
     font_set_tint(menu_gray_color(fade >> 1));
     font_set_face(2);
     offset = (font_string_width(2, text) >> 1) - 160;
-    font_print_string(ot, x - offset, y + 150, text);
+    font_print_string((void *)ot, x - offset, y + 150, text);
     if (blink_on) {
         color = menu_palette_color(0, fade);
         if (g_gtos_replay_selected_blocks_eu[0] >= 3) {

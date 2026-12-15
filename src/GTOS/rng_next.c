@@ -1,12 +1,13 @@
-#if defined(VERSION_US) || defined(VERSION_EU)
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 int rng_next(int seed_ptr)
 {
     int seed;
-    int v2;
+    int next_seed;
 
     seed = *(int *)seed_ptr;
-    v2 = seed + (seed << 4) + 0x11;
-    *(int *)seed_ptr = v2;
-    return v2;
+    next_seed = seed + (seed << 4) + 0x11;
+    *(int *)seed_ptr = next_seed;
+    return next_seed;
 }
 #endif

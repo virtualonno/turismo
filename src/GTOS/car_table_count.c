@@ -1,5 +1,6 @@
+#include "gt_config.h"
 #include "system_dat.h"
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
 
 int car_table_count(void)
 {
@@ -10,7 +11,7 @@ int car_table_count(void)
 }
 #endif
 
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
 
 void *car_code_string(int index)
 {

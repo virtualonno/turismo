@@ -1,8 +1,10 @@
 /* The Western car-info screen's "more" pages: ci<car code>.htm, ci<car code>2.htm and
    ci<car code>3.htm, which cars with an 'r' fifth code letter or a '-' second one lack. */
+#include "gt_config.h"
 #include "car_db.h"
 #include "gt_crt.h"
 #include "menu_event.h"
+#include "gtmenu_active_event_handler.h"
 
 int car_has_more_info(const char *code)
 {
@@ -14,7 +16,7 @@ int car_has_more_info(const char *code)
 }
 
 short g_gtmenu_carinfo_more_ret_page = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 
 #endif
 static char g_gtmenu_carinfo_more_opt = 0;
@@ -38,7 +40,7 @@ void carinfo_more_open(const unsigned short *car, int page, char option)
     const char *code = entries[index].code;
 
     if (car_has_more_info(code)) {
-        struct CallbackSlot { void (*callback)(MenuEvent *); } *handler = (struct CallbackSlot *)&g_gtmenu_active_event_handler;
+        struct GtmenuActiveEventHandler *handler = (struct GtmenuActiveEventHandler *)&g_gtmenu_active_event_handler;
         void (*previous)(MenuEvent *) = handler->callback;
         unsigned short previousPage;
 

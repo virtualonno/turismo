@@ -6,9 +6,9 @@
     int count;
     int i = 0;
 
-    list = (struct EntryList *)(base + groups[group].off);
+    list = (struct EntryList *)(void *)(base + groups[group].off);
     base += groups[PART_TABLE_CAR].off;
-    names = ((struct NameList *)base)->entries;
+    names = ((struct NameList *)(void *)base)->entries;
     count = list->count;
     entries = list->entries;
     for (; i < count; i++) {

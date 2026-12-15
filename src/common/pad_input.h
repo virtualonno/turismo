@@ -1,9 +1,10 @@
 #ifndef COMMON_PAD_INPUT_H
 #define COMMON_PAD_INPUT_H
+#include "gt_config.h"
 
 #include "pad_mgr.h"
 
-#ifdef PROGRAM_GTOS
+#if GT_PROG_GTOS
 #define PAD_DMA_BUFFERS g_gtos_pad_dma_bufs
 #define PAD_MANAGER g_gtos_pad_mgr_state
 #else

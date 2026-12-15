@@ -30,6 +30,7 @@ int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad)
     if (buttons & 0x9000) {
         result = SCROLL_MENU_CANCEL;
     } else {
+        /* kept: break-out do-while(0) preserves single-return jump threading under GCC 2.7.2 -O1. */
         do {
             if (buttons & 0x6000) {
                 if ((((unsigned char *)m->items)[current << 3] & 0x40) == 0) {

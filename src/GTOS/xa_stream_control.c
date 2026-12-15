@@ -8,7 +8,7 @@
 void xa_stream_set_range(int start, int end, int mask)
 {
     EnterCriticalSection();
-    k_gtmain_footer_backdrop_rect = start;
+    g_gtos_xa_start_lba = start;
     g_gtos_xa_track_end_lba = end;
     g_gtos_xa_interleave_mask = mask;
     ExitCriticalSection();
@@ -32,15 +32,15 @@ enum {
 int xa_get_status(int poll_cd)
 {
     int status;
-    unsigned char v2;
+    unsigned char cmd_state;
 
     if (disc_check_step() != 0)
         return 3;
 
     status = 2;
     EnterCriticalSection();
-    v2 = *(unsigned char *)&cd_pending_cmd;
-    switch (v2) {
+    cmd_state = *(unsigned char *)&cd_pending_cmd;
+    switch (cmd_state) {
     case GTOS_XA_POLL_IDLE:
         status = 0;
         break;
@@ -67,7 +67,6 @@ int xa_stream_request_stop(void)
     return xa_get_status(1);
 }
 
-void iso_dir_reset_gtos(void);
 
 void disc_check_reset(void)
 {

@@ -4,7 +4,7 @@ enum {
     BOOT_CD_INIT_WAIT_MOTOR = 1
 };
 
-int cd_reset_disc_state(void)
+void cd_reset_disc_state(void)
 {
     g_boot_cd_err_code = 4;
     *(char *)&g_boot_cd_setmode_param = 0;

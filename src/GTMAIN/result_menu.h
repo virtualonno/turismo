@@ -12,7 +12,7 @@ struct ResultMenu {
     short rank_slide;           /* -1, then 6 when the rank slides in at timer 66; nothing reads it */
     short laps_shown;
     short timer;
-    short after_timer_padding;               /* nothing reads or writes it */
+    unsigned char pad_0[2];               /* nothing reads or writes it */
     short car_yaw;              /* 4096 per turn */
     char color_cycle;           /* 0-3, stepped each frame; picks the rank colour */
     char give_machine;          /* nonzero: name entry continues to the machine-get screen */

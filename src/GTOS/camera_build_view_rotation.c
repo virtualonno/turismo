@@ -13,10 +13,12 @@ char identity_matrix[20] __attribute__((aligned(4))) = {
  * is that rotation transposed, times the basis when one is given. */
 void matrix_to_rot(SVECTOR *rot, MATRIX *mat);
 
-void camera_build_view_rotation(CameraPose *cam, char *basis)
+void camera_build_view_rotation(void *camera, void *basis)
 {
-    matrix_to_rot((SVECTOR *)cam->angles, (MATRIX *)&cam->rot_mat);
-    matrix_transpose((char *)&cam->view_mat, (char *)&cam->rot_mat);
+    CameraPose *cam = (CameraPose *)camera;
+
+    matrix_to_rot(&cam->angles, (MATRIX *)&cam->rot_mat);
+    matrix_transpose((short *)&cam->view_mat, (short *)&cam->rot_mat);
     if (basis != 0) {
         matrix_mul((char *)&cam->view_mat, basis, (char *)&cam->view_mat);
     }

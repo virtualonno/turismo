@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "menu_sfx.h"
 #include <strings.h>
 #include "font_glyph.h"
@@ -93,7 +95,7 @@ void confirm_draw(void)
         int w[2];
     } rect, mask_bounds;
     int kind;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int y;
     int hp_before;
     int hp_after;
@@ -106,47 +108,28 @@ void confirm_draw(void)
     subject_kind = g_gtmenu_confirm_subject_kind;
     subject_text = g_gtmenu_confirm_subject_text;
     if (subject_kind == 0) {
-#ifdef VERSION_EU
-        draw_logo(ot, 0xc0, 0xb0);
-#else
-        draw_logo(ot, 0xc0, 0xa0);
-#endif
+        draw_logo(ot, 0xc0, 0xa0 + PAL_Y_OFFSET);
     } else if (g_gtmenu_confirm_subject_kind == 1) {
         menu_font_select(MENU_FONT_16);
         menu_font_set_color(0x808080);
         if (subject_text != 0) {
             int rem = 0x280 - menu_font_measure_text(0, (char *)subject_text);
-#ifdef VERSION_EU
-            menu_font_draw_text(ot, (short)(rem / 2), 0xc4, (char *)subject_text);
-#else
-            menu_font_draw_text(ot, (short)(rem / 2), 0xb4, (char *)subject_text);
-#endif
+            menu_font_draw_text(ot, (short)(rem / 2), 0xb4 + PAL_Y_OFFSET, (char *)subject_text);
         }
     }
     show_power_diff = g_gtmenu_confirm_show_power_diff;
     if (show_power_diff != 0) {
         power_before = get_power_before_part();
         power_after = get_power_after_part();
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
+        /* kept: pins power_after call result ahead of US/EU y layout setup in GCC 2.7.2 sched2. */
         __asm__ volatile ("");
-#ifdef VERSION_EU
-        y = 0x130;
-#else
-        y = 0x120;
-#endif
+        y = 0x120 + PAL_Y_OFFSET;
         if (power_before == power_after) {
-#ifdef VERSION_EU
-            mask_bounds.s.y0 = 0x122;
-#else
-            mask_bounds.s.y0 = 0x112;
-#endif
+            mask_bounds.s.y0 = 0x112 + PAL_Y_OFFSET;
             mask_bounds.s.x1 = 0x27f;
             mask_bounds.s.x0 = 0;
-#ifdef VERSION_EU
-            mask_bounds.s.y1 = 0x152;
-#else
-            mask_bounds.s.y1 = 0x142;
-#endif
+            mask_bounds.s.y1 = 0x142 + PAL_Y_OFFSET;
             rect = mask_bounds;
             darken_box(ot, (int)&rect, 0xff);
         } else {
@@ -205,13 +188,7 @@ void confirm_draw(void)
     if (kind == 0xe) {
         draw_current_car_name(ot);
         draw_credit_balance(ot);
-#ifdef VERSION_US
         draw_game_day(ot);
-#elif defined(VERSION_EU)
-        draw_game_day(ot);
-#else
-        draw_game_day(ot);
-#endif
     }
 }
 
@@ -233,6 +210,7 @@ static void confirm_cancel_close(void)
     confirm_close();
 }
 
+/* Handles shop confirmation button commands (buy/sell car, buy/equip part, stage prerequisites, credit/garage checks) and loads the result HTM page. */
 int confirm_command(void)
 {
     int ret = 0;

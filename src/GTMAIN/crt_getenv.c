@@ -3,15 +3,15 @@
 int crt_getenv(int name)
 {
     int len;
-    int v2;
-    int v3;
+    int entry;
+    int val_ptr;
 
     len = crt_strlen(name);
-    v2 = crt_env_find(name, len);
-    if (v2 != 0) {
-        v3 = v2 + len + 1;
+    entry = crt_env_find(name, len);
+    if (entry != 0) {
+        val_ptr = entry + len + 1;
     } else {
-        v3 = 0;
+        val_ptr = 0;
     }
-    return v3;
+    return val_ptr;
 }

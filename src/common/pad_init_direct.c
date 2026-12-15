@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 #include "pad_mgr.h"
 #include "pad_input.h"
@@ -5,7 +6,7 @@
 void PadInitDirect(unsigned char *port1, unsigned char *port2);
 void PadStartCom(void);
 
-#ifdef PROGRAM_GTOS
+#if GT_PROG_GTOS
 void pad_sys_init(void)
 #else
 void pad_init_direct(void)

@@ -7,7 +7,6 @@
 struct SetupPage {
     signed char count;
     signed char selected;
-    unsigned char after_selected_padding[2];
     struct ScrollMenuItem *items;
     char *title, *front, *rear;
     signed char select_count;

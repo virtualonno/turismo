@@ -1,26 +1,27 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 
 void transmission_choice_update(void)
 {
     int choice;
-    int v2;
-    int v3;
+    int countdown;
+    int selected_gear;
 
     choice = choice_box_update_input();
     if ((unsigned int)(choice < 2) != 0 && choice >= 0) {
         *(char *)&g_gtmain_prestart_gear_select = 0;
         play_race_sfx(4);
     } else {
-        v2 = start_countdown_seconds;
-        if (v2 == 0) {
+        countdown = start_countdown_seconds;
+        if (countdown == 0) {
             *(char *)&g_gtmain_prestart_gear_select = 0;
         }
     }
-    v3 = g_gtmain_footer_choice_index;
-    set_player_transmission((unsigned char)(v3 != 0));
+    selected_gear = g_gtmain_footer_choice_index;
+    set_player_transmission((unsigned char)(selected_gear != 0));
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern const char k_gtmain_hud_at_label[];
 extern const char k_gtmain_hud_mt_label[];
 #else

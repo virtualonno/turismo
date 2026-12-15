@@ -4,7 +4,6 @@
 
 extern short g_gtmain_west_setup_stab_front;
 extern unsigned char g_gtmain_west_setup_stab_flags[];
-extern unsigned char k_gtmain_car_part_slot_offsets[];
 extern short g_gtmain_tune_active_slot_index;
 extern unsigned char *g_gtmain_tune_car_setup_ptr;
 extern int g_gtmain_tune_car_parts_ptr;

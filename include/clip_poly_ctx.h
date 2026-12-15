@@ -14,7 +14,6 @@ typedef struct {
             short x;
             short y;
             short z;
-            short pad;
         } s;
         unsigned int w[2];
     } pos;
@@ -32,21 +31,20 @@ typedef struct {
 } FrustumClipVert;
 
 typedef struct ClipPolyCtx {
-    int before_near_z_padding[2];
+    unsigned char pad_0[8];
     unsigned short near_z;
-    unsigned short after_near_z_padding;
     int far_color[3];
-    int before_geom_screen_padding[2];
+    unsigned char pad_1[8];
     unsigned short geom_screen;
     unsigned short dqa;
     int dqb;
-    int before_mv_tr_padding[11];
+    unsigned char pad_2[44];
     int mv_tr[3];
     int mv_mat[5];
     int light_mat[5];
     int color_mat[5];
     ClipColor color;
-    int pad_a0;
+    unsigned char pad_3[4];
     unsigned short clut;
     unsigned short tpage;
     void *ot;
@@ -56,7 +54,6 @@ typedef struct ClipPolyCtx {
     short vert_count;
     unsigned short clip_or;
     short cross_budget;
-    short pad_be;
     FrustumClipVert **list_in;
     FrustumClipVert **list_out;
     FrustumClipVert *vert_pool;

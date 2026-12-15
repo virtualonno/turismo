@@ -89,8 +89,6 @@ int mc_close_file(void)
     return 0;
 }
 
-int mc_close_file();
-int mc_poll_events_gtmenu(int mode);
 int mc_decode_event_status(int ev_bits);
 
 static int mc_step_state(void)
@@ -122,6 +120,7 @@ static int mc_step_state(void)
     case MC_FSM_IDLE:
         _card_info(g_gtmenu_mc_active_channel);
         state = MC_FSM_INFO;
+        /* fallthrough */
     default:
         status = MC_STATUS_BUSY;
         break;
@@ -167,15 +166,15 @@ static int mc_step_state(void)
     return state;
 }
 
-static int mc_step_state();
+static int mc_step_state(void);
 int mc_poll_state_gtmenu(void)
 {
     int state;
-    unsigned int v2;
+    unsigned int port_state;
 
     state = mc_step_state();
-    v2 = *(unsigned short *)&g_mc_port_state;
-    if (state == 3 && v2 == 1) {
+    port_state = *(unsigned short *)&g_mc_port_state;
+    if (state == 3 && port_state == 1) {
         state = mc_step_state();
     }
     return state;
@@ -202,7 +201,7 @@ int mc_wait_idle_gtmenu(void)
     return *(unsigned short *)&g_mc_port_state;
 }
 
-int mc_format_card(void)
+int mc_start_format(void)
 {
     int path;
     int path_buf[8];
@@ -229,19 +228,19 @@ static int mc_erase_file(int filename)
 static int mc_rename_file(int old_name, int new_name)
 {
     int old_path;
-    int v2;
+    int new_path;
     int old_path_buf[8];
     int new_path_buf[8];
 
     mc_poll_events_gtmenu(MC_POLL_NOWAIT);
     old_path = (int)mc_format_path_gtmenu((char *)&old_path_buf, (char *)old_name);
-    v2 = (int)mc_format_path_gtmenu((char *)&new_path_buf, (char *)new_name);
-    rename(old_path, v2);
+    new_path = (int)mc_format_path_gtmenu((char *)&new_path_buf, (char *)new_name);
+    rename(old_path, new_path);
     *(short *)&g_gtmenu_mc_fsm_state = MC_FSM_RENAME;
     return MC_FSM_RENAME;
 }
 
-int mc_read_blocks(int filename, int buf, int start_block, int block_count)
+int mc_start_read_blocks(int filename, int buf, int start_block, int block_count)
 {
     int r = MC_FSM_IDLE;
     int fd = mc_open_file_gtmenu(filename, 0x8001);
@@ -265,7 +264,7 @@ static long mc_read_raw_sector_gtmenu(long block, unsigned char *buf)
     return _card_read(chan, block, buf);
 }
 
-int mc_write_blocks(int filename, int buf, int start_block, int block_count)
+int mc_start_write_blocks(int filename, int buf, int start_block, int block_count)
 {
     int r = MC_FSM_IDLE;
     int fd = mc_open_file_gtmenu(filename, 0x8002);

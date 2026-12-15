@@ -321,7 +321,7 @@ void free_page_table(PageTable *table)
 /* Find the menu page's link under a point: rect links first, then each link
    area group's areas. Returns the link's href, or null. */
 struct LinkRect {
-    int before_next_padding;
+    unsigned char pad_0[4];
     struct LinkRect *next;
     char href[32];
     RECT rect;

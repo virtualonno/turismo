@@ -22,7 +22,7 @@ enum SliderScroll {
 typedef struct SettingSliderList {
     signed char count;
     signed char cursor;
-    signed char after_cursor_padding[2];
+    signed char pad_0[2];
     SettingSlider *items;
     signed char visible;      /* rows shown at once */
     signed char prev_cursor;

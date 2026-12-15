@@ -7,7 +7,6 @@
 #include "gtos_internal.h"
 
 unsigned int calc_edc(const unsigned char *buf, unsigned int len);
-int spu_set_transfer_addr(int addr);
 void spu_set_transfer_mode(int mode);
 
 /* Loads and validates the persistent session state block stored in SPU RAM. */

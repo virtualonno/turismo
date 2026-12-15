@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gtos_internal.h"
 
 extern int g_gtos_preview_movie_delay;
@@ -25,7 +26,7 @@ void course_movie_restart(void)
     movie_start();
 }
 
-#ifndef VERSION_US
+#if !GT_LOCALE_US
 enum {
     COURSE_MOVIE_READY = 0,
     COURSE_MOVIE_BUSY = 1,
@@ -35,8 +36,8 @@ enum {
 
 extern unsigned short g_gtos_course_movie_vram_xy_jp[];
 extern char g_gtos_preview_movie_dec_buf[];
-void course_movie_restart();
-int movie_poll_status();
+void course_movie_restart(void);
+int movie_poll_status(void);
 void movie_vlc_then_decode(int x, int y);
 
 void course_movie_update(void)

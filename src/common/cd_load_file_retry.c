@@ -1,10 +1,10 @@
 /* Reads a file from the CD, retrying until the read succeeds or fails for want of memory (errno 12). */
 #include "gt_crt.h"
 
-void *cd_load_file(char *path, void *buf, int size, int out_len);
+void *cd_load_file(char *path, void *buf, unsigned int size, unsigned int out_len);
 void cd_load_retry_hook(void);
 
-void *cd_load_file_retry(char *path, void *buf, int size, int out_len)
+void *cd_load_file_retry(char *path, void *buf, unsigned int size, unsigned int out_len)
 {
     void *result;
 

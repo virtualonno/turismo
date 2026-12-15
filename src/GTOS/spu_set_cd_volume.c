@@ -1,5 +1,6 @@
+#include "gt_config.h"
 #include "psx_hw.h"
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 short cd_audio_volume = 0x7fff;
 unsigned char cd_last_intr = 0;
 unsigned char g_gtos_cd_subrequest_state = 0;
@@ -23,6 +24,7 @@ void spu_set_cd_volume(int shift)
     int v;
 
     v = cd_audio_volume;
+    /* kept: under o2_hf (-O2), loop-note boundary blocks cse2 from folding SPU_REG_BASE+offset (+2 insns). */
     do {
         spu = (short *)SPU_REG_BASE;
     } while (0);
@@ -31,7 +33,7 @@ void spu_set_cd_volume(int shift)
     spu[SPU_REG_CDVOL_R] = v;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 asm("\t.globl\tg_gtos_cd_last_intr_alias\n"
     "g_gtos_cd_last_intr_alias = cd_last_intr\n"
     "\t.globl\tg_gtos_stream_dat_base_lba\n"

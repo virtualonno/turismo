@@ -1,6 +1,8 @@
+#include "gt_config.h"
 #include "car_physics.h"
 #include "engine_curve.h"
 #include "gt_phys_math.h"
+#include "gt_render.h"
 #include "gtmain_internal.h"
 
 void car_set_physics_mode(CarCfg *cfg, int mode);
@@ -29,7 +31,8 @@ void car_set_drive_modes(CarPhys *car, int physics_mode, int control_mode, int t
     }
 }
 
-#define FMUL_I(a, b) ({ long long _p = (long long)(int)(a) * (int)(b); if (_p < 0) _p += 4095; (int)(_p >> 12); })
+#define FMUL_I(a, b) ({ long long _p_fmi = (long long)(int)(a) * (int)(b); if (_p_fmi < 0) _p_fmi += 4095; (int)(_p_fmi >> 12); })
+#define FMUL_I_INNER(a, b) ({ long long _p_fmi_in = (long long)(int)(a) * (int)(b); if (_p_fmi_in < 0) _p_fmi_in += 4095; (int)(_p_fmi_in >> 12); })
 
 typedef struct {
     CurveSamples hdr;
@@ -98,7 +101,6 @@ typedef struct CarParam {
     short half_track_f;
     short half_track_r;
     unsigned char physics_mode;
-    unsigned char pad_1d;
     short cg_track_ratio;
     short cg_wheelbase_ratio;
     short ride_height;
@@ -117,7 +119,7 @@ typedef struct CarParam {
     int pitch_lever_inv_inertia_r;
     int roll_lever_inv_inertia_f;
     int roll_lever_inv_inertia_r;
-    unsigned char eng[176];
+    EngineCurve eng;
     SuspSpec front;
     SuspSpec rear;
     int top_speed;
@@ -140,10 +142,7 @@ typedef struct CarParam {
     int axle_midpoint_offset;
     short camber_f;
     short camber_r;
-    unsigned char gear[100];
-    short front_tire_radius;
-    short rear_tire_radius;
-    unsigned char before_brake_padding[56];
+    Transmission gear;
     int front_brake_torque;
     int rear_brake_torque;
     int handbrake_torque;
@@ -162,7 +161,7 @@ typedef struct CarParam {
     short rear_tire_slip_heat;
 } CarParam;
 
-extern unsigned char g_gtmain_front_tire_grip_mult[];
+extern unsigned char g_gtmain_front_tire_grip_mult[4];
 static unsigned char g_gtmain_rear_tire_grip_mult[12] = { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
 
 /* Boost and tuning bytes share this 16-byte record: byte +2 is AI rubberband mode,
@@ -187,6 +186,7 @@ static inline int percent_to_fixed(int x) { return (x << 12) / 100; }
 static inline int fiftieths_to_fixed(int x) { return (x << 12) / 50; }
 static inline int per_six_hundred_to_fixed(int x) { return (x << 12) / 600; }
 
+/* Converts millimeter car specs and lookup tables into Q12 chassis geometry, axle weight ratios, tire slip curves, and aero constants. */
 void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int update_speed_limit, int physics_mode)
 {
     int i;
@@ -233,8 +233,8 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int update_spee
         p->height = 8192;
     }
 
-    engine_build_torque_curve(s, p->eng, (void *)update_speed_limit);
-    car_build_transmission(s, p->gear, p->eng, update_speed_limit);
+    engine_build_torque_curve(s, &p->eng, (void *)(long)update_speed_limit);
+    car_build_transmission((TransmissionCarSpec *)s, &p->gear, &p->eng, update_speed_limit);
 
     s->front_slip_angle_x[0] = 0;
     s->front_slip_angle_grip[0] = 0;
@@ -416,9 +416,9 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int update_spee
     p->rear_camber_grip_curve.y_ptr = p->rear_camber_grip_curve.ys;
 
     area = FMUL(p->width, p->height);
-    p->drag_k = FMUL_I(area, FMUL_I(g_gtmain_air_density_q12 / 2, (s->drag_coefficient << 12) / 100));
-    p->downforce_k_f = FMUL_I(area, FMUL_I(g_gtmain_air_density_q12 / 2, (s->downforce_f << 12) / 100));
-    p->downforce_k_r = FMUL_I(area, FMUL_I(g_gtmain_air_density_q12 / 2, (s->downforce_r << 12) / 100));
+    p->drag_k = FMUL_I(area, FMUL_I_INNER(g_gtmain_air_density_q12 / 2, (s->drag_coefficient << 12) / 100));
+    p->downforce_k_f = FMUL_I(area, FMUL_I_INNER(g_gtmain_air_density_q12 / 2, (s->downforce_f << 12) / 100));
+    p->downforce_k_r = FMUL_I(area, FMUL_I_INNER(g_gtmain_air_density_q12 / 2, (s->downforce_r << 12) / 100));
     p->drag_k += (p->downforce_k_r + p->downforce_k_f) / 10;
 
     p->front_brake_torque = (s->front_brake_torque * 1605640) / 4096;
@@ -551,10 +551,10 @@ void car_build_physics_params(CarParam *p, CarSpec *s, int mode, int update_spee
         p->rear.static_comp = -(((long long)(disc - k1) << 12) / (k2 * 2));
     }
 
-    p->front.ride_offset = p->front_tire_radius - p->ride_height_f + p->front.static_comp;
-    p->rear.ride_offset = p->rear_tire_radius - p->ride_height_r + p->rear.static_comp;
-    p->front.min_comp = p->front.ride_offset - p->front_tire_radius;
-    p->rear.min_comp = p->rear.ride_offset - p->rear_tire_radius;
+    p->front.ride_offset = p->gear.tire_radius[0] - p->ride_height_f + p->front.static_comp;
+    p->rear.ride_offset = p->gear.tire_radius[1] - p->ride_height_r + p->rear.static_comp;
+    p->front.min_comp = p->front.ride_offset - p->gear.tire_radius[0];
+    p->rear.min_comp = p->rear.ride_offset - p->gear.tire_radius[1];
     p->front.max_comp = ((long long)p->front.preload << 12) / p->front.k_spring;
     p->rear.max_comp = ((long long)p->rear.preload << 12) / p->rear.k_spring;
 
@@ -632,7 +632,7 @@ int car_place(CarPhys *car, int sector, int x, int z, int sin, int cos)
     CarCfg *cfg;
 
     car->course_sector = sector;
-    h = probe_course_surface(x, z, 0x64000, &car->course_sector);
+    h = probe_course_surface(x, z, 0x64000, (unsigned int *)&car->course_sector);
     car->pos[0] = x;
     car->pos[1] = z;
     car->pos[2] = h + car->cfg.ride_height;
@@ -648,7 +648,7 @@ int car_place(CarPhys *car, int sector, int x, int z, int sin, int cos)
     build_euler_basis(car->axis_x, car->axis_y, car->axis_z, car->pitch, car->roll, car->yaw);
     cfg = &car->cfg;
     if (car->state == CAR_PLACE_STATE_PARKED) {
-        oval_track_frame_set(car->pos, car->axis_x, car->axis_y);
+        oval_track_frame_set(car->pos, (unsigned short *)car->axis_x, (unsigned short *)car->axis_y);
     }
     update_wheel_offsets(car);
 
@@ -737,7 +737,7 @@ void car_reset(CarPhys *car)
     int j;
     int k;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     unsigned short scale = g_gtmain_ai_handicap_global_scale;
 #else
     unsigned short scale = 0x1000;

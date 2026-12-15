@@ -19,9 +19,9 @@ void *get_carcode_entry(int index)
 static char g_gtmenu_carinf_file_path_buf[16];
 char *crt_getenv_csv_field(const char *name, int idx, char *out);
 
-int carinf_filename(void)
+char *carinf_filename(void)
 {
-    return crt_getenv_csv_field((int)k_gtmenu_carinf_filename, 0, (int)g_gtmenu_carinf_file_path_buf);
+    return crt_getenv_csv_field(k_gtmenu_carinf_filename, 0, g_gtmenu_carinf_file_path_buf);
 }
 
 int carinf_size(void)

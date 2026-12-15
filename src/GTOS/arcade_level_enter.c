@@ -31,7 +31,7 @@ int arcade_level_return(void)
 struct MenuHdr;
 extern char g_gtos_machine_select_screen[];
 int machine_select_items[12] = { 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0 };
-struct MenuList g_gtos_machine_select_list = { 4, 0, 256, 48, 0, (char *)machine_select_items, 0, 0, 0, 0 };
+struct MenuList g_gtos_machine_select_list = { 4, 0, 256, 48, { 0, 0 }, (char *)machine_select_items, 0, 0, 0, 0 };
 
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 

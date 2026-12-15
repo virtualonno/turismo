@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 #include "replay_session_state.h"
 #include "lap_times.h"
@@ -58,11 +59,11 @@ void commit_replay_times(void)
 
 void race_finish_update(void);
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define start_countdown_frames g_gtmain_us_countdown_frames
 #define start_countdown_seconds g_gtmain_us_countdown_secs
 #define g_gtmain_race_bgm_track_id g_gtmain_us_race_bgm_track
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define start_countdown_frames g_gtmain_eu_countdown_frames
 #define start_countdown_seconds g_gtmain_eu_countdown_secs
 #define g_gtmain_race_bgm_track_id g_gtmain_eu_race_bgm_track
@@ -99,11 +100,6 @@ void tick_start_countdown(void)
 extern char g_gtmain_car_slots[];
 
 void camera_set_mode(void *car, RaceCamera *cam, unsigned int mode);
-void championship_finish_update(void);
-void special_event_finish_update(void);
-void arcade_finish_update(void);
-void time_attack_finish_update(void);
-void battle_finish_update(void);
 
 enum {
     RACE_UPD_PHASE_RUNNING = 0,
@@ -152,12 +148,7 @@ void race_finish_update(void)
 
 /* Race sound for the frame: pausing stops the XA track and the cars' sounds, resuming restarts
    them; while running, the XA track restarts when xa_poll returns 0 and the cars' audio updates. */
-void restart_xa_track(void);
-void init_car_engines(void);
-void stop_car_sounds(void);
-void update_all_car_audio(void);
 void xa_stop(int wait);
-int xa_poll(void);
 
 void update_race_audio(int was_paused, int paused)
 {
@@ -180,14 +171,6 @@ void update_race_audio(int was_paused, int paused)
 
 extern char g_gtmain_p2_camera_state[];
 void camera_update(RaceCamera *cam);
-void update_race_cars(void);
-void update_player_pads(void);
-void update_license_screen(void);
-void stop_all_pad_vibration(void);
-void update_pause_menu(void);
-void update_race_timers(void);
-void update_smoke_particles(void);
-void race_hud_overlay_update(void);
 
 void race_update(void)
 {

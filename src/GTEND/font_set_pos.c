@@ -68,24 +68,24 @@ void font_select(int font)
 
     switch (font) {
     case GTEND_FONT_6PX:
-        glyphs = font0_glyphs;
+        glyphs = (char *)font0_glyphs;
         kerns = font0_kerns;
         w = 6;
         break;
     case GTEND_FONT_8PX:
-        glyphs = font1_glyphs;
+        glyphs = (char *)font1_glyphs;
         kerns = font1_kerns;
         clut += 0x40;
         w = 8;
         break;
     case GTEND_FONT_12PX:
-        glyphs = font2_glyphs;
+        glyphs = (char *)font2_glyphs;
         kerns = font2_kerns;
         clut += 0x80;
         w = 12;
         break;
     case GTEND_FONT_24PX:
-        glyphs = font3_glyphs;
+        glyphs = (char *)font3_glyphs;
         kerns = font3_kerns;
         clut += 0xc0;
         w = 24;

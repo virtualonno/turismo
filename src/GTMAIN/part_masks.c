@@ -23,23 +23,24 @@ void set_part_masks(void)
 
 void set_car_part(int category, int part)
 {
+    struct CarParts **rec = &g_gtmain_tune_car_record_ptr;
     int offset;
 
-    *(short *)(*(int *)(char *)&g_gtmain_tune_car_record_ptr + (k_gtmain_car_part_slot_offsets - 15)[category]) = part;
+    *(short *)(void *)((char *)*rec + (k_gtmain_car_part_slot_offsets - 15)[category]) = part;
     if (category != 0x1b) {
         if (category == 0x23) {
             offset = k_gtmain_car_part_slot_offsets[12];
-            *(short *)(*(int *)(char *)&g_gtmain_tune_car_record_ptr + offset) = 0;
+            *(short *)(void *)((char *)*rec + offset) = 0;
         }
     } else {
         offset = k_gtmain_car_part_slot_offsets[20];
-        *(short *)(*(int *)(char *)&g_gtmain_tune_car_record_ptr + offset) = 0;
+        *(short *)(void *)((char *)*rec + offset) = 0;
     }
 }
 
 struct CarParts;
-int gtmain_part_fits_car(int car_id, int category, int part, int db);
-int part_owned_bits(int owned, int category);
+struct DbHdr;
+int gtmain_part_fits_car(int car_id, int category, int part, struct DbHdr *db);
 
 int check_part(char *setting, int category)
 {
@@ -52,7 +53,7 @@ int check_part(char *setting, int category)
 
     if (g_gtmain_tune_car_record_ptr->special_model != 0 && category != PART_TABLE_TIRES)
         return 0;
-    part = *(unsigned short *)(setting + (k_gtmain_car_part_slot_offsets - 15)[category]);
+    part = *(unsigned short *)(void *)(setting + (k_gtmain_car_part_slot_offsets - 15)[category]);
     if (part == 0)
         return 0;
     owned = part_owned_bits(g_gtmain_tune_owned_parts_ptr, category);
@@ -63,7 +64,7 @@ int check_part(char *setting, int category)
     if (!have) {
         printf(" no item\n");
         result = -2;
-    } else if (gtmain_part_fits_car(*(unsigned short *)g_gtmain_tune_car_record_ptr & 0xfff, category, part, (int)g_gtmain_car_param_db_buf) == 0) {
+    } else if (gtmain_part_fits_car(g_gtmain_tune_car_record_ptr->setup.car_id & 0xfff, category, part, (struct DbHdr *)g_gtmain_car_param_db_buf) == 0) {
         printf(" can't equipment!!! \n");
         result = -3;
     } else {

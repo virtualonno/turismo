@@ -5,6 +5,7 @@
 #include "video.h"
 #include "video_mode_info.h"
 #include "gtmain_internal.h"
+#include "region.h"
 
 extern VideoModeInfo k_gtmain_video_mode_table[];
 
@@ -40,12 +41,7 @@ void video_set_mode(int video_flags)
             ds->disp[i].isinter = 1;
         }
         if (video_flags & 0x20) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-            if (mode == 7 || mode == 37)
-#else
-            if (mode == 6)
-#endif
-            {
+            if (IS_SCREEN_Y_16_MODE(mode)) {
                 ds->disp[i].screen.y = 16;
             } else {
                 ds->disp[i].screen.y = 24;

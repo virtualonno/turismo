@@ -16,9 +16,9 @@ struct IntBox {
 };
 
 extern char g_gtmain_car_slots[];
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern short g_gtmain_us_countdown_secs;
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern short g_gtmain_eu_countdown_secs;
 #endif
 
@@ -46,11 +46,11 @@ void draw_race_cars(RaceCarRenderPass *dest)
     for (i = 0; i < g_gtmain_active_car_count; i++, car++) {
         if (car->flags & 1) {
             if (car->driver == 3) {
-#if defined(VERSION_US)
+#if GT_LOCALE_US
                 if (g_gtmain_us_countdown_secs != 0) {
                     continue;
                 }
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
                 if (*(short *)&g_gtmain_eu_countdown_secs != 0) {
                     continue;
                 }
@@ -58,7 +58,7 @@ void draw_race_cars(RaceCarRenderPass *dest)
                 if ((race_display++ & 1) == 0) {
                     continue;
                 }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
                 if (g_gtmain_ghost_visibility_flag != 0) {
                     continue;
                 }
@@ -78,7 +78,7 @@ void draw_race_cars(RaceCarRenderPass *dest)
 
 struct MirrorCarRenderInput {
     struct MirrorCarRenderInput *next;
-    char before_dist_padding[0x894];
+    char pad_0[0x894];
     unsigned int dist;
 };
 
@@ -131,18 +131,18 @@ CarSlot *find_car_by_rank(int rank)
 /* A replay header in the session settings, laid out as the one init_replay_header fills. */
 
 struct GhostReplayHead {
-    char before_course_padding[0x194];
+    char pad_1[0x194];
     unsigned short course;
-    char before_mode_padding[0x330 - 0x196];
+    char pad_2[0x330 - 0x196];
     unsigned short mode;        /* the session's mode and sub-mode bytes */
-    char before_car_count_padding[4];
+    char pad_3[4];
     unsigned char car_count;
     unsigned char lap_limit;
 };
 
 extern char g_gtmain_session_settings[];
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define GHOST_REPLAY_HEAD_OFFSET 0x2440
 #else
 #define GHOST_REPLAY_HEAD_OFFSET 0x243C

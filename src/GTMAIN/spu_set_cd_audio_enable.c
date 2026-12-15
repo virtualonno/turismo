@@ -8,6 +8,7 @@ void spu_set_cd_audio_enable(int en)
     unsigned int out;
 
     spu = (unsigned short *)SPU_REG_BASE;
+    /* kept: under o2_hf (-O2), loop-note boundary blocks cse2 from folding SPU_REG_BASE+offset (+2 insns). */
     do {
         en = en != 0;
     } while (0);

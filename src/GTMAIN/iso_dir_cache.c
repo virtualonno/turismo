@@ -14,7 +14,6 @@ signed char g_gtmain_iso_walk_state = 0;
 asm("\t.globl\tg_gtmain_cd_sector_dest_ptr\n"
     "g_gtmain_cd_sector_dest_ptr = g_gtmain_iso_active_sector_buf\n");
 void iso_dir_cache_reset(void);
-void *iso_find_dir_entry(char *, int, unsigned char *);
 
 int iso_dir_walk_sector_cb(void)
 {
@@ -40,6 +39,7 @@ int iso_dir_walk_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == 1) {
+                    /* kept: loop-note boundary stops GCC 2.7.2 CSE/sched from merging sector walk (+7 insns). */
                     do {
                         int lba = p->root.lba;
                         ent = g_gtmain_iso_root_dir_buf;
@@ -71,6 +71,7 @@ int iso_dir_walk_sector_cb(void)
                 *dst = 0;
                 ent = iso_find_dir_entry(name, 1, buf);
                 if (ent != 0) {
+                    /* kept: loop-note boundary keeps LBA store separate from active_sector_buf setup. */
                     do {
                         g_gtmain_cd_read_lba = ((DirRec *)ent)->lba;
                     } while (0);
@@ -79,6 +80,7 @@ int iso_dir_walk_sector_cb(void)
                 }
             }
         }
+        /* fallthrough */
     default:
         state = ISO_WALK_IDLE;
         ret = 1;
@@ -99,16 +101,14 @@ void iso_dir_cache_reset(void)
    ISO sector buffer, walking each sector with the directory callback. */
 
 asm("\t.extern\tg_gtmain_cd_sector_dest_ptr, 4\n");
-extern unsigned char *g_gtmain_cd_sector_dest_ptr;
-void cd_read_start_lba(int start_lba);
+extern void *g_gtmain_cd_sector_dest_ptr;
 int iso_dir_walk_sector_cb(void);
-int cd_set_sector_cb(int callback);
 
 void cd_dir_load_start(void)
 {
     g_gtmain_iso_walk_state = ISO_WALK_PVD;
     g_gtmain_cd_sector_dest_ptr = g_iso_sector_buf;
-    cd_set_sector_cb((int)iso_dir_walk_sector_cb);
+    cd_set_sector_cb(iso_dir_walk_sector_cb);
     cd_read_start_lba(0x10);
 }
 

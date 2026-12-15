@@ -1,9 +1,10 @@
 /* Text drawing: each character centred in a cell of fixed pitch. */
+#include "gt_config.h"
 #include "gtos_internal.h"
 
 const char char_text[2] = " ";
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 
 void draw_text_spaced(int ot, int x, int y, char *text, int pitch, int font)
 {
@@ -32,7 +33,7 @@ int time_has_hours(char *text)
 
 /* Time text: draws a time string one character at a time, digits and separators
    at their own advances. */
-extern const char char_text[];
+extern const char char_text[2];
 static char time_steps[12] = { 8, 8, 4, 8, 8, 4, 8, 8, 8, 0, 0, 0 };
 static char time_steps_hours[12] = { 8, 8, 8, 8, 4, 8, 8, 4, 8, 8, 8, 0 };
 static char time_offset_steps[12] = { 9, 8, 5, 9, 8, 5, 9, 9, 9, 0, 0, 0 };
@@ -89,7 +90,7 @@ static void draw_time_offset(int ot, int x, int y, unsigned char *str)
 #include "gtos_internal.h"
 /* Sprite drawing: one TextureSprite as an unscaled SPRT with its texture page. */
 
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void *add_tpage_prim(void *ot, unsigned short mode);
 
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade)
 {
@@ -105,8 +106,8 @@ void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade
     int w = (scale * sprite->w) >> 7;
     unsigned int uv = sprite->uvclut;
     int h = (scale * sprite->h) >> 7;
-    struct PolyFT4 **pp = &g_gpu_pkt_ptr;
-    struct PolyFT4 *p = *pp;
+    void **pp = &g_gpu_pkt_ptr;
+    struct PolyFT4 *p = (struct PolyFT4 *)*pp;
     unsigned int shade = (unsigned char)shade_in;
     unsigned int u0, tv0;
     unsigned int ot_next;
@@ -130,14 +131,14 @@ void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade
     p->uv1 = ((u0 + sprite->w - 1) & 0xff) | (tv0 << 8) | (sprite->tpage << 16);
     p->uv2 = u0 | (((tv0 + sprite->h - 1) & 0xff) << 8);
     p->uv3 = ((u0 + sprite->w - 1) & 0xff) | (((tv0 + sprite->h - 1) & 0xff) << 8);
-    p8 = (unsigned int)p << 8;
+    p8 = (unsigned int)((unsigned long)p << 8);
     LWL_OFF(ot_next, ot + 2, 0);
     SWL_OFF(p8, ot, 2);
     SWL_OFF(ot_next, p, 2);
     *pp = p + 1;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "font_text_width.inc"
 #endif
 

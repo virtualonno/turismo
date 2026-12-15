@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "engine_curve.h"
 #include "gt_phys_math.h"
 #include "car_physics.h"
@@ -86,7 +87,7 @@ int car_engine_torque(CarPhys *arg)
 /* Chooses a car's next gear: by road speed, engine rpm and driven-wheel spin
  * when the gearbox is automatic, or from the shift input when it is manual. */
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 static __inline__ int auto_shift(CarPhys *car, signed char *ctrl, int hold_shift)
 #else
 static __inline__ int auto_shift(CarPhys *car, signed char *ctrl)
@@ -117,7 +118,7 @@ static __inline__ int auto_shift(CarPhys *car, signed char *ctrl)
     if (car->clutch_state != 1) {
         return -1;
     }
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     if (hold_shift != 0) {
         return -1;
     }
@@ -170,6 +171,7 @@ static __inline__ int auto_shift(CarPhys *car, signed char *ctrl)
                     return next_gear;
                 }
             }
+                /* fallthrough */
             case DRIVETRAIN_FRONT:
             case DRIVETRAIN_4WD_FRONT: {
                 int peak = cfg->drive_peak_slip_f;
@@ -222,7 +224,7 @@ static __inline__ int manual_shift(CarPhys *car, signed char *ctrl)
 /* ctrl is the car's control bytes in the scratchpad: [0] asks for reverse
  * (gear 0), [2] is the shift input, positive up and negative down. Returns
  * the gear to select, or -1 to keep the current one. */
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 int car_select_gear(CarPhys *car, signed char *ctrl, int hold_shift)
 #else
 int car_select_gear(CarPhys *car, signed char *ctrl)
@@ -245,7 +247,7 @@ int car_select_gear(CarPhys *car, signed char *ctrl)
     }
     switch (mode) {
     case 0:
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
         return auto_shift(car, ctrl, hold_shift);
 #else
         return auto_shift(car, ctrl);

@@ -17,10 +17,10 @@ void player_pad_update(PadState *pad, unsigned char *buf);
 int read_pad0_state(void)
 {
     int raw_buf;
-    int v2;
+    int pad_state;
 
     raw_buf = pad_raw_buffer(0);
-    v2 = (int)&g_gtos_title_pad_state;
-    player_pad_update((PadState *)v2, (unsigned char *)raw_buf);
-    return v2;
+    pad_state = (int)&g_gtos_title_pad_state;
+    player_pad_update((PadState *)pad_state, (unsigned char *)raw_buf);
+    return pad_state;
 }

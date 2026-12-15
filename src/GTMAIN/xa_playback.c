@@ -5,10 +5,7 @@
 
 /* XA streaming: play the set range from its start, restarting a stream already running. */
 
-int xa_can_start(int state);
 int cd_poll_disc_ready(void);
-void xa_set_cd_callbacks(void);
-int xa_send_filter(void);
 
 void xa_play(void)
 {
@@ -37,7 +34,6 @@ void xa_play(void)
 
 /* XA streaming: start the stream from the current read position unless it is already reading. */
 
-int cd_check_xa_status(int issue_poll);
 
 void xa_resume(void)
 {

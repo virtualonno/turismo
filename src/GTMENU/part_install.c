@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_db.h"
 #include "car_list.h"
 #include "car_setup.h"
@@ -10,10 +11,10 @@
 struct WeightStagePartEntry {
     unsigned char a;
     unsigned char b;
-    char pad[18];
+    char pad_0[18];
 };
 struct WeightStagePartTable {
-    char pad[24];
+    char pad_1[24];
     struct WeightStagePartEntry items[1];
 };
 
@@ -30,7 +31,6 @@ int part_weight_stage(short idx)
 /* Formats a tuning part's display name, optionally prefixed with the current car's name. */
 
 void *garage_get_car(int slot_index);
-int garage_get_current_car(void);
 int get_racing_mod_color(void);
 #define GET_RACING_MOD_COLOR get_racing_mod_color
 void set_part_settings(TuneCar *settings, int table, void *data);
@@ -106,7 +106,7 @@ int part_install_purchased(CarListItem *part)
         if (car->parts[TUNE_SLOT_RACING_MOD] != 0) {
             return -1;
         }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
         if (part_weight_stage((short)(car->parts[TUNE_SLOT_WEIGHT_RED] - 1)) < 3) {
             return -4;
         }
@@ -114,7 +114,7 @@ int part_install_purchased(CarListItem *part)
         car->parts[TUNE_SLOT_RACING_MOD] = part->index + 1;
         car->car_id = (car->car_id & 0xfff) | (GET_RACING_MOD_COLOR() << 12);
         res = 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         car->parts[TUNE_SLOT_WEIGHT_RED] = 0;
         set_part_settings(car, part->list_type, part->entry.part);
 #else
@@ -138,7 +138,7 @@ int part_install_purchased(CarListItem *part)
 
 #define CARINF_CAR_TABLE 0x0d
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 static const char s_part_name_fallback[8] = "????";
 extern char *k_gtmenu_part_clutch_names[];
 extern char *k_gtmenu_part_flywheel_names[];

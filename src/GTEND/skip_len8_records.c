@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gtend_internal.h"
 #include <sys/types.h>
 #include <stdio.h>
@@ -32,12 +33,7 @@ char *skip_len8_u16_records(char *p, int count)
 
 /* Look up a disc file by path in the ISO 9660 directory and fill in its CdlFILE. */
 
-void dir_lookup_reset(void);
-void dir_lookup_start(void);
-int dir_cached_lba(char *path);
 unsigned char *dir_find_record(char *name, int is_dir, unsigned char *buf);
-int cd_poll_disc_ready(void);
-int cd_is_idle(void);
 char *path_resolve(char *dst, const char *src);
 
 int cd_find_file(char *name, CdlFILE *file)
@@ -47,7 +43,7 @@ int cd_find_file(char *name, CdlFILE *file)
     unsigned char *dir_buf;
     DirRec *rec;
     char dir[128];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     unsigned int caller;
     PSX_GET_RETURN_ADDRESS(caller);
 #endif
@@ -85,7 +81,7 @@ int cd_find_file(char *name, CdlFILE *file)
                 errno = 0;
                 return 0;
             }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             printf("CDFileQuery: %s not found, call from %08X\n", path, caller);
 #endif
             errno = 2;

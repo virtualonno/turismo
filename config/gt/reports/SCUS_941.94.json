@@ -6014,7 +6014,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "get_car_name_stub",
+          "name": "get_car_name_by_code",
           "size": 8
         }
       ],
@@ -6673,7 +6673,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "language_select_draw_us",
+          "name": "language_select_draw",
           "size": 284
         },
         {
@@ -9019,7 +9019,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "battle_2p_select_draw",
+          "name": "battle_2p_draw",
           "size": 1244
         },
         {
@@ -9216,7 +9216,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "option_draw_view_page_west",
+          "name": "option_draw_view_page",
           "size": 400
         },
         {
@@ -9231,7 +9231,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "option_screen_draw_west",
+          "name": "option_screen_draw",
           "size": 244
         },
         {
@@ -9662,7 +9662,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_setting_list_draw_us",
+          "name": "setting_load_list_draw",
           "size": 380
         },
         {
@@ -9786,7 +9786,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "setting_name_draw_us",
+          "name": "setting_name_draw",
           "size": 56
         },
         {
@@ -10327,9 +10327,9 @@
           "GTOS.EXE",
           "game"
         ],
-        "source_path": "src/GTOS/get_part_count.c"
+        "source_path": "src/GTOS/mc_exit_delay_draw.c"
       },
-      "name": "GTOS.EXE/src/GTOS/get_part_count.c"
+      "name": "GTOS.EXE/src/GTOS/mc_exit_delay_draw.c"
     },
     {
       "functions": [
@@ -25481,7 +25481,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "shell_stub_zero_us",
+          "name": "angle_diff_signed",
           "size": 88
         }
       ],
@@ -25730,7 +25730,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "garage_add_car",
+          "name": "garage_add_car_entry",
           "size": 388
         },
         {
@@ -26737,7 +26737,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "arcade_set_screen_colors",
+          "name": "page_id_to_maker_id",
           "size": 60
         },
         {
@@ -27443,7 +27443,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_draw_card_error_west",
+          "name": "vs_draw_card_error",
           "size": 384
         },
         {
@@ -27896,7 +27896,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "menu_font_kern_advance_us",
+          "name": "menu_font_kern_advance_west",
           "size": 204
         }
       ],
@@ -28830,7 +28830,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_preview_draw",
+          "name": "menu_car_preview_draw",
           "size": 1400
         },
         {
@@ -30163,7 +30163,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "add_draw_area",
+          "name": "add_draw_area_rect",
           "size": 220
         }
       ],
@@ -30917,7 +30917,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "save_load_draw_checking_us",
+          "name": "save_load_draw_checking",
           "size": 92
         },
         {
@@ -31058,7 +31058,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "save_load_recheck_card_us",
+          "name": "save_load_start_check",
           "size": 84
         },
         {
@@ -31259,7 +31259,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "apply_volume_noop_us",
+          "name": "draw_page_image_or_bg",
           "size": 728
         }
       ],
@@ -33780,7 +33780,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "model_lod_square_dists",
+          "name": "cd_set_mode",
           "size": 84
         }
       ],
@@ -35769,12 +35769,12 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_glyph_16_us",
+          "name": "draw_glyph_16",
           "size": 376
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_glyph_12_us",
+          "name": "draw_glyph_12",
           "size": 364
         }
       ],
@@ -35804,9 +35804,9 @@
           "GTMENU.EXE",
           "game"
         ],
-        "source_path": "src/GTMENU/draw_glyph_16_us.c"
+        "source_path": "src/GTMENU/draw_glyph.c"
       },
-      "name": "GTMENU.EXE/src/GTMENU/draw_glyph_16_us.c"
+      "name": "GTMENU.EXE/src/GTMENU/draw_glyph.c"
     },
     {
       "functions": [
@@ -38082,7 +38082,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_format_card",
+          "name": "mc_start_format",
           "size": 68
         },
         {
@@ -38097,7 +38097,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_read_blocks",
+          "name": "mc_start_read_blocks",
           "size": 164
         },
         {
@@ -38107,7 +38107,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_write_blocks",
+          "name": "mc_start_write_blocks",
           "size": 164
         },
         {
@@ -44673,7 +44673,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "get_car_name_stub",
+          "name": "get_car_name_by_code",
           "size": 88
         },
         {
@@ -48062,7 +48062,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "pause_check_pads_us",
+          "name": "pause_check_pads",
           "size": 268
         },
         {
@@ -48804,7 +48804,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_player_race_position_us",
+          "name": "draw_player_race_position",
           "size": 96
         },
         {
@@ -49229,7 +49229,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "spu_enable_audio_west",
+          "name": "spu_enable_audio",
           "size": 132
         },
         {
@@ -50327,7 +50327,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "quick_menu_car_preview_us",
+          "name": "quick_menu_car_preview",
           "size": 108
         },
         {
@@ -53580,7 +53580,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_setting_list_draw_us",
+          "name": "setting_load_list_draw",
           "size": 380
         },
         {
@@ -53704,7 +53704,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "setting_name_draw_us",
+          "name": "setting_name_draw",
           "size": 56
         }
       ],
@@ -59076,7 +59076,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "font_load_gamefont_us",
+          "name": "font_load_gamefont",
           "size": 144
         }
       ],
@@ -60951,9 +60951,9 @@
           "GTMAIN.EXE",
           "game"
         ],
-        "source_path": "src/GTMAIN/glyph_cache_draw_kanji_us.c"
+        "source_path": "src/GTMAIN/glyph_cache_kanji.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/glyph_cache_draw_kanji_us.c"
+      "name": "GTMAIN.EXE/src/GTMAIN/glyph_cache_kanji.c"
     },
     {
       "functions": [
@@ -61260,9 +61260,9 @@
           "GTMAIN.EXE",
           "game"
         ],
-        "source_path": "src/GTMAIN/glyph_cache_kanji.c"
+        "source_path": "src/common/jis_to_sjis.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/glyph_cache_kanji.c"
+      "name": "GTMAIN.EXE/src/common/jis_to_sjis.c"
     },
     {
       "functions": [

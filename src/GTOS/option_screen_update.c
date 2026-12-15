@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
 #include "gtos_internal.h"
 #include "menu_sfx.h"
 /* Option screen menus, page-carousel update, view-status editor, and choice row drawing. */
@@ -9,7 +11,7 @@
 #include "gtos_state.h"
 
 int menu_gray_color(int gray);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
@@ -24,7 +26,7 @@ struct OptionItem {
 extern OptionLabel g_gtos_opt_cfg1_items[];
 extern unsigned char g_boot_ot_buf;
 extern short g_gtos_opt_view_vol_fov_values[];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern unsigned short g_gtos_opt_view_status_limits[];
 #else
 extern unsigned char g_gtos_opt_view_status_limits[];
@@ -32,12 +34,12 @@ extern unsigned char g_gtos_opt_view_status_limits[];
 extern signed char g_gtos_opt_view_status_cursor;
 extern unsigned char g_gtos_opt_view_status_flags;
 extern struct ScrollMenu g_gtos_opt_analog_1p_menu;
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern struct ScrollMenu g_gtos_opt_analog_2p_menu_us;
 extern unsigned char g_gtos_opt_page_carousel_flags_us;
 #define OPT_ANALOG_2P_MENU g_gtos_opt_analog_2p_menu_us
 #define OPT_FLAGS g_gtos_opt_page_carousel_flags_us
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern OptionLabel g_gtos_opt_bgm_items_eu[];
 extern struct ScrollMenu g_gtos_opt_analog_2p_menu_eu;
 extern unsigned char g_gtos_opt_page_carousel_flags_eu;
@@ -45,23 +47,23 @@ extern unsigned char g_gtos_opt_page_carousel_flags_eu;
 #define OPT_FLAGS g_gtos_opt_page_carousel_flags_eu
 #else
 extern struct ScrollMenu g_gtos_opt_analog_2p_menu_jp;
-extern unsigned char g_gtos_opt_flags_or_replay_entries;
+extern unsigned char g_gtos_opt_page_carousel_flags_jp;
 #define OPT_ANALOG_2P_MENU g_gtos_opt_analog_2p_menu_jp
-#define OPT_FLAGS g_gtos_opt_flags_or_replay_entries
+#define OPT_FLAGS g_gtos_opt_page_carousel_flags_jp
 #endif
 extern struct ScrollMenu *g_gtos_opt_page_menus[];
 extern struct MenuList s_opt_page_carousel_hdr;
 extern signed char g_gtos_opt_page_carousel_anim;
 extern signed char g_gtos_option_subpage_active;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#ifdef VERSION_US
+#if GT_LOCALE_WEST
+#if GT_LOCALE_US
 #define EMPTY_REC_PTR ((char *)g_gtos_cup_event_names_us - 4)
 #else
 #define EMPTY_REC_PTR ((char *)g_gtos_cup_event_names_eu - 4)
 #endif
-int option_screen_draw_west(int screen, int x, int y, int state, int brightness);
-#ifdef VERSION_EU
+int option_screen_draw(int screen, int x, int y, int state, int brightness);
+#if GT_LOCALE_EU
 #define OPT_INIT_FN option_screen_enter
 #else
 int options_enter_us(void);
@@ -111,7 +113,7 @@ static struct OptionItem s_opt_analog_items_west[8] = {
 };
 static struct ScrollMenu s_opt_analog_1p_menu = { 8, 0, 8, 3, (struct ScrollMenuItem *)s_opt_analog_items_west, 0, 12, 4, 1, 0, 0, 0 };
 static struct ScrollMenu s_opt_analog_2p_menu_west = { 8, 0, 8, 3, (struct ScrollMenuItem *)s_opt_analog_items_west, 0, 12, 4, 1, 0, 0, 0 };
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 extern const char g_eu_bgm_s_0[], g_eu_bgm_s_1[], g_eu_bgm_s_2[], g_eu_bgm_s_3[], g_eu_bgm_s_4[], g_eu_bgm_s_5[], g_eu_bgm_s_6[], g_eu_bgm_s_7[], g_eu_bgm_s_8[], g_eu_bgm_s_9[], g_eu_bgm_s_10[], g_eu_bgm_s_11[], g_eu_bgm_s_12[], g_eu_bgm_s_13[], g_eu_bgm_s_14[], g_eu_bgm_s_15[], g_eu_bgm_s_16[], g_eu_bgm_s_17[], g_eu_bgm_s_18[], g_eu_bgm_s_19[], g_eu_bgm_s_20[], g_eu_bgm_s_21[], g_eu_bgm_s_22[], g_eu_bgm_s_23[], g_eu_bgm_s_24[], g_eu_bgm_s_25[];
 OptionLabel g_gtos_opt_bgm_items_eu[26] = {
     { 1, (char *)g_eu_bgm_s_0 },
@@ -148,7 +150,7 @@ char *g_gtos_opt_page_titles[6] = {
     g_gtos_loc_strings_buf + 0x206f, g_gtos_loc_strings_buf + 0x2086, g_gtos_loc_strings_buf + 0x1e4d,
 };
 static int s_opt_page_carousel_items_west[18] = { 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0 };
-struct MenuList s_opt_page_carousel_hdr = { 6, 0, 0xf0, 0x30, 0, (char *)s_opt_page_carousel_items_west, 0, 0, 0, 0 };
+struct MenuList s_opt_page_carousel_hdr = { 6, 0, 0xf0, 0x30, { 0, 0 }, (char *)s_opt_page_carousel_items_west, 0, 0, 0, 0 };
 #else
 struct ScrollMenu *g_gtos_opt_page_menus[5] = { &g_gtos_opt_cfg1_menu, &g_gtos_opt_view_status_menu, &g_gtos_opt_ctrl_cfg_1p_menu, 0, 0 };
 char *g_gtos_opt_page_titles[5] = {
@@ -156,10 +158,10 @@ char *g_gtos_opt_page_titles[5] = {
     g_gtos_loc_strings_buf + 0x206f, g_gtos_loc_strings_buf + 0x2086,
 };
 static int s_opt_page_carousel_items_west[15] = { 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0 };
-struct MenuList s_opt_page_carousel_hdr = { 5, 0, 0xf0, 0x30, 0, (char *)s_opt_page_carousel_items_west, 0, 0, 0, 0 };
+struct MenuList s_opt_page_carousel_hdr = { 5, 0, 0xf0, 0x30, { 0, 0 }, (char *)s_opt_page_carousel_items_west, 0, 0, 0, 0 };
 #endif
 void *g_gtos_options_screen[7] = {
-    (void *)0x200, g_gtos_loc_strings_buf + 0x1bbc, (void *)option_screen_update, (void *)option_screen_draw_west,
+    (void *)0x200, g_gtos_loc_strings_buf + 0x1bbc, (void *)option_screen_update, (void *)option_screen_draw,
     (void *)OPT_INIT_FN, (void *)menu_screen_noop, (void *)0x10,
 };
 asm("\t.globl\tg_gtos_opt_view_vol_fov_values\n"
@@ -238,7 +240,7 @@ char *g_gtos_opt_page_titles[5] = {
     g_gtos_strings_jp + 0x1814, g_gtos_strings_jp + 0x1828,
 };
 static int s_opt_page_carousel_items_jp[15] = { 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0 };
-struct MenuList s_opt_page_carousel_hdr = { 5, 0, 0xd0, 0x30, 0, (char *)s_opt_page_carousel_items_jp, 0, 0, 0, 0 };
+struct MenuList s_opt_page_carousel_hdr = { 5, 0, 0xd0, 0x30, { 0, 0 }, (char *)s_opt_page_carousel_items_jp, 0, 0, 0, 0 };
 asm("\t.globl\tg_gtos_opt_cfg1_cursor\n"
     "g_gtos_opt_cfg1_cursor = g_gtos_opt_cfg1_menu + 1\n"
     "\t.globl\tg_boot_ot_buf\n"
@@ -261,8 +263,8 @@ asm("\t.globl\tg_gtos_opt_cfg1_cursor\n"
     "g_gtos_opt_analog_2p_menu_jp = s_opt_analog_2p_menu_jp\n"
     "\t.globl\tg_gtos_opt_analog_2p_cursor_jp\n"
     "g_gtos_opt_analog_2p_cursor_jp = s_opt_analog_2p_menu_jp + 1\n"
-    "\t.globl\tg_gtos_opt_flags_or_replay_entries\n"
-    "g_gtos_opt_flags_or_replay_entries = s_opt_page_carousel_hdr + 12\n"
+    "\t.globl\tg_gtos_opt_page_carousel_flags_jp\n"
+    "g_gtos_opt_page_carousel_flags_jp = s_opt_page_carousel_hdr + 12\n"
     "\t.globl\tg_gtos_opt_page_carousel_anim\n"
     "g_gtos_opt_page_carousel_anim = s_opt_page_carousel_hdr + 14\n");
 #endif
@@ -320,6 +322,7 @@ static void option_edit_view_status(PadState *pad)
     }
 }
 
+/* Polls controller detection and carousel input for the options menu, dispatching audio/display, controller config, and neGcon calibration subpages. */
 int option_screen_update(void)
 {
     struct MenuContext *menu = g_gtos_active_menu_ctx;
@@ -335,7 +338,7 @@ int option_screen_update(void)
         if (g_gtos_option_subpage_active == 0) {
             int res;
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
             {
                 struct ScrollMenu *m = &g_gtos_opt_bgm_menu_eu;
                 m->selected = -1;
@@ -344,9 +347,9 @@ int option_screen_update(void)
 #endif
             g_boot_ot_buf |= 0x20;
             g_gtos_opt_view_status_flags |= 0x20;
-            res = menu_list_update(&s_opt_page_carousel_hdr, &menu->pad[0]);
+            res = menu_list_update(&s_opt_page_carousel_hdr, &menu->controllers[0]);
             if ((g_gtos_opt_page_carousel_anim == 0) & (res == MENU_LIST_RESULT_NONE)) {
-                btn = menu->pad[1].trig;
+                btn = menu->controllers[1].trig;
                 if ((btn & 0x6000) != 0) {
                     int idx = s_opt_page_carousel_hdr.selected;
                     if (idx < 5) {
@@ -395,7 +398,7 @@ int option_screen_update(void)
                     scroll_menu_reset_gtos(&g_gtos_opt_view_status_menu);
                     scroll_menu_reset_gtos(&g_gtos_opt_ctrl_cfg_1p_menu);
                     scroll_menu_reset_gtos(&g_gtos_opt_ctrl_cfg_2p_menu);
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
                     scroll_menu_reset_gtos(&g_gtos_opt_bgm_menu_eu);
 #endif
                     OPT_FLAGS |= 0x20;
@@ -413,9 +416,9 @@ int option_screen_update(void)
             g_gtos_opt_view_status_flags &= 0x1f;
             idx = s_opt_page_carousel_hdr.selected;
             switch (idx) {
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
             case 5:
-                r = scroll_menu_input(&g_gtos_opt_bgm_menu_eu, &menu->pad[0]);
+                r = scroll_menu_input(&g_gtos_opt_bgm_menu_eu, &menu->controllers[0]);
                 if (r == SCROLL_MENU_CANCEL) {
                     g_gtos_opt_bgm_menu_eu.selected = -1;
                     menu_play_sfx(MENU_SFX_CANCEL);
@@ -431,14 +434,14 @@ int option_screen_update(void)
 #endif
             case 2:
                 {
-                    PadState *p = &menu->pad[0];
+                    PadState *p = &menu->controllers[0];
                     btn = p->held;
                     if ((btn & 8) == 0) {
                         scroll_menu_input(&g_gtos_opt_ctrl_cfg_1p_menu, p);
                     }
                 }
                 if (g_gtos_opt_ctrl_cfg_1p_menu.selected == 0) {
-                    btn = menu->pad[0].trig;
+                    btn = menu->controllers[0].trig;
                     if ((btn & 0x6000) != 0) {
                         menu_play_sfx(MENU_SFX_CONFIRM);
                         g_gtos_option_subpage_active = 0;
@@ -453,14 +456,14 @@ int option_screen_update(void)
                     }
                 }
                 {
-                    PadState *p = &menu->pad[1];
+                    PadState *p = &menu->controllers[1];
                     btn = p->held;
                     if ((btn & 8) == 0) {
                         scroll_menu_input(&g_gtos_opt_ctrl_cfg_2p_menu, p);
                     }
                 }
                 if (g_gtos_opt_ctrl_cfg_2p_menu.selected == 0) {
-                    btn = menu->pad[1].trig;
+                    btn = menu->controllers[1].trig;
                     if ((btn & 0x6000) != 0) {
                         menu_play_sfx(MENU_SFX_CONFIRM);
                         g_gtos_option_subpage_active = 0;
@@ -474,12 +477,12 @@ int option_screen_update(void)
                         break;
                     }
                 }
-                pad_config_apply_input(g_gtos_opt_ctrl_cfg_1p_menu.selected, &menu->pad[0], 0, &g_gtos_pad_cfg_profiles[0]);
-                pad_config_apply_input(g_gtos_opt_ctrl_cfg_2p_menu.selected, &menu->pad[1], 1, &g_gtos_pad_cfg_profiles[1]);
+                pad_config_apply_input(g_gtos_opt_ctrl_cfg_1p_menu.selected, &menu->controllers[0], 0, &g_gtos_pad_cfg_profiles[0]);
+                pad_config_apply_input(g_gtos_opt_ctrl_cfg_2p_menu.selected, &menu->controllers[1], 1, &g_gtos_pad_cfg_profiles[1]);
                 break;
             case 0:
             case 1:
-                r = scroll_menu_input(g_gtos_opt_page_menus[idx], &menu->pad[0]);
+                r = scroll_menu_input(g_gtos_opt_page_menus[idx], &menu->controllers[0]);
                 switch (r) {
                 case SCROLL_MENU_CANCEL:
                     menu_play_sfx(MENU_SFX_CANCEL);
@@ -488,9 +491,9 @@ int option_screen_update(void)
                     break;
                 case SCROLL_MENU_NONE:
                     if (idx == 0) {
-                        option_edit_general(&menu->pad[0]);
+                        option_edit_general(&menu->controllers[0]);
                     } else {
-                        option_edit_view_status(&menu->pad[0]);
+                        option_edit_view_status(&menu->controllers[0]);
                     }
                     break;
                 default:
@@ -501,19 +504,19 @@ int option_screen_update(void)
                 }
                 break;
             case 3:
-                g_gtos_opt_analog_1p_menu.selected = negcon_calib_move_cursor(g_gtos_opt_analog_1p_menu.selected, &menu->pad[0], 0, &g_gtos_pad_cfg_profiles[0]);
-                g_gtos_opt_analog_1p_menu.selected = negcon_calib_move_cursor(g_gtos_opt_analog_1p_menu.selected, &menu->pad[1], 0, &g_gtos_pad_cfg_profiles[0]);
+                g_gtos_opt_analog_1p_menu.selected = negcon_calib_move_cursor(g_gtos_opt_analog_1p_menu.selected, &menu->controllers[0], 0, &g_gtos_pad_cfg_profiles[0]);
+                g_gtos_opt_analog_1p_menu.selected = negcon_calib_move_cursor(g_gtos_opt_analog_1p_menu.selected, &menu->controllers[1], 0, &g_gtos_pad_cfg_profiles[0]);
                 scroll_menu_sync_previous_gtos(&g_gtos_opt_analog_1p_menu);
-                if (negcon_calib_update(g_gtos_opt_analog_1p_menu.selected, &menu->pad[0], &menu->pad[1], 0, (struct PadConfig *)&g_gtos_pad_cfg_profiles[0]) < 0) {
+                if (negcon_calib_update(g_gtos_opt_analog_1p_menu.selected, &menu->controllers[0], &menu->controllers[1], 0, (struct PadConfig *)&g_gtos_pad_cfg_profiles[0]) < 0) {
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                 }
                 break;
             case 4:
-                OPT_ANALOG_2P_MENU.selected = negcon_calib_move_cursor(OPT_ANALOG_2P_MENU.selected, &menu->pad[0], 1, &g_gtos_pad_cfg_profiles[1]);
-                OPT_ANALOG_2P_MENU.selected = negcon_calib_move_cursor(OPT_ANALOG_2P_MENU.selected, &menu->pad[1], 1, &g_gtos_pad_cfg_profiles[1]);
+                OPT_ANALOG_2P_MENU.selected = negcon_calib_move_cursor(OPT_ANALOG_2P_MENU.selected, &menu->controllers[0], 1, &g_gtos_pad_cfg_profiles[1]);
+                OPT_ANALOG_2P_MENU.selected = negcon_calib_move_cursor(OPT_ANALOG_2P_MENU.selected, &menu->controllers[1], 1, &g_gtos_pad_cfg_profiles[1]);
                 scroll_menu_sync_previous_gtos(&OPT_ANALOG_2P_MENU);
-                if (negcon_calib_update(OPT_ANALOG_2P_MENU.selected, &menu->pad[1], &menu->pad[0], 1, (struct PadConfig *)&g_gtos_pad_cfg_profiles[1]) < 0) {
+                if (negcon_calib_update(OPT_ANALOG_2P_MENU.selected, &menu->controllers[1], &menu->controllers[0], 1, (struct PadConfig *)&g_gtos_pad_cfg_profiles[1]) < 0) {
                     g_gtos_option_subpage_active = 0;
                     OPT_FLAGS &= 0x1f;
                 }
@@ -524,20 +527,20 @@ int option_screen_update(void)
     return ret;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness, int selected)
+#if GT_LOCALE_WEST
+void option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness, int selected)
 #else
-int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness)
+void option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness)
 #endif
 {
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     int i;
 #endif
 
     font_set_face(2);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_set_tint(menu_gray_color(brightness >> 1));
-    return draw_spaced_text(screen, x + 40, y, labels[option], 0);
+    draw_spaced_text(screen, x + 40, y, labels[option], 0);
 #else
     for (i = 0; i < count; i++) {
         int level;
@@ -552,7 +555,7 @@ int option_draw_choice_row(int screen, int x, int y, int *labels, int option, in
 #endif
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 asm(
     "\t.globl\tg_gtos_opt_cfg1_cursor\ng_gtos_opt_cfg1_cursor = g_gtos_opt_cfg1_menu + 1\n"
     "\t.globl\tg_boot_ot_buf\ng_boot_ot_buf = g_gtos_opt_cfg1_menu + 8\n"
@@ -562,8 +565,8 @@ asm(
 );
 #endif
 
-#ifdef VERSION_WEST
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
+#if GT_LOCALE_WEST
 typedef union {
     struct {
         short x0, y0, x1, y1;
@@ -571,7 +574,7 @@ typedef union {
     unsigned int words[2];
 } BarRect;
 
-void *draw_rect_poly(unsigned int *, unsigned int *, unsigned int);
+void *draw_rect_poly(void *, const void *, unsigned int);
 
 void options_meter_bar_draw(unsigned int *ot, int x, int y, int brightness, int value)
 {
@@ -600,26 +603,35 @@ extern char *g_gtos_opt_tire_damage_labels[];
 extern char *g_gtos_opt_handicap_labels[];
 extern char *g_gtos_opt_2p_laps_labels[];
 int menu_palette_color(int index, int level);
-#if defined(VERSION_US) || defined(VERSION_EU)
-int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness, int selected);
+#if GT_LOCALE_WEST
+void option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness, int selected);
 #else
-int option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness);
+void option_draw_choice_row(int screen, int x, int y, int *labels, int option, int count, int brightness);
 #endif
 
 extern char k_gtos_jp_opt_sound_label[];
 extern char k_gtos_jp_opt_analog_ctrl_label[];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 void options_meter_bar_draw(unsigned int *ot, int x, int y, int brightness, int value);
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
+#define OPT_CHOICE_ROW(scr, x, y, lbls, val, cnt, br, sel) option_draw_choice_row(scr, x, y, lbls, val, cnt, br, sel)
 void option_draw_general_page(int screen, int x, int y, int brightness, short *layout, int selected)
+#else
+#define OPT_CHOICE_ROW(scr, x, y, lbls, val, cnt, br, sel) option_draw_choice_row(scr, x, y, lbls, val, cnt, br)
+void option_draw_general_page(int screen, int x, int y, int brightness, short *layout)
+#endif
 {
     int half;
     int headingX;
+#if GT_LOCALE_WEST
     int valueX;
     int option;
     char *heading;
+#else
+    int option;
+#endif
 
     font_set_face(2);
     half = brightness >> 1;
@@ -627,15 +639,21 @@ void option_draw_general_page(int screen, int x, int y, int brightness, short *l
     headingX = x - 141;
     draw_spaced_text(screen, headingX, layout[49] - 16, k_gtos_str_2p_battle_jp, 0);
     option = (*(struct Options **)g_gtos_options_ptr)->laps;
+#if GT_LOCALE_WEST
     valueX = x + 40;
     font_set_tint(menu_gray_color(half));
     draw_spaced_text(screen, valueX, layout[49], g_gtos_opt_2p_laps_labels[option], 0);
+#else
+    font_set_tint(menu_gray_color(half));
+    draw_spaced_text(screen, x, layout[49], g_gtos_opt_2p_laps_labels[option], 0);
+#endif
     option = (*(struct Options **)g_gtos_options_ptr)->tire_damage;
-    option_draw_choice_row(screen, x, layout[50], g_gtos_opt_tire_damage_labels, option, 3, brightness, selected == 1);
+    OPT_CHOICE_ROW(screen, x, layout[50], g_gtos_opt_tire_damage_labels, option, 3, brightness, selected == 1);
     option = (*(struct Options **)g_gtos_options_ptr)->handicap;
-    option_draw_choice_row(screen, x, layout[51], g_gtos_opt_handicap_labels, option, 3, brightness, selected == 2);
+    OPT_CHOICE_ROW(screen, x, layout[51], g_gtos_opt_handicap_labels, option, 3, brightness, selected == 2);
     font_set_face(2);
     font_set_tint(menu_palette_color(4, half));
+#if GT_LOCALE_WEST
     heading = k_gtos_jp_opt_sound_label;
     draw_spaced_text(screen, headingX, layout[52] - 16, heading, 0);
     options_meter_bar_draw(screen, valueX, layout[52], brightness, (*(struct Options **)g_gtos_options_ptr)->music);
@@ -643,46 +661,23 @@ void option_draw_general_page(int screen, int x, int y, int brightness, short *l
     font_set_face(2);
     font_set_tint(menu_palette_color(5, half));
     draw_spaced_text(screen, headingX, layout[54] - 16, heading + 44, 0);
-    option = (*(struct Options **)g_gtos_options_ptr)->vibration;
-    option_draw_choice_row(screen, x, layout[54], g_gtos_opt_on_off_labels, option, 2, brightness, selected == 5);
-}
 #else
-void option_draw_general_page(int screen, int x, int y, int brightness, short *layout)
-{
-    int half;
-    int headingX;
-    int option;
-
-    font_set_face(2);
-    half = brightness >> 1;
-    font_set_tint(menu_palette_color(14, half));
-    headingX = x - 141;
-    draw_spaced_text(screen, headingX, layout[49] - 16, k_gtos_str_2p_battle_jp, 0);
-    option = (*(struct Options **)g_gtos_options_ptr)->laps;
-    font_set_tint(menu_gray_color(half));
-    draw_spaced_text(screen, x, layout[49], g_gtos_opt_2p_laps_labels[option], 0);
-    option = (*(struct Options **)g_gtos_options_ptr)->tire_damage;
-    option_draw_choice_row(screen, x, layout[50], g_gtos_opt_tire_damage_labels, option, 3, brightness);
-    option = (*(struct Options **)g_gtos_options_ptr)->handicap;
-    option_draw_choice_row(screen, x, layout[51], g_gtos_opt_handicap_labels, option, 3, brightness);
-    font_set_face(2);
-    font_set_tint(menu_palette_color(4, half));
     draw_spaced_text(screen, headingX, layout[52] - 16, k_gtos_jp_opt_sound_label, 0);
     option = (*(struct Options **)g_gtos_options_ptr)->music;
-    option_draw_choice_row(screen, x, layout[52], g_gtos_opt_on_off_labels, option, 2, brightness);
+    OPT_CHOICE_ROW(screen, x, layout[52], g_gtos_opt_on_off_labels, option, 2, brightness, 0);
     option = (*(struct Options **)g_gtos_options_ptr)->effect;
-    option_draw_choice_row(screen, x, layout[53], g_gtos_opt_on_off_labels, option, 2, brightness);
+    OPT_CHOICE_ROW(screen, x, layout[53], g_gtos_opt_on_off_labels, option, 2, brightness, 0);
     font_set_face(2);
     font_set_tint(menu_palette_color(5, half));
     draw_spaced_text(screen, headingX, layout[54] - 16, k_gtos_jp_opt_analog_ctrl_label, 0);
-    option = (*(struct Options **)g_gtos_options_ptr)->vibration;
-    option_draw_choice_row(screen, x, layout[54], g_gtos_opt_on_off_labels, option, 2, brightness);
-}
 #endif
+    option = (*(struct Options **)g_gtos_options_ptr)->vibration;
+    OPT_CHOICE_ROW(screen, x, layout[54], g_gtos_opt_on_off_labels, option, 2, brightness, selected == 5);
+}
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-/* Option screen: the screen's table and its View Status page (view position, chase view, course map, view volume). */
 #include "options.h"
+#if GT_LOCALE_JP
+/* Option screen: the screen's table and its View Status page (view position, chase view, course map, view volume). */
 extern char *g_gtos_opt_view_pos_labels_jp[];
 extern char *g_gtos_opt_chase_view_labels_jp[];
 extern char k_gtos_jp_opt_view_status_label[];
@@ -691,44 +686,38 @@ void *g_gtos_options_screen[7] = {
     (void *)0x200, g_gtos_strings_jp + 0x1408, (void *)option_screen_update, (void *)option_screen_draw,
     (void *)option_screen_enter, (void *)menu_screen_noop, (void *)0x10,
 };
-
-int option_draw_view_page(int screen, int x, int unused, int brightness, short *layout)
-{
-    struct Options **options = (struct Options **)g_gtos_options_ptr;
-
-    font_set_face(2);
-    font_set_tint(menu_palette_color(2, brightness >> 1));
-    draw_spaced_text(screen, x - 141, layout[49] - 16, k_gtos_jp_opt_view_status_label, 0);
-    option_draw_choice_row(screen, x, layout[49], g_gtos_opt_view_pos_labels_jp, (*options)->view_position, 2, brightness);
-    option_draw_choice_row(screen, x, layout[50], g_gtos_opt_chase_view_labels_jp, (*options)->chase_view, 3, brightness);
-    option_draw_choice_row(screen, x, layout[51], g_gtos_opt_on_off_labels, (*options)->course_map, 2, brightness);
-    return option_draw_choice_row(screen, x, layout[52], (int *)g_gtos_opt_view_vol_cfg_jp.labels, option_view_volume_index((*options)->view_volume), 3, brightness);
-}
+#define OPT_VIEW_OPTIONS_PTR   g_gtos_options_ptr
+#define OPT_VIEW_HEADING       k_gtos_jp_opt_view_status_label
+#define OPT_VIEW_POS_LABELS    g_gtos_opt_view_pos_labels_jp
+#define OPT_VIEW_POS_COUNT     2
+#define OPT_VIEW_CHASE_LABELS  g_gtos_opt_chase_view_labels_jp
+#define OPT_VIEW_VOL_LABELS    ((int *)g_gtos_opt_view_vol_cfg_jp.labels)
+void option_draw_view_page(int screen, int x, int unused, int brightness, short *layout)
 #else
-/* Option screen, Western builds: the View Status page (view position, chase view, course map, view volume). */
-#if defined(VERSION_US) || defined(VERSION_EU)
-#include "options.h"
-
 extern char *g_gtos_opt_view_pos_labels_west[];
 extern char *g_gtos_opt_chase_view_labels_west[];
 extern struct OptViewVolCfgWest g_gtos_opt_view_vol_cfg_west;
 extern char g_gtos_view_status_heading_str[];
 extern char g_gtos_active_options_ptr[];
-
-int option_draw_view_page_west(int screen, int x, int unused, int brightness, short *layout, int selected)
+#define OPT_VIEW_OPTIONS_PTR   g_gtos_active_options_ptr
+#define OPT_VIEW_HEADING       g_gtos_view_status_heading_str
+#define OPT_VIEW_POS_LABELS    g_gtos_opt_view_pos_labels_west
+#define OPT_VIEW_POS_COUNT     3
+#define OPT_VIEW_CHASE_LABELS  g_gtos_opt_chase_view_labels_west
+#define OPT_VIEW_VOL_LABELS    ((int *)&g_gtos_opt_view_vol_cfg_west)
+void option_draw_view_page(int screen, int x, int unused, int brightness, short *layout, int selected)
+#endif
 {
-    struct Options **options = (struct Options **)g_gtos_active_options_ptr;
+    struct Options **options = (struct Options **)OPT_VIEW_OPTIONS_PTR;
 
     font_set_face(2);
     font_set_tint(menu_palette_color(2, brightness >> 1));
-    draw_spaced_text(screen, x - 141, layout[49] - 16, g_gtos_view_status_heading_str, 0);
-    option_draw_choice_row(screen, x, layout[49], g_gtos_opt_view_pos_labels_west, (*options)->view_position, 3, brightness, selected == 0);
-    option_draw_choice_row(screen, x, layout[50], g_gtos_opt_chase_view_labels_west, (*options)->chase_view, 3, brightness, selected == 1);
-    option_draw_choice_row(screen, x, layout[51], g_gtos_opt_on_off_labels, (*options)->course_map, 2, brightness, selected == 2);
-    return option_draw_choice_row(screen, x, layout[52], (int *)&g_gtos_opt_view_vol_cfg_west, option_view_volume_index((*options)->view_volume), 3, brightness, selected == 3);
+    draw_spaced_text(screen, x - 141, layout[49] - 16, OPT_VIEW_HEADING, 0);
+    OPT_CHOICE_ROW(screen, x, layout[49], OPT_VIEW_POS_LABELS, (*options)->view_position, OPT_VIEW_POS_COUNT, brightness, selected == 0);
+    OPT_CHOICE_ROW(screen, x, layout[50], OPT_VIEW_CHASE_LABELS, (*options)->chase_view, 3, brightness, selected == 1);
+    OPT_CHOICE_ROW(screen, x, layout[51], g_gtos_opt_on_off_labels, (*options)->course_map, 2, brightness, selected == 2);
+    OPT_CHOICE_ROW(screen, x, layout[52], OPT_VIEW_VOL_LABELS, option_view_volume_index((*options)->view_volume), 3, brightness, selected == 3);
 }
-#endif
-#endif
 
 extern char *g_gtos_opt_page_titles[];
 int font_text_width_spaced(int font, char *str, int spacing);
@@ -775,15 +764,15 @@ typedef struct PadProfile PadProfile;
 void pad_config_draw_column(int ot, int col_x, int screen_y, int brightness, short *row_y, PadProfile *profile, int slot, int selected_row, int unused_edge_x, int edit_focus);
 void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, PadProfile *profile, int slot, int mode);
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern int g_gtos_opt_subpage_edit_mode_us;
 extern char g_gtos_opt_analog_1p_cursor_us, g_gtos_opt_analog_2p_cursor_us, g_gtos_opt_ctrl_2p_cursor_us;
 extern unsigned char g_gtos_us_ctrl_profiles_buf[];
 extern char g_gtos_us_dpad_assign_hint[];
 void option_draw_general_page(int screen, int x, int y, int brightness, short *layout, int selected);
-int option_draw_view_page_west(int screen, int x, int unused, int brightness, short *layout, int selected);
+void option_draw_view_page(int screen, int x, int unused, int brightness, short *layout, int selected);
 #define draw_first option_draw_general_page
-#define draw_second option_draw_view_page_west
+#define draw_second option_draw_view_page
 #define mode_flag (*(char *)&g_gtos_opt_subpage_edit_mode_us)
 #define choices g_gtos_opt_page_menus
 #define first_choice g_gtos_opt_analog_1p_cursor_us
@@ -791,7 +780,7 @@ int option_draw_view_page_west(int screen, int x, int unused, int brightness, sh
 #define default_choice g_gtos_opt_ctrl_2p_cursor_us
 #define descriptions g_gtos_us_ctrl_profiles_buf
 #define player_labels (g_gtos_us_dpad_assign_hint + 65)
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern char g_gtos_opt_subpage_edit_mode_eu;
 extern char g_gtos_opt_analog_1p_cursor_eu, g_gtos_opt_analog_2p_cursor_eu, g_gtos_opt_ctrl_2p_cursor_eu;
 extern unsigned char g_gtos_eu_ctrl_profiles_buf[];
@@ -806,7 +795,7 @@ enum {
     OPTION_PAGE_PULSE_LANGUAGE = 3
 };
 #define draw_first option_draw_general_page
-#define draw_second option_draw_view_page_west
+#define draw_second option_draw_view_page
 #define mode_flag g_gtos_opt_subpage_edit_mode_eu
 #define choices g_gtos_opt_page_menus
 #define first_choice g_gtos_opt_analog_1p_cursor_eu
@@ -818,7 +807,7 @@ enum {
 extern char g_gtos_opt_analog_1p_cursor_jp, g_gtos_opt_analog_2p_cursor_jp, g_gtos_opt_ctrl_cfg_2p_cursor_jp;
 extern char k_gtos_jp_opt_dpad_assign_hint[], k_gtos_jp_opt_player1_label[], k_gtos_jp_opt_player2_label[];
 void option_draw_general_page(int screen, int x, int y, int brightness, short *layout);
-int option_draw_view_page(int screen, int x, int unused, int brightness, short *layout);
+void option_draw_view_page(int screen, int x, int unused, int brightness, short *layout);
 #define draw_first option_draw_general_page
 #define draw_second option_draw_view_page
 #define mode_flag (*(char *)&g_gtos_option_subpage_active)
@@ -835,7 +824,7 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
     short layout[76];
 
     switch (mode) {
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     case 5:
         {
             int i, width;
@@ -883,7 +872,7 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
         switch (mode) {
         case 0:
             scroll_menu_draw(screen + 4, (struct ScrollMenu *)choice, x - 130, y + 94, state, brightness, 1, (ScrollMenuLayout *)layout);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             draw_first(screen, x, y, brightness, layout, choice[1]);
 #else
             draw_first(screen, x, y, brightness, layout);
@@ -891,7 +880,7 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
             break;
         case 1:
             scroll_menu_draw(screen + 4, (struct ScrollMenu *)choice, x - 130, y + 94, state, brightness, mode, (ScrollMenuLayout *)layout);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             draw_second(screen, x, y, brightness, layout, choice[1]);
 #else
             draw_second(screen, x, y, brightness, layout);
@@ -901,7 +890,7 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
         default:
             font_set_face(2);
             font_set_tint(menu_palette_color(7, brightness >> 1));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             draw_spaced_text(screen, x - 140, y + 208, player_labels, 0);
             {
                 int offset = font_text_width_spaced(2, player_labels + 5, 0) - 140;
@@ -917,20 +906,15 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
             font_set_face(1);
             if (mode_flag == 1) {
                 font_set_tint(menu_palette_color(2, brightness >> 1));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
                 draw_spaced_text(screen, x - (font_text_width_spaced(1, player_labels - 65, 0) >> 1), y + 44, player_labels - 65, 0);
 #else
                 draw_spaced_text(screen, x - (font_text_width_spaced(1, k_gtos_jp_opt_dpad_assign_hint, 0) >> 1), y + 44, k_gtos_jp_opt_dpad_assign_hint, 0);
 #endif
             }
             scroll_menu_draw(screen + 4, (struct ScrollMenu *)choice, x, y + 45, state, brightness, 1, (ScrollMenuLayout *)layout);
-#if defined(VERSION_US) || defined(VERSION_EU)
-            pad_config_draw_column(screen, x - 102, y, brightness, layout, descriptions, 0, choice[1], x - 128, mode_flag);
-            pad_config_draw_column(screen, x + 86, y, brightness, layout, descriptions + 41, 1, default_choice, x + 128, mode_flag);
-#else
-            pad_config_draw_column(screen, x - 94, y, brightness, layout, descriptions, 0, choice[1], x - 128, mode_flag);
-            pad_config_draw_column(screen, x + 78, y, brightness, layout, descriptions + 41, 1, default_choice, x + 128, mode_flag);
-#endif
+            pad_config_draw_column(screen, x - PAD_CONFIG_COL_LEFT_X_OFF, y, brightness, layout, descriptions, 0, choice[1], x - 128, mode_flag);
+            pad_config_draw_column(screen, x + PAD_CONFIG_COL_RIGHT_X_OFF, y, brightness, layout, descriptions + 41, 1, default_choice, x + 128, mode_flag);
             break;
         }
         break;
@@ -938,7 +922,7 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
 }
 
 /* Option screen: draw handler; lays out the option menu, draws the shown pages and the window. */
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+/* Keep int g/b here: unsigned char parameters add an andi 0xff at the call site. */
 void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 void option_draw_page(int mode, int screen, int x, int y, int state, int brightness);
 void font_set_mode(int code);
@@ -950,34 +934,9 @@ int option_screen_draw(int screen, int x, int y, int state, int brightness)
     int page_x;
     char next;
     int next_x;
-
-    font_set_mode(0);
-    menu_list_draw(&shown, screen + 8, &s_opt_page_carousel_hdr, x + 0xa0, y + 0x3d, brightness, 1);
-    page = shown.current;
-    page_x = shown.x;
-    option_draw_page(page, screen, page_x, y, state, shown.alpha);
-    next = shown.previous;
-    if (next >= 0) {
-        next_x = shown.prev_x;
-        option_draw_page(next, screen, next_x, y, state, shown.prev_alpha);
-    }
-    draw_menu_background(screen + 0x3e80, x, y, brightness, brightness, brightness);
-    return 0;
-}
-#else
-/* Keep int g/b here: unsigned char parameters add an andi 0xff at the call site. */
-void draw_menu_background(int ot, int x, int y, int r, int g, int b);
-void font_set_mode(int code);
-void option_draw_page(int mode, int screen, int x, int y, int state, int brightness);
-
-int option_screen_draw_west(int screen, int x, int y, int state, int brightness)
-{
-    struct Info shown;
-    int page;
-    int page_x;
-    char next;
-    int next_x;
+#if GT_LOCALE_WEST
     int color;
+#endif
 
     font_set_mode(0);
     menu_list_draw(&shown, screen + 8, &s_opt_page_carousel_hdr, x + 0xa0, y + 0x3d, brightness, 1);
@@ -989,18 +948,21 @@ int option_screen_draw_west(int screen, int x, int y, int state, int brightness)
         next_x = shown.prev_x;
         option_draw_page(next, screen, next_x, y, state, shown.prev_alpha);
     }
+#if GT_LOCALE_WEST
     draw_menu_background(screen + 0x3e80, x, y, color, color, color);
+#else
+    draw_menu_background(screen + 0x3e80, x, y, brightness, brightness, brightness);
+#endif
     return 0;
 }
-#endif
 
 /* Entering the option screen: points the options at their place in the save data, resets the page carousel and starts its music. */
 
-#ifndef VERSION_US
+#if !GT_LOCALE_US
 #include <sys/types.h>
 #include <stdio.h>
 #include "options.h"
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 int music_track_title_eu(int);
 #endif
 
@@ -1009,7 +971,7 @@ int music_track_title_eu(int);
 
 int option_screen_enter(void)
 {
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     int count;
     int i;
     OptionLabel *items;
@@ -1047,8 +1009,8 @@ int option_screen_enter(void)
 }
 #endif
 
-#ifdef VERSION_US
-#ifdef VERSION_US
+#if GT_LOCALE_US
+#if GT_LOCALE_US
 struct MenuList;
 extern char g_gtos_us_options_struct_buf[];
 struct MenuList;

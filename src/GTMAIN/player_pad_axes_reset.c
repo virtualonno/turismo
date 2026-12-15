@@ -27,7 +27,6 @@ void clear_player_pad(PlayerPad *pad)
 
 extern char g_gtmain_p2_controller_port;
 extern char g_gtmain_p1_controller_port;
-void init_pad_config(unsigned char *controller_cfg);
 
 void init_player_pads(void)
 {
@@ -203,8 +202,8 @@ void map_player_pad_inputs(PlayerPad *pad, PadRawPacket *raw_pkt, PadButtonMap *
 /* Reads a player's pad each frame and maps its buttons through the pad
  * configuration for the pad's type. */
 
-extern unsigned char g_gtmain_default_steer_axis_cal[];
-extern unsigned char g_gtmain_default_pedal_axis_cal[];
+extern char g_gtmain_default_steer_axis_cal[4];
+extern char g_gtmain_default_pedal_axis_cal[4];
 void player_pad_update(PadState *pad, unsigned char *buf);
 
 enum {

@@ -60,14 +60,14 @@ typedef struct {
 } ClipPolyF4;
 
 typedef struct {
-    unsigned char viewport_bounds_padding[8];
+    unsigned char pad_0[8];
     short center_x;
     short center_y;
     short proj_dist;
-    unsigned char padE[4];
+    unsigned char pad_1[4];
     short viewport_w;
     short viewport_h;
-    unsigned char frustum_data_padding[54];
+    unsigned char pad_2[54];
     int m1[5];
     int m2[5];
     short near_z;
@@ -80,11 +80,11 @@ typedef struct {
     short viewport_h;
     short near_z;
     short far_z;
-    unsigned char pad0C[12];
+    unsigned char pad_3[12];
     int screen_center_x;
     int screen_center_y;
     short proj_dist;
-    unsigned char transform_gap_padding[82];
+    unsigned char pad_4[82];
     int m1[5];
     int m2[5];
 } CopyCameraTarget;

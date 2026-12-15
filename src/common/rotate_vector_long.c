@@ -8,21 +8,7 @@ void rotate_vector_long(int *out, int *rotation, int *in)
     int rx, ry, rz;
     int mz;
 
-    {
-        volatile unsigned int *m = (volatile unsigned int *)rotation;
-        unsigned int m0, m1;
-
-        m0 = m[0];
-        m1 = m[1];
-        __asm__ volatile ("ctc2 %0, $0" : : "r"(m0));
-        m0 = m[2];
-        __asm__ volatile ("ctc2 %0, $1" : : "r"(m1));
-        m1 = m[3];
-        __asm__ volatile ("ctc2 %0, $2" : : "r"(m0));
-        m0 = m[4];
-        __asm__ volatile ("ctc2 %0, $3" : : "r"(m1));
-        __asm__ volatile ("ctc2 %0, $4" : : "r"(m0));
-    }
+    GTE_LOAD_MAT5(rotation, 0, 1, 2, 3, 4);
     x = in[0];
     y = in[1];
     z = in[2];

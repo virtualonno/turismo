@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 #include "heap.h"
 #include "link_area.h"
@@ -58,7 +59,7 @@ char *parse_tag_area(void *doc, char *p)
         p = (char *)read_s16_le(p, &coords.s[1]);
         p = (char *)read_s16_le(p, &coords.s[2]);
         p = (char *)read_s16_le(p, &coords.s[3]);
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
         coords.s[1] += 16;
         coords.s[3] += 16;
 #endif
@@ -67,7 +68,7 @@ char *parse_tag_area(void *doc, char *p)
         p = (char *)read_s16_le(p, &coords.s[2]);
         p = (char *)read_s16_le(p, &coords.s[3]);
         p = (char *)read_s16_le(p, &coords.s[0]);
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
         coords.s[1] += 16;
         coords.s[3] += 16;
 #endif
@@ -82,6 +83,7 @@ char *parse_tag_area(void *doc, char *p)
     if (id == 0x38) {
         append_link_area(href, shape, &coords);
     } else {
+        /* Original: widget AREA tags are always AREA_RECT, initializing all four coords.s[]. */
         rect[0] = coords.s[0];
         rect[1] = coords.s[1];
         rect[2] = coords.s[2] - coords.s[0];

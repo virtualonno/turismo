@@ -183,31 +183,31 @@ int clip_poly_g(ClipPolyCtx *ctx)
             ctx->cross_budget = 2;
 
             while (sh_n_code != 0) {
-                FrustumClipVert *v0 = in_p[0];
+                FrustumClipVert *vert0 = in_p[0];
                 unsigned int o0;
                 unsigned int o1;
                 sh_v1_head = in_p[1];
-                o0 = v0->outcode;
+                o0 = vert0->outcode;
                 o1 = ((FrustumClipVert *)sh_v1_head)->outcode;
                 o0 &= mask;
                 o1 &= mask;
 
                 if (o0 == 0)
-                    *out_p++ = v0;
+                    *out_p++ = vert0;
                 sh_n_code--;
                 if (o0 != o1) {
                     FrustumClipVert *new_v;
                     int d0;
                     if (o0 != 0) {
-                        new_v = v0;
-                        v0 = (FrustumClipVert *)sh_v1_head;
+                        new_v = vert0;
+                        vert0 = (FrustumClipVert *)sh_v1_head;
                         sh_v1_head = new_v;
                     }
                     d0 = ctx->cross_budget;
                     if (--d0 != -1) {
                         int diff;
                         ctx->cross_budget = d0;
-                        d0 = v0->dist[plane];
+                        d0 = vert0->dist[plane];
                         vp = (FrustumClipVert *)(int)((FrustumClipVert *)sh_v1_head)->dist[plane];
                         diff = d0 - (int)vp;
                         if (d0 != 0) {
@@ -220,7 +220,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                             GTE_CTC2(4, diff);
                             GTE_MTC2(0, 0);
                             GTE_MTC2(1, 4096);
-                            w0 = v0->pos.w[0];
+                            w0 = vert0->pos.w[0];
                             w1 = ((FrustumClipVert *)sh_v1_head)->pos.w[0];
                             GTE_RTPS();
 
@@ -230,7 +230,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                             w1 &= 0xffff;
                             w0 |= w1;
                             GTE_CTC2(9, w0);
-                            w0 = v0->pos.w[1];
+                            w0 = vert0->pos.w[1];
                             w1 = ((FrustumClipVert *)sh_v1_head)->pos.w[1];
                             GTE_CTC2_MEM(11, w0);
                             GTE_CTC2(12, w1);
@@ -288,11 +288,11 @@ int clip_poly_g(ClipPolyCtx *ctx)
 
                             GTE_LWC2(6, ((FrustumClipVert *)sh_v1_head)->rgb.w);
                             {
-                                int r = v0->rgb.c.r;
-                                int g = v0->rgb.c.g;
+                                int r = vert0->rgb.c.r;
+                                int g = vert0->rgb.c.g;
                                 GTE_CTC2(21, r << 4);
                                 g <<= 4;
-                                r = v0->rgb.c.b;
+                                r = vert0->rgb.c.b;
                                 GTE_CTC2(22, g);
                                 r <<= 4;
                                 GTE_CTC2(23, r);
@@ -388,6 +388,7 @@ int clip_poly_g(ClipPolyCtx *ctx)
                 {
                     unsigned int c = vb->rgb.w;
                     unsigned int s = vb->sxy;
+                    /* kept: volatile stores pin rgb3/code ordering around the loop comparison in sched2. */
                     *(volatile unsigned int *)&q->rgb3 = c;
                     more = ((FrustumClipVert **)sh_v1_head < (FrustumClipVert **)sh_dr_tail);
                     *(volatile unsigned char *)&pkt[7] = sh_n_code;
@@ -574,30 +575,30 @@ int clip_poly_gt(ClipPolyCtx *ctx)
             ctx->cross_budget = 2;
 
             while (n != 0) {
-                FrustumClipVert *v0 = in_p[0];
-                FrustumClipVert *v1 = in_p[1];
-                unsigned int o0 = v0->outcode;
-                unsigned int o1 = v1->outcode;
+                FrustumClipVert *vert0 = in_p[0];
+                FrustumClipVert *vert1 = in_p[1];
+                unsigned int o0 = vert0->outcode;
+                unsigned int o1 = vert1->outcode;
                 o0 &= mask;
                 o1 &= mask;
 
                 if (o0 == 0)
-                    *out_p++ = v0;
+                    *out_p++ = vert0;
                 n--;
                 if (o0 != o1) {
                     FrustumClipVert *new_v;
                     int d0;
                     if (o0 != 0) {
-                        new_v = v0;
-                        v0 = v1;
-                        v1 = new_v;
+                        new_v = vert0;
+                        vert0 = vert1;
+                        vert1 = new_v;
                     }
                     d0 = ctx->cross_budget;
                     if (--d0 != -1) {
                         int diff;
                         ctx->cross_budget = d0;
-                        d0 = v0->dist[plane];
-                        vp = (FrustumClipVert *)(int)v1->dist[plane];
+                        d0 = vert0->dist[plane];
+                        vp = (FrustumClipVert *)(int)vert1->dist[plane];
                         diff = d0 - (int)vp;
                         if (d0 != 0) {
                             int w0, w1, cm0;
@@ -609,8 +610,8 @@ int clip_poly_gt(ClipPolyCtx *ctx)
                             GTE_CTC2(4, diff);
                             GTE_MTC2(0, 0);
                             GTE_MTC2(1, 4096);
-                            w0 = v0->pos.w[0];
-                            w1 = v1->pos.w[0];
+                            w0 = vert0->pos.w[0];
+                            w1 = vert1->pos.w[0];
                             GTE_RTPS();
 
                             GTE_CTC2(8, w0);
@@ -619,8 +620,8 @@ int clip_poly_gt(ClipPolyCtx *ctx)
                             w1 &= 0xffff;
                             w0 |= w1;
                             GTE_CTC2(9, w0);
-                            w0 = v0->pos.w[1];
-                            w1 = v1->pos.w[1];
+                            w0 = vert0->pos.w[1];
+                            w1 = vert1->pos.w[1];
                             GTE_CTC2_MEM(11, w0);
                             GTE_CTC2(12, w1);
 
@@ -642,12 +643,12 @@ int clip_poly_gt(ClipPolyCtx *ctx)
 
                             ctx->vert_pool = new_v + 1;
                             {
-                                unsigned int u0 = v0->uv.s.u;
-                                unsigned int vv0 = v0->uv.s.v;
+                                unsigned int u0 = vert0->uv.s.u;
+                                unsigned int vv0 = vert0->uv.s.v;
                                 GTE_CTC2(16, u0);
-                                u0 = v1->uv.s.u;
+                                u0 = vert1->uv.s.u;
                                 GTE_CTC2(19, vv0);
-                                vv0 = v1->uv.s.v;
+                                vv0 = vert1->uv.s.v;
                                 GTE_CTC2(17, u0);
                                 GTE_CTC2(20, vv0);
                             }
@@ -693,14 +694,14 @@ int clip_poly_gt(ClipPolyCtx *ctx)
                             out_p[-1] = new_v;
                             GTE_LCV0();
 
-                            GTE_LWC2(6, v1->rgb.w);
+                            GTE_LWC2(6, vert1->rgb.w);
                             {
-                                int r = v0->rgb.c.r;
-                                int g = v0->rgb.c.g;
+                                int r = vert0->rgb.c.r;
+                                int g = vert0->rgb.c.g;
                                 r <<= 4;
                                 GTE_CTC2(21, r);
                                 g <<= 4;
-                                r = v0->rgb.c.b;
+                                r = vert0->rgb.c.b;
                                 GTE_CTC2(22, g);
                                 r <<= 4;
                                 GTE_CTC2(23, r);
@@ -881,6 +882,7 @@ int clip_poly_gt(ClipPolyCtx *ctx)
                 c >>= 7;
                 tri->u1 = c;
                 c >>= 16;
+                /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                 __asm__ volatile ("");
                 tri->v1 = c;
             }

@@ -10,7 +10,7 @@ typedef struct {
 } CarSpecBoost;
 
 typedef struct CarSpec {
-    unsigned char pad_00[8];
+    unsigned char pad_0[8];
     short front_len_mm;
     short rear_len_mm;
     short width_mm;
@@ -31,13 +31,13 @@ typedef struct CarSpec {
     unsigned char torque_scale;
     unsigned char shift_rpm_hi;
     unsigned char max_rpm;
-    unsigned char after_max_rpm_padding;
+    unsigned char pad_9[1];
     unsigned char curve_rpm[16];
     unsigned char steer_curve_count;
     unsigned char steer_curve_x[6];
     unsigned char steer_curve_y[6];
     unsigned char awd_type;
-    unsigned char pad_52[4];
+    unsigned char pad_1[4];
     unsigned char curve_points;
     unsigned char yaw_inertia;
     unsigned char pitch_inertia;
@@ -168,26 +168,26 @@ typedef struct EngineCurve {
 
 /* Compact CarSpec layout view used when building transmission tables. */
 typedef struct TransmissionCarSpec {
-    unsigned char pad_00[0x18];
+    unsigned char pad_2[0x18];
     short gear_ratios[8];
     short final_drive;
     unsigned char num_gears;
     unsigned char flywheel_inertia;
-    unsigned char pad_2c[5];
+    unsigned char pad_3[5];
     unsigned char shift_rpm_hi;
-    unsigned char pad_32[0x1f];
+    unsigned char pad_4[0x1f];
     unsigned char awd_type;
-    unsigned char pad_52[0x0b];
+    unsigned char pad_5[0x0b];
     unsigned char shift_rpm_lo;
-    unsigned char pad_5e[6];
+    unsigned char pad_6[6];
     unsigned char wheel_inertia_raw[2];
     unsigned char rim_inch[2];
     unsigned char tire_width[2];
     unsigned char tire_aspect[2];
-    unsigned char pad_6c[0x1e];
+    unsigned char pad_7[0x1e];
     unsigned char drivetrain;
     unsigned char drivetrain_drag_torque;
-    unsigned char pad_8c[0x8d];
+    unsigned char pad_8[0x8d];
     unsigned char front_torque_split;
 } TransmissionCarSpec;
 

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtos_internal.h"
@@ -10,7 +11,7 @@ void course_movie_pause(void)
     printf("movie stop\n");
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 char *k_gtos_course_id_strs_normal[9] = {
     "testline", "mountain", "short", "shortway", "autumn", "test_in2", "highway", "circuit", 0
 };

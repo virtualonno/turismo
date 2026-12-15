@@ -1,9 +1,5 @@
-#ifdef VERSION_US
-int mc_exit_delay_draw(void)
-{
-    return 0;
-}
-#elif !defined(VERSION_EU)
+#include "gt_config.h"
+#if GT_LOCALE_JP
 int car_db_section_count(int category)
 {
     return 0;

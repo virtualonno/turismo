@@ -16,7 +16,6 @@ enum {
 typedef struct KbState {
     signed char pos;
     signed char len;
-    char before_str_padding[2];
     char *str;
     unsigned short width;
     unsigned short max_len;

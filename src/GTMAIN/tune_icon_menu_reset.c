@@ -36,8 +36,8 @@ int tune_icon_menu_input(MenuCursor *menu, PadState *pad)
     return result;
 }
 
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(void *ot, unsigned short tpage);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 void tune_icon_menu_draw(int ot, TuneIconScrollMenu *menu, int center_x, int top_y, int screen_state, int intensity, int focused)
 {
@@ -139,7 +139,7 @@ void tune_icon_menu_draw(int ot, TuneIconScrollMenu *menu, int center_x, int top
         sp = (TuneMenuSpriteInfo *)((spr_idx * (int)sizeof(TuneMenuSpriteInfo)) + (int)sprites);
         add_sprite_prim((unsigned int *)ot, ((center_x - (item->width >> 1)) & 0xffff) | ((unsigned int)y << 16),
                       sp->wc, sp->w8, col);
-        add_tpage_prim((unsigned int *)ot, (signed char)(sp->f1 | 0x20) | 0x200);
+        add_tpage_prim((unsigned int *)ot, (signed char)(sp->page | 0x20) | 0x200);
         y += step_y;
     }
 }
@@ -203,8 +203,8 @@ typedef union {
 
 typedef struct {
     const char *label;
-    short value1, value2;
-    signed char f8, f9;
+    short left_val, right_val;
+    signed char places, unit_icon;
 } SetupPairRow;
 
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
@@ -228,8 +228,8 @@ int setup_row_pair_draw(int layer, SetupPairRow *row, int x, int y, int color, i
     font_set_face(RACE_FONT_12);
     alpha >>= 1;
     font_set_tint(menu_gray_color(alpha));
-    tune_value_text_draw(layer + 4, x + 148, y, row->value1, row->f8, row->f9, alpha, 2);
-    tune_value_text_draw(layer + 4, x + 212, y, row->value2, row->f8, row->f9, alpha, 2);
+    tune_value_text_draw(layer + 4, x + 148, y, row->left_val, row->places, row->unit_icon, alpha, 2);
+    tune_value_text_draw(layer + 4, x + 212, y, row->right_val, row->places, row->unit_icon, alpha, 2);
     draw_rect_outline(layer, &box, color);
 
     bounds.edges.left = middle;
@@ -251,8 +251,8 @@ int setup_row_pair_draw(int layer, SetupPairRow *row, int x, int y, int color, i
 typedef struct {
     const char *label;
     short val;
-    signed char f6;
-    signed char f7;
+    signed char places;
+    signed char unit_icon;
 } SetupSingleRow;
 
 int setup_row_single_draw(int layer, SetupSingleRow *row, int x, int y, int color, int alpha)
@@ -270,7 +270,7 @@ int setup_row_single_draw(int layer, SetupSingleRow *row, int x, int y, int colo
     font_set_face(RACE_FONT_12);
     half_alpha >>= 1;
     font_set_tint(menu_gray_color(half_alpha));
-    tune_value_text_draw(layer + 4, x + 200, y, row->val, row->f6, row->f7, half_alpha, 2);
+    tune_value_text_draw(layer + 4, x + 200, y, row->val, row->places, row->unit_icon, half_alpha, 2);
 
     bounds.edges.left = x;
     bounds.edges.top = y;
@@ -391,7 +391,7 @@ static int setup_row_text_draw(int layer, const char **text, int x, int y, int c
 }
 
 static int setup_row_text_draw(int layer, const char **text, int x, int y, int color);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 typedef union {
     struct { short left, top, right, bottom; } edges;
@@ -408,19 +408,19 @@ static inline void setup_set_box_edges(SetupPageRect *r, short x0, short y0, sho
 
 typedef struct {
     signed char kind;
-    unsigned char pad[3];
+    unsigned char pad_0[3];
     void *data;
 } SetupPageRowEntry;
 
 typedef struct SetupPageMenu {
     signed char count;
     signed char selected;
-    unsigned char after_selected_padding[2];
+    unsigned char pad_1[2];
     SetupPageRowEntry *entries;
     const char *title;
     const char *col1;
     const char *col2;
-    unsigned char before_color_padding;
+    unsigned char pad_2[1];
     unsigned char r;
     unsigned char g;
     unsigned char b;
@@ -537,6 +537,7 @@ void setup_page_draw(int layer, SetupPageMenu *menu, int x, int y, int fb_y, int
 
     {
         short r1 = x - 1;
+        /* kept: pins y live and orders border_bottom calculation after prior stores in GCC 2.7.2 sched2. */
         __asm__ ("" : "=r"(y) : "0"(y) : "memory");
         border_bottom = row_y + y + 2;
         bounds.edges.left = xm3;

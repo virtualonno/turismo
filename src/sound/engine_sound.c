@@ -1,8 +1,10 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "gt_sound.h"
 
 extern short gt_sin_tbl[];
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 void engine_sound_set_pitch(struct EngineSoundState *s, int ch_idx, unsigned int rpm)
 #else
 void engine_sound_set_pitch(struct EngineSoundState *s, int ch_idx, unsigned int rpm, int limit)
@@ -17,7 +19,7 @@ void engine_sound_set_pitch(struct EngineSoundState *s, int ch_idx, unsigned int
     if (x == 0) {
         x = 1;
     }
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
     if (limit != 0) {
         unsigned int cur = s->ch[ch_idx].pitch;
         if (x > cur * 2) {
@@ -30,7 +32,7 @@ void engine_sound_set_pitch(struct EngineSoundState *s, int ch_idx, unsigned int
     s->ch[ch_idx].pitch = x;
 }
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 void engine_sound_set_volume(struct EngineSoundState *s, int ch_idx, int rpm)
 #else
 void engine_sound_set_volume(struct EngineSoundState *s, int ch_idx, int rpm, int limit)
@@ -57,7 +59,7 @@ void engine_sound_set_volume(struct EngineSoundState *s, int ch_idx, int rpm, in
     ratio = ((unsigned int)(int)e->vol * (unsigned int)ratio) >> 14;
     vl = ((unsigned int)(int)s->vol_l * (unsigned int)ratio) >> 14;
     vr = ((unsigned int)(int)s->vol_r * (unsigned int)ratio) >> 14;
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
     if (limit != 0) {
         int cur_l = s->ch[ch_idx].vol_l;
         int cur_r = s->ch[ch_idx].vol_r;
@@ -85,7 +87,7 @@ void engine_sound_update(struct EngineSoundState *s)
     struct EngineSampleEntry *cur;
 
     rpm = s->rpm;
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
     if (rpm < 200) {
         rpm = 200;
     }
@@ -111,7 +113,7 @@ void engine_sound_update(struct EngineSoundState *s)
         s->ch[1].idx = swap_index;
     }
     for (i = 0; i < 2; i++) {
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
         if (s->ch[i].idx >= 0) {
             engine_sound_set_pitch(s, i, rpm);
             engine_sound_set_volume(s, i, rpm);
@@ -119,7 +121,7 @@ void engine_sound_update(struct EngineSoundState *s)
 #endif
         if (s->ch[i].idx == s->ch[i].cur_idx && s->ch[i].handle >= 0) {
             if (s->ch[i].idx >= 0) {
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
                 engine_sound_set_pitch(s, i, rpm, 1);
                 engine_sound_set_volume(s, i, rpm, 1);
 #endif
@@ -132,24 +134,24 @@ void engine_sound_update(struct EngineSoundState *s)
                 voice_release(&s->ch[i].handle);
             }
             if (s->ch[i].idx >= 0) {
-                struct VoiceDesc vp;
-#ifndef VERSION_EU
+                union {
+                    struct VoiceDesc desc;
+                    unsigned int vol_word;
+                } vp;
+#if !GT_LOCALE_EU
                 engine_sound_set_pitch(s, i, rpm, 0);
                 engine_sound_set_volume(s, i, rpm, 0);
 #endif
                 s->ch[i].ssa = s->eng[s->ch[i].idx].spu_addr >> 3;
-                *(unsigned int *)&vp.vol = *(unsigned int *)&s->ch[i].vol_l;
-                vp.pitch = s->ch[i].pitch;
-                vp.ssa = s->ch[i].ssa;
-#ifdef VERSION_EU
-                vp.adsr = 0x7000f;
-#else
-                vp.adsr = 0x3000f;
-#endif
-                vp.prio = s->prio;
-                vp.length = 0;
-                vp.rev = 1;
-                voice_play(&s->ch[i].handle, &vp);
+                /* Original: EngineSoundChannel in include/gt_sound.h holds adjacent short vol_l/vol_r; IDO 7.1 requires a single 32-bit lw/sw copy here. */
+                vp.vol_word = *(unsigned int *)&s->ch[i].vol_l;
+                vp.desc.pitch = s->ch[i].pitch;
+                vp.desc.ssa = s->ch[i].ssa;
+                vp.desc.adsr = ENGINE_SOUND_ADSR_INIT;
+                vp.desc.prio = s->prio;
+                vp.desc.length = 0;
+                vp.desc.rev = 1;
+                voice_play(&s->ch[i].handle, &vp.desc);
             }
             s->ch[i].cur_idx = s->ch[i].idx;
         }
@@ -210,7 +212,7 @@ struct EngineSampleBank *engine_bank_relocate(struct EngineSampleBank *b, unsign
     b->sample_data_addr += delta;
     for (i = 0; i < 2; i++) {
         if (b->groups[i].samples != 0) {
-            *(unsigned int *)&b->groups[i].samples += delta;
+            *(struct EngineSampleEntry * volatile *)&b->groups[i].samples = (struct EngineSampleEntry *)((char *)*(struct EngineSampleEntry * volatile *)&b->groups[i].samples + delta);
         }
     }
     if (spu_addr != 0) {
@@ -218,6 +220,7 @@ struct EngineSampleBank *engine_bank_relocate(struct EngineSampleBank *b, unsign
         b->spu_base = spu_addr;
         for (i = 0; i < 2; i++) {
             for (j = 0, p = b->groups[i].samples; j < b->groups[i].count; j++, p++) {
+                /* Original: group count is 0 whenever samples is null. */
                 p->spu_addr += sdelta;
             }
         }

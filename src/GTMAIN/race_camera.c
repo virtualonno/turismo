@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "camera_setup.h"
 #include "camera_view.h"
 #include "car_view.h"
@@ -10,7 +12,7 @@
 /* The race camera beside the followed car: the start countdown's fly-in through keyframed
  * offsets and angles, and the chase views behind the car. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 Vec3i g_gtmain_chase_view_offsets[3] = {
     { 0, 0xcccc, 0 },
     { 0, 0x19999, -0x4cccc },
@@ -23,7 +25,7 @@ static Vec3i g_gtmain_intro_cam_offsets_a[3] = {
     { 0, 117964, -445644 },
     { 0, 170393, -1310720 },
 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 Vec3i g_gtmain_intro_cam_offsets_b[3] = {
     { 0, 104857, -314572 },
     { 0, 117964, -445644 },
@@ -40,28 +42,15 @@ static SVECTOR g_gtmain_intro_cam_angles_b[3] = {
     { 0, 0, 0, 0 },
     { 0, 2048, 0, 0 },
 };
-#ifdef VERSION_US
-int g_gtmain_intro_cam_segment_frames_a[2] = { 108, 336 };
-int g_gtmain_intro_cam_segment_frames_b[2] = { -1, 443 };
-#elif defined(VERSION_EU)
-int g_gtmain_intro_cam_segment_frames_a[2] = { 90, 280 };
-int g_gtmain_intro_cam_segment_frames_b[2] = { -1, 370 };
-#else
-int g_gtmain_intro_cam_segment_frames_a[2] = { 78, 288 };
-int g_gtmain_intro_cam_segment_frames_b[2] = { -1, 366 };
-#endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+int g_gtmain_intro_cam_segment_frames_a[2] = GT_INTRO_CAM_FRAMES_A_INIT;
+int g_gtmain_intro_cam_segment_frames_b[2] = GT_INTRO_CAM_FRAMES_B_INIT;
+#if GT_LOCALE_WEST
 extern unsigned char g_gtmain_west_camera_preset;
 #else
 extern int g_gtmain_default_camera_preset;
 #endif
 int vec3_lerp_q12(int *dst, int *a, int *b, int t);
 
-#ifdef VERSION_EU
-#define START_CAM_DELAY 100
-#else
-#define START_CAM_DELAY 120
-#endif
 
 void camera_update_start_intro(RaceCamera *cam)
 {
@@ -73,7 +62,7 @@ void camera_update_start_intro(RaceCamera *cam)
     int t;
     unsigned short track_pos;
     int fps_mode;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     Vec3i *ofs_tab;
 #endif
     SVECTOR *rot_tab;
@@ -100,7 +89,7 @@ void camera_update_start_intro(RaceCamera *cam)
         frame = 0;
     }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     switch (g_gtmain_west_camera_preset) {
     default:
         ofs_tab = g_gtmain_intro_cam_offsets_a;
@@ -135,6 +124,7 @@ void camera_update_start_intro(RaceCamera *cam)
         frame -= dur;
     }
 
+    /* Original: the 3-iteration loop above always assigns dur on i == 0. */
     t = (frame << 12) / dur;
     rot0.vy = (unsigned short)car->pose[0].rot.vy + rot_tab[i].vy;
     rot0.vx = rot_tab[i].vx;
@@ -146,7 +136,7 @@ void camera_update_start_intro(RaceCamera *cam)
 
     mat = (short *)(pos + 5);
     rotation_from_yxz(mat, rot.vy, rot.vx, rot.vz);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     vec3_lerp_q12(&ofs, &ofs_tab[i], &ofs_tab[i + 1], t);
 #else
     vec3_lerp_q12(&ofs, &g_gtmain_intro_cam_offsets_a[i], &g_gtmain_intro_cam_offsets_a[i + 1], t);
@@ -161,11 +151,6 @@ void camera_update_start_intro(RaceCamera *cam)
 extern Vec3i g_gtmain_chase_view_offsets[];
 extern unsigned short g_gtmain_chase_view_pitches[];
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#define LAST_CHASE_VIEW 2
-#else
-#define LAST_CHASE_VIEW 1
-#endif
 
 static inline int lerp_angle_delta(int a, int b, int frac)
 {
@@ -190,7 +175,7 @@ void camera_update_chase(RaceCamera *cam)
     int yaw_add;
     int p0, r0, y0;
     int p1, r1, y1;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int ofs_pitch, ofs_roll;
 #endif
     short pitch, roll, yaw;
@@ -219,7 +204,7 @@ void camera_update_chase(RaceCamera *cam)
             p0 = -p0;
             r0 = -r0;
         }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         ofs_pitch = p0;
         ofs_roll = r0;
 #endif
@@ -227,7 +212,7 @@ void camera_update_chase(RaceCamera *cam)
         y0 = yaw_add;
         p0 = g_gtmain_chase_view_pitches[view];
         r0 = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         ofs_pitch = 0;
         ofs_roll = 0;
 #endif
@@ -251,7 +236,7 @@ void camera_update_chase(RaceCamera *cam)
         yaw = fwd_yaw + 0x800;
     }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     rotation_from_yxz(ofs_mat, yaw, (short)ofs_pitch, (short)ofs_roll);
 #else
     rotation_from_yxz(ofs_mat, yaw, 0, 0);
@@ -359,10 +344,10 @@ void camera_update_replay_angle(char *cam)
 /* Race camera behind the driven car: one control looks back while held, another steps the
  * chase view, which the shown view follows; view 0 is from the car. */
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern short g_gtmain_us_session_options_block;
 #define UPDATE_SETTING g_gtmain_us_session_options_block
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern short g_gtmain_eu_session_camera_setting;
 #define UPDATE_SETTING g_gtmain_eu_session_camera_setting
 #else
@@ -380,15 +365,15 @@ void camera_update_driver(RaceCamera *cam)
     unsigned short buttons;
     unsigned short pressed;
     int view;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int result;
 #endif
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     int view_cur;
 #endif
     int mode;
 
-    pad = cam->pad;
+    pad = cam->controller;
     trig = pad->raw.trig;
     replay = replay_mode;
     buttons = pad->buttons;
@@ -401,7 +386,7 @@ void camera_update_driver(RaceCamera *cam)
         if ((buttons & 0x100) != 0) {
             cam->look_back = 1;
         }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         view = cam->chase_view;
         if ((pressed & 0x200) != 0) {
             if (view >= 2) {
@@ -414,7 +399,9 @@ void camera_update_driver(RaceCamera *cam)
         view = result;
         cam->chase_view = result;
         cam->chase_view_cur = result;
-        if (result <= 0)
+        if (result <= 0) {
+            cam->in_car = 1;
+        }
 #else
         view = cam->chase_view;
         view_cur = cam->chase_view_cur;
@@ -439,11 +426,10 @@ void camera_update_driver(RaceCamera *cam)
         }
         cam->chase_view = view;
         cam->chase_view_cur = view_cur;
-        if (view_cur <= 0)
-#endif
-        {
+        if (view_cur <= 0) {
             cam->in_car = 1;
         }
+#endif
         cam->proj_dist = UPDATE_SETTING;
         camera_update_chase(cam);
     } else {
@@ -558,9 +544,9 @@ void init_camera(void *cam, void *car, void *pad)
     }
     camera_build_frustum(frustum_view);
     ((RaceCamera *)cam)->car = (CarSlot *)car;
-    ((RaceCamera *)cam)->pad = (PlayerPad *)pad;
+    ((RaceCamera *)cam)->controller = (PlayerPad *)pad;
     ((RaceCamera *)cam)->proj_dist = 214;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     ((RaceCamera *)cam)->chase_view = ((HudCameraOptions *)(void *)&g_gtmain_hud_minimap_hide_flag)->default_camera_preset;
     ((RaceCamera *)cam)->chase_view_cur = ((HudCameraOptions *)(void *)&g_gtmain_hud_minimap_hide_flag)->default_camera_preset;
 #else
@@ -581,18 +567,13 @@ typedef struct CameraTrans {
     int word[5];
 } CameraTrans;
 
-#ifdef VERSION_EU
-#define CAM_SPEED_LIMIT 13926
-#else
-#define CAM_SPEED_LIMIT 11605
-#endif
 
 void camera_update(RaceCamera *cam)
 {
     int shift;
     int len;
 
-    if (replay_mode == 1 && (cam->pad->raw.trig & 0xf000) != 0) {
+    if (replay_mode == 1 && (cam->controller->raw.trig & 0xf000) != 0) {
         switch (cam->mode) {
         case CAMERA_MODE_COURSE:
             if (cam->hide_hud != 0) {

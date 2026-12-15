@@ -1,4 +1,5 @@
 /* Read an archive's header: the fixed part and its entry table. */
+#include "gt_config.h"
 #include "archive_cd.h"
 #include "archive_io.h"
 
@@ -13,7 +14,7 @@ void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size
 
     for (;;) {
         int lba;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         lba = *out_lba;
         if (path != 0) {
             if (cd_find_file(path, &file) == -1) {

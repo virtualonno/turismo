@@ -1,12 +1,12 @@
 /* Replay mode header pointer table and atan2 octant sign/angle tables. */
 
-extern const char g_gtmain_mode_hdr_gt[];
-extern const char g_gtmain_mode_hdr_arcade[];
-extern const char g_gtmain_mode_s_4[];
-extern const char g_gtmain_mode_s_3[];
-extern const char g_gtmain_mode_s_2[];
-extern const char g_gtmain_mode_s_1[];
-extern const char g_gtmain_mode_s_0[];
+extern const char g_gtmain_mode_hdr_gt[16];
+extern const char g_gtmain_mode_hdr_arcade[8];
+extern const char g_gtmain_mode_s_4[8];
+extern const char g_gtmain_mode_s_3[16];
+extern const char g_gtmain_mode_s_2[12];
+extern const char g_gtmain_mode_s_1[12];
+extern const char g_gtmain_mode_s_0[12];
 
 static const char *k_gtmain_replay_header_ptrs[9] = {
     g_gtmain_mode_hdr_arcade,

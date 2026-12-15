@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <stdio.h>
 #include "machine_get.h"
 #include "gtmain_internal.h"
@@ -6,7 +7,7 @@
 
 struct GTScreenDescriptor machine_get_screen = {
     0x200,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_str_congratulations,
 #else
     k_gtmain_str_congratulation,
@@ -59,13 +60,13 @@ int machine_get_update(void)
     return result;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_get_bonus_item[];
 extern char k_gtmain_str_check_your_goodies[];
 extern char k_gtmain_str_get_new_machine[];
 extern char k_gtmain_str_check_your_garage[];
 #endif
-extern char k_gtmain_machine_get_flash_colors[];
+extern char k_gtmain_machine_get_flash_colors[4];
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
@@ -80,7 +81,7 @@ int machine_get_draw(int x, int y, int z, int unused, int time)
     int w2;
     int w3;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     headline = g_gtmain_loc_string_block + 0x9ae;
     subtitle = headline + 28;
 #else
@@ -89,7 +90,7 @@ int machine_get_draw(int x, int y, int z, int unused, int time)
 #endif
     gp = &machine_get_state;
     if ((*gp)->bonus_item == 1) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         headline -= 566;
         subtitle -= 567;
 #else
@@ -100,7 +101,7 @@ int machine_get_draw(int x, int y, int z, int unused, int time)
     font_set_face(RACE_FONT_24);
     font_set_mode(0);
     t = time >> 1;
-    font_set_tint(menu_palette_color(k_gtmain_machine_get_flash_colors[(*gp)->flash], t));
+    font_set_tint(menu_palette_color(k_gtmain_machine_get_flash_colors[(int)(*gp)->flash], t));
     w1 = (font_string_width(3, headline) >> 1) - 160;
     font_print_string(x, y - w1, z + 96, headline);
     font_set_face(RACE_FONT_12);
@@ -110,7 +111,7 @@ int machine_get_draw(int x, int y, int z, int unused, int time)
     if ((*gp)->frames >= 60) {
         font_set_face(RACE_FONT_12);
         font_set_tint(menu_pulse_color(t));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         prompt = g_gtmain_str_press_any_button;
 #else
         prompt = k_gtmain_str_press_any_button;
@@ -121,7 +122,7 @@ int machine_get_draw(int x, int y, int z, int unused, int time)
     return 0;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 const char g_empty_machine_text[4] = "";
 static const char machine_get_init_text[20] = "machine get init.\n";
 #endif
@@ -129,7 +130,7 @@ static const char machine_get_init_text[20] = "machine get init.\n";
 int machine_get_init(void)
 {
     machine_get_state->frames = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     printf((char *)machine_get_init_text);
 #else
     printf("machine get init.\n");

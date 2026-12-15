@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "menu_font.h"
 #include "gtmenu_internal.h"
 
@@ -46,7 +47,7 @@ static int menu_font_kern_advance(int font, const FontGlyphPosition *glyph)
     default:
         return 0;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     {
         int position = glyph->position;
         row = glyph->row;

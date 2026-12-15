@@ -8,9 +8,7 @@
 #include "gtmain_internal.h"
 #include "scene_mesh_types.h"
 
-int clip_poly_flat(void *);
-int clip_poly_g(void *);
-int clip_poly_gt(void *);
+#include "clip_poly_ctx.h"
 
 typedef struct {
     unsigned int tag;
@@ -340,46 +338,46 @@ static inline int clip_backface_test(SceneMeshClippedCtx *ctx, const SVECTOR *va
 }
 
 #define SMC_BBOX4_CHECK_Y(ctx, sy0, sy1, sy2, sy3, flg, on_reject) { \
-    int minv, x1, c1, x2, maxv, c2; \
-    int lim, span, cap; \
-    minv = (sy0); x1 = (sy1); maxv = minv; \
-    c1 = x1 < minv; c2 = minv < x1; \
-    if (c1) minv = x1; \
-    x2 = (sy2); \
-    if (c2) maxv = x1; \
-    c1 = x2 < minv; c2 = maxv < x2; \
-    if (c1) minv = x2; \
-    x1 = (sy3); \
-    if (c2) maxv = x2; \
-    c1 = x1 < minv; c2 = maxv < x1; \
-    if (c1) minv = x1; \
-    cap = 511; \
-    if (c2) maxv = x1; \
-    lim = (ctx)->scr_h; span = maxv - minv; \
-    if (maxv <= 0 || minv >= lim) on_reject; \
-    flg |= (cap - span); \
+    int _bmin, _bx1, _bc1, _bx2, _bmax, _bc2; \
+    int _blim, _bspan, _bcap; \
+    _bmin = (sy0); _bx1 = (sy1); _bmax = _bmin; \
+    _bc1 = _bx1 < _bmin; _bc2 = _bmin < _bx1; \
+    if (_bc1) _bmin = _bx1; \
+    _bx2 = (sy2); \
+    if (_bc2) _bmax = _bx1; \
+    _bc1 = _bx2 < _bmin; _bc2 = _bmax < _bx2; \
+    if (_bc1) _bmin = _bx2; \
+    _bx1 = (sy3); \
+    if (_bc2) _bmax = _bx2; \
+    _bc1 = _bx1 < _bmin; _bc2 = _bmax < _bx1; \
+    if (_bc1) _bmin = _bx1; \
+    _bcap = 511; \
+    if (_bc2) _bmax = _bx1; \
+    _blim = (ctx)->scr_h; _bspan = _bmax - _bmin; \
+    if (_bmax <= 0 || _bmin >= _blim) on_reject; \
+    flg |= (_bcap - _bspan); \
 }
 
 #define SMC_BBOX4_CHECK(ctx, sx0, sx1, sx2, sx3, sy0, sy1, sy2, sy3, flg, on_reject) { \
     { \
-        int minv, x1, c1, x2, maxv, c2; \
-        int lim, span, cap; \
-        minv = (sx0); x1 = (sx1); maxv = minv; \
-        c1 = x1 < minv; c2 = minv < x1; \
-        if (c1) minv = x1; \
-        x2 = (sx2); \
-        if (c2) maxv = x1; \
-        c1 = x2 < minv; c2 = maxv < x2; \
-        if (c1) minv = x2; \
-        x1 = (sx3); \
-        if (c2) maxv = x2; \
-        c1 = x1 < minv; c2 = maxv < x1; \
-        if (c1) minv = x1; \
-        cap = 1023; \
-        if (c2) maxv = x1; \
-        lim = (ctx)->scr_w; span = maxv - minv; \
-        if (maxv <= 0 || minv >= lim) on_reject; \
-        flg |= (cap - span); \
+        int _bmin, _bx1, _bc1, _bx2, _bmax, _bc2; \
+        int _blim, _bspan, _bcap; \
+        _bmin = (sx0); _bx1 = (sx1); _bmax = _bmin; \
+        _bc1 = _bx1 < _bmin; _bc2 = _bmin < _bx1; \
+        if (_bc1) _bmin = _bx1; \
+        _bx2 = (sx2); \
+        if (_bc2) _bmax = _bx1; \
+        _bc1 = _bx2 < _bmin; _bc2 = _bmax < _bx2; \
+        if (_bc1) _bmin = _bx2; \
+        _bx1 = (sx3); \
+        if (_bc2) _bmax = _bx2; \
+        _bc1 = _bx1 < _bmin; _bc2 = _bmax < _bx1; \
+        if (_bc1) _bmin = _bx1; \
+        _bcap = 1023; \
+        if (_bc2) _bmax = _bx1; \
+        _blim = (ctx)->scr_w; _bspan = _bmax - _bmin; \
+        if (_bmax <= 0 || _bmin >= _blim) on_reject; \
+        flg |= (_bcap - _bspan); \
     } \
     SMC_BBOX4_CHECK_Y(ctx, sy0, sy1, sy2, sy3, flg, on_reject); \
 }
@@ -478,7 +476,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
             ft4_subdiv_top:
                 {
                     SceneSubdivVert *a, *d, *b, *c;
-                    int scr_w, scr_h, near_z2, n;
+                    int sub_w, sub_h, near_z2, sub_n;
                     b = pstack[1]; c = pstack[2]; a = pstack[0]; d = pstack[3];
                     {
                         int vb = b->pos.s.vx, vc = c->pos.s.vx, va = a->pos.s.vx, vd = d->pos.s.vx;
@@ -499,8 +497,8 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                         vpool[0].pos.s.vz = (va + vb + vc + vd) >> 2;
                     }
                     SMC_LD_V0_MEM(vpool[0].pos);
-                    scr_w = ctx->scr_w;
-                    scr_h = ctx->scr_h;
+                    sub_w = ctx->scr_w;
+                    sub_h = ctx->scr_h;
                     GTE_RTPS();
                     {
                         int vb = b->uv.b.u, vc = c->uv.b.u, va = a->uv.b.u, vd = d->uv.b.u;
@@ -515,7 +513,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                         vpool[0].uv.b.v = (va + vb + vc + vd) >> 2;
                     }
                     near_z2 = ctx->near_z;
-                    n = 5;
+                    sub_n = 5;
                     do {
                         int sflg, sz, sx, sy, f, cmp;
                         SMC_CFC2_FLAG(sflg);
@@ -525,18 +523,18 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                         sx = vpool->sxy.s.sx;
                         sy = vpool->sxy.s.sy;
                         GTE_RTPS();
-                        n--;
+                        sub_n--;
                         f = sz < near_z2;
                         if (sx < 0) f |= 2;
-                        cmp = scr_w < sx;
+                        cmp = sub_w < sx;
                         f |= cmp << 2;
                         if (sy < 0) f |= 8;
-                        cmp = scr_h < sy;
+                        cmp = sub_h < sy;
                         f |= cmp << 4;
                         if (sflg < 0) f |= SUBDIV_VERT_PROJ_OVERFLOW;
                         vpool->flags = f;
                         vpool++;
-                    } while (n != 0);
+                    } while (sub_n != 0);
                     vpool -= 5;
                 }
                 {
@@ -660,7 +658,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                                     GTE_NCLIP();
                                     spkt->xy0 = xy1;
                                     spkt->rgb0 = rgb;
-                                    /* GPU packet memory ordering barrier */
+                                    /* kept: pins instruction order across GTE/packet boundary in GCC 2.7.2 sched2. */
                                     __asm__ volatile ("" : : : "memory");
                                     {
                                         int pkt_len_quad = 9;
@@ -671,7 +669,7 @@ static inline void subdiv_ft4_clipped(SceneMeshClippedCtx *ctx)
                                         unsigned int nxt = (unsigned int)nxt_pkt << 8;
                                         SWL_OFF(nxt, spkt, 2);
                                     }
-                                    thresh = ctx->u184.subdiv_thresh;
+                                    thresh = ctx->clip_or_subdiv.subdiv_thresh;
                                     GTE_MFC2(24, sopz2);
                                     GTE_SWC2(12, spkt->xy3);
                                     sopz1 -= sopz2;
@@ -783,6 +781,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                 {
                     unsigned int o2;
                     first_vertex_offset = (hdr & 0x3ff) << 3;
+                    /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
                     __asm__ volatile ("" : "=r"(first_vertex_offset) : "0"(first_vertex_offset));
                     hdr_sh = (int)(cur_hdr << 1);
                     vertex_bytes = ctx->verts.b;
@@ -832,6 +831,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                 fog = ctx->fog_lut[tri_depth];
                             smc_ld_rgb_ir0(&poly->rgb, fog);
                             ot_shared = ctx->ot.b;
+                            /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
                             __asm__ volatile ("" : "=r"(ot_shared) : "0"(ot_shared));
                             ot_bias += tri_depth;
                             GTE_DPCS();
@@ -854,7 +854,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                 ctx->save_v2 = ((unsigned char *)pass_r25);
                                 ctx->clip_ot = ((void *)pass_r10);
                                 ctx->clip_pkt = ((POLY_F3 *)packet);
-                                ctx->u184.clip_nverts = 3;
+                                ctx->clip_or_subdiv.clip_nverts = 3;
                                 GTE_SWC2_V(22, ctx->clip_rgb);
                                 smc_st_clip_v210(ctx);
                                 clip_poly_flat(ctx);
@@ -898,6 +898,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
             vert1 = &verts[(hdr >> 10) & 0x3ff];
             pass_poly_cnt = (int)&verts[(hdr >> 20) & 0x3ff];
             for (; pass_r25 != 0; poly++) {
+                /* kept: GCC 2.7.2 global-alloc reassigns $s1 across 386 insns when unpinned. */
                 register int rtpt_flag __asm__("$17");
                 int rtps_flag;
                 int minz;
@@ -907,21 +908,23 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                 unsigned short *fog_lut;
                 void *ot_e;
                 int opz1, opz2, sz4, cull;
-                Vec3Word *v3;
+                Vec3Word *vert3;
                 GTE_LWC2_V3_SAVE0(vert1, ((Vec3Word *)pass_poly_cnt), vert0, ctx->vbuf.clip.v[1].pos.w.xy, ctx->vbuf.clip.v[1].pos.w.zp);
                 verts = ctx->verts.v;
+                /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
                 __asm__ volatile ("" : "=r"(verts) : "0"(verts));
                 cur_hdr = hdr;
                 GTE_RTPT();
                 w1 = poly->w1;
                 hdr = poly[1].hdr;
-                v3 = &verts[w1 & 0x3ff];
-                pass_z = v3->w.xy;
-                pass_v3_w1 = v3->w.zp;
+                vert3 = &verts[w1 & 0x3ff];
+                pass_z = vert3->w.xy;
+                pass_v3_w1 = vert3->w.zp;
                 GTE_SWC2_V(12, ctx->vbuf.clip.v[1].sxy.w);
                 GTE_SWC2_V(12, ((POLY_F4 *)pass_cur_hdr_slot)->x1);
                 SMC_CFC2_FLAG(rtpt_flag);
                 pass_flg = ctx->near_z;
+                /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
                 __asm__ volatile ("" : "=r"(pass_flg) : "0"(pass_flg));
                 pass_r25--;
                 GTE_NCLIP();
@@ -1009,7 +1012,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                 ctx->save_v2 = (Vec3Word *)pass_poly_cnt;
                                 ctx->clip_ot = ot_e;
                                 ctx->clip_pkt = ((POLY_F4 *)pass_cur_hdr_slot);
-                                ctx->u184.clip_nverts = 4;
+                                ctx->clip_or_subdiv.clip_nverts = 4;
                                 GTE_SWC2_V(22, ctx->clip_rgb);
                                 smc_st_clip_v320(ctx);
                                 clip_poly_flat(ctx);
@@ -1049,34 +1052,35 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
         pass_r24 = mesh->n_g3;
         if ((unsigned short)pass_r24 != 0) {
             unsigned int hdr;
-            unsigned char *vert1, *v2;
+            unsigned char *vert1, *vert2;
             packet = (unsigned char *)ctx->pkt;
             hdr = poly->hdr;
             vertex_bytes = ctx->verts.b;
             first_vertex_offset = (hdr & 0x3ff) << 3;
             pass_r25 = (int)vertex_bytes + first_vertex_offset;
             vert1 = vertex_bytes + ((hdr >> 7) & 0x1ff8);
-            v2 = vertex_bytes + ((hdr >> 17) & 0x1ff8);
+            vert2 = vertex_bytes + ((hdr >> 17) & 0x1ff8);
             for (; pass_r24 != 0; poly++) {
                 int minz, sz2, sz3, cull, ot_bias;
                 int maxz;
                 int hdr_sh;
                 unsigned int cur_hdr;
                 unsigned int nofog;
-                GTE_LOAD_V012(v2, vert1, ((unsigned char *)pass_r25));
+                GTE_LOAD_V012(vert2, vert1, ((unsigned char *)pass_r25));
                 pass_r24--;
                 cur_hdr = hdr;
                 GTE_RTPT();
                 hdr = poly[1].hdr;
                 tri_w1 = poly->flags;
                 vertex_offset = (hdr & 0x3ff) << 3;
+                /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
                 __asm__ volatile ("" : "=r"(vertex_offset) : "0"(vertex_offset));
                 hdr_sh = (int)(cur_hdr << 1);
                 vertex_bytes = ctx->verts.b;
                 pass_r10 = ctx->near_z;
                 pass_r25 = (int)vertex_bytes + vertex_offset;
                 vert1 = vertex_bytes + ((hdr >> 7) & 0x1ff8);
-                v2 = vertex_bytes + ((hdr >> 17) & 0x1ff8);
+                vert2 = vertex_bytes + ((hdr >> 17) & 0x1ff8);
                 SMC_CFC2_FLAG(pass_flg_shift);
                 GTE_MFC2(17, minz);
                 GTE_MFC2(18, sz2);
@@ -1117,6 +1121,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             c0 = poly->rgb[0];
                             GTE_LD_GOURAUD_DP(c0, poly->rgb[1], poly->rgb[2], fog);
                             ot_shared = ctx->ot.b;
+                            /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
                             __asm__ volatile ("" : "=r"(ot_shared) : "0"(ot_shared));
                             ot_bias += tri_depth;
                             GTE_DPCT();
@@ -1136,10 +1141,10 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                 ctx->save_hdr = hdr;
                                 ctx->save_v0 = ((unsigned char *)pass_r25);
                                 ctx->save_v1 = vert1;
-                                ctx->save_v2 = v2;
+                                ctx->save_v2 = vert2;
                                 ctx->clip_ot = ((void *)pass_r10);
                                 ctx->clip_pkt = ((POLY_G3 *)packet);
-                                ctx->u184.clip_nverts = 3;
+                                ctx->clip_or_subdiv.clip_nverts = 3;
                                 GTE_SWC2_V(20, ctx->clip_rgb);
                                 GTE_SWC2_V(20, ctx->vbuf.clip.v[0].rgb);
                                 GTE_SWC2_V(21, ctx->vbuf.clip.v[1].rgb);
@@ -1152,7 +1157,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                 hdr = ctx->save_hdr;
                                 pass_r25 = (int)ctx->save_v0;
                                 vert1 = ctx->save_v1;
-                                v2 = ctx->save_v2;
+                                vert2 = ctx->save_v2;
                             } else {
                                 ((POLY_G3 *)packet)->tag = 0x06000000;
                                 ADD_PRIM(((void *)pass_r10), ((POLY_G3 *)packet));
@@ -1180,13 +1185,13 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
     if ((unsigned short)pass_r25 != 0) {
         GpuPolyG4 *g4_packet;
         unsigned int hdr;
-        Vec3Word *verts, *vert0, *vert1, *v2;
+        Vec3Word *verts, *vert0, *vert1, *vert2;
         g4_packet = ctx->pkt;
         hdr = ((ScenePolyG4 *)quad_cursor)->hdr;
         verts = ctx->verts.v;
         vert0 = &verts[hdr & 0x3ff];
         vert1 = &verts[(hdr >> 10) & 0x3ff];
-        v2 = &verts[(hdr >> 20) & 0x3ff];
+        vert2 = &verts[(hdr >> 20) & 0x3ff];
         for (; pass_r25 != 0; quad_cursor += sizeof(ScenePolyG4)) {
             int sz4;
             int opz2;
@@ -1199,21 +1204,23 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
             unsigned short *fog_lut;
             unsigned int *ot_e;
             int opz1, sz3, cull;
-            Vec3Word *v3;
-            GTE_LWC2_V3_SAVE0(vert1, v2, vert0, ctx->vbuf.clip.v[1].pos.w.xy, ctx->vbuf.clip.v[1].pos.w.zp);
+            Vec3Word *vert3;
+            GTE_LWC2_V3_SAVE0(vert1, vert2, vert0, ctx->vbuf.clip.v[1].pos.w.xy, ctx->vbuf.clip.v[1].pos.w.zp);
             verts = ctx->verts.v;
+            /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
             __asm__ volatile ("" : "=r"(verts) : "0"(verts));
             pass_cur_hdr_slot = hdr;
             GTE_RTPT();
             w1 = ((ScenePolyG4 *)quad_cursor)->w1;
             hdr = ((ScenePolyG4 *)quad_cursor)[1].hdr;
-            v3 = &verts[w1 & 0x3ff];
-            pass_z = v3->w.xy;
-            pass_v3_w1 = v3->w.zp;
+            vert3 = &verts[w1 & 0x3ff];
+            pass_z = vert3->w.xy;
+            pass_v3_w1 = vert3->w.zp;
             GTE_SWC2_V(12, ctx->vbuf.clip.v[1].sxy.w);
             GTE_SWC2_V(12, g4_packet->xy1);
             SMC_CFC2_FLAG(rtpt_flag);
             pass_r14 = ctx->near_z;
+            /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
             __asm__ volatile ("" : "=r"(pass_r14) : "0"(pass_r14));
             pass_r25--;
             GTE_NCLIP();
@@ -1226,7 +1233,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
             pass_r24 = (int)(pass_cur_hdr_slot << 1);
             nofog = w1 & 0x400;
             GTE_RTPS();
-            v2 = &verts[(hdr >> 20) & 0x3ff];
+            vert2 = &verts[(hdr >> 20) & 0x3ff];
             SMC_QUAD_MINMAX_Z(minz, maxz, pass_v3_w1, sz3, opz1);
             SMC_CFC2_FLAG(rtps_flag);
             GTE_MFC2(19, sz4);
@@ -1297,10 +1304,10 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             ctx->save_hdr = hdr;
                             ctx->save_v0 = vert0;
                             ctx->save_v1 = vert1;
-                            ctx->save_v2 = v2;
+                            ctx->save_v2 = vert2;
                             ctx->clip_ot = ot_e;
                             ctx->clip_pkt = g4_packet;
-                            ctx->u184.clip_nverts = 4;
+                            ctx->clip_or_subdiv.clip_nverts = 4;
                             GTE_SWC2_V(20, ctx->vbuf.clip.v[1].rgb);
                             GTE_SWC2_V(21, ctx->vbuf.clip.v[2].rgb);
                             GTE_SWC2_V(22, ctx->vbuf.clip.v[3].rgb);
@@ -1312,7 +1319,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             hdr = ctx->save_hdr;
                             vert0 = ctx->save_v0;
                             vert1 = ctx->save_v1;
-                            v2 = ctx->save_v2;
+                            vert2 = ctx->save_v2;
                         } else {
                             g4_packet->tag = 0x08000000;
                             ADD_PRIM(ot_e, g4_packet);
@@ -1340,33 +1347,34 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                 int ot_depth;
                 unsigned char *packet;
                 unsigned int vertex_offset;
-                unsigned char *verts, *vert0, *vert1, *v2;
+                unsigned char *verts, *vert0, *vert1, *vert2;
                 packet = (unsigned char *)ctx->pkt;
                 pass_r14 = ((ScenePolyFT3 *)pass_r10)->hdr;
                 verts = ctx->verts.b;
                 vert0 = verts + ((pass_r14 & 0x3ff) << 3);
                 vert1 = verts + ((pass_r14 >> 7) & 0x1ff8);
-                v2 = verts + ((pass_r14 >> 17) & 0x1ff8);
+                vert2 = verts + ((pass_r14 >> 17) & 0x1ff8);
                 for (; pass_r25 != 0; pass_r10 += sizeof(ScenePolyFT3)) {
                     int sz2, sz3, cull, ot_bias;
                     int near_z;
                     int hdr_sh;
                     unsigned int cur_hdr;
                     unsigned int nofog;
-                    GTE_LOAD_V012(v2, vert1, vert0);
+                    GTE_LOAD_V012(vert2, vert1, vert0);
                     pass_r25--;
                     cur_hdr = pass_r14;
                     GTE_RTPT();
                     pass_r14 = ((ScenePolyFT3 *)pass_r10)[1].hdr;
                     tri_w1 = ((ScenePolyFT3 *)pass_r10)->flags;
                     vertex_offset = (pass_r14 & 0x3ff) << 3;
+                    /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
                     __asm__ volatile ("" : "=r"(vertex_offset) : "0"(vertex_offset));
                     hdr_sh = (int)(cur_hdr << 1);
                     verts = ctx->verts.b;
                     near_z = ctx->near_z;
                     vert0 = verts + vertex_offset;
                     vert1 = verts + ((pass_r14 >> 7) & 0x1ff8);
-                    v2 = verts + ((pass_r14 >> 17) & 0x1ff8);
+                    vert2 = verts + ((pass_r14 >> 17) & 0x1ff8);
                     SMC_CFC2_FLAG(pass_flg);
                     GTE_MFC2(17, pass_r8);
                     GTE_MFC2(18, sz2);
@@ -1432,10 +1440,10 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                     ctx->save_hdr = pass_r14;
                                     ctx->save_v0 = vert0;
                                     ctx->save_v1 = vert1;
-                                    ctx->save_v2 = v2;
+                                    ctx->save_v2 = vert2;
                                     ctx->clip_ot = ft3_ot_entry;
                                     ctx->clip_pkt = ((ClipGpuPolyFT3 *)packet);
-                                    ctx->u184.subdiv_thresh = 1152;
+                                    ctx->clip_or_subdiv.subdiv_thresh = 1152;
                                     ctx->clip_tex = uv1;
                                     SWL_OFF(uv0, ctx, 165);
                                     ctx->vbuf.subdiv_v[0].uv.w = uv0;
@@ -1528,19 +1536,19 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                 ft3_subdiv_top:
                     {
                         SceneSubdivVert *a, *b, *c;
-                        int scr_w, scr_h, near_z2, n;
+                        int sub_w, sub_h, near_z2, sub_n;
                         a = pstack[0]; b = pstack[1]; c = pstack[2];
                         { int va = a->pos.s.vx, vb = b->pos.s.vx, vc = c->pos.s.vx; vpool[0].pos.s.vx = (va + vb) >> 1; vpool[1].pos.s.vx = (vb + vc) >> 1; vpool[2].pos.s.vx = (vc + va) >> 1; }
                         { int va = a->pos.s.vy, vb = b->pos.s.vy, vc = c->pos.s.vy; vpool[0].pos.s.vy = (va + vb) >> 1; vpool[1].pos.s.vy = (vb + vc) >> 1; vpool[2].pos.s.vy = (vc + va) >> 1; }
                         { int va = a->pos.s.vz, vb = b->pos.s.vz, vc = c->pos.s.vz; vpool[0].pos.s.vz = (va + vb) >> 1; vpool[1].pos.s.vz = (vb + vc) >> 1; vpool[2].pos.s.vz = (vc + va) >> 1; }
                         SMC_LD_V0_MEM(vpool[0].pos);
-                        scr_w = ctx->scr_w;
-                        scr_h = ctx->scr_h;
+                        sub_w = ctx->scr_w;
+                        sub_h = ctx->scr_h;
                         GTE_RTPS();
                         { int va = a->uv.b.u, vb = b->uv.b.u, vc = c->uv.b.u; vpool[0].uv.b.u = (va + vb) >> 1; vpool[1].uv.b.u = (vb + vc) >> 1; vpool[2].uv.b.u = (vc + va) >> 1; }
                         { int va = a->uv.b.v, vb = b->uv.b.v, vc = c->uv.b.v; vpool[0].uv.b.v = (va + vb) >> 1; vpool[1].uv.b.v = (vb + vc) >> 1; vpool[2].uv.b.v = (vc + va) >> 1; }
                         near_z2 = ctx->near_z;
-                        n = 3;
+                        sub_n = 3;
                         do {
                             int sflg, sz, sx, sy, f, cmp;
                             SMC_CFC2_FLAG(sflg);
@@ -1550,18 +1558,18 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             sx = vpool->sxy.s.sx;
                             sy = vpool->sxy.s.sy;
                             GTE_RTPS();
-                            n--;
+                            sub_n--;
                             f = sz < near_z2;
                             if (sx < 0) f |= 2;
-                            cmp = scr_w < sx;
+                            cmp = sub_w < sx;
                             f |= cmp << 2;
                             if (sy < 0) f |= 8;
-                            cmp = scr_h < sy;
+                            cmp = sub_h < sy;
                             f |= cmp << 4;
                             if (sflg < 0) f |= SUBDIV_VERT_PROJ_OVERFLOW;
                             vpool->flags = f;
                             vpool++;
-                        } while (n != 0);
+                        } while (sub_n != 0);
                         vpool -= 3;
                     }
                     {
@@ -1570,6 +1578,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                         unsigned int tpage_hi;
                         unsigned int clut_hi;
                         int prev;
+                        /* kept: pins instruction order across GTE/packet boundary in GCC 2.7.2 sched2. */
                         __asm__ volatile ("" : "=r"(spkt) : "0"(spkt));
                         pass_r24 = 7;
                         rgb = ctx->clip_rgb;
@@ -1678,7 +1687,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                     spkt->uv1 = sub_uv_tpage;
                                     spkt->uv2 = sub_uv_tail;
                                     GTE_MFC2(24, sopz);
-                                    thresh = ctx->u184.subdiv_thresh;
+                                    thresh = ctx->clip_or_subdiv.subdiv_thresh;
                                     GTE_SWC2(12, spkt->xy0);
                                     if (sopz < 0) sopz = -sopz;
                                     cmp = thresh < sopz;
@@ -1727,7 +1736,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                     pass_r14 = ctx->save_hdr;
                                     vert0 = ctx->save_v0;
                                     vert1 = ctx->save_v1;
-                                    v2 = ctx->save_v2;
+                                    vert2 = ctx->save_v2;
                                 } else {
                                     ((ClipGpuPolyFT3 *)packet)->tag = 0x07000000;
                                     ADD_PRIM(ft3_ot_entry, ((ClipGpuPolyFT3 *)packet));
@@ -1755,11 +1764,11 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
     if ((unsigned short)pass_poly_cnt != 0) {
         unsigned int v3_xy;
         ClipGpuPolyFT4 *pkt = (ClipGpuPolyFT4 *)ctx->pkt;
-        unsigned int pass_r14 = ((ScenePolyFT4 *)quad_cursor)->hdr;
+        unsigned int ft4_hdr = ((ScenePolyFT4 *)quad_cursor)->hdr;
         Vec3Word *verts = ctx->verts.v;
-        textured_v0 = &verts[pass_r14 & 0x3ff];
-        textured_v1 = &verts[(pass_r14 >> 10) & 0x3ff];
-        textured_v2 = &verts[(pass_r14 >> 20) & 0x3ff];
+        textured_v0 = &verts[ft4_hdr & 0x3ff];
+        textured_v1 = &verts[(ft4_hdr >> 10) & 0x3ff];
+        textured_v2 = &verts[(ft4_hdr >> 20) & 0x3ff];
         for (; pass_poly_cnt != 0; quad_cursor += sizeof(ScenePolyFT4)) {
             int flg;
             int minz;
@@ -1768,26 +1777,28 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
             unsigned int w1;
             int opz1;
             int sz2, sz3, sz4, cull;
-            Vec3Word *v3;
+            Vec3Word *vert3;
             GTE_LWC2_V3_SAVE0(textured_v1, textured_v2, textured_v0, ctx->vbuf.subdiv_v[1].pos.w.xy, ctx->vbuf.subdiv_v[1].pos.w.zp);
             verts = ctx->verts.v;
+            /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
             __asm__ volatile ("" : "=r"(verts) : "0"(verts));
-            cur_hdr = pass_r14;
+            cur_hdr = ft4_hdr;
             GTE_RTPT();
             w1 = ((ScenePolyFT4 *)quad_cursor)->w1;
-            pass_r14 = ((ScenePolyFT4 *)quad_cursor)[1].hdr;
-            v3 = &verts[w1 & 0x3ff];
-            v3_xy = v3->w.xy;
-            pass_v3_w1 = v3->w.zp;
+            ft4_hdr = ((ScenePolyFT4 *)quad_cursor)[1].hdr;
+            vert3 = &verts[w1 & 0x3ff];
+            v3_xy = vert3->w.xy;
+            pass_v3_w1 = vert3->w.zp;
             GTE_SWC2_V(12, ctx->vbuf.subdiv_v[1].sxy.w);
             GTE_SWC2_V(12, pkt->xy1);
             SMC_CFC2_FLAG(quad_rtpt_flags);
             flg = ctx->near_z;
+            /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
             __asm__ volatile ("" : "=r"(flg) : "0"(flg));
             pass_poly_cnt--;
             GTE_NCLIP();
-            textured_v0 = &verts[pass_r14 & 0x3ff];
-            textured_v1 = &verts[(pass_r14 >> 10) & 0x3ff];
+            textured_v0 = &verts[ft4_hdr & 0x3ff];
+            textured_v1 = &verts[(ft4_hdr >> 10) & 0x3ff];
             opz1 = smc_ld_v0_rd_opz(v3_xy, pass_v3_w1);
             GTE_MFC2(17, minz);
             GTE_MFC2(18, sz2);
@@ -1795,7 +1806,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
             pass_r25 = (int)(cur_hdr << 1);
             { int *slot = &nofog_spill; *slot = w1 & 0x400; }
             GTE_RTPS();
-            textured_v2 = &verts[(pass_r14 >> 20) & 0x3ff];
+            textured_v2 = &verts[(ft4_hdr >> 20) & 0x3ff];
             SMC_QUAD_MINMAX_Z_B(minz, maxz, sz2, sz3, opz1);
             SMC_CFC2_FLAG(v3_xy);
             GTE_MFC2(19, sz4);
@@ -1834,6 +1845,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                         SMC_SWC2_AFTER(14, ctx->vbuf.subdiv_v[3].sxy.w, lt4k);
                         if (!lt4k) z = 4095;
                         {
+                            /* kept: GCC 2.7.2 global-alloc reassigns $s7 across 326 insns when unpinned. */
                             register int nf_val __asm__("$23") = *(int *)&nofog_spill;
                             fog = 0;
                             if (nf_val == 0)
@@ -1890,13 +1902,13 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             ctx->subdiv_max_depth = 5;
                             ctx->poly_ptr = quad_cursor;
                             ctx->save_count = pass_poly_cnt;
-                            ctx->save_hdr = pass_r14;
+                            ctx->save_hdr = ft4_hdr;
                             ctx->save_v0 = textured_v0;
                             ctx->save_v1 = textured_v1;
                             ctx->save_v2 = textured_v2;
                             ctx->clip_ot = ft4_ot_entry;
                             ctx->clip_pkt = pkt;
-                            ctx->u184.subdiv_thresh = 2048;
+                            ctx->clip_or_subdiv.subdiv_thresh = 2048;
                             ctx->vbuf.subdiv_v[0].uv.w = uv0;
                             ctx->vbuf.subdiv_v[1].uv.w = uv1;
                             ctx->vbuf.subdiv_v[2].uv.w = uv2;
@@ -1909,7 +1921,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             pkt = (ClipGpuPolyFT4 *)ctx->clip_pkt_out;
                             quad_cursor = ctx->poly_ptr;
                             pass_poly_cnt = ctx->save_count;
-                            pass_r14 = ctx->save_hdr;
+                            ft4_hdr = ctx->save_hdr;
                             textured_v0 = ctx->save_v0;
                             textured_v1 = ctx->save_v1;
                             textured_v2 = ctx->save_v2;
@@ -1946,14 +1958,14 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
         unsigned char *verts = ctx->verts.b;
         unsigned char *vert0 = verts + ((hdr & 0x3ff) << 3);
         unsigned char *vert1 = verts + ((hdr >> 7) & 0x1ff8);
-        unsigned char *v2 = verts + ((hdr >> 17) & 0x1ff8);
+        unsigned char *vert2 = verts + ((hdr >> 17) & 0x1ff8);
         for (; pass_r24 != 0; gt3_poly++) {
             int minz, sz2, sz3, cull, ot_bias;
             int maxz;
             int hdr_sh;
             unsigned int cur_hdr;
             unsigned int nofog;
-            GTE_LOAD_V012(v2, vert1, vert0);
+            GTE_LOAD_V012(vert2, vert1, vert0);
             pass_r24--;
             cur_hdr = hdr;
             GTE_RTPT();
@@ -1961,13 +1973,14 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
             tri_w1 = gt3_poly->flags;
             {
                 unsigned int vert_byte_off = (hdr & 0x3ff) << 3;
+                /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
                 __asm__ volatile ("" : "=r"(vert_byte_off) : "0"(vert_byte_off));
                 hdr_sh = (int)(cur_hdr << 1);
                 verts = ctx->verts.b;
                 pass_cur_hdr_slot = (unsigned int)ctx->near_z;
                 vert0 = verts + vert_byte_off;
                 vert1 = verts + ((hdr >> 7) & 0x1ff8);
-                v2 = verts + ((hdr >> 17) & 0x1ff8);
+                vert2 = verts + ((hdr >> 17) & 0x1ff8);
             }
             SMC_CFC2_FLAG(pass_flg_shift);
             GTE_MFC2(17, minz);
@@ -2010,6 +2023,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                         c0 = gt3_poly->rgb0;
                         GTE_LD_GOURAUD_DP(c0, gt3_poly->rgb1, gt3_poly->rgb2, fog);
                         ot_shared = ctx->ot.b;
+                        /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
                         __asm__ volatile ("" : "=r"(ot_shared) : "0"(ot_shared));
                         ot_bias += ot_depth;
                         GTE_DPCT();
@@ -2032,10 +2046,10 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             ctx->save_hdr = hdr;
                             ctx->save_v0 = vert0;
                             ctx->save_v1 = vert1;
-                            ctx->save_v2 = v2;
+                            ctx->save_v2 = vert2;
                             ctx->clip_ot = ((void *)pass_cur_hdr_slot);
                             ctx->clip_pkt = pkt;
-                            ctx->u184.clip_nverts = 3;
+                            ctx->clip_or_subdiv.clip_nverts = 3;
                             ctx->clip_tex = uv1;
                             SWL_OFF(uv0, ctx, 165);
                             ctx->vbuf.clip.v[0].u = ((uv0 << 7) & 0x7f80) | 0x40;
@@ -2056,7 +2070,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             hdr = ctx->save_hdr;
                             vert0 = ctx->save_v0;
                             vert1 = ctx->save_v1;
-                            v2 = ctx->save_v2;
+                            vert2 = ctx->save_v2;
                         } else {
                             pkt->tag = 0x09000000;
                             ADD_PRIM(((void *)pass_cur_hdr_slot), pkt);
@@ -2101,21 +2115,23 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
             unsigned int w1;
             unsigned int *ot_e;
             int opz1, cull;
-            Vec3Word *v3;
+            Vec3Word *vert3;
             GTE_LWC2_V3_SAVE0(textured_v1, textured_v2, textured_v0, ctx->vbuf.clip.v[1].pos.w.xy, ctx->vbuf.clip.v[1].pos.w.zp);
             verts = ctx->verts.v;
+            /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
             __asm__ volatile ("" : "=r"(verts) : "0"(verts));
             pass_cur_hdr_slot = hdr;
             GTE_RTPT();
             w1 = ((ScenePolyGT4 *)pass_r12)->w1;
             hdr = ((ScenePolyGT4 *)pass_r12)[1].hdr;
-            v3 = &verts[w1 & 0x3ff];
-            pass_z = v3->w.xy;
-            pass_v3_w1 = v3->w.zp;
+            vert3 = &verts[w1 & 0x3ff];
+            pass_z = vert3->w.xy;
+            pass_v3_w1 = vert3->w.zp;
             GTE_SWC2_V(12, ctx->vbuf.clip.v[1].sxy.w);
             GTE_SWC2_V(12, ((GpuPolyGT4 *)pass_r8)->xy1);
             SMC_CFC2_FLAG(quad_rtpt_flags);
             pass_r14 = ctx->near_z;
+            /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
             __asm__ volatile ("" : "=r"(pass_r14) : "0"(pass_r14));
             pass_poly_cnt--;
             GTE_NCLIP();
@@ -2206,7 +2222,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             ctx->save_v2 = textured_v2;
                             ctx->clip_ot = ot_e;
                             ctx->clip_pkt = ((GpuPolyGT4 *)pass_r8);
-                            ctx->u184.clip_nverts = 4;
+                            ctx->clip_or_subdiv.clip_nverts = 4;
                             ctx->clip_tex = uv1;
                             SWL_OFF(uv0, ctx, 165);
                             ctx->vbuf.clip.v[0].u = ((uv0 << 7) & 0x7f80) | 0x40;

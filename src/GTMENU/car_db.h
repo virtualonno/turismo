@@ -1,5 +1,6 @@
 #ifndef GTMENU_CAR_DB_H
 #define GTMENU_CAR_DB_H
+#include "gt_config.h"
 
 /* The car database (car_db_get_table(13)): a names table and one entry per car. An entry
    begins with its car code, the maker's letter first; drivetrain is 0..4 for FR, FF, 4WD,
@@ -13,15 +14,15 @@ struct CarNames {
 
 struct CarDbEntryWest {
     char code[16];
-    unsigned char after_code_gap[74];
+    unsigned char pad_0[74];
     unsigned short mass;
-    unsigned char after_mass_gap[46];
+    unsigned char pad_1[46];
     unsigned char drivetrain;
-    unsigned char after_drivetrain_gap[249];
+    unsigned char pad_2[249];
     int price;
     unsigned int model_name;
     unsigned int suffix_name;
-    unsigned char before_length_gap[4];
+    unsigned char pad_3[4];
     unsigned short length;
     unsigned short displacement;
     unsigned short power;
@@ -30,7 +31,7 @@ struct CarDbEntryWest {
     unsigned short torque_rpm;
     signed char dealer_code;
     unsigned char flag;
-    unsigned char after_flag_padding;
+    unsigned char pad_13[1];
     unsigned char aspiration;
     unsigned char valvetrain;
     unsigned char engine_layout;
@@ -39,21 +40,21 @@ struct CarDbEntryWest {
 
 struct CarDbEntryJp {
     char code[16];
-    unsigned char after_code_gap[74];
+    unsigned char pad_4[74];
     unsigned short mass;
-    unsigned char after_mass_gap[46];
+    unsigned char pad_5[46];
     unsigned char drivetrain;
-    unsigned char after_drivetrain_gap[249];
+    unsigned char pad_6[249];
     int price;
-    unsigned char before_model_name_gap[4];
+    unsigned char pad_7[4];
     unsigned int model_name;
-    unsigned char after_model_name_gap[4];
+    unsigned char pad_8[4];
     unsigned int suffix_name;
     unsigned int aspiration_name;
     unsigned int valvetrain_name;
     unsigned int suspension_name[2];
     unsigned int engine_layout_name;
-    unsigned char before_length_gap[4];
+    unsigned char pad_9[4];
     unsigned short length;
     unsigned short displacement;
     unsigned short power;
@@ -62,20 +63,20 @@ struct CarDbEntryJp {
     unsigned short torque_rpm;
     signed char dealer_code;
     unsigned char flag;
-    unsigned char tail_padding[2];
+    unsigned char pad_10[2];
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 typedef struct CarDbEntryWest CarDbEntry;
 #else
 typedef struct CarDbEntryJp CarDbEntry;
 #endif
 
 struct CarDb {
-    unsigned char header_padding[14];
+    unsigned char pad_11[14];
     unsigned short count;
     struct CarNames *names;
-    unsigned char before_entries_padding[4];
+    unsigned char pad_12[4];
     CarDbEntry entries[1];
 };
 

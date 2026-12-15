@@ -4,7 +4,7 @@
 #include "race_font.h"
 #include "scroll_menu.h"
 
-#ifdef VERSION_US
+#if GT_LOCALE_WEST
 struct SetupPage;
 extern struct SetupPage *tune_setup_pages[3];
 int tune_setup_page(int index)
@@ -13,7 +13,7 @@ int tune_setup_page(int index)
 }
 #endif
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern char *g_gtmain_us_menu_command_input_ptr;
 extern char g_gtmain_us_tune_sub_active[];
 struct TuneSettingSelection;
@@ -23,10 +23,10 @@ extern char *k_gtmain_setup_suspension_titles[6], *k_gtmain_setup_engine_titles[
 extern char *tune_suspension_details[6], *tune_engine_details[2], *tune_aero_details[1];
 extern unsigned char k_gtmain_setup_suspension_diagram_styles[8], k_gtmain_setup_engine_diagram_styles[4], k_gtmain_setup_aero_diagram_styles[4];
 extern char g_gtmain_us_tune_category_index[];
-int tune_setting_input();
+int tune_setting_input(void);
 int tune_setting_draw(int ot, int origin_x, int origin_y, int screen_state, int shade);
-int tune_setting_init();
-struct MenuScreen g_gtmain_str_max_power = {
+int tune_setting_init(void);
+struct MenuScreen g_gtmain_us_tune_setting_screen = {
     0x200,
     g_gtmain_str_tune_setup_title,
     tune_setting_input,
@@ -110,14 +110,14 @@ int tune_setup_input_us(void)
             default:
                 switch (*kind) {
                 case TUNE_SUSPENSION:
-                    g_gtmain_str_max_power.title = k_gtmain_setup_suspension_titles[index];
+                    g_gtmain_us_tune_setting_screen.title = k_gtmain_setup_suspension_titles[index];
                     item = (int)tune_suspension_settings[index];
                     ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = (int)tune_suspension_details[index];
                     style = k_gtmain_setup_suspension_diagram_styles[index];
                     value = k_gtmain_setup_suspension_slider_counts[index];
                     break;
                 case TUNE_ENGINE:
-                    g_gtmain_str_max_power.title = k_gtmain_setup_engine_titles[index];
+                    g_gtmain_us_tune_setting_screen.title = k_gtmain_setup_engine_titles[index];
                     item = (int)tune_engine_settings[index];
                     ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = (int)tune_engine_details[index];
                     style = k_gtmain_setup_engine_diagram_styles[index];
@@ -125,7 +125,7 @@ int tune_setup_input_us(void)
                     break;
                 case TUNE_AERO:
                 default:
-                    g_gtmain_str_max_power.title = k_gtmain_setup_aero_titles[index];
+                    g_gtmain_us_tune_setting_screen.title = k_gtmain_setup_aero_titles[index];
                     item = (int)tune_aero_settings[index];
                     ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = (int)tune_aero_details[index];
                     style = k_gtmain_setup_aero_diagram_styles[index];
@@ -142,7 +142,7 @@ int tune_setup_input_us(void)
                 result = 3;
                 tune_setting_read(*(char *)&g_gtmain_us_tune_category_index, index);
                 menu_play_sfx(MENU_SFX_SELECT);
-                menu_stack_push((struct GTScreenDescriptor *)&g_gtmain_str_max_power);
+                menu_stack_push((struct GTScreenDescriptor *)&g_gtmain_us_tune_setting_screen);
                 break;
             }
         }
@@ -152,8 +152,8 @@ int tune_setup_input_us(void)
 #endif
 
 /* Tune screen (North America): the setup list, the chosen page and its help line. */
-#ifdef VERSION_US
-extern int *setup_help_pages[];
+#if GT_LOCALE_US
+extern void *setup_help_pages[3];
 extern short g_gtmain_us_player_car_id;
 extern char g_gtmain_us_str_tune_setup_help[];
 struct SetupPageMenu;
@@ -202,7 +202,7 @@ int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)
     page_shown = *state;
 
     if (page_shown) {
-        tune_help_text_draw(ot, setup_help_pages[selection][page[1]], x, y, shade);
+        tune_help_text_draw(ot, ((int **)setup_help_pages)[selection][(int)page[1]], x, y, shade);
     } else {
         tune_help_text_draw(ot, (int)g_gtmain_us_str_tune_setup_help, x, y, shade);
     }
@@ -210,11 +210,3 @@ int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)
 }
 #endif
 
-#ifdef VERSION_EU
-struct SetupPage;
-extern struct SetupPage *tune_setup_pages[3];
-int tune_setup_page(int index)
-{
-    return (int)tune_setup_pages[index];
-}
-#endif

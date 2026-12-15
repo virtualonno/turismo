@@ -42,6 +42,7 @@ enum {
     FMT_LEN_LONGLONG = 3
 };
 
+/* Lightweight printf-style formatter walking a 4-byte-aligned varargs stream for integer, string, and comma-grouped ('%t') specs. */
 int fmt_vformat(int (*putc_fn)(int), char *fmt, char *ap)
 {
     int count;

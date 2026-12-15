@@ -9,7 +9,7 @@ typedef struct {
     unsigned char v0;
     unsigned char v1;
     unsigned char buf[2];
-    unsigned char pad;
+    unsigned char pad_0[1];
 } ActSlot;
 
 #endif

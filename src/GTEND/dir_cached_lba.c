@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "iso9660.h"
 #include <strings.h>
 #include <sys/types.h>
@@ -96,7 +97,7 @@ int cd_read_sync(void *dst, int lba, unsigned int size)
 
 #include "cd_lz_sector_cb.inc"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int cd_lz_wait_sector(void)
 {
     EnterCriticalSection();

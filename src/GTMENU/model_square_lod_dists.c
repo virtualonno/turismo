@@ -20,7 +20,7 @@ void model_square_lod_dists(ModelLodTable *table)
 typedef struct {
     unsigned short primary_record_count;   /* 24-byte entries at primary_records */
     unsigned short secondary_record_count; /* 32-byte entries at secondary_records */
-    unsigned char header_reserved[20];
+    unsigned char pad_0[20];
     char *primary_records;
     char *secondary_records;
 } WheelData;

@@ -7,7 +7,7 @@ enum {
     GTEND_ACT_PAD_STABLE = 6
 };
 
-extern unsigned char k_gtend_pad_act_align[];
+extern unsigned char k_gtend_pad_act_align[8];
 int PadGetState(int port);
 int PadInfoAct(int port, int actuator, int request);
 void PadSetAct(int port, unsigned char *values, int count);

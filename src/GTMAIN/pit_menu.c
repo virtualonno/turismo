@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <stdio.h>
 #include "tune_setting.h"
 #include "gtmain_internal.h"
@@ -5,15 +6,7 @@
 
 extern struct GTScreenDescriptor tune_pit_screen;
 extern struct MenuScreen g_gtmain_tune_file_screen_desc;
-void race_menu_set_initial_screen(int screen_ptr);
-void load_pit_menu_assets(void);
-void xa_init_stream_sector(void);
 void xa_stop(int wait);
-int race_menu_run_loop(void);
-
-#ifdef VERSION_EU
-int race_menu_run_loop_eu(void);
-#endif
 
 int pit_menu(int mode)
 {
@@ -27,17 +20,9 @@ int pit_menu(int mode)
     }
     pit_menu_open((struct MenuContext *)g_gtmain_menu_root_ctx, &g_gtmain_menu_root_screen_desc);
     load_pit_menu_assets();
-#if defined(VERSION_US) || defined(VERSION_EU)
     xa_init_stream_sector();
-#else
-    xa_init_stream_sector();
-#endif
     xa_stop(1);
-#ifdef VERSION_EU
-    race_menu_run_loop_eu();
-#else
     race_menu_run_loop();
-#endif
     xa_stop(1);
     st = &g_gtmain_pit_menu_status;
     printf("pit out stat = %d\n", *st);
@@ -54,22 +39,21 @@ void menu_bgm_mark_playing(void)
     *(char *)&g_gtmain_menu_xa_bgm_active = 1;
 }
 
-void menu_bgm_stop(void);
 
 void menu_bgm_play(int song_id)
 {
     int active_ptr;
-    char v2;
-    int v3;
+    char bgm_active;
+    int xa_track;
 
     active_ptr = (int)g_gtmain_menu_xa_bgm_active;
-    v2 = *(char *)active_ptr;
-    if (v2 != 0) {
+    bgm_active = *(char *)active_ptr;
+    if (bgm_active != 0) {
         menu_bgm_stop();
     }
     *(char *)active_ptr = 1;
-    v3 = xa_song_track(song_id);
-    xa_set_track(v3, 1);
+    xa_track = xa_song_track(song_id);
+    xa_set_track(xa_track, 1);
 }
 
 void menu_bgm_stop(void)
@@ -78,75 +62,51 @@ void menu_bgm_stop(void)
     xa_stop(1);
 }
 
-void xa_start_track(void);
-int xa_poll(void);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-int xa_resume_if_active(void);
+#if GT_LOCALE_WEST
+void xa_resume_if_active(void);
 #endif
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern int g_gtmain_us_xa_poll_state;
+#define MENU_BGM_XA_STATE g_gtmain_us_xa_poll_state
+#elif GT_LOCALE_EU
+#define MENU_BGM_XA_STATE g_gtmain_eu_xa_poll_state
+#else
+#define MENU_BGM_XA_STATE g_gtmain_menu_xa_bgm_active
+#endif
 
 void menu_bgm_poll(void)
 {
     int state;
 
-    state = *(char *)&g_gtmain_us_xa_poll_state;
+    state = *(char *)&MENU_BGM_XA_STATE;
     if (state == 1) {
         if (xa_poll() == 0) {
-            xa_resume_if_active();
+            GTMAIN_XA_RESUME_TRACK();
         }
     }
 }
-#endif
-#ifdef VERSION_EU
-
-void menu_bgm_poll(void)
-{
-    int state;
-
-    state = *(char *)&g_gtmain_eu_xa_poll_state;
-    if (state == 1) {
-        if (xa_poll() == 0) {
-            xa_resume_if_active();
-        }
-    }
-}
-#endif
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-void menu_bgm_poll(void)
-{
-    int state;
-
-    state = *(char *)&g_gtmain_menu_xa_bgm_active;
-    if (state == 1) {
-        if (xa_poll() == 0) {
-            xa_start_track();
-        }
-    }
-}
-#endif
 
 int race_menu_root_update(void)
 {
     int phase;
-    int v2;
-    int v3;
+    int action;
+    int timer;
 
     phase = *(char *)&g_gtmain_menu_transition_phase;
-    v2 = 0;
+    action = 0;
     if (phase == 0) {
         menu_stack_push((struct GTScreenDescriptor *)g_gtmain_next_menu_screen_ptr);
-        v2 = 3;
+        action = 3;
     } else {
-        v3 = *(unsigned char *)g_gtmain_menu_transition_timer - 0x1;
-        *(char *)g_gtmain_menu_transition_timer = v3;
-        if (v3 << 0x18 <= 0) {
-            v2 = 7;
+        timer = *(unsigned char *)g_gtmain_menu_transition_timer - 0x1;
+        *(char *)g_gtmain_menu_transition_timer = timer;
+        if (timer << 0x18 <= 0) {
+            action = 7;
         }
     }
-    return v2;
+    return action;
 }
 
 int race_menu_root_draw(void)

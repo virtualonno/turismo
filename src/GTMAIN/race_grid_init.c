@@ -14,9 +14,7 @@
 #include "vector_math.h"
 #include "gtmain_internal.h"
 
-int car_model_front_overhang(struct CarSlotData *data);
 int *course_grid_pos(int slot);
-int course_grid_angle(void);
 int update_course_sector(int sector, int *pos);
 
 void place_car_on_grid(CarSlot *car, int grid_slot, int course)
@@ -52,12 +50,12 @@ enum {
 };
 
 typedef struct {
-    unsigned char before_odometer_padding[90];
+    unsigned char pad_0[90];
     unsigned short odometer;
     unsigned char ctrl_idx;
     unsigned char assist_mode;
     unsigned char extra_ctrl;
-    unsigned char tail_padding;
+    unsigned char pad_1[1];
 } RaceInitPlayerRecord;
 
 typedef struct {
@@ -66,38 +64,21 @@ typedef struct {
 
 extern int g_gtmain_replay_flag_alias;
 extern int g_gtmain_fps_mode_alias;
-extern int g_gtmain_frame_rate_alias;
-extern int g_gtmain_phys_dt_fixed;
 extern signed char g_gtmain_start_countdown_enable;
 extern short start_countdown_seconds;
 extern short start_countdown_frames;
 extern char g_gtmain_session_settings[];
 extern unsigned char g_gtmain_active_event_kind;
-extern short g_gtmain_finish_phase_timer;
-extern short g_gtmain_finish_phase;
-extern short g_gtmain_active_car_count;
 extern int g_gtmain_entry1_model_ptr;
 extern struct InputStream g_gtmain_replay_primary_input_stream[];
 extern struct InputStream g_gtmain_replay_ghost_input_stream[];
 extern char g_gtmain_car_slots[];
-extern unsigned char g_gtmain_car_specs[];
-extern char g_gtmain_player_car_records[];
 static unsigned short k_gtmain_car_init_ctrl_flags[4] = { 0, 3, 1, 0 };
-extern short gt_sin_tbl[];
-extern short gt_cos_tbl[];
-extern short g_gtmain_total_entrant_slots;
 
-void clear_distance_checkpoint_times(void);
-void clear_ots(int target);
-void load_race_params(void);
 void apply_game_mode_settings(void);
-int grid_course_sector(void);
-void car_model_half_extents(char *model, char *out);
 void update_car_render_pose(CarSlot *car);
-void init_race_cars(void);
-void load_championship_points(void);
-void sort_race_standings(void);
 
+/* Configures 30/60 Hz physics step rates, places each car slot on its grid sector, binds player/ghost input streams, and initializes CarPhys state. */
 void init_race_state(void)
 {
     int mode;
@@ -407,7 +388,6 @@ void clear_championship_points(void)
     setting_save_list_input_us("Clear");
 }
 
-extern unsigned short g_gtmain_champ_points[];
 
 void load_championship_points(void)
 {

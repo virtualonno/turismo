@@ -8,7 +8,6 @@
 #include "gtmenu_internal.h"
 
 void gtmenu_submit_frame(void);
-void disp_draw_ot(int);
 
 void flush_menu_frames(void)
 {

@@ -1,4 +1,5 @@
 /* Low .bss globals. */
+#include "gt_config.h"
 #include "bss_layout.h"
 #include "inst_bank.h"
 #include "spu_voice.h"
@@ -14,9 +15,9 @@ BSS_ASSERT(BSS_OFFSETOF(struct InstBank, samples) == 28);
 BSS_ASSERT(sizeof(struct SpuVoiceState) == 968);
 BSS_ASSERT(sizeof(struct GtosSequencer) == 724);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 struct GtmainLowBssWest {
-    unsigned char bss_padding_1[0x14];
+    unsigned char pad_1[0x14];
     char g_gtmain_main_vsync_node[0x8];
     int g_gtmain_camera_event_frac_q12;
     int g_gtmain_is_single_race_flag;
@@ -25,7 +26,7 @@ struct GtmainLowBssWest {
     int g_gtmain_scenario_setup_ptr;
     unsigned char g_gtmain_pause_menu_box[0x8];
     signed char g_gtmain_recorded_lap_count;
-    unsigned char bss_padding_2[0x7];
+    unsigned char pad_2[0x7];
     char g_gtmain_lap_time_text_buf[0x10];
     char gap_text[0x10];
     char g_gtmain_flare_alloc_bitmap[0x10];
@@ -35,7 +36,7 @@ struct GtmainLowBssWest {
     /* Four live car engine bank pointers (g_gtmain_car_engine_inst_ptr_1 aliases slot [1]). */
     void *g_gtmain_car_engine_inst_ptrs[4];
     union GtmainInstBankStorage common_inst_bank;
-    unsigned char bss_padding_4[0x100];
+    unsigned char pad_4[0x100];
     unsigned char g_gtmain_car_engine_loaded_ids[0x8];
     int g_gtmain_next_menu_screen_ptr;
     char g_gtmain_menu_transition_timer[0x1];
@@ -47,20 +48,20 @@ struct GtmainLowBssWest {
     char g_gtmain_tune_part_preview_style[0x3];
     int g_gtmain_tune_help_text_ptr;
     void *g_gtmain_tune_part_desc_ptrs;
-    unsigned char bss_padding_5[0x4];
+    unsigned char pad_5[0x4];
     unsigned char g_gtmain_tune_part_rows[0x60];
     unsigned char g_gtmain_tune_part_category_id;
     unsigned char g_gtmain_tune_setup_tab_index[0x1];
     unsigned char g_gtmain_tune_mc_reload_pending[0x6];
     unsigned short g_gtos_setting_new_slot_idx_us;
-    unsigned char bss_padding_6[0x2];
+    unsigned char pad_6[0x2];
     void *g_gtos_setting_records_ptr;
     int g_gtos_setting_list_entries_us;
     int g_gtos_setting_compat_flags_us;
     unsigned char g_gtos_setting_list_ops_us;
     char g_gtos_setting_delete_mode_us;
     signed char g_gtos_setting_delete_anim;
-    unsigned char bss_padding_7[0x5];
+    unsigned char pad_7[0x5];
     char g_gtmain_setting_name_input_buf[0x18];
     int g_gtmain_replay_list_items_ptr;
     short g_gtmain_replay_need_sectors;
@@ -90,9 +91,9 @@ struct GtmainLowBssWest {
     unsigned char g_sound_voice_state[0x1];
     unsigned char g_sound_reverb_active;
     unsigned char g_sound_reverb_dirty;
-    unsigned char bss_padding_8[0x5];
-    struct { struct SpuVoiceState state; unsigned char tail_gap[8]; } spu_voice_pool;
-    unsigned char bss_padding_9[0x2d8];
+    unsigned char pad_8[0x5];
+    struct { struct SpuVoiceState state; unsigned char pad_0[8]; } spu_voice_pool;
+    unsigned char pad_9[0x2d8];
 };
 BSS_ASSERT(sizeof(struct GtmainLowBssWest) == 0x2388);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmainLowBssWest, g_gtmain_flare_pool) == 0xe0);
@@ -103,7 +104,7 @@ BSS_ASSERT(BSS_OFFSETOF(struct GtmainLowBssWest, spu_voice_pool) == 0x1ce0);
 static struct GtmainLowBssWest s_gtmain_low_bss;
 #else
 struct GtmainLowBssJp {
-    unsigned char bss_padding_1[0x8];
+    unsigned char pad_1[0x8];
     char g_gtmain_main_vsync_node[0x8];
     int g_gtmain_camera_event_frac_q12;
     int g_gtmain_is_single_race_flag;
@@ -111,7 +112,7 @@ struct GtmainLowBssJp {
     int g_gtmain_scenario_setup_ptr;
     unsigned char g_gtmain_pause_menu_box[0x8];
     signed char g_gtmain_recorded_lap_count;
-    unsigned char bss_padding_2[0x7];
+    unsigned char pad_2[0x7];
     char g_gtmain_lap_time_text_buf[0x10];
     char gap_text[0x10];
     char g_gtmain_flare_alloc_bitmap[0x10];
@@ -121,7 +122,7 @@ struct GtmainLowBssJp {
     /* Four live car engine bank pointers (g_gtmain_car_engine_inst_ptr_1 aliases slot [1]). */
     void *g_gtmain_car_engine_inst_ptrs[4];
     union GtmainInstBankStorage common_inst_bank;
-    unsigned char bss_padding_4[0x100];
+    unsigned char pad_4[0x100];
     unsigned char g_gtmain_car_engine_loaded_ids[0x8];
     int g_gtmain_next_menu_screen_ptr;
     char g_gtmain_menu_transition_timer[0x1];
@@ -133,20 +134,20 @@ struct GtmainLowBssJp {
     char g_gtmain_tune_part_preview_style[0x3];
     int g_gtmain_tune_help_text_ptr;
     void *g_gtmain_tune_part_desc_ptrs;
-    unsigned char bss_padding_5[0x4];
+    unsigned char pad_5[0x4];
     unsigned char g_gtmain_tune_part_rows[0x60];
     unsigned char g_gtmain_tune_part_category_id;
     unsigned char g_gtmain_tune_setup_tab_index[0x1];
     unsigned char g_gtmain_tune_mc_reload_pending[0x6];
     unsigned short g_gtos_setting_new_slot_idx;
-    unsigned char bss_padding_6[0x2];
+    unsigned char pad_6[0x2];
     void *g_gtos_setting_records_ptr;
     int g_gtos_setting_menu_entries;
     int g_gtos_setting_entry_flags;
     unsigned char g_gtos_setting_ui_flags;
     char g_gtos_setting_delete_mode;
     signed char g_gtos_setting_delete_anim;
-    unsigned char bss_padding_7[0x5];
+    unsigned char pad_7[0x5];
     char g_gtmain_setting_name_input_buf[0x18];
     int g_gtmain_replay_list_items_ptr;
     short g_gtmain_replay_need_sectors;
@@ -176,9 +177,9 @@ struct GtmainLowBssJp {
     unsigned char g_sound_voice_state[0x1];
     unsigned char g_sound_reverb_active;
     unsigned char g_sound_reverb_dirty;
-    unsigned char bss_padding_8[0x5];
-    struct { struct SpuVoiceState state; unsigned char tail_gap[8]; } spu_voice_pool;
-    unsigned char bss_padding_9[0x2d4];
+    unsigned char pad_8[0x5];
+    struct { struct SpuVoiceState state; unsigned char pad_0[8]; } spu_voice_pool;
+    unsigned char pad_9[0x2d4];
 };
 BSS_ASSERT(sizeof(struct GtmainLowBssJp) == 0x2308);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmainLowBssJp, g_gtmain_flare_pool) == 0x64);
@@ -189,8 +190,8 @@ BSS_ASSERT(BSS_OFFSETOF(struct GtmainLowBssJp, spu_voice_pool) == 0x1c64);
 static struct GtmainLowBssJp s_gtmain_low_bss;
 #endif
 
+#if GT_LOCALE_US
 asm(
-#ifdef VERSION_US
     "\t.globl\tg_gtmain_main_vsync_node\ng_gtmain_main_vsync_node = s_gtmain_low_bss + 0x14\n"
     "\t.globl\tg_gtmain_camera_event_frac_q12\ng_gtmain_camera_event_frac_q12 = s_gtmain_low_bss + 0x1c\n"
     "\t.globl\tg_gtmain_is_single_race_flag\ng_gtmain_is_single_race_flag = s_gtmain_low_bss + 0x20\n"
@@ -279,7 +280,9 @@ asm(
     "\t.globl\tg_sound_voices\ng_sound_voices = s_gtmain_low_bss + 0x1ce0\n"
     "\t.globl\tg_seq_state\ng_seq_state = s_gtmain_low_bss + 0x20a8\n"
     "\t.globl\tg_seq_tick_rate\ng_seq_tick_rate = s_gtmain_low_bss + 0x20ac\n"
-#elif defined(VERSION_EU)
+);
+#elif GT_LOCALE_EU
+asm(
     "\t.globl\tg_gtmain_main_vsync_node\ng_gtmain_main_vsync_node = s_gtmain_low_bss + 0x14\n"
     "\t.globl\tg_gtmain_camera_event_frac_q12\ng_gtmain_camera_event_frac_q12 = s_gtmain_low_bss + 0x1c\n"
     "\t.globl\tg_gtmain_is_single_race_flag\ng_gtmain_is_single_race_flag = s_gtmain_low_bss + 0x20\n"
@@ -369,7 +372,9 @@ asm(
     "\t.globl\tg_sound_voices\ng_sound_voices = s_gtmain_low_bss + 0x1ce0\n"
     "\t.globl\tg_seq_state\ng_seq_state = s_gtmain_low_bss + 0x20a8\n"
     "\t.globl\tg_seq_tick_rate\ng_seq_tick_rate = s_gtmain_low_bss + 0x20ac\n"
+);
 #else
+asm(
     "\t.globl\tg_gtmain_main_vsync_node\ng_gtmain_main_vsync_node = s_gtmain_low_bss + 0x8\n"
     "\t.globl\tg_gtmain_camera_event_frac_q12\ng_gtmain_camera_event_frac_q12 = s_gtmain_low_bss + 0x10\n"
     "\t.globl\tg_gtmain_is_single_race_flag\ng_gtmain_is_single_race_flag = s_gtmain_low_bss + 0x14\n"
@@ -450,5 +455,5 @@ asm(
     "\t.globl\tg_sound_voices\ng_sound_voices = s_gtmain_low_bss + 0x1c64\n"
     "\t.globl\tg_seq_state\ng_seq_state = s_gtmain_low_bss + 0x202c\n"
     "\t.globl\tg_seq_tick_rate\ng_seq_tick_rate = s_gtmain_low_bss + 0x2030\n"
-#endif
 );
+#endif

@@ -14,7 +14,7 @@ int angle_wrap_signed(int a)
 
 int angle_wrap_signed(int);
 
-int shell_stub_zero_us(int a, int b)
+int angle_diff_signed(int a, int b)
 {
     int d = angle_wrap_signed(a) - angle_wrap_signed(b);
 

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 
 typedef struct {
@@ -8,10 +9,9 @@ typedef struct {
 
 typedef struct {
     unsigned char count;
-    unsigned char pad;
     unsigned short used_sectors;
     unsigned short total_sectors;
-    unsigned short reserved;
+    unsigned char pad_0[2];
     ReplayUsageEntry items[1];
 } ReplayUsage;
 
@@ -22,7 +22,7 @@ typedef union {
 
 extern char *g_gtmain_mc_replay_header_ptr;
 extern short g_gtmain_replay_need_sectors;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_mc_need_sector_fmt[];
 extern char g_gtmain_str_mc_sector_free_fmt[];
 #define NEED_FORMAT g_gtmain_str_mc_need_sector_fmt
@@ -40,9 +40,9 @@ extern void font_set_mode(int mode);
 extern void font_set_tint(unsigned int rgb);
 extern void font_set_face(int font);
 extern int font_string_width(int font, char *s);
-extern int font_print_string(int ot, int x, int y, int text);
-extern void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-extern void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
+extern void font_print_string(void *ot, int x, int y, const char *text);
+extern void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
+extern void *add_tpage_prim(void *ot, unsigned short tpage);
 extern void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 enum {
@@ -131,6 +131,6 @@ void gtmain_replay_usage_bar_draw(unsigned int *ot, int x, int y, int alpha, int
     add_tpage_prim(ot, 544);
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 const char replay_missing_car[4] = "...";
 #endif

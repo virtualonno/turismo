@@ -19,11 +19,13 @@ int course_line_toward_1(int line)
         if (g_gtmain_course_line_tbl_ptr->lines[0] != 0) {
             return 0;
         }
+        /* fallthrough */
     case COURSE_LINE_CENTER:
     case COURSE_LINE_MAIN:
         if (g_gtmain_course_line_tbl_ptr->lines[1] != 0) {
             return 1;
         }
+        /* fallthrough */
     case COURSE_LINE_LEFT:
     case COURSE_LINE_PIT_LANE:
     case COURSE_LINE_PIT_STOP:
@@ -45,11 +47,13 @@ int course_line_toward_2(unsigned int line)
             next = 0;
             break;
         }
+        /* fallthrough */
     case COURSE_LINE_CENTER: case COURSE_LINE_MAIN:
         if (g_gtmain_course_line_tbl_ptr->lines[2] != 0) {
             next = 2;
             break;
         }
+        /* fallthrough */
     case COURSE_LINE_RIGHT:
     case COURSE_LINE_PIT_LANE:
     case COURSE_LINE_PIT_STOP:

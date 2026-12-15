@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_physics.h"
 #include "game_mode.h"
 #include "lap_times.h"
@@ -52,14 +53,14 @@ static void draw_license_banner(int ot)
     draw_license_header_bars(ot);
 }
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 extern unsigned short g_gtmain_license_desc_b_offsets[], g_gtmain_license_desc_a_offsets[], g_gtmain_license_desc_ia_offsets[];
 extern char g_gtmain_license_desc_text_base[];
 #endif
 
 void init_license_screen(void)
 {
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     int i, j;
 
     reset_license_scroll();
@@ -127,7 +128,7 @@ void camera_update(RaceCamera *cam);
 void update_license_screen(void)
 {
     int phase;
-    int v2;
+    int input_action;
 
     *(char *)&g_gtmain_pause_active = 1;
     camera_update((int)g_gtmain_p1_camera_state);
@@ -137,8 +138,8 @@ void update_license_screen(void)
             *(char *)&g_gtmain_session_exit_code = 3;
         }
     } else {
-        v2 = license_screen_input();
-        switch (v2) {
+        input_action = license_screen_input();
+        switch (input_action) {
         case LIC_BRIEF_INPUT_CONFIRM:
             license_screen_confirm();
             break;
@@ -150,9 +151,9 @@ void update_license_screen(void)
 }
 
 struct LicenseTimeTargets {
-    unsigned int before_bronze_padding[3];
+    unsigned char pad_0[12];
     unsigned int bronze_time;
-    unsigned int before_silver_padding[6];
+    unsigned char pad_1[24];
     unsigned int silver_time;
 };
 int race_ctrl_check_car(CarPhys *car);

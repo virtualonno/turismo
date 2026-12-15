@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "setting_slider.h"
 #include "gtmain_internal.h"
 #include "menu_scroll.h"
@@ -18,20 +20,20 @@ struct MenuSetting {
     short min;
     short max;
     short value;
-    short reserved[3];
+    unsigned char pad_1[6];
 };
 
 struct SettingsMenu {
     char count;
     char selected;
-    char reserved[2];
+    char pad_0[2];
     struct MenuSetting *settings;
-    char pad;
+    unsigned char pad_2[1];
     char previous;
 };
 
 struct SettingsInput {
-    unsigned short unused;
+    unsigned char pad_3[2];
     unsigned short held;
     unsigned short buttons;
     unsigned short unused2;
@@ -108,10 +110,10 @@ extern char k_gtos_front_icon7_tpage;
 extern unsigned int k_gtos_front_icon7_wh, k_gtos_front_icon7_uv;
 extern int font_text_width_spaced(int face, char *text, int spacing);
 extern void font_set_tint(unsigned int rgb);
-extern void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-extern void *add_tpage_prim(unsigned int *, unsigned short);
+extern void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
+extern void *add_tpage_prim(void *, unsigned short);
 extern void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
-extern void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+extern void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 static __inline__ void SetMeterRect(MeterRect *rect, short left, short top, short right, short bottom)
 {
@@ -294,7 +296,7 @@ void setting_slider_list_draw(unsigned int *ot, SettingSliderList *list, int x, 
     }
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_rpl_lbl_0[], g_rpl_lbl_1[], g_rpl_lbl_2[], g_rpl_lbl_3[], g_rpl_lbl_4[], g_rpl_title[];
 extern unsigned char g_rpl_desc_0[], g_rpl_desc_1[], g_rpl_desc_2[], g_rpl_desc_3[], g_rpl_desc_4[];
 #else
@@ -316,7 +318,7 @@ extern struct TheaterDemoAndTitles k_gtmain_theater_desc_demo_and_titles;
 extern char k_gtmain_theater_desc_exit[16];
 #endif
 static struct MenuScreen g_gtmain_demo_replay_menu_screen;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 unsigned char *k_gtmain_replay_theater_desc_table[5] = {
     g_rpl_desc_0, g_rpl_desc_1, g_rpl_desc_2, g_rpl_desc_3, g_rpl_desc_4,
 };
@@ -341,7 +343,7 @@ static struct ScrollMenu g_gtmain_replay_theater_scroll_menu = {
     (struct ScrollMenuItem *)g_gtmain_replay_theater_menu_items,
     1, 14, 5, 1, 0, 0, 0,
 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char arcade_theater_title[];
 #define THEATER_TITLE arcade_theater_title
 #else
@@ -355,7 +357,7 @@ static struct MenuScreen replay_theater_screen = {
     0x200, THEATER_TITLE, replay_theater_input, replay_theater_draw, replay_theater_init, menu_screen_noop, 15,
 };
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 /* Japanese theater dialog and action captions, in original string order. */
 char k_gtmain_arcade_str_exit_now[12] = "Exit Now ?";
 char k_gtmain_arcade_str_yes_top_menu[16] = "Yes > Top Menu";
@@ -623,7 +625,7 @@ static int replay_theater_draw(int ot, int x, int y, int fb_y, int shade)
                   y - panel_offset,
                   fb_y, shade, 0, 0);
     str = k_gtmain_replay_theater_desc_table[g_gtmain_replay_theater_scroll_menu.selected];
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     font_set_mode(0);
     font_set_face(RACE_FONT_12);
     shade >>= 1;
@@ -642,11 +644,7 @@ static int replay_theater_draw(int ot, int x, int y, int fb_y, int shade)
 static int replay_theater_init(void)
 {
     scroll_menu_reset_gtmain(&g_gtmain_replay_theater_scroll_menu);
-#if defined(VERSION_US) || defined(VERSION_EU)
-    menu_bgm_play(6);
-#else
-    menu_bgm_play(5);
-#endif
+    menu_bgm_play(ARCADE_REPLAY_THEATER_BGM);
     return 0;
 }
 
@@ -654,7 +652,7 @@ static int replay_theater_init(void)
 struct ArcadeTile {
     unsigned int clut, texture, size, draw_size;
 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 struct ArcadeTile arcade_tiles[28] = {
     { 31, 0x7c3e1888, 0x00180078, 0x00180078 },
     { 31, 0x7c3f3000, 0x001800a0, 0x001800a0 },
@@ -717,11 +715,7 @@ struct ArcadeTile arcade_tiles[28] = {
     { 31, 0x7dbfd830, 0x00100030, 0x00100030 },
 };
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
-unsigned char arcade_machine_group_sizes[12] = { 4, 4, 4, 4, 2, 4, 4, 4, 3, 3 };
-#else
-unsigned char arcade_machine_group_sizes[12] = { 4, 4, 4, 4, 4, 4, 2, 3, 3, 3 };
-#endif
+unsigned char arcade_machine_group_sizes[12] = ARCADE_MACHINE_GROUP_SIZES_INIT;
 struct ArcadeMachine {
     unsigned char group;
     unsigned char flags;
@@ -729,7 +723,7 @@ struct ArcadeMachine {
     unsigned short index;
     unsigned short value;
 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 struct ArcadeMachine arcade_machines[40] = {
     {  0, 0x30, { 205, 255, 255, 0 }, 15, 280 },
     {  0, 0x10, { 205, 205, 155, 0 }, 14, 280 },
@@ -816,7 +810,7 @@ struct ArcadeMachine arcade_machines[40] = {
     { 11, 0x10, { 255, 255, 255, 0 }, 34, 280 },
 };
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char arcade_race_type_text[], arcade_course_text[], arcade_machine_cards[];
 extern char arcade_distance_text[];
 extern char arcade_bonus_caption[];
@@ -825,7 +819,7 @@ extern char k_gtmain_str_single_race[], k_gtmain_str_time_attack[], k_gtmain_str
 #endif
 extern char k_gtmain_mc_save_game_label[], k_gtmain_mc_load_game_label[];
 struct ScrollMenuItem arcade_main_items[6] = {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     { 0, 0, arcade_race_type_text }, { 0, 0, arcade_race_type_text + 17 },
     { 0, 0, arcade_race_type_text + 34 }, { 0, 0, arcade_bonus_caption },
     { 0, 0, k_gtmain_mc_load_game_label }, { 0, 0, k_gtmain_mc_save_game_label },
@@ -839,16 +833,12 @@ struct ScrollMenuItem arcade_maker_items[10] = {
     { 2, 0, &arcade_tiles[0] }, { 2, 0, &arcade_tiles[1] }, { 2, 0, &arcade_tiles[2] },
     { 2, 0, &arcade_tiles[3] }, { 2, 0, &arcade_tiles[4] }, { 2, 0, &arcade_tiles[5] },
     { 2, 0, &arcade_tiles[6] }, { 2, 0, &arcade_tiles[7] },
-#if defined(VERSION_US) || defined(VERSION_EU)
-    { 2, 0, &arcade_tiles[10] }, { 2, 0, &arcade_tiles[9] },
-#else
-    { 2, 0, &arcade_tiles[8] }, { 2, 0, &arcade_tiles[11] },
-#endif
+    { 2, 0, &arcade_tiles[ARCADE_MAKER_TILE_IDX_8] }, { 2, 0, &arcade_tiles[ARCADE_MAKER_TILE_IDX_9] },
 };
 static struct ScrollMenu arcade_maker_menu = { 10, 0, 6, 127, arcade_maker_items, 0, 22, 2, 0, 0 };
 extern char g_gtmain_jp_arcade_card_0[], g_gtmain_jp_arcade_card_1[], g_gtmain_jp_arcade_card_2[];
 struct ScrollMenuItem arcade_machine_items[3] = {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     { 2, 0, arcade_machine_cards }, { 2, 0, arcade_machine_cards + 16 },
     { 2, 0, arcade_machine_cards + 32 },
 #else
@@ -867,7 +857,7 @@ extern const char trial_mountain_distance[8];
 extern const char high_speed_ring_distance[8];
 extern const char special_route11_distance[8];
 const char *arcade_course_distance[8] = {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     arcade_distance_text, arcade_distance_text + 9, arcade_distance_text + 18,
     arcade_distance_text + 27, arcade_distance_text + 36, arcade_distance_text + 45,
     arcade_distance_text + 54, arcade_distance_text + 63,
@@ -881,7 +871,7 @@ struct ArcadeCourseItem {
     char *name;
 };
 struct ArcadeCourseItem arcade_course_items[8] = {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     { 2, &arcade_tiles[13], arcade_course_text + 0xae }, { 2, &arcade_tiles[14], arcade_course_text + 0xca },
     { 2, &arcade_tiles[15], arcade_course_text + 0x0d }, { 2, &arcade_tiles[16], arcade_course_text + 0x76 },
     { 2, &arcade_tiles[17], arcade_course_text + 0x3d }, { 2, &arcade_tiles[18], arcade_course_text + 0xbe },
@@ -902,14 +892,14 @@ struct ArcadeCourseMenu {
 static struct ArcadeCourseMenu arcade_course_menu = { 8, 0, 0, 1, 16, arcade_course_items, 0 };
 static unsigned char arcade_course_order_hifi[4] = { 3, 6, 8 };
 const char *arcade_course_distance_hifi[3] = {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     arcade_distance_text + 72, arcade_distance_text + 81, arcade_distance_text + 90,
 #else
     clubman_route5_distance, special_route5_distance, special_route11_distance,
 #endif
 };
 struct ArcadeCourseItem arcade_course_items_hifi[3] = {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     { 2, &arcade_tiles[13], arcade_course_text + 0x76 }, { 2, &arcade_tiles[14], arcade_course_text + 0x60 },
     { 2, &arcade_tiles[15], arcade_course_text + 0x49 },
 #else
@@ -921,11 +911,7 @@ struct ScrollMenuItem arcade_maker_panel_items[10] = {
     { 3, 96, &arcade_tiles[0] }, { 3, 96, &arcade_tiles[1] }, { 3, 96, &arcade_tiles[2] },
     { 3, 96, &arcade_tiles[3] }, { 3, 96, &arcade_tiles[4] }, { 3, 96, &arcade_tiles[5] },
     { 3, 96, &arcade_tiles[6] }, { 3, 96, &arcade_tiles[7] },
-#if defined(VERSION_US) || defined(VERSION_EU)
-    { 3, 96, &arcade_tiles[10] }, { 3, 96, &arcade_tiles[9] },
-#else
-    { 3, 96, &arcade_tiles[8] }, { 3, 96, &arcade_tiles[11] },
-#endif
+    { 3, 96, &arcade_tiles[ARCADE_MAKER_TILE_IDX_8] }, { 3, 96, &arcade_tiles[ARCADE_MAKER_TILE_IDX_9] },
 };
 static struct ScrollMenu arcade_maker_panels[2] = {
     { 10, 0, 3, 127, arcade_maker_panel_items, 0, 18, 1, 0, 0 },
@@ -945,7 +931,7 @@ void draw_replay_picture(int ot, int x, int y, int r, int g, int b)
     add_tpage_prim(ot, 686);
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 const unsigned int zero_word = 0; /* 4 bytes; nothing reads it */
 const char grand_valley_distance[8] = "4.960km";
 const char special_route5_distance[8] = "3.776km";

@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include <sys/types.h>
 #include <libspu.h>
 #include "gt_crt.h"
@@ -5,11 +7,7 @@
 void spu_set_transfer_mode(int mode);
 
 /* bytes the stored checksum covers; the checksum word follows them */
-#if defined(VERSION_US) || defined(VERSION_EU)
-#define SUM_SIZE 0xb398
-#else
-#define SUM_SIZE 0xb394
-#endif
+#define SUM_SIZE GTOS_STATE_CHECKSUM_SIZE
 
 /* Load and validate persisted SPU driver state from the handoff buffer. */
 void gtosInit(GtosSpuState *state)

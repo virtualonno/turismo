@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <stdio.h>
 #include "car_preview.h"
 #include "gt_crt.h"
@@ -67,10 +68,10 @@ int speed_test_result_update(void)
     return result;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char g_gtmain_fmt_speed_kmh[];
 #endif
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_time[];
 extern char k_gtmain_str_max_speed[];
 #endif
@@ -96,7 +97,7 @@ int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade)
     is_max = RESULT_MENU.mode == 3;
     ranked = rank >= 0;
     w = &RESULT_MENU;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     label = g_gtmain_loc_string_block + 0xae0;
     if (is_max) {
         label = g_gtmain_loc_string_block + 0xaf2;
@@ -109,7 +110,7 @@ int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade)
 #endif
     if (ranked) {
         x_val = x + 100;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         switch (rank) {
         case 0:
         case 1:
@@ -146,7 +147,7 @@ int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade)
 #endif
     } else {
         x_val = x + 124;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         rank_str = g_gtmain_loc_string_block + 0xb08;
 #else
         rank_str = k_gtmain_str_out_of_ranking;
@@ -163,7 +164,7 @@ int speed_test_result_draw(int ot, int x, int y, int fb_y, int fade)
         draw_text_slide_in_fast(ot, x + 40, y + 80, label, fade, w->timer - 54, 3);
     }
     if (w->timer >= 78) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         draw_text_slide_in_fast(ot, x + 40, y + 128, g_gtmain_loc_string_block + 0xae7, fade, w->timer - 78, 3);
 #else
         draw_text_slide_in_fast(ot, x + 40, y + 128, k_gtmain_str_ranking, fade, w->timer - 78, 3);
@@ -185,7 +186,7 @@ int speed_test_result_init(void)
 {
     struct ResultMenu *state = (struct ResultMenu *)g_gtmain_menu_work_area;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     ((struct GTScreenDescriptor *)(char *)&speed_test_results_screen)->title = g_gtmain_loc_string_block + 0x6c3;
     if (RESULT_MENU.rank >= 0) {
         ((struct GTScreenDescriptor *)(char *)&speed_test_results_screen)->title = g_gtmain_loc_string_block + 0x6cd;
@@ -202,7 +203,7 @@ int speed_test_result_init(void)
         if (RESULT_MENU.total > 10000) {
             RESULT_MENU.total = 9999;
         }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         crt_sprintf_gtos_alias(state->total_text, g_gtmain_loc_string_block + 0xb26, RESULT_MENU.total);
 #else
         crt_sprintf_gtos_alias(state->total_text, g_gtmain_fmt_speed_kmh, RESULT_MENU.total);
@@ -216,7 +217,7 @@ int speed_test_result_init(void)
 
 /* Name-entry screen after a results screen: the keyboard update, which on
    confirming writes the name into the new records, and its drawing. */
-KbState name_entry_keyboard = { 0, 0, { 0, 0 }, 0, 0xffff, 3, 0, 0 };
+KbState name_entry_keyboard = { 0, 0, 0, 0xffff, 3, 0, 0 };
 void keyboard_draw(int ot, KbState *edit, int x, int y, int shade);
 
 enum {
@@ -316,34 +317,17 @@ int name_entry_update(void)
     return ret;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-int name_entry_draw(int ot, int x, int y, int fb_y, int brightness)
-{
-    int kb_x;
-
-    kb_x = x + 0x20;
-    keyboard_draw(ot, (int)&name_entry_keyboard, kb_x, y + 0x38, brightness);
-    return 0;
-}
-#endif
-
-#ifdef VERSION_WEST
 /* Name entry: draws the on-screen keyboard for the player's name. */
-#ifdef VERSION_WEST
-#ifdef VERSION_EU
-#define NAME_ENTRY_KBD name_entry_keyboard
-#else
-#define NAME_ENTRY_KBD name_entry_keyboard
-#endif
+#if GT_LOCALE_WEST
 struct KbState;
-extern struct KbState NAME_ENTRY_KBD;
+extern struct KbState name_entry_keyboard;
+#endif
+
 int name_entry_draw(int ot, int x, int y, int fb_y, int shade)
 {
-    keyboard_draw(ot, &NAME_ENTRY_KBD, x + 0x20, y + 0x38, shade);
+    keyboard_draw(ot, &name_entry_keyboard, x + 0x20, y + 0x38, shade);
     return 0;
 }
-#endif
-#endif
 
 #include <sys/types.h>
 #include "race_menu_root.h"
@@ -382,7 +366,7 @@ int name_entry_init(void)
 
 struct GTScreenDescriptor result_screen = {
     0x200,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_str_results_title,
 #else
     k_gtmain_str_result,
@@ -396,7 +380,7 @@ struct GTScreenDescriptor result_screen = {
 
 struct GTScreenDescriptor vs_result_screen = {
     0x200,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_str_results_title,
 #else
     k_gtmain_str_result,
@@ -406,7 +390,7 @@ struct GTScreenDescriptor vs_result_screen = {
 
 struct GTScreenDescriptor speed_test_results_screen = {
     0x200,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_str_results_title,
 #else
     k_gtmain_str_result,
@@ -417,7 +401,7 @@ struct GTScreenDescriptor speed_test_results_screen = {
 int name_entry_draw(int, int, int, int, int);
 struct GTScreenDescriptor name_entry_screen = {
     0x200,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_str_results_title + 0x22,
 #else
     k_gtmain_str_enter_your_name,
@@ -463,17 +447,9 @@ int arc_result_menu(int new_record, int rank, int lap_records, int total_records
     p->mode = mode;
     name_entry_screen.banner_palette = theme_color;
     result_screen.banner_palette = theme_color;
-#if defined(VERSION_US) || defined(VERSION_EU)
     xa_init_stream_sector();
-#else
-    xa_init_stream_sector();
-#endif
     xa_stop(1);
-#ifdef VERSION_EU
-    race_menu_run_loop_eu();
-#else
     race_menu_run_loop();
-#endif
     xa_stop(1);
     return 0;
 }

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "font_glyph.h"
 #include "gtmain_internal.h"
 #include "gt_render.h"
@@ -29,7 +30,7 @@ void font_render_string(BitmapFontState *fs, void *ot, int x, int y, char *s)
         int shift;
         int kern;
         int x1;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         c &= 0xff;
 #endif
         w0 = glyphs[c].w0;
@@ -38,7 +39,7 @@ void font_render_string(BitmapFontState *fs, void *ot, int x, int y, char *s)
         if (gh != 0) {
             unsigned int link;
             unsigned int ot_next;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             p->y = y + ((w1 >> 8) & 0xff) - 4;
 #else
             p->y = y + ((w1 >> 8) & 0xff);
@@ -58,11 +59,7 @@ void font_render_string(BitmapFontState *fs, void *ot, int x, int y, char *s)
         }
         row = kerns[c];
         next = *++s;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        idx = ((unsigned char)next) >> 3;
-#else
-        idx = next >> 3;
-#endif
+        idx = FONT_KERN_WORD_INDEX(next);
         shift = next & 7;
         kern = (row[idx] >> (shift << 2)) & 0xf;
         x1 = x + 1;

@@ -688,7 +688,7 @@ int page_id_to_subkind(int id)
     }
 }
 
-int arcade_set_screen_colors(int id)
+int page_id_to_maker_id(int id)
 {
     int i;
 
@@ -752,7 +752,7 @@ int page_resolve_name(char *name)
     g_gtmenu_prev_page_id = g_gtmenu_cur_page_id;
     g_gtmenu_cur_page_id = res;
     g_gtmenu_cur_page_sub_id = page_id_to_subkind(res);
-    g_gtmenu_cur_maker_id = arcade_set_screen_colors(res);
+    g_gtmenu_cur_maker_id = page_id_to_maker_id(res);
     return res;
 }
 

@@ -1,9 +1,10 @@
+#include "gt_config.h"
 #include "car_physics.h"
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
 /* Battle races: each frame, the catch-up between the two cars, applied to
    both from their lap and position difference. */
-#ifndef VERSION_US
+#if !GT_LOCALE_US
 #include "car_physics.h"
 
 extern int g_gtmain_catchup_boost_max_q12;

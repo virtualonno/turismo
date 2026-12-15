@@ -1,4 +1,5 @@
 /* JP license title, test and frame tables in their original data order. */
+#include "gt_config.h"
 #include "license_test_info.h"
 
 extern const char g_lic_title_0_7[28];

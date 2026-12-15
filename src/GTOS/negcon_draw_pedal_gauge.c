@@ -1,11 +1,12 @@
+#include "gt_config.h"
 #include "texture_sprite.h"
 #include "screen_rect.h"
 #include "gtos_internal.h"
 
 extern TextureSprite k_gtos_analog_gauge_cursor_sprite;
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define ADJUST_LABELS g_gtos_us_ctrl_gauge_sublabels
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define ADJUST_LABELS g_gtos_eu_ctrl_gauge_sublabels
 #endif
 
@@ -13,8 +14,8 @@ int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
 void draw_sprite(TextureSprite *, unsigned int *, int, int, int);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
+void *add_tpage_prim(void *ot, unsigned short mode);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
@@ -38,7 +39,7 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
     draw_spaced_text(ot, x, labelY, (int)label, 0);
     if (value < 0) {
         font_set_tint(menu_gray_color(halfShade));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         draw_spaced_text(ot, x + 128, labelY, (int)(ADJUST_LABELS + 236), 0);
 #else
         draw_spaced_text(ot, x + 128, labelY, (int)k_gtos_jp_ctrl_not_avail_label, 0);
@@ -46,7 +47,7 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
     } else {
         int labelX;
         int v;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         char *labels;
 #endif
 
@@ -65,7 +66,7 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
             coords.y1 = y1;
         }
         rect = coords;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         {
             int cursorShade;
             if (selection == 0 || selection == 1) {
@@ -85,14 +86,14 @@ void negcon_draw_pedal_gauge(int value, int lo, int hi, int margin, int limit,
         font_set_mode(0);
         gauge_draw_band(ot, 0, margin, lo, hi, x, span, y, 5, shade);
         labelX = x + 192;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         labels = ADJUST_LABELS + 8;
         gauge_draw_labeled_value(ot, (int)labels, labelX, y + 17, margin, shade, selection == 1);
 #else
         gauge_draw_labeled_value(ot, (int)k_gtos_jp_ctrl_margin_label, labelX, y + 17, margin, shade, selection == 1);
 #endif
         gauge_draw_band(ot, margin, limit, lo, hi, x, span, y, 4, shade);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         gauge_draw_labeled_value(ot, (int)(labels + 19), labelX, y + 9, limit, shade, selection == 0);
 #else
         gauge_draw_labeled_value(ot, (int)k_gtos_jp_ctrl_max_label, labelX, y + 9, limit, shade, selection == 0);

@@ -30,7 +30,6 @@ void mc_request_queue_check(void *req, int channel)
 
 /* Memory card request polling. */
 
-void mc_select_port(int);
 /* prototype kept ahead of mc_request_poll to preserve declaration order */
 int mc_poll_state_gtmenu(void);
 
@@ -61,8 +60,6 @@ int mc_request_poll(void *req)
 
 /* File presence on the selected memory card. */
 
-int mc_open_file_gtmenu(int, int);
-int mc_close_file(void);
 
 int mc_file_exists(void *req, const char *name)
 {
@@ -77,8 +74,6 @@ int mc_file_exists(void *req, const char *name)
     return found;
 }
 
-int mc_wait_idle_gtmenu(void);
-int mc_read_blocks(int filename, int buf, int start_block, int block_count);
 
 int mc_request_read(MemoryCardRequest *mc, const char *name, void *buf, int blocks)
 {
@@ -89,15 +84,13 @@ int mc_request_read(MemoryCardRequest *mc, const char *name, void *buf, int bloc
     if (status != 1) {
         return 2;
     }
-    if (mc_read_blocks(name, buf, 0, blocks << 6) == 0) {
+    if (mc_start_read_blocks(name, buf, 0, blocks << 6) == 0) {
         return 1;
     }
     mc->state = MC_REQUEST_WAIT_READ;
     return 0;
 }
 
-int mc_write_blocks(int filename, int buf, int start_block, int block_count);
-int mc_create_save_file(const char *name, int blocks);
 
 int mc_request_write(MemoryCardRequest *mc, const char *name, void *buf, int blocks)
 {
@@ -110,11 +103,11 @@ int mc_request_write(MemoryCardRequest *mc, const char *name, void *buf, int blo
     if (status != 1) {
         return 2;
     }
-    if (mc_write_blocks(name, buf, 0, sectors) == 0) {
+    if (mc_start_write_blocks(name, buf, 0, sectors) == 0) {
         if (mc_create_save_file(name, blocks) == 0) {
             return 3;
         }
-        if (mc_write_blocks(name, buf, 0, sectors) == 0) {
+        if (mc_start_write_blocks(name, buf, 0, sectors) == 0) {
             return 2;
         }
     }

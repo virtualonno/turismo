@@ -74,7 +74,7 @@ void build_car_spec_from_parts(CarSpec *dst, TuneCar *settings, struct DbHdr *db
         int id = *selection;
         if (id != 0) {
             struct Tab *table;
-            char *data;
+            void *data;
             value = type;
             if (value == PART_DISPATCH_BASE_CAR) {
                 id &= 0xfff;

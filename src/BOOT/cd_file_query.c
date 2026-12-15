@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include "psx_hw.h"
@@ -8,21 +9,16 @@
 /* Looks up a disc file by path in the ISO 9660 directory and fills in its CdlFILE. */
 
 extern void *g_boot_cd_root_dir_buf;
-extern unsigned char g_boot_cd_sector_buf[];
-int cd_is_idle();
+extern unsigned char g_boot_cd_sector_buf[0x800];
 int cd_toc_step_boot(void);
-void iso_dir_reset(void);
-void iso_dir_start(void);
-int iso_dir_cache_lookup(char *dir_path);
-void *iso_dir_find_entry(char *name, int is_dir, unsigned char *dir);
 char *path_resolve(char *dst, const char *src);
-#if defined(VERSION_US) || defined(VERSION_EU)
-int printf();
+#if GT_LOCALE_WEST
+int printf(const char *fmt, ...);
 #endif
 
 int cd_find_file(char *name, CdlFILE *file)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     unsigned int caller;
 #endif
     char path[128];
@@ -31,7 +27,7 @@ int cd_find_file(char *name, CdlFILE *file)
     unsigned char *dir_buf;
     DirRec *rec;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     PSX_GET_RETURN_ADDRESS(caller);
 #endif
     errno = 5;
@@ -58,7 +54,7 @@ int cd_find_file(char *name, CdlFILE *file)
     }
     rec = iso_dir_find_entry(crt_strrchr(path, '/') + 1, 0, dir_buf);
     if (rec == 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         printf("CDFileQuery: %s not found, call from %08X\n", path, caller);
 #endif
         errno = 2;
@@ -78,23 +74,23 @@ int cd_find_file(char *name, CdlFILE *file)
 int cd_set_sector_handler(int handler)
 {
     int prev_cb;
-    int v2;
+    int next_cb;
 
     prev_cb = g_boot_cd_sector_cb;
     if (handler == 0) {
-        v2 = (int)cd_read_sector_default_boot;
+        next_cb = (int)cd_read_sector_default_boot;
     } else {
-        v2 = handler;
+        next_cb = handler;
     }
-    g_boot_cd_sector_cb = v2;
+    g_boot_cd_sector_cb = next_cb;
     return prev_cb;
 }
 
 /* Starts reading size bytes from sector lba into dst. */
 
-void cd_read_start(int dst, int lba, int size)
+void cd_read_start(void *buf, int lba, int size)
 {
-    cd_set_read_buf(dst, size);
+    cd_set_read_buf((int)buf, size);
     cd_read_lba(lba);
 }
 

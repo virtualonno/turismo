@@ -1,5 +1,6 @@
 /* Entry point: starts the libraries, fills the state block gtos.exe starts
    from, shows the splash while gtos.exe loads, then hands it the state and runs it. */
+#include "gt_config.h"
 #include "gtos_state.h"
 #include "cd_load.h"
 #include "boot_internal.h"
@@ -30,7 +31,7 @@ int main(int argc, char **argv)
     g_boot_gtos_state.state.magic = GTOS_STATE_MAGIC;
     g_boot_gtos_state.state.view_scale = 3809;
     g_boot_gtos_state.state.view_volume = 214;
-#if defined(VERSION_US)
+#if GT_LOCALE_US
     g_boot_gtos_state.state.options.west.view_position = 2;
     g_boot_gtos_state.state.options.west.arcade_laps = 1;
     g_boot_gtos_state.state.options.west.sim_laps = 1;
@@ -42,7 +43,7 @@ int main(int argc, char **argv)
     g_boot_gtos_state.state.options.west.speed_unit = 1;
     init_pad_bindings(&g_boot_gtos_state.state.options.west.bindings[0]);
     init_pad_bindings(&g_boot_gtos_state.state.options.west.bindings[1]);
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
     g_boot_gtos_state.state.options.west.arcade_laps = 1;
     g_boot_gtos_state.state.options.west.sim_laps = 1;
     g_boot_gtos_state.state.options.west.handicap = 1;

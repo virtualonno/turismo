@@ -7,12 +7,13 @@
 #include "gtos_internal.h"
 #include "wheel_mesh.h"
 
-extern void *k_wheel_lod_mesh_table[];
+extern void *k_wheel_lod_mesh_table[5];
 
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 
-void set_mv_matrix_neg_y(RenderCtx *ctx, short *mat);
+void set_mv_matrix_neg_y(RenderCtx *ctx, void *mat);
 
+/* Normalizes wheel world deltas into GTE 16-bit precision, computes the camera-space modelview transform, and submits the wheel LOD's POLY_FT4 quads. */
 void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
 {
     WheelMeshRenderCtx *p1 = ctx;
@@ -91,8 +92,8 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
 
     cam_mat = p1->cam_mat;
     gte_set_rot_neg_y((unsigned int *)cam_mat);
-    GTE_LWC2(0, *(unsigned int *)&p2->rel_svec.vx);
-    GTE_LWC2(1, *(unsigned int *)&p2->rel_svec.vz);
+    GTE_LWC2(0, p2->rel_svec.vx);
+    GTE_LWC2(1, p2->rel_svec.vz);
     GTE_RTV0();
     GTE_SWC2_V(9, p1->cam_trans[0]);
     GTE_SWC2_V(10, p1->cam_trans[1]);
@@ -124,7 +125,7 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
         unsigned int *ot = ctx->ot;
         int shift = ctx->pos_shift;
         int flip = ctx->flip;
-        unsigned int *pkt = g_gpu_pkt_ptr;
+        PolyFT4Packed *pkt = (PolyFT4Packed *)g_gpu_pkt_ptr;
         unsigned int w0 = quad->words[0];
         unsigned int w1 = quad->words[1];
         unsigned int w2 = quad->words[2];
@@ -151,7 +152,7 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
             w3 = quad[1].words[3];
             v3z = quad->words[7];
             __asm__ volatile ("cfc2 %0, $31" : "=r"(flag1));
-            GTE_SWC2(12, pkt[4]);
+            GTE_SWC2(12, pkt->w.xy1);
             GTE_MFC2(17, sz1);
             GTE_MFC2(18, sz2);
             GTE_MFC2(19, sz3);
@@ -174,10 +175,10 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
 
             w4 = quad[1].words[4];
             w5 = quad[1].words[5];
-            pkt[1] = code;
-            pkt[0] = tag;
-            ((POLY_FT4 *)pkt)->clut = clut_or_sz;
-            ((POLY_FT4 *)pkt)->tpage = tpage;
+            pkt->w.rgb0 = code;
+            pkt->w.tag = tag;
+            pkt->s.clut = clut_or_sz;
+            pkt->s.tpage = tpage;
             if (flip == 0) {
                 opz1 = -opz1;
             }
@@ -199,16 +200,16 @@ void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx)
                     }
                     ot_e = &ot[sz1];
                     GTE_MFC2(24, opz2);
-                    GTE_SWC2(12, pkt[8]);
+                    GTE_SWC2(12, pkt->w.xy3);
                     if (flip != 0) {
                         opz2 = -opz2;
                     }
                     vis = opz1 & opz2;
-                    GTE_SWC2_V(13, pkt[2]);
+                    GTE_SWC2_V(13, pkt->w.xy0);
                     if (vis >= 0) {
-                        GTE_SWC2(14, pkt[6]);
+                        GTE_SWC2(14, pkt->w.xy2);
                         ADD_PRIM(ot_e, pkt);
-                        pkt += 10;
+                        pkt++;
                     }
                 }
             }

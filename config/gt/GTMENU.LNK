@@ -186,7 +186,7 @@ bss	group	bss
 	include	"common/draw_line_f2.obj"
 	include	"GTMENU/tpage_prim.obj"
 	include	"common/jis_to_sjis.obj"
-	include	"GTMENU/draw_glyph_jp.obj"
+	include	"GTMENU/draw_glyph.obj"
 	include	"common/gtzip_decompress.obj"
 	include	"GTMENU/disp_reset_ot.obj"
 	include	"common/prim_buf_init.obj"

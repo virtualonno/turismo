@@ -7,7 +7,7 @@
 /* @(#)GT-SKY header. The loader sets the vertex and polygon-list pointers. */
 typedef struct {
     char magic[12];
-    unsigned int after_magic_gap;
+    unsigned char pad_0[4];
     unsigned int fill_colors[2]; /* Packed GPU RGB and command words. */
     SVECTOR *verts;
     unsigned char *lists[2];

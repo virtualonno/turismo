@@ -50,7 +50,7 @@ void delay_pad_input(void)
 struct FrameEv {
     int type;
     int ot;
-    int before_cursor_pos_reserved;
+    unsigned char pad_0[4];
     short x;
     short y;
 };
@@ -60,12 +60,9 @@ extern int g_gtmenu_idle_input_ticks;
 static int g_gtmenu_cursor_idle_armed = 1;
 extern unsigned char g_gtmenu_cursor_visible;
 extern struct FrameEv g_gtmenu_frame_draw_event;
-int get_front_ot(void);
 void reset_pad_state(PadState *pad);
-unsigned char *pad_get_raw_buf(unsigned int port);
 void pad_update_buttons(PadState *pad, unsigned char *buf);
 int send_pad_event(PadState *pad, int port);
-void draw_cursor(int ot, short x, short y, int save_bg, int by_field);
 
 void menu_dispatch_frame(void)
 {

@@ -146,10 +146,10 @@ int mc_read_sector(long sector, unsigned char *buf)
 
 /* Memory card file load: reads a file's whole 8 KB blocks and waits for the card. */
 
-int mc_read_blocks(int port, char *name, void *buf, int blocks)
+int mc_read_blocks(int port, const char *name, void *buf, int blocks)
 {
     mc_select_port(port);
-    if (!(mc_wait() == 1 && mc_start_read(name, buf, 0, blocks << 6) != 0)) {
+    if (!(mc_wait() == 1 && mc_start_read((int)name, (int)buf, 0, blocks << 6) != 0)) {
         return 0;
     }
     return (unsigned char)((mc_wait() ^ 1) == 0);

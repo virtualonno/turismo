@@ -2,6 +2,7 @@
 #include "gt_render.h"
 #include "gtmain_internal.h"
 #include "smoke_particle.h"
+#include "gtmain_active_camera_ptr.h"
 
 void clear_smoke_particles(void)
 {
@@ -102,12 +103,6 @@ struct FlarePrim {
     unsigned int uv3;
 };
 
-struct SmokeParticleCamera {
-    char pad[0x78];
-    int x, y, z;
-    char before_matrix_padding[0x1c];
-    int matrix[8];
-};
 
 void set_rot_matrix_neg_y(int *);
 
@@ -128,7 +123,7 @@ void draw_smoke_particles(void)
     __asm__ volatile ("ctc2 %0, $5" : : "r"(0));
     __asm__ volatile ("ctc2 %0, $6" : : "r"(0));
     __asm__ volatile ("ctc2 %0, $7" : : "r"(0));
-    set_rot_matrix_neg_y(((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->matrix);
+    set_rot_matrix_neg_y(((struct GtmainActiveCameraPtr *)g_gtmain_active_camera_ptr)->matrix);
     __asm__ volatile ("ctc2 %0, $28" : : "r"(0));
     f = (SmokeParticle *)g_gtmain_flare_pool;
     p = (struct FlarePrim *)g_gpu_pkt_ptr;
@@ -141,9 +136,9 @@ void draw_smoke_particles(void)
             dx = f->pos.x;
             dy = f->pos.y;
             dz = f->pos.z;
-            dx -= ((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->x;
-            dy -= ((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->y;
-            dz -= ((struct SmokeParticleCamera *)g_gtmain_active_camera_ptr)->z;
+            dx -= ((struct GtmainActiveCameraPtr *)g_gtmain_active_camera_ptr)->x;
+            dy -= ((struct GtmainActiveCameraPtr *)g_gtmain_active_camera_ptr)->y;
+            dz -= ((struct GtmainActiveCameraPtr *)g_gtmain_active_camera_ptr)->z;
             a = dx < 0 ? -dx : dx;
             b = dy < 0 ? -dy : dy;
             c = dz < 0 ? -dz : dz;
@@ -228,14 +223,14 @@ typedef struct {
 } BillboardPolyUV;
 
 typedef struct BillboardPolyCtx {
-    char lead_padding[40];
+    char pad_0[40];
     unsigned short ot_shift;
-    char pad2a[184 - 42];
+    char pad_1[184 - 42];
     BillboardVec v[4];
-    char after_vertices_padding[866 - 216];
+    char pad_2[866 - 216];
     short light_matrix_l21;
     unsigned short light_matrix_l11;
-    char before_fog_lut_padding[920 - 870];
+    char pad_3[920 - 870];
     unsigned short *fog_lut;
     unsigned int *ot;
     BillboardPkt *pkt;

@@ -25,7 +25,7 @@ typedef struct {
     short w;
     unsigned short h;
     unsigned short dy;
-    unsigned short after_dy_padding;
+    unsigned char pad_10[2];
     short left;
     short right;
 } PageFontState;
@@ -54,31 +54,31 @@ typedef struct {
 
 /* Full page layout state (g_gtmenu_page_layout). */
 typedef struct {
-    int lead_padding[2];
+    unsigned char pad_11[8];
     PageCursorPoint cur;
     PageCursorPoint saved;
     int flags;
-    unsigned char after_flags_padding[0x10];
+    unsigned char pad_0[0x10];
     int link_color;
     int active_link_color;
     int visited_link_color;
     int body_text_color;
     int cur_color;
     int bg_color;
-    unsigned char pad_3c[0x10];
+    unsigned char pad_1[0x10];
     int has_hit_rects;
     PageFontState font;
     unsigned short top;
     unsigned short bottom;
-    unsigned char after_bottom_padding[0x0C];
+    unsigned char pad_2[0x0C];
     void *link_source;
     int *prev_node_type;
     PageLayoutCell *last_image;
     unsigned short image_right;
     unsigned short image_bottom;
-    unsigned char pad7C[0x18];
+    unsigned char pad_3[0x18];
     PageTexInfo tex;
-    unsigned char pad9C[0x14];
+    unsigned char pad_4[0x14];
     int table_cursor;
 } PageLayout;
 
@@ -86,27 +86,27 @@ typedef struct {
 typedef struct {
     unsigned short cur_x;
     unsigned short cur_y;
-    unsigned char before_flags_padding[4];
+    unsigned char pad_5[4];
     int flags;
-    unsigned char pad_0c[0x10];
+    unsigned char pad_6[0x10];
     int link_color;
     int active_link_color;
     int visited_link_color;
     int body_text_color;
     int cur_color;
     int bg_color;
-    unsigned char pad_34[0x10];
+    unsigned char pad_7[0x10];
     int has_hit_rects;
     PageFontState font;
     unsigned short top;
     short bottom;
-    unsigned char after_bottom_padding[0x0C];
+    unsigned char pad_8[0x0C];
     void *link_source;
     int *prev_node_type;
     PageLayoutCell *last_image;
     unsigned short image_right;
     unsigned short image_bottom;
-    unsigned char before_tex_padding[0x18];
+    unsigned char pad_9[0x18];
     PageTexInfo tex;
 } MenuPageCursorState;
 
@@ -154,11 +154,11 @@ typedef struct {
 struct TextNode;
 
 typedef struct LayoutItem {
-    int lead_padding[2];
+    unsigned char pad_12[8];
     TextExtent extent;
-    int padC[3];
+    unsigned char pad_13[12];
     struct TextNode *text;
-    int pad1C;
+    unsigned char pad_14[4];
     struct LayoutItem *next;
 } LayoutItem;
 
@@ -168,35 +168,35 @@ typedef struct {
 } CellSize;
 
 typedef struct {
-    int lead_padding[2];
+    unsigned char pad_15[8];
     short w;
     short h;
-    int padC;
-    short before_border_padding;
+    unsigned char pad_16[4];
+    unsigned char pad_17[2];
     short border;
     short cellpad;
     short cellspace;
-    short before_cols_padding;
+    unsigned char pad_18[2];
     short cols;
     short rows;
-    short pad1E;
+    unsigned char pad_19[2];
     CellSize sizes[20];
     LayoutItem *items;
 } LayoutTable;
 
 typedef struct {
-    int lead_padding[2];
+    unsigned char pad_20[8];
     short w;
     short h;
-    int padC;
-    short before_border_padding;
+    unsigned char pad_21[4];
+    unsigned char pad_22[2];
     short border;
     short cellpad;
     short cellspace;
-    short before_cols_padding;
+    unsigned char pad_23[2];
     short cols;
     short rows;
-    short pad1E;
+    unsigned char pad_24[2];
     struct {
         short col_w;
         short row_h;

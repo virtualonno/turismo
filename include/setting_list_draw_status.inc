@@ -50,7 +50,7 @@ void setting_list_draw_status(int ot, int x, int y, int status)
     case SETTING_SLOT_OVERWRITE:
         message = k_gtmain_eu_mc_overwrite_txt;
         if (g_gtos_setting_delete_mode)
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             message += 53;
 #else
             message = k_gtmain_mc_delete_txt;
@@ -66,7 +66,7 @@ void setting_list_draw_status(int ot, int x, int y, int status)
             message = k_gtmain_empty_text_label;
         break;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     y -= 2;
 #endif
     draw_kanji_string((void *)ot, x - (kanji_string_width((unsigned char *)message) >> 1), y, (unsigned char *)message);
@@ -78,15 +78,15 @@ typedef union {
 } RecordLine;
 
 extern char k_gtmain_mc_slot_number_fmt[];
-int get_car_name_stub();
+int get_car_name_by_code(int id);
 int menu_pulse_channel(int, int);
 int menu_gray_color(int);
-void *add_tpage_prim(unsigned int *, unsigned short);
-void *draw_rect_poly(unsigned int *, unsigned int *, unsigned int);
+void *add_tpage_prim(void *, unsigned short);
+void *draw_rect_poly(void *, const void *, unsigned int);
 void font_set_face(int);
 void font_set_tint(unsigned int);
 int font_string_width(int, char *);
-int font_print_string(int, int, int, int);
+void font_print_string(void *, int, int, const char *);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 void setting_list_draw_row(int ot, int x, int y, int brightness, int slot,
@@ -124,7 +124,7 @@ void setting_list_draw_row(int ot, int x, int y, int brightness, int slot,
         left = x - 136;
         name = g_gtos_setting_records_ptr[slot].name;
         nameY = y;
-        car = (char *)get_car_name_stub(*(unsigned short *)((struct SettingEntry *)name)->data & 0xfff);
+        car = (char *)get_car_name_by_code(*(unsigned short *)((struct SettingEntry *)name)->data & 0xfff);
         crt_sprintf_gtos_alias(number, k_gtmain_mc_slot_number_fmt, slot + 1);
         break;
     }
@@ -149,9 +149,9 @@ void setting_list_draw_row(int ot, int x, int y, int brightness, int slot,
     }
     font_set_tint(menu_gray_color(brightness));
     font_set_face(2);
-    font_print_string(ot, left, nameY, (int)name);
+    font_print_string((void *)ot, left, nameY, name);
     font_set_face(1);
-    font_print_string(ot, left + 4, y + 18, (int)number);
+    font_print_string((void *)ot, left + 4, y + 18, number);
     if (!alternate) {
         font_set_tint((unsigned char)(brightness >> 2) |
                       ((unsigned char)(brightness >> 1) << 8) |
@@ -162,7 +162,7 @@ void setting_list_draw_row(int ot, int x, int y, int brightness, int slot,
                       ((unsigned char)(brightness >> 2) << 16));
     }
     font_string_width(1, car);
-    font_print_string(ot, left + 52, y + 18, (int)car);
+    font_print_string((void *)ot, left + 52, y + 18, car);
     {
         short x0 = x - 144;
         short y0 = y;

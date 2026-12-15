@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include <sys/types.h>
 #include <libapi.h>
 #include <libetc.h>
@@ -29,13 +31,7 @@ extern char g_gtmain_replay_ghost_header_tail[];
 
 void gtmain_exec_next(int exit_code)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
-    cd_load_file_retry((char *)next_exe, (int)(g_gtmain_replay_ghost_header_tail + 0x9078), 0, 0);
+    cd_load_file_retry((char *)next_exe, g_gtmain_replay_ghost_header_tail + GTMAIN_EXEC_STAGING_OFF, 0, 0);
     gtmain_shutdown();
-    exec_overlay_from_stack((int)(g_gtmain_replay_ghost_header_tail + 0x9078));
-#else
-    cd_load_file_retry((char *)next_exe, (int)(g_gtmain_replay_ghost_header_tail + 0x8078), 0, 0);
-    gtmain_shutdown();
-    exec_overlay_from_stack((int)(g_gtmain_replay_ghost_header_tail + 0x8078));
-#endif
+    exec_overlay_from_stack((int)(g_gtmain_replay_ghost_header_tail + GTMAIN_EXEC_STAGING_OFF));
 }

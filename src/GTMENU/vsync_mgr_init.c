@@ -19,7 +19,6 @@ void pad_hw_init(void)
 
 int g_gtmenu_vsync_list_head = 0;
 int g_gtmenu_vsync_installed = 0;
-void vsync_cb_dispatch(void);
 
 int vsync_mgr_init(int mode)
 {
@@ -42,7 +41,6 @@ void mc_event_set_flag(unsigned short flag)
     g_gtmenu_mc_event_bits |= flag;
 }
 
-void mc_event_set_flag(unsigned short flag);
 void mc_sw_ioe_cb(void)
 {
     mc_event_set_flag(1);

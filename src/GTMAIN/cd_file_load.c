@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libapi.h>
 #include <libcd.h>
@@ -12,13 +13,10 @@
 #include "heap.h"
 
 int cd_find_file(char *name, CdlFILE *file);
-int cd_read_sync(void *buf, int lba, unsigned int size);
 int cd_poll_disc_ready(void);
 void iso_dir_cache_reset(void);
-void cd_dir_load_start();
-int cd_read_is_idle(void);
 
-int cd_load_file(char *path, int buf, unsigned int size, unsigned int lz_size)
+void *cd_load_file(char *path, void *buf, unsigned int size, unsigned int lz_size)
 {
     CdlFILE file;
     int allocated;
@@ -63,7 +61,7 @@ void cd_load_retry_hook(void)
 
 int cd_find_file(char *name, CdlFILE *file)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     unsigned int caller;
 #endif
     char path[128];
@@ -73,7 +71,7 @@ int cd_find_file(char *name, CdlFILE *file)
     unsigned char *dir_buf;
     DirRec *rec;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     PSX_GET_RETURN_ADDRESS(caller);
 #endif
     errno = 5;
@@ -101,7 +99,7 @@ int cd_find_file(char *name, CdlFILE *file)
     }
     rec = (DirRec *)iso_find_dir_entry((char *)crt_strrchr(path, '/') + 1, 0, dir_buf);
     if (rec == 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         printf("CDFileQuery: %s not found, call from %08X\n", path, caller);
 #endif
         errno = 2;
@@ -164,11 +162,11 @@ int cd_lz_sector_cb(void)
     return 0;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern unsigned char g_gtmain_cd_status_code_us;
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int cd_lz_wait_sector(void)
 {
     EnterCriticalSection();
@@ -193,14 +191,14 @@ int cd_lz_wait_sector(void)
 int cd_lz_wait_sector(void)
 {
     int buffered;
-    int v2;
+    int read_idle;
 
     buffered = g_cd_ring_queued_cnt;
-    v2 = 0;
+    read_idle = 0;
     if (buffered == 0) {
         do {
-            v2 = cd_read_is_idle();
-        } while (v2 == 0 && g_cd_ring_queued_cnt == 0);
+            read_idle = cd_read_is_idle();
+        } while (read_idle == 0 && g_cd_ring_queued_cnt == 0);
         if (g_cd_ring_queued_cnt == 0) {
             return -1;
         }
@@ -208,7 +206,7 @@ int cd_lz_wait_sector(void)
     EnterCriticalSection();
     g_cd_ring_queued_cnt -= 0x1;
     ExitCriticalSection();
-    if (v2 != 0 && g_cd_ring_rem_sectors != 0) {
+    if (read_idle != 0 && g_cd_ring_rem_sectors != 0) {
         cd_read_start_lba(g_gtmain_cd_read_lba);
     }
     return 0;

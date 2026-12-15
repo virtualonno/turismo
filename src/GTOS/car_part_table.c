@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_setup.h"
 #include "part_row_layout.h"
 #include "engine_curve.h"
@@ -200,15 +201,15 @@ static unsigned char part_car_offset[24] = { PART_CAR_ID_OFFSETS };
 /* Car parts: the type byte of a part's record. */
 static unsigned char k_gtos_part_type_byte_offsets[24];
 
-int part_stage(int category, int part, char *data)
+int part_stage(int category, int part, struct DbHdr *data)
 {
-    return *(table_row(category, part, data) + k_gtos_part_type_byte_offsets[category - 15]);
+    return *(table_row(category, part, (char *)data) + k_gtos_part_type_byte_offsets[category - 15]);
 }
 
 static unsigned char k_gtos_part_type_byte_offsets[24] = { PART_STAGE_OFFSETS };
 
 /* Car parts: a field of a part's record at a per-category offset; nothing calls it. */
-extern unsigned char k_gtos_part_field_offset_table[];
+extern unsigned char k_gtos_part_field_offset_table[24];
 
 static char *part_get_field_ptr(int category, int part, char *data)
 {
@@ -232,7 +233,7 @@ static unsigned short k_gtos_part_bitmap_offsets[22] = { PART_BITMAP_OFFSETS };
 
 void *k_gtos_exe_chain_stack_top = (void *)0x801fff00u;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 VideoModeInfo k_gtos_video_mode_presets[8] = {
     { 0x0000, 256, 240, 256, 0, { 0x00f0, 0x0200, 0x0010, 0x00ff, 0x0000 } },
     { 0x0000, 320, 240, 0, 240, { 0x01e0, 0x0140, 0x0020, 0x001f, 0x001f } },

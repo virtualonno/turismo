@@ -21,22 +21,14 @@ static int g_gtend_movie_display_buf;
 static int movie_area;
 
 extern char g_gtend_movie_show_delay;
-extern void *g_gtend_movie_ring_bufs[4];
 extern Movie g_gtend_movie_work;
-extern char *g_gtend_movie_slice_buf;
-extern void *g_gtend_movie_rl_buf;
 extern char g_gtend_movie_frame_ready;
-extern int g_gtend_movie_vsync;
-extern char g_gtend_movie_play[];
 extern Movie *g_gtend_active_movie_ctx_buf;
-extern short k_gtend_movie_vram_coords[][2];
+extern short k_gtend_movie_vram_coords[2][2];
 
-void stream_dat_select_movie(int movie);
 void movie_init(Movie *movie, int is24);
 void movie_set_ring(int capacity, u_long **frames);
 void movie_set_rl_buffers(u_long *buf0, u_long *buf1);
-void movie_set_slice_buffers(int buf0, int buf1);
-void movie_start(void);
 void movie_stop(void);
 
 static void ending_movie_frame_ready(void)

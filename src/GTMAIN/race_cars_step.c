@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include "car_physics.h"
@@ -61,9 +62,9 @@ typedef struct DecodedCarControls {
     short steer;
     short brake;
     short throttle;
-    signed char f8;
-    signed char f9;
-    signed char fA;
+    signed char gear_shift;
+    signed char reverse;
+    signed char handbrake;
 } DecodedCarControls;
 
 /* Analog channel bits in PlayerPad.analog (distinct from raw pad masks). */
@@ -105,9 +106,9 @@ void decode_car_controls(DecodedCarControls *dst, PlayerPad *pad, int mode, stru
     }
     buttons = pad->buttons;
     flags = pad->analog;
-    dst->f9 = (buttons >> MAPPED_DRIVE_REVERSE_BIT) & 1;
-    dst->fA = (buttons >> MAPPED_DRIVE_HANDBRAKE_BIT) & 1;
-    dst->f8 = ((buttons >> MAPPED_DRIVE_SHIFT_UP_BIT) & 1) - ((buttons >> MAPPED_DRIVE_SHIFT_DN_BIT) & 1);
+    dst->reverse = (buttons >> MAPPED_DRIVE_REVERSE_BIT) & 1;
+    dst->handbrake = (buttons >> MAPPED_DRIVE_HANDBRAKE_BIT) & 1;
+    dst->gear_shift = ((buttons >> MAPPED_DRIVE_SHIFT_UP_BIT) & 1) - ((buttons >> MAPPED_DRIVE_SHIFT_DN_BIT) & 1);
     dst->flags = flags;
     if ((flags & PAD_ANALOG_STEER) == 0) {
         steer = 0;
@@ -129,17 +130,20 @@ void decode_car_controls(DecodedCarControls *dst, PlayerPad *pad, int mode, stru
         pedal_val = k_gtmain_replay_throttle_lut[pad->throttle & 0xf];
     }
     dst->throttle = pedal_val;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    if ((flags & PAD_ANALOG_BRAKE) == 0)
-#else
-    /* JP checks the throttle-analog bit (mask 2) for brake as well. */
-    if ((flags & PAD_ANALOG_THROTTLE) == 0)
-#endif
-    {
+#if GT_LOCALE_WEST
+    if ((flags & PAD_ANALOG_BRAKE) == 0) {
         pedal_val = (buttons >> MAPPED_DRIVE_BRAKE_BIT) & 1;
     } else {
         pedal_val = k_gtmain_replay_throttle_lut[pad->brake & 0xf];
     }
+#else
+    /* JP checks the throttle-analog bit (mask 2) for brake as well. */
+    if ((flags & PAD_ANALOG_THROTTLE) == 0) {
+        pedal_val = (buttons >> MAPPED_DRIVE_BRAKE_BIT) & 1;
+    } else {
+        pedal_val = k_gtmain_replay_throttle_lut[pad->brake & 0xf];
+    }
+#endif
     dst->brake = pedal_val;
 }
 #undef PAD_ANALOG_STEER
@@ -324,9 +328,8 @@ void update_race_cars(void)
 }
 
 struct CourseSurfaceQuery {
-    int f0;
-    unsigned short f4;
-    short pad;
+    unsigned int surface;
+    unsigned short sector;
     int x;
     int z;
     int y;
@@ -337,12 +340,12 @@ int probe_course_surface(int x, int z, int y, unsigned int *sector)
 {
     struct CourseSurfaceQuery st;
     int v;
-    st.f4 = *(unsigned short *)sector;
+    st.sector = *(unsigned short *)sector;
     st.x = x << 4;
     st.z = y << 4;
     st.y = z << 4;
     query_course_surface(&st);
-    *sector = st.f4;
+    *sector = st.sector;
     v = st.out;
     if (v != 0x7fffffff) {
         v >>= 4;
@@ -467,6 +470,7 @@ void sort_championship_standings(void)
     }
     entry = (CarSlot *)g_gtmain_car_slots;
     curr = (CarSlot *)g_gtmain_champ_standings_head;
+    /* Original: entry (car 0) is always present in g_gtmain_champ_standings_head. */
     for (i = 0; curr != entry; i++)
         curr = curr->next;
     *(unsigned char *)&g_gtmain_champ_overall_place = i;

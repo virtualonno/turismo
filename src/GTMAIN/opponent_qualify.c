@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_color.h"
 #include "car_physics.h"
 #include "gtmain_internal.h"
@@ -127,10 +128,6 @@ static void pack_opponent_entries(int *car_ids, int *colors, int count, int seed
     g_gtmain_race_rng_seed = seed;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-unsigned int timer_seed_west(void);
-#endif
-
 void generate_opponent_lineup(int candidates, int count, int mode, int color_mode)
 {
     int buf1[6];
@@ -140,11 +137,7 @@ void generate_opponent_lineup(int candidates, int count, int mode, int color_mod
     clear_opponent_lineup();
     seed = g_gtmain_race_rng_seed;
     if (replay_mode == 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
-        seed = timer_seed_west();
-#else
-        seed = *(volatile unsigned short *)RCNT2_COUNT_ADDR;
-#endif
+        seed = RACE_RNG_SEED();
     }
     rng_state[0] = seed;
     pick_opponent_cars(buf1, (char **)candidates, count, rng_state, mode, 0);
@@ -169,7 +162,7 @@ void generate_qualifying_times(int base_time)
     interval = (unsigned int)lcg_next(state) % 500;
     count = 0;
     for (i = 0; i < g_gtmain_total_entrant_slots; i++) {
-        car = &((CarSlot *)g_gtmain_car_slots)[i];
+        car = (CarSlot *)g_gtmain_car_slots + i;
         if (!(car->flags & 1)) {
             car->finish_time = base_time + (unsigned int)lcg_next(state) % interval;
             if (!(count++ & 1)) {

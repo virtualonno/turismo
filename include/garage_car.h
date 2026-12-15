@@ -61,7 +61,7 @@ typedef struct {
     unsigned char stabilizer_r_level;
     unsigned char damper_r_level;
     unsigned short dirt;
-    unsigned char pad_5c[3];
+    unsigned char pad_0[3];
     unsigned char special_model;
 } GarageCar;
 

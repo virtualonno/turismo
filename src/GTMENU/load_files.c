@@ -1,26 +1,27 @@
-#ifdef VERSION_US
+#include "gt_config.h"
+#if GT_LOCALE_US
 #include <sys/types.h>
 #include <libetc.h>
 extern int g_gtmenu_lang_unit_mode;
 extern int g_gtmenu_us_raw_arc_base;
 
-void sound_vsync_install();
+void sound_vsync_install(void);
 void gtmenu_load_inst_bank(char *name);
-void car_db_reset_ptrs();
-void car_db_load();
-void menu_seq_init();
-void menu_img_open();
-void car_logo_reset();
-void init_menu_config();
-void load_menu_icons();
-void init_menu_resource_archive();
-int cd_load_file_retry(char *path, int buf, unsigned int size, unsigned int unpacked_size);
+void car_db_reset_ptrs(void);
+void car_db_load(void);
+void menu_seq_init(void);
+void menu_img_open(int index);
+void car_logo_reset(void);
+void init_menu_config(void);
+void load_menu_icons(void);
+void init_menu_resource_archive(void);
+void *cd_load_file_retry(char *path, void *buf, unsigned int size, unsigned int out_len);
 void disp_set_mask(int on);
 
 void gtmenu_load_files(void)
 {
     init_menu_config();
-    g_gtmenu_us_raw_arc_base = cd_load_file_retry("menu_raw.arc", 0, 0, 0);
+    g_gtmenu_us_raw_arc_base = (int)cd_load_file_retry("menu_raw.arc", 0, 0, 0);
     init_menu_resource_archive();
     menu_seq_init();
     menu_img_open(*(unsigned char *)&g_gtmenu_lang_unit_mode);

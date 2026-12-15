@@ -42,14 +42,13 @@ extern struct TuneSettingCallbacks k_gtmain_setup_aero_read_cb[];
 
 struct CommandInput {
     char active;
-    char pad;
     unsigned short selection[2];
     unsigned short pressed;
 };
 
 typedef struct {
     char count;
-    char before_cursor_padding[0xc];
+    char pad_01[0xc];
     char cursor;
     char prev_cursor;
 } MenuCursor;
@@ -71,13 +70,12 @@ typedef struct {
     short value;
     short flags;
     short offset;
-    short pad;
 } SettingItem;
 
 typedef struct {
-    unsigned char f0;
-    unsigned char f1;
-    unsigned char mid_padding[6];
+    unsigned char used;
+    unsigned char page;
+    unsigned char pad_02[6];
     int w8;
     int wc;
 } TuneMenuSpriteInfo;
@@ -91,7 +89,6 @@ typedef struct {
 typedef struct TuneIconScrollMenu {
     signed char count;
     signed char visible;
-    signed char header_align_padding[2];
     TuneIconMenuItem *items;
     TuneMenuSpriteInfo *sprites;
     signed char step_y;
@@ -116,7 +113,6 @@ typedef struct {
     short v;
     short w;
     short h;
-    short pad;
     int uvclut;
 } PitSprite;
 
@@ -138,7 +134,7 @@ struct TuneSetupMenuState {
     char active;
     unsigned char style;
     int details;
-    char pad[105];
+    char pad_08[105];
     char selection;
 };
 

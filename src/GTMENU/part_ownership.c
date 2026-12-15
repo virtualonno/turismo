@@ -91,8 +91,7 @@ int part_get_price(const CarListItem *item)
     return price;
 }
 
-/* Marks every part fitted to a garage car as owned in the parts inventory. */
-
+/* Marks every fitted 1-based part ID on a garage car as owned in its category's bitfield. */
 void parts_mark_car_owned(GarageCar *car)
 {
     char *owned;

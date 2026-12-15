@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "gtmenu_internal.h"
 #include "ot_pool.h"
 #include "display_loop.h"
@@ -44,7 +46,7 @@ int end_screen_is_done(void)
     return (unsigned char)(g_gtmenu_end_screen_ticks < 0x1f4) ^ 1;
 }
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 void disp_set_vsync_mode(int);
 #endif
 
@@ -54,15 +56,11 @@ static void run_end_screen(char *work_mem)
     char *p;
 
     g_gtmenu_end_screen_ticks = 0;
-    model_lod_square_dists(128);
+    cd_set_mode(128);
     p = work_mem + 2064;
     cd_load_file_retry("endscrn.tim", p, 0, 0);
     upload_tim_default(0x00ff0280, 640, p);
-#ifdef VERSION_EU
-    disp_set_video_mode(33);
-#else
-    disp_set_video_mode(1);
-#endif
+    disp_set_video_mode(GTOS_MENU_DISP_MODE);
     disp_reset_and_apply();
     gtmenu_ot_init((u_long *)work_mem, &((u_long *)work_mem)[2], 2);
     prim_buf_init(work_mem + 16, work_mem + 1040, 1024);
@@ -71,11 +69,7 @@ static void run_end_screen(char *work_mem)
     hooks.draw = end_screen_draw;
     hooks.update = end_screen_tick;
     hooks.is_done = end_screen_is_done;
-#ifdef VERSION_EU
     disp_set_vsync_mode(1);
-#else
-    disp_set_vsync_mode(1);
-#endif
     disp_set_clear_color(1, 0, 0, 0);
     end_screen_ot.prio = 0;
     end_screen_ot.len = 2;
@@ -90,7 +84,7 @@ static void run_end_screen(char *work_mem)
 extern unsigned int g_boot_saved_sp;
 extern unsigned int g_boot_saved_ra;
 extern unsigned int g_boot_saved_regs[];
-int _crt_return();
+int _crt_return(int code);
 
 void handoff_state_and_reboot(char *state)
 {

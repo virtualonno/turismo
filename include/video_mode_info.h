@@ -8,7 +8,7 @@ typedef struct {
     unsigned short h;
     unsigned short x2;
     unsigned short y2;
-    unsigned short pad[5];
+    unsigned short vram_params[5];
 } VideoModeInfo;
 
 #endif /* VIDEO_MODE_INFO_H */

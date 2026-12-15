@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
 /* The memory-card car setting lists: the load list, which checks each stored
    setting against the current car, and the save list with its delete mode. */
@@ -110,7 +111,7 @@ int setting_load_list_input(struct MenuInput *input)
     return result;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 void setting_list_draw_status(int ot, int x, int y, int status);
 void setting_list_draw_row(int ot, int x, int y, int brightness, int slot, int dim, int highlight, int alternate);
 void font_set_mode(int code);
@@ -144,7 +145,7 @@ void setting_load_list_draw(int ot, int x, int y, int state, int bright)
 
 int scroll_menu_sync_previous_gtos(struct ScrollMenu *menu);
 
-void setting_save_list_build(char *buffer)
+int setting_save_list_build(struct SettingListBuffer *buffer)
 {
     int free_slot = -1;
     struct SettingEntry *settings;
@@ -198,7 +199,7 @@ void setting_save_list_build(char *buffer)
     g_gtmain_mc_setting_list_menu.items = items;
     scroll_menu_reset_gtos(&g_gtmain_mc_setting_list_menu);
     g_gtmain_mc_setting_list_menu.selected = cursor;
-    scroll_menu_sync_previous_gtos(&g_gtmain_mc_setting_list_menu);
+    return scroll_menu_sync_previous_gtos(&g_gtmain_mc_setting_list_menu);
 }
 
 void mc_setting_delete(struct SettingData *, int);
@@ -215,7 +216,7 @@ int setting_save_list_input(char *buffer, unsigned short *pad)
         if (g_gtos_setting_ui_flags[2] == 0) {
             printf("delete<%d>\n", g_gtmain_mc_setting_list_menu.selected);
             mc_setting_delete((struct SettingData *)buffer, g_gtmain_mc_setting_list_menu.selected);
-            setting_save_list_build(buffer);
+            setting_save_list_build((struct SettingListBuffer *)buffer);
             g_gtos_setting_ui_flags[1] = 1;
         }
     } else {

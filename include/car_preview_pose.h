@@ -3,7 +3,7 @@
 
 /* The model approaches the viewer for 120 frames, then optionally spins in place. */
 struct CarPreviewPose {
-    short rx, ry, rz, pad;
+    short rx, ry, rz;
     int x, y, z;
     short approach_frames;
 };

@@ -4,7 +4,7 @@
  */
 #include "gtmain_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "gt_screen_descriptor.h"
 extern char g_gtmain_str_tune_change_parts_title[];
 int tune_part_summary_input(void);
@@ -25,14 +25,14 @@ int tune_group_menu(int group)
     return ((int *)tune_group_menus)[group];
 }
 #else
-extern void *tune_setup_pages[];
+struct SetupPage;
+extern struct SetupPage *tune_setup_pages[3];
 
 int tune_setup_page(int kind)
 {
     return ((int *)tune_setup_pages)[kind];
 }
 
-struct SetupPage;
 extern struct SetupPage setup_suspension_page, setup_engine_page, setup_aero_page;
-void *tune_setup_pages[3] = { &setup_suspension_page, &setup_engine_page, &setup_aero_page };
+struct SetupPage *tune_setup_pages[3] = { &setup_suspension_page, &setup_engine_page, &setup_aero_page };
 #endif

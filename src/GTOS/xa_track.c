@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "system_dat.h"
 #include "xa_track.h"
 #include "gtos_internal.h"
@@ -13,11 +14,6 @@ int music_track_from_id(int track_id)
 
 extern int music_file_pos;
 extern int xa_track_size;
-#if defined(VERSION_US) || defined(VERSION_EU)
-void xa_set_loop(int);
-#else
-void xa_set_loop_jp(int);
-#endif
 
 int xa_set_track(int track, int loop)
 {
@@ -30,17 +26,12 @@ int xa_set_track(int track, int loop)
     end = cd_lba_advance(start, size);
     xa_stream_set_mode(0);
     xa_stream_set_filter(1, track & 3);
-#if defined(VERSION_US) || defined(VERSION_EU)
-    xa_set_loop(loop);
-#else
-    xa_set_loop_jp(loop);
-#endif
+    GTOS_XA_SET_LOOP(loop);
     xa_stream_set_range(start, end, 3);
-    k_gtmain_footer_choice_right_rect = start;
+    g_gtos_xa_cur_lba = start;
     return 1;
 }
 
-int xa_get_status(int poll_cd);
 
 int xa_poll_status(void)
 {

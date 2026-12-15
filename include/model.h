@@ -17,12 +17,11 @@ struct Model {
     SVECTOR bbox_min;
     SVECTOR bbox_max;
     short shift;
-    short pad4e;
 };
 
 /* A textured primitive's CLUT field. */
 struct TexturedPrim {
-    char before_clut_gap[20];
+    char pad_0[20];
     unsigned int lo : 16;
     unsigned int clut : 5;
     unsigned int hi : 11;

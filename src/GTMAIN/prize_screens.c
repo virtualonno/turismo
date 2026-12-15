@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <stdio.h>
@@ -10,7 +12,7 @@
 #include "race_menu_root.h"
 #include "gtmain_internal.h"
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_ordinal_4th[];
 extern char k_gtmain_str_ordinal_5th[];
 extern char k_gtmain_str_ordinal_6th[];
@@ -24,7 +26,7 @@ char *g_gtmain_prize_rank_ptrs[] = {
 extern unsigned char g_gtmain_prize_credit_color_index;
 void font_set_tint(unsigned int rgb);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_ordinal_1st_base[];
 char *g_gtmain_prize_rank_ptrs[7] = {
     g_gtmain_str_ordinal_1st_base, g_gtmain_str_ordinal_1st_base + 4, g_gtmain_str_ordinal_1st_base + 8, g_gtmain_str_ordinal_1st_base + 12,
@@ -35,11 +37,7 @@ char credit_amount_colors[4] = { 2, 3, 2, 2 };
 #else
 char credit_amount_colors[4] = {
     0,
-#if defined(VERSION_US) || defined(VERSION_EU)
-    1,
-#else
     0,
-#endif
     2, 3,
 };
 #endif
@@ -79,47 +77,46 @@ void format_credit_amount(int n, char *s)
     int q;
 
     len = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    cnt = 0;
-#else
-    cnt = 2;
-#endif
+    cnt = PRIZE_CREDIT_INIT_COUNT;
     neg = 0;
     if (n < 0) {
         n = -n;
         neg = 1;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#define FORMAT_CREDIT_DIGITS() \
+    { \
+        q = n / 10; \
+        for (i = 0; i < 16; i++) { \
+            buf[len++] = n + '0' - q * 10; \
+            n /= 10; \
+            q = n / 10; \
+            if (n == 0) \
+                break; \
+            if (++cnt >= 3) { \
+                cnt = 0; \
+                buf[len++] = ','; \
+            } \
+        } \
+        if (neg) \
+            *s++ = '-'; \
+        for (i = len - 1; i >= 0; i--) \
+            *s++ = buf[i]; \
+    }
+
+#if GT_LOCALE_WEST
     if (n == 0) {
         *s++ = '0';
-    } else
-#else
-    if (n != 0)
-#endif
-    {
-        q = n / 10;
-        for (i = 0; i < 16; i++) {
-            buf[len++] = n + '0' - q * 10;
-            n /= 10;
-            q = n / 10;
-            if (n == 0)
-                break;
-            if (++cnt >= 3) {
-                cnt = 0;
-                buf[len++] = ',';
-            }
-        }
-        if (neg)
-            *s++ = '-';
-        for (i = len - 1; i >= 0; i--)
-            *s++ = buf[i];
-#if !defined(VERSION_US) && !defined(VERSION_EU)
-        *s++ = '0';
-#endif
+    } else {
+        FORMAT_CREDIT_DIGITS();
     }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#else
+    if (n != 0) {
+        FORMAT_CREDIT_DIGITS();
+        *s++ = '0';
+    }
     *s++ = '0';
 #endif
+#undef FORMAT_CREDIT_DIGITS
     *s = 0;
 }
 
@@ -209,7 +206,7 @@ int prize_result_update(void)
 }
 #undef MENU
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_credit_unit[];
 #endif
 void font_set_face(int font);
@@ -229,7 +226,7 @@ void draw_credit_amount(int ctx, int x, int y, int color, int brightness, int am
     font_set_face(RACE_FONT_24);
     format_credit_amount(amount, digits);
     digits_w = fixed_number_text_width(RACE_FONT_24, digits);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     unit = g_gtmain_loc_string_block + 0xa36;
 #else
     unit = k_gtmain_str_credit_unit;
@@ -246,7 +243,7 @@ void draw_credit_amount(int ctx, int x, int y, int color, int brightness, int am
 /* The prize screen: the race's placing, the credits before and gained, the
  * new total and the prompt, each sliding in on its own frame. */
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_total_credits[];
 extern char g_gtmain_str_pole_position[];
 #define STR_PRESS_ANY_BUTTON g_gtmain_str_press_any_button
@@ -326,7 +323,7 @@ enum {
     CHAMP_PHASE_READY = 90
 };
 extern struct GTScreenDescriptor g_gtmain_prize_credit_screen;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #else
 extern char k_gtmain_str_bonus_credit[];
 extern char g_gtmain_championship_bonus_str[];
@@ -342,13 +339,16 @@ int prize_result_init(void)
     struct GTScreenDescriptor *menu;
     char *text;
 
+    /* kept: stops GCC 2.7.2 CSE from folding &g_gtmain_prize_credit_screen into direct offsets. */
     __asm__("" : "=r"(menu) : "0"(&g_gtmain_prize_credit_screen));
 
     RESULT.phase = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     text = g_gtmain_loc_string_block + 0x9e9;
+    /* Original: menu is initialized by the __asm__ barrier above (stripped on LP64). */
     menu->title = text;
 #else
+    /* Original: menu is initialized by the __asm__ barrier above (stripped on LP64). */
     menu->title = k_gtmain_str_bonus_credit;
 #endif
     if (RESULT.mode == 0) {
@@ -357,7 +357,7 @@ int prize_result_init(void)
         sound = 21;
     }
     if (RESULT.flags & 1) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         menu->title = text + 80;
 #else
         menu->title = g_gtmain_championship_bonus_str;
@@ -383,10 +383,10 @@ int prize_result_init(void)
 
 struct RecordState {
     unsigned char flags;
-    char after_flags_padding[27];
+    char pad_0[27];
     char name[12];
     short phase;
-    short after_phase_padding;
+    unsigned char pad_2[2];
     struct CarPreviewPose pose;
     unsigned short tick;
 };
@@ -418,8 +418,10 @@ int series_champion_update(void)
             }
             break;
         case CHAMP_PHASE_LINE1:
+            /* fallthrough */
         case CHAMP_PHASE_LINE2:
             menu_play_sfx(MENU_SFX_SLIDE);
+            /* fallthrough */
         case CHAMP_PHASE_HOLD:
         default:
             record->phase++;
@@ -434,14 +436,14 @@ void spin_object_draw(struct CarPreviewPose *obj, int ot, int x, int y, int a4, 
 
 struct ChampState {
     unsigned char flags;
-    char after_flags_padding[39];
+    char pad_1[39];
     short phase;
-    short after_phase_padding;
+    unsigned char pad_3[2];
     struct CarPreviewPose pose;
     short lang;
 };
 #define CHAMP (*(struct ChampState *)g_gtmain_menu_work_area)
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define LINE1 (g_gtmain_loc_string_block + 0x88c)
 #define LINE2 (g_gtmain_loc_string_block + 0x89a)
 #define PRESS (g_gtmain_loc_string_block + 0x90c)
@@ -455,7 +457,7 @@ int series_champion_draw(int ot, int x, int y, int fb_y, int brightness)
 {
     struct ChampState *champ = &CHAMP;
     int color;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     char line1[] = "You Are The";
     char line2[] = "Series Champion!";
 #endif
@@ -501,8 +503,8 @@ int series_champion_init(void)
     return 0;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-int prize_result_update();
+#if GT_LOCALE_WEST
+int prize_result_update(void);
 int prize_result_draw(int, int, int, int, int);
 int prize_result_init(void);
 int series_champion_update(void);
@@ -542,10 +544,10 @@ void prize_result_menu(int prize_kind, int finish_place, int credit_amount, int 
     ArchiveHeader *header;
     char *model_path;
     int archive_lba[4];
-    int v8;
+    int clut_row;
     char *texture_path;
-    int v10;
-    int v11;
+    int frame_count;
+    int frame_idx;
 
     printf("prize result menu\n");
     state = (PrizeResult *)g_gtmain_menu_work_area;
@@ -559,18 +561,18 @@ void prize_result_menu(int prize_kind, int finish_place, int credit_amount, int 
         header = archive_read_header(path, archive_lba, state, 0x1000);
         model_path = (char *)crt_getenv(archive_key);
         archive_read_entry(model_path, header, archive_lba[0], 6, g_gtmain_car_staging_buf_0, 0);
-        v8 = 0;
+        clut_row = 0;
         texture_path = (char *)crt_getenv(archive_key);
         archive_read_entry(texture_path, header, archive_lba[0], 7, buffer, 0);
         car_upload_texture(buffer, 8);
-        v10 = *(short *)&g_gtmain_prize_tim_frame_count;
-        v11 = 0;
-        if (v10 > 0) {
+        frame_count = *(short *)&g_gtmain_prize_tim_frame_count;
+        frame_idx = 0;
+        if (frame_count > 0) {
             do {
-                car_upload_clut(buffer, v8 << 6 | 0x24, v11);
-                ++v11;
-                v8 += 4;
-            } while (v11 < v10);
+                car_upload_clut(buffer, clut_row << 6 | 0x24, frame_idx);
+                ++frame_idx;
+                clut_row += 4;
+            } while (frame_idx < frame_count);
         }
         relocate_prize_model_set(g_gtmain_car_staging_buf_0, 8);
     }
@@ -581,21 +583,13 @@ void prize_result_menu(int prize_kind, int finish_place, int credit_amount, int 
     state->total = total_credits;
     race_menu_set_initial_screen((int)&g_gtmain_prize_credit_screen);
     race_menu_set_root((struct MenuContext *)g_gtmain_menu_root_ctx, &g_gtmain_menu_root_screen_desc);
-#if defined(VERSION_US) || defined(VERSION_EU)
     xa_init_stream_sector();
-#else
-    xa_init_stream_sector();
-#endif
     xa_stop(1);
-#ifdef VERSION_EU
-    race_menu_run_loop_eu();
-#else
     race_menu_run_loop();
-#endif
     xa_stop(1);
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 struct GTScreenDescriptor g_gtmain_championship_congrats_screen = {
     0x200, k_gtmain_str_congratulation, series_champion_update, series_champion_draw, series_champion_init, menu_screen_noop, 23,
 };
@@ -608,71 +602,71 @@ struct GTScreenDescriptor g_gtmain_championship_congrats_screen = {
 static int count_unlocked_bonus_tracks(void)
 {
     int count;
-    int v2;
+    int idx;
 
     count = 0;
-    v2 = 0;
+    idx = 0;
     do {
-        count = count + arcade_entry_unlocked(v2 + 8);
-        ++v2;
-    } while ((unsigned char)(v2 < 4) != 0);
+        count = count + arcade_entry_unlocked(idx + 8);
+        ++idx;
+    } while ((unsigned char)(idx < 4) != 0);
     return count;
 }
 
 int all_arcade_tracks_cleared_normal(void)
 {
     int track;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
+    int rec_ptr;
+    int flag_ptr;
+    int flag_end;
+    int cleared;
 
     track = 0;
-    v2 = (int)g_gtmain_arcade_progress_records;
+    rec_ptr = (int)g_gtmain_arcade_progress_records;
     do {
-        v3 = v2 + 0x8fc;
-        v4 = v2 + 0x8ff;
+        flag_ptr = rec_ptr + 0x8fc;
+        flag_end = rec_ptr + 0x8ff;
         do {
-            if ((unsigned char)((unsigned int)*(unsigned char *)v3 < 2) == 0) {
-                ++v3;
+            if ((unsigned char)((unsigned int)*(unsigned char *)flag_ptr < 2) == 0) {
+                ++flag_ptr;
             } else {
-                v5 = 0;
-                return v5;
+                cleared = 0;
+                return cleared;
             }
-        } while ((unsigned char)(v3 < v4) != 0);
+        } while ((unsigned char)(flag_ptr < flag_end) != 0);
         ++track;
-        v2 += 4;
+        rec_ptr += 4;
     } while ((unsigned char)(track < 8) != 0);
-    v5 = 1;
-    return v5;
+    cleared = 1;
+    return cleared;
 }
 
 int all_arcade_tracks_cleared_hard(void)
 {
     int track;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
+    int rec_ptr;
+    int flag_ptr;
+    int flag_end;
+    int cleared;
 
     track = 0;
-    v2 = (int)g_gtmain_arcade_progress_records;
+    rec_ptr = (int)g_gtmain_arcade_progress_records;
     do {
-        v3 = v2 + 0x8fc;
-        v4 = v2 + 0x8ff;
+        flag_ptr = rec_ptr + 0x8fc;
+        flag_end = rec_ptr + 0x8ff;
         do {
-            if ((unsigned char)((unsigned int)*(unsigned char *)v3 < 4) == 0) {
-                ++v3;
+            if ((unsigned char)((unsigned int)*(unsigned char *)flag_ptr < 4) == 0) {
+                ++flag_ptr;
             } else {
-                v5 = 0;
-                return v5;
+                cleared = 0;
+                return cleared;
             }
-        } while ((unsigned char)(v3 < v4) != 0);
+        } while ((unsigned char)(flag_ptr < flag_end) != 0);
         ++track;
-        v2 += 4;
+        rec_ptr += 4;
     } while ((unsigned char)(track < 8) != 0);
-    v5 = 1;
-    return v5;
+    cleared = 1;
+    return cleared;
 }
 
 int menu_call_callback(int (*fn)(void))

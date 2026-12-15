@@ -9,7 +9,7 @@ typedef struct {
     short page;
     short slot;
     short card[3]; /* card request: channel, state, status */
-    short before_checking_gap;
+    unsigned char pad_0[2];
     short checking;
     int box[2][2];
     short ok_sound;

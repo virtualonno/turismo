@@ -18,16 +18,16 @@ struct LicenseResultState {
     char show_image;
     unsigned char flags;
     char next_test;
-    char before_timer_padding[26];
+    char pad_0[26];
     unsigned short timer;
-    char after_timer_padding[4];
+    char pad_1[4];
     unsigned char title_anim_blink_parity;
     char after_blink_parity_align;
     short title_anim_countdown;
     union {
         MachineGetState machine_get;
         struct {
-            char before_spin_object_padding[12];
+            char pad_2[12];
             struct CarPreviewPose spin_object;
         } view;
     } body;

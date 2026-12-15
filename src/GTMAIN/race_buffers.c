@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libetc.h>
 #include <libgte.h>
@@ -31,8 +32,8 @@ extern char g_gtmain_race_prim_pool_1[];
 
 void init_race_buffers(void)
 {
-    ot_init_buffers((int)g_gtmain_race_ot_buf_0, (int)g_gtmain_race_ot_buf_1, 0x20c8);
-    prim_buf_init((int)g_gtmain_race_prim_pool_0, (int)g_gtmain_race_prim_pool_1, 0x20000);
+    ot_init_buffers((unsigned long *)g_gtmain_race_ot_buf_0, (unsigned long *)g_gtmain_race_ot_buf_1, 0x20c8);
+    prim_buf_init(g_gtmain_race_prim_pool_0, g_gtmain_race_prim_pool_1, 0x20000);
     build_course_fog_lut(*(unsigned char *)&current_course);
 }
 
@@ -64,7 +65,7 @@ void init_race_display(void)
     g_gtmain_ot_node_prio6_bg.len = 2;
     ot_register(&g_gtmain_ot_node_prio6_bg);
     ot_begin_frame(2);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     load_font_page(5);
 #else
     font_init_alias(5);
@@ -79,6 +80,7 @@ void init_race_display(void)
         case GAME_MODE_TIME_TRIAL:
             if ((unsigned char)g_gtmain_session_settings[0] == 1)
                 break;
+            /* fallthrough */
         case GAME_MODE_SPECIAL_EVENT:
             g_gtmain_prestart_gear_select = 1;
             choice_box_init_transmission();
@@ -93,6 +95,7 @@ void init_race_display(void)
     case GAME_MODE_TIME_TRIAL:
         if (frame_rate_mode >= 2)
             break;
+        /* fallthrough */
     case GAME_MODE_2P_BATTLE:
     case GAME_MODE_LICENSE:
     case GAME_MODE_SPECIAL_EVENT:
@@ -110,13 +113,14 @@ void init_race_display(void)
         init_camera(p1, q1, g_gtmain_p2_pad_state);
         mode = 2;
         if (replay_mode) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             if (g_gtmain_active_event_kind != GAME_MODE_2P_BATTLE) {
-#endif
                 ((RaceCamera *)p0)->hide_hud = 1;
                 ((RaceCamera *)p1)->hide_hud = 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
             }
+#else
+            ((RaceCamera *)p0)->hide_hud = 1;
+            ((RaceCamera *)p1)->hide_hud = 1;
 #endif
             mode = 1;
         }

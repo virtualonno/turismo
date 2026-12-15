@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gt_screen_descriptor.h"
 #include "menu_scroll.h"
 #include "gtmain_internal.h"
@@ -12,13 +13,13 @@ int tune_details_init(void)
 /* Tune file menu: Set Up, Change Parts, Save and Load Setting, and the screens they open. */
 extern struct ScrollMenu tune_file_menu;
 extern struct GTScreenDescriptor memcard_screen;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_tune_setup_title[];
 #else
 extern char k_gtmain_jp_tune_setup_title[];
 #endif
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 int tune_setup_input_us(void);
 #else
 int tune_setup_input(void);
@@ -27,12 +28,12 @@ int tune_screen_draw(int, int, int, int, int);
 
 struct GTScreenDescriptor tune_setup_screen = {
     0,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_str_tune_setup_title,
 #else
     k_gtmain_jp_tune_setup_title,
 #endif
-#if defined(VERSION_US)
+#if GT_LOCALE_US
     tune_setup_input_us,
 #else
     tune_setup_input,
@@ -42,7 +43,7 @@ struct GTScreenDescriptor tune_setup_screen = {
     menu_screen_noop,
     9,
 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 struct SetupPage;
 extern struct SetupPage setup_suspension_page, setup_engine_page, setup_aero_page;
 struct SetupPage *tune_setup_pages[3] = {
@@ -120,7 +121,7 @@ int tune_file_input(void)
 #include <stdio.h>
 #include "scroll_menu.h"
 
-extern char *tune_file_help[];
+extern char *tune_file_help[5];
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 
 int tune_file_draw(int ot, int x, int y, int fb_y, int shade)
@@ -133,13 +134,13 @@ int tune_file_draw(int ot, int x, int y, int fb_y, int shade)
 }
 
 /* Tune file menu init: the last row reads Return, or Start with the cursor on it in mode 2. */
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_start[];
 #endif
 extern int g_gtmain_tune_file_return_label_ptr;
 extern int g_gtmain_tune_file_menu_cursor;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_menu_start[];
 #endif
 
@@ -153,13 +154,13 @@ int tune_file_init(void)
     menu = (int)(char *)&tune_file_menu;
     scroll_menu_reset_gtmain(menu);
     mode = *(char *)&g_gtmain_pit_menu_status;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_tune_file_return_label_ptr = (int)(g_gtmain_str_menu_start + 1540);
 #else
     g_gtmain_tune_file_return_label_ptr = (int)k_gtmain_pit_str_return;
 #endif
     if (mode == 2) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_tune_file_return_label_ptr = (int)g_gtmain_str_menu_start;
 #else
         g_gtmain_tune_file_return_label_ptr = (int)k_gtmain_str_start;
@@ -173,25 +174,25 @@ int tune_file_init(void)
     return 0;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "tune_setup_page_us.inc"
 #else
 #include "tune_setup_page.inc"
 #endif
 #include "tune_setup_input.inc"
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "tune_screen_draw.inc"
 #else
 #include "tune_screen_draw_jp.inc"
 #endif
 #include "machine_status_init.inc"
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "tune_setup_page.inc"
 #else
 #include "tune_group_menu.inc"
 #endif
 #include "tune_part_summary_input.inc"
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "tune_part_summary_draw.inc"
 #else
 #include "tune_part_summary_draw_jp.inc"

@@ -1,6 +1,7 @@
+#include "gt_config.h"
 #include "gtos_internal.h"
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 #include "gt_screen_descriptor.h"
 
 int root_screen_update(void);

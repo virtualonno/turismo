@@ -22,6 +22,7 @@ enum NegconCalibRow {
 };
 
 
+/* Captures neGcon steering endpoints and steps center, dead-zone, max-offset, and pedal bounds within [0..255] via D-pad or live axis sample. */
 int negcon_calib_update(int sel, PadState *primary_input, PadState *secondary_input, int slot, struct PadConfig *profile)
 {
     int ret = 0;

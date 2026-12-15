@@ -1,5 +1,5 @@
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(void *ot, unsigned short mode);
 
 void draw_menu_background(int ot, int x, int y, int r, int g, int b)
 {

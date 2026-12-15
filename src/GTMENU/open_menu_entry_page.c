@@ -1,8 +1,9 @@
+#include "gt_config.h"
 #include "gtmenu_internal.h"
 
 void load_menu_page(char *page_name);
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 #define bgm_switch bgm_change_west
 void bgm_change_west(int idx);
 void page_set_hifi_locked(int);
@@ -85,7 +86,7 @@ void open_menu_entry_page(int entry_mode)
         page_path = "GTF-SPECIAL.HTM";
         break;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     case MENU_ENTRY_SPECIAL_EVENTS_2: {
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0x13;

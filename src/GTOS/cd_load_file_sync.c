@@ -13,7 +13,7 @@ enum {
     GTOS_CD_LOAD_ERR_NOMEM = 12
 };
 
-int cd_load_file(char *path, int buf, u_long size, u_long out_len)
+void *cd_load_file(char *path, void *buf, unsigned int size, unsigned int out_len)
 {
     CdlFILE file;
     int allocated;
@@ -55,7 +55,7 @@ int cd_load_file(char *path, int buf, u_long size, u_long out_len)
         buf = 0;
     }
     mask = errno == GTOS_CD_LOAD_ERR_OK ? -1 : 0;
-    return mask & buf;
+    return (void *)(mask & (int)buf);
 }
 
 void cd_load_retry_hook(void)

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <stdio.h>
 #include <sys/types.h>
 #include <libcd.h>
@@ -16,12 +17,11 @@ static int g_cd_ring_rem_sectors;
 
 /* Look up a disc file by path in the ISO 9660 directory and fill in its CdlFILE. */
 
-extern unsigned char g_gtmenu_cd_disc_ready_state;
 char *path_resolve(char *dst, const char *src);
 
 int cd_find_file(char *name, CdlFILE *file)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     unsigned int caller;
 #endif
     char path[128];
@@ -30,7 +30,7 @@ int cd_find_file(char *name, CdlFILE *file)
     unsigned char *dir_buf;
     struct CdDirectoryRecord *rec;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     PSX_GET_RETURN_ADDRESS(caller);
 #endif
     errno = 5;
@@ -57,7 +57,7 @@ int cd_find_file(char *name, CdlFILE *file)
     }
     rec = cd_dir_find_entry((char *)crt_strrchr(path, '/') + 1, 0, dir_buf);
     if (rec == 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         printf("CDFileQuery: %s not found, call from %08X\n", path, caller);
 #endif
         errno = 2;
@@ -97,7 +97,7 @@ extern unsigned char g_gtmenu_cd_status_code_west;
 
 #include "cd_lz_sector_cb.inc"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int cd_lz_wait_sector(void)
 {
     EnterCriticalSection();

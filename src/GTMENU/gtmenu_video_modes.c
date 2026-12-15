@@ -1,6 +1,7 @@
+#include "gt_config.h"
 #include "gtmenu_internal.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 MenuVideoMode k_gtmenu_video_modes[8] = {
     { 0, 256, 240, 256, 0, { 240, 512, 16, 255, 0 } },
     { 0, 320, 240, 0, 240, { 480, 320, 32, 31, 31 } },

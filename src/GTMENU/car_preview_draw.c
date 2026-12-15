@@ -12,11 +12,11 @@
 #include "gtmenu_internal.h"
 
 typedef struct {
-    char lead_padding[18];
+    char pad_0[18];
     short y_lo;
-    char between_bounds_padding[30];
+    char pad_1[30];
     short y_hi;
-    char before_shadow_padding[4];
+    char pad_2[4];
     void *shadow;
     int body;
 } CarPreviewModel;
@@ -24,27 +24,21 @@ typedef struct {
 extern short g_gtmenu_showroom_color_idx;
 extern short g_gtmenu_showroom_cam_pitch;
 extern int g_gtmenu_showroom_car_shine;
-extern short k_gtmenu_identity_rot_mat[];
+extern short k_gtmenu_identity_rot_mat[10];
 extern short k_gtmenu_rcos_table[];
 extern CarModelLoadEntry g_gtmenu_car_preview_slots[16];
 
-int get_car_preview_ot_us(void);
-void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
-void camera_build_frustum(void *cam);
+void camera_build_frustum(CameraView *cam);
 void transform_init(PlacementTransform *xf);
-void rotation_from_yxz(short *out, int yaw, int pitch, int roll);
-void rotate_vector_long(int *out, int *rotation, int *in);
-void camera_build_view_rotation(char *, char *);
 void set_camera(RenderCtx *ctx, CameraPose *cam);
-struct DepthCueContext;
-void set_depth_cue(struct DepthCueContext *ctx, int far_color, int dqa, int dqb);
 int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod);
 void draw_car_wheels_3d(CarBodyRenderCtx *ctx, WheelSpec *spec, int bank_in, int steer, int spin);
 struct ShadowMesh;
 void car_shadow_render(ShadowRenderCtx *ctx, struct ShadowMesh *mesh_arg);
 void set_rot_matrix_neg_y(unsigned int *m);
 
-int car_preview_draw(int preview_slot)
+/* Sets up the showroom GTE viewport and camera frustum, draws the car body, wheels, and ground shadow, and projects the 64-segment turntable disc. */
+void menu_car_preview_draw(int preview_slot)
 {
     CamCfg cfg;
     CamCfg *cfgp = &cfg;
@@ -83,8 +77,8 @@ int car_preview_draw(int preview_slot)
         }
         cfg.dist = g_gtmenu_showroom_cam_zoom;
 
-        camera_build_frustum((void *)cfgp);
-        camera_build_frustum((void *)cfgp);
+        camera_build_frustum((CameraView *)cfgp);
+        camera_build_frustum((CameraView *)cfgp);
         transform_init((PlacementTransform *)pos);
         rotation_from_yxz(cfg.rot, (short)(g_gtmenu_showroom_car_yaw + 2048), g_gtmenu_showroom_cam_pitch, 0);
         pos[0] = 0;
@@ -93,7 +87,7 @@ int car_preview_draw(int preview_slot)
         rotate_vector_long(pos, (int *)cfg.rot, pos);
         camera_build_view_rotation((char *)cfgp, k_gtmenu_identity_rot_mat);
         set_camera((RenderCtx *)PSX_SCRATCHPAD_ADDR, (CameraPose *)cfgp);
-        set_depth_cue((struct DepthCueContext *)PSX_SCRATCHPAD_ADDR, 0, 256, 0);
+        set_depth_cue((RenderCtx *)PSX_SCRATCHPAD_ADDR, 0, 256, 0);
 
         {
             unsigned int h = sp->dist;
@@ -279,8 +273,6 @@ static void car_preview_set_visible(int visible)
 
 extern struct MenuCarRequest g_gtmenu_showroom_car_req;
 void *garage_get_car(int slot_index);
-int garage_get_current_car(void);
-void car_preview_set_color_gtmenu(int car_slot, int color_idx);
 struct MenuCarRequest;
 int car_preview_open_gtmenu(struct MenuCarRequest *request, struct CarPreviewViewportRect r, int racing_mod, int load_flags);
 
@@ -303,13 +295,7 @@ void car_preview_load_current_car(struct CarPreviewViewportRect *rect)
         car_preview_open_gtmenu((struct MenuCarRequest *)request, *rect, car->racing_modification != 0, 0);
         car_preview_set_color_gtmenu(0, car->code >> 12);
         g_gtmenu_showroom_car_shine = car->dirt;
-#if defined(VERSION_US)
         car_logo_load(entry->code);
-#elif defined(VERSION_EU)
-        car_logo_load(entry->code);
-#else
-        car_logo_load(entry->code);
-#endif
     }
 }
 

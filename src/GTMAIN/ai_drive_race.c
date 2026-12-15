@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "ai_params.h"
 #include "angle_delta.h"
 #include "gtmain_internal.h"
@@ -82,11 +84,7 @@ int ai_sample_lookahead(CarPhys *car, int ahead, int *dx_out, int *dy_out)
     return ahead;
 }
 
-#ifdef VERSION_EU
-#define START_GRACE_TIME 2000
-#else
-#define START_GRACE_TIME 6000
-#endif
+#define START_GRACE_TIME AI_START_GRACE_TIME
 
 static inline int dist_sq_fn(int *dxp, int *dyp)
 {
@@ -286,6 +284,7 @@ void ai_drive_race(CarPhys *car, int car_idx)
             steer_target = 0;
         } else {
             if (throttle_mode == 1) {
+                /* kept: GCC 2.7.2 global-alloc reassigns $s5 across 45 instructions when unpinned. */
                 register int dist_sq __asm__("$21");
                 int spd;
                 int sy, sx;
@@ -435,6 +434,7 @@ void ai_drive_race(CarPhys *car, int car_idx)
 
     if (throttle_mode == 1) {
         int allow_lane_change;
+        /* kept: unpinning causes GCC 2.7.2 global-alloc to spill both speeds (+9 insns). */
         register int spd0 __asm__("$18");
         register int spd1 __asm__("$17");
         int spd_mode;
@@ -565,14 +565,14 @@ void ai_drive_race(CarPhys *car, int car_idx)
         car_apply_tcs(car);
         car_apply_abs(car);
         if (car->state == 2 || car->drive_mode != DRIVE_RACE) {
-            *(unsigned char *)(0x1f8001fc + (car_idx << 2)) = 0;
+            PHYS_SCRATCH->ctrl[car_idx].reverse_cmd = 0;
         }
     } else {
         if (throttle_mode == -1) {
-            *(unsigned char *)(0x1f8001fc + (car_idx << 2)) = 1;
+            PHYS_SCRATCH->ctrl[car_idx].reverse_cmd = 1;
             car->throttle = 4096;
         } else {
-            *(unsigned char *)(0x1f8001fc + (car_idx << 2)) = 0;
+            PHYS_SCRATCH->ctrl[car_idx].reverse_cmd = 0;
             car->throttle = 0;
         }
         if (brake_flag == 0) {

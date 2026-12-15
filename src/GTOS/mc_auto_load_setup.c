@@ -1,4 +1,5 @@
-#ifdef VERSION_WEST
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 #include "memory_card_state.h"
 #include "region.h"
 

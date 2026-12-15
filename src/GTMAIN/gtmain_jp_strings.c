@@ -23,7 +23,7 @@ extern char g_gtos_cup_s_16[];
 extern char g_gtos_cup_s_17[];
 extern char g_gtos_cup_s_18[];
 
-extern char k_gtmain_str_records[];
+extern char k_gtmain_str_records[8];
 
 struct GTScreenDescriptor g_gtmain_license_award_screen = {
     0x200, k_gtmain_str_congratulation, license_acquired_update, license_acquired_draw,
@@ -40,7 +40,7 @@ struct GTScreenDescriptor g_gtmain_license_records_screen = {
 static int s_gtmain_license_records_pad = 0;
 
 /* Tuning descriptions in the menu font encoding. */
-unsigned char k_gtmain_jp_qualify_entry_title[12] = "\x0d\x3c\x21\x38\x03\x02\x38\x19\x21";
+char k_gtmain_jp_qualify_entry_title[12] = "\x0d\x3c\x21\x38\x03\x02\x38\x19\x21";
 unsigned char k_gtmain_jp_race_grid_title[16] = "\x19\x1b\x03\x20\x0a\x3c\x13\x02\x13\x38\x1e\x22";
 unsigned char k_gtmain_jp_qualify_pit_title[16] = "\x12\x0f\x38\x2a\x08\x0b\x04\x2a\x38\x03\x1a\x1e\x17\x36\x3c";
 unsigned char k_gtmain_jp_race_pit_title[16] = "\x3a\x03\x19\x04\x2a\x38\x03\x1a\x1e\x17\x36\x3c";
@@ -68,8 +68,8 @@ unsigned char k_gt_tune_title_clutch[12] = "\x42\x4c\x44\x04\x12\x37\x1e\x1d";
 unsigned char k_gt_tune_title_drive_shaft[16] = "\x42\x4c\x44\x04\x2c\x3b\x2d\x37\x17\x33\x2a\x21";
 unsigned char k_gt_tune_title_muffler[20] = "\x41\x02\x4d\x40\x44\x04\x31\x2a\x37\x03\x02\x0d\x09\x12\x38\x03\x23";
 unsigned char k_gt_tune_title_intercooler[16] = "\x41\x40\x02\x4d\x40\x44\x04\x0b\x3c\x1b\x03\x12\x03\x37\x03";
-unsigned char k_gtmain_mc_delete_setting_title[12] = { 0x51, 0x38, 0x03, 0x21, 0x04, 0x1a, 0x1e, 0x20, 0x0a, 0x3c, 0x13, 0x00 };
-unsigned char k_gtmain_mc_save_setting_title[12] = { 0x1a, 0x03, 0x2b, 0x04, 0x1a, 0x1e, 0x20, 0x0a, 0x3c, 0x13, 0x00, 0x00 };
+char k_gtmain_mc_delete_setting_title[12] = { 0x51, 0x38, 0x03, 0x21, 0x04, 0x1a, 0x1e, 0x20, 0x0a, 0x3c, 0x13, 0x00 };
+char k_gtmain_mc_save_setting_title[12] = { 0x1a, 0x03, 0x2b, 0x04, 0x1a, 0x1e, 0x20, 0x0a, 0x3c, 0x13, 0x00, 0x00 };
 unsigned char k_gtmain_mc_load_setting_title[12] = { 0x3b, 0x03, 0x22, 0x04, 0x1a, 0x1e, 0x20, 0x0a, 0x3c, 0x13, 0x00, 0x00 };
 unsigned char k_gtmain_jp_help_setting_return[12] = "\x2d\x32\x34\x1a\x54\x25\x73\x90";
 unsigned char k_gt_tune_desc_default_parts[12] = "\x35\x40\x1e\x50\x36\x14\x3d\x0a\x33";
@@ -85,8 +85,8 @@ unsigned char k_gtmain_jp_help_skip_qualify[12] = "\x24\x1f\x4f\x40\x18\x1b\x73\
 unsigned char k_gtmain_jp_help_exit_race[8] = "\x51\x0a\x2b\x73\x90";
 unsigned char k_gtmain_jp_help_entry_list[8] = "\x1d\x54\x36\x4f\x0a\x5a\x87";
 unsigned char k_gtmain_jp_help_check_grid[16] = "\x2b\x2f\x0a\x34\x1a\x54\x25\x09\x25\x4f\x32\x37\x14\x5a\x87";
-unsigned char k_gtmain_jp_hint_switch_to_parts[12] = "\x64\x71\x14\x3d\x0a\x33\x14\x5a\x87";
-unsigned char k_gtmain_jp_hint_switch_to_setup[12] = "\x64\x71\x14\x82\x79\x81\x14\x5a\x87";
+char k_gtmain_jp_hint_switch_to_parts[12] = "\x64\x71\x14\x3d\x0a\x33\x14\x5a\x87";
+char k_gtmain_jp_hint_switch_to_setup[12] = "\x64\x71\x14\x82\x79\x81\x14\x5a\x87";
 unsigned char k_gtmain_jp_hint_parts_swap_unused[12] = "\x0c\x0b\x3d\x0a\x33\x14\x8a\x69";
 unsigned char k_gtmain_jp_help_spring_rate[12] = "\x64\x71\x14\x3c\x3a\x51\x0a\x36";
 unsigned char k_gtmain_jp_help_ride_height[8] = "\x64\x71\x14\x72\x6b";
@@ -369,27 +369,27 @@ char k_gtmain_replay_fmt_license_b[16] = "LICENSE B-%d";
 char k_gtmain_replay_fmt_license_a[16] = "LICENSE A-%d";
 char k_gtmain_replay_fmt_license_ia[16] = "LICENSE IA-%d";
 /* EUC-JP: "他のマシン用のファイルです。" */
-unsigned char k_gtmain_mc_other_car_file_txt[32] =
+char k_gtmain_mc_other_car_file_txt[32] =
     "\xc2\xbe\xa4\xce\xa5\xde\xa5\xb7\xa5\xf3\xcd\xd1\xa4\xce\xa5\xd5"
     "\xa5\xa1\xa5\xa4\xa5\xeb\xa4\xc7\xa4\xb9\xa1\xa3";
 /* EUC-JP: "パーツが足りません。" */
-unsigned char k_gtmain_mc_missing_parts_txt[24] =
+char k_gtmain_mc_missing_parts_txt[24] =
     "\xa5\xd1\xa1\xbc\xa5\xc4\xa4\xac\xc2\xad\xa4\xea\xa4\xde\xa4\xbb"
     "\xa4\xf3\xa1\xa3";
 /* EUC-JP: "ロードできます。" */
-unsigned char k_gtmain_mc_can_load_txt[20] = "\xa5\xed\xa1\xbc\xa5\xc9\xa4\xc7\xa4\xad\xa4\xde\xa4\xb9\xa1\xa3";
+char k_gtmain_mc_can_load_txt[20] = "\xa5\xed\xa1\xbc\xa5\xc9\xa4\xc7\xa4\xad\xa4\xde\xa4\xb9\xa1\xa3";
 /* EUC-JP: "上書きします。" */
-unsigned char k_gtmain_eu_mc_overwrite_txt[16] = "\xbe\xe5\xbd\xf1\xa4\xad\xa4\xb7\xa4\xde\xa4\xb9\xa1\xa3";
+char k_gtmain_eu_mc_overwrite_txt[16] = "\xbe\xe5\xbd\xf1\xa4\xad\xa4\xb7\xa4\xde\xa4\xb9\xa1\xa3";
 /* EUC-JP: "中止します。" */
-unsigned char k_gtmain_eu_mc_cancel_txt[16] = "\xc3\xe6\xbb\xdf\xa4\xb7\xa4\xde\xa4\xb9\xa1\xa3";
+char k_gtmain_eu_mc_cancel_txt[16] = "\xc3\xe6\xbb\xdf\xa4\xb7\xa4\xde\xa4\xb9\xa1\xa3";
 /* EUC-JP: "新規ファイルです。" */
-unsigned char k_gtmain_eu_mc_new_file_txt[20] =
+char k_gtmain_eu_mc_new_file_txt[20] =
     "\xbf\xb7\xb5\xac\xa5\xd5\xa5\xa1\xa5\xa4\xa5\xeb\xa4\xc7\xa4\xb9"
     "\xa1\xa3";
 /* EUC-JP: "実行します。" */
 unsigned char g_mc_act_8[16] = "\xbc\xc2\xb9\xd4\xa4\xb7\xa4\xde\xa4\xb9\xa1\xa3";
 /* EUC-JP: "削除します。" */
-unsigned char k_gtmain_mc_delete_txt[16] = "\xba\xef\xbd\xfc\xa4\xb7\xa4\xde\xa4\xb9\xa1\xa3";
+char k_gtmain_mc_delete_txt[16] = "\xba\xef\xbd\xfc\xa4\xb7\xa4\xde\xa4\xb9\xa1\xa3";
 /* EUC-JP: "名前を変更します。" */
 unsigned char g_mc_act_2[20] =
     "\xcc\xbe\xc1\xb0\xa4\xf2\xca\xd1\xb9\xb9\xa4\xb7\xa4\xde\xa4\xb9"

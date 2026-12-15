@@ -1,8 +1,9 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 #include "heap.h"
 
 /* Menu programs supply their buffer size separately. */
-#if defined(PROGRAM_GTOS) || defined(PROGRAM_GTEND)
+#if GT_CRT_OWNS_BUF_SIZE
 const int _crt_buf_size = 0x4000;
 #endif
 

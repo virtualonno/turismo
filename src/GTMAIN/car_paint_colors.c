@@ -1,9 +1,10 @@
+#include "gt_config.h"
 #include "car_color.h"
 #include "gtmain_internal.h"
 
 int car_paint_count(int car_idx)
 {
-    return *(unsigned char *)packed_u16_list_at(g_gtmain_sysdat_car_colors, car_idx);
+    return *(unsigned char *)packed_u16_list_at((char *)g_gtmain_sysdat_car_colors, car_idx);
 }
 
 int lcg_next(int *seed)
@@ -16,13 +17,13 @@ int lcg_next(int *seed)
     *seed = next;
     return next;
 }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 
 #endif
 
 int car_color_table(int car)
 {
-    return packed_u16_list_at(g_gtmain_sysdat_car_colors, car);
+    return (int)packed_u16_list_at((char *)g_gtmain_sysdat_car_colors, car);
 }
 
 int color_code(int color, struct CarColorTable *tab)

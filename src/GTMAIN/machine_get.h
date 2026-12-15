@@ -6,7 +6,7 @@
 typedef struct {
     char frames;
     char stop_music;
-    char before_next_screen_padding[2];
+    char pad_0[2];
     struct GTScreenDescriptor *next_screen;
     char flash;
     char bonus_item;

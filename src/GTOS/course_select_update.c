@@ -1,13 +1,15 @@
+#include "gt_config.h"
+#include "region.h"
 #include "menu_sfx.h"
 #include "menu_command.h"
 #include "menu_list.h"
 #include "gtos_internal.h"
 
 extern int g_gtos_menu_cmd_course;
-#ifdef VERSION_US
-void movie_tick_us();
+#if GT_LOCALE_US
+void movie_tick_us(void);
 #else
-void course_movie_update();
+void course_movie_update(void);
 #endif
 struct MenuInput;
 int menu_list_update(struct MenuList *list, struct MenuInput *input);
@@ -27,24 +29,16 @@ int course_select_update(void)
 
     mode = *(char *)&g_gtos_main_menu_dest_id;
     list = (struct MenuList *)&g_gtos_course_list_normal_west;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    tim_base = 36;
-#else
-    tim_base = 35;
-#endif
+    tim_base = COURSE_PREVIEW_TIM_NORMAL;
     movie_ids = (unsigned char *)g_gtos_course_movie_ids_normal_west;
     result = 0;
     ctx = (char *)g_gtos_active_menu_ctx;
     if (mode == 6) {
         list = (struct MenuList *)&g_gtos_course_list_hifi_west;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        tim_base = 44;
-#else
-        tim_base = 43;
-#endif
+        tim_base = COURSE_PREVIEW_TIM_HIFI;
         movie_ids = (unsigned char *)g_gtos_course_movie_ids_hifi_west;
     }
-#ifdef VERSION_US
+#if GT_LOCALE_US
     movie_tick_us();
 #else
     course_movie_update();

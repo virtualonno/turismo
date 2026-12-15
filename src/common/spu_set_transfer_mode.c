@@ -1,6 +1,6 @@
 /* Sets the SPU transfer mode and updates both SDK transfer-mode globals. */
-extern int _spu_transMode;
-extern int _spu_trans_mode;
+extern long _spu_transMode;
+extern long _spu_trans_mode;
 
 void spu_set_transfer_mode(int mode)
 {

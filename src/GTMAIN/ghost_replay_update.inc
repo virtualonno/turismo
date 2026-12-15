@@ -4,13 +4,13 @@
 extern unsigned char g_gtmain_replay_ghost_valid_count;
 extern char g_gtmain_car1_spec[];
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include <stdio.h>
 #endif
 
 void update_ghost_replay(unsigned int ntotal)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     unsigned int total;
     unsigned char count;
 

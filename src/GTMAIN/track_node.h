@@ -10,7 +10,7 @@ struct TrackNode {
     short scale_next, scale_here;   /* 1/4096 */
     int origin[3];
     short normal[3];
-    short after_normal_gap[3];
+    unsigned char pad_0[6];
     int center[3];
 };
 

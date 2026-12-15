@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "garage_save.h"
 #include "gtmenu_internal.h"
 
@@ -102,6 +103,7 @@ int license_all_tests_passed(int license_id)
         break;
     }
     for (i = 0; ret != 0 && i < cnt; i++) {
+        /* Original: callers only pass LIC_AWARD_TIER_B, A, or IA. */
         if (p[i] == 0) {
             ret = 0;
         }
@@ -168,7 +170,7 @@ void save_unpack_car_ids(GarageSave *save)
     }
 }
 
-#ifndef VERSION_US
+#if !GT_LOCALE_US
 void save_unpack_car_ids(GarageSave *save);
 void *crt_memcpy(void *dst, const void *src, unsigned int n);
 

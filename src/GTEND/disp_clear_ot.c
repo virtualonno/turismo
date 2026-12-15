@@ -38,7 +38,7 @@ enum {
     GTEND_SHELL_PROBE_WAIT_MOTOR = 1
 };
 
-int cd_on_shell_open(void)
+void cd_on_shell_open(void)
 {
     g_gtend_cd_error_code = 4;
     g_gtend_cd_mode_param[0] = 0;

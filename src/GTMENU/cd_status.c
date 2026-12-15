@@ -22,10 +22,6 @@ void cd_idle_sync_cb(unsigned char intr, int *result)
     }
 }
 
-extern unsigned char g_gtmenu_cd_error_state;
-extern unsigned char g_gtmenu_cd_probe_fsm_state;
-extern unsigned char g_gtmenu_cd_disc_ready_state;
-extern unsigned char g_gtmenu_cd_mode_param[];
 enum {
     CD_LID_PROBE_START = 1
 };
@@ -39,13 +35,10 @@ void cd_on_lid_open(void)
     cd_dir_reset();
 }
 
-extern unsigned char g_gtmenu_cd_last_intr_status;
-extern unsigned char g_gtmenu_cd_active_op;
 unsigned char g_gtmenu_cd_toc_cur_track_bcd = 0;
 int g_gtmenu_cd_setmode_arg = 0;
 int g_gtmenu_cd_seek_loc_arg = 0x200;
 char k_gtmenu_carinf_filename[12] = "carinf.file";
-extern int g_gtmenu_cd_last_status_word;
 extern struct Toc g_gtmenu_cd_toc_entries[104];
 void cd_send_cmd_async(int com, u_char *param);
 

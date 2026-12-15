@@ -9,7 +9,7 @@ typedef struct {
 
 void build_course_fog_lut(int course_index)
 {
-    /* preserves original 8-byte stack frame padding */
+    /* kept: retail binary allocates 8 B untouched stack slot; removing shrinks frame by 8 B. */
     char unused[8];
     unsigned char *p = (unsigned char *)course_info_by_index(course_index);
     int value = 0, i = 0;

@@ -10,7 +10,7 @@ struct TunePartList {
     short count;
     char measured[8];           /* part gets its own curve */
     struct DynoData dyno;
-    char after_dyno_gap[60];
+    char pad_0[60];
     struct DynoCurve part_curve[8];
     char part_engine[8][60];
     struct DynoCurve base_curve;

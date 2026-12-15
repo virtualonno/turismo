@@ -4,9 +4,8 @@
 typedef struct {
     int cursor_settle_frames;
     unsigned short ot_len;
-    short pad_06;
     int prim_buf_size;
-    int pad_0c;
+    unsigned char pad_2[4];
     unsigned short screen_w;
     unsigned short screen_h;
     unsigned short viewport_w;
@@ -31,7 +30,7 @@ typedef struct {
     unsigned short h5_font_h;
     short hr_height;
     short table_border;
-    short cell_padding;
+    short cell_inset;
     short cell_spacing;
     unsigned short cursor_area_w;
     unsigned short cursor_area_h;
@@ -41,7 +40,7 @@ typedef struct {
     short icon_clut_y;
     short alternate_clut_x;
     short alternate_clut_y;
-    unsigned char before_vram_rect_padding[20];
+    unsigned char pad_0[20];
     unsigned short bg_image_x;
     unsigned short bg_image_y;
     unsigned short bg_clut_x;
@@ -55,7 +54,7 @@ typedef struct {
     unsigned short glyph_cache_y;
     unsigned short glyph_clut_x;
     unsigned short glyph_clut_y;
-    unsigned char before_region_padding[8];
+    unsigned char pad_1[8];
     short region_x;
     short region_y;
     short region_w;

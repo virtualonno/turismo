@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include "gt_render.h"
@@ -10,7 +11,7 @@ typedef struct {
     short sx, sy;
     short u, v;
     unsigned int rgb;
-    int tail_padding[3];
+    unsigned char pad_9[12];
 } SkyClipVert;
 
 typedef struct SkyMeshScratch {
@@ -18,21 +19,20 @@ typedef struct SkyMeshScratch {
     short scr_y;
     short scr_w;
     short scr_h;
-    int before_cam_mat_padding[14];
+    unsigned char pad_10[56];
     short cam_mat[10];
-    int before_clip_rgb_padding[18];
+    unsigned char pad_11[72];
     unsigned int clip_rgb;
-    int padA0;
+    unsigned char pad_12[4];
     unsigned int clip_clut_tp;
     void *clip_ot;
     unsigned int *clip_pkt;
-    int padB0;
+    unsigned char pad_13[4];
     unsigned int *clip_pkt_out;
     short clip_nverts;
-    short padBA;
-    int padBC[34];
+    unsigned char pad_4[138];
     SkyClipVert clip_v[4];  /* 0x144, 0x164, 0x184, 0x1a4 */
-    int pad1C4[80];
+    unsigned char pad_14[320];
     unsigned int *ot;
     SVECTOR *verts;
     unsigned int *pkt;
@@ -180,10 +180,7 @@ typedef struct {
 
 extern signed char g_gtmain_dbg_disable_sky_flag;
 
-int clip_poly_flat(void *);
-int clip_poly_g(void *);
-int clip_poly_gt(void *);
-int clip_poly_ft(void *);
+#include "clip_poly_ctx.h"
 
 #define UNPACK_SKY_V0(dst, verts, w0) ((dst) = &(verts)[(w0) & 0xfff])
 #define UNPACK_SKY_V1(dst, verts, w0) ((dst) = (SVECTOR *)((char *)(verts) + (((unsigned int)(w0) >> 9) & 0x7ff8)))
@@ -294,8 +291,8 @@ int clip_poly_ft(void *);
             UNPACK_SKY_V1(sv1, verts, w0); \
             UNPACK_SKY_V2(v2, verts, w1); \
             flags = w0 >> 24; \
-            GTE_CFC2(26, h); \
-            GTE_CFC2(31, flg); \
+            GTE_GET_CTRL(26, h); \
+            GTE_GET_CTRL(31, flg); \
             h_half = (int)((unsigned int)h >> 1); \
             h = (unsigned int)h < 1024; \
             if (flg < 0) { \
@@ -412,7 +409,7 @@ int clip_poly_ft(void *);
         flags = w0 >> 24; \
         for (; count != 0; q++) { \
             PktType *pkt = &q->pkt; \
-            int flg, clip_flags; \
+            int qflg, clip_flags; \
             unsigned int v3a, v3b; \
             int flg2, h, h_small, z1, z2, z3, z4; \
             GTE_LOAD_V0(sv0); \
@@ -429,7 +426,7 @@ int clip_poly_ft(void *);
             v3a = ((unsigned int *)v3)[0]; \
             v3b = ((unsigned int *)v3)[1]; \
             UNPACK_SKY_V0(sv0, verts, w0); \
-            GTE_CFC2(31, flg); \
+            GTE_GET_CTRL(31, qflg); \
             GTE_MFC2(17, z1); \
             GTE_MFC2(17, z2); \
             GTE_MFC2(18, z3); \
@@ -442,13 +439,14 @@ int clip_poly_ft(void *);
             UNPACK_SKY_V1(sv1, verts, w0); \
             UNPACK_SKY_V2(v2, verts, w1); \
             UNPACK_SKY_V3(v3, verts, w1); \
-            GTE_CFC2(31, flg2); \
-            GTE_CFC2(26, h); \
-            clip_flags = flg | flg2; \
+            GTE_GET_CTRL(31, flg2); \
+            GTE_GET_CTRL(26, h); \
+            clip_flags = qflg | flg2; \
             h_small = (unsigned int)h < 1024; \
             if (clip_flags < 0) { \
                 if (h_small) continue; \
                 GTE_MFC2(19, z4); \
+                /* kept: anchors z4 read ahead of post-block branch in GCC 2.7.2 sched2. */ \
                 __asm__ volatile ("" : : "r"(0)); \
             } \
             if (!h_small) { \
@@ -542,31 +540,31 @@ int clip_poly_ft(void *);
 } while (0)
 
 typedef struct {
-    unsigned int before_verts_padding[2];
+    unsigned char pad_15[8];
     unsigned int v[8];
 } SkyClipVerts;
 
 typedef struct {
-    unsigned char before_verts_padding[36];
+    unsigned char pad_0[36];
     SkyClipVerts sub;
 } SkyClipBox;
 
 typedef struct {
     SkyClipBox *box;
-    unsigned char after_box_padding[0x3e];
+    unsigned char pad_1[0x3e];
     short nx;
-    unsigned char after_nx_padding[4];
+    unsigned char pad_2[4];
     short ny;
-    unsigned char pad4a[4];
+    unsigned char pad_3[4];
     short d;
-    unsigned char after_plane_d_padding[0x2b4];
+    unsigned char pad_4[0x2b4];
     unsigned int *ot;
-    unsigned char after_ot_padding[8];
+    unsigned char pad_5[8];
     Plane2D plane;
 } SkyBackdropScratch;
 
 typedef struct {
-    unsigned char pad[3];
+    unsigned char pad_6[3];
     unsigned char len;
     unsigned int rgb;
     unsigned int xy0;
@@ -575,7 +573,7 @@ typedef struct {
 } SkyBackdropPolyF3;
 
 typedef struct {
-    unsigned char pad[3];
+    unsigned char pad_7[3];
     unsigned char len;
     unsigned int rgb;
     unsigned int xy0;
@@ -642,7 +640,7 @@ enum {
     SKY_MASK_ALL = 15
 };
 
-void draw_sky_backdrop(RenderScratch *ctx_in)
+void draw_sky_backdrop(struct SkyMeshScratch *ctx_in)
 {
     SkyBackdropScratch *ctx = (SkyBackdropScratch *)ctx_in;
     SkyModel *sky = g_gtmain_active_sky_model;
@@ -722,7 +720,7 @@ void draw_sky_backdrop(RenderScratch *ctx_in)
     }
 }
 
-void draw_sky_mesh(RenderScratch *ctx, int list_idx)
+void draw_sky_mesh(struct SkyMeshScratch *ctx, int list_idx)
 {
     if (g_gtmain_dbg_disable_sky_flag == 0) {
         SkyModel *model = g_gtmain_active_sky_model;
@@ -732,7 +730,7 @@ void draw_sky_mesh(RenderScratch *ctx, int list_idx)
         int flg;
 
         gte_set_translation((int *)ctx, 0);
-        set_mv_matrix_neg_y((RenderCtx *)ctx, (int)ctx->cam_mat);
+        set_mv_matrix_neg_y((RenderCtx *)ctx, ctx->cam_mat);
         {
             unsigned int *pkt = g_gpu_pkt_ptr;
             SVECTOR *mv = model->verts;
@@ -776,13 +774,9 @@ void draw_sky_mesh(RenderScratch *ctx, int list_idx)
 }
 
 typedef struct SkyRenderScratch {
-    unsigned char pad_0[0x304];
+    unsigned char pad_8[0x304];
     int drawBuf;
 } SkyRenderScratch;
-
-struct SkyMeshScratch;
-void draw_sky_backdrop(struct SkyMeshScratch *);
-void draw_sky_mesh(struct SkyMeshScratch *, int);
 
 void draw_sky(SkyRenderScratch *ctx, int drawBuf, int view)
 {
@@ -793,11 +787,11 @@ void draw_sky(SkyRenderScratch *ctx, int drawBuf, int view)
     if (view == 0) {
         idx = g_gtmain_front_buffer_idx;
     }
-    draw_sky_mesh(ctx, idx);
-    draw_sky_backdrop(ctx);
+    draw_sky_mesh((struct SkyMeshScratch *)ctx, idx);
+    draw_sky_backdrop((struct SkyMeshScratch *)ctx);
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "sky_or_music_file.inc"
 #else
 #include "gt_crt.h"

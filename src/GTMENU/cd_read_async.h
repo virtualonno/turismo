@@ -36,7 +36,7 @@ enum CdReadError {
    field from last_intr_status on a symbol of its own. */
 struct CdDriverState {
     int (*sector_cb)(void);
-    unsigned short after_sector_cb_gap;            /* 0x7fff; nothing reads it */
+    unsigned short init_volume;            /* 0x7fff; nothing reads it */
     unsigned char last_intr_status;
     unsigned char pending_cmd;
     unsigned char read_abort_flag;
@@ -60,7 +60,7 @@ extern unsigned char g_gtmenu_cd_mode_param[];
 extern int g_gtmenu_cd_last_status_word;
 extern int g_gtmenu_cd_cur_sector_lba;
 
-typedef int (*CdSectorCb)(void);
+#include "cd_sector_cb.h"
 
 int cd_read_default_sector_cb(void);
 void cd_read_start_lba(int sector);

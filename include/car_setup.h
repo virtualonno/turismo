@@ -1,5 +1,6 @@
 #ifndef CAR_SETUP_H
 #define CAR_SETUP_H
+#include "gt_config.h"
 
 #include <sys/types.h>
 #include "damper.h"
@@ -68,7 +69,7 @@ typedef struct SetupRange {
     u_char max;
 } SetupRange;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define CAR_SETUP_TAIL_PAD_16_20 0x10
 #define CAR_SETUP_TAIL_PAD_14_18 14
 #define CAR_SETUP_TAIL_PAD_28_32 0x1c
@@ -79,7 +80,7 @@ typedef struct SetupRange {
 #endif
 
 typedef struct SuspensionPart {
-    u_char lead_padding[10];
+    unsigned char pad_0[10];
     u_char camber_f;
     u_char ride_height_f;
     u_char spring_f;
@@ -99,7 +100,7 @@ typedef struct SuspensionPart {
     SetupRange damper_r_range[4];
     u_char damper_r_levels;
     short car_id;
-    u_char tail_padding[CAR_SETUP_TAIL_PAD_16_20];
+    unsigned char pad_1[CAR_SETUP_TAIL_PAD_16_20];
 } SuspensionPart;
 
 typedef struct StabilizerPart {
@@ -107,7 +108,7 @@ typedef struct StabilizerPart {
     u_char levels;
     SetupRange range;
     short car_id;
-    u_char tail_padding[CAR_SETUP_TAIL_PAD_14_18];
+    unsigned char pad_2[CAR_SETUP_TAIL_PAD_14_18];
 } StabilizerPart;
 
 typedef struct BrakePart {
@@ -117,19 +118,18 @@ typedef struct BrakePart {
     u_char brake_f_levels;
     SetupRange brake_r_range;
     u_char brake_r_levels;
-    u_char before_car_id_padding[2];
+    unsigned char pad_3[2];
     short car_id;
-    u_char tail_padding[16];
+    unsigned char pad_4[16];
 } BrakePart;
 
 typedef struct TurboPart {
-    u_char lead_padding[0x10];
+    unsigned char pad_5[0x10];
     u_char wastegate;
-    u_char before_wastegate_range_padding[6];
+    unsigned char pad_6[6];
     SetupRange wastegate_range;
-    u_char before_car_id_padding;
     short car_id;
-    u_char tail_padding[CAR_SETUP_TAIL_PAD_28_32];
+    unsigned char pad_7[CAR_SETUP_TAIL_PAD_28_32];
 } TurboPart;
 
 typedef struct GearRange {
@@ -140,35 +140,34 @@ typedef struct GearRange {
 /* gear_ratio and gear_range: 1st to 7th, then the final drive. */
 typedef struct GearPart {
     u_char gear_count;
-    u_char after_gear_count_padding;
     u_short gear_ratio[8];
     GearRange gear_range[8];
     short car_id;
-    u_char tail_padding[CAR_SETUP_TAIL_PAD_16_20];
+    unsigned char pad_8[CAR_SETUP_TAIL_PAD_16_20];
 } GearPart;
 
 typedef struct AeroPart {
-    u_char before_downforce_padding[8];
+    unsigned char pad_9[8];
     u_char downforce_f;
     u_char downforce_r;
     SetupRange downforce_f_range;
     SetupRange downforce_r_range;
     short car_id;
-    u_char tail_padding[0x10];
+    unsigned char pad_10[0x10];
 } AeroPart;
 
 /* Engine Balance (table 15) and NA Tune (table 27) rows shift the rpm curve
    and limits upward by rpm_delta (in hundreds of rpm). */
 typedef struct EngineRpmPart {
     u_char torque_curve_mult[16];
-    u_char before_rpm_delta_padding[2];
+    unsigned char pad_11[2];
     u_char rpm_delta;
 } EngineRpmPart;
 
 /* Muffler (table 26) rows scale the torque curve and pick an exhaust sound bank. */
 typedef struct MufflerPart {
     u_char torque_curve_mult[16];
-    u_char before_exhaust_bank_padding[4];
+    unsigned char pad_12[4];
     short exhaust_bank_id;
 } MufflerPart;
 
@@ -219,19 +218,19 @@ struct CarDbSectionEntry {
 
 struct CarDbGroupEntry {
     unsigned short nameIndex;
-    char pad[32];
+    char pad_13[32];
     unsigned short flag;
     char rest[72];
 };
 
 struct EntryList {
-    char pad[14];
+    char pad_14[14];
     unsigned short count;
     char rest[8];
     struct CarDbGroupEntry entries[1];
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define CAR_DB_NAME_ENTRY_SIZE 424
 #else
 #define CAR_DB_NAME_ENTRY_SIZE 448
@@ -242,7 +241,7 @@ struct NameEntry {
 };
 
 struct NameList {
-    char pad[24];
+    char pad_15[24];
     struct NameEntry entries[1];
 };
 

@@ -8,7 +8,7 @@
 #include "gtmenu_internal.h"
 
 int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
-void gte_load_clip_planes(RenderCtx *ctx);
+void gte_load_clip_planes(unsigned int *ctx);
 unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 struct Model;
@@ -16,14 +16,14 @@ struct ModelClippedRenderCtx;
 void model_draw_unclipped(struct Model *model, void *ctx_arg);
 void model_draw_clipped(struct Model *model, struct ModelClippedRenderCtx *ctx);
 
-void set_mv_matrix_neg_y(RenderCtx *ctx, short *m);
+void set_mv_matrix_neg_y(RenderCtx *ctx, void *m);
 
 int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
 {
     CarBodyRenderCtx *p1 = ctx;
     CarBodyRenderCtx *p2 = ctx;
     ObjXform *xf = &ctx->obj_xf;
-    CarModelDrawState *ms = &ctx->u936.ms;
+    CarModelDrawState *ms = &ctx->pass_state.ms;
     int scale;
     int fov_scale;
     int lod;
@@ -143,10 +143,11 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     matrix_scale(mv_mat, env_mat, (short)scale);
     matrix_shift_right(mv_mat, mv_mat, s);
     set_mv_matrix_neg_y((RenderCtx *)p1, mv_mat);
-    gte_load_clip_planes((RenderCtx *)p1);
+    gte_load_clip_planes((unsigned int *)p1);
 
     {
         SVECTOR *b = p2->bbox;
+        /* kept: volatile stops GCC 2.7.2 combine from folding lw+shifts into separate lh loads. */
         int xy0 = *(volatile int *)&model->bbox_min;
         int xy1 = *(volatile int *)&model->bbox_max;
         int z0 = model->bbox_min.vz;
@@ -207,7 +208,7 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
             GTE_CTC2(14, oy);
         }
         {
-            const unsigned int *mat = (const unsigned int *)ctx->u936.ms.env_mat;
+            const unsigned int *mat = (const unsigned int *)ctx->pass_state.ms.env_mat;
             unsigned int even, odd;
             even = mat[0];
             odd = mat[1];
@@ -288,7 +289,7 @@ void draw_car_wheels_3d(CarBodyRenderCtx *ctx, WheelSpec *spec, int bank_in, int
         } else {
             yaw += 1024;
         }
-        rotation_from_yxz(ctx->u936.wheel.obj_xf.mat, (short)yaw, (short)pitch, (short)bank);
+        rotation_from_yxz(ctx->pass_state.wheel.obj_xf.mat, (short)yaw, (short)pitch, (short)bank);
         wheel_build_matrix((WheelTransformCtx *)ctx, aspect);
         px = wp->vx;
         py = wp->vy;

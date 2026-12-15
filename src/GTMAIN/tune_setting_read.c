@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "tune_setting.h"
@@ -7,7 +8,6 @@
 #include "race_font.h"
 /* Setup screen: runs the load routine of a category's setting. */
 
-void setup_invoke_handler(void (*fn)(void));
 
 int tune_setting_read(int category, int index)
 {
@@ -30,7 +30,6 @@ int tune_setting_read(int category, int index)
 
 /* Setup screen: runs the save routine of a category's setting, then rebuilds the player's car spec. */
 
-void rebuild_player_car_spec(void);
 
 int tune_setting_write(int category, int index)
 {
@@ -63,7 +62,7 @@ void tune_car_info_init(void)
 }
 
 extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 void tune_number_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
 {
@@ -73,9 +72,7 @@ void tune_number_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
 }
 
 extern struct TuneSpriteEntry g_gtmain_frontend_icon_sprites[];
-extern int fixed_number_text_width(int face, char *str);
-extern void draw_fixed_number_text(void *ot, int cur_x, int y, unsigned char *str, int face);
-extern void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
+extern void *add_tpage_prim(void *ot, unsigned short tpage);
 
 void tune_value_sprites_draw(unsigned int *ot, int x, int y, int shade, int value, int places, int icon)
 {
@@ -248,14 +245,12 @@ void draw_bitmap_font_text(int ot, int text, int x, int y, unsigned short clut, 
 int bitmap_font_text_width(unsigned char *text);
 
 int font_text_width_spaced(int face, char *text, int spacing);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
 void font_set_face(int font);
-void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
 
 void tune_help_text_draw(int ot, int text, int x, int y, int shade)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int offset = (font_text_width_spaced(2, text, 0) >> 1) - 160;
 
     x -= offset;
@@ -275,7 +270,7 @@ void tune_help_text_draw(int ot, int text, int x, int y, int shade)
 #endif
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_pit_start_qualify[];
 extern char k_gtmain_str_machine_setting[];
 extern char k_gtmain_str_pit_test_run[];
@@ -300,12 +295,8 @@ extern char k_gtmain_jp_qualify_pit_title[];
 extern char k_gtmain_mc_files_free_fmt[], g_rpl_lbl_4[], g_gtmain_pitmenu_locale_text_bank[];
 extern char k_gt_tune_desc_default_parts[], k_gtmain_mc_load_setting_title[];
 #endif
-int tune_pit_input(void);
-int tune_pit_draw(int ot, int x, int y, int fb_y, int shade);
-int tune_pit_init(void);
-int menu_screen_noop(void);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 struct ScrollMenuItem tune_pit_items[5] = {
     { 12, 4, k_gtmain_mc_files_free_fmt + 0x42 }, { 12, 0, k_gtmain_mc_files_free_fmt + 0x30 },
     { 12, 11, k_gtmain_mc_files_free_fmt + 0x12 }, { 12, 23, k_gtmain_mc_files_free_fmt + 0x85 },
@@ -329,6 +320,7 @@ char *tune_file_help[5] = {
 struct GTScreenDescriptor tune_pit_screen = {
     0x200, g_gtmain_pitmenu_locale_text_bank + 0x26, tune_pit_input, tune_pit_draw, tune_pit_init, menu_screen_noop, 23,
 };
+asm("\t.globl g_gtmain_pit_menu_setting_row_flags\ng_gtmain_pit_menu_setting_row_flags = tune_pit_items + 16\n");
 #else
 struct ScrollMenuItem tune_pit_items[5] = {
     { 12, 4, k_gtmain_str_pit_start_qualify },
@@ -351,13 +343,9 @@ char *tune_file_help[5] = { k_gtmain_jp_help_setup, k_gtmain_jp_help_change_part
 struct GTScreenDescriptor tune_pit_screen = {
     0x200, k_gtmain_jp_qualify_pit_title, tune_pit_input, tune_pit_draw, tune_pit_init, menu_screen_noop, 23,
 };
-#endif
-asm("\t.globl g_gtmain_pit_menu_start_label_ptr\ng_gtmain_pit_menu_start_label_ptr = tune_pit_items + 4\n");
-#if defined(VERSION_US) || defined(VERSION_EU)
-asm("\t.globl g_gtmain_pit_menu_setting_row_flags\ng_gtmain_pit_menu_setting_row_flags = tune_pit_items + 16\n");
-#else
 asm("\t.globl g_gtmain_pit_menu_setting_row_flags\ng_gtmain_pit_menu_setting_row_flags = tune_pit_items + 8\n");
 #endif
+asm("\t.globl g_gtmain_pit_menu_start_label_ptr\ng_gtmain_pit_menu_start_label_ptr = tune_pit_items + 4\n");
 asm("\t.globl g_gtmain_pit_menu_grid_label_ptr\ng_gtmain_pit_menu_grid_label_ptr = tune_pit_items + 28\n");
 asm("\t.globl g_gtmain_pit_menu_grid_help_ptr\ng_gtmain_pit_menu_grid_help_ptr = tune_pit_help + 12\n");
 asm("\t.globl g_gtmain_pit_menu_exit_help_ptr\ng_gtmain_pit_menu_exit_help_ptr = tune_pit_help + 16\n");
@@ -365,17 +353,13 @@ asm("\t.globl g_gtmain_tune_file_return_label_ptr\ng_gtmain_tune_file_return_lab
 asm("\t.globl g_gtmain_tune_file_menu_cursor\ng_gtmain_tune_file_menu_cursor = tune_file_menu + 1\n");
 asm("\t.globl g_gtmain_pit_screen_title_ptr\ng_gtmain_pit_screen_title_ptr = tune_pit_screen + 4\n");
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_replay_str_test_course[];
 #endif
 /* Draws the first car's name and the course name as two centred text lines. */
 
-char *strip_arcade_course_prefix(char *name);
-int menu_palette_color(int index, int level);
-int car_name_by_index(int car_index);
-int course_name_by_index(int course_index);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_test_course[];
 #endif
 
@@ -398,7 +382,7 @@ void draw_car_course_names(int ot, int x, int y, int shade)
     course_name = course_name_by_index(current_course);
     name = strip_arcade_course_prefix(course_name);
     if (g_gtmain_active_event_kind == 5) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         name = (int)g_gtmain_str_test_course;
 #else
         name = (int)k_gtmain_replay_str_test_course;

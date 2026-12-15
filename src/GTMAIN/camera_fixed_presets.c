@@ -19,10 +19,10 @@ void camera_place_fixed(RaceCamera *cam)
     FixedCameraEvent *event;
 
     event = (FixedCameraEvent *)camera_event;
-    camera_set_projection(cam, event->fov);
+    camera_set_projection(&cam->view, event->fov);
     cam->pos = event->pos;
     rotation_from_yxz(cam->mat.m[0], event->rot.vy, event->rot.vx, event->rot.vz);
-    cam->track_pos = update_course_sector(event->event.sector, &cam->pos);
+    cam->track_pos = update_course_sector(event->event.sector, &cam->pos.x);
 }
 
 /* Course camera: place the camera at one of the car-relative presets the current event names. */
@@ -41,7 +41,7 @@ void camera_place_preset(RaceCamera *cam)
     PresetCameraEvent *event;
 
     event = (PresetCameraEvent *)camera_event;
-    camera_place_car_angle((char *)cam, event->preset, event->dist);
+    camera_place_car_angle(cam, event->preset, event->dist);
 }
 
 /* Course camera: move along the event's path, aim at the car and set the projection
@@ -53,7 +53,7 @@ typedef struct ZoomCameraEvent {
     unsigned short dist_max;
     unsigned short dist_min;
     unsigned short scale;
-    unsigned char before_path_padding[6];
+    unsigned char pad_0[6];
     CameraPath path;
 } ZoomCameraEvent;
 

@@ -1,14 +1,15 @@
 /* Western high .bss globals. */
+#include "gt_config.h"
 #include "bss_layout.h"
 
 struct GtmenuHiBssWest {
-    unsigned char bss_padding_1[0x8];
+    unsigned char pad_1[0x8];
     char g_gtmenu_gtos_player_state[0x3d];
     unsigned char g_gtmenu_lang_unit_mode[0x3];
     char g_gtmenu_save_payload[0x4];
     int g_gtmenu_player_credits;
     int g_gtmenu_game_day;
-    unsigned char bss_padding_2[0xc];
+    unsigned char pad_2[0xc];
     unsigned char g_gtmenu_selected_garage_idx[0x2];
     short g_gtmenu_garage_car_count;
     unsigned char g_gtmenu_garage_car_prices[0x190];
@@ -19,10 +20,10 @@ struct GtmenuHiBssWest {
     char g_gtmenu_player_records_tail[0xf];
     unsigned char option_bgm_volume[0x1];
     int option_se_volume;
-    unsigned char bss_padding_3[0x7c];
+    unsigned char pad_3[0x7c];
     int g_gtmenu_unlock_flags;
     int g_gtmenu_return_entry_mode;
-    unsigned char bss_padding_4[0x4];
+    unsigned char pad_4[0x4];
     struct { int mode; unsigned char pad_tail[0x47e8]; } launch_game_mode;
     char g_gtmenu_us_loc_str_buf[0x1d];
     char g_gtmenu_loc_part_brake_ctrl[0x18];
@@ -76,7 +77,7 @@ struct GtmenuHiBssWest {
     int g_gtmenu_cursor_focused_idx;
     int g_gtmenu_nav_rects;
     int g_gtmenu_cursor_target_x;
-    unsigned char bss_padding_5[0x8];
+    unsigned char pad_5[0x8];
     unsigned char g_gtmenu_browser_config[0x4];
     unsigned char g_gtmenu_gfx_pool_config[0xc];
     unsigned char g_gtmenu_page_screen_cfg[0x4];
@@ -99,16 +100,16 @@ struct GtmenuHiBssWest {
     unsigned char g_gtmenu_cursor_settle_frames[0x2];
     short g_gtmenu_title_idle_frames;
     int g_gtmenu_active_event_handler;
-    unsigned char bss_padding_6[0x8];
+    unsigned char pad_6[0x8];
     short g_gtmenu_prev_page_id;
     short g_gtmenu_cur_maker_id;
     short g_gtmenu_cur_page_id;
     short g_gtmenu_cur_page_sub_id;
-    unsigned char bss_padding_7[0x8];
+    unsigned char pad_7[0x8];
     char g_gtmenu_carinfo_perf_stats[0x70];
     char g_gtmenu_carinfo_car_spec[0x5a];
     short g_gtmenu_carinfo_car_weight;
-    unsigned char bss_padding_8[0x130];
+    unsigned char pad_8[0x130];
     unsigned char g_gtmenu_page_layout[0x4];
     int g_gtmenu_page_doc_list;
     unsigned char g_gtmenu_page_cursor_state[0x2];
@@ -131,13 +132,13 @@ struct GtmenuHiBssWest {
     unsigned char g_gtmenu_page_prev_drawn_node[0x4];
     char g_gtmenu_page_last_drawn_nodes[0x1c];
     int g_gtmenu_hovered_link_cmd;
-    unsigned char bss_padding_9[0xc];
+    unsigned char pad_9[0xc];
     void *g_gtmenu_page_active_table_node;
     void *g_gtmenu_page_cell_cursor;
-    unsigned char bss_padding_10[0x8];
+    unsigned char pad_10[0x8];
     unsigned char g_gtmenu_page_table_row_counts[0x38];
     int g_gtmenu_raw_arc_base;
-    unsigned char bss_padding_11[0x8];
+    unsigned char pad_11[0x8];
     unsigned char g_gtmenu_kanji_font_state[0xc];
     unsigned char g_gtmenu_kanji_font_rgb[0x3];
     unsigned char g_gtmenu_kanji_font_gpu_code[0x11];
@@ -156,7 +157,7 @@ struct GtmenuHiBssWest {
     char g_gtmenu_jp_carinfo_page2_htm[0x40];
     char g_gtmenu_default_pulse_state[0x4];
     int g_gtmenu_last_html_arc_idx;
-    unsigned char bss_padding_12[0x8];
+    unsigned char pad_12[0x8];
     unsigned char g_gtmenu_bg_tex_state[0x4];
     unsigned char g_gtmenu_bg_tex_rect[0xc];
     unsigned char g_gtmenu_bg_fade_state[0x1];
@@ -167,11 +168,11 @@ struct GtmenuHiBssWest {
     unsigned char g_gtmenu_cursor_saved_pos[0x8];
     char g_gtmenu_cursor_vis_flags[0x2];
     unsigned char g_gtmenu_cursor_visible;
-    unsigned char bss_padding_13[0x1];
+    unsigned char pad_13[0x1];
     char g_gtmenu_input_repeat_cfg[0x8];
     short g_gtmenu_pointer_x;
     short g_gtmenu_pointer_y;
-    unsigned char bss_padding_14[0x8];
+    unsigned char pad_14[0x8];
     unsigned char g_gtmenu_pointer_min_x[0x2];
     unsigned char g_gtmenu_pointer_min_y[0x2];
     unsigned char g_gtmenu_pointer_max_x[0x2];
@@ -179,12 +180,12 @@ struct GtmenuHiBssWest {
     char g_gtmenu_cd_dir_sector_buf[0x800];
     char g_gtmenu_cd_dir_cached_path[0x80];
     int g_gpu_pkt_pool_size;
-    int g_gpu_pkt_ptr;
+    void *g_gpu_pkt_ptr;
     int g_gtmenu_pkt_end;
-    unsigned char bss_padding_15[0x4];
+    unsigned char pad_15[0x4];
     unsigned char g_gpu_pkt_bases[0x8];
     int g_gtmenu_pkt_pool_idx;
-    unsigned char bss_padding_16[0x4];
+    unsigned char pad_16[0x4];
     char g_disp_state[0x57];
     char g_gtmenu_disp_draw0_isbg[0xa9];
     int g_gtmenu_disp_mask_state;
@@ -192,17 +193,17 @@ struct GtmenuHiBssWest {
     unsigned int g_gtmenu_cd_read_bytes_rem;
     int g_gtmenu_cd_cur_sector_lba;
     void *g_gtmenu_cd_read_dst_ptr;
-    unsigned char bss_padding_17[0x4];
+    unsigned char pad_17[0x4];
     void *g_gtmenu_cd_last_cmd_param;
     unsigned char g_gtmenu_cd_last_cmd_code;
-    unsigned char bss_padding_18[0x3];
+    unsigned char pad_18[0x3];
     int g_gtmenu_cd_last_status_word;
-    unsigned char bss_padding_19[0x4];
+    unsigned char pad_19[0x4];
     int g_gtmenu_loop_vsync_hook;
     int g_gtmenu_loop_vblank_count;
     void *g_gtmenu_loop_hooks_ptr;
     int g_gtmenu_loop_frame_ticks;
-    unsigned char bss_padding_20[0x8];
+    unsigned char pad_20[0x8];
     unsigned char g_gtmenu_ot_pool[0x14];
     short g_gtmenu_car_file_tpage_limit;
     short g_gtmenu_car_file_clut_limit;
@@ -211,17 +212,17 @@ struct GtmenuHiBssWest {
     void *g_gtmenu_car_file_path;
     char g_gtmenu_car_file_arc_lba[0x4];
     void *g_gtmenu_car_file_cluts;
-    unsigned char bss_padding_21[0x4];
+    unsigned char pad_21[0x4];
     unsigned char g_gtmenu_cd_toc_entries[0xd0];
     unsigned char g_gtmenu_mc_bios_events[0x20];
     int g_gtmenu_mc_wait_idle_cb;
-    unsigned char bss_padding_22[0xc];
+    unsigned char pad_22[0xc];
     char g_gtmenu_pad_dma_buf[0x80];
     char g_gtmenu_pad_latched_buf[0x1];
     unsigned char g_gtmenu_pad_latched_type_byte[0x83];
     int g_gtmenu_vsync_session_frames;
     int g_gtmenu_vsync_tick_counter;
-    unsigned char bss_padding_23[0x4];
+    unsigned char pad_23[0x4];
     char g_gtmenu_pad_poll_state[0x60];
 };
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuHiBssWest, g_gtmenu_garage_cars) == 0x1f4);
@@ -231,8 +232,8 @@ BSS_ASSERT(BSS_OFFSETOF(struct GtmenuHiBssWest, launch_game_mode) == 0x6bfc);
 
 static struct GtmenuHiBssWest s_gtmenu_hi_bss;
 
+#if GT_LOCALE_US
 asm(
-#ifdef VERSION_US
     "\t.globl\tg_gtmenu_gtos_player_state\ng_gtmenu_gtos_player_state = s_gtmenu_hi_bss + 0x8\n"
     "\t.globl\tg_gtmenu_intl_gtos_player_state\ng_gtmenu_intl_gtos_player_state = g_gtmenu_gtos_player_state\n"
     "\t.globl\tg_gtmenu_lang_unit_mode\ng_gtmenu_lang_unit_mode = s_gtmenu_hi_bss + 0x45\n"
@@ -444,7 +445,9 @@ asm(
     "\t.globl\tg_gtmenu_vsync_session_frames\ng_gtmenu_vsync_session_frames = s_gtmenu_hi_bss + 0xcfac\n"
     "\t.globl\tg_gtmenu_vsync_tick_counter\ng_gtmenu_vsync_tick_counter = s_gtmenu_hi_bss + 0xcfb0\n"
     "\t.globl\tg_gtmenu_pad_poll_state\ng_gtmenu_pad_poll_state = s_gtmenu_hi_bss + 0xcfb8\n"
+);
 #else
+asm(
     "\t.globl\tg_gtmenu_gtos_player_state\ng_gtmenu_gtos_player_state = s_gtmenu_hi_bss + 0x8\n"
     "\t.globl\tg_gtmenu_intl_gtos_player_state\ng_gtmenu_intl_gtos_player_state = g_gtmenu_gtos_player_state\n"
     "\t.globl\tg_gtmenu_lang_unit_mode\ng_gtmenu_lang_unit_mode = s_gtmenu_hi_bss + 0x45\n"
@@ -657,5 +660,5 @@ asm(
     "\t.globl\tg_gtmenu_vsync_session_frames\ng_gtmenu_vsync_session_frames = s_gtmenu_hi_bss + 0xcfac\n"
     "\t.globl\tg_gtmenu_vsync_tick_counter\ng_gtmenu_vsync_tick_counter = s_gtmenu_hi_bss + 0xcfb0\n"
     "\t.globl\tg_gtmenu_pad_poll_state\ng_gtmenu_pad_poll_state = s_gtmenu_hi_bss + 0xcfb8\n"
-#endif
 );
+#endif

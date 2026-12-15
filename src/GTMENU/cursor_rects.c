@@ -92,7 +92,6 @@ typedef struct {
     short y;
 } PointerPos;
 
-int cursor_snap_nearest_rect(int x, int y);
 
 static int snap_cursor_to_rect(int idx)
 {

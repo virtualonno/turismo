@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libetc.h>
@@ -36,13 +37,13 @@ void loop_default_vsync_hook(void)
 int loop_vsync_trampoline(void)
 {
     int ticks;
-    int v2;
+    int vsync_hook;
 
     ticks = g_gtmenu_loop_frame_ticks;
-    v2 = g_gtmenu_loop_vsync_hook;
+    vsync_hook = g_gtmenu_loop_vsync_hook;
     g_gtmenu_loop_frame_ticks = ticks + 1;
     g_gtmenu_loop_vblank_count += 1;
-    return ((int (*)())v2)();
+    return ((int (*)())vsync_hook)();
 }
 
 /* The menu's frame loop: calls a LoopHooks table's routines around each
@@ -50,7 +51,7 @@ int loop_vsync_trampoline(void)
 
 extern LoopHooks *g_gtmenu_loop_hooks_ptr;
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 void loop_default_vsync_hook(void);
 #endif
 
@@ -62,17 +63,13 @@ int run_display_loop(LoopHooks *hooks)
     struct VSyncNode node;
     int ret;
 
-    ticks = (volatile int *)&g_gtmenu_loop_frame_ticks;
+    ticks = &g_gtmenu_loop_frame_ticks;
     vsync_hook = hooks->vblank;
     disp = &g_disp_state;
     g_gtmenu_loop_hooks_ptr = hooks;
     g_gtmenu_loop_vblank_count = 0;
     if (vsync_hook == 0) {
-#ifdef VERSION_WEST
         vsync_hook = loop_default_vsync_hook;
-#else
-        vsync_hook = loop_default_vsync_hook;
-#endif
     }
     g_gtmenu_loop_vsync_hook = (int)vsync_hook;
     *ticks = 0;

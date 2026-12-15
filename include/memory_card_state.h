@@ -6,7 +6,7 @@ struct McDirEntry {
     char name[20];
     int attr;
     int size;
-    char pad[12];
+    char pad_0[12];
 };
 
 /* One memory-card save or load: its file, its card buffer and, for a replay, which one;
@@ -19,7 +19,6 @@ struct MemoryCardState {
     const char *filename;
     char title[64];
     char has_existing_file;
-    char before_replay_size_align;
     short replay_size_or_slot;
     short save_progress; /* -1 until the file is written, then sectors written - 1 */
     short replay_index;
@@ -28,10 +27,8 @@ struct MemoryCardState {
     char mode_detail;
     unsigned char course;
     short car_id;
-    char after_car_id_align[2];
     int time;
     unsigned char run_mode;
-    char after_run_mode_align[3];
     struct McDirEntry entries[15];
     short num_files;
     short free_blocks;

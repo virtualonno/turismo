@@ -13,21 +13,22 @@ int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
 void draw_time(int, int, int, unsigned char *);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 void string_truncate_ellipsis(char *, int);
-void *add_tpage_prim(unsigned int *, unsigned short);
-void *draw_rect_poly(unsigned int *, unsigned int *, unsigned int);
+void *add_tpage_prim(void *, unsigned short);
+void *draw_rect_poly(void *, const void *, unsigned int);
 int machine_name(int);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 char *format_lap_time(char *, unsigned int);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 int RID_COURSE_DISPLAY_NAME(int);
 
+/* Renders one replay list row with car, course, mode badge, formatted time, block count, and 16-frame slide-out delete animation. */
 void RID_FUNC(int ot, int x, int y, int alpha, int item, int selected, int mode, int show_sectors)
 {
     ScreenRect rect;
@@ -145,6 +146,7 @@ void RID_FUNC(int ot, int x, int y, int alpha, int item, int selected, int mode,
                     course_str = (char *)RID_COURSE_DISPLAY_NAME(number);
                     break;
                 }
+                /* fallthrough */
             default:
                 mode_str = RID_EVENT_MODE_STRS[runMode];
                 course_str = (char *)RID_COURSE_DISPLAY_NAME(number);

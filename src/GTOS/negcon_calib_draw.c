@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
 #include <sys/types.h>
 #include <stddef.h>
@@ -37,10 +38,10 @@ typedef struct {
     unsigned char axis[4];
 } NegconPacket;
 
-extern char k_gtos_jp_ctrl_steer_max_prompt[];
-extern char k_gtos_jp_ctrl_steer_opp_max_prompt[];
+extern unsigned char k_gtos_jp_ctrl_steer_max_prompt[48];
+extern unsigned char k_gtos_jp_ctrl_steer_opp_max_prompt[48];
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char *k_gtos_analog_calib_help_table[8] = {
     g_gtos_loc_strings_buf + 0x2127, g_gtos_loc_strings_buf + 0x2178, g_gtos_loc_strings_buf + 0x214b, g_gtos_loc_strings_buf + 0x21d4,
     g_gtos_loc_strings_buf + 0x21a7, g_gtos_loc_strings_buf + 0x222b, g_gtos_loc_strings_buf + 0x2204, g_gtos_loc_strings_buf + 0x225d,
@@ -60,7 +61,7 @@ char *k_gtos_analog_calib_help_table[8] = {
 };
 #endif
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern char g_gtos_us_ctrl_accel_label[];
 extern char g_gtos_us_ctrl_brakes_label[];
 extern char g_gtos_us_ctrl_exit_label[];
@@ -69,7 +70,7 @@ extern char g_gtos_us_ctrl_push_r_hint[];
 #define STR_BRAKE g_gtos_us_ctrl_brakes_label
 #define STR_EXIT g_gtos_us_ctrl_exit_label
 #define STR_HINT g_gtos_us_ctrl_push_r_hint
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern char g_gtos_eu_ctrl_accel_label[];
 extern char g_gtos_eu_ctrl_brakes_label[];
 extern char g_gtos_eu_ctrl_exit_label[];
@@ -90,16 +91,17 @@ extern char k_gtos_jp_ctrl_push_r_hint[];
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
 int kanji_string_width(unsigned char *text);
 #endif
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 
+/* Draws the neGcon calibration overlay, showing either full-lock capture prompts or the 0-255 steering, throttle, and brake range gauges. */
 void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, PadProfile *profile, int slot, int mode)
 {
     int lo = 0;
@@ -118,37 +120,32 @@ void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, Pad
     g_gtos_pad_cfg_edit_focus = mode;
     buf = g_gtos_pad_cfg_raw_bufs[slot];
     kind = g_gtos_pad_cfg_dev_kind[slot];
+#if GT_LOCALE_WEST
+#define NEGCON_CALIB_DRAW_PROMPT(screen, x, y, brightness, prompt) \
+    font_set_tint(menu_gray_color((brightness) >> 1)); \
+    font_set_face(2); \
+    font_set_mode(2); \
+    msg = (prompt); \
+    draw_spaced_text(screen, (x) - (font_text_width_spaced(2, msg, 0) >> 1), (y) + 140, msg, 0)
+#else
+#define NEGCON_CALIB_DRAW_PROMPT(screen, x, y, brightness, prompt) \
+    msg = (prompt); \
+    draw_kanji_string(screen, (x) - (kanji_string_width(msg) >> 1), (y) + 140, msg)
+#endif
+
     switch (g_gtos_analog_calib_axis_mode) {
     case NEGCON_CALIB_DRAW_STEER_MIN: {
         char *msg;
         steer = buf->axis[0];
         negcon_draw_steer_capture_gauge(steer, 0, 255, screen, x - 128, y + 35, brightness, -1);
-#if defined(VERSION_US) || defined(VERSION_EU)
-        font_set_tint(menu_gray_color(brightness >> 1));
-        font_set_face(2);
-        font_set_mode(2);
-        msg = k_gtos_jp_ctrl_steer_max_prompt;
-        draw_spaced_text(screen, x - (font_text_width_spaced(2, msg, 0) >> 1), y + 140, msg, 0);
-#else
-        msg = k_gtos_jp_ctrl_steer_max_prompt;
-        draw_kanji_string(screen, x - (kanji_string_width(msg) >> 1), y + 140, msg);
-#endif
+        NEGCON_CALIB_DRAW_PROMPT(screen, x, y, brightness, k_gtos_jp_ctrl_steer_max_prompt);
         return;
     }
     case NEGCON_CALIB_DRAW_STEER_MAX: {
         char *msg;
         steer = buf->axis[0];
         negcon_draw_steer_capture_gauge(steer, 0, 255, screen, x - 128, y + 35, brightness, g_gtos_negcon_calib_lo);
-#if defined(VERSION_US) || defined(VERSION_EU)
-        font_set_tint(menu_gray_color(brightness >> 1));
-        font_set_face(2);
-        font_set_mode(2);
-        msg = k_gtos_jp_ctrl_steer_opp_max_prompt;
-        draw_spaced_text(screen, x - (font_text_width_spaced(2, msg, 0) >> 1), y + 140, msg, 0);
-#else
-        msg = k_gtos_jp_ctrl_steer_opp_max_prompt;
-        draw_kanji_string(screen, x - (kanji_string_width(msg) >> 1), y + 140, msg);
-#endif
+        NEGCON_CALIB_DRAW_PROMPT(screen, x, y, brightness, k_gtos_jp_ctrl_steer_opp_max_prompt);
         return;
     }
     case NEGCON_CALIB_DRAW_ADJUST:
@@ -207,7 +204,7 @@ void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, Pad
 
     if (sel >= 0) {
         char *help;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         font_set_face(1);
         font_set_tint(menu_gray_color(brightness >> 1));
         help = k_gtos_analog_calib_help_table[sel];
@@ -315,7 +312,7 @@ static int demo_replay_update(void)
     return result;
 }
 
-extern char g_demo_title_str[];
+extern char g_demo_title_str[232];
 
 void *k_gtos_demo_replay_screen_desc[7] = {
     (void *)0x200,

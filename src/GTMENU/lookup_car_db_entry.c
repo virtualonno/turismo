@@ -6,16 +6,16 @@ int lookup_car_db_entry(int name, int data, int group)
 {
     int found;
     int index;
-    struct { int f0; char f4; } code;
+    struct { int prefix; char variant; } code;
     char kind;
 
     crt_strcpy((int)&code, name);
     found = find_car_db_entry((int)&code, data, group, 0);
     index = found;
     if (found < 0) {
-        kind = code.f4;
+        kind = code.variant;
         if (kind == 'r') {
-            code.f4 = 'n';
+            code.variant = 'n';
             index = find_car_db_entry((int)&code, data, group, 1);
         } else {
             index = found;

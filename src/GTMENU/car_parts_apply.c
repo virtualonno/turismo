@@ -11,8 +11,8 @@ void *copy_car_spec(CarSpec *dst, const void *src)
     return crt_memcpy(dst, src, sizeof(CarSpec));
 }
 
-extern unsigned int k_gtmenu_partcmd_tire_grip[];
-extern unsigned int k_gtmenu_partcmd_tire_tread[];
+extern unsigned int k_gtmenu_partcmd_tire_grip[21];
+extern unsigned int k_gtmenu_partcmd_tire_tread[7];
 
 #define TIRE_COMPOUND_COMMANDS k_gtmenu_partcmd_tire_grip
 #define TIRE_LOAD_COMMANDS k_gtmenu_partcmd_tire_tread

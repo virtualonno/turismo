@@ -303,10 +303,10 @@ typedef struct {
 
 #define PSX_LOAD_UNALIGNED32(dst, ptr) \
     __asm__ volatile ("lwl %0, 3(%1)\n\tlwr %0, 0(%1)" \
-        : "=&r"(dst) : "r"(ptr), "m"(*(const PsxUnalignedU32 *)(ptr)))
+        : "=&r"(dst) : "r"(ptr), "m"(*(const PsxUnalignedU32 *)(const void *)(ptr)))
 #define PSX_LOAD_UNALIGNED32_OFF(dst, base, off_hi, off_lo) \
     __asm__ volatile ("lwl %0, " PSX_XSTR_(off_hi) "(%1)\n\tlwr %0, " PSX_XSTR_(off_lo) "(%1)" \
-        : "=&r"(dst) : "r"(base), "m"(*(const PsxUnalignedU32 *)((const char *)(base) + (off_lo))))
+        : "=&r"(dst) : "r"(base), "m"(*(const PsxUnalignedU32 *)(const void *)((const char *)(base) + (off_lo))))
 #define PSX_LWR(dst, ptr, off) \
     __asm__ volatile ("lwr %0, " PSX_XSTR_(off) "(%1)" \
         : "=r"(dst) : "r"(ptr) : "memory")
@@ -315,7 +315,7 @@ typedef struct {
         : "=r"(dst) : "0"(dst), "r"(ptr) : "memory")
 #define PSX_LOAD_UNALIGNED32_LR(dst, ptr) \
     __asm__ volatile ("lwr %0, 0(%1)\n\tlwl %0, 3(%1)" \
-        : "=&r"(dst) : "r"(ptr), "m"(*(const PsxUnalignedU32 *)(ptr)))
+        : "=&r"(dst) : "r"(ptr), "m"(*(const PsxUnalignedU32 *)(const void *)(ptr)))
 #define PSX_STORE_UNALIGNED32(val, ptr) \
     __asm__ volatile ("swr %0, 0(%1)\n\tswl %0, 3(%1)" : : "r"(val), "r"(ptr) : "memory")
 #define PSX_SWR(val, ptr, off) \

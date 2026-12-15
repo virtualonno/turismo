@@ -1,14 +1,14 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "license_description.h"
 #include "license_test_info.h"
 /* License test description display and scroll limit. */
 
-void draw_license_briefing_screen(int ot, int at_label, int mt_label, int desc_text);
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern char g_gtmain_us_str_license_at[];
 int license_description_scroll_limit(int desc_id);
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern char g_gtmain_eu_str_license_at[];
 int license_description_scroll_limit(int desc_id);
 #else
@@ -22,15 +22,15 @@ void draw_license_test_description(void)
     int text;
 
     test = current_license_test();
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     text = test->test_index;
 #else
     text = (int)test->description;
 #endif
-#ifdef VERSION_US
+#if GT_LOCALE_US
     draw_license_briefing_screen(g_gtmain_us_ot_cur_prio2_hud, (int)g_gtmain_us_str_license_at, (int)(g_gtmain_us_str_license_at + 302), text);
     g_gtmain_license_desc_scroll_max = license_description_scroll_limit(text);
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
     draw_license_briefing_screen(g_gtmain_eu_ot_cur_prio2_hud, (int)g_gtmain_eu_str_license_at, (int)(g_gtmain_eu_str_license_at + 302), text);
     g_gtmain_license_desc_scroll_max = license_description_scroll_limit(text);
 #else
@@ -45,11 +45,11 @@ int draw_license_transmission_select(void)
     int limit;
 
     text = current_license_test()->transmission_briefing;
-#ifdef VERSION_US
+#if GT_LOCALE_US
     draw_license_briefing_screen(g_gtmain_us_ot_cur_prio2_hud, (int)g_gtmain_us_str_license_at, (int)(g_gtmain_us_str_license_at + 302), text);
     limit = license_description_scroll_limit(text);
     g_gtmain_license_desc_scroll_max = limit;
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
     draw_license_briefing_screen(g_gtmain_eu_ot_cur_prio2_hud, (int)g_gtmain_eu_str_license_at, (int)(g_gtmain_eu_str_license_at + 302), text);
     limit = license_description_scroll_limit(text);
     g_gtmain_license_desc_scroll_max = limit;
@@ -62,7 +62,6 @@ int draw_license_transmission_select(void)
 }
 
 struct MenuGlyphCache;
-void glyph_cache_flush(struct MenuGlyphCache *cache);
 
 enum {
     LIC_DESC_PHASE_BRIEFING = 1,

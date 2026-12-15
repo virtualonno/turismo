@@ -23,22 +23,21 @@ int load_race_car_models(void)
     n = g_gtmain_configured_car_count;
     s = (unsigned char *)(((unsigned)g_gtmain_session_settings + n) - n);
     g_gtmain_active_car_count = n;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    if (g_gtmain_active_event_kind == 1)
-#else
-    if (g_gtmain_active_event_kind == 1 && replay_mode == 0)
-#endif
-    {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
+    if (g_gtmain_active_event_kind == 1) {
         enabled = s[10102];
-#else
-        enabled = s[10098];
-#endif
         if (enabled)
             g_gtmain_active_car_count = n + 1;
     }
+#else
+    if (g_gtmain_active_event_kind == 1 && replay_mode == 0) {
+        enabled = s[10098];
+        if (enabled)
+            g_gtmain_active_car_count = n + 1;
+    }
+#endif
     if (g_gtmain_race_display_timing_0 != 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         sync_replay_car_count_west();
 #endif
         return 0;
@@ -51,7 +50,7 @@ int load_race_car_models(void)
     }
     set_course_car_lighting();
     p = g_gtmain_race_prim_pool_0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     load_car_archive_header(p, 0x5000);
     q = p + 0x5000;
 #else
@@ -59,8 +58,9 @@ int load_race_car_models(void)
     q = p + 0x4000;
 #endif
     load_car_models((CarModelLoadEntry *)g_gtmain_race_entries, g_gtmain_active_car_count, (void **)bufs, q);
+    /* kept: keeps q live across call so GCC 2.7.2 preserves callee-saved register assignment. */
     __asm__("" : : "r"(q));
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     sync_replay_car_count_west();
 #endif
     return 1;
@@ -96,6 +96,7 @@ void tint_car_palette(unsigned short *dst, unsigned short *src, unsigned char *c
             int texel;
 
             texel = s[x];
+            /* kept: anchors &s[x] address computation and texel load ordering in GCC 2.7.2 sched2. */
             __asm__ ("" : "=r"(texel) : "0"(texel), "r"(&s[x]));
             p = texel;
             if ((p & 0x7fff) != 0) {

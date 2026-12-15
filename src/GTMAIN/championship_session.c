@@ -1,19 +1,19 @@
+#include "gt_config.h"
 #include <stdio.h>
 #include "championship_stage.h"
 #include "gtmain_internal.h"
 
 extern unsigned char g_gtmain_champ_session_flag;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern unsigned char g_gtmain_race_finished_flag;
 #endif
 typedef struct {
-    char before_retry_padding[0x6bb5];
+    char pad_0[0x6bb5];
     unsigned char retry;
 } RaceState;
 
 extern char g_gtmain_session_settings[];
-extern char g_gtmain_car_param_db_buf[];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 unsigned char g_gtmain_eu_pause_race_ids[] = { 1, 2, 3, 0 };
 unsigned char g_gtmain_eu_pause_ghost_ids[] = { 1, 7, 2, 3, 0 };
 unsigned char g_gtmain_pause_qualify_full_items[] = { 1, 2, 4, 6, 3, 0 };
@@ -68,7 +68,7 @@ void run_championship_session(void)
             break;
         set_race_result_headings(0);
         load_gt_event_records(0);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_race_finished_flag = 0;
 #endif
         replay_mode = 0;
@@ -99,7 +99,7 @@ void run_championship_session(void)
         setup_championship_stage(CHAMP_STAGE_PIT_MENU);
         set_race_result_headings(1);
         load_gt_event_records(1);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_race_finished_flag = 0;
 #endif
         replay_mode = 0;
@@ -144,7 +144,7 @@ void run_championship_session(void)
     award_race_prize();
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 char *g_gtmain_special_demo_car_codes[3] = {
     "dcphn", "t-rdn", "n-00n",
 };

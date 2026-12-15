@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "screen_rect.h"
 #include "gtos_internal.h"
 
@@ -37,7 +38,7 @@ void format_signed_byte(int value, int out)
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 void font_set_tint(unsigned int rgb);
 
@@ -57,7 +58,7 @@ void gauge_draw_labeled_value(int screen, int label, int x, int y, int number, i
         color = menu_palette_color(6, brightness >> 1);
     }
     font_set_tint(color);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     draw_spaced_text(screen, x - (font_text_width_spaced(1, (char *)label, 0) >> 1) - 12, y, label, 0);
 #else
     draw_spaced_text(screen, x - (font_text_width_spaced(1, (char *)label, 0) >> 1), y, label, 0);
@@ -68,8 +69,8 @@ void gauge_draw_labeled_value(int screen, int label, int x, int y, int number, i
     draw_numeric_text(screen, x - width, y, (unsigned char *)digits, GAUGE_NUMERIC_FONT);
 }
 
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
+void *add_tpage_prim(void *ot, unsigned short mode);
 
 void gauge_draw_band(int ot, int start_val, int end_val, int min_val, int max_val, int base_x, int scale, int y, int color_idx, int shade)
 {

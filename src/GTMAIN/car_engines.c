@@ -1,7 +1,9 @@
+#include "gt_config.h"
 #include "car_physics.h"
 #include "gt_sound.h"
 #include "sound_entry_def.h"
 #include "gtmain_internal.h"
+#include "region.h"
 
 void car_voice_update(signed char *handle, int id, int vol, int pan, int priority, int pitch)
 {
@@ -9,15 +11,10 @@ void car_voice_update(signed char *handle, int id, int vol, int pan, int priorit
     int p;
     struct VoiceDesc param;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-    if (g_gtmain_sfx_volume_setting != 0)
-#else
-    if (g_gtmain_sfx_volume_setting == 0)
-#endif
-    {
+    if (AUDIO_SETTING_ENABLED(g_gtmain_sfx_volume_setting)) {
         if (vol != 0) {
-            entry = (SoundEntry *)(id * 20 + (int)g_gtmain_sfx_entry_table);
-#if defined(VERSION_US) || defined(VERSION_EU)
+            entry = (SoundEntry *)(void *)(g_gtmain_sfx_entry_table + id * 20);
+#if GT_LOCALE_WEST
             vol *= g_gtmain_sfx_volume_setting + 1;
             vol /= 256;
 #endif
@@ -57,12 +54,12 @@ void sfx_play_entry(SoundEntry *entry, int vol, int pan, int prio);
 
 void play_sfx_pan(int id, int vol, int pan, int prio)
 {
-#ifndef VERSION_WEST
-    if (g_gtmain_sfx_volume_setting == 0)
-#endif
-    {
-        sfx_play_entry((void *)(id * 20 + (int)g_gtmain_sfx_entry_table), vol, pan, prio);
+#if GT_LOCALE_JP
+    if (g_gtmain_sfx_volume_setting != 0) {
+        return;
     }
+#endif
+    sfx_play_entry((SoundEntry *)(void *)(g_gtmain_sfx_entry_table + id * 20), vol, pan, prio);
 }
 
 void sfx_play_stereo(SoundEntry *entry, int stereo);
@@ -70,7 +67,7 @@ void sfx_play_stereo(SoundEntry *entry, int stereo);
 void play_race_sfx(int sfx_id)
 {
     int f;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     if (g_gtmain_sfx_volume_setting != 0) {
         return;
     }
@@ -79,7 +76,7 @@ void play_race_sfx(int sfx_id)
     if (sfx_id == 8 || sfx_id == 10) {
         f = 1;
     }
-    sfx_play_stereo(g_gtmain_sfx_entry_table + sfx_id * 20, f);
+    sfx_play_stereo((SoundEntry *)(void *)(g_gtmain_sfx_entry_table + sfx_id * 20), f);
 }
 
 extern char g_gtmain_car_slots[];
@@ -121,7 +118,7 @@ void init_car_engine(CarSlot *car, int bank)
     struct EngineSoundState *eng0;
     struct EngineSampleBank *inst;
     struct EngineSoundState *eng1;
-    /* preserves original 8-byte stack frame padding */
+    /* kept: retail binary allocates 8 B untouched stack slot; removing shrinks frame by 8 B. */
     int unused[2];
 
     eng0 = &car->engine[0];

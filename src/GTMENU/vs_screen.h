@@ -5,11 +5,11 @@
 
 /* A player's game data as read from their memory card: the garage's car count and its 96-byte cars. */
 typedef struct VsGarage {
-    unsigned char lead_padding[14];
+    unsigned char pad_0[14];
     short count;
-    unsigned char between_count_and_cars_padding[400];
+    unsigned char pad_1[400];
     unsigned char cars[100][96];
-    unsigned char tail_padding[1064];
+    unsigned char pad_2[1064];
 } VsGarage;
 
 /* A player's step through the VS screen, which also picks its status line. */

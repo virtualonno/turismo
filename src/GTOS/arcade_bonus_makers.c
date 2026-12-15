@@ -101,7 +101,6 @@ int menu_list_idle(struct MenuList *list)
 /* Menu list input: the pad moves the selection, skipping disabled items, and
    starts the slide; returns the item on confirm, -2 on cancel, -3 on a move, else -1. */
 
-void play_sfx_sample(int index, int vol, int pan, int prio);
 
 int menu_list_update(struct MenuList *list, struct MenuInput *input)
 {
@@ -154,7 +153,7 @@ int menu_list_update(struct MenuList *list, struct MenuInput *input)
                         selection--;
                         if (selection < 0)
                             selection = list->count - 1;
-                    } while (items[selection].flags & 0x40);
+                    } while (items[(int)selection].flags & 0x40);
                 } else if (next) {
                     play_sfx_sample(1, 0x4000, 0x40, 0);
                     switch (layout) {
@@ -171,7 +170,7 @@ int menu_list_update(struct MenuList *list, struct MenuInput *input)
                         selection++;
                         if (selection >= list->count)
                             selection = 0;
-                    } while (items[selection].flags & 0x40);
+                    } while (items[(int)selection].flags & 0x40);
                 }
                 list->selected = selection;
                 if (list->previous != selection)
@@ -190,7 +189,7 @@ void font_set_tint(unsigned int rgb);
 void font_set_face(int font);
 void font_set_mode(int code);
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 
 enum {
     MENU_LIST_ITEM_SCALED_SPRITE = 0,

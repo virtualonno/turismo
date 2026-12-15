@@ -1,5 +1,5 @@
     PadState *p = pad;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int btn;
     int mask;
     int i;
@@ -34,6 +34,7 @@
                     btn |= PAD_BTN_L1;
                 }
             }
+            /* fallthrough */
         default:
             pad_buttons_update(pad, btn);
             break;

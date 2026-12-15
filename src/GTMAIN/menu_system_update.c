@@ -7,11 +7,7 @@
 extern int blink_pattern;
 extern const char menu_escape_debug[20];
 int menu_call_callback(int (*fn)(void));
-int menu_stack_pop(void);
-int menu_poll_pads();
 void menu_slide_start(signed char slide);
-void menu_step_slide_transition(void);
-void kanji_disable(void);
 
 /* One frame of the running menu: steps the slide and the blink phases, runs the top
    screen's update and acts on the stack action it returns. */
@@ -73,7 +69,7 @@ int menu_system_update(void)
         switch (action) {
         case MENU_ACTION_STAY:
             flags = *(char *)&screen->flags;
-            trig = menu->pad[0].trig;
+            trig = menu->controllers[0].trig;
             result = 1;
             if (flags != 1) {
                 return result;
@@ -96,7 +92,7 @@ int menu_system_update(void)
             break;
         case MENU_ACTION_ESCAPE:
             menu->exiting = 1;
-            printf((int)menu_escape_debug);
+            printf((char *)menu_escape_debug);
             result = 1;
             return result;
         case MENU_ACTION_POP:
@@ -148,12 +144,11 @@ int menu_screen_noop(void)
 extern short kanji_cache_rect[4];
 extern char g_gtmain_shared_kanji_cache[0x830];
 asm("\t.extern\tg_gtmain_shared_kanji_cache, 0x830\n");
-void glyph_cache_reset();
 
 void kanji_cache_flush(void)
 {
     if (kanji_enabled) {
-        glyph_cache_flush(g_gtmain_shared_kanji_cache);
+        glyph_cache_flush((struct MenuGlyphCache *)g_gtmain_shared_kanji_cache);
     }
 }
 
@@ -161,13 +156,13 @@ void kanji_cache_init(void)
 {
     struct TextureCache *cache;
 
-    cache = (struct TextureCache *)g_gtmain_shared_kanji_cache;
+    cache = (struct TextureCache *)(void *)g_gtmain_shared_kanji_cache;
     glyph_cache_reset(cache);
-    ((struct TextureCache *)g_gtmain_shared_kanji_cache)->next = ((struct TextureCache *)g_gtmain_shared_kanji_cache)->pool;
-    ((struct TextureCache *)g_gtmain_shared_kanji_cache)->entries = ((struct TextureCache *)g_gtmain_shared_kanji_cache)->pool;
-    cache->pixels = ((struct TextureCache *)g_gtmain_shared_kanji_cache)->pool + sizeof(cache->pool);
-    ((struct TextureCache *)g_gtmain_shared_kanji_cache)->clut = 0x114;
-    ((struct TextureCache *)g_gtmain_shared_kanji_cache)->tpage = 0x220;
-    glyph_cache_set_rect((struct Tex *)cache, (struct Rect *)kanji_cache_rect);
-    ((struct TextureCache *)g_gtmain_shared_kanji_cache)->color = 0x02c0c0c0;
+    ((struct TextureCache *)(void *)g_gtmain_shared_kanji_cache)->next = ((struct TextureCache *)(void *)g_gtmain_shared_kanji_cache)->pool;
+    ((struct TextureCache *)(void *)g_gtmain_shared_kanji_cache)->entries = ((struct TextureCache *)(void *)g_gtmain_shared_kanji_cache)->pool;
+    cache->pixels = ((struct TextureCache *)(void *)g_gtmain_shared_kanji_cache)->pool + sizeof(cache->pool);
+    ((struct TextureCache *)(void *)g_gtmain_shared_kanji_cache)->clut = 0x114;
+    ((struct TextureCache *)(void *)g_gtmain_shared_kanji_cache)->tpage = 0x220;
+    glyph_cache_set_rect((struct MenuGlyphCache *)cache, (struct GlyphVramRect *)kanji_cache_rect);
+    ((struct TextureCache *)(void *)g_gtmain_shared_kanji_cache)->color = 0x02c0c0c0;
 }

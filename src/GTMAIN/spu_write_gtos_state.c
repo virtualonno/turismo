@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libspu.h>
 #include "gtos_state.h"
@@ -5,10 +6,10 @@
 #include "psx_hw.h"
 void spu_set_transfer_mode(int mode);
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern int g_gtmain_us_vsync_tick_count;
 #define TICK_COUNT g_gtmain_us_vsync_tick_count
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern int g_gtmain_eu_vsync_tick_count;
 #define TICK_COUNT g_gtmain_eu_vsync_tick_count
 #else
@@ -26,7 +27,7 @@ void gtosExit(GtosSpuState *state)
     state->checksum = calc_edc((void *)state, offsetof(GtosSpuState, checksum));
     i = 0;
     do {
-        short *voice = (volatile short *)(SPU_REG_BASE + (i * SPU_VREG_COUNT * sizeof(short)));
+        short *voice = (short *)(SPU_REG_BASE + (i * SPU_VREG_COUNT * sizeof(short)));
         ++i;
         voice[SPU_VREG_VOL_R] = 0;
         voice[SPU_VREG_VOL_L] = 0;

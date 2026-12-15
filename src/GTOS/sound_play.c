@@ -1,6 +1,7 @@
+#include "gt_config.h"
 #include "spu_voice.h"
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 #include "inst_bank.h"
 #include "gt_sound.h"
 

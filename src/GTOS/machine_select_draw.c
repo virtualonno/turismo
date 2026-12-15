@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_spec.h"
 #include "menu_list.h"
 #include "texture_sprite.h"
@@ -5,22 +6,22 @@
 
 typedef struct Choice Choice;
 
-extern TextureSprite g_gtos_arcade_maker_logo_sprites[];
+extern TextureSprite g_gtos_arcade_maker_logo_sprites[21];
 
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
 /* Keep int shade here: unsigned char parameter adds andi 0xff at both call sites. */
 void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shade);
-int draw_spaced_text(int ot, int x, int y, int text, int spacing);
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade, int highlight, int from_left, int below);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern char g_gtos_us_change_color_label[];
 #define CHANGE_COLOR_TEXT g_gtos_us_change_color_label
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern char g_gtos_eu_change_color_label[];
 #define CHANGE_COLOR_TEXT g_gtos_eu_change_color_label
 #else

@@ -6,12 +6,13 @@
 #include "gtmenu_internal.h"
 
 extern unsigned char g_gtmenu_glyph_vram_clear_buf[];
-extern unsigned short k_gtmenu_grayscale_clut16[];
+extern unsigned short k_gtmenu_grayscale_clut16[16];
 void glyph_cache_init(MenuGlyphCache *cache);
 
 void init_kanji_vram_cache(RECT *rect, unsigned int clut_xy)
 {
     struct MenuBoundingRect clut_r, tex_r, page_rect;
+    /* kept: unpinning lets GCC 2.7.2 alias analysis hoist stack clut_r.y load above cache stores. */
     register KanjiVramCacheBuf *tb __asm__("$6");
     KanjiVramCacheBuf *tb_arg;
     unsigned short cx;
@@ -32,9 +33,11 @@ void init_kanji_vram_cache(RECT *rect, unsigned int clut_xy)
     tb = &g_gtmenu_glyph_cache_state;
     cx = clut_r.x;
     tb_arg = tb;
+    /* kept: stops GCC 2.7.2 CSE from folding tb_arg back into tb ($a2). */
     __asm__("" : "=r"(tb_arg) : "0"(tb_arg));
     data = tb->data;
     tb->cache.next = data;
+    /* kept: pins cx load ahead of entry_pool/pixels stores in GCC 2.7.2 sched2. */
     __asm__("" : "=r"(data) : "0"(data), "r"(cx));
     tb->cache.entry_pool = data;
     tb->cache.pixels = data + 8192;

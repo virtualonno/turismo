@@ -1,9 +1,11 @@
+#include "gt_config.h"
+#include "region.h"
 #include "mc_screen_core.inc"
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 #include "mc_file_setup.inc"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 /* Western memory-card setups: the file, title and callbacks of a game-data, setting or replay
    save or load, and of loading a replay as a ghost. */
 #include <sys/types.h>
@@ -20,11 +22,7 @@ void mc_setup_game_data(int is_load, void (*vsync_func)(void), void (*draw_func)
     gtos_mc_op_state.blocks = 5;
     gtos_mc_op_state.mode = MC_MODE_GAME;
     gtos_mc_op_state.is_load = is_load;
-#ifdef VERSION_US
-    gtos_mc_op_state.filename = "BASCUS-94194GT";
-#else
-    gtos_mc_op_state.filename = "BESCES-00984GT";
-#endif
+    gtos_mc_op_state.filename = SAVE_PRODUCT_CODE;
     strcpy(gtos_mc_op_state.title,
            "\xa3\xc7\xa3\xd4\xa1\xa1\xa3\xe7\xa3\xe1\xa3\xed\xa3\xe5\xa1\xa1\xa3\xe4\xa3\xe1\xa3\xf4\xa3\xe1");
     gtos_mc_op_state.draw_func = (int)draw_func;
@@ -37,11 +35,7 @@ void mc_setup_setting(void (*vsync_func)(void), int is_load)
     gtos_mc_op_state.blocks = 2;
     gtos_mc_op_state.mode = MC_MODE_SETTING;
     gtos_mc_op_state.is_load = is_load;
-#ifdef VERSION_US
-    gtos_mc_op_state.filename = "BASCUS-94194CS";
-#else
-    gtos_mc_op_state.filename = "BESCES-00984CS";
-#endif
+    gtos_mc_op_state.filename = SAVE_SETTING_CODE;
     strcpy(gtos_mc_op_state.title,
            "\xa3\xc7\xa3\xd4\xa1\xa1\xa3\xf3\xa3\xe5\xa3\xf4\xa3\xf4\xa3\xe9\xa3\xee\xa3\xe7\xa1\xa1\xa3\xe4\xa3\xe1\xa3\xf4\xa3\xe1");
     g_gtos_mc_busy_vsync_cb = (int)vsync_func;
@@ -57,11 +51,7 @@ void mc_setup_ghost_load(void (*vsync_func)(void), void (*draw_func)(int, int, i
     gtos_mc_op_state.mode = MC_MODE_REPLAY;
     gtos_mc_op_state.is_load = 1;
     gtos_mc_op_state.draw_func = (int)draw_func;
-#ifdef VERSION_US
-    gtos_mc_op_state.filename = "BASCUS-94194RT";
-#else
-    gtos_mc_op_state.filename = "BESCES-00984RT";
-#endif
+    gtos_mc_op_state.filename = SAVE_REPLAY_CODE;
     strcpy(gtos_mc_op_state.title,
            "\xa3\xc7\xa3\xd4\xa1\xa1\xa3\xf2\xa3\xe5\xa3\xf0\xa3\xec\xa3\xe1\xa3\xf9\xa1\xa1\xa3\xe4\xa3\xe1\xa3\xf4\xa3\xe1");
     rule = "==================================================================\n";
@@ -86,11 +76,7 @@ void mc_setup_replay_load(void (*vsync_func)(void), void (*draw_func)(int, int, 
     gtos_mc_op_state.mode = MC_MODE_REPLAY;
     gtos_mc_op_state.is_load = 1;
     gtos_mc_op_state.draw_func = (int)draw_func;
-#ifdef VERSION_US
-    gtos_mc_op_state.filename = "BASCUS-94194RT";
-#else
-    gtos_mc_op_state.filename = "BESCES-00984RT";
-#endif
+    gtos_mc_op_state.filename = SAVE_REPLAY_CODE;
     strcpy(gtos_mc_op_state.title,
            "\xa3\xc7\xa3\xd4\xa1\xa1\xa3\xf2\xa3\xe5\xa3\xf0\xa3\xec\xa3\xe1\xa3\xf9\xa1\xa1\xa3\xe4\xa3\xe1\xa3\xf4\xa3\xe1");
     g_gtos_mc_busy_vsync_cb = (int)vsync_func;
@@ -106,11 +92,7 @@ void mc_setup_replay_save(int size, int replay_op, int car_id, int course, int r
     gtos_mc_op_state.buf = g_gtos_mc_save_area;
     gtos_mc_op_state.mode = MC_MODE_REPLAY;
     gtos_mc_op_state.is_load = 0;
-#ifdef VERSION_US
-    gtos_mc_op_state.filename = "BASCUS-94194RT";
-#else
-    gtos_mc_op_state.filename = "BESCES-00984RT";
-#endif
+    gtos_mc_op_state.filename = SAVE_REPLAY_CODE;
     gtos_mc_op_state.draw_func = (int)draw_func;
     strcpy(gtos_mc_op_state.title,
            "\xa3\xc7\xa3\xd4\xa1\xa1\xa3\xf2\xa3\xe5\xa3\xf0\xa3\xec\xa3\xe1\xa3\xf9\xa1\xa1\xa3\xe4\xa3\xe1\xa3\xf4\xa3\xe1");

@@ -1,17 +1,18 @@
 /* Western pit-menu descriptor records following g_pitmenu_lang_uv
  * (Japan holds them in gtmain_jp_strings). */
 
+#include "gt_config.h"
 #include "gt_screen_descriptor.h"
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-int race_menu_root_update();
-int race_menu_root_init();
-int race_menu_root_exit();
-int race_menu_exit_update();
-int race_menu_exit_init();
-int menu_screen_noop();
-int race_menu_root_draw();
-int race_menu_exit_draw();
+#if GT_LOCALE_WEST
+int race_menu_root_update(void);
+int race_menu_root_init(void);
+int race_menu_root_exit(void);
+int race_menu_exit_update(void);
+int race_menu_exit_init(void);
+int menu_screen_noop(void);
+int race_menu_root_draw(void);
+int race_menu_exit_draw(void);
 
 static int s_gtmain_west_pit_records_pad = 0;
 

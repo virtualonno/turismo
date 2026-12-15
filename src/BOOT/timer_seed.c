@@ -1,4 +1,5 @@
-#if defined(VERSION_US) || defined(VERSION_EU)
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 #include "psx_hw.h"
 
 unsigned int timer_seed_west(void)

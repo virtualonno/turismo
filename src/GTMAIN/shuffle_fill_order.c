@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "psx_hw.h"
 
@@ -21,6 +22,6 @@ void fill_random_order(unsigned char *order, int count)
         order[n++] = pick;
     }
 }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 
 #endif

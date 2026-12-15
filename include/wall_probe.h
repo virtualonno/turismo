@@ -6,10 +6,10 @@
 typedef struct WallProbe {
     int x0;
     int z0;
-    int after_start_padding;
+    int y0;
     int x1;
     int z1;
-    int after_end_padding;
+    int y1;
     int dist;
     short hit_x;
     short hit_z;

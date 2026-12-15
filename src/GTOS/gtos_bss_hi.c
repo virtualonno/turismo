@@ -1,4 +1,5 @@
 /* High .bss globals. */
+#include "gt_config.h"
 #include "bss_layout.h"
 
 union GtosPrimaryGpuPktPool {
@@ -13,7 +14,7 @@ BSS_ASSERT(sizeof(struct BssGpuQueueEntry[4]) == 0x180);
 BSS_ASSERT(sizeof(struct BssSpuReqQueue) == 20);
 BSS_ASSERT(sizeof(union GtosPrimaryGpuPktPool) == 0x10000);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 struct GtosHiBssWest {
     char g_gtos_loc_strings_buf[0xa];
     char k_gtos_mc_title_save_replay_jp[0x14];
@@ -157,7 +158,7 @@ struct GtosHiBssWest {
     char g_gtos_menu_bg_scroll_flag[0x3e];
     int g_gtos_carcade_p2_stage_buf;
     int g_gtos_carcade_p1_stage_buf;
-    unsigned char bss_padding_1[0x8];
+    unsigned char pad_1[0x8];
     char g_gtos_arcade_bonus_course_sprs[0x30];
     unsigned char g_gtos_arcade_mode_banner_sprs[0x30];
     char g_gtos_arcade_course_sprs[0x80];
@@ -176,7 +177,7 @@ struct GtosHiBssWest {
     signed char g_gtos_menu_cmd_gear_p2;
     unsigned char g_gtos_menu_cmd_course[0x3];
     int g_gtos_arcade_file_archive;
-    unsigned char bss_padding_2[0xc];
+    unsigned char pad_2[0xc];
     unsigned char g_gtos_carcade_slots[0xa0];
     char g_gtos_localized_course_str_buf[0x63];
     char g_demo_title_str[0xaf];
@@ -229,14 +230,14 @@ struct GtosHiBssWest {
     char g_gtos_car_sel_p2_stats[0x10];
     signed char g_gtos_car_sel_img_slot;
     signed char g_gtos_car_sel_p2_img_slot;
-    unsigned char bss_padding_3[0xe];
+    unsigned char pad_3[0xe];
     char g_gtos_car_sel_p1_stats[0x10];
     signed char g_gtos_us_versus_p1_ready_flag;
     signed char g_gtos_us_versus_p2_ready_flag;
-    unsigned char bss_padding_4[0x2];
+    unsigned char pad_4[0x2];
     char g_gtos_active_options_ptr[0x4];
     int g_gtos_eu_replay_launch_flag;
-    unsigned char bss_padding_5[0x4];
+    unsigned char pad_5[0x4];
     void *g_gtos_us_replay_work_buf_ptr;
     unsigned char g_gtos_us_replay_header_ptr[0xc];
     char g_gtos_replay_title_buf[0x125];
@@ -307,19 +308,19 @@ struct GtosHiBssWest {
     unsigned char g_gtos_default_part_mask_3;
     void *g_cd_last_cmd_param;
     unsigned char g_cd_last_cmd_code;
-    unsigned char bss_padding_6[0x3];
+    unsigned char pad_6[0x3];
     int g_gtos_eu_cd_last_status;
-    unsigned char bss_padding_7[0x4];
+    unsigned char pad_7[0x4];
     int g_gtos_frame_vsync_cb;
     int g_gtos_frame_vsync_count;
     void *g_gtos_frame_loop_desc;
     int g_gtos_frame_total_vsyncs;
     int g_gtos_mdec_work_ptr;
-    unsigned char bss_padding_8[0xc];
+    unsigned char pad_8[0xc];
     unsigned char g_gtos_cd_toc_info[0xd0];
     char g_gtos_font_state[0x8];
     unsigned short g_gtos_font_base_clut;
-    unsigned char bss_padding_9[0x2];
+    unsigned char pad_9[0x2];
     unsigned char g_gtos_font_color_code[0x2];
     char g_gtos_font_color_rgb_hi[0x1];
     unsigned char g_gtos_font_prim_code[0x1];
@@ -332,25 +333,25 @@ struct GtosHiBssWest {
     unsigned int g_gtos_cd_read_rem_bytes;
     int g_gtos_cd_read_cur_lba;
     void *g_gtos_cd_read_dst_ptr;
-    unsigned char bss_padding_10[0x4];
+    unsigned char pad_10[0x4];
     int g_gpu_pkt_pool_size;
     void *g_gpu_pkt_ptr;
     void *g_gpu_pkt_end;
-    unsigned char bss_padding_11[0x4];
+    unsigned char pad_11[0x4];
     char g_gpu_pkt_bases[0x8];
     int g_gpu_pkt_buf_idx;
-    unsigned char bss_padding_12[0x4];
+    unsigned char pad_12[0x4];
     unsigned char g_disp_state[0xfc];
     int g_gtmain_active_draw_buf_idx;
-    unsigned char g_gtos_draw_buf_pad_0[0x4];
-    unsigned char g_gtos_draw_buf_pad_1[0xc];
+    unsigned char pad_31[0x4];
+    unsigned char pad_32[0xc];
     unsigned char g_ot_pool_state[0x14];
-    int k_gtmain_footer_choice_right_rect;
+    int g_gtos_xa_cur_lba;
     int g_gtos_xa_interleave_mask;
-    int k_gtmain_footer_backdrop_rect;
+    int g_gtos_xa_start_lba;
     int g_gtos_xa_track_end_lba;
-    int k_gtmain_transmission_left_rect;
-    unsigned char bss_padding_13[0x8];
+    int g_gtos_xa_filter_mode;
+    unsigned char pad_13[0x8];
     char g_iso_sector_buf[0x800];
     char g_gtos_cd_cached_dir_path[0x80];
     unsigned char g_gtos_mc_event_handles[0x24];
@@ -364,7 +365,7 @@ struct GtosHiBssWest {
     unsigned char sdk_waitTime[0xc];
     char g_gtos_us_session_state_base[0x3d];
     unsigned char g_gtos_us_selected_language;
-    unsigned char bss_padding_14[0x1];
+    unsigned char pad_14[0x1];
     unsigned char g_gtos_us_boot_resume_target;
     char g_gtos_save_game_ram[0x61fc];
     char g_gtmain_arcade_records_bss[0x140];
@@ -374,40 +375,40 @@ struct GtosHiBssWest {
     char g_gtos_us_options_struct_buf[0xf];
     unsigned char g_gtos_bgm_volume_level;
     unsigned char g_gtos_sfx_volume_level;
-    unsigned char bss_padding_15[0x19];
+    unsigned char pad_15[0x19];
     char g_gtos_us_ctrl_profiles_buf[0x62];
     int g_gtos_save_game_edc;
-    unsigned char bss_padding_16[0xc];
+    unsigned char pad_16[0xc];
     char g_gtos_us_menu_entered_flag;
     signed char g_gtos_exec_arcade_mode;
-    unsigned char bss_padding_17[0x2];
+    unsigned char pad_17[0x2];
     signed char g_gtos_exec_course_id;
     signed char g_gtos_exec_difficulty;
     unsigned short g_gtos_exec_p1_car_id;
     signed char g_gtos_exec_p1_car_color;
-    unsigned char bss_padding_18[0x1];
+    unsigned char pad_18[0x1];
     signed char g_gtos_exec_p1_gear_type;
     signed char g_gtos_exec_p1_drift_flag;
     unsigned short g_gtos_exec_p2_car_id;
     signed char g_gtos_exec_p2_car_color;
-    unsigned char bss_padding_19[0x1];
+    unsigned char pad_19[0x1];
     signed char g_gtos_exec_p2_gear_type;
     signed char g_gtos_exec_p2_drift_flag;
-    unsigned char bss_padding_20[0xb6];
+    unsigned char pad_20[0xb6];
     int g_gtos_frame_lcg_rng_seed;
-    unsigned char bss_padding_21[0x20];
+    unsigned char pad_21[0x20];
     unsigned char replays[0x194];
     unsigned short g_gtos_replay_hdr_course_id;
-    unsigned char bss_padding_22[0xa];
+    unsigned char pad_22[0xa];
     unsigned short g_gtos_replay_hdr_car_id;
-    unsigned char bss_padding_23[0xc2];
+    unsigned char pad_23[0xc2];
     unsigned char g_gtos_replay_hdr_event_id;
     unsigned char g_gtos_replay_hdr_test_idx;
-    unsigned char bss_padding_24[0xca];
+    unsigned char pad_24[0xca];
     unsigned char g_gtos_replay_hdr_exec_mode;
     unsigned char g_gtos_replay_hdr_game_mode;
     unsigned char g_gtos_replay_hdr_special_id;
-    unsigned char bss_padding_25[0x2021];
+    unsigned char pad_25[0x2021];
     unsigned char ghost_replay[0x93a8];
     char g_gtos_us_shared_scratch_buf[0x9800];
     char g_gtos_carcade_hdr_buf[0x1000];
@@ -426,18 +427,18 @@ struct GtosHiBssWest {
     char g_gtos_gpu_pkt_pool1[0x10000];
     char g_gtos_eu_mc_save_area[0x1f000];
     char g_gtos_mc_op_ctx[0x4];
-    unsigned char g_gtos_mc_op_state_pad_0[0x4];
+    unsigned char pad_33[0x4];
     char g_gtos_us_mc_op_mode;
     char g_gtos_us_mc_op_is_load;
-    unsigned char bss_padding_26[0x2];
-    unsigned char g_gtos_mc_op_state_pad_1[0x46];
+    unsigned char pad_26[0x2];
+    unsigned char pad_34[0x46];
     unsigned char g_gtos_mc_op_replay_size[0x6];
     int g_gtmain_mc_replay_submode;
-    unsigned char bss_padding_27[0x9];
+    unsigned char pad_27[0x9];
     char g_gtos_us_mc_op_allow_cancel;
-    unsigned char bss_padding_28[0x446];
+    unsigned char pad_28[0x446];
     int g_gtos_mc_draw_cb;
-    unsigned char bss_padding_29[0x1b50];
+    unsigned char pad_29[0x1b50];
     char g_gtmain_shared_kanji_cache[0x830];
     char g_gtmain_shared_kanji_cache_end[0x6f04];
     unsigned char crt_ctor_list__[0xc];
@@ -486,7 +487,7 @@ struct GtosHiBssJp {
     unsigned char g_gtos_arcade_jp_class_sprs[0x30];
     int g_gtos_carcade_p2_stage_buf;
     int g_gtos_carcade_p1_stage_buf;
-    unsigned char bss_padding_1[0x8];
+    unsigned char pad_1[0x8];
     char g_gtos_arcade_bonus_course_sprs[0x30];
     unsigned char g_gtos_arcade_mode_banner_sprs[0x30];
     char g_gtos_arcade_course_sprs[0x80];
@@ -505,7 +506,7 @@ struct GtosHiBssJp {
     signed char g_gtos_menu_cmd_gear_p2;
     unsigned char g_gtos_menu_cmd_course[0x3];
     int g_gtos_arcade_file_archive;
-    unsigned char bss_padding_2[0xc];
+    unsigned char pad_2[0xc];
     unsigned char g_gtos_preview_movie_ctx[0x50];
     char g_gtos_preview_movie_ring_q[0x10];
     unsigned char g_gtos_eu_transition_active_flag[0x1];
@@ -522,11 +523,11 @@ struct GtosHiBssJp {
     char g_gtos_car_sel_p2_stats[0x10];
     signed char g_gtos_car_sel_img_slot;
     signed char g_gtos_car_sel_p2_img_slot;
-    unsigned char bss_padding_3[0xe];
+    unsigned char pad_3[0xe];
     char g_gtos_car_sel_p1_stats[0x10];
     signed char g_gtos_car_sel_step_p1;
     signed char g_gtos_car_sel_step_p2;
-    unsigned char bss_padding_4[0xe];
+    unsigned char pad_4[0xe];
     char g_gtos_menu_ctx_storage[0x100];
     char g_gtos_menu_stack_depth[0xa];
     unsigned char g_gtos_menu_viewport_w[0x2];
@@ -537,10 +538,10 @@ struct GtosHiBssJp {
     char g_gtos_options_ptr[0x4];
     int g_gtos_eu_replay_launch_flag;
     unsigned short g_gtmain_ui_font_clut_id;
-    unsigned char bss_padding_5[0x2];
+    unsigned char pad_5[0x2];
     void *g_gtos_replay_header_ptr;
     void *g_gtos_replay_card_buf_ptr;
-    unsigned char bss_padding_6[0x8];
+    unsigned char pad_6[0x8];
     char g_gtos_replay_title_buf[0x24];
     int g_gtos_current_car_setting_ptr;
     int g_gtmain_jp_owned_parts_ptr;
@@ -550,23 +551,23 @@ struct GtosHiBssJp {
     unsigned char g_gtos_default_part_mask_3;
     void *g_cd_last_cmd_param;
     unsigned char g_cd_last_cmd_code;
-    unsigned char bss_padding_7[0x3];
+    unsigned char pad_7[0x3];
     int g_gtos_eu_cd_last_status;
-    unsigned char bss_padding_8[0x4];
+    unsigned char pad_8[0x4];
     int g_gtos_frame_vsync_cb;
     int g_gtos_frame_vsync_count;
     void *g_gtos_frame_loop_desc;
     int g_gtos_frame_total_vsyncs;
     int g_gtos_mdec_work_ptr;
-    unsigned char bss_padding_9[0xc];
+    unsigned char pad_9[0xc];
     unsigned char g_gtos_cd_toc_info[0xcc];
     unsigned int g_gtos_cd_read_rem_bytes;
     int g_gtos_cd_read_cur_lba;
     void *g_gtos_cd_read_dst_ptr;
-    unsigned char bss_padding_10[0x8];
+    unsigned char pad_10[0x8];
     char g_gtos_font_state[0x8];
     unsigned short g_gtos_font_base_clut;
-    unsigned char bss_padding_11[0x2];
+    unsigned char pad_11[0x2];
     unsigned char g_gtos_font_color_code[0x2];
     char g_gtos_font_color_rgb_hi[0x1];
     unsigned char g_gtos_font_prim_code[0x1];
@@ -579,22 +580,22 @@ struct GtosHiBssJp {
     int g_gpu_pkt_pool_size;
     void *g_gpu_pkt_ptr;
     void *g_gpu_pkt_end;
-    unsigned char bss_padding_12[0x4];
+    unsigned char pad_12[0x4];
     char g_gpu_pkt_bases[0x8];
     int g_gpu_pkt_buf_idx;
-    unsigned char bss_padding_13[0x4];
+    unsigned char pad_13[0x4];
     unsigned char g_disp_state[0xfc];
     int g_gtmain_active_draw_buf_idx;
-    unsigned char g_gtos_draw_buf_pad_0[0x4];
-    unsigned char g_gtos_draw_buf_pad_1[0xc];
+    unsigned char pad_31[0x4];
+    unsigned char pad_32[0xc];
     unsigned char g_ot_pool_state[0x20];
     char g_iso_sector_buf[0x800];
     char g_gtos_cd_cached_dir_path[0x7c];
-    int k_gtmain_footer_choice_right_rect;
+    int g_gtos_xa_cur_lba;
     int g_gtos_xa_interleave_mask;
-    int k_gtmain_footer_backdrop_rect;
+    int g_gtos_xa_start_lba;
     int g_gtos_xa_track_end_lba;
-    int k_gtmain_transmission_left_rect;
+    int g_gtos_xa_filter_mode;
     unsigned char g_gtos_mc_event_handles[0x24];
     int g_gtos_session_vsync_ticks;
     int g_gtos_global_vsync_ticks;
@@ -608,7 +609,7 @@ struct GtosHiBssJp {
     unsigned char gtos_state[0x3d];
     unsigned char g_gtos_demo_replay_idx;
     char g_gtos_title_next_action;
-    unsigned char bss_padding_14[0x1];
+    unsigned char pad_14[0x1];
     char g_gtos_save_game_ram[0x61fc];
     char g_gtmain_arcade_records_bss[0x140];
     char g_gtos_arcade_tt_records[0x5a0];
@@ -616,35 +617,35 @@ struct GtosHiBssJp {
     char g_gtos_arcade_clear_badges[0x48];
     char g_gtos_pad_cfg_profiles[0x64];
     int g_gtos_save_game_edc;
-    unsigned char bss_padding_15[0xc];
+    unsigned char pad_15[0xc];
     char g_gtos_exec_launch_kind;
     signed char g_gtos_exec_arcade_mode;
-    unsigned char bss_padding_16[0x2];
+    unsigned char pad_16[0x2];
     signed char g_gtos_exec_course_id;
     signed char g_gtos_exec_difficulty;
     unsigned short g_gtos_exec_p1_car_id;
     signed char g_gtos_exec_p1_car_color;
-    unsigned char bss_padding_17[0x1];
+    unsigned char pad_17[0x1];
     signed char g_gtos_exec_p1_gear_type;
     signed char g_gtos_exec_p1_drift_flag;
     unsigned short g_gtos_exec_p2_car_id;
     signed char g_gtos_exec_p2_car_color;
-    unsigned char bss_padding_18[0x1];
+    unsigned char pad_18[0x1];
     signed char g_gtos_exec_p2_gear_type;
     signed char g_gtos_exec_p2_drift_flag;
-    unsigned char bss_padding_19[0xd6];
+    unsigned char pad_19[0xd6];
     unsigned char replays[0x194];
     unsigned short g_gtos_replay_hdr_course_id;
-    unsigned char bss_padding_20[0xa];
+    unsigned char pad_20[0xa];
     unsigned short g_gtos_replay_hdr_car_id;
-    unsigned char bss_padding_21[0xc2];
+    unsigned char pad_21[0xc2];
     unsigned char g_gtos_replay_hdr_event_id;
     unsigned char g_gtos_replay_hdr_test_idx;
-    unsigned char bss_padding_22[0xca];
+    unsigned char pad_22[0xca];
     unsigned char g_gtos_replay_hdr_exec_mode;
     unsigned char g_gtos_replay_hdr_game_mode;
     unsigned char g_gtos_replay_hdr_special_id;
-    unsigned char bss_padding_23[0x2021];
+    unsigned char pad_23[0x2021];
     unsigned char ghost_replay[0x83a8];
     char g_gtos_jp_shared_scratch_buf[0x9800];
     char g_gtos_carcade_hdr_buf[0x1000];
@@ -654,7 +655,7 @@ struct GtosHiBssJp {
     char g_gtos_arcade_archive_buf[0x200];
     unsigned char g_gtos_demo_replay_dir[0x38];
     int g_gtos_arcade_archive_size;
-    unsigned char bss_padding_24[0x65c4];
+    unsigned char pad_24[0x65c4];
     char g_gtos_intro_movie_ring_pool[0x99000];
     char g_gtos_p1_car_model_buf[0x6000];
     char g_gtos_p2_car_model_buf[0x6000];
@@ -667,7 +668,7 @@ struct GtosHiBssJp {
     char g_gtos_mc_op_ctx[0x8];
     char g_gtmain_mc_file_category;
     char g_gtmain_mc_load_mode_flag;
-    unsigned char bss_padding_25[0x48];
+    unsigned char pad_25[0x48];
     unsigned char g_gtos_mc_op_replay_size[0x6];
     char g_gtmain_mc_replay_submode;
     unsigned char g_gtos_mc_op_exec_mode[0x1];
@@ -677,9 +678,9 @@ struct GtosHiBssJp {
     int g_gtos_mc_op_best_time;
     unsigned char g_gtos_mc_op_run_mode[0x1];
     char g_gtos_mc_op_allow_cancel;
-    unsigned char bss_padding_26[0x446];
+    unsigned char pad_26[0x446];
     int g_gtos_mc_draw_cb;
-    unsigned char bss_padding_27[0x1b50];
+    unsigned char pad_27[0x1b50];
     char g_gtmain_shared_kanji_cache[0x830];
     char g_gtmain_shared_kanji_cache_end[0x6f00];
     unsigned char crt_ctor_list__[0xc];
@@ -711,8 +712,8 @@ BSS_ASSERT(BSS_OFFSETOF(struct GtosHiBssJp, g_gtmain_shared_kanji_cache_end) == 
 static struct GtosHiBssJp s_gtos_hi_bss;
 #endif
 
+#if GT_LOCALE_US
 asm(
-#ifdef VERSION_US
     "\t.globl\tg_gtos_loc_strings_buf\ng_gtos_loc_strings_buf = s_gtos_hi_bss\n"
     "\t.globl\tg_gtos_localized_text_buf\ng_gtos_localized_text_buf = g_gtos_loc_strings_buf\n"
     "\t.globl\tk_gtos_mc_title_save_replay_jp\nk_gtos_mc_title_save_replay_jp = s_gtos_hi_bss + 0xa\n"
@@ -1057,11 +1058,11 @@ asm(
     "\t.globl\tg_gtos_draw_buf_pad_0\ng_gtos_draw_buf_pad_0 = s_gtos_hi_bss + 0x3270\n"
     "\t.globl\tg_gtos_draw_buf_pad_1\ng_gtos_draw_buf_pad_1 = s_gtos_hi_bss + 0x3274\n"
     "\t.globl\tg_ot_pool_state\ng_ot_pool_state = s_gtos_hi_bss + 0x3280\n"
-    "\t.globl\tk_gtmain_footer_choice_right_rect\nk_gtmain_footer_choice_right_rect = s_gtos_hi_bss + 0x3294\n"
+    "\t.globl\tg_gtos_xa_cur_lba\ng_gtos_xa_cur_lba = s_gtos_hi_bss + 0x3294\n"
     "\t.globl\tg_gtos_xa_interleave_mask\ng_gtos_xa_interleave_mask = s_gtos_hi_bss + 0x3298\n"
-    "\t.globl\tk_gtmain_footer_backdrop_rect\nk_gtmain_footer_backdrop_rect = s_gtos_hi_bss + 0x329c\n"
+    "\t.globl\tg_gtos_xa_start_lba\ng_gtos_xa_start_lba = s_gtos_hi_bss + 0x329c\n"
     "\t.globl\tg_gtos_xa_track_end_lba\ng_gtos_xa_track_end_lba = s_gtos_hi_bss + 0x32a0\n"
-    "\t.globl\tk_gtmain_transmission_left_rect\nk_gtmain_transmission_left_rect = s_gtos_hi_bss + 0x32a4\n"
+    "\t.globl\tg_gtos_xa_filter_mode\ng_gtos_xa_filter_mode = s_gtos_hi_bss + 0x32a4\n"
     "\t.globl\tg_iso_sector_buf\ng_iso_sector_buf = s_gtos_hi_bss + 0x32b0\n"
     "\t.globl\tg_gtos_cd_cached_dir_path\ng_gtos_cd_cached_dir_path = s_gtos_hi_bss + 0x3ab0\n"
     "\t.globl\tg_gtos_mc_event_handles\ng_gtos_mc_event_handles = s_gtos_hi_bss + 0x3b30\n"
@@ -1149,7 +1150,9 @@ asm(
     "\t.globl\tg_gtmain_shared_kanji_cache_end\ng_gtmain_shared_kanji_cache_end = s_gtos_hi_bss + 0x1338dc\n"
     "\t.globl\t__CTOR_LIST__\n__CTOR_LIST__ = s_gtos_hi_bss + 0x13a7e0\n"
     "\t.globl\t__DTOR_LIST__\n__DTOR_LIST__ = s_gtos_hi_bss + 0x13a7ec\n"
-#elif defined(VERSION_EU)
+);
+#elif GT_LOCALE_EU
+asm(
     "\t.globl\tg_gtos_loc_strings_buf\ng_gtos_loc_strings_buf = s_gtos_hi_bss\n"
     "\t.globl\tg_gtos_localized_text_buf\ng_gtos_localized_text_buf = g_gtos_loc_strings_buf\n"
     "\t.globl\tk_gtos_mc_title_save_replay_jp\nk_gtos_mc_title_save_replay_jp = s_gtos_hi_bss + 0xa\n"
@@ -1476,11 +1479,11 @@ asm(
     "\t.globl\tg_gtos_draw_buf_pad_0\ng_gtos_draw_buf_pad_0 = s_gtos_hi_bss + 0x3270\n"
     "\t.globl\tg_gtos_draw_buf_pad_1\ng_gtos_draw_buf_pad_1 = s_gtos_hi_bss + 0x3274\n"
     "\t.globl\tg_ot_pool_state\ng_ot_pool_state = s_gtos_hi_bss + 0x3280\n"
-    "\t.globl\tk_gtmain_footer_choice_right_rect\nk_gtmain_footer_choice_right_rect = s_gtos_hi_bss + 0x3294\n"
+    "\t.globl\tg_gtos_xa_cur_lba\ng_gtos_xa_cur_lba = s_gtos_hi_bss + 0x3294\n"
     "\t.globl\tg_gtos_xa_interleave_mask\ng_gtos_xa_interleave_mask = s_gtos_hi_bss + 0x3298\n"
-    "\t.globl\tk_gtmain_footer_backdrop_rect\nk_gtmain_footer_backdrop_rect = s_gtos_hi_bss + 0x329c\n"
+    "\t.globl\tg_gtos_xa_start_lba\ng_gtos_xa_start_lba = s_gtos_hi_bss + 0x329c\n"
     "\t.globl\tg_gtos_xa_track_end_lba\ng_gtos_xa_track_end_lba = s_gtos_hi_bss + 0x32a0\n"
-    "\t.globl\tk_gtmain_transmission_left_rect\nk_gtmain_transmission_left_rect = s_gtos_hi_bss + 0x32a4\n"
+    "\t.globl\tg_gtos_xa_filter_mode\ng_gtos_xa_filter_mode = s_gtos_hi_bss + 0x32a4\n"
     "\t.globl\tg_iso_sector_buf\ng_iso_sector_buf = s_gtos_hi_bss + 0x32b0\n"
     "\t.globl\tg_gtos_cd_cached_dir_path\ng_gtos_cd_cached_dir_path = s_gtos_hi_bss + 0x3ab0\n"
     "\t.globl\tg_gtos_mc_event_handles\ng_gtos_mc_event_handles = s_gtos_hi_bss + 0x3b30\n"
@@ -1581,7 +1584,9 @@ asm(
     "\t.globl\tg_gtos_eu_mc_complete_choice_str\ng_gtos_eu_mc_complete_choice_str = g_gtos_loc_strings_buf + 0x4c8\n"
     "\t.globl\tg_gtos_eu_mc_try_again_choice_str\ng_gtos_eu_mc_try_again_choice_str = g_gtos_loc_strings_buf + 0x562\n"
     "\t.globl\tg_gtos_eu_mc_overwrite_choice_str\ng_gtos_eu_mc_overwrite_choice_str = g_gtos_loc_strings_buf + 0x5d9\n"
+);
 #else
+asm(
     "\t.globl\tg_crt_main_argc\ng_crt_main_argc = s_gtos_hi_bss\n"
     "\t.globl\tg_crt_main_argv\ng_crt_main_argv = s_gtos_hi_bss + 0x4\n"
     "\t.globl\t_padFuncNextPort\n_padFuncNextPort = s_gtos_hi_bss + 0x10\n"
@@ -1697,11 +1702,11 @@ asm(
     "\t.globl\tg_ot_pool_state\ng_ot_pool_state = s_gtos_hi_bss + 0x870\n"
     "\t.globl\tg_iso_sector_buf\ng_iso_sector_buf = s_gtos_hi_bss + 0x890\n"
     "\t.globl\tg_gtos_cd_cached_dir_path\ng_gtos_cd_cached_dir_path = s_gtos_hi_bss + 0x1090\n"
-    "\t.globl\tk_gtmain_footer_choice_right_rect\nk_gtmain_footer_choice_right_rect = s_gtos_hi_bss + 0x110c\n"
+    "\t.globl\tg_gtos_xa_cur_lba\ng_gtos_xa_cur_lba = s_gtos_hi_bss + 0x110c\n"
     "\t.globl\tg_gtos_xa_interleave_mask\ng_gtos_xa_interleave_mask = s_gtos_hi_bss + 0x1110\n"
-    "\t.globl\tk_gtmain_footer_backdrop_rect\nk_gtmain_footer_backdrop_rect = s_gtos_hi_bss + 0x1114\n"
+    "\t.globl\tg_gtos_xa_start_lba\ng_gtos_xa_start_lba = s_gtos_hi_bss + 0x1114\n"
     "\t.globl\tg_gtos_xa_track_end_lba\ng_gtos_xa_track_end_lba = s_gtos_hi_bss + 0x1118\n"
-    "\t.globl\tk_gtmain_transmission_left_rect\nk_gtmain_transmission_left_rect = s_gtos_hi_bss + 0x111c\n"
+    "\t.globl\tg_gtos_xa_filter_mode\ng_gtos_xa_filter_mode = s_gtos_hi_bss + 0x111c\n"
     "\t.globl\tg_gtos_mc_event_handles\ng_gtos_mc_event_handles = s_gtos_hi_bss + 0x1120\n"
     "\t.globl\tg_gtos_session_vsync_ticks\ng_gtos_session_vsync_ticks = s_gtos_hi_bss + 0x1144\n"
     "\t.globl\tg_gtos_global_vsync_ticks\ng_gtos_global_vsync_ticks = s_gtos_hi_bss + 0x1148\n"
@@ -1778,5 +1783,5 @@ asm(
     "\t.globl\tg_gtmain_shared_kanji_cache_end\ng_gtmain_shared_kanji_cache_end = s_gtos_hi_bss + 0x132ec8\n"
     "\t.globl\t__CTOR_LIST__\n__CTOR_LIST__ = s_gtos_hi_bss + 0x139dc8\n"
     "\t.globl\t__DTOR_LIST__\n__DTOR_LIST__ = s_gtos_hi_bss + 0x139dd4\n"
-#endif
 );
+#endif

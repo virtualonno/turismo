@@ -28,7 +28,7 @@ void camera_update_course(RaceCamera *cam)
     int course_len;
     int type;
 
-    pressed = cam->pad->raw.trig;
+    pressed = cam->controller->raw.trig;
     car = cam->car;
     camera_cycle_car(cam, pressed);
     lap = car->phys.lap;

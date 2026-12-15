@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "car_setup.h"
@@ -10,13 +11,7 @@
 extern short g_gtmain_setup_brake_front;
 extern short g_gtmain_setup_brake_rear;
 extern unsigned char g_gtmain_setup_brake_item[];
-extern unsigned char k_gtmain_car_part_slot_offsets[];
-extern short g_gtmain_tune_active_part_id;
-extern char g_gtmain_tune_car_spec_ptr[];
 struct CarParts;
-extern struct CarParts *g_gtmain_tune_car_record_ptr;
-int car_db_section_ptr(int table);
-int setup_value_to_level(int min_val, int max_val, int value, int levels);
 
 int setup_load_brake(void)
 {
@@ -40,7 +35,7 @@ int setup_load_brake(void)
 }
 
 extern short g_gtmain_setup_boost_value;
-extern unsigned char setup_engine_items[];
+extern struct ScrollMenuItem setup_engine_items[2];
 
 int setup_load_turbo(void)
 {
@@ -55,34 +50,34 @@ int setup_load_turbo(void)
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
     index = *(unsigned short *)((unsigned char *)car + partOff) - 1;
     if (index >= 0) {
-        setup_engine_items[0] &= 0x1f;
+        ((unsigned char *)setup_engine_items)[0] &= 0x1f;
         value = car->wastegate - parts[index].wastegate_range.min + 1;
     } else {
-        setup_engine_items[0] |= 0x20;
+        ((unsigned char *)setup_engine_items)[0] |= 0x20;
     }
     g_gtmain_setup_boost_value = value;
     return 2;
 }
 
-extern char setup_ratio_labels[];
+extern char *setup_ratio_labels[7];
 struct SetupRatios;
 extern struct SetupRatios setup_ratios;
 
 struct MenuItems {
-    int lead_padding;
+    unsigned char pad_1[4];
     unsigned char count;
     const char *labels[8];
     unsigned short values[12];
     unsigned char flags;
 };
 struct RaceItems {
-    char pad[26];
+    char pad_0[26];
     unsigned short values[7];
     unsigned short finalValue;
     unsigned char count;
 };
 asm("\t.extern\tk_gtmain_car_part_slot_offsets, 24\n");
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_results_title[];
 #else
 extern char k_gtmain_str_gear_final[];
@@ -109,7 +104,7 @@ int setup_load_gear_ratios(void)
     if (count) {
         value = ((struct MenuItems *)&setup_ratios)->values;
         label = ((struct MenuItems *)&setup_ratios)->labels;
-        src = (char **)setup_ratio_labels;
+        src = setup_ratio_labels;
         do {
             const char *text = src[i];
             int offset = i * sizeof(short);
@@ -118,7 +113,7 @@ int setup_load_gear_ratios(void)
             i++;
         } while (i < count);
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     ((struct MenuItems *)&setup_ratios)->labels[i] = g_gtmain_str_results_title + 0x8d9;
 #else
     ((struct MenuItems *)&setup_ratios)->labels[i] = k_gtmain_str_gear_final;
@@ -150,7 +145,7 @@ int setup_load_aero(void)
     return 4;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_tune_str_aerodynamics[], k_gtmain_tune_str_front[], k_gtmain_tune_str_rear[], k_gtmain_jp_help_downforce[];
 extern char *setup_aero_label;
 extern char *setup_suspension_help[6], *setup_engine_help[2];
@@ -158,25 +153,25 @@ extern char *setup_suspension_help[6], *setup_engine_help[2];
 int setup_aero_count = 2;
 struct ScrollMenuItem setup_aero_items[1] = { { 0, 0, &setup_aero_label } };
 struct SetupPage setup_aero_page = {
-    1, 0, { 0, 0 }, setup_aero_items, k_gtmain_tune_str_aerodynamics, k_gtmain_tune_str_front, k_gtmain_tune_str_rear, 1, 0x24, 0x6c, 0xfc,
+    1, 0, setup_aero_items, k_gtmain_tune_str_aerodynamics, k_gtmain_tune_str_front, k_gtmain_tune_str_rear, 1, 0x24, 0x6c, 0xfc,
 };
 char *setup_aero_help[1] = { k_gtmain_jp_help_downforce };
 void *setup_help_pages[3] = { setup_suspension_help, setup_engine_help, setup_aero_help };
 
 #endif
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char k_gt_tune_group_suspension[], k_gt_tune_cur_tires[], g_gtmain_str_setup_front[], g_gtmain_str_setup_rear[];
 extern char *setup_aero_label;
 extern char *setup_suspension_help[6], *setup_engine_help[2];
 int setup_aero_count = 2;
 struct ScrollMenuItem setup_aero_items[1] = { { 0, 0, &setup_aero_label } };
 struct SetupPage setup_aero_page = {
-    1, 0, { 0, 0 }, setup_aero_items, k_gt_tune_group_suspension + 0x13, g_gtmain_str_setup_front, g_gtmain_str_setup_rear, 1, 0x24, 0x6c, 0xfc,
+    1, 0, setup_aero_items, k_gt_tune_group_suspension + 0x13, g_gtmain_str_setup_front, g_gtmain_str_setup_rear, 1, 0x24, 0x6c, 0xfc,
 };
 char *setup_aero_help[1] = { k_gt_tune_cur_tires - 0x24 };
 void *setup_help_pages[3] = { setup_suspension_help, setup_engine_help, setup_aero_help };
@@ -449,30 +444,29 @@ int setup_apply_aero(void)
 
 struct SetupPartSyncEntry {
     short part_id;
-    short pad;
     void *load;
     void *apply;
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern int setup_load_front_stabilizer_west(void);
 #else
 extern int setup_load_front_stabilizer(void);
 #endif
 struct SetupPartSyncEntry k_gtmain_setup_part_sync_table[8] = {
-    { 33, 0, (void *)&setup_load_suspension, (void *)&setup_apply_suspension },
-#if defined(VERSION_US) || defined(VERSION_EU)
-    { 31, 0, (void *)&setup_load_front_stabilizer_west, (void *)&setup_apply_front_stabilizer },
-    { 32, 0, (void *)&setup_load_rear_stabilizer, (void *)&setup_apply_rear_stabilizer },
+    { 33, (void *)&setup_load_suspension, (void *)&setup_apply_suspension },
+#if GT_LOCALE_WEST
+    { 31, (void *)&setup_load_front_stabilizer_west, (void *)&setup_apply_front_stabilizer },
+    { 32, (void *)&setup_load_rear_stabilizer, (void *)&setup_apply_rear_stabilizer },
 #else
-    { 31, 0, (void *)&setup_load_front_stabilizer, (void *)&setup_apply_front_stabilizer },
-    { 32, 0, (void *)&setup_load_rear_stabilizer, (void *)&setup_apply_rear_stabilizer },
+    { 31, (void *)&setup_load_front_stabilizer, (void *)&setup_apply_front_stabilizer },
+    { 32, (void *)&setup_load_rear_stabilizer, (void *)&setup_apply_rear_stabilizer },
 #endif
-    { 17, 0, (void *)&setup_load_brake, (void *)&setup_apply_brake },
-    { 35, 0, (void *)&setup_load_turbo, (void *)&setup_apply_turbo },
-    { 23, 0, (void *)&setup_load_gear_ratios, (void *)&setup_apply_gear_ratios },
-    { 30, 0, (void *)&setup_load_aero, (void *)&setup_apply_aero },
-    { -1, 0, (void *)&setup_load_aero, (void *)&setup_apply_aero },
+    { 17, (void *)&setup_load_brake, (void *)&setup_apply_brake },
+    { 35, (void *)&setup_load_turbo, (void *)&setup_apply_turbo },
+    { 23, (void *)&setup_load_gear_ratios, (void *)&setup_apply_gear_ratios },
+    { 30, (void *)&setup_load_aero, (void *)&setup_apply_aero },
+    { -1, (void *)&setup_load_aero, (void *)&setup_apply_aero },
 };
 
 void setup_load_all_pages(void)
@@ -506,7 +500,7 @@ void setup_apply_part_defaults(int part_id)
     printf("status change ok.\n\n");
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_setup_front[];
 extern char g_gtmain_str_setup_rear[];
 #else
@@ -516,20 +510,20 @@ extern char k_gtmain_tune_str_rear[];
 
 SettingItem g_gtmain_slider_spring_rate[2] = {
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_front,
 #else
         k_gtmain_tune_str_front,
 #endif
-        200, 600, 200, 4353, 0, 0
+        200, 600, 200, 4353, 0
     },
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_rear,
 #else
         k_gtmain_tune_str_rear,
 #endif
-        200, 600, 200, 4353, 0, 0
+        200, 600, 200, 4353, 0
     }
 };
 
@@ -558,26 +552,23 @@ void setting_load_spring_rate(void)
     g_gtmain_slider_spring_rate[1].max = parts[idx].spring_r_range.max;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#else
-#endif
 
 SettingItem g_gtmain_slider_ride_height[2] = {
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_front,
 #else
         k_gtmain_tune_str_front,
 #endif
-        200, 600, 200, 8448, 0, 0
+        200, 600, 200, 8448, 0
     },
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_rear,
 #else
         k_gtmain_tune_str_rear,
 #endif
-        200, 600, 200, 8448, 0, 0
+        200, 600, 200, 8448, 0
     }
 };
 
@@ -606,26 +597,23 @@ void setting_load_ride_height(void)
     g_gtmain_slider_ride_height[1].max = parts[idx].ride_height_r_range.max;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#else
-#endif
 
 SettingItem g_gtmain_slider_damper[2] = {
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_front,
 #else
         k_gtmain_tune_str_front,
 #endif
-        200, 600, 200, 20736, 0, 0
+        200, 600, 200, 20736, 0
     },
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_rear,
 #else
         k_gtmain_tune_str_rear,
 #endif
-        200, 600, 200, 20736, 0, 0
+        200, 600, 200, 20736, 0
     }
 };
 
@@ -654,26 +642,23 @@ void setting_load_damper(void)
     g_gtmain_slider_damper[1].max = parts[idx].damper_r_levels;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#else
-#endif
 
 SettingItem g_gtmain_slider_camber[2] = {
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_front,
 #else
         k_gtmain_tune_str_front,
 #endif
-        200, 600, 200, 12545, 0, 0
+        200, 600, 200, 12545, 0
     },
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_rear,
 #else
         k_gtmain_tune_str_rear,
 #endif
-        200, 600, 200, 12545, 0, 0
+        200, 600, 200, 12545, 0
     }
 };
 
@@ -754,50 +739,47 @@ void setting_load_stabilizer(void)
     g_gtmain_slider_stabilizer[1].max = max;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_setup_front[], g_gtmain_str_setup_rear[];
 #else
 extern char k_gtmain_tune_str_front[], k_gtmain_tune_str_rear[];
 #endif
 SettingItem g_gtmain_slider_stabilizer[2] = {
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_front,
 #else
         k_gtmain_tune_str_front,
 #endif
-        200, 600, 200, 0x5100, 0, 0
+        200, 600, 200, 0x5100, 0
     },
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_rear,
 #else
         k_gtmain_tune_str_rear,
 #endif
-        200, 600, 200, 0x5100, 0, 0
+        200, 600, 200, 0x5100, 0
     },
 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#else
-#endif
 
 SettingItem g_gtmain_slider_brake_balance[2] = {
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_front,
 #else
         k_gtmain_tune_str_front,
 #endif
-        200, 600, 200, 20736, 0, 0
+        200, 600, 200, 20736, 0
     },
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_rear,
 #else
         k_gtmain_tune_str_rear,
 #endif
-        200, 600, 200, 20736, 0, 0
+        200, 600, 200, 20736, 0
     }
 };
 
@@ -826,21 +808,21 @@ void setting_load_brake_balance(void)
     g_gtmain_slider_brake_balance[1].max = parts[idx].brake_r_levels;
 }
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_turbo_boost[];
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_setup_boost[];
 #endif
 
 SettingItem g_gtmain_slider_turbo_boost = {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_str_setup_boost,
 #else
     k_gtmain_str_turbo_boost,
 #endif
-    200, 600, 200, 20736, 0, 0
+    200, 600, 200, 20736, 0
 };
 
 void setting_load_turbo_boost(void)
@@ -866,7 +848,7 @@ void setting_load_turbo_boost(void)
 
 /* Gear-ratio sliders of the tuning screen: the tuned car's ratios within its transmission part's limits. */
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_ordinal_1st[];
 extern char k_gtmain_str_ordinal_2nd[];
 extern char k_gtmain_str_ordinal_3rd[];
@@ -877,7 +859,7 @@ extern char k_gtmain_str_ordinal_7th[];
 extern char k_gtmain_str_gear_final[];
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_ordinal_1st_base[];
 #define GEAR_LABEL(i, text) (g_gtmain_str_ordinal_1st_base + (i) * 4)
 #else
@@ -885,14 +867,14 @@ extern char g_gtmain_str_ordinal_1st_base[];
 #endif
 
 SettingItem g_gtmain_slider_gear_ratios[8] = {
-    { GEAR_LABEL(0, k_gtmain_str_ordinal_1st), 0, 600, 200, 259, 0, 0 },
-    { GEAR_LABEL(1, k_gtmain_str_ordinal_2nd), 200, 600, 200, 259, 0, 0 },
-    { GEAR_LABEL(2, k_gtmain_str_ordinal_3rd), 200, 600, 200, 259, 0, 0 },
-    { GEAR_LABEL(3, k_gtmain_str_ordinal_4th), 200, 600, 200, 259, 0, 0 },
-    { GEAR_LABEL(4, k_gtmain_str_ordinal_5th), 200, 600, 200, 259, 0, 0 },
-    { GEAR_LABEL(5, k_gtmain_str_ordinal_6th), 200, 600, 200, 259, 0, 0 },
-    { GEAR_LABEL(6, k_gtmain_str_ordinal_7th), 200, 600, 200, 259, 0, 0 },
-    { GEAR_LABEL(7, k_gtmain_str_gear_final), 200, 600, 200, 259, 0, 0 }
+    { GEAR_LABEL(0, k_gtmain_str_ordinal_1st), 0, 600, 200, 259, 0 },
+    { GEAR_LABEL(1, k_gtmain_str_ordinal_2nd), 200, 600, 200, 259, 0 },
+    { GEAR_LABEL(2, k_gtmain_str_ordinal_3rd), 200, 600, 200, 259, 0 },
+    { GEAR_LABEL(3, k_gtmain_str_ordinal_4th), 200, 600, 200, 259, 0 },
+    { GEAR_LABEL(4, k_gtmain_str_ordinal_5th), 200, 600, 200, 259, 0 },
+    { GEAR_LABEL(5, k_gtmain_str_ordinal_6th), 200, 600, 200, 259, 0 },
+    { GEAR_LABEL(6, k_gtmain_str_ordinal_7th), 200, 600, 200, 259, 0 },
+    { GEAR_LABEL(7, k_gtmain_str_gear_final), 200, 600, 200, 259, 0 }
 };
 
 void setting_load_gear_ratios(void)
@@ -955,26 +937,23 @@ void setting_load_gear_ratios(void)
     sliders[gears].max = parts[index].gear_range[7].max;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#else
-#endif
 
 SettingItem g_gtmain_slider_downforce[2] = {
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_front,
 #else
         k_gtmain_tune_str_front,
 #endif
-        200, 600, 200, 258, 0, 0
+        200, 600, 200, 258, 0
     },
     {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         g_gtmain_str_setup_rear,
 #else
         k_gtmain_tune_str_rear,
 #endif
-        200, 600, 200, 258, 0, 0
+        200, 600, 200, 258, 0
     }
 };
 

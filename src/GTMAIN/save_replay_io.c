@@ -56,12 +56,12 @@ void copy_replay_buffer(char *dst, char *src, int len)
     crt_memcpy(dst, src, len);
 }
 
-void load_as_ghost(int replay_buf)
+void load_as_ghost(char *replay_buf, int unused_size)
 {
     int size;
 
-    size = replay_block_byte_size(replay_buf);
-    copy_replay_buffer((int)g_gtmain_replay_ghost_buf, replay_buf, size);
+    size = replay_block_byte_size((int)replay_buf);
+    copy_replay_buffer((int)g_gtmain_replay_ghost_buf, (int)replay_buf, size);
     reset_loaded_cars();
 }
 

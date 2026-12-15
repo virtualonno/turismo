@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "record_entry.h"
 #include "gtmain_internal.h"
 #include "lap_times.h"
@@ -27,7 +28,7 @@ void store_free_run_record(int mode)
     int mask;
     RecordEntry *second;
     int (*run)(int, int, int, int, int, int);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     unsigned int total;
     base = (RecordEntry (*)[2])(data - 4740);
 #else
@@ -50,7 +51,7 @@ void store_free_run_record(int mode)
         first->id = g_gtmain_race_entries[0].id;
         mask |= 1;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     total = *(unsigned int *)data;
     update_ghost_replay(total);
 #else
@@ -60,7 +61,7 @@ void store_free_run_record(int mode)
     if (mode == 0) {
         run = show_time_trial_result;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     run(mask, (int)first, (int)second, (int)g_gtmain_lap_times_ms, g_gtmain_race_lap_limit, total);
 #else
     run(mask, (int)first, (int)second, (int)g_gtmain_lap_times_ms, g_gtmain_race_lap_limit, *(int *)data);
@@ -115,7 +116,7 @@ void load_speed_test_best(int kind)
 
 /* After a speed test: rank the run in the kind's table, then show the kind's result screen. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int show_400m_result(int time, int rank, int records);
 int show_speed_test_time_result(int time, int rank, int records);
 #else
@@ -146,7 +147,7 @@ void store_speed_test_record(int kind)
             if (time == 0 || (unsigned int)result < time)
                 break;
         }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         show = show_speed_test_time_result;
         count = SPEED_TEST_RANKS;
         if (kind == SPEED_TEST_400M) {

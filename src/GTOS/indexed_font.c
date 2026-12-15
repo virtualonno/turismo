@@ -1,8 +1,9 @@
+#include "gt_config.h"
 #include "font_glyph.h"
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern struct FontGlyph k_gtos_prop_font_glyph_table[];
-void *add_tpage_prim(unsigned int *ot, unsigned short mode);
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(void *ot, unsigned short mode);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 int indexed_font_draw(int ot, int glyph_str, int x, int y, unsigned short clut, int shade)
 {
@@ -192,7 +193,7 @@ struct FontGlyph k_gtos_prop_font_glyph_table[147] = {
 };
 #endif
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 int indexed_font_width(unsigned char *str)
 {
     int w = 0;

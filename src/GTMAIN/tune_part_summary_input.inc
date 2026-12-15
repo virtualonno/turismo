@@ -12,7 +12,7 @@ enum {
 };
 struct MenuSelection {
     unsigned char value;
-    char pad;
+    unsigned char pad_0[1];
     unsigned char capped;
     int item;
 };
@@ -21,8 +21,8 @@ extern struct GTScreenDescriptor tune_setup_screen;
 extern struct PartLabel *k_gtmain_tune_suspension_opt_tables[], *k_gtmain_tune_engine_opt_tables[], *k_gtmain_tune_drivetrain_opt_tables[], *k_gtmain_tune_aspiration_opt_tables[];
 extern unsigned char k_gtmain_tune_suspension_cat_ids[], k_gtmain_tune_engine_cat_ids[], k_gtmain_tune_drivetrain_cat_ids[], k_gtmain_tune_aspiration_cat_ids[];
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
+#if GT_LOCALE_WEST
 #else
 char g_tune_empty[4] = "";
 #endif
@@ -53,7 +53,7 @@ extern void tune_populate_part_slots(struct PartSlotState *state, struct PartLab
 
 struct MenuScreen g_gtmain_part_list_screen_desc = {
     0x200,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_str_tune_change_parts_title,
 #else
     (char *)k_gtmain_jp_change_parts_title,
@@ -64,7 +64,7 @@ struct MenuScreen g_gtmain_part_list_screen_desc = {
     menu_screen_noop,
     10,
 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_pitmenu_locale_text_bank[], g_gtmain_str_skip_qualify_prompt[];
 #define DETAILS_TITLE g_gtmain_pitmenu_locale_text_bank
 #else
@@ -75,7 +75,7 @@ struct GTScreenDescriptor tune_details_screen = {
     0x200, DETAILS_TITLE, tune_details_input, tune_details_draw, tune_details_init, menu_screen_noop, 23,
 };
 asm("\t.globl g_gtmain_entry_grid_screen_desc\ng_gtmain_entry_grid_screen_desc = tune_details_screen\n");
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char *k_gtmain_drivetrain_label_table[5] = {
     g_gtmain_str_skip_qualify_prompt + 0x34, g_gtmain_str_skip_qualify_prompt + 0x3a, g_gtmain_str_skip_qualify_prompt + 0x40,
     g_gtmain_str_skip_qualify_prompt + 0x44, g_gtmain_str_skip_qualify_prompt + 0x4b,

@@ -1,9 +1,10 @@
-#ifdef VERSION_US
+#include "gt_config.h"
+#if GT_LOCALE_US
 #define RACE_MENU_FONT_INIT load_font_page
 #else
 #define RACE_MENU_FONT_INIT font_init_alias
 #endif
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
 #include "frame_loop.h"
 #include "player_pad.h"
 extern KeyRepeat g_key_repeat_default;
@@ -15,7 +16,7 @@ void menu_setup_ot_buffers(void);
 void video_set_mode(int);
 void video_set_vsync_interval(int);
 void video_set_bg_color(unsigned char, unsigned char, unsigned char, unsigned char);
-void RACE_MENU_FONT_INIT();
+void RACE_MENU_FONT_INIT(int page);
 void *crt_memset(void *buf, int c, unsigned int n);
 void race_menu_loop_setup(FrameLoop *loop)
 {

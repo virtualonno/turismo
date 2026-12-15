@@ -3,7 +3,7 @@
 #include "gt_screen_descriptor.h"
 extern char g_gtmain_str_menu_records[], g_gtmain_str_menu_start[], g_gtmain_str_menu_ghost[], k_gtmain_empty_label_str[];
 extern char k_osk_end_key_str[];
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern char g_gtmain_us_str_challenge_400m[];
 #define MENU_TITLES k_osk_end_key_str
 #define CHAMPIONSHIP_TITLE g_gtmain_us_str_challenge_400m
@@ -13,17 +13,17 @@ extern char g_gtmain_eu_str_challenge_400m[];
 #define CHAMPIONSHIP_TITLE g_gtmain_eu_str_challenge_400m
 #endif
 
-int quick_menu_update();
-int quick_menu_draw();
+int quick_menu_update(void);
+int quick_menu_draw(int ot, int x, int y, int state, int shade);
 int race_grid_update(void);
 int race_grid_draw(int, int, int, int, int);
 int race_grid_init(void);
 int course_ranking_update(void);
 int course_ranking_draw(void *, int, int, int, int);
 int ranking_records_init(void);
-int challenge_records_update();
-int challenge_records_draw();
-int challenge_records_init();
+int challenge_records_update(void);
+int challenge_records_draw(int ot, int base_x, int base_y, int state, int fade);
+int challenge_records_init(void);
 int time_records_update(void);
 int time_records_draw(int, int, int, int, int);
 int time_records_init(void);

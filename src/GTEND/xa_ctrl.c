@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "sound_entry.h"
 #include "spu_voice.h"
 #include "gtend_internal.h"
@@ -7,7 +8,7 @@
 /* Play a sound-effect entry on a free voice at the given volume and pan. */
 
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern int g_sfx_master_volume;
 #endif
 
@@ -16,7 +17,7 @@ void sound_entry_play(SoundEntry *entry, int vol, int pan, int prio)
 {
     struct VoiceParam param;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (g_sfx_master_volume == 0) {
         return;
     }

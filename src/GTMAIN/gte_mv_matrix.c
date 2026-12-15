@@ -19,10 +19,10 @@ typedef struct {
 typedef struct ClipBox {
     short x;
     short y;
-    char before_size_padding[14];
+    char pad_0[14];
     short w;
     short h;
-    char before_quad_padding[14];
+    char pad_1[14];
     ClipQuad quad;
 } ClipBox;
 
@@ -104,8 +104,8 @@ void gte_set_translation(int *ctx, const int *v)
 /* Loads a model matrix into the GTE with its Y row negated, and keeps the
  * negated rotation in the render context's model matrix at 0x60. */
 
-void gte_set_rot_neg_y(unsigned int *mat);
-void set_mv_matrix_neg_y(RenderCtx *ctx, int m)
+void gte_set_rot_neg_y(void *mat);
+void set_mv_matrix_neg_y(RenderCtx *ctx, void *m)
 {
 #include "set_mv_matrix_neg_y.inc"
 }

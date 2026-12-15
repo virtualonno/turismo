@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
 #include "menu_sfx.h"
 #include "car_list.h"
 #include "car_setup.h"
@@ -10,7 +12,7 @@
 
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 char dash_text[8] = "- - - -";
 int menu_font_measure_text(int unused_mode, char *text);
 
@@ -67,7 +69,7 @@ void draw_unfitted_power(int ot, int item, short *x, short *y)
 }
 #endif
 
-#ifndef VERSION_WEST
+#if GT_LOCALE_JP
 extern const char ps_format[];
 extern short g_gtmenu_part_preview_car_spin;
 #define SHOP_PREVIEW_VISIBLE g_gtmenu_part_preview_car_visible
@@ -105,10 +107,11 @@ typedef union {
     int w[2];
 } ShopPartRect;
 
+/* Renders the selected tuning part's price (or owned/unavailable status), before/after power comparison, and optional rotating car preview. */
 void draw_shop_part_info(int ot)
 {
     short sel = *(unsigned short *)&g_gtmenu_cur_page_sub_id;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     char *unit = g_gtmenu_loc_power_unit_label;
 #endif
     int val = 0;
@@ -118,11 +121,7 @@ void draw_shop_part_info(int ot)
     struct { short x, y; } pos;
     ShopPartRect pulse_rect, pulse_src;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-    pos.x = 0x1fe;
-#else
-    pos.x = 0x17e;
-#endif
+    pos.x = CAR_POWER_BAR_X;
     pos.y = 0x130;
     if (sel >= 0x2a && sel <= 0x31) {
         pos.y = 0x14c;
@@ -131,12 +130,12 @@ void draw_shop_part_info(int ot)
     } else if (sel >= 0x16 && sel <= 0x19) {
         pos.y = 0x16d;
     }
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     pos.y += 16;
 #endif
 
     if (g_gtmenu_cur_page_id >= 0xa5 && g_gtmenu_cur_page_id < 0x28f) {
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
         int bx, by;
 #endif
         if (g_gtmenu_tune_selected_part_ptr != 0) {
@@ -145,7 +144,7 @@ void draw_shop_part_info(int ot)
         menu_font_set_color(0x808080);
         menu_font_select(MENU_FONT_16);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         box_rect.s.x0 = 0x209;
         box_rect.s.y0 = 0x12b + PAL_Y_OFFSET;
         box_rect.s.x1 = 0x264;
@@ -240,7 +239,7 @@ void draw_shop_part_info(int ot)
             };
             car_preview_rotate_yaw(*(short *)&SHOP_PREVIEW_SPIN);
             car_preview_set_viewport(&box_rect);
-            car_preview_draw(0);
+            menu_car_preview_draw(0);
         }
     }
 }
@@ -330,12 +329,12 @@ enum {
 
 typedef struct {
     unsigned short packed_car_id;
-    unsigned short after_id_reserved;
+    unsigned char pad_0[2];
     unsigned short engine_balance_id;
     unsigned short brakes_id;
     unsigned short brake_controller_id;
     unsigned short clutch_id;
-    unsigned short unused_part_slot;
+    unsigned char pad_3[2];
     unsigned short rom_tuning_id;
     unsigned short displacement_increase_id;
     unsigned short flywheel_id;
@@ -352,22 +351,22 @@ typedef struct {
     unsigned short suspension_id;
     unsigned short tires_id;
     unsigned short turbine_id;
-    unsigned short pad_2e[25];
+    unsigned char pad_1[50];
 } ShopCarSettings;
 
-typedef struct { unsigned char pad[6]; unsigned short car_id; unsigned char stage; unsigned char after_stage_padding[3]; int price; PART_TAIL_VAR; } ClutchPartRecord;
-typedef struct { unsigned char pad[16]; unsigned short car_id; unsigned char flag; unsigned char after_flag_padding; int price; PART_TAIL_VAR; } ComputerPartRecord;
-typedef struct { unsigned char lead_padding; unsigned char stage; unsigned char pad[48]; unsigned short car_id; unsigned char after_car_id_padding[4]; int price; PART_TAIL_VAR; } TransmissionPartRecord;
-typedef struct { unsigned char pad[16]; unsigned short car_id; unsigned char stage; unsigned char after_stage_padding; int price; PART_TAIL_VAR; } IntercoolerPartRecord;
-typedef struct { unsigned char pad[16]; unsigned short car_id; unsigned char stage; unsigned char after_stage_padding[5]; int price; PART_TAIL_VAR; } Part1A;
-typedef struct { unsigned char pad[54]; unsigned short car_id; unsigned char stage; unsigned char after_stage_padding[3]; int price; PART_TAIL_VAR; } SuspensionPartRecord;
-typedef struct { unsigned char pad[26]; unsigned short car_id; unsigned char after_car_id_padding[15]; unsigned char stage; int price; PART_TAIL_VAR; } TurboPartRecord;
+typedef struct { unsigned char pad_0[6]; unsigned short car_id; unsigned char stage; unsigned char pad_1[3]; int price; PART_TAIL_VAR; } ClutchPartRecord;
+typedef struct { unsigned char pad_0[16]; unsigned short car_id; unsigned char flag; int price; PART_TAIL_VAR; } ComputerPartRecord;
+typedef struct { unsigned char pad_0[1]; unsigned char stage; unsigned char pad_1[48]; unsigned short car_id; unsigned char pad_2[4]; int price; PART_TAIL_VAR; } TransmissionPartRecord;
+typedef struct { unsigned char pad_0[16]; unsigned short car_id; unsigned char stage; int price; PART_TAIL_VAR; } IntercoolerPartRecord;
+typedef struct { unsigned char pad_0[16]; unsigned short car_id; unsigned char stage; unsigned char pad_1[5]; int price; PART_TAIL_VAR; } Part1A;
+typedef struct { unsigned char pad_0[54]; unsigned short car_id; unsigned char stage; unsigned char pad_1[3]; int price; PART_TAIL_VAR; } SuspensionPartRecord;
+typedef struct { unsigned char pad_0[26]; unsigned short car_id; unsigned char pad_1[15]; unsigned char stage; int price; PART_TAIL_VAR; } TurboPartRecord;
 
 signed char g_gtmenu_part_already_owned = 0;
 signed char g_gtmenu_part_unavailable = 0;
 signed char g_gtmenu_part_buy_blocked = 0;
 char g_gtmenu_part_preview_car_visible = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern const char k_gtmenu_fallback_spec_str[];
 char g_gtmenu_tune_preview_visible = 0;
 short g_gtmenu_tune_preview_rot_step = 5;
@@ -487,6 +486,7 @@ unsigned short compute_car_dyno_and_gears(void *spec, void *gear_chart, unsigned
 void build_tuned_car_spec(CarSpec *dst, TuneCar *settings, struct DbHdr *db);
 void set_part_settings(TuneCar *settings, int table, void *data);
 
+/* Clones the active garage car, resolves the selected shop part by maker and stage, and recomputes before/after dyno specs for preview. */
 int prepare_shop_part_preview(int page_id)
 {
     ShopCarSettings car_before;
@@ -523,13 +523,13 @@ int prepare_shop_part_preview(int page_id)
     car_db_get_table(13);
     if (car_matches_maker(cur_car, car_key) == 0) {
         *(char *)&g_gtmenu_part_unavailable = 1;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         *(char *)&g_gtmenu_part_preview_car_visible = 1;
 #endif
         return 0;
     }
     *(char *)&g_gtmenu_part_unavailable = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     *(char *)&g_gtmenu_part_preview_car_visible = 0;
 #endif
     crt_memcpy(&car_before, cur_car, 0x60);
@@ -830,7 +830,7 @@ int prepare_shop_part_preview(int page_id)
     return 1;
 }
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern int g_gtmenu_us_power_before_part;
 #define POWER_BEFORE_PART g_gtmenu_us_power_before_part
 #else

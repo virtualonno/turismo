@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
 #include "gt_crt.h"
 #include "menu_event.h"
@@ -30,7 +31,7 @@ int carinfo_more_command(void)
     int handled = 0;
     char *name = g_gtmenu_hovered_link_cmd;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (strcmp(name, "INFO_BACK") == 0) {
         menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
         handled = 1;
@@ -88,14 +89,14 @@ void carinfo_more_draw(int ot)
     values.p1.s.x = 617;
     values.p1.s.y = 255;
     rect2 = values;
-#ifdef REGION_PAL
+#if GT_VIDEO_PAL
     rect2.p0.s.y += PAL_Y_OFFSET;
     rect1.p0.s.y += PAL_Y_OFFSET;
 #endif
     draw_logo(ot, 80, 48 + PAL_Y_OFFSET);
     car_preview_set_viewport((unsigned short *)&rect1);
-    car_preview_draw(0);
-#ifndef VERSION_WEST
+    menu_car_preview_draw(0);
+#if GT_LOCALE_JP
     pulse_box(ot, (int)&rect2, 0);
 #endif
 }

@@ -30,20 +30,17 @@ int cd_handle_error_boot(int intr, int status)
     return ret;
 }
 
-extern unsigned char g_gtmenu_cd_error_state;
-extern unsigned char g_gtmenu_cd_active_op;
-extern int g_gtmenu_cd_cur_sector_lba;
 
 int cd_seek_current_sector(void)
 {
     int lba;
-    int v2;
+    int pos_ptr;
     int cd_loc;
 
     lba = g_gtmenu_cd_cur_sector_lba;
     *(char *)&g_gtmenu_cd_error_state = 0;
-    v2 = CdIntToPos(lba, (int)&cd_loc);
-    CdControlF(2, v2);
+    pos_ptr = CdIntToPos(lba, (int)&cd_loc);
+    CdControlF(2, pos_ptr);
     g_gtmenu_cd_active_op = 3;
     return 3;
 }
@@ -230,6 +227,7 @@ static void cd_read_abort(void)
         switch (op) {
         case CD_OP_READING:
             cd_stop_to_idle();
+            /* fallthrough */
         case CD_OP_IDLE:
             req = CD_REQ_NONE;
             break;

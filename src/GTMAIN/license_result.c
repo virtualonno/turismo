@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gt_crt.h"
@@ -7,33 +8,34 @@
 #include "menu_input.h"
 #include "race_font.h"
 #include "gtmain_internal.h"
+#include "gtmain_quick_menu_state.h"
 
 void font_set_tint(unsigned int rgb);
 
 void draw_sliding_title(int ot, int x, int y, int text, int palette_idx, int brightness)
 {
     int level;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
-    int v6;
+    int countdown;
+    int fade_delta;
+    int pal_idx;
+    int draw_x;
+    int tint_color;
 
-    v2 = g_gtmain_title_anim_countdown;
+    countdown = g_gtmain_title_anim_countdown;
     level = brightness;
-    v3 = level * v2;
-    if (v3 < 0) {
-        v3 += 7;
+    fade_delta = level * countdown;
+    if (fade_delta < 0) {
+        fade_delta += 7;
     }
-    v4 = palette_idx;
-    v5 = x + (((v2 << 3) + v2) << 1);
-    v6 = menu_palette_color(v4, (level - (v3 >> 3)) >> 1);
-    font_set_tint(v6);
-    font_print_string(ot, v5, y, text);
+    pal_idx = palette_idx;
+    draw_x = x + (((countdown << 3) + countdown) << 1);
+    tint_color = menu_palette_color(pal_idx, (level - (fade_delta >> 3)) >> 1);
+    font_set_tint(tint_color);
+    font_print_string(ot, draw_x, y, text);
 }
 
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(void *ot, unsigned short tpage);
 
 void draw_full_screen_image(int ot, int x, int y, int red, int green, int blue)
 {
@@ -58,23 +60,6 @@ enum {
 };
 
 /* The licence-acquired screen's state, kept in g_gtmain_quick_menu_state while it runs. */
-struct LicenseAcquiredState {
-    char lead_gap[6];
-    char license;               /* row of license_acquired_titles: B, A, IA */
-    char after_license_gap[2];
-    char show_image;
-    unsigned char flags;        /* bit 0: licence award screen next; bit 2: machine-get screen next */
-    char before_timer_gap[29];
-    unsigned short timer;
-    char after_timer_gap[2];
-    /* The next two are g_gtmain_title_anim_blink_parity and g_gtmain_title_anim_countdown,
-       which step_title_animation steps each frame. */
-    unsigned char title_anim_blink_parity;  /* column of license_acquired_title_palettes */
-    char after_blink_parity_align;
-    short title_anim_countdown;
-    char before_spin_object_gap[12];
-    struct CarPreviewPose spin_object;
-};
 
 struct GTScreenDescriptor;
 extern struct GTScreenDescriptor g_gtmain_license_award_screen;
@@ -129,7 +114,7 @@ int license_result_update(void)
 }
 
 extern char k_gtmain_license_result_medal_palettes[];
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 extern char g_gtmain_eu_str_press_any_button[];
 #endif
 struct Obj;
@@ -168,18 +153,20 @@ int license_result_draw(int ot, int x, int y, int state, int fade)
         font_set_mode(0);
         width = font_string_width(3, *(int *)menu_state);
         row = k_gtmain_license_result_medal_palettes;
+        /* kept: stops GCC 2.7.2 CSE from merging symbol-relative quick_menu_state loads with menu_state ($s4). */
         medal = ((volatile struct LicenseResultState *)g_gtmain_quick_menu_state)->rank.medal_u;
         column = ((struct LicenseResultState *)g_gtmain_quick_menu_state)->title_anim_blink_parity;
         medal_palette = (row + 2 * (medal & 3))[column];
+        /* kept: preserves reload of *menu_state in $a3 ordered between medal and column loads. */
         draw_sliding_title(layer, x - ((width >> 1) - center), y + 0x40, *(volatile int *)menu_state, medal_palette, fade_level);
     }
     if (((struct LicenseResultState *)g_gtmain_quick_menu_state)->timer >= 90) {
         font_set_face(RACE_FONT_12);
         color = menu_pulse_color(fade_level >> 1);
         font_set_tint(color);
-#if defined(VERSION_US)
+#if GT_LOCALE_US
         prompt_text = g_gtmain_str_press_any_button;
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
         prompt_text = g_gtmain_eu_str_press_any_button;
 #else
         prompt_text = k_gtmain_str_press_any_button;
@@ -200,7 +187,7 @@ int license_result_draw(int ot, int x, int y, int state, int fade)
 /* Sets up the licence test result screen: resets its timer and image, starts its spinning object,
    and picks the title and menu track by the result kind. */
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_get_gold_prize[];
 extern char k_gtmain_str_get_silver_prize[];
 extern char k_gtmain_str_get_bronze_prize[];
@@ -220,7 +207,7 @@ int license_result_init(void)
     kind = ((struct LicenseResultState *)g_gtmain_quick_menu_state)->rank.medal;
     switch (kind) {
     case LICENSE_MEDAL_BRONZE:
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         *(int *)state = (int)(g_gtmain_loc_string_block + 0x8e3);
         track = 0x13;
 #else
@@ -229,7 +216,7 @@ int license_result_init(void)
 #endif
         break;
     case LICENSE_MEDAL_SILVER:
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         *(int *)state = (int)(g_gtmain_loc_string_block + 0x8c9);
         track = 0x13;
 #else
@@ -238,7 +225,7 @@ int license_result_init(void)
 #endif
         break;
     case LICENSE_MEDAL_GOLD:
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         *(int *)state = (int)(g_gtmain_loc_string_block + 0x8b1);
 #else
         *(int *)state = (int)k_gtmain_str_get_gold_prize;
@@ -246,7 +233,7 @@ int license_result_init(void)
         track = 0x13;
         break;
     default:
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         *(int *)state = (int)(g_gtmain_loc_string_block + 0x8fe);
 #else
         *(int *)state = (int)k_gtmain_str_failed;
@@ -258,35 +245,25 @@ int license_result_init(void)
     return 0;
 }
 
-struct LicenseData {
-    char pad[5];
-    char index;
-    char group;
-    char event;
-    char before_flags_padding[2];
-    unsigned char flags;
-    char before_name_padding[3];
-    char name[14];
-};
 
 int license_name_entry_update(void)
 {
     char *option = (char *)g_gtmain_menu_runner_ptr;
     int result = 0;
-    struct LicenseData *license;
+    struct GtmainQuickMenuState *license;
     char *name;
     char *entry;
     char *message;
     unsigned char flags;
 
     menu_bgm_poll();
-    license = (struct LicenseData *)g_gtmain_quick_menu_state;
+    license = (struct GtmainQuickMenuState *)g_gtmain_quick_menu_state;
     if (*option != 0) {
         switch (keyboard_input((KbState *)g_gtmain_license_name_kbd_state, (unsigned short *)(option + 2))) {
         case KEYBOARD_INPUT_DONE:
             name = license->name;
             crt_strcpy(g_gtmain_player_name_entry_buf, name);
-            entry = ((char (*)[8][8][28])g_gtmain_license_record_names)[license->group][license->event][license->index];
+            entry = ((char (*)[8][8][28])g_gtmain_license_record_names)[(int)license->license][(int)license->event][(int)license->index];
             crt_strcpy(entry, name);
             printf("license name %d <%s><%s>\n", license->index, name, entry);
             flags = license->flags;
@@ -337,12 +314,12 @@ int license_name_entry_init(void)
 int license_acquired_update(void)
 {
     struct InputState *input = (struct InputState *)g_gtmain_menu_runner_ptr;
-    struct LicenseAcquiredState *state;
+    struct GtmainQuickMenuState *state;
     int result;
     char *next;
 
     menu_bgm_poll();
-    state = (struct LicenseAcquiredState *)g_gtmain_quick_menu_state;
+    state = (struct GtmainQuickMenuState *)g_gtmain_quick_menu_state;
     spin_object_update(&state->spin_object, 0);
     result = 0;
     if (input->active) {
@@ -382,8 +359,8 @@ extern char license_acquired_title_palettes[][2];
 
 int license_acquired_draw(int xbuf, int x, int y, int unused, int brightness)
 {
-    struct LicenseAcquiredState *state = (struct LicenseAcquiredState *)g_gtmain_quick_menu_state;
-    char *title = license_acquired_titles[state->license];
+    struct GtmainQuickMenuState *state = (struct GtmainQuickMenuState *)g_gtmain_quick_menu_state;
+    char *title = license_acquired_titles[(int)state->license];
     int center = 160;
     if (state->timer >= 31) {
         int offset;
@@ -391,10 +368,10 @@ int license_acquired_draw(int xbuf, int x, int y, int unused, int brightness)
         font_set_mode(0);
         offset = font_string_width(3, title);
         draw_sliding_title(xbuf, x - ((offset >> 1) - center), y + 64, (int)title,
-                      license_acquired_title_palettes[state->license][state->title_anim_blink_parity], brightness);
+                      license_acquired_title_palettes[(int)state->license][(int)state->title_anim_blink_parity], brightness);
     }
     if (state->timer >= 90) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         char *prompt = g_gtmain_str_press_any_button;
 #else
         char *prompt = k_gtmain_str_press_any_button;
@@ -419,10 +396,10 @@ int license_acquired_init(void)
 {
      /* keeps g_gtmain_quick_menu_state address materialization in prologue */
 
-    ((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->timer = 0;
-    ((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->show_image = 1;
-    pad_info_act_gtos_alias(&((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->spin_object);
-    ((struct LicenseAcquiredState *)g_gtmain_quick_menu_state)->spin_object.rx += 0x400;
+    ((struct GtmainQuickMenuState *)g_gtmain_quick_menu_state)->timer = 0;
+    ((struct GtmainQuickMenuState *)g_gtmain_quick_menu_state)->show_image = 1;
+    pad_info_act_gtos_alias(&((struct GtmainQuickMenuState *)g_gtmain_quick_menu_state)->spin_object);
+    ((struct GtmainQuickMenuState *)g_gtmain_quick_menu_state)->spin_object.rx += 0x400;
     menu_bgm_stop();
     menu_bgm_play(0xf);
     return 0;

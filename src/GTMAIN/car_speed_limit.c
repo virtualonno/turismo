@@ -22,7 +22,7 @@ static void car_calc_top_speed(CarCfg *cfg)
         revs = FMUL(kmh * 1138, cfg->gear_ratio[gear]);
         rpm = FMUL32(revs, 60);
         torque = curve_eval_i32(&cfg->torque_curve, revs);
-        force = FMUL(torque, FMUL(cfg->gear_ratio[gear], 25736));
+        force = FMUL(torque, FMUL_INNER(cfg->gear_ratio[gear], 25736));
         speed = kmh * 1138;
         calc_downforce(cfg, speed, &downforce_f, &downforce_r);
         drag = FMUL(curve_eval_i32(&g_gtmain_aero_drag_curve, speed), g_gtmain_surface_drag_scale_q12[0]);

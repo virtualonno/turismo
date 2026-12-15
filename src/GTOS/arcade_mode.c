@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_ui_manifests.h"
 #include "gtos_internal.h"
 #include "gtos_state.h"
 #include "gt_crt.h"
@@ -6,50 +8,50 @@
 #include <stdio.h>
 #include "texture_sprite.h"
 
-extern const char g_mfr_car_afb7n[];
-extern const char g_mfr_car_afc7n[];
-extern const char g_mfr_car_altsn[];
-extern const char g_mfr_car_amian[];
-extern const char g_mfr_car_arodn[];
-extern const char g_mfr_car_cc67n[];
-extern const char g_mfr_car_ccamn[];
-extern const char g_mfr_car_ccrcn[];
-extern const char g_mfr_car_ccrvn[];
-extern const char g_mfr_car_dcphn[];
-extern const char g_mfr_car_dvpgn[];
-extern const char g_mfr_car_dvprn[];
-extern const char g_mfr_car_hcvon[];
-extern const char g_mfr_car_hinrn[];
-extern const char g_mfr_car_hnssn[];
-extern const char g_mfr_car_hprvn[];
-extern const char g_mfr_car_ld7cn[];
-extern const char g_mfr_car_ld7vn[];
-extern const char g_mfr_car_mecln[];
-extern const char g_mfr_car_mfton[];
-extern const char g_mfr_car_mgntn[];
-extern const char g_mfr_car_mlnnn[];
-extern const char g_mfr_car_mmgrn[];
-extern const char g_mfr_car_n18nn[];
-extern const char g_mfr_car_npron[];
-extern const char g_mfr_car_nr34n[];
-extern const char g_mfr_car_ns23n[];
-extern const char g_mfr_car_nzxsn[];
-extern const char g_mfr_car_sipbn[];
-extern const char g_mfr_car_sipdn[];
-extern const char g_mfr_car_slgan[];
-extern const char g_mfr_car_slgbn[];
-extern const char g_mfr_car_tcegn[];
-extern const char g_mfr_car_tmr2n[];
-extern const char g_mfr_car_tsoan[];
-extern const char g_mfr_car_tspnn[];
-extern const char g_mfr_car_ttron[];
-extern const char g_mfr_car_vcrbn[];
-extern const char g_mfr_car_vgr5n[];
-extern const char g_mfr_car_vgrfn[];
+extern const char g_mfr_car_afb7n[8];
+extern const char g_mfr_car_afc7n[8];
+extern const char g_mfr_car_altsn[8];
+extern const char g_mfr_car_amian[8];
+extern const char g_mfr_car_arodn[8];
+extern const char g_mfr_car_cc67n[8];
+extern const char g_mfr_car_ccamn[8];
+extern const char g_mfr_car_ccrcn[8];
+extern const char g_mfr_car_ccrvn[8];
+extern const char g_mfr_car_dcphn[8];
+extern const char g_mfr_car_dvpgn[8];
+extern const char g_mfr_car_dvprn[8];
+extern const char g_mfr_car_hcvon[8];
+extern const char g_mfr_car_hinrn[8];
+extern const char g_mfr_car_hnssn[8];
+extern const char g_mfr_car_hprvn[8];
+extern const char g_mfr_car_ld7cn[8];
+extern const char g_mfr_car_ld7vn[8];
+extern const char g_mfr_car_mecln[8];
+extern const char g_mfr_car_mfton[8];
+extern const char g_mfr_car_mgntn[8];
+extern const char g_mfr_car_mlnnn[8];
+extern const char g_mfr_car_mmgrn[8];
+extern const char g_mfr_car_n18nn[8];
+extern const char g_mfr_car_npron[8];
+extern const char g_mfr_car_nr34n[8];
+extern const char g_mfr_car_ns23n[8];
+extern const char g_mfr_car_nzxsn[8];
+extern const char g_mfr_car_sipbn[8];
+extern const char g_mfr_car_sipdn[8];
+extern const char g_mfr_car_slgan[8];
+extern const char g_mfr_car_slgbn[8];
+extern const char g_mfr_car_tcegn[8];
+extern const char g_mfr_car_tmr2n[8];
+extern const char g_mfr_car_tsoan[8];
+extern const char g_mfr_car_tspnn[8];
+extern const char g_mfr_car_ttron[8];
+extern const char g_mfr_car_vcrbn[8];
+extern const char g_mfr_car_vgr5n[8];
+extern const char g_mfr_car_vgrfn[8];
 
 static signed char g_gtos_car_spinner_frame = 0;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 const char *k_gtos_arcade_maker_car_codes[10][4] = {
     { g_mfr_car_nr34n, g_mfr_car_nzxsn, g_mfr_car_n18nn, g_mfr_car_npron },
     { g_mfr_car_hnssn, g_mfr_car_hprvn, g_mfr_car_hinrn, g_mfr_car_hcvon },
@@ -62,7 +64,7 @@ const char *k_gtos_arcade_maker_car_codes[10][4] = {
     { g_mfr_car_dcphn, g_mfr_car_dvpgn, g_mfr_car_dvprn, g_mfr_car_dvprn },
     { g_mfr_car_vcrbn, g_mfr_car_vgr5n, g_mfr_car_vgrfn, g_mfr_car_vgrfn },
 };
-TextureSprite g_gtos_car_spinner_sprite = { 0x1f, 0, 0x7cfd90d8, 32, 32, (32 << 16) | 32 };
+TextureSprite g_gtos_car_spinner_sprite = { 0x1f, 0x7cfd90d8, 32, 32, (32 << 16) | 32 };
 unsigned int k_gtos_car_spinner_uvcluts[] = {
     0x7cfd90d8, 0x7cfe90d8, 0x7cff90d8, 0x7d3c90d8,
     0x7d3d90d8, 0x7d3e90d8, 0x7d3f90d8, 0x7d7c90d8,
@@ -82,7 +84,7 @@ const char *k_gtos_arcade_maker_car_codes[10][4] = {
     { g_mfr_car_dcphn, g_mfr_car_dvpgn, g_mfr_car_dvprn, g_mfr_car_dvprn },
     { g_mfr_car_vcrbn, g_mfr_car_vgr5n, g_mfr_car_vgrfn, g_mfr_car_vgrfn },
 };
-TextureSprite g_gtos_car_spinner_sprite = { 0x1f, 0, 0x7dfcc0d8, 32, 32, (32 << 16) | 32 };
+TextureSprite g_gtos_car_spinner_sprite = { 0x1f, 0x7dfcc0d8, 32, 32, (32 << 16) | 32 };
 unsigned int k_gtos_car_spinner_uvcluts[] = {
     0x7dfcc0d8, 0x7dfdc0d8, 0x7dfec0d8, 0x7dffc0d8,
     0x7e3cc0d8, 0x7e3dc0d8, 0x7e3ec0d8, 0x7e3fc0d8,
@@ -96,7 +98,7 @@ int arcade_car_index(int maker_index, int car_slot)
     return car_code_index(k_gtos_arcade_maker_car_codes[maker_index][car_slot]);
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 const char g_mfr_car_vgrfn[8] = "vgrfn";
 const char g_mfr_car_vgr5n[8] = "vgr5n";
 const char g_mfr_car_vcrbn[8] = "vcrbn";
@@ -185,17 +187,17 @@ int arcade_car_color_count(int maker_index, int car_slot)
 void arcade_midi_stop(void)
 {
     const char *msg;
-    signed char *v2;
-    int v3;
+    signed char *playing_ptr;
+    int was_playing;
 
     msg = "stop midi.\n";
     printf(msg);
-    v2 = &g_gtos_arcade_seq_playing;
-    v3 = *v2;
-    if (v3 != 0) {
+    playing_ptr = &g_gtos_arcade_seq_playing;
+    was_playing = *playing_ptr;
+    if (was_playing != 0) {
         seq_stop(&g_gtos_arcade_bgm_sequence);
     }
-    *v2 = 0;
+    *playing_ptr = 0;
     printf(msg);
 }
 
@@ -240,7 +242,7 @@ static void arcade_load_seq_bank(void)
     g_gtos_arcade_seq_inst_bank = (int)bank_buf;
 }
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 extern TextureSprite g_gtos_arcade_maker_sprites_us[12];
 unsigned char g_gtos_lang_badge_uv_table_us[32] = {
     0x00, 0x00, 0x30, 0x00, 0x60, 0x00, 0x90, 0x00,
@@ -252,7 +254,7 @@ extern unsigned char g_gtos_us_session_state_base[];
 #define MENU_SPRITES g_gtos_arcade_maker_sprites_us
 #define LANG_UV_TBL g_gtos_lang_badge_uv_table_us
 #define CFG_BASE g_gtos_us_session_state_base
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern TextureSprite g_gtos_arcade_maker_sprites_eu[];
 unsigned char g_gtos_lang_badge_uv_table_eu[32] = {
     0x00, 0x00, 0x30, 0x00, 0x60, 0x00, 0x90, 0x00,
@@ -268,12 +270,12 @@ extern unsigned char g_gtos_eu_session_state_base[];
 
 extern TextureSprite g_gtos_arcade_drivetrain_sprites[4];
 extern signed char g_gtos_arcade_car_color_cnt[10][4];
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern TextureSprite g_gtos_arcade_jp_class_sprs[3];
 #endif
 extern TextureSprite g_gtos_arcade_mode_banner_sprs[3];
 extern char g_gtos_arcade_seq_bank_buf[];
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern int g_gtos_arcade_archive_size;
 #else
 extern unsigned char g_gtos_us_selected_language;
@@ -292,9 +294,9 @@ void arcade_load_assets(void)
 
     cd_set_mode(0x80);
     carcade_read_index();
-    fd = cd_load_file_retry((char *)crt_getenv((int)"arcade.file"), (int)g_gtos_arcade_archive_buf, 0, 0);
+    fd = (int)cd_load_file_retry((char *)crt_getenv((int)"arcade.file"), g_gtos_arcade_archive_buf, 0, 0);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     arc_unpack_entry(fd, 0x48, g_gtos_p1_car_model_buf, 0);
     load_tim(g_gtos_p1_car_model_buf, 0x00f003c0, -1, 0x006003c0, -1, 1);
     arc_unpack_entry(fd, 0x2f, g_gtos_p1_car_model_buf, 0);
@@ -332,11 +334,7 @@ void arcade_load_assets(void)
             file++;
         }
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
-    file = 0x53;
-#else
-    file = 0x3f;
-#endif
+    file = ARCADE_BONUS_COURSE_FILE;
     {
         TextureSprite *spr = (TextureSprite *)g_gtos_arcade_bonus_course_sprs;
         /* xs[3] and ys[3] sit 8 bytes apart in the frame; step through both via xp[i] and xp[i + 4]. */
@@ -355,9 +353,10 @@ void arcade_load_assets(void)
         }
     }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     {
         unsigned char *table_base = CFG_BASE;
+        /* kept: stops GCC 2.7.2 CSE from folding CFG_BASE into symbol-relative offsets. */
         __asm__ volatile ("" : "=r"(table_base) : "0"(table_base));
         if ((unsigned char)((GtosSpuState *)table_base)->selected_language == 0) {
             MENU_SPRITES[0] = MENU_SPRITES[10];
@@ -461,7 +460,7 @@ void arcade_load_assets(void)
         void *base = seq_bank_relocate((struct SeqBank *)g_gtos_arcade_seq_bank_buf);
         int data_last;
         int *qp;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         int lang_off;
 
         g_gtos_arcade_seq_bank = base;
@@ -523,8 +522,8 @@ void arcade_load_assets(void)
 
 #include "menu_command.h"
 
-extern char *k_gtos_course_id_strs_normal[];
-extern char *k_gtos_course_id_strs_hifi[];
+extern char *k_gtos_course_id_strs_normal[9];
+extern char *k_gtos_course_id_strs_hifi[4];
 extern signed char g_gtos_exec_arcade_mode;
 extern signed char g_gtos_exec_course_id;
 extern signed char g_gtos_exec_difficulty;
@@ -536,7 +535,7 @@ extern unsigned short g_gtos_exec_p2_car_id;
 extern signed char g_gtos_exec_p2_car_color;
 extern signed char g_gtos_exec_p2_gear_type;
 extern signed char g_gtos_exec_p2_drift_flag;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int machine_name(int);
 #else
 int car_display_name(int);
@@ -555,7 +554,7 @@ static void arcade_setup_race(void)
     }
     g_gtos_exec_p1_car_id = arcade_car_index(g_gtos_menu_cmd.maker[0], g_gtos_menu_cmd.model[0]);
     g_gtos_exec_p2_car_id = arcade_car_index(g_gtos_menu_cmd.maker[1], g_gtos_menu_cmd.model[1]);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     printf("1p machine <%s>\n", (char *)machine_name(g_gtos_exec_p1_car_id));
 #else
     printf("1p machine <%s>\n", (char *)car_display_name(g_gtos_exec_p1_car_id));
@@ -569,7 +568,6 @@ static void arcade_setup_race(void)
 }
 
 extern char g_gtos_quick_arcade_screen[];
-extern struct GTScreenDescriptor g_gtos_root_screen;
 
 static void arcade_load_seq_bank(void);
 void arcade_load_assets(void);

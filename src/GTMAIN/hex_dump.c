@@ -1,7 +1,8 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include <stdio.h>
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 static const char dump_hex_byte[8] = " %02X";
 static const char dump_hex_pad[4] = "   ";
 const char dump_char_format[4] = "%c";

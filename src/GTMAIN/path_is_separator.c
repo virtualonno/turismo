@@ -4,15 +4,15 @@
 int path_is_separator(int ch)
 {
     int c;
-    int v2;
+    int is_sep;
 
     c = ch << 0x18 >> 0x18;
     if (c == 0x2f || c == 0x5c) {
-        v2 = 1;
+        is_sep = 1;
     } else {
-        v2 = 0;
+        is_sep = 0;
     }
-    return v2;
+    return is_sep;
 }
 
 char *path_resolve(char *dst, const char *src)

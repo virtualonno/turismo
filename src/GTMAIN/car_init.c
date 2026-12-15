@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_physics.h"
 #include "gtmain_internal.h"
 
@@ -36,7 +37,7 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
 
     car_set_control_mode(car, a7);
     cfg = &car->cfg;
-    car_build_physics_params(cfg, spec, car->state, 1, a10);
+    car_build_physics_params((struct CarParam *)cfg, (struct CarSpec *)spec, car->state, 1, a10);
     car->flags_3a = 0;
     car_place(car, sector, x, z, sin, cos);
     car_reset_heading(car);
@@ -88,9 +89,9 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
 }
 
 /* Applies the game mode's race rules: catch-up boost and the tire temperature level. */
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define g_gtmain_session_settings g_gtmain_us_session_settings
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define g_gtmain_session_settings g_gtmain_eu_session_settings
 #endif
 
@@ -98,7 +99,7 @@ extern char g_gtmain_session_settings[];
 
 void apply_game_mode_settings(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int volume = 100;
     if ((unsigned char)g_gtmain_session_settings[0] == 1) {
         volume = 125;

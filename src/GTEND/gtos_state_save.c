@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include <sys/types.h>
 #include <libspu.h>
 #include "gtend_internal.h"
@@ -17,11 +19,7 @@ void gtosExit(GtosSpuState *state)
     int elapsed;
     int i;
 
-#ifdef VERSION_EU
-    elapsed = g_gtend_session_vsync_ticks / 50;
-#else
-    elapsed = g_gtend_session_vsync_ticks / 60;
-#endif
+    elapsed = g_gtend_session_vsync_ticks / FPS_FULL;
     state->magic = GTOS_STATE_MAGIC;
     state->elapsed_seconds += elapsed;
     state->checksum = gtos_state_checksum(state, (unsigned long)&((GtosSpuState *)0)->checksum);

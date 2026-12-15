@@ -1,7 +1,8 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 #include <sys/types.h>
 #include <ctype.h>
 #include <stdio.h>
@@ -84,45 +85,6 @@ int g_gtmenu_us_logo_shade_scale = 7;
 int g_gtmenu_us_logo_alt_flag = 0;
 
 extern char g_gtmenu_us_loaded_logo_name[];
-
-int car_logo_load(const char *name)
-{
-    char logo[64];
-    char prefix[8];
-    LogoEntry *entry;
-    int i;
-    int unset;
-
-    if (strcmp(name, g_gtmenu_us_loaded_logo_name) == 0)
-        return 0;
-
-    g_gtmenu_us_logo_alt_flag = 0;
-    if (!*(unsigned char *)&g_gtmenu_lang_unit_mode && (char)tolower(name[0]) == 'h')
-        g_gtmenu_us_logo_alt_flag = 1;
-
-    crt_strcpy(g_gtmenu_us_loaded_logo_name, name);
-    crt_strcpy(logo, name);
-    logo[4] = '\0';
-    crt_strcpy(prefix, logo);
-    if (g_gtmenu_us_logo_alt_flag) {
-        crt_strcat(logo, "a.tim");
-        entry = k_gtmenu_us_alt_logo_entries;
-    } else {
-        crt_strcat(logo, ".tim");
-        entry = k_gtmenu_us_logo_entries;
-    }
-    printf("load logo=%s\n", logo);
-    unset = -1;
-    menu_img_load_tim(logo, 0x1e60280, -1, 0x1d003c0, unset, 0);
-    g_gtmenu_us_logo_index = unset;
-    for (i = 0; entry->name; ++entry, ++i) {
-        if (g_gtmenu_us_logo_index >= 0)
-            return 1;
-        if (strcmp(prefix, entry->name) == 0)
-            g_gtmenu_us_logo_index = i;
-    }
-    return 1;
-}
 asm("\t.globl\tg_gtmenu_car_logo_active_idx\n"
     "g_gtmenu_car_logo_active_idx = g_gtmenu_us_logo_index\n"
     "\t.globl\tk_gtmenu_us_logo_icon_col\n"
@@ -133,9 +95,19 @@ asm("\t.globl\tg_gtmenu_car_logo_active_idx\n"
     "k_gtmenu_us_alt_logo_icon_col = k_gtmenu_us_alt_logo_entries + 4\n"
     "\t.globl\tk_gtmenu_us_alt_logo_xoff_col\n"
     "k_gtmenu_us_alt_logo_xoff_col = k_gtmenu_us_alt_logo_entries + 6\n");
+#define LOGO_ENTRIES       k_gtmenu_us_logo_entries
+#define ALT_LOGO_ENTRIES   k_gtmenu_us_alt_logo_entries
+#define LOGO_ACTIVE_IDX    g_gtmenu_us_logo_index
+#define LOGO_SHADE_SCALE   g_gtmenu_us_logo_shade_scale
+#define LOGO_ALT_FLAG      g_gtmenu_us_logo_alt_flag
+#define LOADED_LOGO_NAME   g_gtmenu_us_loaded_logo_name
+#define LOGO_ICON_COL      k_gtmenu_us_logo_icon_col
+#define LOGO_XOFF_COL      k_gtmenu_us_logo_xoff_col
+#define ALT_LOGO_ICON_COL  k_gtmenu_us_alt_logo_icon_col
+#define ALT_LOGO_XOFF_COL  k_gtmenu_us_alt_logo_xoff_col
 #endif
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 #include <sys/types.h>
 #include <ctype.h>
 #include <stdio.h>
@@ -218,45 +190,6 @@ int g_gtmenu_eu_logo_shade_scale = 7;
 int g_gtmenu_eu_logo_alt_flag = 0;
 
 extern char loadedLogoName[];
-
-int car_logo_load(const char *name)
-{
-    char logo[64];
-    char prefix[8];
-    LogoEntry *entry;
-    int i;
-    int unset;
-
-    if (strcmp(name, loadedLogoName) == 0)
-        return 0;
-
-    g_gtmenu_eu_logo_alt_flag = 0;
-    if (!*(unsigned char *)&g_gtmenu_lang_unit_mode && (char)tolower(name[0]) == 'h')
-        g_gtmenu_eu_logo_alt_flag = 1;
-
-    crt_strcpy(loadedLogoName, name);
-    crt_strcpy(logo, name);
-    logo[4] = '\0';
-    crt_strcpy(prefix, logo);
-    if (g_gtmenu_eu_logo_alt_flag) {
-        crt_strcat(logo, "a.tim");
-        entry = alternateLogoEntries;
-    } else {
-        crt_strcat(logo, ".tim");
-        entry = k_gtmenu_eu_logo_entries;
-    }
-    printf("load logo=%s\n", logo);
-    unset = -1;
-    menu_img_load_tim(logo, 0x1e60280, -1, 0x1d003c0, unset, 0);
-    g_gtmenu_car_logo_active_idx = unset;
-    for (i = 0; entry->name; ++entry, ++i) {
-        if (g_gtmenu_car_logo_active_idx >= 0)
-            return 1;
-        if (strcmp(prefix, entry->name) == 0)
-            g_gtmenu_car_logo_active_idx = i;
-    }
-    return 1;
-}
 asm("\t.globl\tk_gtmenu_eu_logo_icon_col\n"
     "k_gtmenu_eu_logo_icon_col = k_gtmenu_eu_logo_entries + 4\n"
     "\t.globl\tk_gtmenu_eu_logo_xoff_col\n"
@@ -265,14 +198,59 @@ asm("\t.globl\tk_gtmenu_eu_logo_icon_col\n"
     "k_gtmenu_eu_alt_logo_icon_col = alternateLogoEntries + 4\n"
     "\t.globl\tk_gtmenu_eu_alt_logo_xoff_col\n"
     "k_gtmenu_eu_alt_logo_xoff_col = alternateLogoEntries + 6\n");
+#define LOGO_ENTRIES       k_gtmenu_eu_logo_entries
+#define ALT_LOGO_ENTRIES   alternateLogoEntries
+#define LOGO_ACTIVE_IDX    g_gtmenu_car_logo_active_idx
+#define LOGO_SHADE_SCALE   g_gtmenu_eu_logo_shade_scale
+#define LOGO_ALT_FLAG      g_gtmenu_eu_logo_alt_flag
+#define LOADED_LOGO_NAME   loadedLogoName
+#define LOGO_ICON_COL      k_gtmenu_eu_logo_icon_col
+#define LOGO_XOFF_COL      k_gtmenu_eu_logo_xoff_col
+#define ALT_LOGO_ICON_COL  k_gtmenu_eu_alt_logo_icon_col
+#define ALT_LOGO_XOFF_COL  k_gtmenu_eu_alt_logo_xoff_col
 #endif
 
-#ifdef VERSION_WEST
-#ifdef VERSION_EU
+#if GT_LOCALE_WEST
+int car_logo_load(const char *name)
+{
+    char logo[64];
+    char prefix[8];
+    LogoEntry *entry;
+    int i;
+    int unset;
+
+    if (strcmp(name, LOADED_LOGO_NAME) == 0)
+        return 0;
+
+    LOGO_ALT_FLAG = 0;
+    if (!*(unsigned char *)&g_gtmenu_lang_unit_mode && (char)tolower(name[0]) == 'h')
+        LOGO_ALT_FLAG = 1;
+
+    crt_strcpy(LOADED_LOGO_NAME, name);
+    crt_strcpy(logo, name);
+    logo[4] = '\0';
+    crt_strcpy(prefix, logo);
+    if (LOGO_ALT_FLAG) {
+        crt_strcat(logo, "a.tim");
+        entry = ALT_LOGO_ENTRIES;
+    } else {
+        crt_strcat(logo, ".tim");
+        entry = LOGO_ENTRIES;
+    }
+    printf("load logo=%s\n", logo);
+    unset = -1;
+    menu_img_load_tim(logo, 0x1e60280, -1, 0x1d003c0, unset, 0);
+    LOGO_ACTIVE_IDX = unset;
+    for (i = 0; entry->name; ++entry, ++i) {
+        if (LOGO_ACTIVE_IDX >= 0)
+            return 1;
+        if (strcmp(prefix, entry->name) == 0)
+            LOGO_ACTIVE_IDX = i;
+    }
+    return 1;
+}
+
 #define LOAD_CAR_LOGO car_logo_load
-#else
-#define LOAD_CAR_LOGO car_logo_load
-#endif
 struct CarDb;
 void *garage_get_car(int slot_index);
 int garage_get_current_car(void);
@@ -281,34 +259,25 @@ struct CarDb *car_db_get_table(int idx);
 int car_logo_load_current_west(void)
 {
     int logo_table;
-    int v2;
-    int v3;
-    int v4;
+    int loaded;
+    int cur_slot;
+    int car_id;
 
     logo_table = (int)car_db_get_table(0xd) + 0x18;
     if (garage_get_current_car() >= 0) {
-        v3 = garage_get_current_car();
-        v4 = *(unsigned short *)garage_get_car(v3) & 0xfff;
-        v2 = LOAD_CAR_LOGO((char *)(logo_table + ((((v4 << 1) + v4 << 2) + v4 << 2) + v4 << 3)));
+        cur_slot = garage_get_current_car();
+        car_id = *(unsigned short *)garage_get_car(cur_slot) & 0xfff;
+        loaded = LOAD_CAR_LOGO((char *)(logo_table + (((((((car_id << 1) + car_id) << 2) + car_id) << 2) + car_id) << 3)));
     } else {
-        v2 = 0;
+        loaded = 0;
     }
-    return v2;
+    return loaded;
 }
-#endif
 
-void draw_menu_icon(int ot, int x, int y, int icon);
-void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
-void *emit_sprt_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
-
-#ifdef VERSION_US
-extern int k_gtmenu_us_logo_icon_col;
-extern int k_gtmenu_us_logo_xoff_col;
-extern int k_gtmenu_us_alt_logo_icon_col;
-extern int k_gtmenu_us_alt_logo_xoff_col;
-extern int g_gtmenu_us_logo_index;
-extern int g_gtmenu_us_logo_shade_scale;
-extern int g_gtmenu_us_logo_alt_flag;
+extern int LOGO_ICON_COL;
+extern int LOGO_XOFF_COL;
+extern int ALT_LOGO_ICON_COL;
+extern int ALT_LOGO_XOFF_COL;
 
 void draw_logo(int ot, int spriteX, int spriteY)
 {
@@ -328,68 +297,24 @@ void draw_logo(int ot, int spriteX, int spriteY)
     packedXY = (unsigned short)spriteX | (unsigned int)(unsigned short)spriteY << 16;
     packedSize = 0x300100;
     packedUV = 0x79a8d000;
-    mode = g_gtmenu_us_logo_alt_flag;
+    mode = LOGO_ALT_FLAG;
     scale = 0x500;
     textX = spriteX;
     textY = spriteY;
     if (mode != 0) {
-        offset = g_gtmenu_us_logo_index << 3;
-        entryValue = *(short *)((int)&k_gtmenu_us_alt_logo_icon_col + offset);
-        xOffset = *(short *)((int)&k_gtmenu_us_alt_logo_xoff_col + offset);
+        offset = LOGO_ACTIVE_IDX << 3;
+        entryValue = *(short *)((int)&ALT_LOGO_ICON_COL + offset);
+        xOffset = *(short *)((int)&ALT_LOGO_XOFF_COL + offset);
     } else {
-        otherOffset = g_gtmenu_us_logo_index << 3;
-        entryValue = *(short *)((int)&k_gtmenu_us_logo_icon_col + otherOffset);
-        xOffset = *(short *)((int)&k_gtmenu_us_logo_xoff_col + otherOffset);
+        otherOffset = LOGO_ACTIVE_IDX << 3;
+        entryValue = *(short *)((int)&LOGO_ICON_COL + otherOffset);
+        xOffset = *(short *)((int)&LOGO_XOFF_COL + otherOffset);
     }
-    shade = scale * g_gtmenu_us_logo_shade_scale / 0x64 & 0xff;
+    shade = scale * LOGO_SHADE_SCALE / 0x64 & 0xff;
     emit_sprt_prim(ot, packedXY, packedUV, packedSize, shade | shade << 8 | shade << 0x10 | 0x1000000);
     emit_tpage_prim(ot, 0x25f);
-    if (g_gtmenu_us_logo_index >= 0) {
+    if (LOGO_ACTIVE_IDX >= 0) {
         draw_menu_icon(ot, (short)(textX + xOffset), (short)textY, entryValue);
-    }
-}
-#endif
-
-#ifdef VERSION_EU
-extern int k_gtmenu_eu_logo_icon_col;
-extern int k_gtmenu_eu_logo_xoff_col;
-extern int k_gtmenu_eu_alt_logo_icon_col;
-extern int k_gtmenu_eu_alt_logo_xoff_col;
-extern int g_gtmenu_eu_logo_shade_scale;
-
-extern int g_gtmenu_eu_logo_alt_flag;
-
-void draw_logo(int ot, int x, int y)
-{
-    int xy;
-    int offset;
-    int icon;
-    int iconX;
-    int wh, uv, shade;
-    int alternate;
-    short textX, textY;
-
-    xy = x & 0xffff | y << 0x10;
-    wh = 0x300100;
-    uv = 0x79a8d000;
-    alternate = g_gtmenu_eu_logo_alt_flag;
-    shade = 0x500;
-    textX = x;
-    textY = y;
-    if (alternate != 0) {
-        offset = g_gtmenu_car_logo_active_idx << 3;
-        icon = *(short *)((int)&k_gtmenu_eu_alt_logo_icon_col + offset);
-        iconX = *(short *)((int)&k_gtmenu_eu_alt_logo_xoff_col + offset);
-    } else {
-        offset = g_gtmenu_car_logo_active_idx << 3;
-        icon = *(short *)((int)&k_gtmenu_eu_logo_icon_col + offset);
-        iconX = *(short *)((int)&k_gtmenu_eu_logo_xoff_col + offset);
-    }
-    shade = shade * g_gtmenu_eu_logo_shade_scale / 0x64 & 0xff;
-    emit_sprt_prim(ot, xy, uv, wh, shade | shade << 8 | shade << 0x10 | 0x1000000);
-    emit_tpage_prim(ot, 0x25f);
-    if (g_gtmenu_car_logo_active_idx >= 0) {
-        draw_menu_icon(ot, (short)(textX + iconX), (short)textY, icon);
     }
 }
 #endif

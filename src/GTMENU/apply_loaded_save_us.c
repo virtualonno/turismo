@@ -1,4 +1,5 @@
-#ifdef VERSION_US
+#include "gt_config.h"
+#if GT_LOCALE_US
 #include "garage_save.h"
 extern char g_gtmenu_us_save_payload[];
 void save_unpack_car_ids(GarageSave *save);

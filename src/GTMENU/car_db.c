@@ -81,7 +81,7 @@ int *used_car_find_maker(char maker_char, int *table)
     return table;
 }
 
-CarinfDb *load_carinf_db(int dest_buf);
+CarinfDb *load_carinf_db(void *dest_buf);
 
 void car_db_load(void)
 {
@@ -110,7 +110,6 @@ int car_db_get_base(void)
 }
 
 /* realloc for the menu heap: forwards to gtmenu_realloc. */
-void *gtmenu_realloc(void *ptr, unsigned int size);
 
 void *gtmenu_realloc_stub(void *ptr, unsigned int size)
 {

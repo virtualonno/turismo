@@ -103,8 +103,8 @@ void draw_link_underline(void *ot, PageLinkUnderlineRect r)
 }
 
 struct PageLinkRectEntry {
-    int f0;
-    int f4;
+    unsigned char pad_00[4];
+    int next;
     char name[32];
     PageRect r;
 };
@@ -117,7 +117,7 @@ void add_page_link_rect(PageRect r, struct PageLinkSource *link_src)
     n = alloc_page_link_rect();
     n->r = r;
     crt_strcpy(n->name, link_src->base + 12);
-    n->f4 = 0;
+    n->next = 0;
     append_page_link_rect(n);
 }
 
@@ -221,15 +221,15 @@ int load_mdec_image(void *path, RECT *rect)
 int find_link_area_group(int group_name)
 {
     int group;
-    int v2;
+    int name_ptr;
 
     group = (int)g_gtmenu_link_group_list.head;
     if (group != 0) {
-        v2 = group + 8;
+        name_ptr = group + 8;
         for (;;) {
-            if (strcmp(v2, group_name) != 0) {
+            if (strcmp(name_ptr, group_name) != 0) {
                 group = *(int *)group;
-                v2 = group + 8;
+                name_ptr = group + 8;
                 if (group != 0) {
                     continue;
                 }
@@ -378,6 +378,7 @@ static PageCursorPoint draw_page_tim_image(void *ot, ImgNode *node)
     if (node->flags & 0x40) {
         g_gtmenu_page_layout.cur.x = (g_gtmenu_page_layout.font.right -= node->w);
     }
+    /* Original: shipped binary leaves ret and r uninitialized on the dim.y >= max_h branch. */
     if ((int)dim.y >= max_h) {
         tb.x = p->x;
         tb.y = p->y;
@@ -433,10 +434,12 @@ static PageCursorPoint draw_page_tim_image(void *ot, ImgNode *node)
         tp->len = 1;
         tp->code = g_gtmenu_page_layout.tex.u.r.tpage | 0xe1000200;
     }
+    /* Original: shipped binary leaves r uninitialized if the dim.y >= max_h branch above was taken. */
     if (g_gtmenu_page_layout.flags & 0x100) {
         add_page_link_rect(r, (struct PageLinkSource *)g_gtmenu_page_layout.link_source);
     }
     g_gtmenu_page_layout.flags |= (unsigned short)node->flags;
+    /* Original: shipped binary reads r.w even if dim.y >= max_h left r uninitialized. */
     g_gtmenu_page_layout.image_right = (g_gtmenu_page_layout.cur.x += r.w);
     g_gtmenu_page_layout.image_bottom = r.y + r.h;
     heap_free(buf);
@@ -535,8 +538,7 @@ void measure_page_table(LayoutTable **table)
     (*table)->h = sum + pad * (nrows + 1) + (*table)->border * 2;
 }
 
-unsigned char *draw_convex_poly_f(unsigned int *ot, unsigned int *points, int count, unsigned int color);
-void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 void draw_page_table_borders(void *ot, PageTableBorderLayout **table_p)
 {

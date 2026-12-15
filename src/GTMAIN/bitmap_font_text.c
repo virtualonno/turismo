@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "font_glyph.h"
 #include "tune_setting.h"
 
@@ -152,7 +153,7 @@ static struct FontGlyph k_gtmain_tune_font_glyph_metrics[] = {
     { 0xa58e, 18, 0x00120012 },
 };
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 /* JP tuning page tiles and the viewport's cursor order. */
 #include "tune_diagram_sprites.inc"
 
@@ -163,8 +164,8 @@ asm("\t.globl g_gtmain_setup_selected_category\n"
     "g_gtmain_setup_selected_category = tune_viewport_cursor + 13\n");
 #endif
 
-void *add_tpage_prim(unsigned int *ot, unsigned short tpage);
-void *add_sprite_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+void *add_tpage_prim(void *ot, unsigned short tpage);
+void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 void draw_bitmap_font_text(int ot, int text, int x, int y, unsigned short clut, int shade)
 {
@@ -190,8 +191,8 @@ void draw_bitmap_font_text(int ot, int text, int x, int y, unsigned short clut, 
         rgb = gray | gray << 8 | gray << 0x10 | 0x1000000;
         do {
             int low = x & 0xffff;
-            glyph = (struct FontGlyph *)((ch << 3) + (int)glyph_tbl);
-            add_sprite_prim(ot, low | y_hi, glyph->uv | clut_hi, glyph->wh, rgb);
+            glyph = (struct FontGlyph *)((ch << 3) + (unsigned long)glyph_tbl);
+            add_sprite_prim((void *)ot, low | y_hi, glyph->uv | clut_hi, glyph->wh, rgb);
             ch = *(unsigned char *)text;
             adv = glyph->adv;
             ++text;

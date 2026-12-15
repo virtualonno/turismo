@@ -1,4 +1,5 @@
 /* Shared menu state; list and controller screens link in different orders. */
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include "bss_layout.h"
@@ -62,7 +63,7 @@ struct GtosPadConfigState {
 };
 
 struct GtosMenuState {
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
     int mc_slot_change_active;
     int root_screen_child;
     unsigned char root_transition_timer;
@@ -90,8 +91,8 @@ struct GtosMenuState {
 };
 static struct GtosMenuState s_gtos_low_bss;
 
+#if GT_LOCALE_US
 asm(
-#ifdef VERSION_US
     "\t.globl\tg_gtmain_mc_slot_change_active\ng_gtmain_mc_slot_change_active = s_gtos_low_bss\n"
     "\t.globl\tg_gtos_root_child_screen_eu\ng_gtos_root_child_screen_eu = s_gtos_low_bss + 0x4\n"
     "\t.globl\tg_gtos_root_screen_child\ng_gtos_root_screen_child = g_gtos_root_child_screen_eu\n"
@@ -135,8 +136,8 @@ asm(
     "\t.globl\tg_gtos_setting_pending_flag_us\ng_gtos_setting_pending_flag_us = s_gtos_low_bss + 0x62\n"
     "\t.globl\tg_gtos_setting_delete_anim\ng_gtos_setting_delete_anim = g_gtos_setting_pending_flag_us\n"
     "\t.globl\tg_gtos_setting_name_buf\ng_gtos_setting_name_buf = s_gtos_low_bss + 0x68\n"
-    "\t.globl\tg_gtos_opt_flags_or_replay_entries\ng_gtos_opt_flags_or_replay_entries = s_gtos_low_bss + 0x80\n"
-    "\t.globl\tg_gtos_replay_list_items\ng_gtos_replay_list_items = g_gtos_opt_flags_or_replay_entries\n"
+    "\t.globl\tg_gtos_replay_list_entries_us\ng_gtos_replay_list_entries_us = s_gtos_low_bss + 0x80\n"
+    "\t.globl\tg_gtos_replay_list_items\ng_gtos_replay_list_items = g_gtos_replay_list_entries_us\n"
     "\t.globl\tg_gtos_replay_need_sectors\ng_gtos_replay_need_sectors = s_gtos_low_bss + 0x84\n"
     "\t.globl\tg_gtos_replay_selected_blocks_eu\ng_gtos_replay_selected_blocks_eu = s_gtos_low_bss + 0x86\n"
     "\t.globl\tg_gtos_replay_alloc_blocks\ng_gtos_replay_alloc_blocks = g_gtos_replay_selected_blocks_eu\n"
@@ -165,7 +166,9 @@ asm(
     "\t.globl\tg_gtos_pad_cfg_edit_focus\ng_gtos_pad_cfg_edit_focus = s_gtos_low_bss + 0xa2\n"
     "\t.globl\tg_gtos_negcon_calib_lo\ng_gtos_negcon_calib_lo = s_gtos_low_bss + 0xa3\n"
     "\t.globl\tg_gtos_negcon_calib_hi\ng_gtos_negcon_calib_hi = s_gtos_low_bss + 0xa4\n"
-#elif defined(VERSION_EU)
+);
+#elif GT_LOCALE_EU
+asm(
     "\t.globl\tg_gtos_mc_dirty_flag_eu\ng_gtos_mc_dirty_flag_eu = s_gtos_low_bss\n"
     "\t.globl\tg_gtmain_mc_slot_change_active\ng_gtmain_mc_slot_change_active = g_gtos_mc_dirty_flag_eu\n"
     "\t.globl\tg_gtos_root_child_screen_eu\ng_gtos_root_child_screen_eu = s_gtos_low_bss + 0x4\n"
@@ -241,7 +244,9 @@ asm(
     "\t.globl\tg_gtos_pad_cfg_edit_focus\ng_gtos_pad_cfg_edit_focus = s_gtos_low_bss + 0xa2\n"
     "\t.globl\tg_gtos_negcon_calib_lo\ng_gtos_negcon_calib_lo = s_gtos_low_bss + 0xa3\n"
     "\t.globl\tg_gtos_negcon_calib_hi\ng_gtos_negcon_calib_hi = s_gtos_low_bss + 0xa4\n"
+);
 #else
+asm(
     "\t.globl\tg_gtos_carcade_index\ng_gtos_carcade_index = s_gtos_low_bss\n"
     "\t.globl\tg_gtos_carcade_cd_file\ng_gtos_carcade_cd_file = s_gtos_low_bss + 0x8\n"
     "\t.globl\tg_gtos_carcade_stream_state_eu\ng_gtos_carcade_stream_state_eu = s_gtos_low_bss + 0x20\n"
@@ -301,5 +306,5 @@ asm(
     "\t.globl\tg_gtos_replay_edit_slot\ng_gtos_replay_edit_slot = s_gtos_low_bss + 0xa2\n"
     "\t.globl\tg_gtos_fade_delay_timer_eu\ng_gtos_fade_delay_timer_eu = s_gtos_low_bss + 0xa4\n"
     "\t.globl\tg_gtos_replay_exit_timer\ng_gtos_replay_exit_timer = g_gtos_fade_delay_timer_eu\n"
-#endif
 );
+#endif

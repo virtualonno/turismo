@@ -1,10 +1,11 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include <libetc.h>
 #include "disp_state.h"
 
-#ifdef PROGRAM_GTEND
+#if GT_PROG_GTEND
 #define DISPLAY_STATE g_gtend_disp
 void prim_buf_select(int idx);
 #else

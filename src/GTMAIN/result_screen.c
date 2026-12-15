@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "car_preview.h"
 #include "menu_scroll.h"
 #include "gt_screen_descriptor.h"
@@ -5,7 +7,7 @@
 #include <stdio.h>
 #include "gt_crt.h"
 #include "race_font.h"
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_result[];
 extern char k_gtmain_str_you_get_new_record[];
 extern char g_gtmain_str_total_time[];
@@ -22,7 +24,7 @@ extern struct GTScreenDescriptor result_screen;
 asm("\t.extern\tresult_screen, 28\n");
 extern unsigned char current_course;
 extern short g_gtmain_player_car_ids[];
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_results_title[];
 #endif
 
@@ -32,7 +34,7 @@ int car_name_by_index(int car_index);
 char *format_race_time(char *buf, unsigned int time_ms);
 int course_name_by_index(int course_index);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_ordinal_1st_base[];
 extern char g_gear_label_1[];
 extern char g_gear_label_2[];
@@ -45,7 +47,7 @@ char *g_gtmain_west_rank_ordinal_ptrs[6] = {
 #else
 extern char *g_gtmain_west_rank_ordinal_ptrs[];
 #endif
-extern char k_gtmain_podium_rank_color_table[][4];
+extern char k_gtmain_podium_rank_color_table[4][4];
 
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int slide, int record, int lap, int alternate);
@@ -65,6 +67,7 @@ enum {
     RESULT_SCR_MODE_FREE_RUN = 8
 };
 
+/* Draws the post-race ranking, total/lap times with staggered slide-in timers (54/66/78/102 frames), new-record badges, and 3D car preview. */
 int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int fade)
 {
     short list_box[76];
@@ -96,7 +99,7 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
 
     rank = state->rank;
     if (rank >= 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         switch (rank) {
         case 0:
         case 1:
@@ -132,7 +135,7 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
         }
 #endif
     } else {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         rank_str = g_gtmain_str_results_title + 0x445;
 #else
         rank_str = k_gtmain_str_out_of_ranking;
@@ -149,11 +152,7 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
     }
     if (rec1) {
         x_lap = origin_x + 100;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        x_list = origin_x + 164;
-#else
-        x_list = origin_x + 128;
-#endif
+        x_list = origin_x + RESULT_SCREEN_LIST_X_OFF;
     } else {
         x_lap = origin_x + 148;
         x_list = origin_x + 176;
@@ -176,7 +175,7 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
         break;
     default:
         if (state->timer >= 54) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             draw_text_slide_in_fast(ot, origin_x + 32, origin_y + 72, g_gtmain_str_results_title + 0x424, fade, state->timer - 54, 3);
 #else
             draw_text_slide_in_fast(ot, origin_x + 32, origin_y + 72, k_gtmain_str_ranking, fade, state->timer - 54, 3);
@@ -187,7 +186,7 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
     font_set_tint(menu_gray_color(fade >> 1));
     if (state->timer >= 78) {
         int dy = y_off1 - 114;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         draw_text_slide_in_fast(ot, origin_x + 32, origin_y - dy, g_gtmain_str_results_title + 0x38, fade, state->timer - 78, 3);
 #else
         draw_text_slide_in_fast(ot, origin_x + 32, origin_y - dy, g_gtmain_str_total_time, fade, state->timer - 78, 3);
@@ -195,7 +194,7 @@ int result_screen_draw(int ot, int origin_x, int origin_y, int menu_state, int f
     }
     if (state->timer >= 102) {
         int dy = y_off2 - 152;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         draw_text_slide_in_fast(ot, origin_x + 32, origin_y - dy, g_gtmain_str_results_title + 0x45, fade, state->timer - 102, 3);
 #else
         draw_text_slide_in_fast(ot, origin_x + 32, origin_y - dy, k_gtmain_str_lap_time, fade, state->timer - 102, 3);
@@ -255,7 +254,7 @@ int result_screen_init(void)
             break;
         }
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     {
         char *title = g_gtmain_str_results_title;
         *title_ptr = title;

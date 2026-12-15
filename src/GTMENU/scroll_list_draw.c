@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
 #include <sys/types.h>
 #include <libgte.h>
@@ -9,16 +10,16 @@
 #include "scroll_list.h"
 #include "gtmenu_internal.h"
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 extern char g_gtmenu_us_loc_nothing_label[];
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 extern char g_gtmenu_eu_loc_nothing_label[];
 #endif
 int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
-void add_draw_area(void *ot, RECT *rect);
+void add_draw_area_rect(void *ot, RECT *rect);
 void draw_selection_bar(int ot, int x, int y, int w, int slow);
-void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 typedef union {
     struct {
@@ -45,7 +46,7 @@ typedef struct {
     short scroll_y;
 } ScrollListMenu;
 
-static int scroll_list_draw_gtmenu(int ot, ScrollListMenu *menu)
+static void scroll_list_draw_gtmenu(int ot, ScrollListMenu *menu)
 {
     ScrollListViewRect box = menu->box;
     ScrollListViewRect full;
@@ -95,7 +96,7 @@ static int scroll_list_draw_gtmenu(int ot, ScrollListMenu *menu)
     full.w[0] = 0;
     full.s.w = 0x27f;
     full.s.h = 0x1df;
-    add_draw_area(ot, &full);
+    add_draw_area_rect(ot, &full);
 
     if (box.s.y + box.s.h < sel_y) {
         menu->scroll_y -= sel_y - (box.s.y + box.s.h);
@@ -127,9 +128,9 @@ static int scroll_list_draw_gtmenu(int ot, ScrollListMenu *menu)
             idx++;
         } while (node != 0);
     } else {
-#ifdef VERSION_US
+#if GT_LOCALE_US
         const char *msg = g_gtmenu_us_loc_nothing_label;
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
         const char *msg = g_gtmenu_eu_loc_nothing_label;
 #else
         char msg[] = "Nothing!";
@@ -141,7 +142,7 @@ static int scroll_list_draw_gtmenu(int ot, ScrollListMenu *menu)
         menu_font_select(MENU_FONT_24);
         menu_font_draw_text(ot, mx, my, msg);
     }
-    add_draw_area(ot, &menu->box);
+    add_draw_area_rect(ot, &menu->box);
 }
 
 typedef struct {
@@ -173,16 +174,10 @@ static short g_gtmenu_scroll_list_input_mode = 0;
 short g_gtmenu_scroll_list_saved_sel = 0;
 static short g_gtmenu_scroll_list_reserved = 0;
 int g_gtmenu_text_brightness_scale = 7;
-#if defined(VERSION_US) || defined(VERSION_EU)
-int g_gtmenu_scroll_list_align_padding = 0;
+#if GT_LOCALE_WEST
+int g_gtmenu_scroll_list_reserved_word = 0;
 #endif
-#if defined(VERSION_US)
 #define ALLOC_RECT_OBJECT scroll_list_alloc_gtmenu
-#elif defined(VERSION_EU)
-#define ALLOC_RECT_OBJECT scroll_list_alloc_gtmenu
-#else
-#define ALLOC_RECT_OBJECT scroll_list_alloc_gtmenu
-#endif
 struct ScrollListObject *ALLOC_RECT_OBJECT(void);
 void load_menu_page(char *page_name);
 
@@ -266,18 +261,16 @@ void scroll_list_activate_gtmenu(int input_mode)
     g_gtmenu_scroll_list_prev_handler = previous_handler;
 }
 
-int scroll_list_render_gtmenu(int ot, int widget)
+void scroll_list_render_gtmenu(int ot, int widget)
 {
     int draw_fn;
-    int result;
 
     draw_fn = ((struct ScrollListObject *)widget)->draw_callback;
     if (draw_fn != 0) {
-        result = ((int (*)())draw_fn)(ot, widget);
+        ((void (*)())draw_fn)(ot, widget);
     } else {
-        result = scroll_list_draw_gtmenu(ot, widget);
+        scroll_list_draw_gtmenu(ot, widget);
     }
-    return result;
 }
 
 struct ScrollListObject *scroll_list_create_gtmenu(struct ScrollListRect *r, int list_ptr, char price_mode)

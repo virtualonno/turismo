@@ -1,4 +1,5 @@
 /* Wheel travel, spring and damper forces. */
+#include "gt_config.h"
 #include "car_physics.h"
 #include "gt_phys_math.h"
 
@@ -23,7 +24,7 @@ int solve_wheel_suspension(CarPhys *car, WheelPhys *wheel, int comp,
         wheel->spring_f = -pre;
         return -spec->preload;
     }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     wheel->grounded = 1;
 #endif
     if (comp < spec->min_comp) {
@@ -31,7 +32,7 @@ int solve_wheel_suspension(CarPhys *car, WheelPhys *wheel, int comp,
     } else {
         clamped = comp;
     }
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
     wheel->grounded = 1;
 #endif
     vel = FMUL(comp - wheel->comp, car->inv_dt);

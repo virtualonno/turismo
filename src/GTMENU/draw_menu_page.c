@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "page_draw.h"
 #include "menu_draw_area.h"
 #include "gtmenu_internal.h"
@@ -37,7 +39,7 @@ static void submit_front_ot(void)
 
 /* Menu drawing-area commands. */
 
-void add_draw_area(void *ot, RECT *rect);
+void add_draw_area_rect(void *ot, RECT *rect);
 
 void set_menu_draw_area(void *ot)
 {
@@ -48,10 +50,6 @@ void set_menu_draw_area(void *ot)
 
     clip.rect.w = 640;
     clip.origin = 0;
-#ifdef VERSION_EU
-    clip.rect.h = 512;
-#else
-    clip.rect.h = 480;
-#endif
-    add_draw_area(ot, &clip.rect);
+    clip.rect.h = MENU_DISP_HEIGHT;
+    add_draw_area_rect(ot, &clip.rect);
 }

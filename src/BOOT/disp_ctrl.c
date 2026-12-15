@@ -83,7 +83,7 @@ void frame_loop_vsync_cb(void)
 
 int boot_frame_loop_run(FrameLoop *loop)
 {
-    int *vblanks;
+    volatile int *vblanks;
     void (*vblank)(void);
     DispState *disp;
     struct VSyncNode hook;
@@ -144,11 +144,11 @@ int boot_frame_loop_run(FrameLoop *loop)
             draw_end();
         }
         vsync = disp->vsync;
-        while (*(volatile int *)vblanks < vsync) {
+        while (*vblanks < vsync) {
         }
         if (loop->wait_vblank != 0) {
             *vblanks = 0;
-            while (*(volatile int *)vblanks == 0) {
+            while (*vblanks == 0) {
                 vblank_idle = loop->vblank_idle;
                 if (vblank_idle != 0) {
                     vblank_idle();

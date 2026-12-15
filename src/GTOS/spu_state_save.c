@@ -6,7 +6,6 @@
 #include "gtos_internal.h"
 
 unsigned int calc_edc(const unsigned char *buf, unsigned int len);
-int spu_set_transfer_addr(int addr);
 void spu_set_transfer_mode(int mode);
 
 /* Updates the elapsed session time, mutes SPU voices, and writes session state to SPU RAM. */

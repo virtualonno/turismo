@@ -104,9 +104,11 @@ int result_update(void)
             if (state->mode >= 7)
                 state->timer = 78;
         }
+        /* fallthrough */
     case 78:
     case 102:
         menu_play_sfx(MENU_SFX_SLIDE);
+        /* fallthrough */
     default:
         scroll_menu_sync_previous_gtmain(&state->scroll);
         state->timer++;

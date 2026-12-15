@@ -10,23 +10,22 @@ extern char g_gtos_preview_movie_frames[];
 void course_movie_frame_done(void)
 {
     int next_buf;
-    int v2;
+    int frame_count;
 
     next_buf = *(int *)g_gtos_preview_movie_disp_buf + 1;
     *(int *)g_gtos_preview_movie_disp_buf = next_buf;
     if (next_buf == 2) {
         *(int *)g_gtos_preview_movie_disp_buf = 0;
     }
-    v2 = *(int *)g_gtos_preview_movie_frames;
+    frame_count = *(int *)g_gtos_preview_movie_frames;
     *(char *)&g_gtos_preview_movie_ready = 1;
-    *(int *)g_gtos_preview_movie_frames = v2 + 1;
+    *(int *)g_gtos_preview_movie_frames = frame_count + 1;
 }
 
 extern Movie g_gtos_preview_movie_ctx;
 void movie_init(Movie *movie, int is24);
 void movie_set_ring(int capacity, u_long **frames);
 void movie_set_rl_buffers(u_long *buf0, u_long *buf1);
-void movie_set_slice_buffers(int buf0, int buf1);
 
 void course_movie_init(void)
 {
@@ -47,25 +46,25 @@ extern char g_gtos_eu_frame_wait_counter[];
 int course_movie_shown_buf(void)
 {
     int vsync_flag;
-    int v2;
-    char v3;
-    char v4;
-    int v5;
+    int transition_active;
+    char wait_frames;
+    char prev_wait;
+    int shown_buf;
 
     vsync_flag = *(char *)&g_gtos_eu_vsync_tick_flag;
-    v2 = *(char *)&g_gtos_eu_transition_active_flag;
-    if (((unsigned char)(vsync_flag == 0) | (unsigned char)(v2 == 0)) == 0) {
-        v3 = *(char *)g_gtos_eu_frame_wait_counter;
-    if (v3 <= 0) {
-        v5 = g_gtos_course_movie_disp_buf_eu;
-        return v5;
+    transition_active = *(char *)&g_gtos_eu_transition_active_flag;
+    if (((unsigned char)(vsync_flag == 0) | (unsigned char)(transition_active == 0)) == 0) {
+        wait_frames = *(char *)g_gtos_eu_frame_wait_counter;
+    if (wait_frames <= 0) {
+        shown_buf = g_gtos_course_movie_disp_buf_eu;
+        return shown_buf;
     }
-    v4 = v3;
-    *(char *)g_gtos_eu_frame_wait_counter = v4 + -1;
-    v5 = -1;
-    return v5;
+    prev_wait = wait_frames;
+    *(char *)g_gtos_eu_frame_wait_counter = prev_wait + -1;
+    shown_buf = -1;
+    return shown_buf;
     } else {
-        v5 = -1;
-        return v5;
+        shown_buf = -1;
+        return shown_buf;
     }
 }

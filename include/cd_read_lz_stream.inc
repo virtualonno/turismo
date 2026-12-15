@@ -9,11 +9,13 @@ extern int g_cd_ring_write_idx;
 extern int g_cd_ring_queued_cnt;
 extern int g_cd_ring_rem_sectors;
 
-void cd_set_sector_cb(void (*)(void));
-void cd_read_start_lba(unsigned int);
+#include "cd_sector_cb.h"
+
+CdSectorCb cd_set_sector_cb(CdSectorCb cb);
+void cd_read_start_lba(int lba);
 int cd_lz_wait_sector(void);
-void cd_read_wait(void);
-void cd_lz_sector_cb(void);
+int cd_read_wait(void);
+int cd_lz_sector_cb(void);
 #endif
 
 #define GET_BYTE(out) { \

@@ -17,7 +17,7 @@ extern char g_gtmain_str_cup_us_vs_uk[];
 extern char g_gtmain_str_cup_g_valley_300[];
 extern char g_gtmain_str_cup_all_night_1[];
 extern char g_gtmain_str_cup_all_night_2[];
-extern const char g_empty_machine_text[];
+extern const char g_empty_machine_text[4];
 
 char g_tune_empty[4] = "";
 const char *frontend_label_slots[26] = {

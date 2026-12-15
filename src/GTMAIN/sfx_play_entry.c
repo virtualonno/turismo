@@ -1,5 +1,6 @@
 /* Plays a sound-effect entry at a volume and pan; a negative priority takes
  * the entry's own. */
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "gt_sound.h"
 #include "sound_entry_def.h"
@@ -8,7 +9,7 @@ void sfx_play_entry(SoundEntry *entry, int vol, int pan, int prio)
 {
     struct VoiceDesc param;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (g_sfx_master_volume == 0) {
         return;
     }

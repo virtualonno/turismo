@@ -12,7 +12,7 @@ typedef struct ItemList {
     ItemNode *head;
     ItemNode *tail;
     int count;
-    int cleared_tail_reserved; /* 4 bytes item_list_init clears; nothing reads them */
+    int flags; /* cleared by item_list_init; never read */
 } ItemList;
 
 void item_list_init(ItemList *list);

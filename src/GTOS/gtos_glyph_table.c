@@ -1,6 +1,7 @@
+#include "gt_config.h"
 #include "font_glyph.h"
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 struct FontGlyph k_gtmain_ui_font_glyphs[82] = {
     { 0x7800u, 12, 0x0001000cu },
     { 0x7800u, 2, 0x00010002u },

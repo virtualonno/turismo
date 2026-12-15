@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gt_crt.h"
 #include "pad_mgr.h"
 #include <sys/types.h>
@@ -8,7 +9,6 @@
 #include "boot_internal.h"
 #include "player_pad.h"
 
-extern unsigned int g_boot_pad_mgr_state[25];
 extern char g_boot_pad_dma_buf[0x80];
 void PadInitDirect(unsigned char *port1, unsigned char *port2);
 void PadStartCom(void);
@@ -39,7 +39,7 @@ int vsync_init(int mode)
     return 0;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 enum {
     BOOT_PAD_STATE_DISCON = 0,
     BOOT_PAD_STATE_FIND_CTP1 = 2,
@@ -64,13 +64,13 @@ int pad_port_settled(int port)
 #endif
 
 void PadStopCom(void);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 int pad_port_settled(int port);
 #endif
 
 void pad_shutdown(void)
 {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int i;
 
     do {
@@ -104,7 +104,7 @@ int vsync_shutdown(void)
 /* Clears a pad's buttons and gives every button the default auto-repeat. */
 
 KeyRepeat g_boot_key_repeat_default = { 30, 10, 0 };
-void pad_buttons_clear();
+void pad_buttons_clear(PadState *pad);
 
 void pad_state_reset(PadState *pad)
 {

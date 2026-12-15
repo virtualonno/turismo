@@ -10,7 +10,7 @@ typedef struct {
     int elapsed_seconds;
     int credits;
     int game_day;
-    char pad0c[0xc];
+    char pad_0[0xc];
     short current_car;
     short count;
     int car_prices[100];

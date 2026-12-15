@@ -215,7 +215,7 @@ bss	group	bss
 	include	"GTMENU/decompress_archive_entry.obj"
 	include	"GTMENU/upload_tim_block.obj"
 	include	"common/jis_to_sjis.obj"
-	include	"GTMENU/draw_glyph_16_us.obj"
+	include	"GTMENU/draw_glyph.obj"
 	include	"common/gtzip_decompress.obj"
 	include	"GTMENU/gtmenu_save_icon.obj"
 	include	"GTMENU/mdec_vlc_decode.obj"

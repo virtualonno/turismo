@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_physics.h"
 #include "course_line.h"
 #include "ai_params.h"
@@ -385,6 +386,7 @@ int car_set_drive_mode(CarPhys *car, int mode)
     switch (mode) {
     case DRIVE_PIT_IN:
         car->flags_3a |= 8;
+        /* fallthrough */
     case DRIVE_PIT_OUT:
         if (car->line == 3)
             break;
@@ -402,10 +404,12 @@ int car_set_drive_mode(CarPhys *car, int mode)
         break;
     case DRIVE_RACE:
         car->ai_recovery_state = 0;
+        /* fallthrough */
     case DRIVE_FINISHED:
     default:
         if (car->drive_mode == DRIVE_PIT_IN ||
             (car->drive_mode == DRIVE_PIT_STOP || car->drive_mode == DRIVE_PIT_OUT)) {
+        /* fallthrough */
     case DRIVE_MODE_5:
             line = course_line_pick(6);
             car_set_line((int)car, line);
@@ -552,7 +556,7 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
 
     case DRIVE_PIT_STOP:
         if (car->pit_stop_timer == 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
             int worn = 0;
             int i;
             int target;

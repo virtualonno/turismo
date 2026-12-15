@@ -1,5 +1,6 @@
-    unsigned int r0 = rect[0];
-    unsigned int r1 = rect[1];
+    const unsigned int *r = (const unsigned int *)rect;
+    unsigned int r0 = r[0];
+    unsigned int r1 = r[1];
     int y0 = (int)r0 >> 16;
     int x0 = (short)r0;
     int y1 = (int)r1 >> 16;
@@ -12,7 +13,7 @@
 
     y0 += cy;
     y1 += cy ^ 1;
-    p = g_gpu_pkt_ptr;
+    p = (struct PolyF4 *)(void *)g_gpu_pkt_ptr;
     p->tag = 0x05000000;
     color ^= 0x29000000;
     cx = x1 < x0;
@@ -27,9 +28,9 @@
     p->y2 = y1;
     p->x3 = x1;
     p->y3 = y1;
-    link = (unsigned int)p << 8;
+    link = (unsigned int)((unsigned long)p << 8);
     LWL_OFF(ot_next, ot, 2);
     SWL_OFF(link, ot, 2);
     SWL_OFF(ot_next, p, 2);
-    g_gpu_pkt_ptr = p + 1;
+    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
     return p;

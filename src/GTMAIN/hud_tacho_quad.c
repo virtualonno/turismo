@@ -65,13 +65,15 @@ int load_tim_pixels(char *base, int vram_xy)
 
 extern unsigned char k_gtmain_race_panel_tim_gtzip[988];
 
-int gtzip_unpack();
+#include "gtzip.h"
+
+void *gtzip_unpack(void *dst, GtZip *zip);
 
 void load_race_tims(void)
 {
     int tim[2048];
 
-    gtzip_unpack((int)tim, (int)k_gtmain_race_panel_tim_gtzip);
+    gtzip_unpack(tim, (GtZip *)k_gtmain_race_panel_tim_gtzip);
     load_tim_pixels(tim, 0xe70140);
     tim_upload_block(&tim[2], 0xff0140, -1);
     load_wheel_icon_tim();
@@ -88,15 +90,15 @@ struct TexturedQuad {
     short tpage;
     short x2, y2;
     unsigned char u2, v2;
-    short bottom_left_padding;
+    short bottom_left_gap;
     short x3, y3;
     unsigned char u3, v3;
-    short bottom_right_padding;
+    short bottom_right_gap;
 };
 
 static struct TexturedQuad *emit_hud_textured_quad(unsigned int *ot, struct TexturedQuad *poly, int x, int y, int u, int v)
 {
-    int u1, v2;
+    int u1, bot_v;
     unsigned int p8;
     unsigned int ot_next;
     poly->tag = 0x09000000;
@@ -114,14 +116,14 @@ static struct TexturedQuad *emit_hud_textured_quad(unsigned int *ot, struct Text
     u1 = u - 112;
     poly->v0 = v;
     poly->v1 = v;
-    v2 = v + 24;
+    bot_v = v + 24;
     poly->u1 = u1;
     poly->u3 = u1;
     p8 = (unsigned int)poly << 8;
     poly->u0 = u;
     poly->u2 = u;
-    poly->v2 = v2;
-    poly->v3 = v2;
+    poly->v2 = bot_v;
+    poly->v3 = bot_v;
     LWL_OFF(ot_next, ot, 2);
     SWL_OFF(p8, ot, 2);
     SWL_OFF(ot_next, poly, 2);

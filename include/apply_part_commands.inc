@@ -51,6 +51,7 @@ void apply_part_commands(char *spec, char *part_data, unsigned int *cmds, struct
                     apply_part_commands(spec, tab->data + (*(short *)src - 1) * stride, sub, db);
                 }
             }
+                /* fallthrough */
             case PART_COPY_NOP:
             default:
                 len = 0;

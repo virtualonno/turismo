@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libpress.h>
 #include "mdec_slice.h"
@@ -33,11 +34,6 @@ void mdec_slice_reset(MdecSlice *m);
 void mdec_slice_step(MdecSlice *slice, int *ring_flags);
 void movie_ring_clear(MovieRing *ring);
 void movie_ring_reset(MovieRing *ring);
-#if defined(VERSION_US) || defined(VERSION_EU)
-void xa_set_loop(int);
-#else
-void xa_set_loop_jp(int);
-#endif
 
 void movie_dct_out_callback(void)
 {
@@ -84,11 +80,7 @@ void movie_set_sectors(int first, int count)
 
     xa_stream_set_mode(0x80);
     xa_stream_set_filter(1, 7);
-#if defined(VERSION_US) || defined(VERSION_EU)
-    xa_set_loop(0);
-#else
-    xa_set_loop_jp(0);
-#endif
+    GTOS_XA_SET_LOOP(0);
     first += count;
     xa_stream_set_range(start, first - 1, -2);
 }
@@ -129,7 +121,6 @@ int movie_poll_status(void)
 
 
 void mdec_slice_abort(MdecSlice *m);
-int xa_stream_request_stop(void);
 
 void movie_abort(void)
 {

@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gtmenu_internal.h"
 #include "gt_crt.h"
 #include "gtos_state.h"
@@ -6,18 +7,13 @@
 
 extern void menu_default_event(MenuEvent *event);
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 void gtmenu_load_files(void);
 #else
 void gtmenu_load_resources(void);
 #endif
-void init_menu_display(void);
 void init_page_layout(void);
-void init_input(void);
 void page_widgets_reset(void);
-void shop_lists_init(void);
-void cursor_history_clear(void);
-void open_menu_entry_page(int entry_mode);
 
 void gtmenu_init(void)
 {
@@ -27,7 +23,7 @@ void gtmenu_init(void)
     mode = 4;
     base = (GtosSpuState *)g_gtmenu_gtos_player_state;
     crt_memset(g_gtmenu_cursor_clip_rects, 0, 32);
-#ifdef VERSION_US
+#if GT_LOCALE_US
     gtmenu_load_files();
 #else
     gtmenu_load_resources();

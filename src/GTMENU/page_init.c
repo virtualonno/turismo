@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "gt_crt.h"
 #include "nav_rect.h"
 #include "page_draw.h"
@@ -39,7 +41,7 @@ struct RectList {
     struct MenuBoundingRect rect[1];
 };
 int page_widget_rect_count_eu(void);
-int page_widget_fill_rects();
+int page_widget_fill_rects(struct MenuBoundingRect *rects, int start);
 void set_cursor_rect_list(struct CursorRectListBuf *rect_list);
 struct MenuBoundingRect circle_to_bounding_rect(int pt, int r);
 
@@ -101,8 +103,6 @@ void page_invalidate_hit_rects(void)
 extern int g_gtmenu_press_button_blink_timer;
 
 int menu_font_measure_text(int unused_mode, char *text);
-void menu_font_select(int id);
-void menu_font_set_color(int color);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 void draw_press_button(int ot)
@@ -116,18 +116,14 @@ void draw_press_button(int ot)
     } else {
         menu_font_set_color(0);
     }
-#ifdef VERSION_EU
-    menu_font_draw_text(ot, x, 376, msg);
-#else
-    menu_font_draw_text(ot, x, 360, msg);
-#endif
+    menu_font_draw_text(ot, x, 360 + PAL_Y_OFFSET, msg);
     g_gtmenu_press_button_blink_timer++;
     if (g_gtmenu_press_button_blink_timer >= 28) {
         g_gtmenu_press_button_blink_timer = 0;
     }
 }
 
-void *draw_filled_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 void draw_pal_letterbox(int ot)
 {
@@ -194,7 +190,7 @@ const char g_menu_key_0[12] = "LIST_GARAGE";
 
 extern char g_gtmenu_hide_carspec2_link;
 extern char g_gtmenu_hifi_mode_locked;
-extern struct NameValue g_gtmenu_special_link_table[];
+extern struct NameValue g_gtmenu_special_link_table[29];
 int gtmenu_strcasecmp(char *str1, char *str2);
 
 int page_widget_type_from_name(char *name)
@@ -202,7 +198,7 @@ int page_widget_type_from_name(char *name)
     int i;
     int result = 0;
     char *p;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     char c;
 #endif
 
@@ -211,16 +207,17 @@ int page_widget_type_from_name(char *name)
             result = 0;
         } else if (g_gtmenu_hifi_mode_locked != 0 && gtmenu_strcasecmp(name, "GTF-HIFI.HTM") == 0) {
             result = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        } else if (
-                   *(unsigned char *)&g_gtmenu_lang_unit_mode == 0 &&
-                   (c = tolower(name[0])) == 'c' &&
-                   (char)tolower(name[1]) == c) {
-            if (gtmenu_strcasecmp(name + 2, "hdegn") != 0) {
-                result = 56;
+        } else {
+#if GT_LOCALE_WEST
+            if (*(unsigned char *)&g_gtmenu_lang_unit_mode == 0 &&
+                (c = tolower(name[0])) == 'c' &&
+                (char)tolower(name[1]) == c) {
+                if (gtmenu_strcasecmp(name + 2, "hdegn") != 0) {
+                    result = 56;
+                }
+                return result;
             }
 #endif
-        } else {
             for (i = 0; (p = g_gtmenu_special_link_table[i].name) != 0; i++) {
                 if (gtmenu_strcasecmp(name, p) == 0) {
                     break;
@@ -236,7 +233,6 @@ static PageWidgetList g_gtmenu_widget_list;
 void trade_list_draw(int ot, PageWidget *element);
 void draw_press_button(int ot);
 void draw_pal_letterbox(int ot);
-void draw_shop_part_info(int ot);
 void draw_game_day(int ot);
 
 void list_menu_draw(int ot, PageWidget *widget);
@@ -264,6 +260,13 @@ enum {
     PAGE_WIDGET_TRADE = 54
 };
 
+#if GT_LOCALE_WEST
+#define PAGE_DEALER_LIST_DRAW(ot, node) list_menu_draw(ot, node)
+#else
+#define PAGE_DEALER_LIST_DRAW(ot, node) dealer_list_draw(ot, node)
+#endif
+
+/* Draws active dealership, garage, trade, and part-list widgets, plus page-specific button/Hi-Fi overlays and license results. */
 void page_widgets_draw(int ot)
 {
     PageWidget *node;
@@ -275,65 +278,25 @@ void page_widgets_draw(int ot)
     for (node = g_gtmenu_widget_list.head; node != 0; node = node->next) {
         widget_type = node->type;
         if (widget_type == PAGE_WIDGET_DEALER_TOYOTA) {
-#ifdef VERSION_WEST
-            list_menu_draw(ot, node);
-#else
-            dealer_list_draw(ot, node);
-#endif
+            PAGE_DEALER_LIST_DRAW(ot, node);
         } else if (widget_type == PAGE_WIDGET_DEALER_NISSAN) {
-#ifdef VERSION_WEST
-            list_menu_draw(ot, node);
-#else
-            dealer_list_draw(ot, node);
-#endif
+            PAGE_DEALER_LIST_DRAW(ot, node);
         } else if (widget_type == PAGE_WIDGET_DEALER_HONDA) {
-#ifdef VERSION_WEST
-            list_menu_draw(ot, node);
-#else
-            dealer_list_draw(ot, node);
-#endif
+            PAGE_DEALER_LIST_DRAW(ot, node);
         } else if (widget_type == PAGE_WIDGET_DEALER_SUBARU) {
-#ifdef VERSION_WEST
-            list_menu_draw(ot, node);
-#else
-            dealer_list_draw(ot, node);
-#endif
+            PAGE_DEALER_LIST_DRAW(ot, node);
         } else if (widget_type == PAGE_WIDGET_DEALER_MAZDA) {
-#ifdef VERSION_WEST
-            list_menu_draw(ot, node);
-#else
-            dealer_list_draw(ot, node);
-#endif
+            PAGE_DEALER_LIST_DRAW(ot, node);
         } else if (widget_type == PAGE_WIDGET_DEALER_MITSUBISHI) {
-#ifdef VERSION_WEST
-            list_menu_draw(ot, node);
-#else
-            dealer_list_draw(ot, node);
-#endif
+            PAGE_DEALER_LIST_DRAW(ot, node);
         } else if (widget_type == PAGE_WIDGET_DEALER_ASTON) {
-#ifdef VERSION_WEST
-            list_menu_draw(ot, node);
-#else
-            dealer_list_draw(ot, node);
-#endif
+            PAGE_DEALER_LIST_DRAW(ot, node);
         } else if (widget_type == PAGE_WIDGET_DEALER_TVR) {
-#ifdef VERSION_WEST
-            list_menu_draw(ot, node);
-#else
-            dealer_list_draw(ot, node);
-#endif
+            PAGE_DEALER_LIST_DRAW(ot, node);
         } else if (widget_type == PAGE_WIDGET_DEALER_CHRYSLER) {
-#ifdef VERSION_WEST
-            list_menu_draw(ot, node);
-#else
-            dealer_list_draw(ot, node);
-#endif
+            PAGE_DEALER_LIST_DRAW(ot, node);
         } else if (widget_type == PAGE_WIDGET_DEALER_CHEVROLET) {
-#ifdef VERSION_WEST
-            list_menu_draw(ot, node);
-#else
-            dealer_list_draw(ot, node);
-#endif
+            PAGE_DEALER_LIST_DRAW(ot, node);
         } else if (widget_type == PAGE_WIDGET_GARAGE) {
             list_garage_draw(ot, node);
         } else {
@@ -346,7 +309,7 @@ void page_widgets_draw(int ot)
                 if (alt_type == PAGE_WIDGET_CAR_NOW) continue;
                 if (alt_type == PAGE_WIDGET_CAR_SELECT) continue;
                 if (alt_type == PAGE_WIDGET_PARTS) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
                     dealer_list_draw(ot, node);
 #else
                     draw_scroll_list_node(ot, node);
@@ -391,17 +354,11 @@ void page_widgets_draw(int ot)
         g_gtmenu_cur_page_id != 6) {
         draw_current_car_name(ot);
         draw_credit_balance(ot);
-#if defined(VERSION_US)
         draw_game_day(ot);
-#elif defined(VERSION_EU)
-        draw_game_day(ot);
-#else
-        draw_game_day(ot);
-#endif
     }
     draw_shop_part_info(ot);
     draw_license_results(ot);
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
     draw_pal_letterbox(ot);
 #endif
 }
@@ -409,7 +366,6 @@ void page_widgets_draw(int ot)
 CreatedList dealer_list_create(PageWidget *widget);
 CreatedList list_garage_create(PageWidget *element);
 CreatedList trade_list_create(PageWidget *widget, int keep);
-void car_preview_load_current_car(struct CarPreviewViewportRect *rect);
 void set_car_model_rect(int *box);
 CreatedList create_parts_scroll_list(PageWidget *bounds);
 
@@ -500,6 +456,7 @@ static void page_widgets_add_vs(ScrollList *list1, ScrollList *list2, PageWidget
         if (i == 0) {
             p->list = list1;
         } else {
+            /* Original: two widgets were just appended above so head->next is non-null. */
             p->list = list2;
         }
         i++;
@@ -509,8 +466,7 @@ static void page_widgets_add_vs(ScrollList *list1, ScrollList *list2, PageWidget
 
 /* Adds the LIST_TRADE widget for an area and stores value in the list head's widget. */
 
-extern const char g_menu_key_3[];
-int page_widget_type_from_name(char *name);
+extern const char g_menu_key_3[12];
 void page_widgets_append(int widget_type, PageWidgetBox *widget_box);
 
 static void page_widgets_add_trade(ScrollList *value, PageWidgetBox *area)
@@ -522,7 +478,6 @@ static void page_widgets_add_trade(ScrollList *value, PageWidgetBox *area)
     g_gtmenu_widget_list.head->list = value;
 }
 
-void scroll_list_free_gtmenu(void *p);
 void page_widgets_reset(void);
 
 void page_widgets_free(void)
@@ -592,10 +547,9 @@ int page_widget_get_active(void)
 }
 
 struct PageWidgetState {
-    int pad[3];
+    unsigned char pad_0[12];
     int flags;
 };
-int page_widget_get_active(void);
 
 static int page_widget_check_active(struct PageWidgetState *widget)
 {
@@ -613,38 +567,38 @@ int page_widget_rect_count_eu(void)
     return 0;
 }
 
-int page_widget_fill_rects(void)
+int page_widget_fill_rects(struct MenuBoundingRect *rects, int start)
 {
     return 0;
 }
 
-extern const char g_menu_key_0[];
-extern const char g_menu_key_1[];
-extern const char g_menu_key_2[];
-extern const char g_menu_key_4[];
-extern const char g_menu_key_5[];
-extern const char g_menu_key_6[];
-extern const char g_menu_key_7[];
-extern const char g_menu_key_8[];
-extern const char g_menu_key_9[];
-extern const char g_menu_key_10[];
-extern const char g_menu_key_11[];
-extern const char g_menu_key_12[];
-extern const char g_menu_key_13[];
-extern const char g_menu_key_14[];
-extern const char g_menu_key_15[];
-extern const char g_menu_key_16[];
-extern const char g_menu_key_17[];
-extern const char g_menu_key_18[];
-extern const char g_menu_key_19[];
-extern const char g_menu_key_20[];
-extern const char g_menu_key_21[];
-extern const char g_menu_key_22[];
-extern const char g_menu_key_23[];
-extern const char g_menu_key_24[];
-extern const char g_menu_key_25[];
-extern const char g_menu_key_26[];
-extern const char g_menu_key_27[];
+extern const char g_menu_key_0[12];
+extern const char g_menu_key_1[8];
+extern const char g_menu_key_2[12];
+extern const char g_menu_key_4[16];
+extern const char g_menu_key_5[16];
+extern const char g_menu_key_6[12];
+extern const char g_menu_key_7[12];
+extern const char g_menu_key_8[16];
+extern const char g_menu_key_9[16];
+extern const char g_menu_key_10[16];
+extern const char g_menu_key_11[16];
+extern const char g_menu_key_12[16];
+extern const char g_menu_key_13[20];
+extern const char g_menu_key_14[16];
+extern const char g_menu_key_15[16];
+extern const char g_menu_key_16[20];
+extern const char g_menu_key_17[20];
+extern const char g_menu_key_18[20];
+extern const char g_menu_key_19[20];
+extern const char g_menu_key_20[28];
+extern const char g_menu_key_21[24];
+extern const char g_menu_key_22[20];
+extern const char g_menu_key_23[20];
+extern const char g_menu_key_24[12];
+extern const char g_menu_key_25[8];
+extern const char g_menu_key_26[16];
+extern const char g_menu_key_27[16];
 
 char g_gtmenu_hide_carspec2_link = 0;
 char g_gtmenu_hifi_mode_locked = 0;

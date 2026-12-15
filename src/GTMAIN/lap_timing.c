@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_physics.h"
 #include "gt_crt.h"
 #include "lap_time_list.h"
@@ -32,10 +33,9 @@ void set_total_time(int time_ms)
 void font_draw_mono_string(int ot, int x, int y, char *s);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-int font_print_string(int ot, int x, int y, int text);
 extern char g_gtmain_hud_total_time_str[16];
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char total_time_label[];
 #else
 const char total_time_label[12] = "Total Time";
@@ -96,13 +96,13 @@ void draw_lap_time_list(int ot, int x, int y)
     int i;
     char text[32];
     int time_ms;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     extern char g_gtmain_str_hud_lap_time[];
 #endif
 
     font_set_face(RACE_FONT_8);
     font_set_tint(0x4080);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_print_string(ot, x, y, g_gtmain_str_hud_lap_time);
 #else
     font_print_string(ot, x, y, "Lap Time");
@@ -148,7 +148,7 @@ void update_total_record(int time)
 
 /* The record total time on the race HUD. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_hud_total_record[];
 #endif
 
@@ -156,7 +156,7 @@ void draw_total_record(int ot, int x, int y)
 {
     font_set_face(RACE_FONT_8);
     font_set_tint(0x4080);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_print_string(ot, x, y, g_gtmain_str_hud_total_record);
 #else
     font_print_string(ot, x, y, "Total Record");
@@ -190,7 +190,7 @@ void update_fastest_lap(int time)
 
 /* The fastest lap on the race HUD. */
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern char g_gtmain_str_hud_fastest_lap[];
 #endif
 
@@ -198,7 +198,7 @@ void draw_fastest_lap(int ot, int x, int y)
 {
     font_set_face(RACE_FONT_8);
     font_set_tint(0x4080);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_print_string(ot, x, y, g_gtmain_str_hud_fastest_lap);
 #else
     font_print_string(ot, x, y, "Fastest Lap");
@@ -212,7 +212,6 @@ void clear_distance_checkpoint_times(void)
 }
 
 extern char g_gtmain_car_slots[];
-void start_speed_test_goal(void);
 struct CarPhys;
 void car_mark_finished(struct CarPhys *car);
 

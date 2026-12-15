@@ -6,7 +6,7 @@ typedef struct {
     char name[12];
     int time;
     unsigned short id;
-    short tail_reserved[5];
+    unsigned char pad_0[10];
 } RecordEntry;
 
 /* The speed tests' rankings, by test kind. */

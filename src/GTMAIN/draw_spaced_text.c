@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "font_glyph.h"
 #include "gtmain_internal.h"
 #include "gt_render.h"
@@ -12,7 +13,7 @@ static void font_draw_text_spaced(BitmapFontState *font, void *ot, int x, int y,
     int code;
     unsigned short tpage;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     y -= 4;
 #endif
     head = font_emit_tpage((unsigned short *)font, ot);
@@ -25,7 +26,7 @@ static void font_draw_text_spaced(BitmapFontState *font, void *ot, int x, int y,
     while (code != 0) {
         unsigned int uvSize, metrics, height;
         int next, idx, shift, adj;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         code &= 0xff;
 #endif
         uvSize = glyphs[code].w0;
@@ -42,32 +43,21 @@ static void font_draw_text_spaced(BitmapFontState *font, void *ot, int x, int y,
             packet->h = height;
             packet->uv = uvSize;
             packet->tpage = tpage;
-            sh = (unsigned int)packet << 8;
+            sh = (unsigned int)((unsigned long)packet << 8);
             __asm__ volatile("lwl %0, 0(%1)" : "=r"(link) : "r"((char *)head + 2));
             SWL_OFF(sh, head, 2);
             __asm__ volatile("swl %0, 0(%1)" : : "r"(link), "r"((char *)packet + 2) : "memory");
             packet++;
         }
-#if defined(VERSION_US) || defined(VERSION_EU)
-        text++;
-        next = *text;
-        idx = ((unsigned char)next) >> 3;
-        shift = (next & 7) << 2;
-        adj = (kern[code][idx] >> shift) & 0xf;
-#else
-        next = *(signed char *)++text;
-        idx = next >> 3;
-        shift = (next & 7) << 2;
-        adj = (kern[code][idx] >> shift) & 0xf;
-#endif
+        FONT_SPACED_KERN_STEP(text, next, idx, shift, adj, kern, code);
         x += ((metrics >> 16) & 0xff) - adj + spacing;
         code = next;
     }
-    g_gpu_pkt_ptr = (unsigned int *)packet;
+    g_gpu_pkt_ptr = packet;
 }
 
-int draw_spaced_text(int ot, int x, int y, int text, int spacing)
+void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing)
 {
-    font_draw_text_spaced(&g_gtmain_font_state, (void *)ot, x, y, (char *)text, spacing);
+    font_draw_text_spaced(&g_gtmain_font_state, ot, x, y, (char *)text, spacing);
 }
 

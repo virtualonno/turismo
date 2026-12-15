@@ -116,18 +116,17 @@ typedef struct {
 
 typedef struct {
     unsigned short area_thresh;          /* 0 */
-    unsigned short after_thresh_padding; /* 2 */
     unsigned int hi[3];                  /* 4, 8, 12 */
     unsigned int lo[3];                  /* 16, 20, 24 */
-    unsigned int tail_padding;           /* 28 */
+    unsigned char pad_2[4];           /* 28 */
 } CourseTexEntry;
 
 typedef struct {
     SVECTOR *verts;                /* 0 */
     void *polys;                   /* 4 */
-    int before_flares_padding[8];  /* 8..39 */
+    unsigned char pad_3[32];  /* 8..39 */
     void *flares;                  /* 40 */
-    int before_counts_padding;     /* 44 */
+    unsigned char pad_4[4];     /* 44 */
     unsigned short n_f3;           /* 48 */
     unsigned short n_f4;           /* 50 */
     unsigned short n_g3;           /* 52 */
@@ -147,12 +146,12 @@ typedef struct {
 } CourseBox;
 
 typedef struct {
-    int lead_padding[3];                   /* 0..11 */
+    unsigned char pad_5[12];                   /* 0..11 */
     int flags;                             /* 12..15 */
-    unsigned char before_box_padding[52];  /* 16..67 */
+    unsigned char pad_0[52];  /* 16..67 */
     CourseBox box[2];                      /* 68..147 (0x44, 0x6c) */
     CourseBlockMesh *lod_mesh;             /* 148 (0x94) */
-    int after_lod_padding[2];              /* 152..159 */
+    unsigned char pad_6[8];              /* 152..159 */
     unsigned short *vis;                   /* 160 (0xa0) */
     CourseBlockMesh main_mesh;             /* 164 (0xa4) */
 } CourseBlock;
@@ -169,7 +168,7 @@ typedef struct {
     short u;                         /* 12..13 */
     short v;                         /* 14..15 */
     unsigned int rgb;                /* 16..19 */
-    int pad[3];                      /* 20..31 */
+    unsigned char pad_7[12];                      /* 20..31 */
 } CourseClipVert;
 
 typedef struct {
@@ -196,7 +195,7 @@ typedef struct {
     short scr_w;                     /* 4 */
     short scr_h;                     /* 6 */
     unsigned short near_z;           /* 8 */
-    short pad0a[15];                 /* 10..39 */
+    unsigned char pad_8[30];                 /* 10..39 */
     unsigned short pos_shift;        /* 40 */
     short mat_shift;                 /* 42 */
     int cam_pos[3];                  /* 44..55 */
@@ -207,7 +206,7 @@ typedef struct {
         short s[10];
         int w[5];
     } mv_mat;                        /* 96..115 */
-    int after_mv_mat_padding[10];    /* 116..155 */
+    unsigned char pad_9[40];    /* 116..155 */
     unsigned int clip_rgb;           /* 156 */
     unsigned int subdiv_rgb;         /* 160 */
     union {
@@ -224,19 +223,19 @@ typedef struct {
     union {
         short clip_nverts;
         int subdiv_thresh;
-    } u184;
+    } clip_or_subdiv;
     unsigned short subdiv_max_depth; /* 188 */
-    short padbe[3];                  /* 190..195 */
+    unsigned char pad_10[6];                  /* 190..195 */
     signed char subdiv_idx[8];       /* 196..203 */
     CourseBlockSubdivVert *subdiv_stk[25]; /* 204..303 */
     union {
         CourseBlockSubdivVert subdiv_v[38]; /* 304..911 */
         struct {
-            char pad[20];            /* 304..323 */
+            char pad_1[20];            /* 304..323 */
             CourseClipVert v[4];     /* 324..451 */
         } clip;
     } scratch;                       /* 304..911 */
-    int after_subdiv_padding[3];     /* 912..923 */
+    unsigned char pad_11[12];     /* 912..923 */
     int flip_cull;                   /* 924 */
     CourseBlock *obj;                /* 928 */
     CourseBlockMesh *mesh;           /* 932 */
@@ -249,9 +248,9 @@ typedef struct {
     SVECTOR *save_v0;                /* 960 */
     SVECTOR *save_v1;                /* 964 */
     SVECTOR *save_v2;                /* 968 */
-    int pad3cc;                      /* 972 */
+    unsigned char pad_12[4];                      /* 972 */
     unsigned int save_hdr;           /* 976 */
-    int unused_before_save_count;    /* 980 */
+    unsigned char pad_13[4];    /* 980 */
     int save_count;                  /* 984 */
 } CourseBlockRenderCtx;
 

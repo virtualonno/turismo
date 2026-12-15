@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "car_record.h"
 #include "gt_crt.h"
 #include "setting.h"
 #include "gtmain_internal.h"
@@ -17,29 +19,24 @@ void mc_setting_delete(struct SettingData *settings, int slot)
         }
     }
 }
-#ifdef VERSION_US
+#if GT_LOCALE_US
 
 #endif
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 
 #endif
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 
 #endif
 
 /* Stores the tuned car and its typed name into a slot of the car-setting
  * save data. */
 
-/* The tuned car as copied into a setting; it begins with the car id. */
-struct SettingCar {
-    char bytes[0x60];
-};
-
-void setting_store_slot(char *save, int slot)
+void setting_store_slot(struct SettingData *save, int slot)
 {
-    struct SettingEntry *settings = ((struct SettingData *)save)->entries;
+    struct SettingEntry *settings = save->entries;
 
-    *(struct SettingCar *)settings[slot].data = *(struct SettingCar *)g_gtmain_tune_car_record_ptr;
+    *(struct CarParts *)(void *)settings[slot].data = *g_gtmain_tune_car_record_ptr;
     crt_strcpy(settings[slot].name, g_gtmain_setting_name_input_buf);
     settings[slot].used = 1;
 }

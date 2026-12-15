@@ -1,7 +1,8 @@
 /* Fills order[] with 0..count-1 in random order. */
-#if defined(VERSION_US) || defined(VERSION_EU)
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 unsigned int timer_seed_west(void);
-int lcg_next(int seed_ptr);
+int lcg_next(int *seed);
 
 void fill_random_order(unsigned char *order, int count)
 {
@@ -13,7 +14,7 @@ void fill_random_order(unsigned char *order, int count)
         unsigned int v;
         int j;
         do {
-            v = lcg_next(seed) % (unsigned int)count;
+            v = lcg_next((int *)seed) % (unsigned int)count;
             for (j = 0; j < i; j++) {
                 if (order[j] == v) {
                     break;

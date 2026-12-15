@@ -10,15 +10,13 @@
 #define SHADOW_GP0_FLAT_F3  (0x20 << 24)
 #define SHADOW_GP0_FLAT_F4  (0x28 << 24)
 
-void matrix_transpose(short *dst, short *src);
-void matrix_mul(short *, int *, int *);
-void gte_set_rot_neg_y(unsigned int *);
+void matrix_mul(void *, void *, void *);
+void gte_set_rot_neg_y(void *);
 void matrix_scale(short *, int *, int);
-void matrix_shift_right(short *dst, short *src, int shift);
 void gte_load_clip_planes(unsigned int *ctx);
 unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul_svec(SVECTOR *, const MATRIX *, const SVECTOR *);
-int clip_poly_flat(void *);
+#include "clip_poly_ctx.h"
 
 #include "shadow_render_ctx.h"
 
@@ -111,11 +109,12 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
     matrix_mul(mv_mat, cam_mat, obj_mat);
     matrix_scale(mv_mat, mv_mat, (short)scale);
     matrix_shift_right(mv_mat, mv_mat, s);
-    set_mv_matrix_neg_y((RenderCtx *)p1, (int)mv_mat);
+    set_mv_matrix_neg_y((RenderCtx *)p1, mv_mat);
     gte_load_clip_planes(p1);
 
     {
-        SVECTOR *b = p2->u184.bbox;
+        SVECTOR *b = p2->cull_or_clip.bbox;
+        /* kept: volatile stops GCC 2.7.2 combine from folding lw+shifts into separate lh loads. */
         int xy0 = *(volatile int *)&mesh->bbox_min;
         int xy1 = *(volatile int *)&mesh->bbox_max;
         int z0 = mesh->bbox_min.vz;
@@ -162,6 +161,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
             int count = mesh->num_tris;
             unsigned int *pkt = ctx->pkt;
             unsigned int *v = verts;
+            /* kept: anchors vertex pointer live ahead of loop entry in GCC 2.7.2 reg-alloc/sched2. */
             __asm__ ("" : "=r"(v) : "0"(v));
             if ((unsigned short)count != 0) {
                 unsigned int w0, w1, w2, w3, w4, w5;
@@ -189,6 +189,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                         cmp = sz1 < sz2;
                         GTE_SWC2(12, pkt[4]);
                         if (cmp) sz1 = sz2;
+                        /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                         __asm__ volatile ("");
                         cmp = sz1 < sz3;
                         GTE_SWC2(13, pkt[3]);
@@ -212,6 +213,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                 unsigned int *qpkt = ctx->pkt;
                 if ((unsigned short)nquads != 0) {
                     unsigned int w0, w1, w2, w3, w4, w5;
+                    /* kept: anchors vertex pointer live ahead of loop entry in GCC 2.7.2 reg-alloc/sched2. */
                     __asm__ ("" : "=r"(qv) : "0"(qv));
                     w0 = qv[0]; w1 = qv[1]; w2 = qv[2]; w3 = qv[3]; w4 = qv[4]; w5 = qv[5];
                     while (nquads != 0) {
@@ -237,6 +239,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                             "mfc2 %2, $19"
                             : "=r"(sz1), "=r"(sz2), "=r"(sz3));
                         ot = ctx->ot;
+                        /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                         __asm__ ("" : : "r"(ot));
                         cmp = sz1 < sz2;
                         GTE_RTPS();
@@ -248,6 +251,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                         w4 = qv[12]; w5 = qv[13];
                         GTE_MFC2(19, sz2);
                         sz3 = ctx->pos_shift;
+                        /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                         __asm__ ("" : : "r"(sz3));
                         cmp = sz1 < sz2;
                         GTE_NCLIP();
@@ -303,10 +307,12 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                     cmp = sz1 < sz2;
                     GTE_SWC2(12, pkt[4]);
                     if (cmp) sz1 = sz2;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     cmp = sz1 < sz3;
                     GTE_SWC2(13, pkt[3]);
                     if (cmp) sz1 = sz3;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     cmp = sz1 < near_z;
                     if (!cmp) {
@@ -378,7 +384,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                                               "=m"(*(int *)&ctx->clip_v[0].pos.vx), "=m"(*(int *)&ctx->clip_v[0].pos.vz));
                                         ctx->clip_ot = ot_e;
                                         ctx->clip_pkt = pkt;
-                                        ctx->u184.clip_nverts = 3;
+                                        ctx->cull_or_clip.clip_nverts = 3;
                                         ctx->clip_rgb = SHADOW_GP0_FLAT_F3;
                                         clip_poly_flat(ctx);
                                         pkt = ctx->clip_pkt_out;
@@ -429,6 +435,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                     GTE_MFC2(18, sz2);
                     GTE_MFC2(19, sz3);
                     shift = ctx->pos_shift;
+                    /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ ("" : : "r"(shift));
                     cmp = sz1 < sz2;
                     GTE_RTPS();
@@ -521,7 +528,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                                             : "=m"(*(int *)&ctx->clip_v[3].pos.vx), "=m"(*(int *)&ctx->clip_v[3].pos.vz),
                                               "=m"(*(int *)&ctx->clip_v[2].pos.vx), "=m"(*(int *)&ctx->clip_v[2].pos.vz),
                                               "=m"(*(int *)&ctx->clip_v[0].pos.vx), "=m"(*(int *)&ctx->clip_v[0].pos.vz));
-                                        ctx->u184.clip_nverts = 4;
+                                        ctx->cull_or_clip.clip_nverts = 4;
                                         ctx->clip_ot = ot_e;
                                         ctx->clip_pkt = pkt;
                                         ctx->clip_rgb = SHADOW_GP0_FLAT_F4;

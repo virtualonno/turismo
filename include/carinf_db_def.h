@@ -9,18 +9,18 @@
 
 typedef struct {
     int offset; /* from the start of the file */
-    int middle_reserved;
-    int tail_reserved;
+    unsigned char pad_1[4];
+    unsigned char pad_2[4];
 } CarinfDirEntry;
 
 typedef struct CarinfDb {
-    int header_reserved[4];
+    unsigned char pad_3[16];
     CarinfDirEntry tables[CARINF_TABLE_COUNT];
 } CarinfDb;
 
 /* A table's header; its entries follow it. */
-typedef struct {
-    unsigned char header_padding[14];
+typedef struct CarInfTable {
+    unsigned char pad_0[14];
     unsigned short count;
     int *strings; /* a group count, one pointer per group, then the groups: each a
                      count of length-prefixed strings */

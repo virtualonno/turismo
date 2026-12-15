@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "region.h"
 #include "memory_card_state.h"
 #include "gt_crt.h"
 #include "gtos_internal.h"
@@ -43,11 +45,7 @@ void mc_init_save_header(void)
     if (mc->is_load == 0) {
         ch = (unsigned char)mc->title[0];
         save->magic = 0x4353;
-#if defined(VERSION_US) || defined(VERSION_EU)
-        SAVE_HEADER->icon_flag = 0x11;
-#else
-        SAVE_HEADER->icon_flag = 0x13;
-#endif
+        SAVE_HEADER->icon_flag = MC_SAVE_ICON_FLAG;
         SAVE_HEADER->blocks = mc->blocks;
         if (ch != 0) {
             i = 0;

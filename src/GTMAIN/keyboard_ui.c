@@ -31,7 +31,7 @@ int keyboard_grid_char(signed char col, signed char row)
     return r;
 }
 
-extern char g_gtmain_kb_measure_char_buf[];
+extern char g_gtmain_kb_measure_char_buf[4];
 
 int keyboard_input(KbState *kb, unsigned short *pad)
 {
@@ -53,6 +53,7 @@ int keyboard_input(KbState *kb, unsigned short *pad)
         break;
     case KEYBOARD_LAST_CHAR_ROW:
         i = 15;
+        /* fallthrough */
     default:
         kb->col = menu_step_cursor(buttons, kb->col, i, 0x80, 0x20, MENU_SFX_CURSOR, 1);
         break;

@@ -1,5 +1,6 @@
+#include "gt_config.h"
 #include "system_dat.h"
-#ifdef VERSION_US
+#if GT_LOCALE_US
 /* The machine name string for a car index. */
 char *pstr_skip(char *p, int count);
 

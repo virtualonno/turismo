@@ -30,7 +30,7 @@ typedef struct {
             unsigned short tpage;
         } s;
         struct {
-            unsigned int pad : 16;
+            unsigned int : 16;
             unsigned int tx : 4;
             unsigned int ty : 1;
             unsigned int hi : 11;

@@ -1,8 +1,9 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include "gtmain_internal.h"
 
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
 extern int g_gtmain_xa_base_lba_us;
 #endif
 int cd_find_file(char *name, CdlFILE *file);
@@ -13,7 +14,7 @@ void xa_init_stream_sector(void)
 
     spu_set_cd_audio_enable(1);
     if (music_track_count() != 0) {
-#ifdef VERSION_WEST
+#if GT_LOCALE_WEST
         do {
         } while (cd_find_file(find_sky_or_music_file(), (CdlFILE *)cd_file) != 0);
         g_gtmain_xa_base_lba_us = CdPosToInt(cd_file);

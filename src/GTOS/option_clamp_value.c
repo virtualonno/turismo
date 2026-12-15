@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "menu_sfx.h"
 #include "menu_input.h"
 #include "options.h"
@@ -14,14 +15,10 @@ int option_clamp_value(int value, int lo, int end)
     return value;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#define WESTERN_OPTIONS
-#endif
-
 extern signed char g_gtos_opt_cfg1_cursor;
-#ifdef WESTERN_OPTIONS
-unsigned short g_gtos_opt_cfg1_value_limits[6] = { 0x000a, 0x0003, 0x0003, 0x0100, 0x0100, 0x0002 };
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
+unsigned short g_gtos_opt_cfg1_value_limits_west[6] = { 0x000a, 0x0003, 0x0003, 0x0100, 0x0100, 0x0002 };
+#if GT_LOCALE_WEST
 OptionLabel g_gtos_opt_cfg1_items[6] = {
     { 1, g_gtos_loc_strings_buf + 0x1e25 },
     { 1, g_gtos_loc_strings_buf + 0x1e15 },
@@ -36,7 +33,7 @@ void apply_volume(void);
 extern unsigned char g_gtos_opt_cfg1_value_limits[];
 #endif
 
-#ifdef VERSION_EU
+#if GT_LOCALE_EU
 const char g_eu_bgm_s_25[] __attribute__((aligned(4))) = "26: Goodies";
 const char g_eu_bgm_s_24[] __attribute__((aligned(4))) = "25: Quick Menu";
 const char g_eu_bgm_s_23[] __attribute__((aligned(4))) = "24: Main Menu";
@@ -81,7 +78,11 @@ void option_edit_general(struct MenuInput *input)
         menu_play_sfx(MENU_SFX_CURSOR);
         ++step;
     }
+#if GT_LOCALE_WEST
+    limit = g_gtos_opt_cfg1_value_limits_west[option];
+#else
     limit = g_gtos_opt_cfg1_value_limits[option];
+#endif
     switch (option) {
     case 0: {
         struct Options **options = (struct Options **)g_gtos_options_ptr;
@@ -104,24 +105,23 @@ void option_edit_general(struct MenuInput *input)
         (*options)->handicap_copy = value;
         break;
     }
+#if GT_LOCALE_WEST
+#define OPTION_ADJUST_VOLUME(field, step, limit) \
+    (field) = option_clamp_value((field) + (step) * 16, 0, limit); \
+    apply_volume()
+#else
+#define OPTION_ADJUST_VOLUME(field, step, limit) \
+    (field) = option_clamp_value((field) + (step), 0, limit)
+#endif
+
     case 3: {
         struct Options **options = (struct Options **)g_gtos_options_ptr;
-#ifdef WESTERN_OPTIONS
-        (*options)->music = option_clamp_value((*options)->music + step * 16, 0, limit);
-        apply_volume();
-#else
-        (*options)->music = option_clamp_value((*options)->music + step, 0, limit);
-#endif
+        OPTION_ADJUST_VOLUME((*options)->music, step, limit);
         break;
     }
     case 4: {
         struct Options **options = (struct Options **)g_gtos_options_ptr;
-#ifdef WESTERN_OPTIONS
-        (*options)->effect = option_clamp_value((*options)->effect + step * 16, 0, limit);
-        apply_volume();
-#else
-        (*options)->effect = option_clamp_value((*options)->effect + step, 0, limit);
-#endif
+        OPTION_ADJUST_VOLUME((*options)->effect, step, limit);
         break;
     }
     case 5: {

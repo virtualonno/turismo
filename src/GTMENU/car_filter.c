@@ -37,7 +37,7 @@ int car_has_fitted_parts(int car)
     return fitted;
 }
 
-extern char *g_gtmenu_lightweight_eligible_cars[];
+extern char *g_gtmenu_lightweight_eligible_cars[69];
 
 enum {
     RACE_FILTER_COUNTRY = 0,
@@ -136,14 +136,13 @@ static CarPowerCurve *car_calc_power_curve(CarSpec *car, CarPowerCurve *curve, i
             curve->power_peak = i;
         }
     }
-    curve->peak_torque = car->curve_torque[curve->torque_peak];
+    curve->peak_torque = car->curve_torque[(int)curve->torque_peak];
     return curve;
 }
 
 /* Sums the shop prices of all tuning parts fitted to a garage car. */
 
 struct CarDb;
-struct CarDb *car_db_get_table(int idx);
 
 typedef struct { int before_price[3]; int price; PART_TAIL_VAR; } ClutchPartRow;
 typedef struct { int before_price[5]; int price; PART_TAIL_VAR; } EngineAuxPartRow;

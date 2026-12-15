@@ -18,7 +18,6 @@ typedef struct CarListItem {
     int price;
     unsigned char color;
     unsigned char not_for_sale;
-    short tail_padding;
 } CarListItem;
 
 extern CarListItem *g_gtmenu_tune_selected_part_ptr;

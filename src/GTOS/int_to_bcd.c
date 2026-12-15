@@ -1,3 +1,4 @@
+#include "gt_config.h"
 static unsigned char k_gtos_bin_to_bcd_table[];
 
 unsigned int int_to_bcd(unsigned int number)
@@ -22,7 +23,7 @@ static unsigned char k_gtos_bin_to_bcd_table[100] = {
 unsigned int k_gtos_mdec_vlc_table[704] = {
 #include "mdec_vlc_table.inc"
 };
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char g_gtos_cd_cached_dir_path[];
 int g_gtos_iso_cached_file_lba = -1;
 void *g_gtos_iso_path_cursor_ptr = g_gtos_cd_cached_dir_path;

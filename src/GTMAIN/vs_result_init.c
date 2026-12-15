@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "gt_screen_descriptor.h"
 #include "result_menu.h"
 #include "time_record_def.h"
@@ -5,22 +6,14 @@
 /* VS results screen setup: titles the screen for the winner or a draw, formats
    the total time, looks up the car and course names and starts the music. */
 #include "gtmain_internal.h"
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 extern char k_gtmain_str_player1_win[];
 extern char k_gtmain_str_player2_win[];
 extern char k_gtmain_str_draw[];
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
 extern struct GTScreenDescriptor vs_result_screen;
-#else
-extern struct GTScreenDescriptor vs_result_screen;
-#endif
-void result_start_music(int mode);
-char *strip_arcade_course_prefix(char *name);
-int car_name_by_index(int car_index);
 char *format_race_time(char *buf, unsigned int time_ms);
-int course_name_by_index(int course_index);
 
 enum {
     RESULT_MUSIC_VS_BATTLE = 2
@@ -35,7 +28,7 @@ int vs_result_init(void)
 
     screen = &vs_result_screen + 1;
     --screen;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     text = g_gtmain_loc_string_block + 0x76a;
     screen->title = text;
     winner = menu->new_record;

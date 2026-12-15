@@ -37,7 +37,7 @@ int numeric_text_width(int font_id, char *str)
 }
 
 int font_string_width(int font, char *s);
-int font_print_string(int ot, int x, int y, int str);
+void font_print_string(void *ot, int x, int y, const char *str);
 
 enum {
     GTOS_NUM_DRAW_FONT_SMALL = 1,

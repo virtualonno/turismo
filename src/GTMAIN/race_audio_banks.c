@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "psx_hw.h"
 #include <sys/types.h>
 #include <libgte.h>
@@ -34,13 +36,6 @@ enum {
 };
 
 /* Speed of sound in per-tick fixed-point units for Doppler pitch = (c_sound + v_cam) / (c_sound + v_car) (Q12). */
-#ifdef VERSION_EU
-#define DOPPLER_C_SOUND_2VBLANK 0xd998
-#define DOPPLER_C_SOUND_1VBLANK 0x6ccc
-#else
-#define DOPPLER_C_SOUND_2VBLANK 0xb554
-#define DOPPLER_C_SOUND_1VBLANK 0x5aaa
-#endif
 
 typedef struct {
     SVECTOR pos_dir; /* normalized position direction, then camera-rotated direction for pan */
@@ -49,20 +44,15 @@ typedef struct {
 } ScratchBuf;
 
 typedef struct {
-    unsigned char lead_padding[0xbc];
+    unsigned char pad_0[0xbc];
     short mat[16];
-    unsigned char paddc[0xc];
+    unsigned char pad_1[0xc];
     int dir[2];
     int speed;
 } CamAudio;
 
-void car_voice_update(signed char *handle, int id, int vol, int pan, int priority, int pitch);
-void play_sfx_pan(int id, int vol, int pan, int prio);
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
-int short_vector_dot(int *vec_a, int *vec_b);
 int vec2_normalize_q12(DVECTOR *dst, DVECTOR *src);
-void engine_sound_update(struct EngineSoundState *s);
-void engine_sound_set_priority(struct EngineSoundState *s, unsigned char prio);
 
 void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio)
 {
@@ -72,7 +62,7 @@ void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio
     int replay;
     int is_player;
     int vol;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     int master_vol;
 #endif
     int pan;
@@ -82,14 +72,14 @@ void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio
     int rpm;
 
     vol = car->camera_scale;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     master_vol = g_sfx_master_volume;
 #endif
     is_player = car->driver;
     eng1 = &car->engine[0];
     eng2 = &car->engine[1];
     replay = replay_mode;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     vol = (vol * master_vol) / 0x4000;
 #endif
     is_player = (is_player == 1 || is_player == 2);
@@ -121,6 +111,7 @@ void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio
         if (shift1 >= 0) {
             dist = (dist << shift1) >> 4;
         } else {
+            /* Original: retail binary omits unary negation on negative shift1 (MIPS srav masks mod 32). */
             dist = (dist >> shift1) >> 4;
         }
 
@@ -131,6 +122,7 @@ void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio
         if (shift2 >= 0) {
             car_speed = (car_speed << shift2) >> 4;
         } else {
+            /* Original: retail binary omits unary negation on negative shift2 (MIPS srav masks mod 32). */
             car_speed = (car_speed >> shift2) >> 4;
         }
         v_car = (car_speed * vel_dir_dot) >> 12;
@@ -163,7 +155,7 @@ void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio
     } else {
         pan = 0x40;
         pitch = 0x1000;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         vol = master_vol;
 #else
         vol = 0x4000;
@@ -180,7 +172,7 @@ void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio
         whine_vol = (vol * 737) >> 12;
         break;
     case AUDIO_VIEW_CHASE:
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         player_eng_vol = (master_vol * 1720) >> 12;
         main_eng_vol = (master_vol * 2211) >> 12;
         whine_vol = player_eng_vol;
@@ -191,7 +183,7 @@ void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio
 #endif
         break;
     case AUDIO_VIEW_COCKPIT:
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         player_eng_vol = (master_vol * 2457) >> 12;
         main_eng_vol = (master_vol * 1228) >> 12;
         whine_vol = (master_vol * 2457) >> 12;
@@ -243,66 +235,60 @@ void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio
         if (s >= 0x1000) {
             s = 0x1000;
         }
-#if defined(VERSION_US) || defined(VERSION_EU)
         play_sfx_pan(13, (vol * s) >> 12, pan, prio + 3);
-#else
-        play_sfx_pan(13, (vol * s) >> 12, pan, prio + 3);
-#endif
     }
 }
 
 void update_all_car_audio(void)
 {
     int node;
-    int v2;
-    int v3;
-    int v4;
+    int slot_idx;
+    int voice_base;
+    int scratch_addr;
 
     node = g_gtmain_car_render_sort_head;
-    v2 = 0;
-    v3 = 8;
-    v4 = PSX_SCRATCHPAD_ADDR;
+    slot_idx = 0;
+    voice_base = 8;
+    scratch_addr = PSX_SCRATCHPAD_ADDR;
     if (node != 0) {
         do {
-            update_car_audio(v4, node, v2, v3);
+            update_car_audio(scratch_addr, node, slot_idx, voice_base);
             node = *(int *)node;
-            ++v2;
-            v3 += 5;
+            ++slot_idx;
+            voice_base += 5;
         } while (node != 0);
     }
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern unsigned char g_gtmain_west_bgm_volume;
 extern unsigned char g_gtmain_west_sfx_volume;
 extern short g_gtmain_spu_cd_volume_us;
-
-void spu_enable_audio_west(void)
-{
-    unsigned short *spu;
-
-    g_sfx_master_volume = (g_gtmain_west_sfx_volume << 14) / 255;
-    g_gtmain_spu_cd_volume_us = (g_gtmain_west_bgm_volume * 32767) / 255;
-    do {
-        spu = (unsigned short *)SPU_REG_BASE;
-    } while (0);
-    spu[SPU_REG_SPUCNT] = (spu[SPU_REG_SPUCNT] & ~SPUCNT_CD_REVERB) | SPUCNT_CD_MIX;
-}
-#else
+#endif
 
 void spu_enable_audio(void)
 {
     unsigned short *spu;
+#if !GT_LOCALE_WEST
     unsigned int v;
+#endif
 
+#if GT_LOCALE_WEST
+    g_sfx_master_volume = (g_gtmain_west_sfx_volume << 14) / 255;
+    g_gtmain_spu_cd_volume_us = (g_gtmain_west_bgm_volume * 32767) / 255;
+#endif
+    /* kept: under o2_hf (-O2), loop-note boundary blocks cse2 from folding SPU_REG_BASE+offset (+2 insns). */
     do {
-        spu = (volatile unsigned short *)SPU_REG_BASE;
+        spu = (unsigned short *)SPU_REG_BASE;
     } while (0);
+#if GT_LOCALE_WEST
+    spu[SPU_REG_SPUCNT] = (spu[SPU_REG_SPUCNT] & ~SPUCNT_CD_REVERB) | SPUCNT_CD_MIX;
+#else
     v = spu[SPU_REG_SPUCNT];
     g_gtmain_spu_cd_volume = 0x7fff;
     spu[SPU_REG_SPUCNT] = (v & ~SPUCNT_CD_REVERB) | SPUCNT_CD_MIX;
-}
 #endif
+}
 
 extern char g_gtmain_common_inst_bank_hdr[];
 
@@ -348,7 +334,7 @@ struct EngineSampleBank *load_engine_audio_bank(struct EngineSampleBank *bank, i
 /* Two instrument bank ids at +0x176 of each 386-byte car record. */
 typedef struct {
     unsigned short engine;
-    unsigned char between_banks_padding[8];
+    unsigned char pad_2[8];
     unsigned short exhaust;
     unsigned char next_spec_prefix[sizeof(CarSpec) - 12];
 } CarBankIds;
@@ -356,9 +342,6 @@ typedef struct {
 struct EngineSampleBank;
 extern char g_gtmain_car_engine_inst_buf[];
 
-struct EngineSampleBank *load_engine_audio_bank(struct EngineSampleBank *bank, int spu_addr, int header, int base_sector, int index);
-void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
-int sound_archive_path(void);
 
 void load_car_banks(void)
 {

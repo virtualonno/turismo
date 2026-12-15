@@ -1,104 +1,86 @@
-# Sound Driver
+# Sound driver
 
-**Question answered:** How does Gran Turismo's in-house 24-voice PlayStation SPU driver allocate voices, coordinate main-loop updates with VSync register flushes, relocate `"INST"` banks, and play 16-track `"SEQG"` sequences?  
-**Inputs:** `"INST"` / `"SEQG"` / `"ENGN"` banks from `SOUND.DAT`, caller voice handles, and VSync callbacks.  
-**Observable result:** Batched writes to SPU voice registers (`0x1F801C00`), reverb work-area setup, and synchronized SFX, music, and engine voices.
+Gran Turismo does not use Sony's `LIBSND` voice or sequence manager for runtime audio. Instead, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND` link an in-house 24-voice PlayStation SPU driver compiled with SGI IDO C 7.1 (`-non_shared -G 0 -O2 -mips1 -EL`) inside their own-code region: immediately before Sony's Runtime Library in `GTOS`, `GTMAIN`, and `GTEND`, and ahead of `GTMENU`'s remaining game code (`0x8002F968` JP / `0x800304CC` US / `0x800304E4` EU vs Sony library start `0x80040C9C` / `0x80041A3C` / `0x80041A50`). Only `BOOT` omits this driver, using `LIBSPU` solely to transfer `GtosSpuState` to SPU RAM before `Exec`.
 
-Gran Turismo does not use Sony's `LIBSND` sequence or voice manager for runtime audio. Instead, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND` each link an in-house 24-voice PlayStation SPU driver compiled with **SGI IDO C 7.1** (`-non_shared -G 0 -O2 -mips1 -EL`) inside their own-code region — immediately before Sony's Runtime Library in `GTOS`, `GTMAIN`, and `GTEND`, and ahead of `GTMENU`'s remaining game code (`0x8002F968` JP / `0x800304CC` US / `0x800304E4` EU vs Sony library start `0x80040C9C` / `0x80041A3C` / `0x80041A50`). Only `BOOT` omits this driver, using `LIBSPU` solely to transfer `GtosSpuState` into SPU RAM before `Exec`.
+## Feature matrix and SGI IDO C 7.1 archive composition
 
-## Feature Matrix and SGI IDO C 7.1 Archive Composition
+Across the four audio-capable executables, `src/sound/` holds 23 shared C units (20 strict ANSI C89 code modules compiled with SGI IDO C 7.1 plus 3 lookup-table units: `voice_pitch_table.c`, `voice_pan_table.c`, and `seq_velocity_table.c`) and 8 hand-written CPU-side MIPS assembly voice-driver units (`voice_alloc.s`, `voice_start.s`, `voice_key_off.s`, `voice_release.s`, `voice_set_pitch.s`, `voice_set_priority.s`, `voice_set_reverb.s`, `voice_set_volume.s`; [../assembly.md](../assembly.md#cpu-side-mips-spu-voice-driver-units)). Each program links only the units it calls:
 
-Across the four audio-capable executables, the deduplicated driver in `src/sound/` consists of **23** shared C units (`20` strict ANSI C89 code modules compiled with SGI IDO C 7.1 plus `3` shared lookup-table C units `voice_pitch_table.c`, `voice_pan_table.c`, and `seq_velocity_table.c`), paired with **8** handwritten CPU-side MIPS assembly voice-driver units (`voice_alloc.s`, `voice_start.s`, `voice_key_off.s`, `voice_release.s`, `voice_set_pitch.s`, `voice_set_priority.s`, `voice_set_reverb.s`, `voice_set_volume.s`; [../assembly.md](../assembly.md#cpu-side-mips-spu-voice-driver-units)). Each program links only the shared archive features it references:
-
-| Program | 24-Voice SPU Core & `"INST"` Relocator | 16-Track `"SEQG"` Sequencer (25 software slots) | Two-Layer `"ENGN"` RPM Crossfader | Linked `src/sound/` Units (C / `.s`) |
+| Program | 24-voice SPU core and `"INST"` relocator | 16-track `"SEQG"` sequencer (25 software slots) | Two-layer `"ENGN"` RPM crossfader | Linked `src/sound/` units (C / `.s`) |
 | --- | :---: | :---: | :---: | --- |
-| `GTEND` | Yes | **No** | No | `12` C / `2` `.s` |
-| `GTOS` | Yes | Yes | No | `22` C / `6` `.s` |
-| `GTMENU` | Yes | Yes | No | `21` C (`22` US/EU) / `6` `.s` |
-| `GTMAIN` | Yes | Yes | Yes ([engine-sound.md](engine-sound.md)) | `20` C / `8` `.s` |
+| `GTEND` | Yes | No | No | 12 C / 2 `.s` |
+| `GTOS` | Yes | Yes | No | 22 C / 6 `.s` |
+| `GTMENU` | Yes | Yes | No | 21 C (22 US/EU) / 6 `.s` |
+| `GTMAIN` | Yes | Yes | Yes ([engine-sound.md](engine-sound.md)) | 20 C / 8 `.s` |
 
-Patched GNU `ld` 2.9.1 links the raw ELF32 IDO 7.1 objects directly alongside the game's ECOFF objects on 4-byte boundaries (even though IDO pads each object's `.text` to 16 bytes, `GTMAIN`'s sound region starts at `8 mod 16` in Japan/North America and `12 mod 16` in Europe).
+Patched GNU `ld` 2.9.1 links the raw ELF32 IDO 7.1 objects directly alongside the game's ECOFF objects on 4-byte boundaries (even though IDO pads each object's `.text` to 16 bytes, `GTMAIN`'s sound region begins at `8 mod 16` in Japan and North America and `12 mod 16` in Europe).
 
-## Hardware Interface, Voice Pool, and ISR/Main-Loop Locking Convention
+## Hardware interface, voice pool, and ISR/main-loop locking
 
-The driver accesses the PlayStation SPU registers directly at memory-mapped base `0x1F801C00` (`src/sound/sound_init.c`, `src/sound/sound_update.c`):
+The driver writes PlayStation SPU hardware registers directly at `0x1F801C00` (`src/sound/sound_init.c`, `src/sound/sound_update.c`). `sound_init` calls `SpuInit`, sets master stereo volume (`mvol_l`/`mvol_r`) to `0x3FFF`, selects DMA transfer mode (`spu_set_transfer_mode(0)`), zeroes the 24-voice pool, seeds `last_voice = 23` so the first round-robin allocation checks voice 0, and initializes the tick rate to 60 Hz (`scale = (rate << 8) / 60`).
 
-- **Initialization (`sound_init`, `src/sound/sound_init.c`):** Calls `SpuInit()`, sets master stereo volume (`mvol_l` / `mvol_r`) to `0x3FFF`, selects DMA transfer mode (`spu_set_transfer_mode(0)`), zeroes the 24-voice pool, seeds `last_voice = 23` so the first round-robin allocation probes voice `0`, and initializes the tick rate to `60` Hz (`scale = (rate << 8) / 60`).
-- **Per-voice descriptor (`struct Voice` / `struct SpuVoice`, 40 bytes × 24 voices, `include/spu_voice.h`):** Stores `active`, `playing`, `keyon`, `prio`, `lock`, `dirty` bitmask (`bit 0` = pitch, `bit 1` = stereo volume, `bit 2` = `adsr1`/`adsr2`/`ssa`), `trig` (pending key-on), `stop` (pending key-off), stereo volume (`vol_l`, `vol_r`), hardware `pitch`, sample start address `ssa`, `adsr1`/`adsr2`, a caller-owned `signed char *handle` back-pointer, `age`, `timer`, `elapsed`, and reverb enable `rev`.
-- **Per-voice lock-byte convention (ISR vs main loop, without `EnterCriticalSection`):**
-  - `lock == 0`: unlocked.
-  - `lock == 1`: allocator / ownership guard set by `voice_alloc` and voice setters (`src/sound/voice_set_pitch.s`, `voice_key_off.s`, `voice_release.s`, `voice_set_volume.s`, `voice_set_reverb.s`, `voice_set_priority.s`) while checking `v->handle == caller_handle` so a stolen or expired slot is not modified through a stale handle.
-  - `lock == 2`: **set by the main-loop mutator** (`voice_start` and voice setters) to tell the VSync tick routine (`sound_update`) to skip that slot while multi-field updates are in flight — preventing the VSync ISR from flushing half-written parameters (this is an ISR/main-loop skipping convention, not VSync owning the lock or a general multi-thread lock-free proof).
+Each of the 24 voice slots is a 40-byte `struct Voice` / `struct SpuVoice` (`include/spu_voice.h`) holding `active`, `playing`, `keyon`, `prio`, `lock`, a `dirty` bitmask (bit 0 = pitch, bit 1 = stereo volume, bit 2 = `adsr1`/`adsr2`/`ssa`), `trig` (pending key-on), `stop` (pending key-off), stereo volumes (`vol_l`, `vol_r`), hardware `pitch`, sample start address `ssa`, `adsr1`/`adsr2`, caller back-pointer `signed char *handle`, `age`, `timer`, `elapsed`, and reverb enable `rev`.
 
-## 24-Voice Allocator and Stealing Walkthrough (`voice_alloc`)
+Main-loop mutations coordinate with the VSync interrupt handler through the per-slot `lock` byte without `EnterCriticalSection`:
 
-`voice_alloc(int prio)` (`src/sound/voice_alloc.s`; symbol extent `348` bytes in JP `GTEND` and `GTMAIN`, not the 208-byte partial signature seen in pre-release demo notes) runs a two-pass round-robin scan starting at `(last_voice + 1) % 24`:
+- `lock == 0`: unlocked.
+- `lock == 1`: allocator and ownership guard set by `voice_alloc` and the assembly voice setters (`voice_set_pitch.s`, `voice_key_off.s`, `voice_release.s`, `voice_set_volume.s`, `voice_set_reverb.s`, `voice_set_priority.s`) while verifying `v->handle == caller_handle` so a stolen or expired slot cannot be modified through a stale handle.
+- `lock == 2`: set by the main-loop mutator (`voice_start` and the setters) to instruct VSync `sound_update` to skip that slot while multi-field updates are in flight so the ISR never flushes half-written parameters.
 
-1. **Free-voice pass (24 slots):** Probes each slot with `lock == 0 && active == 0`, writes `lock = 1`, re-checks `active == 0` (catching a race with VSync expiry), records `v->prio = prio`, updates `last_voice`, and returns the voice index.
-2. **Voice-stealing pass (24 slots):** If all 24 hardware voices are busy, scans again for stealable slots (`lock == 0`, `active == 1` — never `active == 2` reserved slots — and `v->prio >= req_prio`, where **lower numeric `prio` = higher priority**). If a voice expired mid-scan (`active == 0`), it claims it immediately.
-   - **Retail tie-breaker fallthrough ("last eligible victim"):** Between `.L_voice_alloc_steal_cmp` and `.L_voice_alloc_steal_replace` (identical across all 12 audio-enabled executables), the allocator checks `cand.prio != best_prio`, `cand.keyon < best_keyon`, and `cand.age > best_age`, but all three branches jump to `.L_voice_alloc_steal_replace` and the fallthrough executes `nop` instead of skipping replacement.
-   - **Worked walkthrough:** Suppose a caller requests numeric priority `8`, and the round-robin scan encounters three active, unlocked voices with priorities **`4`, `12`, `10`** in traversal order:
-     1. Priority `4` is skipped (`4 < 8`, protected).
-     2. Priority `12` is eligible (`12 >= 8`) and becomes the best candidate.
-     3. Priority `10` is also eligible (`10 >= 8`) and unconditionally overwrites `12` at `.L_voice_alloc_steal_replace`, so **`10` (the last eligible victim in traversal order)** is stolen instead of the lower-priority `12`.
-   - On committing a steal, the allocator writes `-1` back through the victim's `handle` pointer (if non-null), clears `v->handle`, sets `lock = 1` + `stop = 1`, and returns the stolen slot index (or `-1` if no voice had `prio >= req_prio`).
+## 24-voice allocator and stealing walkthrough (`voice_alloc`)
 
-## Per-VBlank Batched SPU Flush (`src/sound/sound_update.c`)
+`voice_alloc(int prio)` (`src/sound/voice_alloc.s`; 348 bytes in JP `GTEND` and `GTMAIN`) runs a two-pass round-robin scan starting at `(last_voice + 1) % 24`. Pass 1 probes all 24 slots for `lock == 0 && active == 0`, writes `lock = 1`, re-checks `active == 0` (catching a VSync expiry race), records `v->prio = prio`, updates `last_voice`, and returns the slot index.
 
-Installed on the VSync callback chain, `sound_update` (`src/sound/sound_update.c`) batches all 24 hardware voices into compact register writes:
+If all 24 slots are busy, Pass 2 scans for stealable slots (`lock == 0`, `active == 1`, skipping `active == 2` reserved slots, and `v->prio >= req_prio`, where lower numeric `prio` means higher priority), immediately claiming any slot whose `active` dropped to 0 mid-scan. Between `.L_voice_alloc_steal_cmp` and `.L_voice_alloc_steal_replace` (identical across all 12 audio-enabled executables), the allocator compares `cand.prio != best_prio`, `cand.keyon < best_keyon`, and `cand.age > best_age`, but all three branches jump to `.L_voice_alloc_steal_replace` and the fallthrough executes `nop` rather than skipping replacement. Thus, if a caller requests priority 8 and the scan encounters unlocked active voices with priorities 4, 12, and 10 in order, priority 4 is skipped (`4 < 8`), priority 12 becomes the candidate, and priority 10 unconditionally overwrites 12 at `.L_voice_alloc_steal_replace`, stealing 10 (the last eligible victim in traversal order) instead of 12. On committing a steal, `voice_alloc` writes `-1` back through the victim's non-null `handle`, clears `v->handle`, sets `lock = 1` and `stop = 1`, and returns the slot (or `-1` if no voice had `prio >= req_prio`).
 
-1. **Envelope & duration expiry:** For each voice with `lock != 2`, if `playing != 0 && trig == 0`, reads hardware `spu->v[i].envx`. If `envx == 0` or `elapsed > timer`, marks the voice stopped and resets `*v->handle = -1` (when `active == 1`).
-2. **24-bit mask accumulation:** Builds `koff_mask` (`stop != 0`, or active `keyon` being retriggered by `trig != 0`), `dirty_mask` (`dirty != 0`), and `kon_mask` (`trig != 0`), while incrementing `age` and advancing `elapsed += spu->v[i].pitch` for timed voices (`timer != 0`).
-3. **Ordered hardware register flush:**
-   - Writes `koff_lo` / `koff_hi` if `koff_mask != 0`.
-   - Walks only set bits of `dirty_mask`, flushing `pitch` (`d & 1`), `vol_l`/`vol_r` masked with `0x7FFF` (`d & 2`), and `adsr1`/`adsr2`/`ssa` (`d & 4`).
-   - Writes `kon_lo` / `kon_hi` if `kon_mask != 0`.
-   - If the reverb-dirty flag is set, rebuilds the 24-bit reverb enable mask from `v->rev` and writes `eon_lo` / `eon_hi`.
-- **Reverb configuration (`spu_set_reverb_mode`, `src/sound/spu_reverb_mode.c`; `include/spu_reverb.h`):** Mutes `rvol_l`/`rvol_r`, clears bit 7 of SPU control (`0x1F801DAA`), loads the preset's reverb work-area base address (`k_*_spu_reverb_base_addr[m]`), copies all 32 hardware reverb registers (`dAPF1..vRIN`) to `0x1F801DC0`, re-enables reverb writes, and returns the reserved SPU RAM size `(0x10000 - base) << 3`. Modes `7` (Echo) and `8` (Delay) dynamically recompute delay tap offsets from variadic `delay` (and `feedback` for mode 7) arguments.
+## Per-VBlank batched SPU flush (`src/sound/sound_update.c`)
 
-## Instrument Bank Relocation (`"INST"`) and Pitch/Pan Math
+Installed on the VSync callback chain, `sound_update` batches all 24 voices into ordered register writes:
 
-- **`InstBank` (`include/inst_bank.h`, `src/sound/inst_bank_relocate.c`):** Identified by magic `0x54534E49` (`"INST"`). Stores 20-byte `Sample` descriptors (`spu_off = spu_addr >> 3`, `vol`, `base_note`, `adsr1`, `prio`, `pan`, `rev`, `[min_note, max_note]` keysplit range, asymmetric `bend_down`/`bend_up`, `adsr2_and_len`) and multi-layer `Prog` tables. `inst_bank_relocate(b, spu_addr)` patches main-RAM pointers by `delta = (u32)b - b->base` and shifts every sample's `spu_off` by `(spu_addr - b->spu_base) >> 3`.
-- **SPU DMA upload (`spu_dma_upload`, `src/sound/spu_dma_upload.c`; `gtend_load_inst_bank`, `src/GTEND/inst_bank_load.c`):** Reads the bank entry from `SOUND.DAT`, copies the header/tables into permanent RAM, relocates both temporary and permanent copies, and DMAs `spu_data_size` bytes to `bank->spu_base` via `SpuWrite` + `SpuIsTransferCompleted(1)`.
-- **Pitch & constant-power pan (`src/sound/voice_note_to_pitch.c`, `src/sound/voice_pan_volume.c`):**
-  - Notes carry 8 fractional bits per semitone (`3072` = 1 octave). `voice_note_to_pitch(note, base)` folds `note - base` into `[0, 3071]` tracking `oct`, looks up a 384-entry (`32` steps/semitone) table `voice_pitch_table[diff >> 3]`, and bit-shifts by `oct`.
-  - `voice_pan_volume` computes stereo gain from a 128-entry pan curve (`L = tbl[127 - pan] * vol >> 14`, `R = tbl[pan] * vol >> 14`).
+1. Envelope and duration expiry: for each voice with `lock != 2`, if `playing != 0 && trig == 0`, reads `spu->v[i].envx`. If `envx == 0` or `elapsed > timer`, marks the voice stopped and writes `*v->handle = -1` (when `active == 1`).
+2. 24-bit mask accumulation: builds `koff_mask` (`stop != 0`, or active `keyon` retriggered by `trig != 0`), `dirty_mask` (`dirty != 0`), and `kon_mask` (`trig != 0`), incrementing `age` and advancing `elapsed += spu->v[i].pitch` on timed voices (`timer != 0`).
+3. Hardware flush: writes `koff_lo`/`koff_hi` if `koff_mask != 0`; walks set bits of `dirty_mask` to flush `pitch` (`d & 1`), `vol_l`/`vol_r` masked with `0x7FFF` (`d & 2`), and `adsr1`/`adsr2`/`ssa` (`d & 4`); writes `kon_lo`/`kon_hi` if `kon_mask != 0`; and when reverb-dirty is set, rebuilds the 24-bit reverb mask from `v->rev` and writes `eon_lo`/`eon_hi`.
 
-## Custom 16-Track `"SEQG"` Sequencer (`GTOS`, `GTMENU`, `GTMAIN`)
+`spu_set_reverb_mode` (`src/sound/spu_reverb_mode.c`, `include/spu_reverb.h`) mutes `rvol_l`/`rvol_r`, clears bit 7 of SPU control (`0x1F801DAA`), loads the preset base address (`k_*_spu_reverb_base_addr[m]`), copies all 32 reverb registers (`dAPF1..vRIN`) to `0x1F801DC0`, re-enables reverb writes, and returns the reserved SPU RAM size `(0x10000 - base) << 3`. Modes 7 (Echo) and 8 (Delay) recompute tap offsets dynamically from variadic `delay` (and `feedback` for mode 7) arguments.
 
-Menu and dealership background music (separate from CD-XA race tracks, and omitted from `GTEND`) runs on Polyphony's custom `"SEQG"` sequencer (`include/sequence_bank.h`, `include/sequencer.h`, `src/sound/seq_update.c`, `src/sound/seq_play.c`):
-- **Bank format (`SeqBank`, magic `0x47514553` `"SEQG"`):** Holds `SeqHdr` entries with `vol`, `tempo`, and `tracks[16]` pointers relocated by `seq_bank_relocate` (`src/sound/seq_play.c`, `src/sound/seq_bank_relocate.c`).
-- **Timing & 25 software slots (`seq_update`, `src/sound/seq_update.c`; `seq_driver_init`, `src/sound/seq_init.c`):** Maintains a linked list of active `GtosSequence` instances, advancing each via `step = 480000000 / rate` (480 PPQN in microseconds) against `tempo`, with Bresenham linear volume faders (`GtosSeqFade`) per sequence and master, and **25** `struct GtosSeqSlot` software note-tracking slots (handling note gate-off, live pitch bend `(bend * range) >> 5`, and live volume/pan updates; these 25 software handles are separate from the PlayStation's 24 hardware SPU voices).
-- **Compact track bytecode (`seq_step_tracks`, `src/sound/seq_update.c`):** Uses 7-bit variable-length delta times (`0x80` continuation bit) and opcodes:
-  - `0x80..0xFF`: Note-on (`note = cmd & 0x7F`, `vel`, variable-length `dur`), triggering all matching `[min_note, max_note]` sample layers in `Prog` (`seq_note_on`, `src/sound/seq_update.c`)
-  - `0x40..0x7F`: 14-bit signed pitch bend (`-8192..+8191`)
-  - `0x20..0x3F`: Compact 5-bit loop start (`1..32` repeats; 4-level nested loop stack `loop_ptr[4]`/`loop_cnt[4]`)
-  - `0x00`: End of track; `0x01`: 8-bit loop start (`255` = infinite); `0x02`: Loop end; `0x03`: Program change; `0x04`: Curved track volume (`seq_velocity_table[*p++]`); `0x05`: Track pan; `0x06`: 24-bit tempo change.
-- **Regional additions (`VERSION_US` / `VERSION_EU`):** North America and Europe add `seq_set_master_volume` (`src/sound/seq_set_master_volume.c`) and global SFX volume scaling `g_sfx_master_volume` in `sound_entry_play` (`src/GTEND/xa_ctrl.c`) and `sfx_play_entry` (`src/GTMAIN/sfx_play_entry.c`).
+## Instrument bank relocation (`"INST"`) and pitch/pan math
 
-## SPU Audio RAM Map Across Address and Time (512 KiB: `0x00000`–`0x7FFFF`)
+`InstBank` (`include/inst_bank.h`, `src/sound/inst_bank_relocate.c`, magic `0x54534E49` `"INST"`) holds 20-byte `Sample` descriptors (`spu_off = spu_addr >> 3`, `vol`, `base_note`, `adsr1`, `prio`, `pan`, `rev`, `[min_note, max_note]` keysplit, asymmetric `bend_down`/`bend_up`, `adsr2_and_len`) and multi-layer `Prog` tables. `inst_bank_relocate(b, spu_addr)` patches main-RAM pointers by `delta = (u32)b - b->base` and shifts each sample's `spu_off` by `(spu_addr - b->spu_base) >> 3`. `spu_dma_upload` (`src/sound/spu_dma_upload.c`) and `gtend_load_inst_bank` (`src/GTEND/inst_bank_load.c`) read the entry from `SOUND.DAT`, copy header and tables into permanent RAM, relocate both copies, and DMA `spu_data_size` bytes to `bank->spu_base` via `SpuWrite` and `SpuIsTransferCompleted(1)`.
 
-SPU RAM is **time-multiplexed** between program transitions and live gameplay — the handoff block at `[0x02000, 0x0D3BF]` overlaps the runtime sample area and does not stay reserved once audio banks upload:
+Notes carry 8 fractional bits per semitone (3,072 = 1 octave). `voice_note_to_pitch` (`src/sound/voice_note_to_pitch.c`) folds `note - base` into `[0, 3071]` tracking `oct`, looks up the 384-entry table `voice_pitch_table[diff >> 3]` (32 steps/semitone), and shifts by `oct`. `voice_pan_volume` (`src/sound/voice_pan_volume.c`) computes stereo gain from a 128-entry pan curve (`L = tbl[127 - pan] * vol >> 14`, `R = tbl[pan] * vol >> 14`).
 
-| Address Span (inclusive) | Size | Active Phase | Occupant & Notes |
+## Custom 16-track `"SEQG"` sequencer (`GTOS`, `GTMENU`, `GTMAIN`)
+
+Menu and dealership background music (separate from CD-XA race tracks, and omitted from `GTEND`) runs on the custom `"SEQG"` sequencer (`include/sequence_bank.h`, `include/sequencer.h`, `src/sound/seq_update.c`, `src/sound/seq_play.c`). `SeqBank` (magic `0x47514553` `"SEQG"`) holds `SeqHdr` entries with `vol`, `tempo`, and 16 track pointers relocated by `seq_bank_relocate` (`src/sound/seq_bank_relocate.c`).
+
+`seq_update` walks a linked list of active `GtosSequence` instances, advancing each by `step = 480000000 / rate` (480 PPQN in microseconds) against `tempo`, with Bresenham linear faders (`GtosSeqFade`) per sequence and master, and 25 `struct GtosSeqSlot` software note-tracking slots (distinct from the 24 hardware SPU voices) driving note gate-off, live pitch bend `(bend * range) >> 5`, and live volume/pan updates. Track bytecode (`seq_step_tracks`) uses 7-bit variable-length delta times (`0x80` continuation bit):
+
+- `0x80..0xFF`: note-on (`note = cmd & 0x7F`, `vel`, variable-length `dur`), triggering all matching `[min_note, max_note]` sample layers in `Prog` (`seq_note_on`).
+- `0x40..0x7F`: 14-bit signed pitch bend (`-8192..+8191`).
+- `0x20..0x3F`: compact 5-bit loop start (1–32 repeats; 4-level stack `loop_ptr[4]`/`loop_cnt[4]`).
+- `0x00`: end of track; `0x01`: 8-bit loop start (255 = infinite); `0x02`: loop end; `0x03`: program change; `0x04`: curved track volume (`seq_velocity_table[*p++]`); `0x05`: track pan; `0x06`: 24-bit tempo change.
+
+North America and Europe add `seq_set_master_volume` (`src/sound/seq_set_master_volume.c`) and global SFX scaling `g_sfx_master_volume` in `sound_entry_play` (`src/GTEND/xa_ctrl.c`) and `sfx_play_entry` (`src/GTMAIN/sfx_play_entry.c`).
+
+## SPU audio RAM map across address and time (512 KiB: `0x00000`–`0x7FFFF`)
+
+SPU RAM is time-multiplexed between program transitions and live gameplay: the handoff block at `[0x02000, 0x0D3BF]` overlaps the runtime sample region and is overwritten once audio banks load.
+
+| Address span (inclusive) | Size | Active phase | Occupant and notes |
 | --- | --- | --- | --- |
-| `0x00000`–`0x0100F` | `4 KiB` | Always | PlayStation SPU capture & dummy loop area (hardware/SDK reserved) |
-| `0x02000`–`0x0D3BF` | `0xB3C0` B (`45 KiB`) | **Across `Exec` handoffs only** | `GtosSpuState` saved before `Exec` and read at incoming startup; overwritten by audio samples during live play |
-| `0x01010`–`0x2C7FF` | Dynamic | Live play | `"INST"` SFX & `"SEQG"` instrument sample banks relocated by `inst_bank_relocate` from `SOUND.DAT` |
-| `0x2C800`–reverb | Dynamic | Live race (`GTMAIN`) | `"ENGN"` per-car engine banks (`3` in 1P, `4` in 2P), uploaded on 16-byte boundaries (`src/GTMAIN/race_audio_banks.c`) |
+| `0x00000`–`0x0100F` | 4 KiB | Always | PlayStation SPU capture and dummy loop area (hardware/SDK reserved) |
+| `0x02000`–`0x0D3BF` | `0xB3C0` B (45 KiB) | Across `Exec` handoffs only | `GtosSpuState` written before `Exec` and read at startup; overwritten by audio samples during play |
+| `0x01010`–`0x2C7FF` | Dynamic | Live play | `"INST"` SFX and `"SEQG"` instrument sample banks from `SOUND.DAT` |
+| `0x2C800`–reverb | Dynamic | Live race (`GTMAIN`) | `"ENGN"` per-car engine banks (3 in 1P, 4 in 2P), uploaded on 16-byte boundaries (`src/GTMAIN/race_audio_banks.c`) |
 | `reverb_base`–`0x7FFFF` | `(0x10000 - base) << 3` | Live play | Hardware SPU reverb work area selected by `spu_set_reverb_mode` |
 
-## Code Spans Across Programs
+## Code spans across programs and Sony library boundaries
 
-| Program | Japan | North America | Europe | Placement Relative to Sony Library |
+| Program | Japan | North America | Europe | Placement relative to Sony library |
 | --- | --- | --- | --- | --- |
 | `GTOS` | `0x8003ACA0`–`0x8003C8F4` | `0x8003BF7C`–`0x8003DC20` | `0x8003C144`–`0x8003DDE8` | Immediately before `LIBPAD` |
 | `GTMENU` | `0x8002DCE8`–`0x8002F968` | `0x8002E7FC`–`0x800304CC` | `0x8002E814`–`0x800304E4` | Inside own-code region (library starts `0x80040C9C` / `0x80041A3C` / `0x80041A50`) |
 | `GTMAIN` | `0x8007CF48`–`0x8007F208` | `0x8007D708`–`0x8007F9C8` | `0x8007D61C`–`0x8007F80C` | Immediately before `LIBPAD` |
 | `GTEND` | `0x8001673C`–`0x8001723C` | `0x80016840`–`0x80017340` | `0x8001683C`–`0x8001733C` | Immediately before `LIBPAD` (core only, no `"SEQG"`) |
 
-## Relationship to `LIBSPU`, `LIBSND`, and CD-XA
-
-- **SPU DMA & initialization:** Sample bank uploads (`SOUND.DAT`), reverb setup, and cross-executable `GtosSpuState` transfers at SPU RAM `0x2000` use Sony's `LIBSPU` (`src/lib/spu/` — Runtime Library `4.2` across all regions, with Japan's distinct `spu_id` stamp `0x19117350`/`0x314050c3` in `s_ini.c`).
-- **`LIBSND`:** Omitted from `BOOT`, `GTOS`, `GTMENU`, and `GTMAIN`; `GTEND` alone carries a 16-byte `LIBSND:VM_VIB` stub (`src/lib/snd/vm/vm_vib.c`).
-- **Race music streaming:** Race BGM (`MUSIC.DAT`) streams directly from CD-XA Form 2 sectors through the CD-ROM hardware mixer (`start_race_sound` and `play_xa_track` in `src/GTMAIN/play_xa_track.c`) while SPU voices handle engines, turbo, tires, and impacts.
+Sample bank uploads, reverb setup, and `GtosSpuState` SPU transfers rely on Sony's `LIBSPU` (`src/lib/spu/`, Runtime Library 4.2 across all regions with Japan's distinct `spu_id` stamp `0x19117350`/`0x314050c3` in `s_ini.c`). `LIBSND` is omitted everywhere except a 16-byte `LIBSND:VM_VIB` stub in `GTEND` (`src/lib/snd/vm/vm_vib.c`). Race background music (`MUSIC.DAT`) streams through CD-XA Form 2 hardware mixing (`start_race_sound` and `play_xa_track` in `src/GTMAIN/play_xa_track.c`) while SPU voices play engines, turbo, tires, and impacts.

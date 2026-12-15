@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "menu_scroll.h"
@@ -26,7 +28,7 @@ int license_records_update(void)
     if (input->active != 0) {
         int choice;
         kanji_enable();
-        tab_bar_input(frontend_grid_state, &input->edge_mask);
+        tab_bar_input((struct TabBarState *)&frontend_grid_state, &input->edge_mask);
         choice = scroll_menu_input((struct ScrollMenu *)g_gtos_frontend_scroll_state, &input->edge_mask);
         scroll_menu_clamp_window((struct ScrollMenu *)g_gtos_frontend_scroll_state);
         if (choice == SCROLL_MENU_CANCEL) {
@@ -40,14 +42,9 @@ int license_records_update(void)
     return ret;
 }
 
-#ifdef VERSION_EU
 extern Icon k_gtmain_license_tier_icons[];
 #define TIER_ICONS k_gtmain_license_tier_icons
-#else
-extern void *k_gtmain_license_tier_icons[];
-#define TIER_ICONS k_gtmain_license_tier_icons
-#endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define SESSION_FMT (g_gtmain_loc_string_block + 0x9a2)
 #else
 #define SESSION_FMT k_gtmain_fmt_session_num
@@ -77,7 +74,7 @@ void draw_license_test_records(void *ot, int x, int y, int shade, int index, cha
 
     names = (int *)license_test_names();
     font_set_mode(2);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     half = shade >> 1;
     font_set_tint(menu_palette_color(3, half));
 #else
@@ -85,7 +82,7 @@ void draw_license_test_records(void *ot, int x, int y, int shade, int index, cha
 #endif
     font_set_face(RACE_FONT_12);
     crt_sprintf_gtos_alias(text, SESSION_FMT, index + 1);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     font_print_string(ot, x - (font_text_width_spaced(2, text, 0) >> 1), y + 48, text);
     width = kanji_string_width(names[index]);
     font_set_tint(menu_palette_color(6, half));
@@ -130,17 +127,13 @@ void draw_license_test_records(void *ot, int x, int y, int shade, int index, cha
     _r; \
 })
 
-#if defined(VERSION_US) || defined(VERSION_EU)
-#define HEADER_Y_OFFSET 56
-#else
-#define HEADER_Y_OFFSET 65
-#endif
+#define HEADER_Y_OFFSET LICENSE_RECORDS_HEADER_Y_OFF
 
 extern RecordEntry (*g_gtmain_license_records_group_ptr)[LICENSE_TEST_RANKS];
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 struct MenuList;
 void menu_list_draw(void *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags);
-void *draw_rect_poly(unsigned int *ot, unsigned int *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 int license_records_draw(int ot, int x, int y, int state, int alpha)
 {
@@ -149,7 +142,7 @@ int license_records_draw(int ot, int x, int y, int state, int alpha)
     PanelRect rect;
     int idx;
 
-    menu_list_draw(&layout, ot, frontend_grid_state, x + 160, y + HEADER_Y_OFFSET, alpha, 1);
+    menu_list_draw(&layout, ot, (struct MenuList *)&frontend_grid_state, x + 160, y + HEADER_Y_OFFSET, alpha, 1);
     idx = layout.id[1];
     if (idx >= 0) {
         scroll_menu_draw((int)ot, g_gtos_frontend_scroll_state, layout.x1, y + 100, state, layout.alpha[1], 1, buf);
@@ -165,19 +158,19 @@ int license_records_draw(int ot, int x, int y, int state, int alpha)
 }
 
 struct LicenseRecordsConfig {
-    unsigned char lead_padding[6];
-    signed char f6;
-    signed char f7;
-    unsigned char before_items_padding[0x54 - 8];
+    unsigned char pad_00[6];
+    signed char license_group;
+    signed char selected_test;
+    unsigned char pad_08[0x54 - 8];
     struct RecordsTabBarItem items[8];
     struct ScrollMenuItem entries[8];
 };
 struct LicenseRecordsScrollList {
     unsigned char count;
     const void *data;
-    unsigned char f8;
-    unsigned char f9;
-    unsigned char fa;
+    unsigned char align_flags;
+    unsigned char item_height;
+    unsigned char item_gap;
 };
 
 extern char g_gtmain_quick_menu_state[];
@@ -185,15 +178,16 @@ extern char g_gtmain_quick_menu_state[];
 int license_records_init(void)
 {
     struct LicenseRecordsScrollList *list = (struct LicenseRecordsScrollList *)g_gtos_frontend_scroll_state;
-    struct LicenseRecordsTabBar *m = (struct LicenseRecordsTabBar *)frontend_grid_state;
+    struct LicenseRecordsTabBar *m = (struct LicenseRecordsTabBar *)&frontend_grid_state;
     int n;
     struct LicenseRecordsConfig *cfg = (struct LicenseRecordsConfig *)g_gtmain_quick_menu_state;
     int i;
 
-    n = cfg->f7;
+    n = cfg->selected_test;
 
-    g_gtmain_license_records_group_ptr = (RecordEntry (*)[LICENSE_TEST_RANKS])(g_gtmain_license_record_names + cfg->f6 * 0x700);
+    g_gtmain_license_records_group_ptr = (RecordEntry (*)[LICENSE_TEST_RANKS])(g_gtmain_license_record_names + cfg->license_group * 0x700);
     for (i = 0; i < 8; i++) {
+        /* kept: prevents GCC 2.7.2 loop strength-reduction from folding +84 into IV preheader (+3 insns). */
         ((volatile struct RecordsTabBarItem *)cfg->items)[i].flags = 3;
     }
     tab_bar_reset((struct TabBarState *)m);
@@ -205,8 +199,8 @@ int license_records_init(void)
         cfg->entries[i].flags = 8;
         cfg->entries[i].data = k_gtmain_empty_label_str;
     }
-    list->f9 = 18;
-    list->fa = 8;
+    list->item_height = 18;
+    list->item_gap = 8;
     list->count = 8;
     list->data = cfg->entries;
     scroll_menu_reset_gtmain((struct ScrollMenu *)list);
@@ -222,14 +216,14 @@ extern char g_gtmain_license_result_tim_buf[];
 void cd_set_drive_mode(u_char mode);
 void xa_stop(int wait);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #else
 extern char g_gtmain_jp_license_title_buf[];
 #endif
 
 struct GTScreenDescriptor g_gtmain_license_result_screen = {
     0,
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     g_gtmain_license_title_buf,
 #else
     g_gtmain_jp_license_title_buf,
@@ -278,26 +272,21 @@ int license_result_menu(int medal, int slot, int flags)
     LICENSE_RESULT_STATE->test = test;
     machine_get_setup(&state->body.machine_get, 1, (struct GTScreenDescriptor *)screen, 0x12, 0);
     LICENSE_RESULT_STATE->next_test = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (medal <= 0)
-#else
-    if (medal < 0)
-#endif
         race_menu_set_initial_screen(screen);
     else
         race_menu_set_initial_screen((int)&g_gtmain_license_result_screen);
+#else
+    if (medal < 0)
+        race_menu_set_initial_screen(screen);
+    else
+        race_menu_set_initial_screen((int)&g_gtmain_license_result_screen);
+#endif
     race_menu_set_root((struct MenuContext *)g_gtmain_menu_root_ctx, &g_gtmain_menu_root_screen_desc);
-#if defined(VERSION_US) || defined(VERSION_EU)
     xa_init_stream_sector();
-#else
-    xa_init_stream_sector();
-#endif
     xa_stop(1);
-#ifdef VERSION_EU
-    race_menu_run_loop_eu();
-#else
     race_menu_run_loop();
-#endif
     xa_stop(1);
     choice = state->choice;
     return choice;

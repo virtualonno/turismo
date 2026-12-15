@@ -6,14 +6,13 @@ typedef struct {
     unsigned char maker_logo;
     unsigned char flags;
     unsigned char stats[3];
-    unsigned char pad_05;
     short image;
     short power;
 } ArcadeCarSpec;
 typedef ArcadeCarSpec CarSpec;
 
 #ifndef GTOS_DEFINE_CAR_SPEC_TABLE
-extern ArcadeCarSpec g_gtos_arcade_car_spec_table[];
+extern ArcadeCarSpec g_gtos_arcade_car_spec_table[10][4];
 #endif
 
 #endif

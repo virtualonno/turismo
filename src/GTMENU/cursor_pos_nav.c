@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -5,7 +6,7 @@
 #include "nav_rect.h"
 #include "gtmenu_internal.h"
 
-#ifndef VERSION_US
+#if !GT_LOCALE_US
 int cursor_hit_test_rects(int x, int y);
 
 int move_cursor_pos(short x, short y)

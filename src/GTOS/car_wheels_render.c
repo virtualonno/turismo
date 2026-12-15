@@ -5,7 +5,7 @@
 
 void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx);
 
-void car_wheels_render(char *ctx, WheelSpec *spec, int bank_in, int steer, int spin)
+void car_wheels_render(void *ctx, WheelSpec *spec, int bank_in, int steer, int spin)
 {
     SVECTOR *wp = spec->pos;
     int i;

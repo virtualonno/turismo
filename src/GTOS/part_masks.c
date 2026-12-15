@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_record.h"
 #include <sys/types.h>
 #include <stdio.h>
@@ -56,16 +57,17 @@ int check_part(unsigned char *setting, int category)
             bit = part - 1;
             have = owned[bit >> 3] & (1 << (bit & 7));
             printf("\t    check a parts : type %d --- <%d> :", category, part);
+#if GT_LOCALE_US
+#define PART_MASKS_CARINF_DB ((struct DbHdr *)g_gtos_us_shared_scratch_buf)
+#elif GT_LOCALE_EU
+#define PART_MASKS_CARINF_DB ((struct DbHdr *)g_gtos_eu_shared_scratch_buf)
+#else
+#define PART_MASKS_CARINF_DB ((struct DbHdr *)g_gtos_jp_shared_scratch_buf)
+#endif
             if (!have) {
                 printf(" no item\n");
                 result = -2;
-#if defined(VERSION_US)
-            } else if (!gtmain_part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, (struct DbHdr *)g_gtos_us_shared_scratch_buf)) {
-#elif defined(VERSION_EU)
-            } else if (!gtmain_part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, (struct DbHdr *)g_gtos_eu_shared_scratch_buf)) {
-#else
-            } else if (!gtmain_part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, (struct DbHdr *)g_gtos_jp_shared_scratch_buf)) {
-#endif
+            } else if (!gtmain_part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, PART_MASKS_CARINF_DB)) {
                 printf(" can't equipment!!! \n");
                 result = -3;
             } else {

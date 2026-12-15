@@ -73,7 +73,7 @@
         "complete_code_percent": 100.0,
         "complete_data": 134696,
         "complete_data_percent": 100.0,
-        "complete_units": 558,
+        "complete_units": 559,
         "fuzzy_match_percent": 100.0,
         "matched_code": 499352,
         "matched_code_percent": 100.0,
@@ -84,7 +84,7 @@
         "total_code": 499352,
         "total_data": 134696,
         "total_functions": 1702,
-        "total_units": 558
+        "total_units": 559
       },
       "name": "GTMAIN.EXE"
     },
@@ -117,7 +117,7 @@
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
-        "complete_units": 1145,
+        "complete_units": 1146,
         "fuzzy_match_percent": 100.0,
         "matched_code": 871476,
         "matched_code_percent": 100.0,
@@ -128,7 +128,7 @@
         "total_code": 871476,
         "total_data": 0,
         "total_functions": 3255,
-        "total_units": 1145
+        "total_units": 1146
       },
       "name": "Game"
     },
@@ -182,7 +182,7 @@
     "complete_code_percent": 100.0,
     "complete_data": 701712,
     "complete_data_percent": 100.0,
-    "complete_units": 1496,
+    "complete_units": 1497,
     "fuzzy_match_percent": 100.0,
     "matched_code": 1119364,
     "matched_code_percent": 100.0,
@@ -193,7 +193,7 @@
     "total_code": 1119364,
     "total_data": 701712,
     "total_functions": 4927,
-    "total_units": 1496
+    "total_units": 1497
   },
   "units": [
     {
@@ -5629,7 +5629,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "get_car_name_stub",
+          "name": "get_car_name_by_code",
           "size": 8
         }
       ],
@@ -23995,7 +23995,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "shell_stub_zero_us",
+          "name": "angle_diff_signed",
           "size": 88
         }
       ],
@@ -24244,7 +24244,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "garage_add_car",
+          "name": "garage_add_car_entry",
           "size": 372
         },
         {
@@ -25213,7 +25213,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "arcade_set_screen_colors",
+          "name": "page_id_to_maker_id",
           "size": 60
         },
         {
@@ -27608,7 +27608,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_preview_draw",
+          "name": "menu_car_preview_draw",
           "size": 1400
         },
         {
@@ -28878,7 +28878,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "add_draw_area",
+          "name": "add_draw_area_rect",
           "size": 220
         }
       ],
@@ -29634,7 +29634,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "apply_volume_noop_us",
+          "name": "draw_page_image_or_bg",
           "size": 728
         }
       ],
@@ -32079,7 +32079,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "model_lod_square_dists",
+          "name": "cd_set_mode",
           "size": 84
         }
       ],
@@ -33225,12 +33225,12 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_glyph_16_jp",
+          "name": "draw_glyph_16",
           "size": 376
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_glyph_12_jp",
+          "name": "draw_glyph_12",
           "size": 364
         }
       ],
@@ -33260,9 +33260,9 @@
           "GTMENU.EXE",
           "game"
         ],
-        "source_path": "src/GTMENU/draw_glyph_jp.c"
+        "source_path": "src/GTMENU/draw_glyph.c"
       },
-      "name": "GTMENU.EXE/src/GTMENU/draw_glyph_jp.c"
+      "name": "GTMENU.EXE/src/GTMENU/draw_glyph.c"
     },
     {
       "functions": [
@@ -36305,7 +36305,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_format_card",
+          "name": "mc_start_format",
           "size": 68
         },
         {
@@ -36320,7 +36320,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_read_blocks",
+          "name": "mc_start_read_blocks",
           "size": 164
         },
         {
@@ -36330,7 +36330,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_write_blocks",
+          "name": "mc_start_write_blocks",
           "size": 164
         },
         {
@@ -42352,7 +42352,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "get_car_name_stub",
+          "name": "get_car_name_by_code",
           "size": 72
         },
         {
@@ -45152,9 +45152,9 @@
           "GTMAIN.EXE",
           "game"
         ],
-        "source_path": "src/GTMAIN/race_finish_jp.c"
+        "source_path": "src/GTMAIN/race_finish.c"
       },
-      "name": "GTMAIN.EXE/src/GTMAIN/race_finish_jp.c"
+      "name": "GTMAIN.EXE/src/GTMAIN/race_finish.c"
     },
     {
       "functions": [
@@ -56952,7 +56952,40 @@
           "fuzzy_match_percent": 100.0,
           "name": "jis_to_sjis",
           "size": 88
-        },
+        }
+      ],
+      "measures": {
+        "complete_code": 88,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 88,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
+        "total_code": 88,
+        "total_data": 0,
+        "total_functions": 1,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "module_name": "GTMAIN.EXE",
+        "origin": "compiled",
+        "progress_categories": [
+          "GTMAIN.EXE",
+          "game"
+        ],
+        "source_path": "src/common/jis_to_sjis.c"
+      },
+      "name": "GTMAIN.EXE/src/common/jis_to_sjis.c"
+    },
+    {
+      "functions": [
         {
           "fuzzy_match_percent": 100.0,
           "name": "glyph_cache_draw_kanji",
@@ -56960,21 +56993,21 @@
         }
       ],
       "measures": {
-        "complete_code": 452,
+        "complete_code": 364,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 452,
+        "matched_code": 364,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 2,
+        "matched_functions": 1,
         "matched_functions_percent": 100.0,
-        "total_code": 452,
+        "total_code": 364,
         "total_data": 0,
-        "total_functions": 2,
+        "total_functions": 1,
         "total_units": 1
       },
       "metadata": {

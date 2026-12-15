@@ -51,13 +51,13 @@ void xa_mute_and_pause(void)
 int xa_apply_filter(void)
 {
     unsigned char file_num;
-    unsigned char v2;
+    unsigned char channel;
     char filter[2];
 
     file_num = *(unsigned char *)&g_gtos_xa_filter_file;
-    v2 = *(unsigned char *)&g_gtos_xa_filter_channel;
+    channel = *(unsigned char *)&g_gtos_xa_filter_channel;
     filter[0] = file_num;
-    filter[1] = v2;
+    filter[1] = channel;
     spu_set_cd_volume(0);
     CdControlF(0xd, (int)&filter);
     *(char *)&g_cd_lz_abort = 0;
@@ -90,17 +90,17 @@ int xa_check_end(void *loc)
 
     pos = CdPosToInt(loc);
     mask = g_gtos_xa_interleave_mask;
-    start = k_gtmain_footer_backdrop_rect;
+    start = g_gtos_xa_start_lba;
     end = g_gtos_xa_track_end_lba;
     pos = (pos & ~mask) | (start & mask);
-    k_gtmain_footer_choice_right_rect = pos;
+    g_gtos_xa_cur_lba = pos;
     {
         int r;
         if (pos < end) {
             r = 16;
             done = 0;
         } else {
-            k_gtmain_footer_choice_right_rect = start;
+            g_gtos_xa_cur_lba = start;
             if (g_gtos_xa_loop_enabled == 0) {
                 r = xa_pause_stop();
             } else {
@@ -207,13 +207,13 @@ void xa_stream_sync_cb(unsigned char intr, int *result)
     case GTOS_XA_SYNC_SET_MODE:
         {
             unsigned char *p = &cd_mode;
-            *p = k_gtmain_transmission_left_rect;
+            *p = g_gtos_xa_filter_mode;
             CdControlF(CdlSetmode, p);
         }
         state = GTOS_XA_SYNC_SET_LOC;
         break;
     case GTOS_XA_SYNC_SET_LOC:
-        CdControlF(CdlSetloc, (u_char *)CdIntToPos(k_gtmain_footer_choice_right_rect, (CdlLOC *)loc));
+        CdControlF(CdlSetloc, (u_char *)CdIntToPos(g_gtos_xa_cur_lba, (CdlLOC *)loc));
         state = GTOS_XA_SYNC_READ_S;
         break;
     case GTOS_XA_SYNC_READ_S:

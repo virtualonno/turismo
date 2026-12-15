@@ -1,4 +1,5 @@
-#if defined(VERSION_US) || defined(VERSION_EU)
+#include "gt_config.h"
+#if GT_LOCALE_WEST
 void shell_xa_play(int track_id);
 
 int language_select_enter(void)
@@ -10,7 +11,7 @@ int language_select_enter(void)
 
 /* Loads the language screen's picture and the chosen language's text from
    the arcade archive. */
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include "carcade.h"
 
 extern char g_gtos_localized_text_buf[];
@@ -21,7 +22,7 @@ struct ArchiveHeader;
 void cd_set_mode(unsigned char mode);
 void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
 void *archive_read_entry(char *path, struct ArchiveHeader *hdr, int base_lba, int index, void *dst, unsigned int size);
-void load_tim(int *tim, int clut_xy, int clut_wh, int image_xy, int image_wh, int image_first);
+void load_tim(void *tim, int clut_xy, int clut_wh, int image_xy, int image_wh, int image_first);
 int crt_getenv(int name);
 
 void language_select_load(void)
@@ -54,39 +55,27 @@ void language_select_load(void)
 }
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #include <sys/types.h>
 #include <stdio.h>
 extern char g_gtos_lang_select_state_us[];
 extern char g_gtos_lang_select_skip_flag;
-#ifdef VERSION_US
 extern const char k_gtos_lang_screen_empty_title_us[];
 int auto_load_update(void);
 int auto_load_draw(unsigned int *ot, int x, int y, int draw_state, int fade);
 int auto_load_enter(void);
 int menu_screen_noop(void);
 int language_select_update(void);
-int language_select_draw_us(unsigned int *ot, int x, int y, int fb_y, int fade);
 int language_select_enter(void);
+int language_select_draw(unsigned int *ot, int x, int y, int fb_y, int fade);
 void *g_gtos_auto_load_screen[7] = {
     (void *)0x200, (void *)k_gtos_lang_screen_empty_title_us, (void *)auto_load_update, (void *)auto_load_draw,
     (void *)auto_load_enter, (void *)menu_screen_noop, (void *)0xf
 };
 void *g_gtos_lang_select_screen_us[7] = {
-    (void *)0x200, (void *)k_gtos_lang_screen_empty_title_us, (void *)language_select_update, (void *)language_select_draw_us,
+    (void *)0x200, (void *)k_gtos_lang_screen_empty_title_us, (void *)language_select_update, (void *)language_select_draw,
     (void *)language_select_enter, (void *)menu_screen_noop, (void *)0xf
 };
-#else
-int language_select_draw_eu(unsigned int *ot, int x, int y, int fb_y, int fade);
-void *g_gtos_auto_load_screen[7] = {
-    (void *)0x200, (void *)k_gtos_lang_screen_empty_title_us, (void *)auto_load_update, (void *)auto_load_draw,
-    (void *)auto_load_enter, (void *)menu_screen_noop, (void *)0xf
-};
-void *g_gtos_lang_select_screen_us[7] = {
-    (void *)0x200, (void *)k_gtos_lang_screen_empty_title_us, (void *)language_select_update, (void *)language_select_draw_eu,
-    (void *)language_select_enter, (void *)menu_screen_noop, (void *)0xf
-};
-#endif
 struct GTScreenDescriptor;
 extern struct GTScreenDescriptor g_gtos_root_screen;
 extern char g_gtos_lang_select_menu_ctx_buf[];

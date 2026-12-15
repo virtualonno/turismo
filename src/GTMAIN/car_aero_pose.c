@@ -7,7 +7,7 @@
 #include "gtmain_internal.h"
 
 extern char g_gtmain_car_slots[];
-extern int g_gtmain_ai_rank_pace_table[];
+extern int g_gtmain_ai_rank_pace_table[7];
 void race_standings_init(CarSlot *cars, int count);
 void race_standings_update(CarSlot *cars, int count);
 
@@ -16,10 +16,10 @@ void init_race_cars(void)
     int i;
     race_timing_reset();
     car_collision_reset();
-    race_standings_init((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
-    race_standings_update((CarSlot *)g_gtmain_car_slots, g_gtmain_active_car_count);
+    race_standings_init((CarSlot *)(void *)g_gtmain_car_slots, g_gtmain_active_car_count);
+    race_standings_update((CarSlot *)(void *)g_gtmain_car_slots, g_gtmain_active_car_count);
     for (i = 0; i < g_gtmain_active_car_count; i++) {
-        CarPhys *p = &((CarSlot *)g_gtmain_car_slots)[i].phys;
+        CarPhys *p = &((CarSlot *)(void *)g_gtmain_car_slots)[i].phys;
         p->idx = i;
         p->pit_entry_index = course_line_pit_entry(i);
         if (p->ai_pace_scale == -1) {
@@ -71,7 +71,7 @@ void set_tire_temperature_level(int level)
 
 /* Catch-up boost presets: the boost percentage and the gaps at which it starts and peaks. */
 
-extern unsigned char g_gtmain_catchup_boost_cfg[3];
+extern unsigned char g_gtmain_catchup_boost_cfg[];
 
 enum {
     CATCHUP_BOOST_LOW = 1,
@@ -290,7 +290,10 @@ static __inline__ int update_slipstream(CarPhys *phys)
 
 void update_car_physics(CarSlot *cars, int count)
 {
-    int ctrl_buf[4];
+    union {
+        struct CarPedalCtrl pedal;
+        int raw[4];
+    } ctrl_buf;
     int i;
     int flag;
 
@@ -348,13 +351,13 @@ void update_car_physics(CarSlot *cars, int count)
         CarPhys *phys = &cars[i].phys;
         switch (cars[i].ctrl_type) {
         case CAR_CTRL_NONE:
-            crt_memset(ctrl_buf, 0, 12);
+            crt_memset(&ctrl_buf, 0, 12);
             break;
         case CAR_CTRL_PLAYER1:
-            decode_car_controls(ctrl_buf, (PlayerPad *)g_gtmain_p1_pad_state, CTRL_STREAM_RECORD_B, cars[i].input);
+            decode_car_controls((struct DecodedCarControls *)&ctrl_buf, (PlayerPad *)g_gtmain_p1_pad_state, CTRL_STREAM_RECORD_B, cars[i].input);
             break;
         case CAR_CTRL_PLAYER2:
-            decode_car_controls(ctrl_buf, (PlayerPad *)g_gtmain_p1_pad_state + 2, CTRL_STREAM_RECORD_A, cars[i].input);
+            decode_car_controls((struct DecodedCarControls *)&ctrl_buf, (PlayerPad *)g_gtmain_p1_pad_state + 2, CTRL_STREAM_RECORD_A, cars[i].input);
             break;
         case CAR_CTRL_REPLAY_ONCE:
             if (input_stream_ended(cars[i].input) != 0) {
@@ -363,18 +366,18 @@ void update_car_physics(CarSlot *cars, int count)
             }
             /* fall through */
         case CAR_CTRL_REPLAY:
-            decode_car_controls(ctrl_buf, (PlayerPad *)g_gtmain_p1_pad_state + 1, CTRL_STREAM_PLAY, cars[i].input);
+            decode_car_controls((struct DecodedCarControls *)&ctrl_buf, (PlayerPad *)g_gtmain_p1_pad_state + 1, CTRL_STREAM_PLAY, cars[i].input);
             break;
         }
         SCRATCH_STEP_TIME = phys->dt;
         switch (phys->state) {
         case CAR_PHYS_PLAYER:
             if (phys->drive_mode == DRIVE_RACE || phys->pit_stop_timer != 0) {
-                car_update_player_controls(phys, ctrl_buf, i);
+                car_update_player_controls(phys, (struct CarControllerInput *)&ctrl_buf, i);
             } else {
-                car_update_ai(phys, ctrl_buf, i);
+                car_update_ai(phys, (int)&ctrl_buf, i);
             }
-            car_set_pedal_levels(phys, ctrl_buf);
+            car_set_pedal_levels(phys, &ctrl_buf.pedal);
             break;
         case CAR_PHYS_AI:
             car_update_ai(phys, 0, i);
@@ -411,7 +414,7 @@ void car_update_body_pose(CarPhys *car)
     build_euler_basis(car->body_axis_x, car->body_axis_y, car->body_axis_z, car->ground_pitch, car->ground_roll, car->yaw);
 }
 
-extern const int k_gtmain_yaw_spring_stiffness_tbl[];
+extern const int k_gtmain_yaw_spring_stiffness_tbl[7];
 
 void update_car_suspensions(CarSlot *cars, int count);
 void car_update_feedback(CarPhys *car);

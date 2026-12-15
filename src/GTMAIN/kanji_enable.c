@@ -1,9 +1,10 @@
+#include "gt_config.h"
 #include "gtmain_internal.h"
 #include "race_font.h"
 
 /* Menu poll timing (colour pulse and blink phases) and the kanji cache's enable flag and VRAM rectangle. */
 
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
 char k_gtmain_podium_rank_color_table[4][4] = {
     { 2, 2, 3, 3 }, { 6, 6, 3, 3 }, { 0, 0, 3, 3 }, { 6, 6, 6, 6 },
 };
@@ -15,7 +16,7 @@ char blink_phase[1] = { 0 };
 char blink_on = 0;
 short kanji_cache_rect[4] = { 0x180, 0x80, 0x40, 0x80 };
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 
 #endif
 

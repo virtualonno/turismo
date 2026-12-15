@@ -35,7 +35,7 @@ unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count
 
         next_xy = pts[1].xy;
         next_z = pts[1].z;
-        GTE_CFC2(31, flag);
+        GTE_GET_CTRL(31, flag);
         GTE_MFC2(9, vx);
         GTE_MFC2(10, vy);
         GTE_MFC2(11, vz);

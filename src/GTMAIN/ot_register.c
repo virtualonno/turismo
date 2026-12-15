@@ -12,23 +12,22 @@ int ot_register(struct OtNode *node)
     struct OtNode *next;
     int prio;
 
-    /* pointer walk keeps used and limit addressed off one base register */
-    unsigned char *counter = (unsigned char *)&g_ot_pool_state.used;
-    unsigned int total = *(unsigned int *)counter + node->len;
+    unsigned int *counter = &g_ot_pool_state.used;
+    unsigned int total = *counter + node->len;
 
-    counter += 4;
-    if (*(unsigned int *)counter < total) {
+    counter++;
+    if (*counter < total) {
         inserted = 0;
     } else {
-        unsigned char *field;
+        unsigned int *field;
 
         prev = 0;
-        field = (unsigned char *)&g_ot_pool_state.used;
-        used = *(unsigned int *)field;
+        field = &g_ot_pool_state.used;
+        used = *field;
         len = node->len;
-        *(unsigned int *)field = used + len;
-        field -= 12;
-        next = *(struct OtNode **)field;
+        *field = used + len;
+        field -= ((char *)&g_ot_pool_state.used - (char *)&g_ot_pool_state) / sizeof(*field);
+        next = ((struct OtPool *)(void *)field)->head;
         if (next != 0) {
             prio = node->prio;
             do {

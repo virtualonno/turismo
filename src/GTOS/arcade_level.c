@@ -24,7 +24,7 @@ struct MenuHdr;
 extern struct MenuHdr g_gtos_quick_arcade_menu;
 extern char g_gtos_arcade_difficulty_screen[];
 extern char g_gtos_2p_machine_select_screen[];
-extern void *k_gtos_clear_info_screen_desc[];
+extern void *k_gtos_clear_info_screen_desc[7];
 struct ScrollMenu;
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 void mc_setup_game_data(int, void (*)(void), void (*)(int, int, int, int));
@@ -160,7 +160,7 @@ int arcade_level_update(void)
     int r = 0;
     arcade_xa_poll();
     if (ctx->active[0] != 0) {
-        int choice = scroll_menu_input((struct ScrollMenu *)&g_gtos_arcade_difficulty_menu, &ctx->pad[0]);
+        int choice = scroll_menu_input((struct ScrollMenu *)&g_gtos_arcade_difficulty_menu, &ctx->controllers[0]);
         if (choice == SCROLL_MENU_CANCEL) {
             menu_play_sfx(MENU_SFX_BACK);
             r = 1;

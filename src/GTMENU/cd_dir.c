@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "iso9660.h"
 #include <sys/types.h>
 #include <libcd.h>
@@ -20,14 +21,14 @@ enum {
 struct CdVolumeDescriptor {
     unsigned char type;
     char id[5];
-    unsigned char before_root_padding[150];
+    unsigned char pad_0[150];
     struct CdDirectoryRecord root;
 } __attribute__((packed));
 
 int cd_dir_lba = -1;
 char *cd_dir_path_next = g_gtmenu_cd_dir_cached_path;
 void *cd_dir_root_buf = 0;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 
 #endif
 static void *cd_dir_read_buf = 0;
@@ -96,6 +97,7 @@ static int cd_dir_sector_cb(void)
                 }
             }
         }
+        /* fallthrough */
     default:
         state = CD_DIR_IDLE;
         ret = 1;
@@ -184,9 +186,8 @@ void *cd_dir_find_entry(char *name, int is_dir, unsigned char *dir)
     return 0;
 }
 
-extern unsigned char g_gtmenu_cd_mode_param[];
 
-void model_lod_square_dists(unsigned char mode_bits)
+void cd_set_mode(unsigned char mode_bits)
 {
     unsigned char old = g_gtmenu_cd_mode_param[0];
 

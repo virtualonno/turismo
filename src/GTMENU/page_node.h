@@ -8,7 +8,7 @@
 typedef struct {
     int type;
     int flags;
-    int after_flags_reserved;
+    unsigned char pad_4[4];
     char *text;
     int len;
 } PageText;
@@ -58,12 +58,12 @@ typedef struct PageNodeList {
 /* The page parser's state: while it is inside a table cell, nodes go to that cell. */
 typedef struct {
     unsigned int flags;
-    unsigned char after_flags_padding[76];
+    unsigned char pad_0[76];
     int glyph_italic_slant;
-    unsigned char after_italic_slant_padding[60];
+    unsigned char pad_1[60];
     PageNode *table;
     PageCell *cell;
-    unsigned char before_table_cursor_padding[8];
+    unsigned char pad_2[8];
     union {
         int word;
         unsigned short halves[2];
@@ -76,8 +76,8 @@ typedef struct {
 /* The current cell, then the current row's cell count and the table's row count. */
 typedef struct {
     PageCell *cell;
-    int cursor_reserved_first;
-    int cursor_reserved_second;
+    unsigned char pad_5[4];
+    unsigned char pad_6[4];
     unsigned short row_cells;
     unsigned short rows;
 } PageCellCursor;
@@ -111,14 +111,14 @@ extern PageLastDrawnNodes g_gtmenu_page_last_drawn_nodes;
 typedef struct {
     int type;
     int flags;
-    int after_flags_reserved;
+    unsigned char pad_7[4];
     unsigned char *text;
     int len;
 } PageTextDrawNode;
 
 typedef struct {
     unsigned char tag;
-    unsigned char after_tag_padding[3];
+    unsigned char pad_3[3];
     int flags;
 } TagNode;
 

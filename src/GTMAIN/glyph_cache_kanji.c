@@ -1,22 +1,3 @@
-unsigned short jis_to_sjis(unsigned short jis)
-{
-    unsigned int hi, lo, res;
-    if (jis == 0x2d7f) {
-        return 0x877f;
-    }
-    hi = jis >> 8;
-    res = ((hi + 33) << 7) ^ 0xa000;
-    lo = jis & 0xff;
-    if ((hi & 1) == 0) {
-        res -= 2;
-    } else {
-        res -= (lo < 96);
-        res += 32;
-    }
-    return (unsigned short)(res + lo);
-}
-
-#if !defined(VERSION_US) && !defined(VERSION_EU)
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -26,20 +7,20 @@ unsigned short jis_to_sjis(unsigned short jis)
 
 extern unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *pu, int *pv);
 extern void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
-extern unsigned int *g_gpu_pkt_ptr;
+extern void *g_gpu_pkt_ptr;
 
 void glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
-                  unsigned int xy, unsigned int size)
+                            unsigned int xy, unsigned int size)
 {
     int u, v;
     unsigned char *bitmap;
-    POLY_FT4 *p;
+    PolyFT4Packed *p;
     unsigned int uv, texture, color;
     int x, y, w, h;
     unsigned int next, tag;
     int inset;
 
-    bitmap = (unsigned char *)glyph_cache_lookup(cache, code, &u, &v);
+    bitmap = glyph_cache_lookup(cache, code, &u, &v);
     if (bitmap)
         glyph_rasterize_4bpp(bitmap, (const unsigned short *)Krom2RawAdd2(code), cache->stride);
 
@@ -52,31 +33,29 @@ void glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *o
     texture = cache->tex.word;
     texture += (u & 0xf00) << 8;
     texture += (v & 0x100) << 12;
-    p = (POLY_FT4 *)g_gpu_pkt_ptr;
-    g_gpu_pkt_ptr = (unsigned int *)(p + 1);
-    tag = (unsigned int)p << 8;
+    p = (PolyFT4Packed *)g_gpu_pkt_ptr;
+    g_gpu_pkt_ptr = p + 1;
+    tag = (unsigned int)((unsigned long)p << 8);
     LWL_OFF(next, ot, 2);
     SWL_OFF(tag, ot, 2);
     SWL_OFF(next, p, 2);
-    p->clut = texture;
+    p->s.clut = texture;
     setlen(p, 9);
-    *(unsigned int *)&p->r0 = color;
-    p->tpage = texture >> 16;
+    p->w.rgb0 = color;
+    p->s.tpage = texture >> 16;
     inset = (unsigned short)cache->inset;
     w = x + (short)size;
-    p->y0 = y;
-    p->y1 = y;
-    p->x1 = w;
-    p->x2 = x;
-    p->y2 = y + h;
-    p->x3 = w;
-    p->y3 = y + h;
-    *(unsigned short *)&p->u1 = uv + 12;
-    *(unsigned short *)&p->u0 = uv;
-    *(unsigned short *)&p->u2 = uv + 0xc00;
-    *(unsigned short *)&p->u3 = uv + 0xc0c;
+    p->s.y0 = y;
+    p->s.y1 = y;
+    p->s.x1 = w;
+    p->s.x2 = x;
+    p->s.y2 = y + h;
+    p->s.x3 = w;
+    p->s.y3 = y + h;
+    p->w.uv1 = uv + 12;
+    p->w.uv0 = uv;
+    p->w.uv2 = uv + 0xc00;
+    p->w.uv3 = uv + 0xc0c;
     x += inset;
-    p->x0 = x;
+    p->s.x0 = x;
 }
-#endif
-

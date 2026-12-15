@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "car_list.h"
 #include "rotary_car.h"
 #include "gtmenu_internal.h"
@@ -16,21 +17,18 @@ int get_racing_mod_color(void)
     return color_idx;
 }
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define setup_racing_mod_preview setup_racing_mod_preview_west
 #endif
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 #define SHOW_CAR_FLAG g_gtmenu_tune_preview_visible
 #else
 #define SHOW_CAR_FLAG g_gtmenu_part_preview_car_visible
 #endif
 extern struct MenuCarRequest g_gtmenu_tune_car_preview_req;
 void *garage_get_car(int slot_index);
-int garage_get_current_car(void);
-void car_preview_set_color_gtmenu(int car_slot, int color_idx);
 int car_preview_open_gtmenu(struct MenuCarRequest *request, struct CarPreviewViewportRect r, int racing_mod, int load_flags);
-void car_preview_set_dirt(int dirt_level);
 
 void setup_racing_mod_preview(short page_id)
 {
@@ -64,7 +62,7 @@ static void set_selected_shop_part(CarListItem *part_ptr)
     g_gtmenu_tune_selected_part_ptr = part_ptr;
 }
 
-#ifdef VERSION_US
+#if GT_LOCALE_US
 int credits_get(void);
 void credits_set(int);
 #endif
@@ -80,11 +78,7 @@ enum {
 
 int buy_part(void)
 {
-#ifdef VERSION_US
     long long money = (long long)credits_get() * 100;
-#else
-    long long money = (long long)credits_get() * 100;
-#endif
     int ret = 0;
     int price = part_get_price(g_gtmenu_tune_selected_part_ptr);
 
@@ -92,19 +86,11 @@ int buy_part(void)
         int fit = part_install_purchased(g_gtmenu_tune_selected_part_ptr);
         if (fit == PART_FIT_STORED) {
             money -= price;
-#ifdef VERSION_US
             credits_set((int)(money / 100));
-#else
-            credits_set((int)(money / 100));
-#endif
             g_gtmenu_part_already_owned = 1;
         } else if (fit == PART_FIT_INSTALLED) {
             money -= price;
-#ifdef VERSION_US
             credits_set((int)(money / 100));
-#else
-            credits_set((int)(money / 100));
-#endif
             ret = 1;
             g_gtmenu_part_already_owned = 1;
         } else {

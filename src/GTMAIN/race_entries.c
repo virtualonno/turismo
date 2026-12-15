@@ -1,3 +1,5 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
 #include "race_setup.h"
 #include <sys/types.h>
 #include <stdio.h>
@@ -5,8 +7,9 @@
 #include "gt_crt.h"
 #include "race_entry.h"
 #include "gtmain_internal.h"
+#include "gtmain_player_car_records.h"
 
-extern char g_gtmain_catchup_boost_cfg[];
+extern unsigned char g_gtmain_catchup_boost_cfg[];
 extern int g_gtmain_race_assist_option;
 extern int g_gtmain_driving_option_flag;
 extern char g_gtmain_session_settings[];
@@ -14,14 +17,10 @@ extern char g_gtmain_session_settings[];
 struct RaceSettings {
     unsigned char unused0;
     unsigned char mode;
-#if defined(VERSION_US) || defined(VERSION_EU)
-    unsigned char unused2[1040];
-#else
-    unsigned char unused2[1036];
-#endif
+    unsigned char unused2[RACE_PARAMS_UNUSED2_SIZE];
     unsigned char option;
     unsigned char choice;
-    unsigned char after_choice_padding[6];
+    unsigned char pad_0[6];
     unsigned char value;
 };
 
@@ -36,7 +35,7 @@ void load_race_params(void)
     crt_memcpy(g_gtmain_ai_steer_gain_index + 17, &g_gtmain_default_race_params, sizeof(struct RaceParameters));
     index = current_race_param_index();
     if (index >= 0) {
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
         crt_memcpy(g_gtmain_ai_steer_gain_index + 17, &g_gtmain_event_race_params_tbl[index], sizeof(struct RaceParameters));
 #else
         struct RaceParameters *parameters = &g_gtmain_event_race_params_tbl[index];
@@ -77,18 +76,14 @@ void shift_opponent_grid_slots(int player_slot)
     }
 }
 
-struct PlayerCarRecordView {
-    unsigned short f0;
-    unsigned char pad[94];
-};
 void setup_player_race_entry(int player_idx)
 {
-    unsigned short f0 = ((struct PlayerCarRecordView *)g_gtmain_player_car_records)[player_idx].f0;
+    unsigned short car_id = ((struct GtmainPlayerCarRecords *)g_gtmain_player_car_records)[player_idx].car_id;
     struct RaceEntry *dst = &g_gtmain_race_entries[player_idx];
     int id = g_gtmain_player_car_ids[player_idx];
     int b = g_gtmain_player_car_slot_meta[player_idx * 3];
     dst->id = id;
-    dst->color = f0 >> 12;
+    dst->color = car_id >> 12;
     dst->grid_slot = b;
 }
 
@@ -100,16 +95,16 @@ extern int g_gtmain_replay_ghost_car_flags;
 void setup_ghost_race_entry(void)
 {
     int dst;
-    unsigned int v2;
-    unsigned short v3;
+    unsigned int packed_car;
+    unsigned short car_id;
 
     dst = (int)g_gtmain_p2_car_record;
     crt_memcpy(dst, (int)g_gtmain_replay_ghost_car_spec, 0x60);
-    v2 = *(unsigned short *)dst;
-    v3 = *(unsigned short *)&g_gtmain_replay_ghost_car_flags;
+    packed_car = *(unsigned short *)dst;
+    car_id = *(unsigned short *)&g_gtmain_replay_ghost_car_flags;
     *(char *)&g_gtmain_entry1_grid_slot = 0;
-    *(short *)&g_gtmain_entry1_car_id = v3;
-    *(char *)&g_gtmain_entry1_car_color = (char)((unsigned int)v2 >> 0xc);
+    *(short *)&g_gtmain_entry1_car_id = car_id;
+    *(char *)&g_gtmain_entry1_car_color = (char)((unsigned int)packed_car >> 0xc);
 }
 
 void setup_opponent_race_entries(void)
@@ -124,8 +119,8 @@ void setup_opponent_race_entries(void)
     }
 }
 
-extern unsigned short k_gtmain_car_vram_tex_slots[];
-extern unsigned short k_gtmain_car_vram_clut_coords[];
+extern const unsigned short k_gtmain_car_vram_tex_slots[6];
+extern const unsigned short k_gtmain_car_vram_clut_coords[14];
 
 void setup_car_entries(void)
 {

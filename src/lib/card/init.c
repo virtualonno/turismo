@@ -16,8 +16,8 @@ extern void _copy_memcard_patch(void);
  * before a75.o). Declare prototypes in call order matching retail init.o.
  */
 extern void InitCARD(long val);
-extern long ChangeClearPAD(long val);
-extern long EnterCriticalSection(void);
+extern void ChangeClearPAD(long val);
+extern int EnterCriticalSection(void);
 extern void InitCARD2(long val);
 extern void _patch_card(void);
 extern void _patch_card2(void);

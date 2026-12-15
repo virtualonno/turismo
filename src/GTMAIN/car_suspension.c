@@ -499,10 +499,10 @@ int car_probe_wall_hits(CarPhys *car, int *out_t, int *out_idx)
     for (i = 0; i < 4; i++) {
         SCRATCH_WALL_PROBES[i].x0 = car->edge.pt[prev][i].x << 4;
         SCRATCH_WALL_PROBES[i].z0 = car->edge.pt[prev][i].z << 4;
-        SCRATCH_WALL_PROBES[i].after_start_padding = 0;
+        SCRATCH_WALL_PROBES[i].y0 = 0;
         SCRATCH_WALL_PROBES[i].x1 = car->edge.pt[cur][i].x << 4;
         SCRATCH_WALL_PROBES[i].z1 = car->edge.pt[cur][i].z << 4;
-        SCRATCH_WALL_PROBES[i].after_end_padding = 0;
+        SCRATCH_WALL_PROBES[i].y1 = 0;
     }
     probe_track_walls(car->course_sector, SCRATCH_WALL_PROBES);
     mask = 0;

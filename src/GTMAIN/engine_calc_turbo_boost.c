@@ -1,10 +1,10 @@
 #include "gtmain_internal.h"
 
 struct EngineTurboBoostParams {
-    char before_boost_curve_padding[148];
+    char pad_0[148];
     short center[2];
     short height[2];
-    char pad9C[8];
+    char pad_1[8];
     int scale[2];
 };
 

@@ -1,10 +1,11 @@
+#include "gt_config.h"
 #include "system_dat.h"
 #include "gt_crt.h"
 #include "gtos_internal.h"
 
 /* The number of music tracks. */
 
-#ifndef VERSION_EU
+#if !GT_LOCALE_EU
 
 int music_track_count(void)
 {

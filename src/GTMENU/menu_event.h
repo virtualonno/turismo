@@ -5,7 +5,7 @@
 typedef struct MenuEvent {
     int type;
     int param;   /* MENU_EVENT_DRAW: the ordering table; pad events: the port */
-    int after_param_reserved;
+    unsigned char pad_0[4];
     int buttons; /* inverted pad halfword: 0x1000 triangle, 0x2000 circle, 0x4000 cross, 0x8000 square */
 } MenuEvent;
 

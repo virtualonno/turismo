@@ -1,3 +1,4 @@
+#include "gt_config.h"
 #include "step_scratch.h"
 #include "car_physics.h"
 #include "car_pose.h"
@@ -31,7 +32,7 @@ void car_update_local_velocities(CarSlot *cars, int count)
             car->axle_fwd_speed[1] = car->fwd_speed;
         }
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
         {
             int speed;
             if (car->fwd_speed >= 0) {
@@ -41,7 +42,7 @@ void car_update_local_velocities(CarSlot *cars, int count)
             }
             car->speedometer = FMUL(speed, 9164) >> 12;
         }
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
         {
             int speed;
             if (car->fwd_speed >= 0) {
@@ -88,6 +89,7 @@ void car_update_local_velocities(CarSlot *cars, int count)
     }
 }
 
+/* Computes per-wheel skid volume, surface smoke/dust intensity, and DualShock rumble level (0-255) from slip, damper load, and impacts. */
 void car_update_feedback(CarPhys *car)
 {
     int slow;
@@ -113,7 +115,7 @@ void car_update_feedback(CarPhys *car)
     hit_vib = 0;
 
     drive_vib = car->w[0].slip;
-    drive_vib = FMUL((drive_vib = FMUL(drive_vib, drive_vib) + 409), car->front_drive_force);
+    drive_vib = FMUL((drive_vib = FMUL_INNER(drive_vib, drive_vib) + 409), car->front_drive_force);
     if (drive_vib < 0) drive_vib = -drive_vib;
     drive_vib = (drive_vib * 2) / 3;
     if (drive_vib > 1365) drive_vib = 1365;
@@ -155,7 +157,7 @@ void car_update_feedback(CarPhys *car)
             }
             if (i < 2 && w->surface == 1) {
                 int v = FMUL(w->force_total / 8, car->fwd_speed / 64);
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
                 if (v < 0) v = -v;
 #endif
                 if (v > 1024) v = 1024;
@@ -191,7 +193,7 @@ void car_update_feedback(CarPhys *car)
             case 4:
             case 5: {
                 int dust;
-#if !defined(VERSION_US) && !defined(VERSION_EU)
+#if GT_LOCALE_JP
                 w->skid_volume = 0;
 #endif
                 dust = lvl + w->ripple_amp / 256;
@@ -205,7 +207,7 @@ void car_update_feedback(CarPhys *car)
                     lvl = 0;
                 }
                 w->smoke = lvl;
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
                 w->skid_volume = 0;
 #endif
                 break;
@@ -216,7 +218,7 @@ void car_update_feedback(CarPhys *car)
                 } else if (lvl < 96) {
                     lvl = 0;
                 }
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
                 w->smoke = (lvl * 3) / 4;
                 w->skid_volume = lvl;
 #else
@@ -327,12 +329,12 @@ void car_scale_step_delta(CarPhys *car, int *delta, int factor);
 
 /* Scratchpad: each car's step delta {x, z, height, yaw}. */
 
-#if defined(VERSION_US)
+#if GT_LOCALE_US
 #define start_countdown_seconds g_gtmain_us_countdown_secs
-#elif defined(VERSION_EU)
+#elif GT_LOCALE_EU
 #define start_countdown_seconds g_gtmain_eu_countdown_secs
 #endif
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
 extern short start_countdown_seconds;
 #else
 int car_at_line_endpoint(CarPhys *car);
@@ -347,7 +349,7 @@ int car_advance_check_wall(CarPhys *car, int *delta, int *out_remaining, int mod
     int hit;
     short yaw;
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     hit = 0;
 #endif
     car->pos[0] += delta[0];
@@ -369,7 +371,7 @@ int car_advance_check_wall(CarPhys *car, int *delta, int *out_remaining, int mod
 
     car_update_corners(car);
 
-#if defined(VERSION_US) || defined(VERSION_EU)
+#if GT_LOCALE_WEST
     if (car->state != CAR_PHYS_INACTIVE && start_countdown_seconds == 0) {
         hit = car_probe_wall_hits(car, &frac, &hit_edge);
     }
@@ -398,6 +400,7 @@ int car_advance_check_wall(CarPhys *car, int *delta, int *out_remaining, int mod
         break;
     }
 
+    /* Original: car_probe_wall_hits initializes frac whenever it returns non-zero. */
     frac = 0x1000 - frac;
     *out_remaining = frac;
 

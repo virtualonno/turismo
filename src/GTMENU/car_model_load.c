@@ -9,11 +9,12 @@
 
 /* Load one entry of the configured car file's archive. */
 
-void *archive_read_entry();
+#include "archive_io.h"
+
 
 void *car_file_load_entry(int index, void *dst, int max_size)
 {
-    return archive_read_entry(g_gtmenu_car_file_path, g_gtmenu_car_file_arc_hdr, *(int *)g_gtmenu_car_file_arc_lba, index, dst, max_size);
+    return archive_read_entry((char *)g_gtmenu_car_file_path, (ArchiveHeader *)g_gtmenu_car_file_arc_hdr, *(int *)g_gtmenu_car_file_arc_lba, index, dst, (unsigned int)max_size);
 }
 
 /* Upload a car texture's 64x256 image to VRAM at its texture page. */
@@ -56,11 +57,11 @@ typedef struct {
     unsigned short vert_count;
     unsigned short normal_count;
     unsigned short prim_counts[8];
-    char header_tail_padding[20];
+    char pad_0[20];
 } CarModelMesh;
 
 typedef struct {
-    unsigned int before_tpage_padding[5];
+    unsigned char pad_1[20];
     unsigned int before_page_bits : 16;
     unsigned int page : 5;
     unsigned int after_page_bits : 11;
