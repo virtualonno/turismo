@@ -161,7 +161,7 @@ extern struct ScrollMenuItem g_gtos_replay_menu_items_jp[];
 #define REPLAY_THEATER_TITLE    (g_gtos_strings_jp + 0x13f8)
 #define REPLAY_THEATER_XA_TRACK 5
 #endif
-int replay_screen_enter(void);
+static int replay_screen_enter(void);
 int menu_screen_noop(void);
 static struct ScrollMenu replay_menu = {
     5, 0, 5, 8, REPLAY_MENU_ITEMS, 1, 14, 5, 1
@@ -178,7 +178,7 @@ void *g_gtos_replay_theater_screen[7] = {
 };
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 
-int replay_screen_enter(void)
+static int replay_screen_enter(void)
 {
     scroll_menu_reset_gtos(&replay_menu);
     shell_xa_play(REPLAY_THEATER_XA_TRACK);

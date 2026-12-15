@@ -59,17 +59,17 @@ int rotor_count(char *car_code)
     return ret;
 }
 
-const char g_f67c_car_10[8] = "a-a7";
-const char g_f67c_car_9[8] = "afn7";
-const char g_f67c_car_8[8] = "afc7";
-const char g_f67c_car_7[8] = "afr7";
-const char g_f67c_car_6[8] = "afa7";
-const char g_f67c_car_5[8] = "afx7";
-const char g_f67c_car_4[8] = "afb7";
-const char g_f67c_car_3[8] = "afd7";
-const char g_f67c_car_2[8] = "afo7";
-const char g_f67c_car_1[8] = "acoe";
-const char g_f67c_car_0[8] = "acos";
+static const char g_f67c_car_10[8] = "a-a7";
+static const char g_f67c_car_9[8] = "afn7";
+static const char g_f67c_car_8[8] = "afc7";
+static const char g_f67c_car_7[8] = "afr7";
+static const char g_f67c_car_6[8] = "afa7";
+static const char g_f67c_car_5[8] = "afx7";
+static const char g_f67c_car_4[8] = "afb7";
+static const char g_f67c_car_3[8] = "afd7";
+static const char g_f67c_car_2[8] = "afo7";
+static const char g_f67c_car_1[8] = "acoe";
+static const char g_f67c_car_0[8] = "acos";
 
 char *part_format_name(CarListItem *part, int short_only);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
@@ -669,7 +669,7 @@ RotaryCar g_gtmenu_rotary_car_table[12] = {
 };
 void load_menu_page(char *page_name);
 static const char g_carspec_1[] = "CARSPEC_1";
-const char g_car_spec_htm[] = "CAR-SPEC.HTM";
+static const char g_car_spec_htm[] = "CAR-SPEC.HTM";
 
 int car_spec_command(void)
 {
@@ -705,7 +705,7 @@ int car_spec_command(void)
     return handled;
 }
 
-void car_spec_event(MenuEvent *event)
+static void car_spec_event(MenuEvent *event)
 {
     switch (event->type) {
     case MENU_EVENT_DRAW:

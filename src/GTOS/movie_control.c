@@ -11,7 +11,7 @@
 
 int movie_ring_push_sector(MovieRing *ring);
 
-int movie_sector_cb(void)
+static int movie_sector_cb(void)
 {
     Movie *movie;
     unsigned char state;

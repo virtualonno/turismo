@@ -1179,7 +1179,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "frame_loop_noop",
+          "name": "src/BOOT/disp_ctrl.c::frame_loop_noop",
           "size": 8
         },
         {
@@ -1679,7 +1679,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "cd_read_sync_cb_boot",
+          "name": "src/BOOT/iso_dir.c::cd_read_sync_cb_boot",
           "size": 348
         },
         {
@@ -6423,7 +6423,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "decode_image",
+          "name": "src/GTOS/title_load_graphics.c::decode_image",
           "size": 240
         },
         {
@@ -6524,7 +6524,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "display_mask_off",
+          "name": "src/GTOS/title_screen.c::display_mask_off",
           "size": 40
         },
         {
@@ -6723,7 +6723,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "arcade_load_assets",
+          "name": "src/GTOS/arcade_mode.c::arcade_load_assets",
           "size": 1860
         },
         {
@@ -6829,7 +6829,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "replay_dir_set_name",
+          "name": "src/GTOS/replay_dir.c::replay_dir_set_name",
           "size": 60
         },
         {
@@ -7677,7 +7677,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "shell_xa_stop",
+          "name": "src/GTOS/root_screen.c::shell_xa_stop",
           "size": 40
         },
         {
@@ -8400,7 +8400,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_car_specs",
+          "name": "src/GTOS/draw_car_badge.c::draw_car_specs",
           "size": 456
         },
         {
@@ -8852,7 +8852,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "course_draw_card",
+          "name": "src/GTOS/course_draw_record_row.c::course_draw_card",
           "size": 716
         },
         {
@@ -9223,7 +9223,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "replay_screen_enter",
+          "name": "src/GTOS/replay_screen_update.c::replay_screen_enter",
           "size": 44
         }
       ],
@@ -10375,7 +10375,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "clear_info_draw_course_card",
+          "name": "src/GTOS/clear_information.c::clear_info_draw_course_card",
           "size": 460
         },
         {
@@ -10746,12 +10746,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "pad_draw_steer_binding",
+          "name": "src/GTOS/pad_config_input.c::pad_draw_steer_binding",
           "size": 1472
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "pad_draw_analog_callout",
+          "name": "src/GTOS/pad_config_input.c::pad_draw_analog_callout",
           "size": 396
         },
         {
@@ -10976,7 +10976,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "format_signed_byte",
+          "name": "src/GTOS/gauge_scale_x.c::format_signed_byte",
           "size": 192
         },
         {
@@ -12203,7 +12203,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "movie_sector_cb",
+          "name": "src/GTOS/movie_control.c::movie_sector_cb",
           "size": 76
         },
         {
@@ -13498,7 +13498,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "cd_issue_pause",
+          "name": "src/GTOS/cd_find_file.c::cd_issue_pause",
           "size": 44
         },
         {
@@ -14427,7 +14427,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "copy_car_row",
+          "name": "src/GTOS/car_part_table.c::copy_car_row",
           "size": 32
         },
         {
@@ -15529,7 +15529,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "xa_stream_finish",
+          "name": "src/GTOS/xa_stream_callbacks.c::xa_stream_finish",
           "size": 56
         },
         {
@@ -15544,7 +15544,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "xa_pause_stop",
+          "name": "src/GTOS/xa_stream_callbacks.c::xa_pause_stop",
           "size": 44
         },
         {
@@ -15559,7 +15559,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "xa_stream_on_error",
+          "name": "src/GTOS/xa_stream_callbacks.c::xa_stream_on_error",
           "size": 124
         },
         {
@@ -25349,7 +25349,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "angle_wrap_signed",
+          "name": "src/GTMENU/angle_wrap.c::angle_wrap_signed",
           "size": 60
         },
         {
@@ -25498,12 +25498,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "item_list_append",
+          "name": "src/GTMENU/item_list.c::item_list_append",
           "size": 76
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "item_list_alloc_node",
+          "name": "src/GTMENU/item_list.c::item_list_alloc_node",
           "size": 64
         },
         {
@@ -25543,7 +25543,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "item_list_get_node",
+          "name": "src/GTMENU/item_list.c::item_list_get_node",
           "size": 100
         },
         {
@@ -26283,7 +26283,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "trade_list_event",
+          "name": "src/GTMENU/trade_screen.c::trade_list_event",
           "size": 280
         },
         {
@@ -26333,12 +26333,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "trade_draw_page",
+          "name": "src/GTMENU/trade_screen.c::trade_draw_page",
           "size": 164
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "trade_draw",
+          "name": "src/GTMENU/trade_screen.c::trade_draw",
           "size": 104
         },
         {
@@ -26358,12 +26358,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "trade_handle_choice_pad",
+          "name": "src/GTMENU/trade_screen.c::trade_handle_choice_pad",
           "size": 208
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "trade_handle_any_btn",
+          "name": "src/GTMENU/trade_screen.c::trade_handle_any_btn",
           "size": 80
         },
         {
@@ -26403,27 +26403,27 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "trade_event_full",
+          "name": "src/GTMENU/trade_screen.c::trade_event_full",
           "size": 40
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "trade_update_state",
+          "name": "src/GTMENU/trade_screen.c::trade_update_state",
           "size": 280
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "trade_set_page",
+          "name": "src/GTMENU/trade_screen.c::trade_set_page",
           "size": 124
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "trade_event",
+          "name": "src/GTMENU/trade_screen.c::trade_event",
           "size": 52
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "trade_open",
+          "name": "src/GTMENU/trade_screen.c::trade_open",
           "size": 128
         },
         {
@@ -26572,12 +26572,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "page_id_to_subkind",
+          "name": "src/GTMENU/page_table_lookup.c::page_id_to_subkind",
           "size": 60
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "page_id_to_maker_id",
+          "name": "src/GTMENU/page_table_lookup.c::page_id_to_maker_id",
           "size": 60
         },
         {
@@ -26630,7 +26630,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "carinfo_close",
+          "name": "src/GTMENU/carinfo_overlay.c::carinfo_close",
           "size": 112
         },
         {
@@ -26645,7 +26645,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "carinfo_event",
+          "name": "src/GTMENU/carinfo_overlay.c::carinfo_event",
           "size": 220
         },
         {
@@ -26660,7 +26660,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "carinfo_draw",
+          "name": "src/GTMENU/carinfo_overlay.c::carinfo_draw",
           "size": 196
         },
         {
@@ -26988,17 +26988,17 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_press_button",
+          "name": "src/GTMENU/page_init.c::draw_press_button",
           "size": 204
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_pal_letterbox",
+          "name": "src/GTMENU/page_init.c::draw_pal_letterbox",
           "size": 164
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "page_widget_alloc",
+          "name": "src/GTMENU/page_init.c::page_widget_alloc",
           "size": 88
         },
         {
@@ -27073,12 +27073,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "page_widget_rect_count_eu",
+          "name": "src/GTMENU/page_init.c::page_widget_rect_count_eu",
           "size": 8
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "page_widget_fill_rects",
+          "name": "src/GTMENU/page_init.c::page_widget_fill_rects",
           "size": 8
         },
         {
@@ -27250,7 +27250,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_draw_card_error",
+          "name": "src/GTMENU/vs_screen.c::vs_draw_card_error",
           "size": 384
         },
         {
@@ -27270,52 +27270,52 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_draw_garage",
+          "name": "src/GTMENU/vs_screen.c::vs_draw_garage",
           "size": 340
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_draw_cursor",
+          "name": "src/GTMENU/vs_screen.c::vs_draw_cursor",
           "size": 120
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_draw_player",
+          "name": "src/GTMENU/vs_screen.c::vs_draw_player",
           "size": 412
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_draw_players",
+          "name": "src/GTMENU/vs_screen.c::vs_draw_players",
           "size": 112
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_screen_draw",
+          "name": "src/GTMENU/vs_screen.c::vs_screen_draw",
           "size": 96
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_read_card",
+          "name": "src/GTMENU/vs_screen.c::vs_read_card",
           "size": 436
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_card_failed",
+          "name": "src/GTMENU/vs_screen.c::vs_card_failed",
           "size": 180
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_screen_update",
+          "name": "src/GTMENU/vs_screen.c::vs_screen_update",
           "size": 308
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_player_input",
+          "name": "src/GTMENU/vs_screen.c::vs_player_input",
           "size": 932
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_screen_handle_pad",
+          "name": "src/GTMENU/vs_screen.c::vs_screen_handle_pad",
           "size": 76
         },
         {
@@ -27325,12 +27325,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_screen_event",
+          "name": "src/GTMENU/vs_screen.c::vs_screen_event",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_course_event",
+          "name": "src/GTMENU/vs_screen.c::vs_course_event",
           "size": 200
         },
         {
@@ -27340,7 +27340,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_screen_free",
+          "name": "src/GTMENU/vs_screen.c::vs_screen_free",
           "size": 72
         },
         {
@@ -27350,7 +27350,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "vs_start_battle",
+          "name": "src/GTMENU/vs_screen.c::vs_start_battle",
           "size": 228
         },
         {
@@ -28725,7 +28725,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_spec_event",
+          "name": "src/GTMENU/car_spec.c::car_spec_event",
           "size": 164
         },
         {
@@ -28927,7 +28927,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "carinfo_more_draw",
+          "name": "src/GTMENU/carinfo_more_panel.c::carinfo_more_draw",
           "size": 176
         },
         {
@@ -29013,7 +29013,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "confirm_close",
+          "name": "src/GTMENU/confirm_dialog.c::confirm_close",
           "size": 108
         },
         {
@@ -29129,7 +29129,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "champ_requirement_met",
+          "name": "src/GTMENU/menu_command_dispatch.c::champ_requirement_met",
           "size": 100
         },
         {
@@ -30580,7 +30580,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "carwash_draw",
+          "name": "src/GTMENU/title_timeout.c::carwash_draw",
           "size": 240
         },
         {
@@ -30820,7 +30820,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "save_load_handle_card_status_gtmenu",
+          "name": "src/GTMENU/save_load_state_machine.c::save_load_handle_card_status_gtmenu",
           "size": 152
         },
         {
@@ -30845,7 +30845,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "save_load_build_save_data",
+          "name": "src/GTMENU/save_load_state_machine.c::save_load_build_save_data",
           "size": 224
         },
         {
@@ -30870,7 +30870,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "save_load_handle_io_result_gtmenu",
+          "name": "src/GTMENU/save_load_state_machine.c::save_load_handle_io_result_gtmenu",
           "size": 92
         },
         {
@@ -30978,7 +30978,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "race_info_restore_handler",
+          "name": "src/GTMENU/race_info.c::race_info_restore_handler",
           "size": 28
         },
         {
@@ -30993,7 +30993,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "race_info_event",
+          "name": "src/GTMENU/race_info.c::race_info_event",
           "size": 168
         },
         {
@@ -31439,7 +31439,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mdec_in_done_cb",
+          "name": "src/GTMENU/page_elements.c::mdec_in_done_cb",
           "size": 40
         },
         {
@@ -31866,7 +31866,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "eval_turbo_boost_clamped",
+          "name": "src/GTMENU/dyno_curve.c::eval_turbo_boost_clamped",
           "size": 84
         },
         {
@@ -34154,7 +34154,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "copy_car_spec",
+          "name": "src/GTMENU/car_parts_apply.c::copy_car_spec",
           "size": 32
         },
         {
@@ -36415,12 +36415,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_model_relocate_mesh",
+          "name": "src/GTMENU/car_model_load.c::car_model_relocate_mesh",
           "size": 120
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_model_patch_tpage",
+          "name": "src/GTMENU/car_model_load.c::car_model_patch_tpage",
           "size": 140
         },
         {
@@ -44062,7 +44062,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "bind_sky_flat_textures",
+          "name": "src/GTMAIN/sky_flat_textures.c::bind_sky_flat_textures",
           "size": 404
         },
         {
@@ -44322,22 +44322,22 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "camera_update_replay_angle",
+          "name": "src/GTMAIN/race_camera.c::camera_update_replay_angle",
           "size": 40
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "camera_update_driver",
+          "name": "src/GTMAIN/race_camera.c::camera_update_driver",
           "size": 212
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "camera_update_countdown",
+          "name": "src/GTMAIN/race_camera.c::camera_update_countdown",
           "size": 52
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "camera_orbit_car",
+          "name": "src/GTMAIN/race_camera.c::camera_orbit_car",
           "size": 228
         },
         {
@@ -44465,7 +44465,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "build_opponent_car_specs",
+          "name": "src/GTMAIN/car_spec_load.c::build_opponent_car_specs",
           "size": 172
         },
         {
@@ -44972,7 +44972,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "update_car_vibration",
+          "name": "src/GTMAIN/race_cars_step.c::update_car_vibration",
           "size": 136
         },
         {
@@ -45309,7 +45309,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "championship_result_draw",
+          "name": "src/GTMAIN/championship_finish_update.c::championship_result_draw",
           "size": 172
         },
         {
@@ -45324,7 +45324,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "start_max_speed_finish_gtmain",
+          "name": "src/GTMAIN/championship_finish_update.c::start_max_speed_finish_gtmain",
           "size": 44
         },
         {
@@ -45523,7 +45523,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "intersect_course_walls",
+          "name": "src/GTMAIN/course_sectors.c::intersect_course_walls",
           "size": 640
         },
         {
@@ -45548,7 +45548,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "course_fixup_surface_grid",
+          "name": "src/GTMAIN/course_sectors.c::course_fixup_surface_grid",
           "size": 168
         },
         {
@@ -45558,7 +45558,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "course_fixup_blocks",
+          "name": "src/GTMAIN/course_sectors.c::course_fixup_blocks",
           "size": 348
         },
         {
@@ -46602,7 +46602,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "clear_player_pad",
+          "name": "src/GTMAIN/player_pad_axes_reset.c::clear_player_pad",
           "size": 60
         },
         {
@@ -46617,12 +46617,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "map_player_pad_inputs",
+          "name": "src/GTMAIN/player_pad_axes_reset.c::map_player_pad_inputs",
           "size": 696
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "poll_player_pad",
+          "name": "src/GTMAIN/player_pad_axes_reset.c::poll_player_pad",
           "size": 456
         },
         {
@@ -46761,7 +46761,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_transmission_box",
+          "name": "src/GTMAIN/license_exam_ui.c::draw_transmission_box",
           "size": 188
         },
         {
@@ -47293,12 +47293,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "race_finish_update",
+          "name": "src/GTMAIN/replay_header_init.c::race_finish_update",
           "size": 276
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "update_race_audio",
+          "name": "src/GTMAIN/replay_header_init.c::update_race_audio",
           "size": 132
         },
         {
@@ -47399,7 +47399,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_rear_view_mirror",
+          "name": "src/GTMAIN/race_frame_loop.c::draw_rear_view_mirror",
           "size": 524
         },
         {
@@ -47586,7 +47586,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "load_tim_pixels",
+          "name": "src/GTMAIN/hud_tacho_quad.c::load_tim_pixels",
           "size": 88
         },
         {
@@ -47715,7 +47715,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_tire_temperature_bar",
+          "name": "src/GTMAIN/tire_temperature_color.c::draw_tire_temperature_bar",
           "size": 80
         },
         {
@@ -48313,7 +48313,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "load_tim_image_skip",
+          "name": "src/GTMAIN/tim_image_skip_load.c::load_tim_image_skip",
           "size": 88
         },
         {
@@ -48644,12 +48644,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_player_race_position",
+          "name": "src/GTMAIN/race_result_headings.c::draw_player_race_position",
           "size": 96
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_lap_counter",
+          "name": "src/GTMAIN/race_result_headings.c::draw_lap_counter",
           "size": 248
         },
         {
@@ -48664,7 +48664,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_replay_label",
+          "name": "src/GTMAIN/race_result_headings.c::draw_replay_label",
           "size": 108
         },
         {
@@ -48689,7 +48689,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_course_map",
+          "name": "src/GTMAIN/race_result_headings.c::draw_course_map",
           "size": 560
         },
         {
@@ -48991,7 +48991,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "init_car_engine",
+          "name": "src/GTMAIN/car_engines.c::init_car_engine",
           "size": 132
         },
         {
@@ -49049,7 +49049,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "stop_car_sound",
+          "name": "src/GTMAIN/race_audio_banks.c::stop_car_sound",
           "size": 116
         },
         {
@@ -49059,7 +49059,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "update_car_audio",
+          "name": "src/GTMAIN/race_audio_banks.c::update_car_audio",
           "size": 1436
         },
         {
@@ -49448,7 +49448,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "name_entry_draw",
+          "name": "src/GTMAIN/speed_test_result.c::name_entry_draw",
           "size": 56
         },
         {
@@ -50167,7 +50167,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "quick_menu_car_preview",
+          "name": "src/GTMAIN/quick_menu_update.c::quick_menu_car_preview",
           "size": 108
         },
         {
@@ -50207,7 +50207,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_course_ranking",
+          "name": "src/GTMAIN/quick_menu_update.c::draw_course_ranking",
           "size": 412
         },
         {
@@ -50242,7 +50242,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_record_time",
+          "name": "src/GTMAIN/quick_menu_update.c::draw_record_time",
           "size": 300
         },
         {
@@ -50347,7 +50347,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "quick_menu_challenge",
+          "name": "src/GTMAIN/quick_menu_update.c::quick_menu_challenge",
           "size": 80
         },
         {
@@ -50607,7 +50607,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "license_menu_car_preview",
+          "name": "src/GTMAIN/license_menu_update.c::license_menu_car_preview",
           "size": 108
         },
         {
@@ -50736,7 +50736,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_license_test_records",
+          "name": "src/GTMAIN/license_records_update.c::draw_license_test_records",
           "size": 476
         },
         {
@@ -51001,7 +51001,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "menu_context_init_gtmain",
+          "name": "src/GTMAIN/menu_context_init.c::menu_context_init_gtmain",
           "size": 84
         },
         {
@@ -52921,7 +52921,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "tune_number_sprite_draw",
+          "name": "src/GTMAIN/tune_setting_read.c::tune_number_sprite_draw",
           "size": 72
         },
         {
@@ -53984,22 +53984,22 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_replay_find_free_block",
+          "name": "src/GTMAIN/mc_replay_name_input.c::mc_replay_find_free_block",
           "size": 68
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_replay_entry_set",
+          "name": "src/GTMAIN/mc_replay_name_input.c::mc_replay_entry_set",
           "size": 132
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_replay_entry_rename",
+          "name": "src/GTMAIN/mc_replay_name_input.c::mc_replay_entry_rename",
           "size": 60
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "mc_replay_entry_insert",
+          "name": "src/GTMAIN/mc_replay_name_input.c::mc_replay_entry_insert",
           "size": 600
         },
         {
@@ -54477,22 +54477,22 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "setup_row_set_color",
+          "name": "src/GTMAIN/tune_icon_menu_reset.c::setup_row_set_color",
           "size": 104
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "setup_row_pair_draw",
+          "name": "src/GTMAIN/tune_icon_menu_reset.c::setup_row_pair_draw",
           "size": 468
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "setup_row_single_draw",
+          "name": "src/GTMAIN/tune_icon_menu_reset.c::setup_row_single_draw",
           "size": 320
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "setup_row_gears_draw",
+          "name": "src/GTMAIN/tune_icon_menu_reset.c::setup_row_gears_draw",
           "size": 400
         },
         {
@@ -55004,17 +55004,17 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_set_pedal_levels",
+          "name": "src/GTMAIN/car_aero_pose.c::car_set_pedal_levels",
           "size": 208
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_set_ai_pedal_flags",
+          "name": "src/GTMAIN/car_aero_pose.c::car_set_ai_pedal_flags",
           "size": 64
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_clear_pedal_flags",
+          "name": "src/GTMAIN/car_aero_pose.c::car_clear_pedal_flags",
           "size": 8
         },
         {
@@ -55279,7 +55279,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "course_line_sync_waypoint",
+          "name": "src/GTMAIN/course_line_follow.c::course_line_sync_waypoint",
           "size": 240
         },
         {
@@ -55382,7 +55382,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "ai_sample_lookahead",
+          "name": "src/GTMAIN/ai_drive_race.c::ai_sample_lookahead",
           "size": 324
         },
         {
@@ -55455,7 +55455,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_corner_course_span",
+          "name": "src/GTMAIN/race_progress.c::car_corner_course_span",
           "size": 292
         },
         {
@@ -55480,17 +55480,17 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "race_record_gap_crossing",
+          "name": "src/GTMAIN/race_progress.c::race_record_gap_crossing",
           "size": 476
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_update_lap_and_splits",
+          "name": "src/GTMAIN/race_progress.c::car_update_lap_and_splits",
           "size": 1188
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_update_progress",
+          "name": "src/GTMAIN/race_progress.c::car_update_progress",
           "size": 448
         },
         {
@@ -55644,42 +55644,42 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_calc_drivetrain",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_calc_drivetrain",
           "size": 2640
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_calc_longitudinal_forces",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_calc_longitudinal_forces",
           "size": 1500
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_store_wheel_slip",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_store_wheel_slip",
           "size": 292
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_integrate_axle_speed",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_integrate_axle_speed",
           "size": 1520
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_update_gearbox",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_update_gearbox",
           "size": 824
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_apply_collision_force",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_apply_collision_force",
           "size": 960
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_integrate_longitudinal",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_integrate_longitudinal",
           "size": 664
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_update_wheel_grip",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_update_wheel_grip",
           "size": 72
         },
         {
@@ -55714,7 +55714,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_calc_slip_angles",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_calc_slip_angles",
           "size": 212
         },
         {
@@ -55724,32 +55724,32 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_calc_cornering_forces",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_calc_cornering_forces",
           "size": 1600
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "calc_low_speed_lateral_damping",
+          "name": "src/GTMAIN/tire_slip_physics.c::calc_low_speed_lateral_damping",
           "size": 192
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_calc_lateral_forces",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_calc_lateral_forces",
           "size": 952
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_integrate_yaw_and_lateral",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_integrate_yaw_and_lateral",
           "size": 868
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_integrate_world_velocity",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_integrate_world_velocity",
           "size": 672
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_update_tire_wear",
+          "name": "src/GTMAIN/tire_slip_physics.c::car_update_tire_wear",
           "size": 1368
         },
         {
@@ -55835,7 +55835,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "engine_init_turbo_curve",
+          "name": "src/GTMAIN/engine_torque_curve.c::engine_init_turbo_curve",
           "size": 744
         },
         {
@@ -56252,7 +56252,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "ai_catchup_slowdown",
+          "name": "src/GTMAIN/car_update_time_step.c::ai_catchup_slowdown",
           "size": 208
         },
         {
@@ -56438,7 +56438,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "car_slide_along_wall",
+          "name": "src/GTMAIN/car_collision.c::car_slide_along_wall",
           "size": 616
         },
         {
@@ -72065,12 +72065,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_timer_handler",
+          "name": "src/GTEND/ending.c::draw_timer_handler",
           "size": 84
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "draw_timer_start",
+          "name": "src/GTEND/ending.c::draw_timer_start",
           "size": 68
         },
         {
@@ -74244,7 +74244,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "cd_read_set_buffer",
+          "name": "src/GTEND/cd_read.c::cd_read_set_buffer",
           "size": 40
         }
       ],

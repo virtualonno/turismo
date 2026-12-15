@@ -111,7 +111,7 @@ int cd_read_finish(void)
     return 0;
 }
 
-void cd_issue_pause(void)
+static void cd_issue_pause(void)
 {
     CdReadyCallback(0);
     CdControlF(9, 0);

@@ -164,12 +164,12 @@ static struct {
 
 int g_gtmain_ai_rank_pace_table[7] = { 12805, 4096, 4096, 4096, 4096, 4096, 4096 };
 int g_gtmain_tire_temp_max = 0;
-int g_gtmain_tire_hot_grip_loss_q12 = 0;
-int g_gtmain_tire_pit_grip_thresh_q12 = 4096;
+static int g_gtmain_tire_hot_grip_loss_q12 = 0;
+static int g_gtmain_tire_pit_grip_thresh_q12 = 4096;
 int g_gtmain_tire_temp_cold_min = 0;
 unsigned short g_gtmain_tire_cold_grip_loss_q12[2] = { 0, 0 };
-int g_gtmain_tire_temp_warn_thresh = 0;
-int g_gtmain_tire_warn_grip_loss_q12 = 0;
+static int g_gtmain_tire_temp_warn_thresh = 0;
+static int g_gtmain_tire_warn_grip_loss_q12 = 0;
 char g_gtmain_surface_grip_scale_q12[16] = { 0, 16, 0, 16, 170, 10, 170, 10, 170, 10, 170, 10, 170, 10, 0, 16 };
 int g_gtmain_surface_drag_scale_q12[8] = { 409, 4096, 2730, 6144, 6144, 6144, 2730, 4096 };
 int g_gtmain_oval_frame_origin[3] = { 0, 0, 0 };
@@ -365,7 +365,7 @@ static void calc_wheel_slip_ratio(CarScratchAxle *axle, int car_speed, int wheel
     }
 }
 
-void car_calc_drivetrain(CarPhys *car, int idx)
+static void car_calc_drivetrain(CarPhys *car, int idx)
 {
     CarCfg *spec;
     int vcd_torque;
@@ -602,7 +602,7 @@ void car_calc_drivetrain(CarPhys *car, int idx)
 
 int curve_table_lookup(void *curve, short x);
 
-void car_calc_longitudinal_forces(CarPhys *sub, int car_idx)
+static void car_calc_longitudinal_forces(CarPhys *sub, int car_idx)
 {
     PHYS_SCRATCH->car[car_idx].ref_speed = PHYS_SCRATCH->car[car_idx].saved_speed;
     calc_wheel_slip_ratio(&PHYS_SCRATCH->car[car_idx].axle[0], PHYS_SCRATCH->car[car_idx].saved_speed, sub->axle_fwd_speed[0]);
@@ -655,7 +655,7 @@ void car_calc_longitudinal_forces(CarPhys *sub, int car_idx)
 /* Axle wheel speed: integrates each axle's speed from drive and brake torque
  * and copies the axle slip from the scratchpad into the car's wheels. */
 
-void car_store_wheel_slip(CarPhys *car, int idx)
+static void car_store_wheel_slip(CarPhys *car, int idx)
 {
     int v;
     v = PHYS_SCRATCH->car[idx].axle[0].slip;
@@ -685,7 +685,7 @@ void car_store_wheel_slip(CarPhys *car, int idx)
     }
 }
 
-void car_integrate_axle_speed(CarPhys *car, int idx, int axle)
+static void car_integrate_axle_speed(CarPhys *car, int idx, int axle)
 {
     CarCfg *cfg = &car->cfg;
     int v;
@@ -731,7 +731,7 @@ void car_integrate_axle_speed(CarPhys *car, int idx, int axle)
 /* Advances a car's engine speed through its clutch state and applies the
  * gear car_select_gear chooses. */
 
-void car_update_gearbox(CarPhys *car, int idx)
+static void car_update_gearbox(CarPhys *car, int idx)
 {
     CarCfg *cfg = &car->cfg;
     int wheel_rpm;
@@ -801,7 +801,7 @@ void car_update_gearbox(CarPhys *car, int idx)
 
 /* Adds the push of a wall hit, along the wall's normal, to a car's force sums. */
 
-void car_apply_collision_force(CarPhys *car, int idx)
+static void car_apply_collision_force(CarPhys *car, int idx)
 {
     int steer_sin, steer_cos;
     int lat_f, lat_r;
@@ -869,7 +869,7 @@ void car_apply_collision_force(CarPhys *car, int idx)
 
 /* Integrates a car's forward speed from the step's longitudinal forces and its scratchpad values. */
 
-void car_integrate_longitudinal(CarPhys *car, int idx)
+static void car_integrate_longitudinal(CarPhys *car, int idx)
 {
     int steer_cos = PHYS_SCRATCH->car[idx].steer_cos;
     int steer_sin = PHYS_SCRATCH->car[idx].steer_sin;
@@ -905,7 +905,7 @@ void car_integrate_longitudinal(CarPhys *car, int idx)
 /* Looks up each axle's lateral_slip_limit from its first wheel's slip through the car's
  * front and rear curves, and sets it on both wheels of the axle. */
 
-void car_update_wheel_grip(CarPhys *car)
+static void car_update_wheel_grip(CarPhys *car)
 {
     int front_slip;
     int front;
@@ -1090,7 +1090,7 @@ short calc_slip_angle(short *weight_out, int x, int y)
 
 /* Per-axle side speeds from the car's side speed and yaw rate, and each axle's slip angle. */
 
-void car_calc_slip_angles(CarPhys *car)
+static void car_calc_slip_angles(CarPhys *car)
 {
     CarCfg *cfg = &car->cfg;
     int yaw_rate = (car->yaw_vel * 25736) / 4096;   /* 25736: 2 pi in 4.12 fixed point */
@@ -1108,7 +1108,7 @@ void update_car_slip_angles(CarSlot *cars, int count)
     }
 }
 
-void car_calc_cornering_forces(CarPhys *car)
+static void car_calc_cornering_forces(CarPhys *car)
 {
     int slip[4];
     int i;
@@ -1190,7 +1190,7 @@ void car_calc_cornering_forces(CarPhys *car)
     }
 }
 
-int calc_low_speed_lateral_damping(int fwd_speed, int lat_speed)
+static int calc_low_speed_lateral_damping(int fwd_speed, int lat_speed)
 {
     int damping;
     int f;
@@ -1223,7 +1223,7 @@ int calc_low_speed_lateral_damping(int fwd_speed, int lat_speed)
 /* Computes each tyre's lateral force from its axle's side speed, scaled by
  * wheel slip, surface grip and load, and sums it per axle. */
 
-void car_calc_lateral_forces(CarPhys *car, int idx)
+static void car_calc_lateral_forces(CarPhys *car, int idx)
 {
     int force[4];
     CarCfg *cfg;
@@ -1288,7 +1288,7 @@ void car_calc_lateral_forces(CarPhys *car, int idx)
 /* Integrates a car's yaw rate from the moment of its axles' side forces and
  * sets its lateral acceleration. */
 
-void car_integrate_yaw_and_lateral(CarPhys *car, int idx)
+static void car_integrate_yaw_and_lateral(CarPhys *car, int idx)
 {
     CarCfg *cfg = &car->cfg;
     int front, rear;
@@ -1311,7 +1311,7 @@ void car_integrate_yaw_and_lateral(CarPhys *car, int idx)
     car->lat_accel = FMUL(car->lat_accel, cfg->inv_mass);
 }
 
-void car_integrate_world_velocity(CarPhys *car)
+static void car_integrate_world_velocity(CarPhys *car)
 {
     if (car->start_countdown_active != 0 || car->pit_stop_timer != 0 || car->drive_mode == DRIVE_STOPPED) {
         car->lon_force_total = 0;
@@ -1347,7 +1347,7 @@ void car_integrate_world_velocity(CarPhys *car)
     }
 }
 
-void car_update_tire_wear(CarPhys *car)
+static void car_update_tire_wear(CarPhys *car)
 {
     CarCfg *cfg = &car->cfg;
     int i;

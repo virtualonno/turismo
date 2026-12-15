@@ -72,7 +72,7 @@ void draw_license_examination(int ot)
 }
 
 /* Box coordinates are x0, y0, x1, y1. */
-void draw_transmission_box(unsigned int *ot, unsigned int color, const char *label,
+static void draw_transmission_box(unsigned int *ot, unsigned int color, const char *label,
                            const short box[4], int x);
 
 extern short g_gtmain_license_hdr_bar_rect[4], g_gtmain_license_subhdr_rect[4], g_gtmain_license_footer_rect[4], g_gtmain_license_divider_line[4];
@@ -91,7 +91,7 @@ void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 enum { TRANSMISSION_BOX_FONT = 1 };
 
-void draw_transmission_box(unsigned int *ot, unsigned int color, const char *label,
+static void draw_transmission_box(unsigned int *ot, unsigned int color, const char *label,
                            const short box[4], int x)
 {
     int space;

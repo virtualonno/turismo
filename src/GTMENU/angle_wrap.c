@@ -1,4 +1,4 @@
-int angle_wrap_signed(int a)
+static int angle_wrap_signed(int a)
 {
     if (a < -2048) {
         do {
@@ -12,7 +12,7 @@ int angle_wrap_signed(int a)
     return a;
 }
 
-int angle_wrap_signed(int);
+static int angle_wrap_signed(int);
 
 int angle_diff_signed(int a, int b)
 {

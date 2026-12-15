@@ -9,7 +9,7 @@
  * lap and distance differences: 1.0 up to the start gap, falling to 1 less the
  * maximum slowdown at the peak gap. */
 
-void ai_catchup_slowdown(CarPhys *car, int lap_diff, int pos_diff)
+static void ai_catchup_slowdown(CarPhys *car, int lap_diff, int pos_diff)
 {
     int scale;
 

@@ -9,7 +9,7 @@ int gauge_scale_x(int val, int range)
 
 /* Writes a small signed number as decimal text, without leading zeros. */
 
-void format_signed_byte(int value, int out)
+static void format_signed_byte(int value, int out)
 {
     char *buf = (char *)out;
     int hundreds;

@@ -65,7 +65,7 @@ int boot_ot_insert(struct OtNode *node)
     return 1;
 }
 
-void frame_loop_noop(void)
+static void frame_loop_noop(void)
 {
 }
 

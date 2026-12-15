@@ -3,7 +3,7 @@ typedef void (*Destructor)(void);
 
 extern Destructor __DTOR_LIST__[];
 void _crt_exit(int status);
-void __do_global_dtors(void);
+static void __do_global_dtors(void);
 
 void crt_exit(int status)
 {
@@ -11,7 +11,7 @@ void crt_exit(int status)
     _crt_exit(status);
 }
 
-void __do_global_dtors(void)
+static void __do_global_dtors(void)
 {
     Destructor *cursor = __DTOR_LIST__;
 

@@ -79,7 +79,7 @@ struct PulseState;
 void car_preview_set_viewport(unsigned short *viewport);
 void draw_logo(int ot, int spriteX, int spriteY);
 
-void carinfo_more_draw(int ot)
+static void carinfo_more_draw(int ot)
 {
     PackedScreenBox rect1 = { (PackedScreenPoint){{50, 32}}, (PackedScreenPoint){{589, 190}} };
     PackedScreenBox rect2, values;

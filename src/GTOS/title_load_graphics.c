@@ -24,7 +24,7 @@ static void load_image_slice(void)
     }
 }
 
-void decode_image(u_short *data, RECT *rect)
+static void decode_image(u_short *data, RECT *rect)
 {
     u_long *rl;
     int height;
@@ -52,7 +52,7 @@ void decode_image(u_short *data, RECT *rect)
 }
 
 extern int g_gtos_title_btn_vram_rects_y_jp;
-void decode_image(u_short *data, RECT *rect);
+static void decode_image(u_short *data, RECT *rect);
 
 #if GT_LOCALE_WEST
 

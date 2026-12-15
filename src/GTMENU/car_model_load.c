@@ -69,7 +69,7 @@ typedef struct {
 
 static const unsigned short k_gtmenu_model_prim_strides[8] = { 0x10, 0x10, 0x18, 0x1c, 0x1c, 0x1c, 0x24, 0x28 };
 
-char *car_model_relocate_mesh(char *p)
+static char *car_model_relocate_mesh(char *p)
 {
     CarModelMesh *mesh = (CarModelMesh *)p;
     unsigned int count0, count1;
@@ -90,7 +90,7 @@ char *car_model_relocate_mesh(char *p)
     return p;
 }
 
-void car_model_patch_tpage(CarModelMesh *mesh, int page)
+static void car_model_patch_tpage(CarModelMesh *mesh, int page)
 {
     int i;
     int j;

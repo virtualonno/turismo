@@ -57,7 +57,7 @@ void commit_replay_times(void)
     }
 }
 
-void race_finish_update(void);
+static void race_finish_update(void);
 
 #if GT_LOCALE_US
 #define start_countdown_frames g_gtmain_us_countdown_frames
@@ -113,7 +113,7 @@ enum {
     RACE_FIN_CAM_ORBIT = 3
 };
 
-void race_finish_update(void)
+static void race_finish_update(void)
 {
     if (g_gtmain_finish_phase != RACE_UPD_PHASE_RUNNING) {
         switch (g_gtmain_active_event_kind) {
@@ -150,7 +150,7 @@ void race_finish_update(void)
    them; while running, the XA track restarts when xa_poll returns 0 and the cars' audio updates. */
 void xa_stop(int wait);
 
-void update_race_audio(int was_paused, int paused)
+static void update_race_audio(int was_paused, int paused)
 {
     if (was_paused != paused) {
         if (was_paused != 0) {

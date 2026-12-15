@@ -36,7 +36,7 @@ static const unsigned short k_gtmenu_car_vram_cluts[16] = {
     0x782c, 0x792c, 0x7a2c, 0x7b2c, 0x7c2c, 0x7d2c, 0x7e2c, 0x7f2c,
     0x7830, 0x7930, 0x7a30, 0x7b30, 0x7c30, 0x7d30, 0x7e30, 0x7f30,
 };
-int loaded_car_index = -1;
+static int loaded_car_index = -1;
 extern char g_gtmenu_car_file_io_buf[];
 
 int load_car(struct MenuCarRequest *request, int option, int load_flags)

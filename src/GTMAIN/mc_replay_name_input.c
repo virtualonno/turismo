@@ -30,7 +30,7 @@ int replay_name_input(unsigned short *pad)
 
 /* Memory-card replay file: the first free block from block on, -1 when none is. */
 
-int mc_replay_find_free_block(ReplayFileHeader *file, int block)
+static int mc_replay_find_free_block(ReplayFileHeader *file, int block)
 {
     ReplayDir *dir = &file->dir;
 
@@ -44,7 +44,7 @@ int mc_replay_find_free_block(ReplayFileHeader *file, int block)
 
 /* Replay directory in the memory-card buffer: fills in the entry for one slot. */
 
-void mc_replay_entry_set(ReplayFileHeader *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode,
+static void mc_replay_entry_set(ReplayFileHeader *card_buf, int slot, int first_block, int blocks, char *name, int car_id, int run_mode,
                          int course, int time, int exec_mode, int mode_detail, int edc)
 {
     /* Keep the slot displacement separate: the name copy adds it to
@@ -67,7 +67,7 @@ void mc_replay_entry_set(ReplayFileHeader *card_buf, int slot, int first_block, 
 
 /* Sets the name of one replay in a memory-card replay file's directory. */
 
-void mc_replay_entry_rename(ReplayFileHeader *file, int index, char *name)
+static void mc_replay_entry_rename(ReplayFileHeader *file, int index, char *name)
 {
     ReplayDir *dir = &file->dir;
 
@@ -77,7 +77,7 @@ void mc_replay_entry_rename(ReplayFileHeader *file, int index, char *name)
 /* Inserts a replay of size bytes into the memory-card replay directory at idx: shifts the later
  * entries up, chains free blocks for it, saves the replay and stores its EDC checksum. */
 
-void mc_replay_entry_insert(ReplayFileHeader *card_buf, int size, char *name, int p_idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail)
+static void mc_replay_entry_insert(ReplayFileHeader *card_buf, int size, char *name, int p_idx, int car_id, int course, int run_mode, int time, int exec_mode, int mode_detail)
 {
     int idx = p_idx;
     ReplayDir *dir = &card_buf->dir;

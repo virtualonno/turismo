@@ -29,16 +29,16 @@ extern char k_gtos_jp_opt_on_label[4];
 extern char k_gtos_jp_opt_low_label[4];
 extern char k_gtos_jp_opt_high_label[28];
 
-const char k_gtos_jp_opt_laps_free[8] = "FREE";
-const char k_gtos_jp_opt_laps_30[8] = "30 LAPS";
-const char k_gtos_jp_opt_laps_20[8] = "20 LAPS";
-const char k_gtos_jp_opt_laps_15[8] = "15 LAPS";
-const char k_gtos_jp_opt_laps_10[8] = "10 LAPS";
-const char k_gtos_jp_opt_laps_7[8] = "7 LAPS";
-const char k_gtos_jp_opt_laps_5[8] = "5 LAPS";
-const char k_gtos_jp_opt_laps_3[8] = "3 LAPS";
-const char k_gtos_jp_opt_laps_2[8] = "2 LAPS";
-const char k_gtos_jp_opt_laps_1[8] = "1 LAP";
+static const char k_gtos_jp_opt_laps_free[8] = "FREE";
+static const char k_gtos_jp_opt_laps_30[8] = "30 LAPS";
+static const char k_gtos_jp_opt_laps_20[8] = "20 LAPS";
+static const char k_gtos_jp_opt_laps_15[8] = "15 LAPS";
+static const char k_gtos_jp_opt_laps_10[8] = "10 LAPS";
+static const char k_gtos_jp_opt_laps_7[8] = "7 LAPS";
+static const char k_gtos_jp_opt_laps_5[8] = "5 LAPS";
+static const char k_gtos_jp_opt_laps_3[8] = "3 LAPS";
+static const char k_gtos_jp_opt_laps_2[8] = "2 LAPS";
+static const char k_gtos_jp_opt_laps_1[8] = "1 LAP";
 
 TextureSprite g_gtos_car_banner_sprites[4] = {
     { 0x1e, 0x7ff80000u, 256, 48, (48 << 16) | 256 },

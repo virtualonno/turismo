@@ -11,6 +11,7 @@
 #include "race_font.h"
 #include "race_menu_root.h"
 #include "gtmain_internal.h"
+#include "gtmain_menu_work_area.h"
 
 #if GT_LOCALE_JP
 extern char k_gtmain_str_ordinal_4th[];
@@ -381,21 +382,12 @@ int prize_result_init(void)
     return 0;
 }
 
-struct RecordState {
-    unsigned char flags;
-    char pad_0[27];
-    char name[12];
-    short phase;
-    unsigned char pad_2[2];
-    struct CarPreviewPose pose;
-    unsigned short tick;
-};
-#define RECORD (*(struct RecordState *)g_gtmain_menu_work_area)
+#define RECORD (*(struct GtmainMenuWorkArea *)g_gtmain_menu_work_area)
 
 int series_champion_update(void)
 {
     struct PadInput *pad = (struct PadInput *)g_gtmain_menu_runner_ptr;
-    struct RecordState *record;
+    struct GtmainMenuWorkArea *record;
     int result = 0;
     char *text;
 

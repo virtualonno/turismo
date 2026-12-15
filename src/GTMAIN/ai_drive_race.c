@@ -27,7 +27,7 @@ int ai_clamp_control(int val, int ref, int base, int scale)
     return base;
 }
 
-int ai_sample_lookahead(CarPhys *car, int ahead, int *dx_out, int *dy_out)
+static int ai_sample_lookahead(CarPhys *car, int ahead, int *dx_out, int *dy_out)
 {
     int i = 0;
     int point[2];

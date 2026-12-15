@@ -230,7 +230,7 @@ int course_line_sample_open(int line_idx, int unused, int pos, int *out_x, int *
     return 1;
 }
 
-void course_line_sync_waypoint(CarPhys *car)
+static void course_line_sync_waypoint(CarPhys *car)
 {
     LineHdr *tbl = g_gtmain_course_line_tbl_ptr->lines[car->line];
     int pos = car->course_dist;

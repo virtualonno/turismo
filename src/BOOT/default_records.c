@@ -7,7 +7,7 @@
  * [license class: B, A, IA][test 1..8][0 = gold, 1 = silver].
  * These seed the first two leaderboard entries; they are not the award
  * evaluation thresholds. */
-int k_boot_default_record_times[3][8][2] = {
+static int k_boot_default_record_times[3][8][2] = {
     {
         { 0x000087be, 0x00008980 },
         { 0x00006720, 0x0000684c },

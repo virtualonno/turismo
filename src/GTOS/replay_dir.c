@@ -43,7 +43,7 @@ void replay_dir_set_entry(ReplayFileHeader *card_buf, int slot, int first_block,
 
 /* Replay directory: sets one replay's name. */
 
-void replay_dir_set_name(ReplayFileHeader *file, int slot, char *name)
+static void replay_dir_set_name(ReplayFileHeader *file, int slot, char *name)
 {
     ReplayDir *dir = &file->dir;
 

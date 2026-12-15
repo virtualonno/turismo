@@ -86,7 +86,7 @@ extern char k_gtos_str_ps_unit_jp[104];
 extern char k_gtos_jp_car_class_label[8];
 extern ArcadeCarSpec g_gtos_arcade_car_spec_table[10][4];
 
-void draw_car_specs(int ot, int maker, int car, int x, int y, int label_x, int label_y, int shade, int small)
+static void draw_car_specs(int ot, int maker, int car, int x, int y, int label_x, int label_y, int shade, int small)
 {
     int label_font;
     int class_font;
@@ -226,7 +226,7 @@ extern ArcadeCarBadgeEntry k_gtos_arcade_car_badge_base[][4];
 extern signed char g_gtos_menu_cmd_maker_p1[];
 extern signed char g_gtos_car_sel_step_p1[];
 void draw_car_badge(int, int, int, int, int);
-void draw_car_specs(int, int, int, int, int, int, int, int, int);
+static void draw_car_specs(int, int, int, int, int, int, int, int, int);
 void draw_car_stat_bars(int ot, int stats_buf, int x, int y, int brightness, int index);
 
 void draw_machine_card_overlay(int ot, struct Info *info, int stats_buf, int player, int show_badge, int badge_x, int badge_y, int spec_x, int spec_y, int small, int label_x, int label_y, int bars_x, int bars_y)

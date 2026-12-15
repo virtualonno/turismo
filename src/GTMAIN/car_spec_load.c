@@ -117,7 +117,7 @@ void save_player_car_record(void)
 
 void build_car_spec_from_parts(CarSpec *dst, TuneCar *settings, struct DbHdr *db);
 
-void build_opponent_car_specs(char *db, int section)
+static void build_opponent_car_specs(char *db, int section)
 {
     int i;
     for (i = 1; i < 6; i++) {

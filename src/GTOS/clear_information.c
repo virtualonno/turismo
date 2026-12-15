@@ -74,7 +74,7 @@ extern unsigned char g_gtos_arcade_clear_badges[][4];
 void draw_sprite(TextureSprite *, unsigned int *, int, int, int);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
-void clear_info_draw_course_card(int ot, int x, int y, int fade, int idx)
+static void clear_info_draw_course_card(int ot, int x, int y, int fade, int idx)
 {
     ScreenRect rect;
     ScreenRect coords;
@@ -185,7 +185,7 @@ done:
 
 extern char k_gtos_jp_bonus_locked_qmark_str[4];
 extern TextureSprite k_gtos_clear_info_hdr_sprites[];
-TextureSprite k_gtos_clear_info_bonus_sprites[4] = CLEAR_INFO_BONUS_SPRITES_INIT;
+static TextureSprite k_gtos_clear_info_bonus_sprites[4] = CLEAR_INFO_BONUS_SPRITES_INIT;
 
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);

@@ -18,7 +18,7 @@ int engine_calc_boost_clamped(EngineCurve *eng, short rpm0, short rpm1)
     return boost;
 }
 
-void engine_init_turbo_curve(CarSpec *car, EngineCurve *eng, void *unused_ctx)
+static void engine_init_turbo_curve(CarSpec *car, EngineCurve *eng, void *unused_ctx)
 {
     if (car->boost_limit == 0) {
         eng->boost_limit = 0;

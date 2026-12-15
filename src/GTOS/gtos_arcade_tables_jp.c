@@ -22,15 +22,15 @@ extern char k_gtos_jp_course_high_speed_ring[16];
 extern char k_gtos_jp_course_deep_forest[12];
 extern char k_gtos_jp_course_trial_mountain[16];
 
-const char k_gtos_arcade_track_len_grand_valley[8] = "4.960km";
-const char k_gtos_arcade_track_len_ss_route_5[8] = "3.776km";
-const char k_gtos_arcade_track_len_deep_forest[8] = "3.580km";
-const char k_gtos_arcade_track_len_autumn_ring[8] = "2.950km";
-const char k_gtos_arcade_track_len_clubman_route_5[8] = "2.466km";
-const char k_gtos_arcade_track_len_grand_valley_east[8] = "3.025km";
-const char k_gtos_arcade_track_len_trial_mountain[8] = "3.979km";
-const char k_gtos_arcade_track_len_high_speed_ring[8] = "3.100km";
-const char k_gtos_arcade_track_len_ss_route_11[8] = "4.894km";
+static const char k_gtos_arcade_track_len_grand_valley[8] = "4.960km";
+static const char k_gtos_arcade_track_len_ss_route_5[8] = "3.776km";
+static const char k_gtos_arcade_track_len_deep_forest[8] = "3.580km";
+static const char k_gtos_arcade_track_len_autumn_ring[8] = "2.950km";
+static const char k_gtos_arcade_track_len_clubman_route_5[8] = "2.466km";
+static const char k_gtos_arcade_track_len_grand_valley_east[8] = "3.025km";
+static const char k_gtos_arcade_track_len_trial_mountain[8] = "3.979km";
+static const char k_gtos_arcade_track_len_high_speed_ring[8] = "3.100km";
+static const char k_gtos_arcade_track_len_ss_route_11[8] = "4.894km";
 
 int g_gtos_carcade_stream_busy = 0;
 
@@ -153,7 +153,7 @@ ArcadeCarSpec g_gtos_arcade_car_spec_table[10][4] = {
     },
 };
 
-struct ArcadeSimpleMenuItem g_gtos_quick_arcade_menu_items_jp[6] = {
+static struct ArcadeSimpleMenuItem g_gtos_quick_arcade_menu_items_jp[6] = {
     { 0, k_gtos_str_single_race_jp },
     { 0, k_gtos_str_time_attack_jp },
     { 0, k_gtos_str_2p_battle_jp },
@@ -166,7 +166,7 @@ struct MenuHdr g_gtos_quick_arcade_menu = {
     0x04060006u, g_gtos_quick_arcade_menu_items_jp, 0x01041600u, 0,
 };
 
-struct ArcadeSimpleMenuItem g_gtos_maker_scroll_menu_items_jp[10] = {
+static struct ArcadeSimpleMenuItem g_gtos_maker_scroll_menu_items_jp[10] = {
     { 2, &g_gtos_arcade_maker_logo_sprites[0] },
     { 2, &g_gtos_arcade_maker_logo_sprites[1] },
     { 2, &g_gtos_arcade_maker_logo_sprites[2] },
@@ -183,7 +183,7 @@ struct MenuHdr g_gtos_maker_scroll_menu_jp = {
     0x7f06000au, g_gtos_maker_scroll_menu_items_jp, 0x00021600u, 0,
 };
 
-struct ArcadeSimpleMenuItem g_gtos_arcade_difficulty_menu_items_jp[3] = {
+static struct ArcadeSimpleMenuItem g_gtos_arcade_difficulty_menu_items_jp[3] = {
     { 2, &g_gtos_arcade_mode_banner_sprs[0] },
     { 2, &g_gtos_arcade_mode_banner_sprs[1] },
     { 2, &g_gtos_arcade_mode_banner_sprs[2] },
@@ -206,7 +206,7 @@ const char *g_gtos_course_title_ptrs_normal[8] = {
     k_gtos_arcade_track_len_grand_valley,
 };
 
-struct ArcadeDualMenuItem g_gtos_course_list_normal_items_jp[8] = {
+static struct ArcadeDualMenuItem g_gtos_course_list_normal_items_jp[8] = {
     { 2, &g_gtos_arcade_maker_logo_sprites[13], k_gtos_jp_course_high_speed_ring },
     { 2, &g_gtos_arcade_maker_logo_sprites[14], k_gtos_jp_course_trial_mountain },
     { 2, &g_gtos_arcade_maker_logo_sprites[15], k_gtos_jp_course_grand_valley_east },
@@ -229,7 +229,7 @@ const char *g_gtos_course_title_ptrs_hifi[3] = {
     k_gtos_arcade_track_len_ss_route_11,
 };
 
-struct ArcadeDualMenuItem g_gtos_course_list_hifi_items_jp[3] = {
+static struct ArcadeDualMenuItem g_gtos_course_list_hifi_items_jp[3] = {
     { 2, &g_gtos_arcade_maker_logo_sprites[13], k_gtos_jp_course_clubman_route_5 },
     { 2, &g_gtos_arcade_maker_logo_sprites[14], k_gtos_jp_course_ss_route_5 },
     { 2, &g_gtos_arcade_maker_logo_sprites[15], k_gtos_jp_course_ss_route_11 },
@@ -239,7 +239,7 @@ struct MenuList g_gtos_course_list_hifi_west = {
     3, 0, 256, 16, { 0, 0 }, (char *)g_gtos_course_list_hifi_items_jp, 0, 0, 0, 0,
 };
 
-struct ScrollMenuItem g_gtos_2p_maker_menu_items_jp[10] = {
+static struct ScrollMenuItem g_gtos_2p_maker_menu_items_jp[10] = {
     { 3, 0x60, &g_gtos_arcade_maker_logo_sprites[0] },
     { 3, 0x60, &g_gtos_arcade_maker_logo_sprites[1] },
     { 3, 0x60, &g_gtos_arcade_maker_logo_sprites[2] },

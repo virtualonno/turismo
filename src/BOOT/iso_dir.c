@@ -269,7 +269,7 @@ int (*g_boot_cd_sector_cb)(void) = cd_read_sector_default_boot;
 int cd_toc_step_boot(void);
 void cd_read_ready_cb_boot(unsigned char status, int *res);
 
-void cd_read_sync_cb_boot(unsigned char status, int *res)
+static void cd_read_sync_cb_boot(unsigned char status, int *res)
 {
     int result;
     int state;

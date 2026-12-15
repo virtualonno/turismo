@@ -16,7 +16,7 @@ void reset_player_pad_axes(char *pad_raw)
 
 void player_pad_init(PadState *pad);
 
-void clear_player_pad(PlayerPad *pad)
+static void clear_player_pad(PlayerPad *pad)
 {
     pad->connected = 0;
     player_pad_init(&pad->raw);
@@ -109,7 +109,7 @@ typedef struct {
     unsigned char handbrake;
 } PadButtonMap;
 
-void map_player_pad_inputs(PlayerPad *pad, PadRawPacket *raw_pkt, PadButtonMap *map, SteerCalibration *steer_cal, PedalCalibration *accel_cal, PedalCalibration *brake_cal, int invert_low_max)
+static void map_player_pad_inputs(PlayerPad *pad, PadRawPacket *raw_pkt, PadButtonMap *map, SteerCalibration *steer_cal, PedalCalibration *accel_cal, PedalCalibration *brake_cal, int invert_low_max)
 {
     int steer_cfg;
     int buttons;
@@ -211,7 +211,7 @@ enum {
     POLL_PAD_TYPE_ANALOG_PAD = 0x70
 };
 
-void poll_player_pad(PlayerPad *pad, unsigned char *config)
+static void poll_player_pad(PlayerPad *pad, unsigned char *config)
 {
     short port;
     unsigned char *buf;

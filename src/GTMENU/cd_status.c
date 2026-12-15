@@ -35,9 +35,9 @@ void cd_on_lid_open(void)
     cd_dir_reset();
 }
 
-unsigned char g_gtmenu_cd_toc_cur_track_bcd = 0;
-int g_gtmenu_cd_setmode_arg = 0;
-int g_gtmenu_cd_seek_loc_arg = 0x200;
+static unsigned char g_gtmenu_cd_toc_cur_track_bcd = 0;
+static int g_gtmenu_cd_setmode_arg = 0;
+static int g_gtmenu_cd_seek_loc_arg = 0x200;
 char k_gtmenu_carinf_filename[12] = "carinf.file";
 extern struct Toc g_gtmenu_cd_toc_entries[104];
 void cd_send_cmd_async(int com, u_char *param);

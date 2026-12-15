@@ -306,7 +306,7 @@ CdSectorCb cd_set_sector_cb(CdSectorCb callback)
 
 /* Start reading `size` bytes from sector `lba` into `dst` without waiting. */
 
-int cd_read_set_buffer(char *dst, int size);
+static int cd_read_set_buffer(char *dst, int size);
 
 void cd_read_async(void *dst, int lba, int size)
 {
@@ -324,7 +324,7 @@ int cd_read_wait(void)
 /* Sets where the next CD read stores its data and how many bytes it takes;
    returns the length in 2048-byte sectors. */
 
-int cd_read_set_buffer(char *dst, int size)
+static int cd_read_set_buffer(char *dst, int size)
 {
     unsigned int len;
 

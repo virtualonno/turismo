@@ -212,7 +212,7 @@ struct EngineSampleBank *engine_bank_relocate(struct EngineSampleBank *b, unsign
     b->sample_data_addr += delta;
     for (i = 0; i < 2; i++) {
         if (b->groups[i].samples != 0) {
-            *(struct EngineSampleEntry * volatile *)&b->groups[i].samples = (struct EngineSampleEntry *)((char *)*(struct EngineSampleEntry * volatile *)&b->groups[i].samples + delta);
+            *(struct EngineSampleEntry * *)&b->groups[i].samples = (struct EngineSampleEntry *)((char *)*(struct EngineSampleEntry * volatile *)&b->groups[i].samples + delta);
         }
     }
     if (spu_addr != 0) {

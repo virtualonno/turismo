@@ -10,7 +10,7 @@
 
 /* Copies a car's database row into its parameter block. */
 
-void *copy_car_row(CarSpec *car, const void *row)
+static void *copy_car_row(CarSpec *car, const void *row)
 {
     return crt_memcpy(car, row, sizeof(CarSpec));
 }
@@ -27,16 +27,16 @@ static unsigned int part_cmd_tbl37[];
 #undef TIRE_COMPOUND_COMMANDS
 #undef TIRE_LOAD_COMMANDS
 
-unsigned int g_gtos_part_cmd_adjustment[7] = { PART_CMDS_ADJUSTMENT };
-unsigned int g_gtos_part_cmd_2[4] = { PART_CMDS_BRAKES };
-unsigned int g_gtos_part_cmd_3[7] = { PART_CMDS_CLUTCH };
-unsigned int g_gtos_part_cmd_4[5] = { PART_CMDS_FLYWHEEL };
-unsigned int g_gtos_part_cmd_5[2] = { PART_CMDS_GEARBOX };
-unsigned int g_gtos_part_cmd_6[2] = { PART_CMDS_LIGHTWEIGHT };
-unsigned int g_gtos_part_cmd_7[4] = { PART_CMDS_DRIVESHAFT };
-unsigned int g_gtos_part_cmd_8[6] = { PART_CMDS_RACING_MOD };
-unsigned int g_gtos_part_cmd_9[11] = { PART_CMDS_SUSPENSION };
-unsigned int g_gtos_part_cmd_10[5] = { PART_CMDS_TIRES };
+static unsigned int g_gtos_part_cmd_adjustment[7] = { PART_CMDS_ADJUSTMENT };
+static unsigned int g_gtos_part_cmd_2[4] = { PART_CMDS_BRAKES };
+static unsigned int g_gtos_part_cmd_3[7] = { PART_CMDS_CLUTCH };
+static unsigned int g_gtos_part_cmd_4[5] = { PART_CMDS_FLYWHEEL };
+static unsigned int g_gtos_part_cmd_5[2] = { PART_CMDS_GEARBOX };
+static unsigned int g_gtos_part_cmd_6[2] = { PART_CMDS_LIGHTWEIGHT };
+static unsigned int g_gtos_part_cmd_7[4] = { PART_CMDS_DRIVESHAFT };
+static unsigned int g_gtos_part_cmd_8[6] = { PART_CMDS_RACING_MOD };
+static unsigned int g_gtos_part_cmd_9[11] = { PART_CMDS_SUSPENSION };
+static unsigned int g_gtos_part_cmd_10[5] = { PART_CMDS_TIRES };
 
 static unsigned int part_cmd_tbl36[21] = { PART_CMDS_TIRE_COMPOUND };
 

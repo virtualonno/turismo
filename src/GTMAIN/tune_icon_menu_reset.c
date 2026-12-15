@@ -181,7 +181,7 @@ int setup_page_select(struct SetupPage *page, PadState *pad)
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
-void setup_row_set_color(int flags, int level)
+static void setup_row_set_color(int flags, int level)
 {
     int color;
 
@@ -209,7 +209,7 @@ typedef struct {
 
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
-int setup_row_pair_draw(int layer, SetupPairRow *row, int x, int y, int color, int alpha)
+static int setup_row_pair_draw(int layer, SetupPairRow *row, int x, int y, int color, int alpha)
 {
     SetupCellRect box, bounds;
     short middle, right, bottom;
@@ -255,7 +255,7 @@ typedef struct {
     signed char unit_icon;
 } SetupSingleRow;
 
-int setup_row_single_draw(int layer, SetupSingleRow *row, int x, int y, int color, int alpha)
+static int setup_row_single_draw(int layer, SetupSingleRow *row, int x, int y, int color, int alpha)
 {
     SetupRowBounds box;
     SetupRowBounds bounds;
@@ -312,7 +312,7 @@ static inline void set_bounds(SetupRowBounds *b, short left, short top, short ri
     b->edges.bottom = bottom;
 }
 
-int setup_row_gears_draw(int layer, SetupGearRatioRow *row, int x, int y, int color, int alpha)
+static int setup_row_gears_draw(int layer, SetupGearRatioRow *row, int x, int y, int color, int alpha)
 {
     SetupRowBounds box, bounds;
     /* preserves original stack frame size */

@@ -230,7 +230,7 @@ int used_sell_car(void)
     g_gtmenu_used_sell_has_car = 0;
     return 1;
 }
-const char g_map_htm[] = "MAP.HTM";
+static const char g_map_htm[] = "MAP.HTM";
 
 void carwash_close(void)
 {
@@ -294,7 +294,7 @@ int carwash_command(void)
     return ret;
 }
 
-void carwash_draw(int ot)
+static void carwash_draw(int ot)
 {
     PackedScreenBox first = { (PackedScreenPoint) {{50, 70}}, (PackedScreenPoint) {{421, 366}} };
     PackedScreenBox second, secondValues;

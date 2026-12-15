@@ -7,7 +7,7 @@
 #include "gtmain_internal.h"
 
 int g_gtmain_iso_cached_dir_lba = -1;
-char *g_gtmain_iso_path_cursor = g_gtmain_iso_path_buf;
+static char *g_gtmain_iso_path_cursor = g_gtmain_iso_path_buf;
 void *g_gtmain_iso_root_dir_buf = 0;
 static void *g_gtmain_iso_active_sector_buf = 0;
 signed char g_gtmain_iso_walk_state = 0;

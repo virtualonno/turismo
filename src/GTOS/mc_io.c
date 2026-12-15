@@ -28,7 +28,7 @@ unsigned int calc_edc(const unsigned char *buf, unsigned int len)
     return (crc & 0xffff) | (sum << 16);
 }
 
-unsigned short g_gtos_mc_active_port = 0;
+static unsigned short g_gtos_mc_active_port = 0;
 unsigned short g_gtos_mc_poll_state = 0;
 unsigned short g_mc_port_state = 3;
 static unsigned short g_gtos_mc_dir_loaded = 0;

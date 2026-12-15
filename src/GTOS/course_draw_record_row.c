@@ -101,7 +101,7 @@ void font_set_mode(int code);
 int font_string_width(int font, char *s);
 void font_print_string(void *ot, int x, int y, const char *str);
 
-void course_draw_card(int ot, int x, int y, int fade, int idx, int drawFlag, int yOff, int parity)
+static void course_draw_card(int ot, int x, int y, int fade, int idx, int drawFlag, int yOff, int parity)
 {
     char *base;
     char *total_record;

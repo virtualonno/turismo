@@ -23,7 +23,7 @@ int tire_temperature_color(int temperature)
 /* Race display: one tyre's temperature bar, filled in the colour of its temperature. */
 void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
-void draw_tire_temperature_bar(int ot, int x, int y, int temperature_index)
+static void draw_tire_temperature_bar(int ot, int x, int y, int temperature_index)
 {
     int color;
     short rect[4];

@@ -11,7 +11,7 @@
 #include "texture_sprite.h"
 #include "menu_pulse.h"
 
-char g_gtos_2p_car_items_p1[48] = {
+static char g_gtos_2p_car_items_p1[48] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
@@ -216,8 +216,8 @@ static int battle_2p_update_player(int player, char *input, char *maker_menu, si
 
 extern struct ScrollMenu g_gtos_2p_maker_menu_p1;
 extern struct ScrollMenu g_gtos_2p_maker_menu_p2;
-char *g_gtos_handling_choice_p2[4] = BATTLE_2P_HANDLING_CHOICE_INIT;
-char *g_gtos_gear_choice_p2[4] = BATTLE_2P_GEAR_CHOICE_INIT;
+static char *g_gtos_handling_choice_p2[4] = BATTLE_2P_HANDLING_CHOICE_INIT;
+static char *g_gtos_gear_choice_p2[4] = BATTLE_2P_GEAR_CHOICE_INIT;
 struct GTScreenDescriptor;
 enum {
     BATTLE_2P_UPDATE_STEP_READY = 3

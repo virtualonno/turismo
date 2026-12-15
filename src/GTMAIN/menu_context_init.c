@@ -8,7 +8,7 @@
 
 void player_pad_init(PadState *pad);
 
-void menu_context_init_gtmain(struct MenuContext *ctx)
+static void menu_context_init_gtmain(struct MenuContext *ctx)
 {
     ctx->ot_node.prio = 0;
     ctx->ot_node.len = 0x1001;
@@ -64,7 +64,7 @@ void race_menu_loop_setup_eu(FrameLoop *loop);
 #else
 void race_menu_loop_setup(FrameLoop *loop);
 #endif
-void menu_context_init_gtmain(struct MenuContext *ctx);
+static void menu_context_init_gtmain(struct MenuContext *ctx);
 
 int race_menu_run_loop(void)
 {

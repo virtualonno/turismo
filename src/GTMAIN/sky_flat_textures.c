@@ -35,7 +35,7 @@ typedef struct {
     unsigned short fourth_uv_gap;
 } TexturedFace;
 
-TexturedFace *bind_sky_flat_textures(int *textures, TexturedFace *face, int count, int sides)
+static TexturedFace *bind_sky_flat_textures(int *textures, TexturedFace *face, int count, int sides)
 {
     int i;
     for (i = 0; i < count; i++) {

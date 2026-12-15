@@ -103,7 +103,7 @@ int car_count_offtrack_wheels(CarPhys *car)
 /* Measures how far along the course a car's four corners reach: the least and
  * greatest course distance, each taken within half a lap of the car's sector. */
 
-void car_corner_course_span(CarPhys *car, int *out_min, int *out_max)
+static void car_corner_course_span(CarPhys *car, int *out_min, int *out_max)
 {
     int min = 0x7fffffff;
     int max = (int)0x80000001;
@@ -298,7 +298,7 @@ extern int g_gtmain_gap_sector_lap_prio[8], g_gtmain_gap_sector_write_cnt[8], g_
 extern int g_gtmain_gap_sector_times[8][6], g_gtmain_gap_sector_car_ids[8][6];
 void race_on_sector_delta_noop(int car_id, int lap_delta);
 
-void race_record_gap_crossing(CarPhys *car, int lap, int gap, unsigned int time, int delta, int car_id)
+static void race_record_gap_crossing(CarPhys *car, int lap, int gap, unsigned int time, int delta, int car_id)
 {
     int pos, i;
 
@@ -340,7 +340,7 @@ void race_on_lap_split_noop(int car_id, int lap, int gap_point, unsigned int tim
 /* Times the car's crossings between course distance prev_dist and car->course_dist;
    returns 1 while the car runs backwards. flags_3a bit 1: behind the lap line after
    crossing it backwards. */
-int car_update_lap_and_splits(CarPhys *car, int prev_dist, int car_id)
+static int car_update_lap_and_splits(CarPhys *car, int prev_dist, int car_id)
 {
     unsigned short event_kind;
     int lap_len;
@@ -483,7 +483,7 @@ int car_update_lap_and_splits(CarPhys *car, int prev_dist, int car_id)
 
 /* For one car: its course distance from its position, then once the start
    countdown is over its laps and splits, speed notices and pit state. */
-void car_update_progress(CarPhys *car, int index)
+static void car_update_progress(CarPhys *car, int index)
 {
     unsigned short kind;
     int prev_dist;

@@ -178,7 +178,7 @@ short k_gtmain_split_hud_p1_pos_rect[4] = { 64, 4, 98, 28 };
 #define HUD_POS_RECT_1P k_gtmain_hud_pos_rect_1p
 #endif
 
-void draw_player_race_position(int ot, CarSlot *car, int unused)
+static void draw_player_race_position(int ot, CarSlot *car, int unused)
 {
     unsigned char mode;
 
@@ -195,7 +195,7 @@ const char k_gtmain_hud_lap_label[4] = "LAP";
 #endif
 void font_printf(int ot, int x, int y, char *fmt, ...);
 
-void draw_lap_counter(int ot, int x, int y, CarSlot *car)
+static void draw_lap_counter(int ot, int x, int y, CarSlot *car)
 {
     char buf[32];
     int lap = car->phys.lap;
@@ -286,7 +286,7 @@ void draw_split_time_delta(char *text)
 extern signed char g_gtmain_replay_blink_counter;
 extern const char g_gtmain_replay_label[8];
 
-void draw_replay_label(void)
+static void draw_replay_label(void)
 {
     if (replay_mode == 1 && g_gtmain_replay_blink_counter >= 0) {
         font_set_face(RACE_FONT_8);
@@ -381,7 +381,7 @@ typedef struct {
     MapRect fill;
 } MapMarker;
 
-void draw_course_map(unsigned int *ot, int x, int y)
+static void draw_course_map(unsigned int *ot, int x, int y)
 {
     MapMarker markers[6];
     int i, active;
@@ -461,7 +461,7 @@ void draw_replay_start_captions(void)
 #include "game_mode.h"
 
 void speed_test_draw(void);
-void draw_replay_label(void);
+static void draw_replay_label(void);
 
 void draw_mode_race_hud(void)
 {
@@ -596,8 +596,8 @@ void draw_race_title_countdown(int ot, int y, int caption)
 
 /* Result screen banner: a caption on a shaded band across the top of the screen. */
 
-ScreenRect k_gtmain_result_banner_top_rect = { 0, 0, 320, RESULT_BANNER_TOP_H };
-ScreenRect k_gtmain_result_banner_sub_rect = { 0, RESULT_BANNER_TOP_H, 320, RESULT_BANNER_SUB_H };
+static ScreenRect k_gtmain_result_banner_top_rect = { 0, 0, 320, RESULT_BANNER_TOP_H };
+static ScreenRect k_gtmain_result_banner_sub_rect = { 0, RESULT_BANNER_TOP_H, 320, RESULT_BANNER_SUB_H };
 
 void draw_result_banner(int ot, int caption, int shade)
 {
@@ -659,7 +659,7 @@ short g_gtmain_footer_choice_index = 0;
 short g_gtmain_footer_choice_blink = 0;
 short k_gtmain_footer_choice_left_rect[4] = { 64, 209, 160, 225 };
 short k_gtmain_footer_choice_right_rect[4] = { 160, 209, 256, 225 };
-short k_gtmain_footer_backdrop_rect[4] = { 0, 216, 320, 240 };
+static short k_gtmain_footer_backdrop_rect[4] = { 0, 216, 320, 240 };
 short k_gtmain_transmission_left_rect[4] = { 64, 184, 160, 200 };
 short k_gtmain_transmission_right_rect[4] = { 160, 184, 256, 200 };
 

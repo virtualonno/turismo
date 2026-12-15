@@ -102,7 +102,7 @@ void draw_result_banner(int ot, int caption, int bar_color);
 void draw_result_banner(int ot, int caption, int shade);
 #endif
 
-void championship_result_draw(void *ot, int page, int prompt)
+static void championship_result_draw(void *ot, int page, int prompt)
 {
     int cnt = g_gtmain_finish_phase_timer >> 3;
     if (page == 0) {
@@ -182,7 +182,7 @@ void start_speed_test_goal(void)
     g_gtmain_finish_phase_timer = frame_rate * 3;
 }
 
-int start_max_speed_finish_gtmain(void)
+static int start_max_speed_finish_gtmain(void)
 {
     int count;
 

@@ -13,7 +13,7 @@ static void shell_xa_mark_playing(void)
 }
 
 extern char g_gtos_menu_xa_bgm_active_eu[];
-void shell_xa_stop(void);
+static void shell_xa_stop(void);
 
 void shell_xa_play(int track_id)
 {
@@ -31,7 +31,7 @@ void shell_xa_play(int track_id)
     xa_set_track(xa_track, 1);
 }
 
-void shell_xa_stop(void)
+static void shell_xa_stop(void)
 {
     *(char *)&g_gtos_option_xa_active = 0;
     cd_pause(1);

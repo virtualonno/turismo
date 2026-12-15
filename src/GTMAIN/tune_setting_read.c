@@ -64,7 +64,7 @@ void tune_car_info_init(void)
 extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
 void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
-void tune_number_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
+static void tune_number_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
 {
     int xy = (x & 0xffff) | (y << 16);
     struct TuneSpriteEntry *s = &g_gtmain_tuning_digit_and_cursor_sprites[sprite_idx];

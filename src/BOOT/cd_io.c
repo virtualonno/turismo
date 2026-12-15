@@ -35,9 +35,9 @@ enum {
     BOOT_CD_TOC_OP_PAUSE = 33
 };
 
-unsigned char g_boot_cd_toc_track = 0;    /* BCD track for CdlGetTD; 0: the lead-out */
-int g_boot_cd_toc_mode = 0;                /* CdlSetmode parameter */
-int g_boot_cd_toc_loc = 0x200;             /* CdlSetloc parameter: 00:02:00, the first sector */
+static unsigned char g_boot_cd_toc_track = 0;    /* BCD track for CdlGetTD; 0: the lead-out */
+static int g_boot_cd_toc_mode = 0;                /* CdlSetmode parameter */
+static int g_boot_cd_toc_loc = 0x200;             /* CdlSetloc parameter: 00:02:00, the first sector */
 extern struct Toc g_boot_cd_toc_entries[104];
 
 static void cd_toc_sync_cb(unsigned char status, unsigned char *res)

@@ -138,7 +138,7 @@ static const char g_bgm_seq_10[];
 static const char g_bgm_seq_11[];
 static const char g_bgm_seq_12[];
 static const char g_bgm_seq_13[];
-char *bgm_seq_names[14] = {
+static char *bgm_seq_names[14] = {
     (char *)g_bgm_seq_0, (char *)g_bgm_seq_1, (char *)g_bgm_seq_2, (char *)g_bgm_seq_3, (char *)g_bgm_seq_4, (char *)g_bgm_seq_5, (char *)g_bgm_seq_6,
     (char *)g_bgm_seq_7, (char *)g_bgm_seq_8, (char *)g_bgm_seq_9, (char *)g_bgm_seq_10, (char *)g_bgm_seq_11, (char *)g_bgm_seq_12, (char *)g_bgm_seq_13,
 };

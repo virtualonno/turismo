@@ -41,14 +41,14 @@ extern char g_gtmain_active_slider_selected_idx[];
 extern TuneSliderItem *g_gtmain_active_slider_items_ptr;
 
 /* Position and sprite rows include a mode byte and sentinel. */
-TuneDiagramPartRow k_gtmain_diagram_layout_suspension[5] = {
+static TuneDiagramPartRow k_gtmain_diagram_layout_suspension[5] = {
     { 8, 128, 4, 0 },
     { 56, 128, 6, 1 },
     { 128, 128, 8, 0 },
     { 240, 120, 10, 1 },
     { -1, -1, -1, -1 },
 };
-TuneDiagramPartRow k_gtmain_diagram_layout_camber[7] = {
+static TuneDiagramPartRow k_gtmain_diagram_layout_camber[7] = {
     { 112, 120, 24, 0 },
     { 108, 172, 28, 0 },
     { 132, 124, 27, 0 },
@@ -57,26 +57,26 @@ TuneDiagramPartRow k_gtmain_diagram_layout_camber[7] = {
     { 172, 124, 26, 1 },
     { -1, -1, -1, -1 },
 };
-TuneDiagramPartRow k_gtmain_diagram_layout_stabilizer[3] = {
+static TuneDiagramPartRow k_gtmain_diagram_layout_stabilizer[3] = {
     { 76, 96, 12, 0 },
     { 192, 96, 13, 1 },
     { -1, -1, -1, -1 },
 };
-TuneDiagramPartRow k_gtmain_diagram_layout_brake[5] = {
+static TuneDiagramPartRow k_gtmain_diagram_layout_brake[5] = {
     { 8, 128, 5, 0 },
     { 56, 128, 7, 1 },
     { 128, 128, 9, 0 },
     { 240, 120, 11, 1 },
     { -1, -1, -1, -1 },
 };
-TuneDiagramPartRow k_gtmain_diagram_layout_downforce[5] = {
+static TuneDiagramPartRow k_gtmain_diagram_layout_downforce[5] = {
     { 8, 144, 14, 0 },
     { 56, 112, 15, 1 },
     { 104, 144, 16, 0 },
     { 264, 112, 17, 1 },
     { -1, -1, -1, -1 },
 };
-TuneDiagramPartRow k_gtmain_diagram_layout_empty[1] = {
+static TuneDiagramPartRow k_gtmain_diagram_layout_empty[1] = {
     { -1, -1, -1, -1 },
 };
 static TuneDiagramPartRow *k_gtmain_diagram_layout_table[7] = {

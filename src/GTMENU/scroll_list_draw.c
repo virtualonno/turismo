@@ -171,7 +171,7 @@ int g_gtmenu_scroll_list_secondary = 0;
 char g_gtmenu_scroll_list_price_mode = 0;
 char g_gtmenu_scroll_list_focused = 0;
 static short g_gtmenu_scroll_list_input_mode = 0;
-short g_gtmenu_scroll_list_saved_sel = 0;
+static short g_gtmenu_scroll_list_saved_sel = 0;
 static short g_gtmenu_scroll_list_reserved = 0;
 int g_gtmenu_text_brightness_scale = 7;
 #if GT_LOCALE_WEST

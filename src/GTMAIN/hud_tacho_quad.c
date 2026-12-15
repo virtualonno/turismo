@@ -51,7 +51,7 @@ void init_tachometer(Tachometer *tach)
 struct TimBlock;
 int tim_upload_block(struct TimBlock *block, int xy, int wh);
 
-int load_tim_pixels(char *base, int vram_xy)
+static int load_tim_pixels(char *base, int vram_xy)
 {
     int *hdr = (int *)base;
     char *data = base + 8;

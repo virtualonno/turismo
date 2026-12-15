@@ -113,7 +113,7 @@ void engine_reverb_on(struct EngineSoundState *eng)
 
 extern struct EngineSampleBank *g_gtmain_car_engine_inst_ptr_1[];
 
-void init_car_engine(CarSlot *car, int bank)
+static void init_car_engine(CarSlot *car, int bank)
 {
     struct EngineSoundState *eng0;
     struct EngineSampleBank *inst;

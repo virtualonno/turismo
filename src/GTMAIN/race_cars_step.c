@@ -21,7 +21,7 @@ enum {
     VIB_DRIVER_P2 = 2
 };
 
-void update_car_vibration(CarSlot *car)
+static void update_car_vibration(CarSlot *car)
 {
     int driver;
     int port;

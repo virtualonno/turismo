@@ -277,7 +277,7 @@ asm("\t.globl\tk_gtmenu_vs_cancel_btn_box\nk_gtmenu_vs_cancel_btn_box = k_gtmenu
 #define VS_MC_ERRORS   k_gtmenu_vs_mc_error_labels
 #endif
 
-void vs_draw_card_error(short *menu, int row, int draw, ScreenRect *bounds)
+static void vs_draw_card_error(short *menu, int row, int draw, ScreenRect *bounds)
 {
     int heading = 0x70;
     int color = 0x7070;
@@ -363,8 +363,8 @@ void draw_start_choice(VsState *vs, int player, int ot)
 }
 
 /* One box per player: x0, y0, x1, y1. */
-short at_boxes[8] = { 273, 237 + PAL_Y_OFFSET, 353, 253 + PAL_Y_OFFSET, 273, 422 + PAL_Y_OFFSET, 353, 438 + PAL_Y_OFFSET };
-short mt_boxes[8] = { 353, 237 + PAL_Y_OFFSET, 433, 253 + PAL_Y_OFFSET, 353, 422 + PAL_Y_OFFSET, 433, 438 + PAL_Y_OFFSET };
+static short at_boxes[8] = { 273, 237 + PAL_Y_OFFSET, 353, 253 + PAL_Y_OFFSET, 273, 422 + PAL_Y_OFFSET, 353, 438 + PAL_Y_OFFSET };
+static short mt_boxes[8] = { 353, 237 + PAL_Y_OFFSET, 433, 253 + PAL_Y_OFFSET, 353, 422 + PAL_Y_OFFSET, 433, 438 + PAL_Y_OFFSET };
 
 void draw_transmission_choice(VsState *vs, int player, int ot, int steady)
 {
@@ -382,7 +382,7 @@ void draw_transmission_choice(VsState *vs, int player, int ot, int steady)
 
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
-void vs_draw_garage(VsState *vs, int player, int ot, struct MenuBounds *bounds)
+static void vs_draw_garage(VsState *vs, int player, int ot, struct MenuBounds *bounds)
 {
     char buf[128];
     int top;
@@ -407,7 +407,7 @@ void vs_draw_garage(VsState *vs, int player, int ot, struct MenuBounds *bounds)
 
 /* The VS screen's cursor bar over one player's garage row. */
 
-void vs_draw_cursor(VsState *vs, int player, int ot, struct MenuBounds *bounds, int brightness)
+static void vs_draw_cursor(VsState *vs, int player, int ot, struct MenuBounds *bounds, int brightness)
 {
     struct MenuBounds bar;
     int y;
@@ -442,9 +442,9 @@ extern int g_gtmenu_vs_panel_bounds_jp[];
 extern char *g_gtmenu_vs_mc_headings_jp[];
 extern char *g_gtmenu_vs_state_labels_jp[];
 #endif
-void vs_draw_card_error(short *menu, int row, int draw, ScreenRect *bounds);
+static void vs_draw_card_error(short *menu, int row, int draw, ScreenRect *bounds);
 
-void vs_draw_player(VsState *vs, int player, int ot)
+static void vs_draw_player(VsState *vs, int player, int ot)
 {
 #if GT_LOCALE_WEST
     struct MenuBounds *bounds = &((struct MenuBounds *)k_gtmenu_vs_player_boxes)[player];
@@ -494,7 +494,7 @@ void vs_draw_player(VsState *vs, int player, int ot)
 
 /* The VS screen's two player panels, drawn each frame. */
 
-void vs_draw_players(VsState *vs, int ot)
+static void vs_draw_players(VsState *vs, int ot)
 {
     menu_font_set_color(0x808080);
     menu_font_select(MENU_FONT_16);
@@ -505,7 +505,7 @@ void vs_draw_players(VsState *vs, int ot)
 
 /* The VS screen's draw event: counts down the input delay and draws the panels and the page. */
 
-void vs_screen_draw(VsState *vs, MenuEvent *event)
+static void vs_screen_draw(VsState *vs, MenuEvent *event)
 {
     if (event->type == MENU_EVENT_DRAW) {
         if (vs->input_delay != 0) {
@@ -519,9 +519,9 @@ void vs_screen_draw(VsState *vs, MenuEvent *event)
 /* The VS screen's memory-card reads, one player at a time, and its per-frame update. */
 
 void save_unpack_car_ids(GarageSave *save);
-void vs_card_failed(VsState *, int);
+static void vs_card_failed(VsState *, int);
 
-void vs_read_card(VsState *vs)
+static void vs_read_card(VsState *vs)
 {
     int player = vs->card;
     int state = vs->state[player];
@@ -590,7 +590,7 @@ void vs_read_card(VsState *vs)
     }
 }
 
-void vs_card_failed(VsState *vs, int status)
+static void vs_card_failed(VsState *vs, int status)
 {
     int player;
     int state;
@@ -625,7 +625,7 @@ done:
     mc_request_finish(&vs->request);
 }
 
-void vs_screen_update(VsState *vs)
+static void vs_screen_update(VsState *vs)
 {
     int status;
     int quit;
@@ -673,7 +673,7 @@ void vs_screen_update(VsState *vs)
 }
 
 /* Steps one player's 2P VS lobby state (garage scroll over 8 visible rows, AT/MT gear pick, card error retry, and course confirmation). */
-void vs_player_input(VsState *m, MenuEvent *evt, int player)
+static void vs_player_input(VsState *m, MenuEvent *evt, int player)
 {
     int type = evt->type;
     int cur = m->button[player];
@@ -812,7 +812,7 @@ void vs_player_input(VsState *m, MenuEvent *evt, int player)
 
 /* VS screen: pass a pad press or repeat to the player on that port once the input delay has run out. */
 
-void vs_screen_handle_pad(VsState *vs, MenuEvent *event)
+static void vs_screen_handle_pad(VsState *vs, MenuEvent *event)
 {
     int type;
 
@@ -846,7 +846,7 @@ void vs_set_selection(void)
     }
 }
 
-void vs_screen_event(int event)
+static void vs_screen_event(int event)
 {
     vs_screen_handle_pad(g_gtmenu_vs_state_ptr, (MenuEvent *)event);
     vs_screen_update(g_gtmenu_vs_state_ptr);
@@ -854,9 +854,9 @@ void vs_screen_event(int event)
 }
 
 struct VsState;
-void vs_start_battle(void);
+static void vs_start_battle(void);
 
-void vs_course_event(MenuEvent *event)
+static void vs_course_event(MenuEvent *event)
 {
     switch (event->type) {
     case MENU_EVENT_DRAW:
@@ -899,7 +899,7 @@ void vs_screen_open(void)
     g_gtmenu_vs_save_buf_ptr = heap_alloc(0xa000);
 }
 
-void vs_screen_free(void)
+static void vs_screen_free(void)
 {
     mc_request_finish((int)g_gtmenu_vs_state_ptr + 0x16);
     heap_free((void *)g_gtmenu_vs_state_ptr);
@@ -922,7 +922,7 @@ void vs_course_open(void)
 
 /* VS screen battle launch: copies chosen gear modes and starts 2P battle. */
 
-void vs_start_battle(void)
+static void vs_start_battle(void)
 {
     g_gtmenu_vs_state_ptr->garages[0].cars[g_gtmenu_vs_state_ptr->car_index[0]][93] = g_gtmenu_vs_state_ptr->transmission[0];
     g_gtmenu_vs_state_ptr->garages[1].cars[g_gtmenu_vs_state_ptr->car_index[1]][93] = g_gtmenu_vs_state_ptr->transmission[1];

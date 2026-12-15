@@ -99,7 +99,7 @@ void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 void matrix_mul(void *dst, void *lhs, void *rhs);
 void set_camera(RenderCtx *ctx, CameraPose *cam);
 
-int draw_rear_view_mirror(MirrorView *view)
+static int draw_rear_view_mirror(MirrorView *view)
 {
     MirrorCamera cam;
     short *vp;

@@ -54,7 +54,7 @@ void draw_sprite(TextureSprite *sprite, unsigned int *ot, int x, int y, int shad
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
-void draw_license_test_records(void *ot, int x, int y, int shade, int index, char *list, RecordEntry *entries)
+static void draw_license_test_records(void *ot, int x, int y, int shade, int index, char *list, RecordEntry *entries)
 {
     char text[256];
     int *names;

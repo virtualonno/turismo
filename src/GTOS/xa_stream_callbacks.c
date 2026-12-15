@@ -34,7 +34,7 @@ void xa_install_callbacks(void)
 }
 
 void cd_idle_sync_cb(unsigned char intr, int *result);
-int xa_stream_finish(void)
+static int xa_stream_finish(void)
 {
     CdSyncCallback((int)cd_idle_sync_cb);
     CdReadyCallback(0);
@@ -65,7 +65,7 @@ int xa_apply_filter(void)
     return 0xb;
 }
 
-int xa_pause_stop(void)
+static int xa_pause_stop(void)
 {
     xa_mute_and_pause();
     *(char *)&cd_pending_cmd = 9;
@@ -117,7 +117,7 @@ int xa_check_end(void *loc)
 
 void disc_check_reset(void);
 
-void xa_stream_on_error(unsigned char intr, int status)
+static void xa_stream_on_error(unsigned char intr, int status)
 {
     if (intr != 5) {
         return;

@@ -8,7 +8,7 @@
 
 extern int g_gtos_iso_cached_file_lba;
 void *g_gtmain_cd_sector_dest_ptr = 0;
-signed char g_gtos_iso_walk_state = ISO_WALK_IDLE;
+static signed char g_gtos_iso_walk_state = ISO_WALK_IDLE;
 
 int iso_dir_walk_sector_cb(void)
 {

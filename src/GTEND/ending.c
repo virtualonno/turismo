@@ -235,7 +235,7 @@ void ending_run(void)
 #define DRAW_TIMER_TARGET GTEND_DRAW_TIMER_TARGET
 
 static int s_gtend_draw_timer_pending = 0;
-int g_gtend_draw_timer_ticks = 0;
+static int g_gtend_draw_timer_ticks = 0;
 /* 4-byte zero word in .data after g_gtend_draw_timer_ticks across all three regional builds. */
 static int s_gtend_draw_timer_pad = 0;
 static int g_gtend_draw_timer_event;
@@ -247,7 +247,7 @@ static void frame_loop_draw_sync_noop(void)
 {
 }
 
-int draw_timer_handler(void)
+static int draw_timer_handler(void)
 {
     g_gtend_draw_timer_ticks += 1;
     disp_draw_ot(1);
@@ -256,7 +256,7 @@ int draw_timer_handler(void)
     return 0;
 }
 
-int draw_timer_start(void)
+static int draw_timer_start(void)
 {
     SetRCnt(RCntCNT2, DRAW_TIMER_TARGET, RCntMdINTR);
     ResetRCnt(RCntCNT2);

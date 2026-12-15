@@ -2,7 +2,7 @@
 #include "part_row_layout.h"
 
 /* Tests whether a part row's car id field holds the given car id. */
-unsigned char k_gtmenu_part_carid_offsets[24] = { PART_CAR_ID_OFFSETS };
+static unsigned char k_gtmenu_part_carid_offsets[24] = { PART_CAR_ID_OFFSETS };
 struct DbHdr;
 char *table_row(int table, int id, struct DbHdr *db);
 
@@ -14,7 +14,7 @@ static int part_row_matches_id(int car_id, int table, int id, void *db)
     return car_id == row_car_id;
 }
 
-unsigned char k_gtmenu_part_stage_offsets[24] = { PART_STAGE_OFFSETS };
+static unsigned char k_gtmenu_part_stage_offsets[24] = { PART_STAGE_OFFSETS };
 
 static int part_row_get_flag(int table_id, int id, struct DbHdr *db)
 {
@@ -25,7 +25,7 @@ static int part_row_get_flag(int table_id, int id, struct DbHdr *db)
 }
 
 /* Finds a part row's text keys: each part table keeps them at its own offset in the row. */
-unsigned char k_gtmenu_part_text_offsets[24] = { PART_TEXT_OFFSETS };
+static unsigned char k_gtmenu_part_text_offsets[24] = { PART_TEXT_OFFSETS };
 
 int part_row_get_name_ref(int table, int id, int db)
 {

@@ -424,7 +424,7 @@ int car_advance_check_wall(CarPhys *car, int *delta, int *out_remaining, int mod
     return hit;
 }
 
-void car_slide_along_wall(CarPhys *car, int *delta, int remaining, int mode)
+static void car_slide_along_wall(CarPhys *car, int *delta, int remaining, int mode)
 {
     int vx;
     int vz;

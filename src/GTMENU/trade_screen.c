@@ -72,11 +72,11 @@ int trade_buy_car(void)
     return 5;
 }
 
-struct TradePageBox g_trade_pair_0[2] = {
+static struct TradePageBox g_trade_pair_0[2] = {
     { 0x011e008b + PAL_PACKED_Y_OFFSET, 0x01870105 + PAL_PACKED_Y_OFFSET },
     { 0x011a0165 + PAL_PACKED_Y_OFFSET, 0x018801eb + PAL_PACKED_Y_OFFSET },
 };
-struct TradePageBox g_trade_pair_1[2] = {
+static struct TradePageBox g_trade_pair_1[2] = {
     { 0x01200101 + PAL_PACKED_Y_OFFSET, 0x01840171 + PAL_PACKED_Y_OFFSET },
     { 0x01200101 + PAL_PACKED_Y_OFFSET, 0x01840171 + PAL_PACKED_Y_OFFSET },
 };
@@ -94,7 +94,7 @@ static const char g_trade_htm_10[];
 static const char g_trade_htm_11[];
 static const char g_trade_htm_12[];
 static const char g_trade_htm_13[];
-struct TradePageEntry g_gtmenu_trade_page_table[15] = {
+static struct TradePageEntry g_gtmenu_trade_page_table[15] = {
     { (char *)g_trade_htm_0, g_trade_pair_0 },
     { (char *)g_trade_htm_0, g_trade_pair_0 },
     { (char *)g_trade_htm_1, g_trade_pair_0 },
@@ -111,7 +111,7 @@ struct TradePageEntry g_gtmenu_trade_page_table[15] = {
     { (char *)g_trade_htm_12, g_trade_pair_0 },
     { (char *)g_trade_htm_13, g_trade_pair_0 },
 };
-struct PulseState g_gtmenu_trade_pulse_state = { 5, 100, -1 };
+static struct PulseState g_gtmenu_trade_pulse_state = { 5, 100, -1 };
 
 void trade_draw_list_widget(int ot, PageWidget *element)
 {
@@ -204,9 +204,9 @@ void trade_draw_car_info(int ot)
 /* The trade screen's car list: up and down move the selection, triangle or square leave
  * the screen, circle or cross take the highlighted car. */
 
-void trade_set_page(int state);
+static void trade_set_page(int state);
 
-void trade_list_event(MenuEvent *event)
+static void trade_list_event(MenuEvent *event)
 {
     ScrollList *list;
     int type;
@@ -414,7 +414,7 @@ enum {
     TRADE_READ_IO_FAILED = 2
 };
 
-void trade_draw_page(int ot)
+static void trade_draw_page(int ot)
 {
     int page;
 
@@ -446,7 +446,7 @@ void trade_draw_page(int ot)
     }
 }
 
-void trade_draw(MenuEvent *event)
+static void trade_draw(MenuEvent *event)
 {
     short delay;
 
@@ -557,7 +557,7 @@ void trade_check_data(void)
 /* Trade screen: a choice box's pad press: left/right move the choice, circle/cross accept,
  * triangle/square cancel. */
 
-void trade_handle_choice_pad(MenuEvent *event, void (*adjust)(int), void (*accept)(void), void (*cancel)(void))
+static void trade_handle_choice_pad(MenuEvent *event, void (*adjust)(int), void (*accept)(void), void (*cancel)(void))
 {
     if (event->type == MENU_EVENT_PAD_PRESS) {
         if ((event->buttons & 0x80) != 0) {
@@ -576,7 +576,7 @@ void trade_handle_choice_pad(MenuEvent *event, void (*adjust)(int), void (*accep
 
 /* Trade screen: any face button plays the confirm sound and runs the given action. */
 
-int trade_handle_any_btn(MenuEvent *event, int (*action)(void))
+static int trade_handle_any_btn(MenuEvent *event, int (*action)(void))
 {
     int result;
 
@@ -651,21 +651,21 @@ static void trade_accept_continue(void)
     }
 }
 
-int trade_handle_any_btn(MenuEvent *event, int (*action)(void));
+static int trade_handle_any_btn(MenuEvent *event, int (*action)(void));
 
-int trade_event_full(int event)
+static int trade_event_full(int event)
 {
     return trade_handle_any_btn(event, (int)trade_close);
 }
 
-void trade_list_event(MenuEvent *event);
-void trade_handle_choice_pad(MenuEvent *event, void (*adjust)(int), void (*accept)(void), void (*cancel)(void));
+static void trade_list_event(MenuEvent *event);
+static void trade_handle_choice_pad(MenuEvent *event, void (*adjust)(int), void (*accept)(void), void (*cancel)(void));
 static void trade_accept_start(void);
 static void trade_accept_retry(void);
 static void trade_accept_buy(void);
 static void trade_cancel_buy(void);
 static void trade_accept_continue(void);
-int trade_event_full(int event);
+static int trade_event_full(int event);
 
 enum {
     TRADE_ST_START = 0,
@@ -685,7 +685,7 @@ enum {
     TRADE_ST_NO_CARS = 14
 };
 
-void trade_update_state(MenuEvent *event)
+static void trade_update_state(MenuEvent *event)
 {
     if (trade_state.delay == 0) {
         switch (trade_state.state) {
@@ -736,7 +736,7 @@ void trade_update_state(MenuEvent *event)
 
 void load_menu_page(char *page_name);
 
-void trade_set_page(int state)
+static void trade_set_page(int state)
 {
     struct TradePageEntry *page;
 
@@ -749,17 +749,17 @@ void trade_set_page(int state)
     load_menu_page(page->name);
 }
 
-void trade_draw(MenuEvent *event);
-void trade_update_state(MenuEvent *event);
+static void trade_draw(MenuEvent *event);
+static void trade_update_state(MenuEvent *event);
 
-void trade_event(int event)
+static void trade_event(int event)
 {
     trade_poll_card();
     trade_update_state(event);
     trade_draw(event);
 }
 
-void trade_open(void)
+static void trade_open(void)
 {
     unsigned short prev;
 

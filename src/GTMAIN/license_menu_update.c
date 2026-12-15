@@ -12,11 +12,11 @@ extern struct ScrollMenu g_gtmain_license_session_menu;
 extern char g_gtmain_quick_menu_state[];
 extern struct GTScreenDescriptor g_gtmain_license_records_screen;
 extern struct GTScreenDescriptor memcard_screen;
-void license_menu_car_preview(int ot, int x, int y);
+static void license_menu_car_preview(int ot, int x, int y);
 
 asm("\t.extern\tg_gtmain_license_records_screen, 28\n");
 
-void license_menu_car_preview(int ot, int x, int y)
+static void license_menu_car_preview(int ot, int x, int y)
 {
     menu_bgm_poll();
     draw_car_preview(ot, x + 0xa0, y + 0x88, -512, 0x208, 0, 2, 1);

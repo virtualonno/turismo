@@ -50,8 +50,8 @@ enum {
     MC_FSM_WRITE_RAW = 10
 };
 
-unsigned short g_gtmenu_mc_active_channel = 0;
-unsigned short g_gtmenu_mc_fsm_state = 0;
+static unsigned short g_gtmenu_mc_active_channel = 0;
+static unsigned short g_gtmenu_mc_fsm_state = 0;
 unsigned short g_mc_port_state = 3;
 
 static unsigned short g_gtmenu_mc_loaded_flag = 0;

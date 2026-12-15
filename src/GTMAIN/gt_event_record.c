@@ -67,22 +67,22 @@ extern char *g_gtmain_gv300_enduro_cars[];
 extern int g_gtmain_ssr11_enduro_purses[18];
 extern char *g_gtmain_ssr11_enduro_cars[];
 
-int g_gtmain_ff_cup_target_times[3] = GT_FF_CUP_TARGET_TIMES_INIT;
-int g_gtmain_fr_cup_target_times[3] = GT_FR_CUP_TARGET_TIMES_INIT;
-int g_gtmain_4wd_cup_target_times[3] = GT_4WD_CUP_TARGET_TIMES_INIT;
-int g_gtmain_normal_cup_target_times[5] = GT_NORMAL_CUP_TARGET_TIMES_INIT;
-int g_gtmain_tuned_cup_target_times[5] = GT_TUNED_CUP_TARGET_TIMES_INIT;
-int g_gtmain_lightweight_cup_target_times[3] = GT_LIGHTWEIGHT_CUP_TARGET_TIMES_INIT;
-int g_gtmain_us_jp_cup_target_times[5] = GT_US_JP_CUP_TARGET_TIMES_INIT;
-int g_gtmain_uk_jp_cup_target_times[5] = GT_UK_JP_CUP_TARGET_TIMES_INIT;
-int g_gtmain_uk_us_cup_target_times[5] = GT_UK_US_CUP_TARGET_TIMES_INIT;
-int g_gtmain_mega_speed_target_times[3] = GT_MEGA_SPEED_TARGET_TIMES_INIT;
-int g_gtmain_sunday_cup_target_times[3] = GT_SUNDAY_CUP_TARGET_TIMES_INIT;
-int g_gtmain_clubman_cup_target_times[3] = GT_CLUBMAN_CUP_TARGET_TIMES_INIT;
-int g_gtmain_gt_cup_target_times[4] = GT_GT_CUP_TARGET_TIMES_INIT;
-int g_gtmain_world_enduro_spot_times[14] = GT_WORLD_ENDURO_SPOT_TIMES_INIT;
+static int g_gtmain_ff_cup_target_times[3] = GT_FF_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_fr_cup_target_times[3] = GT_FR_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_4wd_cup_target_times[3] = GT_4WD_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_normal_cup_target_times[5] = GT_NORMAL_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_tuned_cup_target_times[5] = GT_TUNED_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_lightweight_cup_target_times[3] = GT_LIGHTWEIGHT_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_us_jp_cup_target_times[5] = GT_US_JP_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_uk_jp_cup_target_times[5] = GT_UK_JP_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_uk_us_cup_target_times[5] = GT_UK_US_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_mega_speed_target_times[3] = GT_MEGA_SPEED_TARGET_TIMES_INIT;
+static int g_gtmain_sunday_cup_target_times[3] = GT_SUNDAY_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_clubman_cup_target_times[3] = GT_CLUBMAN_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_gt_cup_target_times[4] = GT_GT_CUP_TARGET_TIMES_INIT;
+static int g_gtmain_world_enduro_spot_times[14] = GT_WORLD_ENDURO_SPOT_TIMES_INIT;
 
-ChampionshipEvent g_gtmain_champ_event_table[22] = {
+static ChampionshipEvent g_gtmain_champ_event_table[22] = {
     {
         &g_gtmain_megaspeed_sunday_courses[4],
         g_gtmain_sunday_cup_purse,

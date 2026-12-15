@@ -6,7 +6,7 @@
 
 int tim_upload_block(struct TimBlock *block, int xy, int wh);
 
-unsigned char *load_tim_image_skip(unsigned char *tim, int xy)
+static unsigned char *load_tim_image_skip(unsigned char *tim, int xy)
 {
     TimFile *file = (TimFile *)tim;
     TimBlock *block = &file->first;

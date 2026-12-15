@@ -283,7 +283,7 @@ extern char g_gtos_localized_course_str_buf[];
 extern char g_gtos_loc_strings_buf[];
 #endif
 
-void arcade_load_assets(void)
+static void arcade_load_assets(void)
 {
     short xs[3] = { 864, 864, 832 };
     short ys[3] = { 256, 344, 384 };
@@ -570,7 +570,7 @@ static void arcade_setup_race(void)
 extern char g_gtos_quick_arcade_screen[];
 
 static void arcade_load_seq_bank(void);
-void arcade_load_assets(void);
+static void arcade_load_assets(void);
 static void arcade_setup_race(void);
 
 enum {

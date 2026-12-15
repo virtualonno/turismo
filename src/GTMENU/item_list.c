@@ -40,7 +40,7 @@ void item_list_clear(ItemList *list)
     item_list_init(list);
 }
 
-void item_list_append(ItemList *list, ItemNode *node)
+static void item_list_append(ItemList *list, ItemNode *node)
 {
     if (list->head != 0 && list->tail != 0) {
         node->prev = list->tail;
@@ -53,7 +53,7 @@ void item_list_append(ItemList *list, ItemNode *node)
     list->count++;
 }
 
-int item_list_alloc_node(void)
+static int item_list_alloc_node(void)
 {
     int node;
 
@@ -523,7 +523,7 @@ void part_list_populate(signed char unused0, signed char unused1, int part_type)
 
 /* A car list's node by position: copied to g_gtmenu_car_list_item_copy, which is returned (0 when the list is shorter). */
 
-int item_list_get_node(ItemList *list, int index)
+static int item_list_get_node(ItemList *list, int index)
 {
     ItemNode *node;
     int i;
@@ -774,7 +774,7 @@ int garage_get_current_car(void)
     return cur_car;
 }
 
-int item_list_get_node(ItemList *list, int index);
+static int item_list_get_node(ItemList *list, int index);
 int item_list_primary(void);
 int carinfo_open_list(CarListItem *item, int return_page);
 

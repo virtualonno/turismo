@@ -40,8 +40,8 @@ struct RectList {
     int count;
     struct MenuBoundingRect rect[1];
 };
-int page_widget_rect_count_eu(void);
-int page_widget_fill_rects(struct MenuBoundingRect *rects, int start);
+static int page_widget_rect_count_eu(void);
+static int page_widget_fill_rects(struct MenuBoundingRect *rects, int start);
 void set_cursor_rect_list(struct CursorRectListBuf *rect_list);
 struct MenuBoundingRect circle_to_bounding_rect(int pt, int r);
 
@@ -105,7 +105,7 @@ extern int g_gtmenu_press_button_blink_timer;
 int menu_font_measure_text(int unused_mode, char *text);
 void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
-void draw_press_button(int ot)
+static void draw_press_button(int ot)
 {
     char *msg = "Press Button";
     int w = menu_font_measure_text(0, msg);
@@ -125,7 +125,7 @@ void draw_press_button(int ot)
 
 void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
-void draw_pal_letterbox(int ot)
+static void draw_pal_letterbox(int ot)
 {
     ScreenRect r;
     ScreenRect top_bar;
@@ -147,7 +147,7 @@ void draw_pal_letterbox(int ot)
 
 /* A new page widget of the given type over a box; its scroll list and link start empty. */
 
-PageWidget *page_widget_alloc(int type, PageWidgetBox *box)
+static PageWidget *page_widget_alloc(int type, PageWidgetBox *box)
 {
     PageWidget *widget = heap_alloc(sizeof(PageWidget));
 
@@ -231,8 +231,8 @@ int page_widget_type_from_name(char *name)
 
 static PageWidgetList g_gtmenu_widget_list;
 void trade_list_draw(int ot, PageWidget *element);
-void draw_press_button(int ot);
-void draw_pal_letterbox(int ot);
+static void draw_press_button(int ot);
+static void draw_pal_letterbox(int ot);
 void draw_game_day(int ot);
 
 void list_menu_draw(int ot, PageWidget *widget);
@@ -417,7 +417,7 @@ void page_widgets_reset(void)
     g_gtmenu_widget_list.hovered = 0;
 }
 
-PageWidget *page_widget_alloc(int type, PageWidgetBox *box);
+static PageWidget *page_widget_alloc(int type, PageWidgetBox *box);
 
 void page_widgets_append(int widget_type, PageWidgetBox *widget_box)
 {
@@ -562,12 +562,12 @@ static int page_widget_check_active(struct PageWidgetState *widget)
     return active;
 }
 
-int page_widget_rect_count_eu(void)
+static int page_widget_rect_count_eu(void)
 {
     return 0;
 }
 
-int page_widget_fill_rects(struct MenuBoundingRect *rects, int start)
+static int page_widget_fill_rects(struct MenuBoundingRect *rects, int start)
 {
     return 0;
 }

@@ -152,7 +152,7 @@ static int count_link_areas_gtmenu(void)
 
 /* MDEC still-image loader and input-done callback for menu screens. */
 
-void mdec_in_done_cb(void)
+static void mdec_in_done_cb(void)
 {
     DecDCTinCallback(0);
     DecDCToutSync(0);

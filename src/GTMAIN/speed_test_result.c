@@ -323,7 +323,7 @@ struct KbState;
 extern struct KbState name_entry_keyboard;
 #endif
 
-int name_entry_draw(int ot, int x, int y, int fb_y, int shade)
+static int name_entry_draw(int ot, int x, int y, int fb_y, int shade)
 {
     keyboard_draw(ot, &name_entry_keyboard, x + 0x20, y + 0x38, shade);
     return 0;
@@ -398,7 +398,7 @@ struct GTScreenDescriptor speed_test_results_screen = {
     speed_test_result_update, speed_test_result_draw, speed_test_result_init, menu_screen_noop, 22,
 };
 
-int name_entry_draw(int, int, int, int, int);
+static int name_entry_draw(int, int, int, int, int);
 struct GTScreenDescriptor name_entry_screen = {
     0x200,
 #if GT_LOCALE_WEST

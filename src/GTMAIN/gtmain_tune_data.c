@@ -138,20 +138,20 @@ TuneMenuSpriteInfo g_gtmain_tune_part_preview_sprites[12] = {
     { 0x01, 0x18, { 0x50, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0x00500050, 0x7c1c0050 },
     { 0x01, 0x18, { 0xa0, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0x00500050, 0x7c1c00a0 },
 };
-unsigned char g_tune_cursor_order[12] = { 0x00, 0x01, 0x20, 0x02, 0x03, 0x20, 0x06, 0x07, 0x20, 0x08, 0x09, 0x20 };
+static unsigned char g_tune_cursor_order[12] = { 0x00, 0x01, 0x20, 0x02, 0x03, 0x20, 0x06, 0x07, 0x20, 0x08, 0x09, 0x20 };
 struct TuneCursorHeader g_gtmain_change_parts_group_cursor = { 0x00000404, g_tune_cursor_order, &g_gtmain_tuning_digit_and_cursor_sprites[11], 0x00000020, 0x00000000 };
 #include "tune_suspension_slots.inc"
 struct TuneGroupMenu g_tune_group_0 = { 6, g_gtmain_tune_suspension_links, (char *)k_gt_tune_group_suspension, g_tune_empty, g_tune_empty, 0xfce48406 };
-char *g_tune_help_0[6] = { (char *)k_gt_tune_cur_tires, (char *)k_gt_tune_cur_brake_type, (char *)k_gt_tune_cur_brake_controller, (char *)k_gt_tune_cur_suspension_type, (char *)k_gt_tune_cur_stabilizers, (char *)k_gt_tune_cur_stabilizers };
+static char *g_tune_help_0[6] = { (char *)k_gt_tune_cur_tires, (char *)k_gt_tune_cur_brake_type, (char *)k_gt_tune_cur_brake_controller, (char *)k_gt_tune_cur_suspension_type, (char *)k_gt_tune_cur_stabilizers, (char *)k_gt_tune_cur_stabilizers };
 #include "tune_engine_slots.inc"
 struct TuneGroupMenu g_tune_group_1 = { 3, g_gtmain_tune_engine_links, (char *)k_gt_tune_group_engine, g_tune_empty, g_tune_empty, 0x006cfc03 };
-char *g_tune_help_1[3] = { (char *)k_gt_tune_cur_computer, (char *)k_gt_tune_cur_turbine_type, (char *)k_gt_tune_cur_na_tuning };
+static char *g_tune_help_1[3] = { (char *)k_gt_tune_cur_computer, (char *)k_gt_tune_cur_turbine_type, (char *)k_gt_tune_cur_na_tuning };
 #include "tune_drivetrain_slots.inc"
 struct TuneGroupMenu g_tune_group_2 = { 4, g_gtmain_tune_drivetrain_links, (char *)k_gt_tune_group_drivetrain, g_tune_empty, g_tune_empty, 0x00f4fc04 };
-char *g_tune_help_2[4] = { (char *)k_gt_tune_cur_gear_type, (char *)k_gt_tune_cur_flywheel, (char *)k_gt_tune_cur_clutch, (char *)k_gt_tune_cur_drive_shaft };
+static char *g_tune_help_2[4] = { (char *)k_gt_tune_cur_gear_type, (char *)k_gt_tune_cur_flywheel, (char *)k_gt_tune_cur_clutch, (char *)k_gt_tune_cur_drive_shaft };
 #include "tune_aspiration_slots.inc"
 struct TuneGroupMenu g_tune_group_3 = { 2, g_gtmain_tune_aspiration_links, (char *)k_gt_tune_group_aspiration, g_tune_empty, g_tune_empty, 0x6ccc0002 };
-char *g_tune_help_3[2] = { (char *)k_gt_tune_cur_muffler, (char *)k_gt_tune_cur_intercooler };
+static char *g_tune_help_3[2] = { (char *)k_gt_tune_cur_muffler, (char *)k_gt_tune_cur_intercooler };
 char **k_gtmain_tune_group_help_tables[4] = { g_tune_help_0, g_tune_help_1, g_tune_help_2, g_tune_help_3 };
 #define TUNE_DESCRIPTION(index) g_tune_desc_##index
 #include "tune_options.inc"

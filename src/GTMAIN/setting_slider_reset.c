@@ -829,7 +829,7 @@ struct ScrollMenuItem arcade_main_items[6] = {
 #endif
 };
 static struct ScrollMenu arcade_main_menu = { 6, 0, 6, 4, arcade_main_items, 0, 22, 4, 1, 0 };
-struct ScrollMenuItem arcade_maker_items[10] = {
+static struct ScrollMenuItem arcade_maker_items[10] = {
     { 2, 0, &arcade_tiles[0] }, { 2, 0, &arcade_tiles[1] }, { 2, 0, &arcade_tiles[2] },
     { 2, 0, &arcade_tiles[3] }, { 2, 0, &arcade_tiles[4] }, { 2, 0, &arcade_tiles[5] },
     { 2, 0, &arcade_tiles[6] }, { 2, 0, &arcade_tiles[7] },
@@ -907,7 +907,7 @@ struct ArcadeCourseItem arcade_course_items_hifi[3] = {
 #endif
 };
 static struct ArcadeCourseMenu arcade_course_menu_hifi = { 3, 0, 0, 1, 16, arcade_course_items_hifi, 0 };
-struct ScrollMenuItem arcade_maker_panel_items[10] = {
+static struct ScrollMenuItem arcade_maker_panel_items[10] = {
     { 3, 96, &arcade_tiles[0] }, { 3, 96, &arcade_tiles[1] }, { 3, 96, &arcade_tiles[2] },
     { 3, 96, &arcade_tiles[3] }, { 3, 96, &arcade_tiles[4] }, { 3, 96, &arcade_tiles[5] },
     { 3, 96, &arcade_tiles[6] }, { 3, 96, &arcade_tiles[7] },

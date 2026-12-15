@@ -677,7 +677,7 @@ char *page_id_to_name(int id)
     return 0;
 }
 
-int page_id_to_subkind(int id)
+static int page_id_to_subkind(int id)
 {
     int i;
 
@@ -688,7 +688,7 @@ int page_id_to_subkind(int id)
     }
 }
 
-int page_id_to_maker_id(int id)
+static int page_id_to_maker_id(int id)
 {
     int i;
 

@@ -7,7 +7,7 @@
 struct EngineTurboBoostParams;
 int engine_calc_turbo_boost(struct EngineTurboBoostParams *p, short a, short b);
 
-int eval_turbo_boost_clamped(EngineCurve *eng, short rpm0, short rpm1)
+static int eval_turbo_boost_clamped(EngineCurve *eng, short rpm0, short rpm1)
 {
     int boost = engine_calc_turbo_boost(eng, rpm0, rpm1);
     int limit = eng->boost_limit + 4096;

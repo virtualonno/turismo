@@ -202,7 +202,7 @@ struct CarPedalCtrl {
     short throttle;
 };
 
-void car_set_pedal_levels(CarPhys *car, struct CarPedalCtrl *ctrl)
+static void car_set_pedal_levels(CarPhys *car, struct CarPedalCtrl *ctrl)
 {
     int value;
     int level;
@@ -238,7 +238,7 @@ void car_set_pedal_levels(CarPhys *car, struct CarPedalCtrl *ctrl)
     }
 }
 
-void car_set_ai_pedal_flags(CarPhys *car)
+static void car_set_ai_pedal_flags(CarPhys *car)
 {
     int throttle_pedal;
     int brake_pedal;
@@ -256,7 +256,7 @@ void car_set_ai_pedal_flags(CarPhys *car)
 
 /* Clears a car's packed pedal levels (drive mode 4 in update_car_physics). */
 
-void car_clear_pedal_flags(CarPhys *car)
+static void car_clear_pedal_flags(CarPhys *car)
 {
     car->pedal_levels = 0;
 }

@@ -18,7 +18,7 @@ extern void (*g_gtmenu_confirm_prev_handler)(MenuEvent *);
 
 void page_open_carinfo(int page_id);
 
-void confirm_close(void)
+static void confirm_close(void)
 {
     confirm_active = 0;
     g_gtmenu_active_event_handler = g_gtmenu_confirm_prev_handler;

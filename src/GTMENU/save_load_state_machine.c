@@ -181,7 +181,7 @@ struct SaveLoadCursorView {
 extern struct SaveLoadCursorView g_gtmenu_saveload_cursor;
 extern int g_gtmenu_saveload_mode;
 
-void save_load_handle_card_status_gtmenu(int card_status, int next_page, int next_cursor)
+static void save_load_handle_card_status_gtmenu(int card_status, int next_page, int next_cursor)
 {
     switch (card_status) {
     case MC_STATUS_NO_CARD:
@@ -299,7 +299,7 @@ struct SaveIconHeader {
     unsigned char title[64];
 };
 
-void save_load_build_save_data(void)
+static void save_load_build_save_data(void)
 {
     const unsigned char *title = (const unsigned char *)MC_GAME_DATA_TITLE_STR;
     unsigned char *save = (unsigned char *)g_gtmenu_saveload_buf_ptr;
@@ -400,7 +400,7 @@ void save_load_start_check(void)
     save_load_set_page_gtmenu(1);
 }
 
-void save_load_handle_io_result_gtmenu(int io_result)
+static void save_load_handle_io_result_gtmenu(int io_result)
 {
     int next_page;
     switch (io_result) {
@@ -420,9 +420,9 @@ void save_load_handle_io_result_gtmenu(int io_result)
     save_load_set_page_gtmenu(next_page);
 }
 
-const char k_gtmenu_mc_save_filename[20] = SAVE_PRODUCT_CODE;
+static const char k_gtmenu_mc_save_filename[20] = SAVE_PRODUCT_CODE;
 void save_load_goto_slot_select(void);
-void save_load_build_save_data(void);
+static void save_load_build_save_data(void);
 
 void save_load_confirm_action(void)
 {

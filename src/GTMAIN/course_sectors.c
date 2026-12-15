@@ -116,7 +116,7 @@ static void course_sector_normal(int sector, int *x, int *z, int *y)
 }
 
 struct WallIntersectCourseMap;
-void intersect_course_walls(struct WallProbe *quads, struct WallIntersectCourseMap *map);
+static void intersect_course_walls(struct WallProbe *quads, struct WallIntersectCourseMap *map);
 
 void probe_track_walls(int index, struct WallProbe *probes)
 {
@@ -201,7 +201,7 @@ typedef struct WallIntersectCourseMap {
     CourseWallVertex *verts;
 } WallIntersectCourseMap;
 
-void intersect_course_walls(WallProbe *quads, WallIntersectCourseMap *map)
+static void intersect_course_walls(WallProbe *quads, WallIntersectCourseMap *map)
 {
     CourseWallEdgeList *wl;
     int count;
@@ -419,7 +419,7 @@ typedef struct {
     unsigned short tailBCount;
 } ListLayout;
 
-unsigned char k_gtmain_course_prim_list_strides[8] = { 12, 12, 20, 24, 12, 12, 20, 24 };
+static unsigned char k_gtmain_course_prim_list_strides[8] = { 12, 12, 20, 24, 12, 12, 20, 24 };
 
 char *course_fixup_block_mesh(char *p)
 {
@@ -460,7 +460,7 @@ typedef struct {
 } ListOffsets;
 
 
-unsigned int *course_fixup_surface_grid(ListBlock *block, ListOffsets *offsets)
+static unsigned int *course_fixup_surface_grid(ListBlock *block, ListOffsets *offsets)
 {
     unsigned int *entry = block->entries;
     int i;
@@ -502,7 +502,7 @@ typedef struct {
     CourseBlockNode *nodes[1];
 } CourseBlockTable;
 
-int course_fixup_blocks(CourseBlockTable *m)
+static int course_fixup_blocks(CourseBlockTable *m)
 {
     int i;
     int n = m->count;

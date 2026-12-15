@@ -183,7 +183,7 @@ static inline int offset_left(int x, int dx)
 }
 
 /* Draws the active steering input badge (D-pad, left/right DualShock stick, or neGcon twist) with callout lines to the controller diagram. */
-void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int alpha, int mode, int shade, int right)
+static void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int alpha, int mode, int shade, int right)
 {
     ScreenRect line;
 
@@ -309,7 +309,7 @@ void pad_draw_steer_binding(int binding, int list, int x, int y, int top, int al
     }
 }
 
-void pad_draw_analog_callout(int kind, int list, int x, int y, int top, int shade, int enabled, int right)
+static void pad_draw_analog_callout(int kind, int list, int x, int y, int top, int shade, int enabled, int right)
 {
     ScreenRect line;
     short coord0, coord1;

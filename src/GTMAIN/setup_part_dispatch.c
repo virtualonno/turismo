@@ -50,10 +50,10 @@ int setup_load_turbo(void)
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
     index = *(unsigned short *)((unsigned char *)car + partOff) - 1;
     if (index >= 0) {
-        ((unsigned char *)setup_engine_items)[0] &= 0x1f;
+        setup_engine_items->flags &= 0x1f;
         value = car->wastegate - parts[index].wastegate_range.min + 1;
     } else {
-        ((unsigned char *)setup_engine_items)[0] |= 0x20;
+        setup_engine_items->flags |= 0x20;
     }
     g_gtmain_setup_boost_value = value;
     return 2;

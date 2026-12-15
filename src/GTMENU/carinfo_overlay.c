@@ -22,11 +22,11 @@ static char g_gtmenu_carinfo_color_names[16 * 64];
 static GarageCar carinfo_car;
 static struct CarPreviewViewportRect g_gtmenu_carinfo_model_rect;
 
-const char k_gtmenu_drivetrain_rr_str[4] = "RR";
-const char k_gtmenu_drivetrain_mr_str[4] = "MR";
-const char k_gtmenu_drivetrain_4wd_str[4] = "4WD";
-const char k_gtmenu_drivetrain_ff_str[4] = "FF";
-const char k_gtmenu_drivetrain_fr_str[4] = "FR";
+static const char k_gtmenu_drivetrain_rr_str[4] = "RR";
+static const char k_gtmenu_drivetrain_mr_str[4] = "MR";
+static const char k_gtmenu_drivetrain_4wd_str[4] = "4WD";
+static const char k_gtmenu_drivetrain_ff_str[4] = "FF";
+static const char k_gtmenu_drivetrain_fr_str[4] = "FR";
 extern char *drive_type_names[5];
 extern int carinfo_blink_timer;
 extern short g_gtmenu_carinfo_car_weight;
@@ -202,7 +202,7 @@ void menu_default_event(MenuEvent *event);
 char *page_id_to_name(int id);
 void load_menu_page(char *page_name);
 
-void carinfo_close(void)
+static void carinfo_close(void)
 {
     short page = carinfo_return_page;
     short prev;
@@ -226,7 +226,7 @@ void carinfo_leave(void)
 
 /* Car-info screen: carry out a CARINFO_* page command. */
 
-void carinfo_close(void);
+static void carinfo_close(void);
 void car_preview_next_color_gtmenu(int car_slot);
 void confirm_open(int kind, int subject_text, int return_page, int subject_kind);
 
@@ -289,10 +289,10 @@ int carinfo_command(void)
     return handled;
 }
 
-void carinfo_draw(int ot);
+static void carinfo_draw(int ot);
 void draw_game_day(int ot);
 
-void carinfo_event(MenuEvent *event)
+static void carinfo_event(MenuEvent *event)
 {
     switch (event->type) {
     case MENU_EVENT_DRAW:
@@ -343,7 +343,7 @@ int carinfo_is_active(void)
 
 void car_preview_set_viewport(unsigned short *viewport);
 
-void carinfo_draw(int ot)
+static void carinfo_draw(int ot)
 {
     PackedScreenBox view = { (PackedScreenPoint){{150, 55}}, (PackedScreenPoint){{458, 242}} };
 #if GT_LOCALE_WEST
@@ -402,7 +402,7 @@ char *drive_type_names[5] = {
 };
 int carinfo_blink_timer = 0;   /* frames, 0..55 */
 void page_open_carinfo(int page_id);
-void carinfo_event(MenuEvent *event);
+static void carinfo_event(MenuEvent *event);
 #if GT_LOCALE_WEST
 int carinfo_more_unavailable(const char *name);
 #endif

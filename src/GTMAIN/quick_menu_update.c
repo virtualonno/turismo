@@ -13,10 +13,10 @@
 #endif
 
 extern char g_gtmain_session_settings[];
-void quick_menu_car_preview(int, int, int);
+static void quick_menu_car_preview(int, int, int);
 #define MENU_PREVIEW_CALLBACK quick_menu_car_preview
 
-void quick_menu_car_preview(int ot, int x, int y)
+static void quick_menu_car_preview(int ot, int x, int y)
 {
     menu_bgm_poll();
     draw_car_preview(ot, x + 0xa0, y + 0x88, -512, 0x208, 0, 2, 1);
@@ -313,7 +313,7 @@ int course_ranking_update(void)
     return ret;
 }
 
-void draw_course_ranking(void *ot, int x, int y, int bright, int course, ScrollMenuLayout *layout, struct TimeRecord *ranks, char **courses, int highlight)
+static void draw_course_ranking(void *ot, int x, int y, int bright, int course, ScrollMenuLayout *layout, struct TimeRecord *ranks, char **courses, int highlight)
 {
     char *title;
     int i;
@@ -592,6 +592,7 @@ int time_records_update(void)
 
 /* One record time row: a rule in the row colour, its label and the record entry's time. */
 #include "box.h"
+#include "gtmain_menu_work_area.h"
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 typedef struct TimeEntry {
@@ -600,7 +601,7 @@ typedef struct TimeEntry {
     unsigned short flags;
 } TimeEntry;
 
-void draw_record_time(int layer, int x, int y, int fade, TimeEntry *entry, const char *label, int colour)
+static void draw_record_time(int layer, int x, int y, int fade, TimeEntry *entry, const char *label, int colour)
 {
     Box box;
     Box bounds;
@@ -629,7 +630,7 @@ void draw_record_time(int layer, int x, int y, int fade, TimeEntry *entry, const
 extern char g_gtmain_str_total_time_2[];
 #endif
 struct TimeEntry;
-void draw_record_time(int layer, int x, int y, int fade, struct TimeEntry *entry, const char *label, int colour);
+static void draw_record_time(int layer, int x, int y, int fade, struct TimeEntry *entry, const char *label, int colour);
 
 void draw_course_times(int layer, int x, int y, int fade, int course, char *records, int selected)
 {
@@ -695,12 +696,6 @@ int time_records_draw(int layer, int x, int y, int state, int alpha)
 
 /* Init of the Records screen showing course times: the course grid over the Time Trial or GT HiFi records. */
 
-struct TimeRecordsWork {
-    unsigned char pad_5[4];
-    void *records;
-    unsigned char pad_3[520 - 8];
-    struct RecordsTabBarItem items[21];
-};
 extern unsigned char g_gtmain_course_time_records_primary[];
 
 int time_records_init(void)
@@ -708,7 +703,7 @@ int time_records_init(void)
     int count = 21;
     int i;
     struct QuickMenuState *state = (struct QuickMenuState *)g_gtmain_quick_menu_state;
-    struct TimeRecordsWork *work = (struct TimeRecordsWork *)g_gtmain_menu_work_area;
+    struct GtmainMenuWorkArea *work = (struct GtmainMenuWorkArea *)g_gtmain_menu_work_area;
     struct LicenseRecordsTabBar *menu = &frontend_grid_state;
     work->records = g_gtmain_course_time_records_primary;
     if (state->kind == 9) {
@@ -926,7 +921,7 @@ int quick_menu_championship(int can_replay, int has_next_session)
 extern char k_gtmain_qm_challenge_actions[];
 extern struct GTScreenDescriptor g_gtmain_qm_challenge_screen;
 
-int quick_menu_challenge(int can_replay, int kind, int title, int records_title)
+static int quick_menu_challenge(int can_replay, int kind, int title, int records_title)
 {
     ((struct GTScreenDescriptor *)(char *)&g_gtmain_qm_challenge_screen)->title = (char *)title;
     ((struct GTScreenDescriptor *)(char *)&g_gtmain_challenge_records_screen)->title = (char *)records_title;

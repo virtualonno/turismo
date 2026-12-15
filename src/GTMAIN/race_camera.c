@@ -42,8 +42,8 @@ static SVECTOR g_gtmain_intro_cam_angles_b[3] = {
     { 0, 0, 0, 0 },
     { 0, 2048, 0, 0 },
 };
-int g_gtmain_intro_cam_segment_frames_a[2] = GT_INTRO_CAM_FRAMES_A_INIT;
-int g_gtmain_intro_cam_segment_frames_b[2] = GT_INTRO_CAM_FRAMES_B_INIT;
+static int g_gtmain_intro_cam_segment_frames_a[2] = GT_INTRO_CAM_FRAMES_A_INIT;
+static int g_gtmain_intro_cam_segment_frames_b[2] = GT_INTRO_CAM_FRAMES_B_INIT;
 #if GT_LOCALE_WEST
 extern unsigned char g_gtmain_west_camera_preset;
 #else
@@ -336,7 +336,7 @@ static CamPreset k_gtmain_replay_cam_presets[6] = {
     { 0, 0, { 0x18000, 0x8000, 0 } },
 };
 
-void camera_update_replay_angle(char *cam)
+static void camera_update_replay_angle(char *cam)
 {
     camera_place_car_angle(cam, ((RaceCamera *)cam)->replay_angle, 164);
 }
@@ -357,7 +357,7 @@ extern int g_gtmain_session_camera_setting;
 
 void camera_cycle_car(RaceCamera *cam, int buttons);
 
-void camera_update_driver(RaceCamera *cam)
+static void camera_update_driver(RaceCamera *cam)
 {
     PlayerPad *pad;
     int replay;
@@ -439,7 +439,7 @@ void camera_update_driver(RaceCamera *cam)
 
 /* The race camera's countdown update: car_mode drops to 0 once fewer than two countdown seconds remain. */
 
-void camera_update_countdown(RaceCamera *cam)
+static void camera_update_countdown(RaceCamera *cam)
 {
     if (start_countdown_seconds < 2) {
         cam->car_mode = 0;
@@ -448,7 +448,7 @@ void camera_update_countdown(RaceCamera *cam)
 }
 
 /* Camera mode 2: circles the followed car, turning 16 angle units a frame. */
-void camera_orbit_car(RaceCamera *cam)
+static void camera_orbit_car(RaceCamera *cam)
 {
     CarSlot *car;
     unsigned short yaw;

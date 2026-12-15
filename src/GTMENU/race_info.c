@@ -27,7 +27,7 @@ void race_info_close(void)
     load_menu_page(page_name);
 }
 
-void race_info_restore_handler(void)
+static void race_info_restore_handler(void)
 {
     g_gtmenu_active_event_handler = g_gtmenu_race_info_prev_handler;
 }
@@ -300,7 +300,7 @@ void race_info_draw(int ot)
 
 /* The race-info screen's event handler: draw, or close on triangle/square and act on circle/cross. */
 
-void race_info_event(MenuEvent *event)
+static void race_info_event(MenuEvent *event)
 {
     switch (event->type) {
     case MENU_EVENT_DRAW:

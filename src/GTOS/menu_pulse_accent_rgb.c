@@ -74,7 +74,7 @@ int menu_poll_pads(void)
  * screens, and the kanji glyph cache the screens draw text through. */
 
 signed char g_gtos_ui_pulse_frame = 0;
-char g_gtos_menu_overlay_active = 0;
+static char g_gtos_menu_overlay_active = 0;
 static unsigned int k_gtos_ui_blink_pattern_mask = 0x00FFFFFF;
 char g_gtos_ui_blink_phase[4] = { 0, 0, 0, 0 };
 #if GT_LOCALE_WEST

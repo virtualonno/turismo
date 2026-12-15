@@ -420,7 +420,7 @@ char k_gtmain_jp_mc_need_sector_fmt[16] = "need %d sector.";
 char k_gtmain_jp_mc_files_free_sector_fmt[32] = "%d files  %d/%d sector free.";
 char k_gtmain_replay_str_sector_unit[8] = "sector";
 char k_gtmain_mc_slot_number_fmt[8] = "No.%d";
-char k_gtmain_replay_str_spot_race[12] = "SPOT RACE";
+static char k_gtmain_replay_str_spot_race[12] = "SPOT RACE";
 
 /* Race cup name lookup and its two menu descriptors. */
 char *k_gtmain_cup_event_name_table[26] = {
