@@ -2,6 +2,7 @@
    crt_runtime_init, and passes main's return status to crt_exit. */
 #include "gt_config.h"
 #include "gt_crt.h"
+#include "exit.h"
 
 /* The linker supplies the bounds of .text, .data and .bss. */
 extern char _ftext[], etext[], _fdata[], edata[];
@@ -15,7 +16,6 @@ static char *programBssStart = _fbss;
 static int programBssSize = 0;
 
 extern int main(int, char **);
-extern void crt_exit(int status);
 
 #if GT_LOCALE_WEST
 int g_crt_main_argc = 0;

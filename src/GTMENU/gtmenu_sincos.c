@@ -1,5 +1,6 @@
 /* Identity rotation matrix, fixed-point sin/cos lookup tables, and grayscale CLUT (10,260 B). */
 
+#include "gtmenu_sincos.h"
 short k_gtmenu_identity_rot_mat[10] = {
     4096, 0, 0, 0, 4096, 0, 0, 0, 4096, 0,
 };

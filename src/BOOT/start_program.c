@@ -5,6 +5,7 @@
 #include "ordering_table.h"
 #include "gt_crt.h"
 #include "boot_internal.h"
+#include "start_program.h"
 static int program_stack = 0x801fff00;
 
 void start_program(char *src)

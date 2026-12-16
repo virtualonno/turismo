@@ -1,3 +1,4 @@
+#include "gtmenu_strcasecmp.h"
 int gtmenu_strcasecmp(char *str1, char *str2)
 {
     char c1, c2;

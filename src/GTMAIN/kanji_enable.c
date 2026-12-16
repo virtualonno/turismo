@@ -1,6 +1,7 @@
 #include "gt_config.h"
 #include "gtmain_internal.h"
 #include "race_font.h"
+#include "kanji_enable.h"
 
 /* Menu poll timing (colour pulse and blink phases) and the kanji cache's enable flag and VRAM rectangle. */
 

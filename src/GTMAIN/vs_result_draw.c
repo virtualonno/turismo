@@ -5,9 +5,9 @@
 /* VS results screen drawing: car and course names, the result banner, the
    total time and the winner's turning car. */
 #include "gtmain_internal.h"
+#include "result_screen_ctrl.h"
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int slide, int record, int lap, int alternate);
 
 int vs_result_draw(int ot, int x, int y, int state, int brightness)
 {

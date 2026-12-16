@@ -1,5 +1,6 @@
 #include "gt_render.h"
 #include "gtmenu_internal.h"
+#include "psx_intrinsics.h"
 
 typedef struct {
     unsigned char tag_lo[3];
@@ -28,7 +29,7 @@ unsigned char *draw_convex_poly_f(unsigned int *ot, unsigned int *points, int co
         while (lo < hi) {
             prim = (ConvexPolyPkt *)p;
             p += 24;
-            __asm__("swl %1, %0" : "=m"(prim->tag_lo[2]) : "r"((unsigned int)p << 8));
+            PSX_OT_STORE_MEM_NV(prim->tag_lo[2], (unsigned int)p << 8);
             ++lo;
             --hi;
             prim->len = 5;
@@ -46,7 +47,7 @@ unsigned char *draw_convex_poly_f(unsigned int *ot, unsigned int *points, int co
         prim = (ConvexPolyPkt *)p;
         color &= ~0x08000000;
         p += 20;
-        __asm__("swl %1, %0" : "=m"(prim->tag_lo[2]) : "r"((unsigned int)p << 8));
+        PSX_OT_STORE_MEM_NV(prim->tag_lo[2], (unsigned int)p << 8);
         ++lo;
         prim->len = 4;
         prim->color = color;
@@ -59,7 +60,7 @@ unsigned char *draw_convex_poly_f(unsigned int *ot, unsigned int *points, int co
     head = (unsigned int)first << 8;
     LWL_OFF(link, ot, 2);
     SWL_OFF(head, ot, 2);
-    __asm__("swl %1, %0" : "=m"(last->tag_lo[2]) : "r"(link));
+    PSX_OT_STORE_MEM_NV(last->tag_lo[2], link);
     g_gpu_pkt_ptr = p;
     return (unsigned char *)last;
 }

@@ -1,15 +1,13 @@
 #include "page_widget.h"
 #include "gtmenu_internal.h"
+#include "garage_list_prep.h"
+#include "scroll_list_draw.h"
 
 void garage_catalog_prepare(int maker, int list_type)
 {
     shop_build_car_list(maker, list_type);
 }
 
-int item_list_primary(void);
-struct ScrollListObject *scroll_list_create_gtmenu(struct ScrollListRect *r, int list_ptr, char price_mode);
-void scroll_list_set_slot_gtmenu(int widget_ptr, int slot_index);
-void scroll_list_activate_gtmenu(int input_mode);
 
 CreatedList list_garage_create(PageWidget *element)
 {

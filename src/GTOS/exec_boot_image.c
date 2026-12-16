@@ -3,8 +3,8 @@
 #include <libapi.h>
 #include "gt_crt.h"
 #include "gtos_internal.h"
+#include "car_part_table.h"
 
-extern void *k_gtos_exe_chain_stack_top;
 
 int exec_boot_image(void *image)
 {

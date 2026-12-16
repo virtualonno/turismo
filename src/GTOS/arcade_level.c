@@ -2,8 +2,9 @@
 #include "menu_context.h"
 #include "scroll_menu.h"
 #include "gtos_internal.h"
+#include "clear_information_exit.h"
+#include "draw_menu_background.h"
 
-void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 
 void arcade_mc_bg_draw(int ot, int x, int y, int shade)
 {
@@ -24,7 +25,6 @@ struct MenuHdr;
 extern struct MenuHdr g_gtos_quick_arcade_menu;
 extern char g_gtos_arcade_difficulty_screen[];
 extern char g_gtos_2p_machine_select_screen[];
-extern void *k_gtos_clear_info_screen_desc[7];
 struct ScrollMenu;
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 void mc_setup_game_data(int, void (*)(void), void (*)(int, int, int, int));

@@ -1,5 +1,6 @@
 #include "gt_config.h"
 #include "gtmain_internal.h"
+#include "race_result_headings.h"
 
 void transmission_choice_update(void)
 {
@@ -28,7 +29,6 @@ extern const char k_gtmain_hud_mt_label[];
 const char k_gtmain_hud_at_label[4] = "AT";
 const char k_gtmain_hud_mt_label[4] = "MT";
 #endif
-extern short k_gtmain_transmission_right_rect[4];
 
 void draw_transmission_choice_boxes(void)
 {

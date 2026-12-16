@@ -9,6 +9,7 @@
 #include "ordering_table.h"
 #include "split_mode.h"
 #include "game_mode.h"
+#include "race_buffers.h"
 
 static RECT upper_buffer_rect = { 0, 0, 320, 240 };
 static RECT lower_buffer_rect = { 0, 240, 320, 240 };
@@ -43,7 +44,6 @@ extern char g_gtmain_session_settings[];
 extern char g_gtmain_car_slots[];
 extern char g_gtmain_p1_pad_state[], g_gtmain_p2_pad_state[];
 
-extern void camera_set_mode(void *car, RaceCamera *cam, unsigned int mode);
 
 void init_race_display(void)
 {

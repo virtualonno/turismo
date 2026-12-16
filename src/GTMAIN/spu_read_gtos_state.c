@@ -4,7 +4,7 @@
 #include <libspu.h>
 #include "gt_crt.h"
 #include "gtmain_internal.h"
-void spu_set_transfer_mode(int mode);
+#include "spu_set_transfer_mode.h"
 
 /* bytes the stored checksum covers; the checksum word follows them */
 #define SUM_SIZE GTOS_STATE_CHECKSUM_SIZE

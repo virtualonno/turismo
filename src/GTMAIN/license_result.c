@@ -9,6 +9,7 @@
 #include "race_font.h"
 #include "gtmain_internal.h"
 #include "gtmain_quick_menu_state.h"
+#include "render_menu_model.h"
 
 void font_set_tint(unsigned int rgb);
 
@@ -118,7 +119,6 @@ extern char k_gtmain_license_result_medal_palettes[];
 extern char g_gtmain_eu_str_press_any_button[];
 #endif
 struct Obj;
-void spin_object_draw(struct CarPreviewPose *obj, int ot, int x, int y, int a4, int a5, int a6, unsigned short a7, int a8, unsigned short a9, int a10, int a11, int a12);
 void font_set_face(int font);
 
 /* The license result screen's draw: its header, then the sliding test title, the

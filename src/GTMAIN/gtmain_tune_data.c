@@ -4,6 +4,7 @@
 #include "tune_setting.h"
 #include "gtmain_internal.h"
 #include "part_table.h"
+#include "gtmain_tune_data.h"
 
 /* Tuning groups: link records, menus, and help references are interleaved. */
 

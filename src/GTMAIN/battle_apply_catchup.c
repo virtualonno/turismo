@@ -4,8 +4,8 @@
 #include "car_physics.h"
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
+#include "catchup_params_init.h"
 
-extern int g_gtmain_catchup_boost_peak_gap;
 #if GT_LOCALE_WEST
 extern int g_gtmain_ai_handicap_global_scale;
 #endif

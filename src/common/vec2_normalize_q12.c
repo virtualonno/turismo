@@ -1,5 +1,6 @@
 #include <sys/types.h>
 #include <libgte.h>
+#include "vec2_normalize_q12.h"
 
 int fixed_sqrt(unsigned int value, int fraction);
 

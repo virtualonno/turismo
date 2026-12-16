@@ -4,6 +4,9 @@
 #include "lap_times.h"
 #include "gt_crt.h"
 #include "race_font.h"
+#include "format_race_time.h"
+#include "gtmain_bmp_font.h"
+#include "speed_test_draw.h"
 
 #if GT_LOCALE_US
 extern int g_gtmain_us_finish_phase;
@@ -51,11 +54,8 @@ extern char g_gtmain_car_slots[];
 #define Y_TOTALREC 16
 #endif
 
-void font_printf(int ot, int x, int y, char *fmt, ...);
-void font_draw_mono_string(int ot, int x, int y, char *s);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-char *format_race_time(char *buf, unsigned int time_ms);
 
 enum {
     SPEED_TEST_BANNER_GOAL_TIME = 6,

@@ -4,6 +4,7 @@
 #include "page_table.h"
 #include "page_node.h"
 #include "page_break.h"
+#include "page_tags.h"
 
 #ifndef offsetof
 #define offsetof(type, member) ((unsigned long)&((type *)0)->member)

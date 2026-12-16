@@ -5,6 +5,7 @@
 #include "gt_crt.h"
 #include "iso_walk.h"
 #include "gtmain_internal.h"
+#include "iso_dir_cache.h"
 
 int g_gtmain_iso_cached_dir_lba = -1;
 static char *g_gtmain_iso_path_cursor = g_gtmain_iso_path_buf;
@@ -13,7 +14,6 @@ static void *g_gtmain_iso_active_sector_buf = 0;
 signed char g_gtmain_iso_walk_state = 0;
 asm("\t.globl\tg_gtmain_cd_sector_dest_ptr\n"
     "g_gtmain_cd_sector_dest_ptr = g_gtmain_iso_active_sector_buf\n");
-void iso_dir_cache_reset(void);
 
 int iso_dir_walk_sector_cb(void)
 {

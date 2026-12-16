@@ -1,8 +1,8 @@
 #include "carinf_db_def.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
+#include "gtmain_math_tables.h"
 
-extern char k_gtmain_carinf_filename[12];
 extern char g_gtmain_carinf_filename_buf[];
 
 char *carinf_filename(void)

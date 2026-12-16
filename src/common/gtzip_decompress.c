@@ -1,7 +1,7 @@
 /* Trusted-asset LZ77 decoder for GTZIP payloads: expands up to `rem` output
  * bytes into `dst_base` and returns `dst_base`. Callers must supply a valid
  * stream with readable bytes for unaligned 32-bit reads (`rem` bounds output only). */
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 
 void *gtzip_decompress(unsigned char *dst_base, unsigned char *src, int rem)
 {

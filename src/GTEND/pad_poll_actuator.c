@@ -1,5 +1,6 @@
 #include "pad_mgr.h"
 #include "gtend_internal.h"
+#include "pad_vsync_init.h"
 
 enum {
     GTEND_ACT_PAD_DISCON = 0,
@@ -7,7 +8,6 @@ enum {
     GTEND_ACT_PAD_STABLE = 6
 };
 
-extern unsigned char k_gtend_pad_act_align[8];
 int PadGetState(int port);
 int PadInfoAct(int port, int actuator, int request);
 void PadSetAct(int port, unsigned char *values, int count);

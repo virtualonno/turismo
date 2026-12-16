@@ -2,10 +2,10 @@
 #include "archive_io.h"
 #include "car_model_load.h"
 #include "gtmain_internal.h"
+#include "car_assign_asset_slots.h"
+#include "set_car_model_bank.h"
 
-extern int g_gtmain_car_tex_file_id_base;
 
-int car_assign_asset_slots(CarModelLoadEntry *slots, int count, int *ids, int *tags, int *id_count, int *tag_count);
 void model_set_relocate(char *base, unsigned int clut);
 
 int load_car_models(CarModelLoadEntry *entries, int count, void **bufs, void *tex_stage_buf)

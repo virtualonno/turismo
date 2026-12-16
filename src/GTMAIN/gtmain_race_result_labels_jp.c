@@ -1,6 +1,7 @@
 /* Japan race result captions (.rdata) and mutable HUD/result label tables (.data). */
 
 #include "race_labels.h"
+#include "gtmain_race_result_labels_jp.h"
 
 const char k_gtmain_soclip_overflow_fmt[24] = "SOCLIPTMP(%d) >= 1024\n";
 static const char g_gtmain_ordinal_th[4] = "th";

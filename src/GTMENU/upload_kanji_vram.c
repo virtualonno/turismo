@@ -2,6 +2,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "gtmenu_internal.h"
+#include "kanji_vram_cache.h"
 
 typedef struct {
     unsigned short x;
@@ -12,7 +13,6 @@ typedef struct {
 
 extern KanjiVramCacheConfig g_gtmenu_glyph_cache_vram_cfg;
 
-void init_kanji_vram_cache(RECT *rect, unsigned int clut_xy);
 
 void upload_kanji_vram(void)
 {

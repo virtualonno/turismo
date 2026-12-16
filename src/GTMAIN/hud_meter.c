@@ -3,6 +3,8 @@
 #include "race_font.h"
 #include "gtmain_internal.h"
 #include "gt_render.h"
+#include "psx_intrinsics.h"
+#include "gtmain_bmp_font.h"
 
 struct GraphSection {
     short labelX, labelY;
@@ -32,13 +34,12 @@ struct GraphQuad {
     unsigned int xy[4];
 };
 
-void font_printf(int, int, int, char *, ...);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
 #define LINK(ot, p) { \
     unsigned int link, sh = (unsigned int)(p) << 8; \
-    __asm__ volatile ("lwl %0, 2(%1)" : "=r"(link) : "r"(ot) : "memory"); \
+    PSX_OT_LOAD_MEM(link, ot); \
     SWL_OFF(sh, ot, 2); \
     SWL_OFF(link, p, 2); \
 }
@@ -92,7 +93,6 @@ void draw_tachometer_dial(unsigned int *ot, int x, int y, struct GraphState *sta
 }
 #undef LINK
 
-void font_draw_mono_string(int ot, int x, int y, char *s);
 void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 void draw_gear(int ctx, int x, int y, int box, unsigned char *car_raw)
@@ -180,9 +180,9 @@ void draw_meter(int ctx, int x, int y, CarSlot *car)
     {
         unsigned int *q = (unsigned int *)quad;
         unsigned int addr = (unsigned int)q << 8;
-        __asm__ ("lwl %0, 2(%1)" : "=r"(link) : "r"(ot), "m"(*ot));
-        __asm__ ("swl %1, 2(%2)" : "=m"(*ot) : "r"(addr), "r"(ot));
-        __asm__ ("swl %1, 2(%2)" : "=m"(*q) : "r"(link), "r"(q));
+        PSX_OT_LOAD_TAG_NV(link, ot, *ot);
+        PSX_OT_STORE_TAG_NV(*ot, addr, ot);
+        PSX_OT_STORE_TAG_NV(*q, link, q);
     }
     quad++;
     g_gpu_pkt_ptr = (unsigned int *)quad;

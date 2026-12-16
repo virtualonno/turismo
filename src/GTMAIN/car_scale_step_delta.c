@@ -1,6 +1,7 @@
 /* A car's move over a fraction of the physics step: its velocity and yaw
    rate scaled by the fraction (4096 = the whole step) and the step time. */
 #include "car_physics.h"
+#include "car_scale_step_delta.h"
 
 void car_scale_step_delta(CarPhys *car, int *delta, int factor)
 {

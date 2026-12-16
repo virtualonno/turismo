@@ -5,6 +5,9 @@
 #include "boot_internal.h"
 #include <strings.h>
 #include <libapi.h>
+#include "cd_io.h"
+#include "fill_quad.h"
+#include "iso_dir.h"
 
 
 /* ISO 9660 volume descriptor types. */
@@ -17,8 +20,6 @@ enum IsoDirWalkState {
     ISO_DIR_READ_PVD = 1,
     ISO_DIR_WALK_PATH = 2
 };
-extern unsigned char g_boot_cd_sector_buf[0x800];
-extern char g_boot_cd_dir_path_buf[0x7c];
 static int g_boot_cd_dir_lba = -1;
 static char *g_boot_cd_dir_path_cursor = g_boot_cd_dir_path_buf;
 void *g_boot_cd_root_dir_buf = 0;
@@ -266,7 +267,6 @@ enum {
 };
 
 int (*g_boot_cd_sector_cb)(void) = cd_read_sector_default_boot;
-int cd_toc_step_boot(void);
 void cd_read_ready_cb_boot(unsigned char status, int *res);
 
 static void cd_read_sync_cb_boot(unsigned char status, int *res)

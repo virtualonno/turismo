@@ -12,9 +12,9 @@
 #include <libcd.h>
 #include <libetc.h>
 #include <libspu.h>
+#include "cd_load_store.h"
 
 extern char end[];
-void store_gtos_state(GtosSpuState *state);
 void pad_init_direct(void);
 
 int main(int argc, char **argv)

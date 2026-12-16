@@ -1,4 +1,5 @@
 /* Decodes BIOS memory-card event status bits to a driver status code. */
+#include "mc_decode_event_status.h"
 int mc_decode_event_status(int ev_bits)
 {
     if (ev_bits & 0x22) {

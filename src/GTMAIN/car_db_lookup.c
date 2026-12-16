@@ -4,6 +4,7 @@
 #include "part_table.h"
 #include "car_parts_cmd.h"
 #include "gtmain_internal.h"
+#include "car_db_lookup.h"
 
 extern unsigned char *g_gtmain_sysdat_car_codes;
 

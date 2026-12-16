@@ -13,6 +13,8 @@
 #include "player_pad.h"
 #include "psx_hw.h"
 #include "gtmenu_internal.h"
+#include "page_cursor_draw.h"
+#include "page_elements.h"
 
 void free_page_node(int node)
 {
@@ -189,8 +191,6 @@ void store_cursor_pos(int x, int y, int by_field)
 
 extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
-void draw_link_underline(void *ot, PageLinkUnderlineRect r);
-void add_page_link_rect(PageRect r, struct PageLinkSource *link_src);
 
 void draw_page_text(void *ot, PageTextDrawNode **node_p)
 {
@@ -288,9 +288,6 @@ typedef struct {
     PageCursorPoint pos;
 } PageLinkAreaAnchor;
 
-int load_mdec_image(void *path, RECT *rect);
-PageCursorPoint load_page_tim_tex(ImgNode *node, int clut_xy, int img_xy);
-PageCursorPoint draw_page_cached_image(void *ot, PageImage *image);
 
 #define BG_TOP_Y PAL_Y_OFFSET
 

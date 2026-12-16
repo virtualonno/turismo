@@ -5,7 +5,7 @@
 #include "gtend_internal.h"
 #include "gtos_state.h"
 #include "psx_hw.h"
-void spu_set_transfer_mode(int mode);
+#include "spu_set_transfer_mode.h"
 
 typedef struct {
     short volumeLeft;

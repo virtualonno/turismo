@@ -5,6 +5,8 @@
 
 #include "sky_model.h"
 #include "gtmain_internal.h"
+#include "gte_inline.h"
+#include "sky_draw_mesh.h"
 
 typedef struct {
     SVECTOR pos;
@@ -432,7 +434,7 @@ extern signed char g_gtmain_dbg_disable_sky_flag;
             GTE_MFC2(18, z3); \
             GTE_SWC2_V(12, *(int *)&ctx->clip_v[0].sx); \
             __asm__ volatile (".set noreorder\n\tmtc2 %0, $0" : : "r"(v3a)); \
-            __asm__ volatile ("mtc2 %0, $1\n\t.set reorder" : : "r"(v3b)); \
+            GTE_MTC2(1, v3b); \
             flags = w0 >> 24; \
             count--; \
             GTE_RTPS(); \

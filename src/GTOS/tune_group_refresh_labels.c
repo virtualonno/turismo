@@ -3,6 +3,7 @@
 #include "car_setup.h"
 #include "part_table.h"
 #include "gtos_internal.h"
+#include "tune_group_refresh_labels.h"
 
 #if GT_LOCALE_US
 #define CURRENT_CAR g_gtmain_us_current_car_ptr

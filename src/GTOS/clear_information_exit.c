@@ -3,6 +3,7 @@
 
 #include "texture_sprite.h"
 #include "gtos_internal.h"
+#include "clear_information_exit.h"
 
 extern char g_opt_title_str[72];
 

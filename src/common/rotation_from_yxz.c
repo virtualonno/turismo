@@ -1,6 +1,7 @@
 /* In: yaw, pitch, roll (4096 per turn). Out: 3x3 rotation, 4.12. Uses: gt_sin_tbl, GTE rotation and vector registers. */
 #include "gt_render.h"
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
+#include "gte_inline.h"
 
 extern short gt_sin_tbl[];
 
@@ -36,18 +37,18 @@ void rotation_from_yxz(short *out, int yaw, int pitch, int roll)
     cp16 = cp << 16;
     nsy = -sy;
     cr16 = cr & 0xffff;
-    __asm__ volatile ("ctc2 %0, $0" : : "r"(cy));
-    __asm__ volatile ("ctc2 %0, $1" : : "r"(r01));
-    __asm__ volatile ("ctc2 %0, $2" : : "r"(cp16));
-    __asm__ volatile ("ctc2 %0, $3" : : "r"(nsy));
-    __asm__ volatile ("ctc2 %0, $4" : : "r"(m21));
-    __asm__ volatile (".set noreorder; mtc2 %0, $0; .set reorder" : : "r"(cr16));
-    __asm__ volatile (".set noreorder; mtc2 %0, $1; .set reorder" : : "r"(sr));
+    GTE_CTC2(0, cy);
+    GTE_CTC2(1, r01);
+    GTE_CTC2(2, cp16);
+    GTE_CTC2(3, nsy);
+    GTE_CTC2(4, m21);
+    GTE_MTC2_NR(0, cr16);
+    GTE_MTC2_NR(1, sr);
     nsr = (-sr) & 0xffff;
     GTE_RTV0();
 
-    __asm__ volatile (".set noreorder; mtc2 %0, $2; .set reorder" : : "r"(nsr));
-    __asm__ volatile (".set noreorder; mtc2 %0, $3; .set reorder" : : "r"(cr));
+    GTE_MTC2_NR(2, nsr);
+    GTE_MTC2_NR(3, cr);
     MIPS_MFLO(m2);
     out[2] = m2 >> 12;
     MIPS_MULT(cy, cp);
@@ -56,7 +57,7 @@ void rotation_from_yxz(short *out, int yaw, int pitch, int roll)
     GTE_MFC2(11, z);
     out[0] = x;
     out[3] = y;
-    __asm__ volatile ("nop; nop; c2 0x48e012");
+    GTE_MVMVA(0x48e012);
     out[6] = z;
     out[5] = sp;
 

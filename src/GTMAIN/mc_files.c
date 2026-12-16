@@ -3,6 +3,7 @@
 #include "gt_crt.h"
 #include "mc_dir_frame.h"
 #include "gtmain_internal.h"
+#include "mc_create_file.h"
 
 /* Memory card file list: fills one kernel directory entry per file on the selected card. */
 
@@ -84,7 +85,6 @@ int mc_write_blocks(int port, char *name, void *buf, int blocks)
 
 /* Memory card sector of a file's sector: follows the file's block links through a directory copy. */
 
-int heap_largest_free(McDirFrame *dir, char *name);
 int mc_resolve_sector(McDirFrame *dir, char *name, int sector)
 {
     int block;

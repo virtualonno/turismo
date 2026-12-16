@@ -1,4 +1,5 @@
 /* Mutable defaults copied to and from the race setup work area. */
+#include "gtmain_race_setup.h"
 static unsigned char race_setup_defaults[72] = {
     /* Race boosts and flags. */
     20, 10, 20, 1, 1, 1, 0, 120,

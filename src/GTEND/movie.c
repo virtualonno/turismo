@@ -6,14 +6,15 @@
 #include "movie.h"
 #include "movie_ring.h"
 #include "gtend_internal.h"
+#include "gtend_comm_14.h"
+#include "mdec_slice_stop.h"
+#include "movie_decode.h"
 
 /* The CD's data-ready hook while a movie plays: reads the sector into the
    frame ring, or while the MDEC decodes sets ring flag 8 and reports whether
    the last frame has arrived. */
 
 
-extern Movie *g_gtend_active_movie_ctx_buf;
-int movie_ring_read_sector(MovieRing *s);
 
 int movie_cd_ready_hook(void)
 {
@@ -31,8 +32,6 @@ int movie_cd_ready_hook(void)
     return result;
 }
 
-void mdec_slice_next(MdecSlice *m, int *stream);
-void movie_ring_start(MovieRing *ring);
 
 void movie_dct_out_callback(void)
 {
@@ -117,7 +116,6 @@ int movie_poll_status(void)
 /* Movie: stop the MDEC slice decoder and the CD stream. */
 
 
-void mdec_slice_stop(MdecSlice *m);
 
 void movie_stop(void)
 {
@@ -136,7 +134,6 @@ void movie_detach_callbacks(void)
    bitstream bs into the frame's place in VRAM. */
 
 void mdec_slice_set_size(MdecSlice *m, int width, int height);
-void movie_decode_start(MdecSlice *slice, int x, int y, u_long *bs);
 
 static void movie_kick_mdec(Movie *movie, u_long *bs)
 {
@@ -147,8 +144,6 @@ static void movie_kick_mdec(Movie *movie, u_long *bs)
     movie_decode_start(slice, movie->x, movie->y, bs);
 }
 /* Decode a queued movie frame into a run-level buffer. */
-int movie_ring_dequeue(MovieRing *ring);
-void movie_ring_release(MovieRing *ring);
 
 int movie_decode_frame_gtend(Movie *movie, int x, int y)
 {

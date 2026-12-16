@@ -1,9 +1,8 @@
 #include "gt_config.h"
 #include "gtmenu_internal.h"
 #include "gtos_state.h"
+#include "garage_unpack_ids.h"
 
-void garage_unpack_car_ids(void);
-void garage_pack_car_ids(void);
 
 #if GT_LOCALE_US
 int credits_get(void);

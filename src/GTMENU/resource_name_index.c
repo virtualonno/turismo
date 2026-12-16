@@ -1,4 +1,5 @@
 #include "resource_name_index.h"
+#include "gtmenu_strcasecmp.h"
 
 void build_resource_name_index(ResourceNameIndex *index, char *buf)
 {
@@ -19,7 +20,6 @@ void build_resource_name_index(ResourceNameIndex *index, char *buf)
     index->count = count;
 }
 
-int gtmenu_strcasecmp(char *str1, char *str2);
 
 int find_resource_name(ResourceNameIndex *index, char *name)
 {

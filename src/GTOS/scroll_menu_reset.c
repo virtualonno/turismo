@@ -1,5 +1,6 @@
 #include "menu_sfx.h"
 #include "scroll_menu.h"
+#include "gtos_scroll_menu_reset.h"
 /* Puts a scroll menu back on its first row with no scroll under way. */
 
 enum {

@@ -10,6 +10,8 @@
 #include "ordering_table.h"
 #include "boot_internal.h"
 #include "frame_loop.h"
+#include "gold_silver_entries.h"
+#include "pad_vsync.h"
 
 static struct OtNode g_boot_splash_ot_node;
 
@@ -27,9 +29,6 @@ RECT vram_clear_rect = { 0, 0, 640, 512 };
 
 extern unsigned int k_boot_splash_main_gtzip[];
 extern unsigned int k_boot_splash_sub_gtzip[];
-extern KeyRepeat g_boot_key_repeat_default;
-extern char g_boot_prim_buf_0[0x8000];
-extern char g_boot_prim_buf_1[0x8000];
 extern char g_boot_ot_buf[0x100];
 #if GT_LOCALE_EU
 extern char k_boot_splash_eu_warning_gtzip[];

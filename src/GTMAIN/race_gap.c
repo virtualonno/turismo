@@ -5,8 +5,8 @@
 #include "race_gap.h"
 #include "race_timing.h"
 #include "gt_crt.h"
+#include "format_race_time.h"
 
-char *format_race_time(char *buf, unsigned int time_ms);
 
 extern char g_gtmain_car_slots[];
 

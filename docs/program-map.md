@@ -153,7 +153,7 @@ Every subsystem guide under `docs/systems/` is indexed here by architectural lay
 | Persistent SPU-RAM state (`GtosSpuState`) | `include/gtos_state.h`, `src/BOOT/cd_load_store.c`, `src/BOOT/pad_vsync.c`, `src/GTEND/credits_layout_build.c`, `src/GTEND/gtos_state_save.c` |
 | Forward LZ77 (`@(#)GT-ZIP`) and streaming LZSS | `src/common/gtzip_unpack.c`, `src/common/gtzip_decompress.c`, `src/common/cd_read_lz_stream.c` |
 | In-house IDO 7.1 24-voice sound driver | `src/sound/sound_init.c`..`src/sound/voice_start.s`, `include/spu_voice.h`, `src/sound/engine_sound.c` |
-| GTE 3D mesh, COP2, and hardware headers | `include/gte_inline.h`, `include/psx_hw.h`, `include/gt_render.h`, `include/gt_mesh_render.h`, `src/GTMAIN/course_block_draw.c`, `src/GTMAIN/scene_mesh_draw.c`, `src/GTMAIN/scene_mesh_draw_clipped.c` |
+| GTE 3D mesh, COP2, and hardware headers | `include/gte_inline.h`, `include/psx_intrinsics.h`, `include/psx_hw.h`, `include/gt_render.h`, `include/gt_mesh_render.h`, `src/GTMAIN/course_block_draw.c`, `src/GTMAIN/scene_mesh_draw.c`, `src/GTMAIN/scene_mesh_draw_clipped.c` |
 | Assembly units and hardware operations | [assembly.md](assembly.md) (19 non-library `.s` code units, 60 SDK `.s` units, 11 asset `.s` wrappers) |
 | Suspension, collision, drivetrain, and pits | `include/gt_phys_math.h`, `src/GTMAIN/car_suspension.c`, `src/GTMAIN/car_collision.c`, `src/GTMAIN/tire_slip_physics.c`, `src/GTMAIN/car_build_transmission.c`, `src/GTMAIN/car_update_time_step.c`, `src/GTMAIN/course_line_follow.c` |
 | Dealership purchases and tuning part tables | `src/GTMENU/carinfo_overlay.c`, `src/GTMENU/car_power_calc.c`, `include/part_table.h` |
@@ -166,14 +166,14 @@ Every subsystem guide under `docs/systems/` is indexed here by architectural lay
 
 ## Source tree overview
 
-The tree holds 1,147 C translation units (1,101 non-library plus 46 in `src/lib/`, alongside 37 per-program `.inc` fragments included into multi-function translation units), 90 assembly files (19 non-library code units, 11 `.data`-only asset wrappers, and 60 Sony Runtime Library `.s` units), 116 shared headers and 64 shared `.inc` fragments under `include/`, and five per-program internal headers (`src/BOOT/boot_internal.h`, `src/GTOS/gtos_internal.h`, `src/GTMENU/gtmenu_internal.h`, `src/GTMAIN/gtmain_internal.h`, `src/GTEND/gtend_internal.h`).
+The tree holds 1,147 C translation units (1,101 non-library plus 46 in `src/lib/`, alongside 37 per-program `.inc` fragments included into multi-function translation units), 90 assembly files (19 non-library code units, 11 `.data`-only asset wrappers, and 60 Sony Runtime Library `.s` units), 357 shared headers and 64 shared `.inc` fragments under `include/`, and five per-program internal headers (`src/BOOT/boot_internal.h`, `src/GTOS/gtos_internal.h`, `src/GTMENU/gtmenu_internal.h`, `src/GTMAIN/gtmain_internal.h`, `src/GTEND/gtend_internal.h`).
 
 | Directory | Contents |
 | --- | --- |
 | `src/start.s`, `src/crt_start.c` | Startup assembly (`0x80010000`–`0x8001008C`) and C init (`0x8001008C`, 1 `.c` + 1 `.s`) shared by all 15 executables. |
 | `src/common/` | 73 shared `.c` units compiled once per target build and linked across executables: the 5 `heap_*.c` allocator units (`heap_alloc.c`, `heap_free.c`, `heap_init_region.c`, `heap_merge_next.c`, `heap_split_block.c`), `matrix_ops.c`, `gte_matrix.c`, `exec_image.c`, `gtzip_unpack.c`, `gtzip_decompress.c`, `clip_poly_flat.c`, `gt_trig_tables.c`, `spu_set_transfer_mode.c`, `spu_set_transfer_addr.c`, `table_row.c`, and shared TIM, display, font, math, pad, memory-card, camera, and XA helpers. |
 | `src/sound/` | 23 shared C units (20 SGI IDO C 7.1 code modules plus 3 lookup-table units) and 8 hand-written CPU-side MIPS assembly voice-driver units forming the deduplicated 24-voice sound driver linked by `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND`. |
-| `include/` | 116 shared headers (`gt_config.h`, `region.h`, `gt_crt.h`, `heap.h`, `gtos_state.h`, `gte_inline.h`, `psx_hw.h`, `gt_render.h`, `gt_phys_math.h`, `spu_voice.h`, and domain/library headers) plus 64 shared `.inc` source fragments included into cross-program translation units. |
+| `include/` | 357 shared headers (`gt_config.h`, `region.h`, `gt_crt.h`, `heap.h`, `gtos_state.h`, `gte_inline.h`, `psx_intrinsics.h`, `psx_hw.h`, `gt_render.h`, `gt_phys_math.h`, `spu_voice.h`, and domain/library/unit-interface headers) plus 64 shared `.inc` source fragments included into cross-program translation units. |
 | `src/BOOT/` | 33 `.c` units, 1 `.s` asset wrapper, and `src/BOOT/boot_internal.h`: bootloader, splash display (`src/BOOT/splash.c`), CD/ISO loader (`cd_io.c`, `iso_dir.c`), SPU state writer, and `start_program()`. |
 | `src/GTOS/` | 272 `.c` units, 6 `.s` units (5 asset wrappers plus `matrix_shift_left.s`), and `src/GTOS/gtos_internal.h`: system shell, Arcade/Sim hub, memory-card, and replay screens. |
 | `src/GTMENU/` | 203 `.c` units, 3 `.s` units (2 asset wrappers plus `matrix_shift_left.s`), and `src/GTMENU/gtmenu_internal.h`: binary HTML menu engine, dealerships, garage, tuning shops, and ordering-table pool. |

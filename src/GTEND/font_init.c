@@ -2,13 +2,13 @@
    sprite flags in neutral grey. */
 #include "gtend_internal.h"
 #include "font.h"
+#include "font_load_atlas.h"
 
 enum {
     GTEND_INIT_FONT_8PX = 1
 };
 
 extern char k_gtend_credits_gfx_blob[];
-void font_load_atlas(FontState *font, unsigned int page, void *src);
 
 void font_init_alias(int page)
 {

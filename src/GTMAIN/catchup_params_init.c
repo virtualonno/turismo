@@ -1,9 +1,8 @@
 #include "gt_config.h"
 #include "gtmain_internal.h"
+#include "catchup_params_init.h"
 
 extern unsigned char g_gtmain_catchup_boost_cfg[];
-extern int g_gtmain_catchup_boost_peak_gap;
-extern int g_gtmain_ai_trail_boost_peak_gap;
 #if GT_LOCALE_WEST
 extern int g_gtmain_ai_handicap_global_scale;
 #endif

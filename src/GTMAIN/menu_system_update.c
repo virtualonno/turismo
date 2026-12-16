@@ -3,10 +3,10 @@
 #include "menu_context.h"
 #include "gtmain_internal.h"
 #include "texture_cache.h"
+#include "kanji_enable.h"
+#include "menu_stack_push.h"
+#include "prize_screens.h"
 
-extern int blink_pattern;
-extern const char menu_escape_debug[20];
-int menu_call_callback(int (*fn)(void));
 void menu_slide_start(signed char slide);
 
 /* One frame of the running menu: steps the slide and the blink phases, runs the top

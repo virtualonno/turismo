@@ -5,6 +5,7 @@
 #include "mdec_slice.h"
 #include "movie_ring.h"
 #include "gtend_internal.h"
+#include "mdec_slice_stop.h"
 
 /* MDEC slice decoder: reset the MDEC and ask the slice loop to stop. */
 
@@ -17,7 +18,6 @@ void mdec_slice_stop(MdecSlice *m)
 /* MDEC slice decoder, run when DecDCTout ends: loads the decoded slice to VRAM and
    decodes the next one, or marks the decoder idle and calls back after the last. */
 
-int movie_ring_read_sector(MovieRing *s);
 
 void mdec_slice_next(MdecSlice *m, int *stream)
 {

@@ -3,9 +3,10 @@
 
 #include "menu_event.h"
 #include "gtmenu_internal.h"
+#include "flush_menu_frames.h"
+#include "menu_default_event.h"
+#include "scroll_list_draw.h"
 
-void scroll_list_activate_gtmenu(int input_mode);
-void load_menu_page(char *page_name);
 
 void menu_default_event(MenuEvent *event)
 {

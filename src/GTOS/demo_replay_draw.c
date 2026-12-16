@@ -1,7 +1,7 @@
 #include "gtos_internal.h"
+#include "draw_menu_background.h"
 
 void replay_list_draw(int, int, int, int, int, int, int);
-void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 
 int demo_replay_draw(int ot, int x, int y, int state, int shade)
 {

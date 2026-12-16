@@ -4,6 +4,7 @@
 #include "sound_entry_def.h"
 #include "gtmain_internal.h"
 #include "region.h"
+#include "sfx_play_entry.h"
 
 void car_voice_update(signed char *handle, int id, int vol, int pan, int priority, int pitch)
 {
@@ -50,7 +51,6 @@ void car_voice_update(signed char *handle, int id, int vol, int pan, int priorit
 
 /* Plays effect id from the race effect table at a volume, pan and voice priority. */
 
-void sfx_play_entry(SoundEntry *entry, int vol, int pan, int prio);
 
 void play_sfx_pan(int id, int vol, int pan, int prio)
 {
@@ -62,7 +62,6 @@ void play_sfx_pan(int id, int vol, int pan, int prio)
     sfx_play_entry((SoundEntry *)(void *)(g_gtmain_sfx_entry_table + id * 20), vol, pan, prio);
 }
 
-void sfx_play_stereo(SoundEntry *entry, int stereo);
 
 void play_race_sfx(int sfx_id)
 {

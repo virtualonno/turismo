@@ -4,6 +4,8 @@
 #include "ai_params.h"
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
+#include "course_line_follow.h"
+#include "tire_slip_physics.h"
 
 enum {
     COURSE_LINE_BRAKE_NONE = 0,
@@ -660,8 +662,6 @@ void car_update_pit_state(CarPhys *car, int cur_dist, int prev_dist)
     }
 }
 
-extern int g_gtmain_abs_front_base_scale_q12;
-extern int g_gtmain_abs_rear_base_scale_q12;
 
 void car_apply_abs(CarPhys *car)
 {
@@ -709,8 +709,6 @@ void car_apply_abs(CarPhys *car)
     }
 }
 
-extern int g_gtmain_tcs_base_scale_q12;
-extern int g_gtmain_tcs_slip_gain_q12;
 
 void car_apply_tcs(CarPhys *car)
 {

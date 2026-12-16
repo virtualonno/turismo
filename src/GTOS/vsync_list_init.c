@@ -4,6 +4,7 @@
 #include <libgpu.h>
 #include "vsync_node.h"
 #include "gtos_internal.h"
+#include "vsync_list_init.h"
 
 VSyncNode *g_gtos_vsync_cb_head = 0;
 int g_vsync_list_initialized = 0;

@@ -1,4 +1,5 @@
 #include "carcade.h"
+#include "carcade_read_maker_step.h"
 
 extern signed char g_gtos_carcade_load_slot;
 extern signed char g_gtos_carcade_load_part;

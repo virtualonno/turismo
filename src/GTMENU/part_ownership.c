@@ -2,6 +2,7 @@
 #include "garage_car.h"
 #include "part_type.h"
 #include "gtmenu_internal.h"
+#include "part_ownership.h"
 
 /* Price lookup for a selected tuning part. */
 

@@ -14,6 +14,12 @@
 #include "screen_rect.h"
 #include "vs_screen.h"
 #include "gtmenu_internal.h"
+#include "draw_filled_rect.h"
+#include "draw_text_centered.h"
+#include "flush_menu_frames.h"
+#include "gtmenu_strcasecmp.h"
+#include "menu_font.h"
+#include "save_state_access.h"
 
 static const char g_car_code_0[];
 static const char g_car_code_1[];
@@ -99,7 +105,6 @@ char *g_gtmenu_lightweight_eligible_cars[69] = {
 };
 
 struct MenuBounds;
-void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 void draw_choice_pair(int unused, int selected, int ot, int box1, int box2, int label1, int label2, int pulse_tick)
 {
@@ -190,7 +195,6 @@ static const char g_car_code_2[8] = "ttrnn";
 static const char g_car_code_1[8] = "tlevn";
 static const char g_car_code_0[8] = "tstln";
 
-void draw_text_centered(int ot, struct MenuBounds *bounds, int y, unsigned int color, char *text);
 
 #if GT_LOCALE_JP
 const char k_gtmenu_vs_mc_slot2_jp[20] = "\xa5\xe1\xa5\xe2\xa5\xea\xa1\xbc\xa5\xab\xa1\xbc\xa5\xc9\xa3\xb2";
@@ -380,7 +384,6 @@ void draw_transmission_choice(VsState *vs, int player, int ot, int steady)
 
 /* The VS screen's garage list for one player: up to nine car names from the row shown first. */
 
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 static void vs_draw_garage(VsState *vs, int player, int ot, struct MenuBounds *bounds)
 {
@@ -518,7 +521,6 @@ static void vs_screen_draw(VsState *vs, MenuEvent *event)
 
 /* The VS screen's memory-card reads, one player at a time, and its per-frame update. */
 
-void save_unpack_car_ids(GarageSave *save);
 static void vs_card_failed(VsState *, int);
 
 static void vs_read_card(VsState *vs)
@@ -829,7 +831,6 @@ static char *vs_selection_commands[11] = {
     "VS_C1", "VS_C2", "VS_C3", "VS_C4", "VS_C5",
     "VS_C6", "VS_C7", "VS_C8", "VS_C9", "VS_CA", "NONE",
 };
-int gtmenu_strcasecmp(char *str1, char *str2);
 
 void vs_set_selection(void)
 {
@@ -881,7 +882,6 @@ static void vs_course_event(MenuEvent *event)
 /* Opens the VS screen: its state, the memory-card request that reads both players' cards,
  * the VS.HTM page and the save-data buffer. */
 
-void load_menu_page(char *page_name);
 
 void vs_screen_open(void)
 {

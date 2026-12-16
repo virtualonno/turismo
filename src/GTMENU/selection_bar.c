@@ -1,12 +1,13 @@
 #include "screen_rect.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
+#include "draw_filled_rect.h"
+#include "selection_bar.h"
 
 /* The selected row's highlight: a shaded bar whose level pulses between 0 and 128. */
 
 static int bar_pulse_step = 1;
 static int bar_pulse_level = 0x7f;
-void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 void draw_selection_bar(int ot, int x, int y, int w, int slow)
 {

@@ -2,8 +2,9 @@
 #include <libgte.h>
 #include "car_model_render.h"
 #include "gtos_internal.h"
+#include "car_wheels_render.h"
+#include "wheel_mesh_render.h"
 
-void wheel_mesh_render(WheelMeshRenderCtx *ctx, int scale, int model_idx);
 
 void car_wheels_render(void *ctx, WheelSpec *spec, int bank_in, int steer, int spin)
 {

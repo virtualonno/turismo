@@ -14,6 +14,18 @@
 #include "engine_curve.h"
 #include "garage_car.h"
 #include "page_widget.h"
+#include "car_colors.h"
+#include "car_parts_apply.h"
+#include "carinfo_overlay.h"
+#include "confirm_open.h"
+#include "dyno_gear_chart.h"
+#include "flush_menu_frames.h"
+#include "gtmenu_car_preview.h"
+#include "menu_default_event.h"
+#include "menu_font.h"
+#include "menu_status_widgets.h"
+#include "page_table_lookup.h"
+#include "scroll_list_draw.h"
 
 static CarListItem g_gtmenu_carinfo_dealer_offer;
 static CarListItem g_gtmenu_carinfo_garage_item;
@@ -41,10 +53,6 @@ static __inline__ int is_imperial_units(void)
 }
 #endif
 void draw_logo(int ot, int spriteX, int spriteY);
-int menu_font_measure_text(int unused_mode, char *text);
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
-int car_preview_get_color_gtmenu(int car_slot);
-int car_preview_color_count_gtmenu(int car_slot);
 
 typedef union {
     struct {
@@ -198,9 +206,6 @@ void carinfo_draw_overlay(void)
 
 /* Car-info screen: leave for the page it was opened from. */
 
-void menu_default_event(MenuEvent *event);
-char *page_id_to_name(int id);
-void load_menu_page(char *page_name);
 
 static void carinfo_close(void)
 {
@@ -227,8 +232,6 @@ void carinfo_leave(void)
 /* Car-info screen: carry out a CARINFO_* page command. */
 
 static void carinfo_close(void);
-void car_preview_next_color_gtmenu(int car_slot);
-void confirm_open(int kind, int subject_text, int return_page, int subject_kind);
 
 int carinfo_command(void)
 {
@@ -290,7 +293,6 @@ int carinfo_command(void)
 }
 
 static void carinfo_draw(int ot);
-void draw_game_day(int ot);
 
 static void carinfo_event(MenuEvent *event)
 {
@@ -341,7 +343,6 @@ int carinfo_is_active(void)
 
 /* Car-info screen: draw it each frame; the car model fills the view box. */
 
-void car_preview_set_viewport(unsigned short *viewport);
 
 static void carinfo_draw(int ot)
 {
@@ -401,17 +402,12 @@ char *drive_type_names[5] = {
     (char *)k_gtmenu_drivetrain_rr_str,
 };
 int carinfo_blink_timer = 0;   /* frames, 0..55 */
-void page_open_carinfo(int page_id);
 static void carinfo_event(MenuEvent *event);
 #if GT_LOCALE_WEST
 int carinfo_more_unavailable(const char *name);
 #endif
 struct MenuCarRequest;
-int car_preview_open_gtmenu(struct MenuCarRequest *request, struct CarPreviewViewportRect r, int racing_mod, int load_flags);
-unsigned short compute_car_dyno_and_gears(void *spec, void *gear_chart, unsigned short *dyno);
 struct DbHdr;
-void build_tuned_car_spec(CarSpec *dst, TuneCar *settings, struct DbHdr *db);
-int get_car_color_name(int car, int code, CarinfDb *db);
 
 int carinfo_open_list(CarListItem *item, int return_page)
 {
@@ -535,7 +531,6 @@ void carinfo_open_car(unsigned short car_id, int return_page)
 
 /* Car-info screen: open it for a car of the player's garage. */
 
-void *garage_get_car(int slot_index);
 
 int carinfo_open_garage(int slot, int return_page)
 {
@@ -676,10 +671,6 @@ void dealer_list_prepare(int maker, int list_type)
 /* A dealer page's scroll list widget: the list of the primary items, its first slot selected,
    and the last selection restored when returning from page 661. */
 
-int item_list_primary(void);
-struct ScrollListObject *scroll_list_create_gtmenu(struct ScrollListRect *r, int list_ptr, char price_mode);
-void scroll_list_set_slot_gtmenu(int widget_ptr, int slot_index);
-void scroll_list_activate_gtmenu(int input_mode);
 
 CreatedList dealer_list_create(PageWidget *widget)
 {

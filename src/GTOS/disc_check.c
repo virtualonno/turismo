@@ -3,12 +3,10 @@
 #include <libapi.h>
 #include "cd_toc.h"
 #include "gtos_internal.h"
+#include "cd_set_mode.h"
+#include "xa_stream_control.h"
 
-extern unsigned char disc_check_track;
-extern unsigned char disc_check_mode;
-extern unsigned char disc_check_loc;
 extern struct Toc g_gtos_cd_toc_info[];
-void disc_check_reset(void);
 unsigned int int_to_bcd(unsigned int number);
 
 enum {

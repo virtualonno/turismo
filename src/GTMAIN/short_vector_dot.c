@@ -1,4 +1,5 @@
 #include "gtmain_internal.h"
+#include "gte_inline.h"
 
 int short_vector_dot(int *vec_a, int *vec_b)
 {
@@ -9,8 +10,8 @@ int short_vector_dot(int *vec_a, int *vec_b)
 
     w0 = va[0];
     w1 = va[1];
-    __asm__ volatile ("ctc2 %0, $16" : : "r"(w0));
-    __asm__ volatile ("ctc2 %0, $17" : : "r"(w1));
+    GTE_CTC2(16, w0);
+    GTE_CTC2(17, w1);
     __asm__ volatile (
         ".set noreorder\n\t"
         "lwc2 $4, 0(%0)\n\t"
@@ -21,6 +22,6 @@ int short_vector_dot(int *vec_a, int *vec_b)
         ".set reorder"
         : : "r"(vec_b)
     );
-    __asm__ volatile ("mfc2 %0, $9" : "=r"(dot));
+    GTE_MFC2(9, dot);
     return dot;
 }

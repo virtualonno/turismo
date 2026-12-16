@@ -1,5 +1,6 @@
 #include "pad_mgr.h"
 #include "gtmain_internal.h"
+#include "pad_set_actuator.h"
 
 void pad_set_actuator(int port, int small_motor, int large_motor)
 {

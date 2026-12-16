@@ -3,11 +3,9 @@
 #include "gt_config.h"
 #include "player_pad.h"
 #include "pad_mgr.h"
+#include "pad_buttons.h"
 
 extern KeyRepeat g_key_repeat_default;
-void pad_buttons_clear(PadState *pad);
-void pad_buttons_update(PadState *pad, unsigned short buttons);
-int pad_repeat_step(KeyRepeat *timer, int pressed);
 
 void player_pad_init(PadState *pad)
 {

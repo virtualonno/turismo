@@ -1,6 +1,7 @@
 /* Vector subtract for the GTE's 32-bit vectors. */
 #include <sys/types.h>
 #include <libgte.h>
+#include "vec_sub.h"
 
 VECTOR *vec_sub(VECTOR *dst, VECTOR *a, VECTOR *b)
 {

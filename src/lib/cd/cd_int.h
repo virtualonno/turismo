@@ -33,9 +33,7 @@
 #define CD_COM_MAX		32
 #define CD_INT_MAX		8
 
-/* Bus delay registers and timings. */
-#define CDROM_DELAY_ADDR	0x1f801018
-#define COM_DELAY_ADDR		0x1f801020
+/* Bus delay timings (register addresses live in psx_hw.h). */
 #define CDROM_DELAY_DMA		0x20943
 #define COM_DELAY_DMA		0x1323
 #define COM_DELAY_DEFAULT	0x1325
@@ -44,9 +42,6 @@
 #define DMA_BCR_SINGLE_BLOCK	0x00010000	/* one block */
 #define DMA_CHCR_CDROM_READ	0x11000000	/* CD-ROM -> RAM, start, trigger */
 
-/* Current master volume: halfword offsets from SPU_REG_BASE. */
-#define SPU_REG_CUR_MVOL_L	0xdc
-#define SPU_REG_CUR_MVOL_R	0xdd
 #define SPUCNT_CD_INIT		(SPUCNT_ENABLE | SPUCNT_UNMUTE | SPUCNT_CD_MIX)
 #define SPU_VOL_MAX		0x3fff
 

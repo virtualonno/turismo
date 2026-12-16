@@ -6,8 +6,9 @@
 #include "gtos_state.h"
 #include "system_dat_def.h"
 #include "gtend_internal.h"
+#include "spu_set_transfer_mode.h"
+#include "stream_dat_locate.h"
 
-void spu_set_transfer_mode(int mode);
 
 /* Reads the persistent game state block from SPU RAM and reinitializes it if invalid. */
 void gtosInit(GtosSpuState *state)

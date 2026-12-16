@@ -6,6 +6,11 @@
 #include <libgpu.h>
 #include <libetc.h>
 #include "gtend_internal.h"
+#include "ending_movie.h"
+#include "gtend_comm_14.h"
+#include "gtend_comm_2.h"
+#include "gtend_comm_4.h"
+#include "gtend_data_0.h"
 
 enum {
     ENDING_MOVIE_READY = 0,
@@ -20,11 +25,6 @@ RECT k_gtend_clear_screen_rect = { 0, 0, 640, 480 };
 static int g_gtend_movie_display_buf;
 static int movie_area;
 
-extern char g_gtend_movie_show_delay;
-extern Movie g_gtend_movie_work;
-extern char g_gtend_movie_frame_ready;
-extern Movie *g_gtend_active_movie_ctx_buf;
-extern short k_gtend_movie_vram_coords[2][2];
 
 void movie_init(Movie *movie, int is24);
 void movie_set_ring(int capacity, u_long **frames);

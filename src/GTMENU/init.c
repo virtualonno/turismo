@@ -12,10 +12,10 @@
 
 #include "cd_directory.h"
 #include "gtmenu_internal.h"
+#include "vsync_mgr_init.h"
 static char g_gtmenu_jp_cd_root_buf[0x800];
 extern char g_system_dat_buf[16384];
 void gtosInit(GtosSpuState *state);
-int vsync_mgr_init(int mode);
 
 void gtmenu_hw_init(void)
 {

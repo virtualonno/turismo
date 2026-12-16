@@ -14,7 +14,6 @@ void reset_player_pad_axes(char *pad_raw)
 
 /* Player pad: disconnects a pad and clears its buttons, controls and axes. */
 
-void player_pad_init(PadState *pad);
 
 static void clear_player_pad(PlayerPad *pad)
 {
@@ -204,7 +203,6 @@ static void map_player_pad_inputs(PlayerPad *pad, PadRawPacket *raw_pkt, PadButt
 
 extern char g_gtmain_default_steer_axis_cal[4];
 extern char g_gtmain_default_pedal_axis_cal[4];
-void player_pad_update(PadState *pad, unsigned char *buf);
 
 enum {
     POLL_PAD_TYPE_ANALOG_JOY = 0x50,

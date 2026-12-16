@@ -10,6 +10,7 @@
 #include "sequence_bank.h"
 #include "vsync_node.h"
 #include "gtmenu_internal.h"
+#include "menu_img_open.h"
 
 static struct VSyncNode sound_vsync_node;
 static int bgm_current;
@@ -158,7 +159,6 @@ static const char g_bgm_seq_2[8] = "gtf.seq";
 static const char g_bgm_seq_1[8] = "map.seq";
 static const char g_bgm_seq_0[12] = "home.seq";
 
-int menu_seq_find(char *name);
 
 void bgm_change(int idx)
 {

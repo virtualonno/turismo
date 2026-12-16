@@ -1,6 +1,6 @@
 #include "gtos_internal.h"
+#include "cd_read_callbacks.h"
 
-extern int (*g_gtos_cd_sector_callback)(void);
 
 CdSectorCb cd_set_sector_cb(CdSectorCb callback)
 {

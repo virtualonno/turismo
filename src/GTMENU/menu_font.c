@@ -5,9 +5,10 @@
 #include "menu_font.h"
 #include "psx_hw.h"
 #include "gtmenu_internal.h"
+#include "menu_font_draw_char.h"
+#include "tpage_prim.h"
 
 extern short g_gtmenu_ascii_font_id;
-int measure_kerned_string(MenuFont *font, char *str);
 
 int menu_font_measure_text(int unused_mode, char *text)
 {
@@ -276,7 +277,6 @@ void menu_font_draw_text(int ot, int x, int y, char *str_in)
 
 /* Prints a string with the menu font from a pen position. */
 
-int menu_font_draw_char(int ch);
 
 static void menu_font_draw_simple(void *ot, int x, int y, char *str)
 {
@@ -301,7 +301,6 @@ static void menu_font_draw_simple(void *ot, int x, int y, char *str)
 extern char k_gtmenu_font_atlas01_data[];
 extern char k_gtmenu_font_atlas23_data[];
 extern MenuFont g_gtmenu_kanji_font_state;
-void load_packed_tpage_tex(MenuFontPage *font, unsigned int page, void *src);
 
 void load_menu_fonts(int page)
 {

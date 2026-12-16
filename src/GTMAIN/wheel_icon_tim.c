@@ -1,5 +1,6 @@
 /* Extracted @(#)GT-ZIP compressed HUD wheel-icon TIM asset (132 B). */
 #include "gtmain_internal.h"
+#include "gtzip_unpack.h"
 
 static unsigned char k_gtmain_hud_gtzip_tim_blob[132] = {
 #include "content/gtmain_wheel_icon_tim.inc"
@@ -22,7 +23,6 @@ asm("\t.globl g_gtmain_dbg_disable_sky_flag\ng_gtmain_dbg_disable_sky_flag = men
 
 #include "gtzip.h"
 
-void *gtzip_unpack(void *dst, GtZip *zip);
 
 void load_wheel_icon_tim(void)
 {

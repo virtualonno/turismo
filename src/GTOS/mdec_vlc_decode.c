@@ -1,5 +1,6 @@
 /* Decodes a compressed MDEC macroblock bitstream into run-level tokens using GTE LZCS/LZCR. */
 #include "gtos_internal.h"
+#include "gte_inline.h"
 
 extern unsigned int k_gtos_mdec_vlc_table[];
 /* Each leading-zero count selects a row of 64 decode words, starting at count 1. */
@@ -47,7 +48,7 @@ void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out)
     while (blocks-- != 0) {
         *dst++ = (*dc_hi++ << 8) | *dc_lo++;
         for (;; CONSUME(n)) {
-            __asm__ volatile ("mtc2 %0, $30" : : "r"(buf));
+            GTE_SET_LZCS(buf);
             if ((int)buf < 0) {
                 int top = buf >> 29;
                 int v;
@@ -64,7 +65,7 @@ void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out)
                 *dst++ = v;
             } else {
                 int lz;
-                __asm__ volatile ("mfc2 %0, $31" : "=r"(lz));
+                GTE_GET_LZCR(lz);
                 tbl_off = lz << 8;
                 if ((buf >> 23) == 0) {
                     CONSUME(9);

@@ -1,5 +1,5 @@
 /* Fixed-point Q12 arcsine and atan2 lookup routines. */
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 
 extern short k_asin_q12_table[];
 extern short k_atan_q12_table[];

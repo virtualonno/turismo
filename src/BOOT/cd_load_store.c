@@ -8,6 +8,8 @@
 #include <libspu.h>
 #include "gtos_state.h"
 #include "psx_hw.h"
+#include "cd_load_store.h"
+#include "spu_set_transfer_mode.h"
 
 /* Steps a CD file load one frame: find the file, start the read, wait for it. */
 
@@ -77,7 +79,6 @@ DispState g_boot_disp;
 /* Hands the game state to the next executable through SPU RAM. */
 
 extern int g_boot_session_vsync_ticks;
-void spu_set_transfer_mode(int mode);
 
 void store_gtos_state(GtosSpuState *state)
 {

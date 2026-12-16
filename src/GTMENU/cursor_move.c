@@ -1,5 +1,6 @@
 #include "gtmenu_internal.h"
 #include "nav_rect.h"
+#include "cursor_snap.h"
 
 void cursor_move_to_rect(int idx)
 {
@@ -35,7 +36,6 @@ int cursor_hit_test_rects(int x, int y)
     }
     return -1;
 }
-extern void cursor_snap_to_rect(int idx);
 
 int cursor_snap_nearest_rect(int x, int y)
 {

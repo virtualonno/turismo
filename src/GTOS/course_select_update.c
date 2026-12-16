@@ -4,6 +4,7 @@
 #include "menu_command.h"
 #include "menu_list.h"
 #include "gtos_internal.h"
+#include "arcade_bonus_makers.h"
 
 extern int g_gtos_menu_cmd_course;
 #if GT_LOCALE_US
@@ -12,7 +13,6 @@ void movie_tick_us(void);
 void course_movie_update(void);
 #endif
 struct MenuInput;
-int menu_list_update(struct MenuList *list, struct MenuInput *input);
 
 int course_select_update(void)
 {

@@ -1,4 +1,5 @@
 /* Frontend pointers into the loaded localisation text. */
+#include "machine_get.h"
 extern char g_gtmain_str_cup_spot_race[];
 extern char g_gtmain_str_cup_sunday[];
 extern char g_gtmain_str_cup_clubman[];
@@ -17,7 +18,6 @@ extern char g_gtmain_str_cup_us_vs_uk[];
 extern char g_gtmain_str_cup_g_valley_300[];
 extern char g_gtmain_str_cup_all_night_1[];
 extern char g_gtmain_str_cup_all_night_2[];
-extern const char g_empty_machine_text[4];
 
 char g_tune_empty[4] = "";
 const char *frontend_label_slots[26] = {

@@ -1,5 +1,6 @@
 #include "choice.h"
 #include "player_pad.h"
+#include "choice_open_first.h"
 /* Two-option prompt: opens it with the first option selected. */
 
 void choice_open_first_gtos(Choice *choice)

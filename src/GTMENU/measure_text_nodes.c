@@ -1,4 +1,5 @@
 #include "page_layout_types.h"
+#include "measure_text_control.h"
 
 typedef struct {
     unsigned int type;
@@ -13,7 +14,6 @@ typedef struct TextNode {
 } TextNode;
 
 extern TextExtent measure_text_span(TextExtent, char *);
-extern TextExtent measure_text_control(TextExtent extent, unsigned char code);
 
 TextExtent measure_text_nodes(TextNode *list)
 {

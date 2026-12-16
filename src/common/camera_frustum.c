@@ -1,6 +1,8 @@
 /* Recomputes a camera's window size, frustum planes, screen scale, and viewport bounds. */
 #include <inline_c.h>
 #include "camera_view.h"
+#include "gte_inline.h"
+#include "camera_frustum.h"
 
 void camera_build_horiz_planes(CameraView *cam);
 void camera_build_vert_planes(CameraView *cam);
@@ -23,7 +25,7 @@ void camera_set_frustum(CameraView *view)
     gte_ldlzc(scale);
     gte_nop();
     gte_nop();
-    __asm__ volatile ("mfc2 %0, $31" : "=r"(lz));
+    GTE_GET_LZCR(lz);
     view->scale_log2 = 31 - lz;
 }
 

@@ -4,6 +4,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "gtos_internal.h"
+#include "title_items.h"
 
 /* Title menu items: bit i of shown loads item i's picture (image i + 4) into
    VRAM, a clear bit the plain picture under it (image i). */

@@ -2,6 +2,7 @@
 #include <libapi.h>
 #include <libcd.h>
 #include "gtos_internal.h"
+#include "xa_stream_control.h"
 
 /* Sets the XA stream's first and last sector and its interleave mask. */
 

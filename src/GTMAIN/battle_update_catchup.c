@@ -2,6 +2,8 @@
 #include "car_physics.h"
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
+#include "battle_update_catchup.h"
+#include "catchup_params_init.h"
 /* Battle races: each frame, the catch-up between the two cars, applied to
    both from their lap and position difference. */
 #if !GT_LOCALE_US
@@ -28,7 +30,6 @@ void battle_update_catchup(CarPhys *car0, CarPhys *car1)
  * and distance differences: 1.0 up to the start gap, rising to 1 plus the
  * maximum boost at the peak gap. */
 
-extern int g_gtmain_ai_trail_boost_peak_gap;
 
 void ai_catchup_boost(CarPhys *car, int lap_diff, int pos_diff)
 {

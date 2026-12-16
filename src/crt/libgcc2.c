@@ -1,5 +1,6 @@
 /* 64-bit integer helpers (__negdi2, __udivmoddi4) for MIPS little-endian. */
 
+#include "libgcc2.h"
 #define W_TYPE_SIZE 32
 #define SI_TYPE_SIZE 32
 

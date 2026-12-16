@@ -1,9 +1,9 @@
 /* Supplies the text and countdown for the lap time overlay. */
+#include "format_race_time.h"
 extern short g_gtmain_lap_banner_style_idx;
 extern short lap_time_display_frames;
 extern char g_gtmain_lap_time_text_buf[];
 extern int frame_rate;
-char *format_race_time(char *buf, unsigned int time_ms);
 
 static void show_lap_time_banner(int car, int lap, int race_time, int lap_time)
 {

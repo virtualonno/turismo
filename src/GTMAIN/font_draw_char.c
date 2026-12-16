@@ -4,6 +4,8 @@
 #include <libgpu.h>
 #include "font_glyph.h"
 #include "gt_render.h"
+#include "psx_intrinsics.h"
+#include "font_draw_char.h"
 
 extern void *g_gpu_pkt_ptr;
 
@@ -46,11 +48,11 @@ int font_draw_char(int ch_arg)
         p->h = height;
         p->uv = uv_size;
         p->tpage = clut;
-        /* Monolithic GT_ADD_PRIM breaks retail scheduling under -O1 -fschedule-insns
+        /* A monolithic single-asm OT link breaks retail scheduling under -O1 -fschedule-insns
          * (sll interleaves above the packet stores and do/while shifts CSE on ot).
          * Keep the split lwl/swl/swl form with explicit memory contracts. */
         link = (unsigned int)p << 8;
-        __asm__ volatile ("lwl %0, 2(%1)" : "=r"(ot_next) : "r"(ot) : "memory");
+        PSX_OT_LOAD_MEM(ot_next, ot);
         SWL_OFF(link, ot, 2);
         SWL_OFF(ot_next, p, 2);
         fs->ot = p;

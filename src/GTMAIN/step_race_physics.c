@@ -2,6 +2,8 @@
 #include "wheel_contact.h"
 #include "game_mode.h"
 #include "gtmain_internal.h"
+#include "car_update_time_step.h"
+#include "step_race_physics.h"
 
 #if GT_LOCALE_EU
 #define race_clock_tick race_clock_tick
@@ -14,8 +16,6 @@ void update_car_body_poses(struct CarSlot *cars, int count);
 void race_clock_tick(void);
 void build_wheel_surface_queries(struct CarSlot *cars, int count);
 void battle_update_catchup(CarPhys *car0, CarPhys *car1);
-void ai_update_catchup(CarPhys *neighbour, CarPhys *car);
-void race_standings_update(CarSlot *cars, int count);
 
 static __inline__ void step_collision(CarSlot *cars, int count)
 {

@@ -1,5 +1,6 @@
 #include "car_physics.h"
 #include "gt_phys_math.h"
+#include "car_proximity.h"
 
 void car_clear_proximity(CarPhys *car)
 {

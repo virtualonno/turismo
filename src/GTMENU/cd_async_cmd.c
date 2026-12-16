@@ -1,6 +1,7 @@
 #include <sys/types.h>
 #include <libcd.h>
 #include "gtmenu_internal.h"
+#include "cd_async_cmd.h"
 
 extern unsigned char k_boot_bin_to_bcd_table[];
 

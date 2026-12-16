@@ -1,9 +1,9 @@
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 #include "gtmenu_internal.h"
 #include <stdio.h>
+#include "libgcc2.h"
 
 long long __negdi2(long long);
-unsigned long long __udivmoddi4(unsigned long long n, unsigned long long d, unsigned long long *rp);
 long long __divdi3(long long u, long long v)
 {
     int c;

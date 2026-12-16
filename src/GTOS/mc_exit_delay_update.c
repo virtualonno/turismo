@@ -1,6 +1,6 @@
 #include "gt_config.h"
+#include "mc_exit_delay_draw.h"
 extern char g_gtos_replay_exit_timer[];
-int mc_exit_delay_draw(void);
 int mc_exit_delay_enter(void);
 int menu_screen_noop(void);
 

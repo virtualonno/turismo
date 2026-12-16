@@ -7,6 +7,7 @@
 #include "car_parts_cmd.h"
 #include "video_mode_info.h"
 #include "gtos_internal.h"
+#include "car_part_table.h"
 
 /* Copies a car's database row into its parameter block. */
 

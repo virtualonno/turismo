@@ -2,6 +2,7 @@
 #include "font_glyph.h"
 #include "gtos_internal.h"
 #include "gt_render.h"
+#include "font_state_draw_string.h"
 
 void font_state_draw_string(BitmapFontState *fs, void *ot, int x, int y, char *s)
 {

@@ -1,4 +1,5 @@
 #include "gtmain_internal.h"
+#include "spin_quick_menu_car.h"
 
 void spin_quick_menu_car(void)
 {

@@ -2,6 +2,7 @@
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
 #include "course_line.h"
+#include "course_lines_init.h"
 
 /* Interpolates between two of a computer driver's parameters by speed. */
 

@@ -1,3 +1,4 @@
+#include "draw_menu_background.h"
 void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 void *add_tpage_prim(void *ot, unsigned short mode);
 

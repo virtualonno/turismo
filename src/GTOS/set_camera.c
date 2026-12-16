@@ -1,7 +1,7 @@
 #include "camera_view.h"
 #include "gt_mesh_render.h"
+#include "copy_camera.h"
 
-void copy_camera(CopyCameraTarget *ctx, CopyCameraSource *cam);
 
 void set_camera(RenderCtx *ctx, CameraPose *cam)
 {

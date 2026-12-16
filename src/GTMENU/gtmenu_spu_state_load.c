@@ -3,8 +3,8 @@
 #include "gtos_state.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
+#include "spu_set_transfer_mode.h"
 
-void spu_set_transfer_mode(int mode);
 
 /* Read and validate persistent game state from SPU RAM, reinitializing on mismatch. */
 void gtosInit(GtosSpuState *state)

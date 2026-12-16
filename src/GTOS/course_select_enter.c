@@ -3,9 +3,9 @@
 #include "arcade_unlock.h"
 #include "menu_list.h"
 #include "region.h"
+#include "course_movie_frame.h"
 
 extern char g_gtos_course_unlock_flags_west[];
-void course_movie_init(void);
 
 int course_select_enter(void)
 {

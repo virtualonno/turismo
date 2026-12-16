@@ -7,6 +7,8 @@
 #include "tune_setting.h"
 #include "gtmain_internal.h"
 #include "setting_slider.h"
+#include "setup_part_dispatch.h"
+#include "setup_suspension.h"
 
 extern short g_gtmain_setup_brake_front;
 extern short g_gtmain_setup_brake_rear;
@@ -35,7 +37,6 @@ int setup_load_brake(void)
 }
 
 extern short g_gtmain_setup_boost_value;
-extern struct ScrollMenuItem setup_engine_items[2];
 
 int setup_load_turbo(void)
 {
@@ -59,7 +60,6 @@ int setup_load_turbo(void)
     return 2;
 }
 
-extern char *setup_ratio_labels[7];
 struct SetupRatios;
 extern struct SetupRatios setup_ratios;
 

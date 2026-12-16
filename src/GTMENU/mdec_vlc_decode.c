@@ -1,4 +1,5 @@
 #include "gtmenu_internal.h"
+#include "gte_inline.h"
 
 extern unsigned int k_gtmenu_huff_decode_table[];
 /* Each leading-zero count selects a row of 64 decode words, starting at count 1. */
@@ -41,7 +42,7 @@ void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out)
                 left += 16;
                 bits |= *in++ << (16 - left);
             }
-            __asm__ volatile ("mtc2 %0, $30" : : "r"(bits));
+            GTE_SET_LZCS(bits);
             if ((int)bits < 0) {
                 code = bits >> 29;
                 if (code < 6) {
@@ -54,7 +55,7 @@ void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out)
                     v = 1;
                 *out_p++ = v;
             } else {
-                __asm__ volatile ("mfc2 %0, $31" : "=r"(n));
+                GTE_GET_LZCR(n);
                 t = n << 8;
                 if ((bits >> 23) == 0) {
                     left -= 9;

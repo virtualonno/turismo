@@ -7,6 +7,7 @@
 #include "gt_crt.h"
 #include "frame_loop.h"
 #include "ordering_table.h"
+#include "fade_draw.h"
 
 int fade_frame = 0;
 

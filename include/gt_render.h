@@ -21,7 +21,6 @@
 #define GTE_SWC2(reg, mem) __asm__ ("swc2 $" GT_RENDER_XSTR_(reg) ", %0" : "=m"(mem))
 #define GTE_SWC2_V(reg, mem) __asm__ volatile ("swc2 $" GT_RENDER_XSTR_(reg) ", %0" : "=m"(mem))
 #define GTE_LWC2(reg, mem) __asm__ volatile ("lwc2 $" GT_RENDER_XSTR_(reg) ", %0" : : "m"(mem))
-#define GTE_MFC2(reg, dst) __asm__ volatile ("mfc2 %0, $" GT_RENDER_XSTR_(reg) : "=r"(dst))
 
 /* Load the last two FIFO colors from memory, then seed both RGBC and
  * RGB0 with the first color and set the depth-cue factor. */

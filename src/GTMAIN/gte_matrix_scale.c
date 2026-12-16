@@ -3,7 +3,8 @@
 #include "gt_render.h"
 #include "gte_inline.h"
 #include "model_lod.h"
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
+#include "gte_matrix_scale.h"
 
 typedef struct {
     int w[5];

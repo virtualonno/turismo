@@ -5,11 +5,10 @@
 #include "gtmain_internal.h"
 #include "car_physics.h"
 #include "course_line.h"
+#include "ai_drive_race.h"
+#include "course_line_follow.h"
 
-void course_line_check_braking(CarPhys *car, int unused);
 int car_set_drive_mode(CarPhys *car, int mode);
-void car_apply_abs(CarPhys *car);
-void car_apply_tcs(CarPhys *car);
 int ai_clamp_control(int val, int ref, int base, int scale)
 {
     val -= ref;
@@ -636,7 +635,6 @@ void ai_drive_race(CarPhys *car, int car_idx)
 
 /* One frame of computer control for a car. */
 
-void car_start_throttle(CarPhys *car, int idx, int frames);
 
 void car_update_ai(CarPhys *car, int ctrl, int idx)
 {

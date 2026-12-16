@@ -58,4 +58,7 @@ extern unsigned int *k_gtmenu_font0_kern_rows[];
 extern unsigned int *k_gtmenu_font1_kern_rows[];
 extern unsigned int *k_gtmenu_font3_kern_rows[];
 
+extern void menu_font_draw_text(int ot, int x, int y, char *str_in);
+extern int menu_font_measure_text(int unused_mode, char *text);
+
 #endif

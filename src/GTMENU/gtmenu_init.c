@@ -4,16 +4,15 @@
 #include "gtos_state.h"
 #include "menu_event.h"
 #include "nav_rect.h"
+#include "menu_default_event.h"
+#include "page_init.h"
 
-extern void menu_default_event(MenuEvent *event);
 
 #if GT_LOCALE_US
 void gtmenu_load_files(void);
 #else
 void gtmenu_load_resources(void);
 #endif
-void init_page_layout(void);
-void page_widgets_reset(void);
 
 void gtmenu_init(void)
 {

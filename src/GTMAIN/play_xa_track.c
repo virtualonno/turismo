@@ -3,6 +3,7 @@
 #include "gt_sound.h"
 #include "game_mode.h"
 #include "region.h"
+#include "cd_xa_stop.h"
 
 extern char g_gtmain_xa_music_playing;
 extern unsigned char g_cd_lz_abort;
@@ -101,7 +102,6 @@ void start_race_sound(void)
     init_car_engines();
 }
 
-void xa_stop(int);
 
 void stop_race_sound(void)
 {

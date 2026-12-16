@@ -1,4 +1,5 @@
 #include "gtmain_internal.h"
+#include "set_car_model_bank.h"
 
 int g_gtmain_car_tex_file_id_base = 0;
 

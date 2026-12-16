@@ -1,6 +1,7 @@
 #include "gtend_internal.h"
 #include <sys/types.h>
 #include <libcd.h>
+#include "gtend_comm_13.h"
 
 extern unsigned char k_gtend_bin_to_bcd_table[];
 
@@ -21,8 +22,6 @@ unsigned int int_to_bcd(unsigned int number)
 
 /* Issue a CD command without waiting, remembering it and its parameter. */
 
-extern int g_gtend_cd_last_cmd_arg;
-extern unsigned char g_gtend_cd_last_cmd_op;
 
 void cd_issue_cmd(int com, int param)
 {

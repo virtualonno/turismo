@@ -5,6 +5,8 @@
 #include "gt_screen_descriptor.h"
 #include "quick_menu.h"
 #include "gtmain_internal.h"
+#include "cd_xa_stop.h"
+#include "spin_quick_menu_car.h"
 
 #if GT_LOCALE_WEST
 #include "gtmain_race_menu_data_west.inc"
@@ -131,7 +133,6 @@ void font_set_tint(unsigned int rgb);
 int font_text_width_spaced(int face, char *text, int spacing);
 #endif
 
-void draw_race_menu_names(int ot, int x, int y, int shade, int show_course);
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 
 asm("\t.extern\tg_gtmain_quick_menu_state, 20\n");
@@ -829,7 +830,6 @@ static int quick_menu_championship_init(void)
 #include "race_menu_root.h"
 /* The quick menu run before and after a race: sets up its state, runs the screen stack and returns the choice. */
 
-void xa_stop(int wait);
 
 int quick_menu_run(struct GTScreenDescriptor *screen, int can_replay, struct ScrollMenu *menu, char *actions, int kind)
 {

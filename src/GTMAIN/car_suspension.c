@@ -5,6 +5,7 @@
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
 #include "wall_probe.h"
+#include "car_suspension.h"
 
 /* Chassis height floor and vertical state reset. */
 

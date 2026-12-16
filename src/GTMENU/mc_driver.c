@@ -4,6 +4,9 @@
 #include "gtmenu_internal.h"
 #include "gt_crt.h"
 #include "mc_request.h"
+#include "mc_decode_event_status.h"
+#include "mc_driver.h"
+#include "mc_port_to_channel.h"
 
 /* The saved state's checksum: a CRC-16 with the CCITT polynomial (seed 0x3770) in
    the low half, an add-and-xor sum of the bytes (seed 0xaaaa) in the high half. */
@@ -56,7 +59,6 @@ unsigned short g_mc_port_state = 3;
 
 static unsigned short g_gtmenu_mc_loaded_flag = 0;
 static short g_gtmenu_mc_last_ev_bits = 0;
-int mc_port_to_channel(int port);
 void mc_select_port(int slot)
 {
     *(short *)&g_gtmenu_mc_active_channel = (short)mc_port_to_channel(slot);
@@ -89,7 +91,6 @@ int mc_close_file(void)
     return 0;
 }
 
-int mc_decode_event_status(int ev_bits);
 
 static int mc_step_state(void)
 {
@@ -181,7 +182,6 @@ int mc_poll_state_gtmenu(void)
 }
 
 extern int g_gtmenu_mc_wait_idle_cb;
-int mc_poll_state_gtmenu(void);
 
 int mc_wait_idle_gtmenu(void)
 {

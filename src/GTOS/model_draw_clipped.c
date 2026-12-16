@@ -129,12 +129,12 @@ static inline int clip_backface_test(ModelClippedRenderCtx *ctx)
         GTE_CTC2(4, az);
         dx -= cx;
         t = ctx->vbuf.clip.v[2].pos.sv.vy;
-        __asm__ volatile ("mtc2 %0, $9" : : "r"(dx));
+        GTE_MTC2(9, dx);
         dz = ctx->vbuf.clip.v[2].pos.sv.vz;
         t -= cy;
-        __asm__ volatile ("mtc2 %0, $10" : : "r"(t));
+        GTE_MTC2(10, t);
         dz -= cz;
-        __asm__ volatile ("mtc2 %0, $11" : : "r"(dz));
+        GTE_MTC2(11, dz);
         bx = ctx->vbuf.clip.v[0].pos.sv.vx;
         t = ctx->vbuf.clip.v[0].pos.sv.vy;
         GTE_OP0();
@@ -206,7 +206,7 @@ static inline void restore_gte_env(ModelClippedRenderCtx *ctx)
     GTE_CTC2(10, even);
     even = ctx->gte_llm[4];
     GTE_CTC2(11, odd);
-    __asm__ volatile (".set noreorder\n\tctc2 %0, $12\n\t.set reorder" : : "r"(even));
+    GTE_CTC2_NR(12, even);
 }
 
 #define SAVE_V012_CLIP(ctx) { \
@@ -742,7 +742,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             GTE_NCLIP();
             vert0 = &quad_vertices[poly_w0 & 0x1ff];
             sh_vert_b = &quad_vertices[(poly_w0 >> 9) & 0x1ff];
-            __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(v3_0)); __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(v3_1));
+            GTE_MTC2_NR(0, v3_0); GTE_MTC2_NR(1, v3_1);
             GTE_MFC2(24, opz1);
             GTE_MFC2(17, sz1);
             GTE_MFC2(18, sz2);
@@ -1034,7 +1034,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 GTE_NCLIP();
                 vert0 = &quad_vertices[poly_w0 & 0x1ff];
                 sh_vert_b = &quad_vertices[(poly_w0 >> 9) & 0x1ff];
-                __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(v3_0)); __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(v3_1));
+                GTE_MTC2_NR(0, v3_0); GTE_MTC2_NR(1, v3_1);
                 GTE_MFC2(24, opz1);
                 GTE_MFC2(17, sz1);
                 GTE_MFC2(18, sz2);
@@ -1677,7 +1677,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
                 GTE_NCLIP();
                 sh_vert_a = &quad_vertices[poly_w0 & 0x1ff];
                 vert1 = &quad_vertices[(poly_w0 >> 9) & 0x1ff];
-                __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(v3_0)); __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(v3_1));
+                GTE_MTC2_NR(0, v3_0); GTE_MTC2_NR(1, v3_1);
                 GTE_MFC2(24, opz1);
                 GTE_MFC2(17, sz1);
                 GTE_MFC2(18, sz2);
@@ -2356,7 +2356,7 @@ void model_draw_clipped(struct Model *model, ModelClippedRenderCtx *ctx)
             GTE_NCLIP();
             sh_vert_a = &quad_vertices[poly_w0 & 0x1ff];
             vert1 = &quad_vertices[(poly_w0 >> 9) & 0x1ff];
-            __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(v3_0)); __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(v3_1));
+            GTE_MTC2_NR(0, v3_0); GTE_MTC2_NR(1, v3_1);
             GTE_MFC2(24, opz1);
             GTE_MFC2(17, sz1);
             GTE_MFC2(18, sz2);

@@ -15,6 +15,13 @@
 #include <libpress.h>
 #include "callback.h"
 #include "gtos_state.h"
+#include "fade_draw.h"
+#include "load_sfx_bank.h"
+#include "opening_movie.h"
+#include "sound_vsync.h"
+#include "stream_file_locate.h"
+#include "system_data_init.h"
+#include "title_screen.h"
 
 /* Entry point: starts the libraries, restores the state block from SPU RAM, loads system.dat and enters the main loop. */
 
@@ -39,15 +46,7 @@ struct PadConfig;
 void seq_set_master_volume(unsigned short vol);
 void spu_set_cd_volume(int shift);
 #endif
-void sound_vsync(void);
-void fade_to_black(void);
-void play_opening_movie(void);
-void load_sfx_bank(int index);
-void gtos_main_loop(void);
 void gtosInit(GtosSpuState *state);
-void pad_config_init_default(struct PadConfig *cfg);
-int system_data_load(char *path, void *buf, int size);
-void stream_file_locate(void);
 void music_file_init(void);
 void pad_sys_init(void);
 int vsync_list_init(int mode);

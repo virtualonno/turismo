@@ -33,6 +33,6 @@ Modules under `src/lib/` take their exported and static symbol names from the ex
 Descriptive names across the tree follow four rules:
 
 - Records and headers use `PascalCase` structs reflecting the game's domain (`GtosSpuState`, `RaceCtrl`, `CourseLineTbl`, `MenuList`, `MenuCommand`, `OtPool`, `MemoryCardState`, `TextureSprite`); shared headers live in `include/` and program-local headers sit beside their units under `src/<PROGRAM>/`.
-- Constants and macros use `UPPER_SNAKE_CASE` (`GTOS_STATE_MAGIC`, `GTOS_STATE_FRAME_RATE`, `GTE_RTPT`, `GT_ADD_PRIM`, `ADD_PRIM`, `FMUL`, plus the `PSX_*` and `MIPS_*` hardware-operation macros in `include/psx_hw.h` and `include/gte_inline.h`, which are reconstruction macro names rather than claims to original spellings).
+- Constants and macros use `UPPER_SNAKE_CASE` (`GTOS_STATE_MAGIC`, `GTOS_STATE_FRAME_RATE`, `GTE_RTPT`, `ADD_PRIM`, `FMUL`, plus the `PSX_*` and `MIPS_*` hardware-operation macros in `include/psx_intrinsics.h`, `include/psx_hw.h`, and `include/gte_inline.h`, which are reconstruction macro names rather than claims to original spellings).
 - Unknown struct fields keep offset names (`unk_2b`, `f6bc`, `pad_04`) until callers prove their meaning. External archive containers whose interior schemas are not yet documented field by field remain identified by their ISO 9660 filenames and verified magic tags.
 - A routine present across Japan, North America, and Europe keeps one name across all three builds even when its virtual address shifts between regions.

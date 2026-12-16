@@ -11,6 +11,7 @@
 #include "start_kind.h"
 #include "gtmain_internal.h"
 #include "gtmain_player_car_records.h"
+#include "build_car_spec_from_parts.h"
 
 struct CarSpecSectionEntry {
     int offset, size, count;
@@ -115,7 +116,6 @@ void save_player_car_record(void)
     }
 }
 
-void build_car_spec_from_parts(CarSpec *dst, TuneCar *settings, struct DbHdr *db);
 
 static void build_opponent_car_specs(char *db, int section)
 {

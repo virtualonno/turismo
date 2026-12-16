@@ -4,6 +4,7 @@
 #include <libgpu.h>
 #include "gt_render.h"
 #include "gtmenu_internal.h"
+#include "gtmenu_add_draw_area.h"
 
 typedef struct {
     unsigned char ot_link[3];

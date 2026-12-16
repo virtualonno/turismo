@@ -4,9 +4,9 @@
 #include "menu_context.h"
 #include "player_pad.h"
 #include "race_menu_root.h"
+#include "prize_screens.h"
 /* Menu runner: makes a menu context current, registering its ordering table with the OT pool and resetting both pads. */
 
-void player_pad_init(PadState *pad);
 
 static void menu_context_init_gtmain(struct MenuContext *ctx)
 {
@@ -22,7 +22,6 @@ static void menu_context_init_gtmain(struct MenuContext *ctx)
 
 /* Root screen setup for the full-height race menus. */
 
-int menu_call_callback(int (*fn)(void));
 
 void race_menu_set_root(struct MenuContext *menu, struct GTScreenDescriptor *screen)
 {

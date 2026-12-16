@@ -7,6 +7,9 @@
 #include "gt_crt.h"
 #include "part_type.h"
 #include "gtmenu_internal.h"
+#include "item_list.h"
+#include "part_install.h"
+#include "racing_mod_shop.h"
 
 struct WeightStagePartEntry {
     unsigned char a;
@@ -30,8 +33,6 @@ int part_weight_stage(short idx)
 
 /* Formats a tuning part's display name, optionally prefixed with the current car's name. */
 
-void *garage_get_car(int slot_index);
-int get_racing_mod_color(void);
 #define GET_RACING_MOD_COLOR get_racing_mod_color
 void set_part_settings(TuneCar *settings, int table, void *data);
 

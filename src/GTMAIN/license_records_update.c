@@ -14,6 +14,7 @@
 #include "texture_sprite.h"
 #include "license_icon.h"
 #include "race_font.h"
+#include "cd_xa_stop.h"
 /* License records screen: tab and list input. */
 
 struct TabBarState;
@@ -214,7 +215,6 @@ extern char g_gtmain_license_result_tim_buf[];
 
 #define LICENSE_RESULT_STATE ((struct LicenseResultState *)g_gtmain_quick_menu_state)
 void cd_set_drive_mode(u_char mode);
-void xa_stop(int wait);
 
 #if GT_LOCALE_WEST
 #else

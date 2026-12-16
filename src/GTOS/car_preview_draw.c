@@ -6,12 +6,13 @@
 #include "gt_render.h"
 #include "psx_hw.h"
 #include "gtos_internal.h"
+#include "gte_inline.h"
+#include "vec_sub.h"
 
 void camera_build_frustum(CameraView *cam);
 void camera_build_view_rotation(void *camera, void *basis);
 void set_camera(RenderCtx *ctx, CameraPose *cam);
 void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb);
-VECTOR *vec_sub(VECTOR *dst, VECTOR *a, VECTOR *b);
 int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod);
 
 typedef struct {
@@ -64,10 +65,10 @@ void car_preview_draw(int ot, int cx, int cy, int cam_yaw, int cam_pitch,
         unsigned int h = sp->h;
         int ofx = sp->ofx;
         int ofy;
-        __asm__ volatile ("ctc2 %0, $26" : : "r"(h));
+        GTE_CTC2(26, h);
         ofy = sp->ofy;
-        __asm__ volatile ("ctc2 %0, $24" : : "r"(ofx));
-        __asm__ volatile ("ctc2 %0, $25" : : "r"(ofy));
+        GTE_CTC2(24, ofx);
+        GTE_CTC2(25, ofy);
     }
 
     sp->uv_clut_base = (unsigned int)uv_clut << 16;

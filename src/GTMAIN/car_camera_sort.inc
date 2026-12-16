@@ -1,6 +1,6 @@
 /* Puts a car into the render list, sorted out from the active camera, and works out its
  * distance and scale from the camera. */
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 #include "race_camera.h"
 #include "gtmain_internal.h"
 

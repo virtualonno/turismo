@@ -5,6 +5,7 @@
 #include "setup_page.h"
 #include "tune_setting.h"
 #include "gtmain_internal.h"
+#include "setup_suspension.h"
 
 enum {
     SUSP_STAGE_SPORTS = 0,

@@ -1,6 +1,7 @@
 /* Finds a character's 16x16 cell in the glyph cache, a binary tree keyed on the code's bits;
  * a new code takes the next free cell and gets back the pixels to rasterize there. */
 #include "kanji_glyph_cache.h"
+#include "glyph_cache_lookup.h"
 
 unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *u, int *v)
 {

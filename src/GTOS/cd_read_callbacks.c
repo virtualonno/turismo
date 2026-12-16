@@ -1,6 +1,7 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include <libcd.h>
+#include "cd_read_callbacks.h"
 
 enum {
     GTOS_CD_READ_IDLE = 0,

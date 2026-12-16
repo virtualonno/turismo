@@ -6,6 +6,7 @@
 #include "time_record_def.h"
 #include "gtmain_internal.h"
 #include "race_finish_phase.h"
+#include "race_result_headings.h"
 
 /* Loads the arcade course's best lap and best total time. */
 
@@ -169,7 +170,6 @@ void arcade_finish_update(void)
 }
 
 /* Original captures $v0 into result from draw_race_hud(ot). */
-int draw_race_hud(int ot);
 #if GT_LOCALE_EU
 void draw_result_banner(int ot, int caption, int bar_color);
 #else

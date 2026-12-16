@@ -6,6 +6,7 @@
 #include "pad_mgr.h"
 #include "gtos_internal.h"
 #include "texture_sprite.h"
+#include "clear_information_exit.h"
 /* Received wire-layout button masks in PadState.held / PadState.trig. */
 #define PAD_WIRE_START    0x0008
 #define PAD_WIRE_UP       0x0010
@@ -167,7 +168,6 @@ void pad_detect_kind(unsigned char *raw_buf, int port)
 #include "screen_rect.h"
 
 extern char k_gtos_jp_ctrl_digital_label[28];
-extern TextureSprite k_gtos_ctrl_button_sprites[33];
 void font_set_face(int font);
 int menu_gray_color(int gray);
 void font_set_tint(unsigned int rgb);

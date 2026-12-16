@@ -3,6 +3,7 @@
 #include "gt_phys_math.h"
 #include "wheel_contact.h"
 #include "gtmain_internal.h"
+#include "tire_slip_physics.h"
 
 int wrap_angle(int a)
 {
@@ -32,9 +33,6 @@ int angle_delta(int angle, int reference)
     return delta;
 }
 
-extern int g_gtmain_oval_frame_origin[3];
-extern unsigned short g_gtmain_oval_frame_axis_x[4];
-extern unsigned short g_gtmain_oval_frame_axis_y[4];
 
 void oval_track_frame_set(int *origin, unsigned short *axis_x, unsigned short *axis_y)
 {
@@ -264,7 +262,6 @@ void probe_wheel_surfaces(CarSlot *cars, int count)
 
 /* Wheel contact state derived from course surface queries. */
 
-extern short surface_ripple_scale[8];
 
 typedef struct {
     unsigned char surface;

@@ -5,6 +5,8 @@
 #include "camera_view.h"
 #include "car_model_render.h"
 #include "gtmenu_internal.h"
+#include "gte_inline.h"
+#include "draw_car_wheel.h"
 
 extern WheelMeshFinest k_gtmenu_wheel_mesh_lod0;
 extern WheelMeshFine k_gtmenu_wheel_mesh_lod1;
@@ -112,10 +114,10 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
         volatile int *tr = p1->cam_trans;
         tx = tr[0];
         ty = tr[1];
-        __asm__ volatile ("ctc2 %0, $5" : : "r"(tx));
+        GTE_CTC2(5, tx);
         tx = tr[2];
-        __asm__ volatile ("ctc2 %0, $6" : : "r"(ty));
-        __asm__ volatile ("ctc2 %0, $7" : : "r"(tx));
+        GTE_CTC2(6, ty);
+        GTE_CTC2(7, tx);
     }
 
     mv_mat = p1->mv_mat;
@@ -160,7 +162,7 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
             w2 = quad[1].words[2];
             w3 = quad[1].words[3];
             v3z = quad->words[7];
-            __asm__ volatile ("cfc2 %0, $31" : "=r"(flag1));
+            GTE_GET_FLAG(flag1);
             GTE_SWC2(12, pkt[4]);
             GTE_MFC2(17, sz1);
             GTE_MFC2(18, sz2);
@@ -191,7 +193,7 @@ void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx)
             if (flip == 0) {
                 opz1 = -opz1;
             }
-            __asm__ volatile ("cfc2 %0, $31" : "=r"(flag2));
+            GTE_GET_FLAG(flag2);
             GTE_MFC2(19, clut_or_sz);
             {
                 int opz2 = flag1 | flag2;

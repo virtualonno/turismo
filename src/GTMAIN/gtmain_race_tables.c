@@ -2,6 +2,7 @@
 
 #include "gt_config.h"
 #include "gt_race_manifests.h"
+#include "gtmain_race_tables.h"
 #if GT_LOCALE_WEST
 char *g_gtmain_arcade_class_a_cars[49] = {
     "hnsnn", "hnsrn", "hnssn", "siprn", "hnsbn", "nv22n",

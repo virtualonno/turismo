@@ -5,6 +5,9 @@
 #include "car_physics.h"
 #include "gt_crt.h"
 #include "race_font.h"
+#include "format_race_time.h"
+#include "gtmain_bmp_font.h"
+#include "race_standings_draw.h"
 
 signed char g_gtmain_champ_place_points[20] = { 9, 6, 4, 3, 2, 1 };
 int g_gtmain_race_order_list_head = 0;
@@ -14,10 +17,8 @@ void font_set_spacing_west(int);
 #else
 void font_set_spacing(int);
 #endif
-void font_draw_mono_string(int ot, int x, int y, char *s);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-char *format_race_time(char *buf, unsigned int time_ms);
 
 void draw_race_standings(int ot, int y, int rows)
 {

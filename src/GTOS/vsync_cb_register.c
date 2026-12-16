@@ -2,8 +2,8 @@
 #include "vsync_node.h"
 #include <sys/types.h>
 #include <libapi.h>
+#include "vsync_list_init.h"
 
-extern VSyncNode *g_gtos_vsync_cb_head;
 
 void vsync_cb_register(VSyncNode *node)
 {

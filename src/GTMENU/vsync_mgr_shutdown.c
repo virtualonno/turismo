@@ -4,6 +4,7 @@
 #include <libapi.h>
 #include "gtmenu_internal.h"
 #include "vsync_node.h"
+#include "vsync_mgr_init.h"
 
 void PadStopCom(void);
 #if GT_LOCALE_WEST
@@ -27,7 +28,6 @@ void pad_hw_shutdown(void)
     PadStopCom();
 }
 
-extern int g_gtmenu_vsync_installed;
 
 int vsync_mgr_shutdown(void)
 {

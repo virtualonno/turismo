@@ -1,6 +1,8 @@
 #include "race_camera.h"
 #include "vector_math.h"
 #include "gtmain_internal.h"
+#include "camera_fixed_presets.h"
+#include "course_camera.h"
 
 /* Course camera: place the camera at the position, rotation and projection the current event fixes. */
 
@@ -34,7 +36,6 @@ typedef struct PresetCameraEvent {
     unsigned short dist;
 } PresetCameraEvent;
 
-void camera_place_car_angle(RaceCamera *cam, int angle, int fov);
 
 void camera_place_preset(RaceCamera *cam)
 {
@@ -57,7 +58,6 @@ typedef struct ZoomCameraEvent {
     CameraPath path;
 } ZoomCameraEvent;
 
-int camera_distance(VECTOR *dir);
 
 void camera_place_zoom(RaceCamera *cam)
 {

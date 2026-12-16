@@ -1,5 +1,6 @@
 /* Offset added to each car id to index car.file: 0, or carcode_count. */
 #include "gtmenu_internal.h"
+#include "car_file_set_base.h"
 
 int car_file_base = 0;
 

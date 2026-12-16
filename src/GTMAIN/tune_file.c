@@ -2,6 +2,7 @@
 #include "gt_screen_descriptor.h"
 #include "menu_scroll.h"
 #include "gtmain_internal.h"
+#include "tune_setting_read.h"
 
 /* Tune details screen init: nothing to prepare. */
 
@@ -11,7 +12,6 @@ int tune_details_init(void)
 }
 
 /* Tune file menu: Set Up, Change Parts, Save and Load Setting, and the screens they open. */
-extern struct ScrollMenu tune_file_menu;
 extern struct GTScreenDescriptor memcard_screen;
 #if GT_LOCALE_WEST
 extern char g_gtmain_str_tune_setup_title[];
@@ -121,7 +121,6 @@ int tune_file_input(void)
 #include <stdio.h>
 #include "scroll_menu.h"
 
-extern char *tune_file_help[5];
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 
 int tune_file_draw(int ot, int x, int y, int fb_y, int shade)

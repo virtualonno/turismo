@@ -12,6 +12,10 @@
 #include "gtend_internal.h"
 #include "credit_entry_heading.h"
 #include "region.h"
+#include "credits_layout_build.h"
+#include "gtend_comm_11.h"
+#include "gtend_comm_8.h"
+#include "gtend_comm_9.h"
 
 enum {
     CREDIT_SRC_HEADING = 0,
@@ -179,11 +183,6 @@ enum {
     CREDIT_ITEM_END = 9
 };
 
-extern int g_gtend_credits_color_titles;
-extern int g_gtend_credits_color_heading;
-extern int g_gtend_credits_color_person;
-extern int g_gtend_credits_color_role;
-extern int g_gtend_credits_color_subitem;
 #define RGB(r,g,b) (((r)&0xff) | (((g)&0xff)<<8) | (((b)&0xff)<<16))
 
 void credits_draw_text(OtLayer *layer)

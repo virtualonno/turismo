@@ -1,8 +1,8 @@
 #include "gt_config.h"
 #include "gtmenu_internal.h"
+#include "draw_filled_rect.h"
 
 /* Darkens a box: a grey semi-transparent quad drawn in subtractive mode. */
-void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 int darken_box(int ot, int box, int level)
 {

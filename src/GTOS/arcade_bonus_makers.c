@@ -4,6 +4,7 @@
 #include "menu_list.h"
 #include "menu_input.h"
 #include "texture_sprite.h"
+#include "arcade_bonus_makers.h"
 
 /* Arcade bonus makers: how many of arcade entries 8 to 11 are unlocked. */
 

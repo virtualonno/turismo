@@ -10,6 +10,10 @@
 #include "screen_rect.h"
 #include "texture_sprite.h"
 #include "menu_pulse.h"
+#include "arcade_bonus_makers.h"
+#include "choice_open_first.h"
+#include "draw_car_badge.h"
+#include "machine_bind_banner_slot.h"
 
 static char g_gtos_2p_car_items_p1[48] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -42,7 +46,6 @@ struct MenuList g_gtos_2p_car_list_p2 = { 4, 0, 128, 24, { 0, 0 }, g_gtos_2p_car
 struct Ent;
 
 struct BannerSlot;
-void machine_bind_banner_slot(struct BannerSlot *slots, char *flags, int slot, int banner);
 
 void battle_2p_init_player_cars(int player)
 {
@@ -74,14 +77,11 @@ asm(
     "\t.globl\tg_gtos_2p_car_selected_p1\ng_gtos_2p_car_selected_p1 = g_gtos_2p_car_list_p1 + 1\n"
     "\t.globl\tg_gtos_2p_car_selected_p2\ng_gtos_2p_car_selected_p2 = g_gtos_2p_car_list_p2 + 1\n"
 );
-int carcade_poll_player_load(int player);
 
 struct ScrollMenu;
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 
 struct MenuInput;
-int menu_list_update(struct MenuList *list, struct MenuInput *input);
-void choice_open_first_gtos(Choice *choice);
 
 static int battle_2p_update_player(int player, char *input, char *maker_menu, signed char *car_list, char *banner_dst, char *banner_src, Choice *setting_choice, Choice *gear_choice)
 {

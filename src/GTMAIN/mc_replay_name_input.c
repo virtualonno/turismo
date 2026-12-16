@@ -6,6 +6,7 @@
 #include "replay_file.h"
 #include "gt_crt.h"
 #include "gt_render.h"
+#include "mc_replay_name_input.h"
 
 enum {
     REPLAY_KB_CANCEL = -2,

@@ -2,6 +2,7 @@
 #include "pause_menu.h"
 #include "gt_crt.h"
 #include "gtmain_internal.h"
+#include "pause_menu_setup.h"
 #if GT_LOCALE_WEST
 extern signed char g_gtmain_us_pad1_unplug_frames;
 extern signed char g_gtmain_us_pad2_unplug_frames;

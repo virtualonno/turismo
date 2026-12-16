@@ -1,5 +1,5 @@
 /* Dot product of a 32-bit int vector with a 16-bit Q12 short vector, shifted right by 12. */
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 #include "gtmain_internal.h"
 
 int dot_long_short(int *v, short *s)

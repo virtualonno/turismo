@@ -12,6 +12,8 @@
 #include "mc_request.h"
 #include "save_load_state.h"
 #include "gtmenu_internal.h"
+#include "flush_menu_frames.h"
+#include "save_pack_buf.h"
 
 typedef struct {
     int top_left, bottom_right;
@@ -122,7 +124,6 @@ struct PulseState g_gtmenu_saveload_pulse_state = { 5, 100, -1 };
 static int s_gtmenu_saveload_pulse_pad = 0;
 asm("\t.globl\tg_gtmenu_saveload_pulse_phase\ng_gtmenu_saveload_pulse_phase = g_gtmenu_saveload_pulse_state + 1\n");
 #endif
-void load_menu_page(char *page_name);
 
 void save_load_set_page_gtmenu(int page)
 {
@@ -290,7 +291,6 @@ static void save_load_goto_error(void);
 static void save_load_apply_loaded_data(void);
 void SAVE_LOAD_RETURN_TO_MENU(void);
 
-void save_pack_buffer(GarageSave *save);
 void *gtzip_decompress(void *, void *, int);
 
 struct SaveIconHeader {

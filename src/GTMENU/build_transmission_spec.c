@@ -1,7 +1,8 @@
 #include "gt_render.h"
 #include "engine_curve.h"
+#include "build_transmission_spec.h"
+#include "dyno_gear_chart.h"
 
-int eval_engine_curve(EngineCurve *c, int x);
 
 enum {
     CAR_DRIVETRAIN_FR = 0,

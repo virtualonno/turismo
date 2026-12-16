@@ -4,10 +4,11 @@
 #include "gt_crt.h"
 #include "kanji_glyph_cache.h"
 #include "gtmenu_internal.h"
+#include "gtmenu_glyph_cache_init.h"
+#include "gtmenu_sincos.h"
+#include "kanji_vram_cache.h"
 
 extern unsigned char g_gtmenu_glyph_vram_clear_buf[];
-extern unsigned short k_gtmenu_grayscale_clut16[16];
-void glyph_cache_init(MenuGlyphCache *cache);
 
 void init_kanji_vram_cache(RECT *rect, unsigned int clut_xy)
 {

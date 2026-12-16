@@ -9,6 +9,7 @@
 #include "gt_crt.h"
 #include "race_entry.h"
 #include "race_font.h"
+#include "tire_slip_physics.h"
 
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade, int highlight, int from_left, int below);
@@ -354,7 +355,6 @@ void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 struct DynoCurve;
-int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve);
 #if GT_LOCALE_JP
 extern char k_gtmain_fmt_points[];
 #endif

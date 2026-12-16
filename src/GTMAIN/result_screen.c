@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include "gt_crt.h"
 #include "race_font.h"
+#include "format_race_time.h"
+#include "result_screen_ctrl.h"
 #if GT_LOCALE_JP
 extern char k_gtmain_str_result[];
 extern char k_gtmain_str_you_get_new_record[];
@@ -31,7 +33,6 @@ extern char g_gtmain_str_results_title[];
 void result_start_music(int mode);
 char *strip_arcade_course_prefix(char *name);
 int car_name_by_index(int car_index);
-char *format_race_time(char *buf, unsigned int time_ms);
 int course_name_by_index(int course_index);
 
 #if GT_LOCALE_WEST
@@ -50,7 +51,6 @@ extern char *g_gtmain_west_rank_ordinal_ptrs[];
 extern char k_gtmain_podium_rank_color_table[4][4];
 
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
-void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int slide, int record, int lap, int alternate);
 void draw_text_slide_in_fast(int ctx, int x, int y, char *text, int brightness, int frames, int color);
 struct ScrollMenuLayout;
 int menu_layout_find(struct ScrollMenuLayout *layout, int item, int *alpha);

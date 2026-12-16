@@ -5,10 +5,11 @@
 #include "menu_event.h"
 #include "page_draw.h"
 #include "gtmenu_internal.h"
+#include "flush_menu_frames.h"
+#include "menu_font.h"
+#include "page_table_lookup.h"
 
 int g_gtmenu_race_info_page_id = 0;
-char *page_id_to_name(int id);
-void load_menu_page(char *page_name);
 
 void race_info_close(void)
 {
@@ -96,8 +97,6 @@ static int k_gtmenu_prize_megaspeed_cup[8] = { 500000, 1500000, 1000000, 500000,
 extern char g_gtmenu_loc_champ_info_heading[];
 #endif
 
-int menu_font_measure_text(int unused_mode, char *text);
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 #define Y_BASE PAL_Y_OFFSET
 

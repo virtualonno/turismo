@@ -6,6 +6,7 @@
 #include <libcd.h>
 #include "gt_crt.h"
 #include "gtend_internal.h"
+#include "dir_cached_lba.h"
 
 static unsigned char **g_cd_ring_ptrs;
 static unsigned char *g_cd_ring_cur_dst;

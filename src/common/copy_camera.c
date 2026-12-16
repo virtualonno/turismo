@@ -1,5 +1,6 @@
 /* Camera: copy a camera's matrices, screen centre, distance and size into the render context. */
 #include "gt_mesh_render.h"
+#include "copy_camera.h"
 
 
 void copy_camera(CopyCameraTarget *ctx, CopyCameraSource *cam)

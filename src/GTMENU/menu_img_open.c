@@ -3,6 +3,7 @@
 #include "resource_name_index.h"
 #include "gtmenu_internal.h"
 #include "heap.h"
+#include "menu_img_open.h"
 
 static int g_gtmenu_img_arc_toc_ptr;
 static int g_gtmenu_img_arc_base_lba;

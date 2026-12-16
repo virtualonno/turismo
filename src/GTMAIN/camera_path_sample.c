@@ -2,6 +2,7 @@
 #include "race_camera.h"
 #include "vector_math.h"
 #include "gtmain_internal.h"
+#include "camera_path_sample.h"
 /* Sample a camera path in the format selected by its header. */
 
 void camera_sample_path(Vec3i *out, CameraPath *path)

@@ -1,4 +1,5 @@
 /* The mini-CRT runs the null-terminated destructor list in forward order. */
+#include "exit.h"
 typedef void (*Destructor)(void);
 
 extern Destructor __DTOR_LIST__[];

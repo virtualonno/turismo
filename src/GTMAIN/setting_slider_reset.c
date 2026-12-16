@@ -5,6 +5,7 @@
 #include "menu_scroll.h"
 #include "tune_setting.h"
 #include "race_font.h"
+#include "setting_slider_reset.h"
 
 /* Puts the setting slider list back on its first setting. */
 

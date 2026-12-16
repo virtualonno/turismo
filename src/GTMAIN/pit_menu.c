@@ -3,10 +3,10 @@
 #include "tune_setting.h"
 #include "gtmain_internal.h"
 #include "gt_screen_descriptor.h"
+#include "cd_xa_stop.h"
+#include "tune_setting_read.h"
 
-extern struct GTScreenDescriptor tune_pit_screen;
 extern struct MenuScreen g_gtmain_tune_file_screen_desc;
-void xa_stop(int wait);
 
 int pit_menu(int mode)
 {

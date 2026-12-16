@@ -1,6 +1,7 @@
 #include "gt_render.h"
 #include "gtmain_internal.h"
 #include "tachometer.h"
+#include "gtzip_unpack.h"
 
 void init_tachometer(Tachometer *tach)
 {
@@ -67,7 +68,6 @@ extern unsigned char k_gtmain_race_panel_tim_gtzip[988];
 
 #include "gtzip.h"
 
-void *gtzip_unpack(void *dst, GtZip *zip);
 
 void load_race_tims(void)
 {

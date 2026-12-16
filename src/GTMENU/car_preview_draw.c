@@ -10,6 +10,12 @@
 #include "car_db.h"
 #include "garage_car.h"
 #include "gtmenu_internal.h"
+#include "draw_car_3d.h"
+#include "gtmenu_car_preview.h"
+#include "gtmenu_sincos.h"
+#include "item_list.h"
+#include "gte_inline.h"
+#include "psx_intrinsics.h"
 
 typedef struct {
     char pad_0[18];
@@ -21,18 +27,13 @@ typedef struct {
     int body;
 } CarPreviewModel;
 
-extern short g_gtmenu_showroom_color_idx;
-extern short g_gtmenu_showroom_cam_pitch;
 extern int g_gtmenu_showroom_car_shine;
-extern short k_gtmenu_identity_rot_mat[10];
 extern short k_gtmenu_rcos_table[];
 extern CarModelLoadEntry g_gtmenu_car_preview_slots[16];
 
 void camera_build_frustum(CameraView *cam);
 void transform_init(PlacementTransform *xf);
 void set_camera(RenderCtx *ctx, CameraPose *cam);
-int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod);
-void draw_car_wheels_3d(CarBodyRenderCtx *ctx, WheelSpec *spec, int bank_in, int steer, int spin);
 struct ShadowMesh;
 void car_shadow_render(ShadowRenderCtx *ctx, struct ShadowMesh *mesh_arg);
 void set_rot_matrix_neg_y(unsigned int *m);
@@ -93,10 +94,10 @@ void menu_car_preview_draw(int preview_slot)
             unsigned int h = sp->dist;
             int ofx = sp->ofx;
             int ofy;
-            __asm__ volatile ("ctc2 %0, $26" : : "r"(h));
+            GTE_CTC2(26, h);
             ofy = sp->ofy;
-            __asm__ volatile ("ctc2 %0, $24" : : "r"(ofx));
-            __asm__ volatile ("ctc2 %0, $25" : : "r"(ofy));
+            GTE_CTC2(24, ofx);
+            GTE_CTC2(25, ofy);
         }
 
         clut = g_gtmenu_car_preview_slots[g_gtmenu_showroom_color_idx].pal_idx;
@@ -174,7 +175,7 @@ void menu_car_preview_draw(int preview_slot)
             ".set reorder"
             : : "r"((nx & 0xffff) | (ny << 16)), "r"(nz));
         set_rot_matrix_neg_y(mat_p);
-        __asm__ volatile ("nop; nop; c2 0x486012");
+        GTE_MVMVA(0x486012);
         __asm__ volatile (
             "mfc2 %0, $25\n\t"
             "mfc2 %1, $26\n\t"
@@ -252,7 +253,7 @@ void menu_car_preview_draw(int preview_slot)
             pkt[5] = 0;
             pkt[6] = prev_sxy;
             sh = (unsigned int)pkt << 8;
-            __asm__ volatile ("lwl %0, %1" : "=r"(ot_next) : "m"(((char *)ot_disc)[2]));
+            PSX_OT_LOAD_MEM_RAW(ot_next, ((char *)ot_disc)[2]);
             SWL_OFF(sh, ot_disc, 2);
             __asm__ volatile ("swl %0, %1" : : "r"(ot_next), "m"(((char *)pkt)[2]) : "memory");
             pkt += 7;
@@ -272,9 +273,7 @@ static void car_preview_set_visible(int visible)
 }
 
 extern struct MenuCarRequest g_gtmenu_showroom_car_req;
-void *garage_get_car(int slot_index);
 struct MenuCarRequest;
-int car_preview_open_gtmenu(struct MenuCarRequest *request, struct CarPreviewViewportRect r, int racing_mod, int load_flags);
 
 void car_preview_load_current_car(struct CarPreviewViewportRect *rect)
 {

@@ -6,7 +6,7 @@ preserve an empty US stub's 16-byte stack frame. Each entry below stays because 
 forms compiled to different bytes under the pinned compiler (a negative result about what
 was tried, not proof that no plainer C exists). Keep three categories distinct: an empty compiler
 barrier emits no CPU instruction, a literal `nop` emits a real instruction substituting for
-ordinary scheduling, and hardware COP2/GTE instructions (`include/gte_inline.h`, `include/psx_hw.h`)
+ordinary scheduling, and hardware COP2/GTE and R3000A instructions (`include/gte_inline.h`, `include/psx_intrinsics.h`)
 have hardware effects rather than existing to constrain the compiler. The first list records entries with an
 established cause; the second keeps entries whose cause is not yet established.
 

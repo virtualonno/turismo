@@ -3,6 +3,8 @@
 #include "setting_slider.h"
 #include "tune_setting.h"
 #include "gtmain_internal.h"
+#include "setting_slider_reset.h"
+#include "tire_slip_physics.h"
 
 enum {
     TUNE_PREVIEW_SIDE_A = 0,
@@ -88,9 +90,7 @@ extern int g_gtmain_tune_help_text_ptr;
 struct GearChart;
 struct DynoCurve;
 void dyno_bounds_update(struct DynoData *dyno, struct GearChart *chart, struct DynoCurve *curve);
-void setting_slider_list_draw(unsigned int *ot, SettingSliderList *list, int x, int top, int unused, int shade);
 struct DynoCurve;
-int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve);
 void *add_tpage_prim(void *ot, unsigned short tpage);
 
 int tune_setting_draw(int ot, int origin_x, int origin_y, int screen_state, int shade)

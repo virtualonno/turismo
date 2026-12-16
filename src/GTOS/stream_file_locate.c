@@ -3,6 +3,7 @@
 #include <sys/types.h>
 #include <libcd.h>
 #include "gtos_internal.h"
+#include "stream_file_locate.h"
 
 #if GT_LOCALE_WEST
 extern int g_gtos_stream_dat_base_lba;

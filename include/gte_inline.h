@@ -29,6 +29,8 @@
 #define GTE_OP_LCV0_SF0     "c2 0x446012"
 #define GTE_OP_LLV1_SF0     "c2 0x42e012"
 
+#define GTE_STR_(x)         #x
+#define GTE_XSTR_(x)        GTE_STR_(x)
 #define GTE_CMD_(op)        __asm__ volatile ("nop; nop; " op)
 #define GTE_CMD_B_(op)      __asm__ volatile (op)
 
@@ -77,25 +79,6 @@
 #define GTE_RTV0_SF0_B()    GTE_CMD_B_(GTE_OP_RTV0_SF0)
 #define GTE_LCV0_SF0_B()    GTE_CMD_B_(GTE_OP_LCV0_SF0)
 #define GTE_LLV1_SF0_B()    GTE_CMD_B_(GTE_OP_LLV1_SF0)
-
-/* GPU ordering-table splice (kept in this graphics-asm header): links primitive
- * p into OT entry ot through the low 24 bits of both word-aligned PS1 tag words,
- * preserving each tag's upper length byte.
- * - Both ot and p must address word-aligned PS1 GPU tag words.
- * - lwl at +2 leaves the low byte of _ot_next unspecified; swl at +2 writes only
- *   the upper 3 bytes back, so that unspecified byte is never consumed.
- * - Captures p once; early-clobber on _ot_next prevents overlap with inputs. */
-#define GT_ADD_PRIM(ot, p) do { \
-    void *_gt_p = (void *)(p); \
-    unsigned int _ot_next; \
-    __asm__ volatile ( \
-        "lwl %0, 2(%1)\n\t" \
-        "swl %2, 2(%1)\n\t" \
-        "swl %0, 2(%3)" \
-        : "=&r"(_ot_next) \
-        : "r"(ot), "r"((unsigned int)_gt_p << 8), "r"(_gt_p) \
-        : "memory"); \
-} while (0)
 
 /* Load the GTE identity rotation matrix (diag = 0x1000 = 4096, off-diag = 0),
  * zero translation vector ($5-$7), and set DQA=1 ($27), DQB=0 ($28).
@@ -166,6 +149,64 @@
     GTE_CTC2(c1, _vec1); \
     GTE_CTC2(c2, _vec0); \
 }
+#endif
+
+/* PlayStation GTE (COP2) inline primitives. */
+#ifndef GTE_CFC2
+#define GTE_CFC2(reg, dst) __asm__ volatile ("cfc2 %0, $" GTE_XSTR_(reg) : "=r"(dst))
+#endif
+#ifndef GTE_CTC2_NR
+#define GTE_CTC2_NR(reg, val) __asm__ volatile (".set noreorder; ctc2 %0, $" GTE_XSTR_(reg) "; .set reorder" : : "r"(val))
+#endif
+#ifndef GTE_CTC2_ZERO
+#define GTE_CTC2_ZERO(reg) __asm__ volatile ("ctc2 $0, $" GTE_XSTR_(reg))
+#endif
+#ifndef GTE_GET_FLAG
+#define GTE_GET_FLAG(dst) __asm__ volatile ("cfc2 %0, $31" : "=r"(dst))
+#endif
+#ifndef GTE_GET_LZCR
+#define GTE_GET_LZCR(dst) __asm__ volatile ("mfc2 %0, $31" : "=r"(dst))
+#endif
+#ifndef GTE_MFC2
+#define GTE_MFC2(reg, dst) __asm__ volatile ("mfc2 %0, $" GTE_XSTR_(reg) : "=r"(dst))
+#endif
+#ifndef GTE_MTC2_NR
+#define GTE_MTC2_NR(reg, val) __asm__ volatile (".set noreorder; mtc2 %0, $" GTE_XSTR_(reg) "; .set reorder" : : "r"(val))
+#endif
+#ifndef GTE_MTC2_NR_MEM
+#define GTE_MTC2_NR_MEM(reg, val) __asm__ volatile (".set noreorder; mtc2 %0, $" GTE_XSTR_(reg) "; .set reorder" : : "r"(val) : "memory")
+#endif
+#ifndef GTE_MVMVA
+#define GTE_MVMVA(op) __asm__ volatile ("nop; nop; c2 " GTE_XSTR_(op))
+#endif
+#ifndef GTE_SET_IR0
+#define GTE_SET_IR0(val) __asm__ volatile ("mtc2 %0, $8" : : "r"(val))
+#endif
+#ifndef GTE_SET_LZCS
+#define GTE_SET_LZCS(val) __asm__ volatile ("mtc2 %0, $30" : : "r"(val))
+#endif
+
+/* Register-allocated GTE (COP2) inline primitives. */
+#ifndef GTE_GET_SXY0
+#define GTE_GET_SXY0(dst) __asm__ volatile ("mfc2 %0, $12" : "=r"(dst))
+#endif
+#ifndef GTE_GPF0_RAW
+#define GTE_GPF0_RAW() __asm__ volatile ("nop; nop; c2 0x190003d")
+#endif
+#ifndef GTE_GPL0_RAW
+#define GTE_GPL0_RAW() __asm__ volatile ("nop; nop; c2 0x1a0003e")
+#endif
+#ifndef GTE_LWC2_OFF_NR
+#define GTE_LWC2_OFF_NR(reg, base, off) __asm__ volatile (".set noreorder; lwc2 $" #reg ", " #off "(%0); .set reorder" : : "r"(base))
+#endif
+#ifndef GTE_LWC2_RAW
+#define GTE_LWC2_RAW(reg, mem) __asm__ volatile ("lwc2 $" #reg ", %0" : : "m"(mem))
+#endif
+#ifndef GTE_MTC2_PLAIN
+#define GTE_MTC2_PLAIN(reg, val) __asm__ volatile ("mtc2 %0, $" #reg "" : : "r"(val))
+#endif
+#ifndef GTE_SWC2_RAW
+#define GTE_SWC2_RAW(reg, mem) __asm__ volatile ("swc2 $" #reg ", %0" : "=m"(mem))
 #endif
 
 #endif /* GTE_INLINE_H */

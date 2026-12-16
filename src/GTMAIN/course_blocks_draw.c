@@ -6,6 +6,11 @@
 #include "gt_render.h"
 #include "camera_view.h"
 #include "race_font.h"
+#include "course_block_draw.h"
+#include "course_block_draw_clipped.h"
+#include "frustum_cull_points.h"
+#include "gtmain_bmp_font.h"
+#include "gte_inline.h"
 
 typedef struct {
     unsigned char pad_8[8];
@@ -43,13 +48,9 @@ typedef struct {
 
 extern char g_gtmain_dbg_course_stats_flag;
 
-void draw_course_block(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod);
-void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int lod);
-void font_printf(int ot, int x, int y, char *fmt, ...);
 void font_set_face(int font);
 void gte_set_rot_neg_y(void *mat);
 void gte_load_clip_planes(unsigned int *ctx);
-unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 
 static inline void pack_corner(CourseCtx *w, int k, int dx, int dz, int dy)
 {
@@ -212,14 +213,14 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
     {
         const int *rm = (const int *)&w->m;
         w1 = rm[1];
-        __asm__ volatile ("ctc2 %0, $8" : : "r"(w0));
+        GTE_CTC2(8, w0);
         w0 = rm[2];
-        __asm__ volatile ("ctc2 %0, $9" : : "r"(w1));
+        GTE_CTC2(9, w1);
         w1 = rm[3];
-        __asm__ volatile ("ctc2 %0, $10" : : "r"(w0));
+        GTE_CTC2(10, w0);
         w0 = rm[4];
-        __asm__ volatile ("ctc2 %0, $11" : : "r"(w1));
-        __asm__ volatile ("ctc2 %0, $12" : : "r"(w0));
+        GTE_CTC2(11, w1);
+        GTE_CTC2(12, w0);
     }
     {
         int x = w->x, y = w->y, z = w->z;
@@ -234,11 +235,11 @@ int draw_course_blocks(CourseCtx *work, unsigned int *table, int drawMode)
     }
     w->lm.t[0] = ox;
     w->lm.t[1] = oy;
-    __asm__ volatile ("nop; nop; c2 0x4a6012");
+    GTE_MVMVA(0x4a6012);
     w->lm.t[2] = oz;
-    __asm__ volatile ("swc2 $9, %0" : "=m"(w->lv[0]));
-    __asm__ volatile ("swc2 $10, %0" : "=m"(w->lv[1]));
-    __asm__ volatile ("swc2 $11, %0" : "=m"(w->lv[2]));
+    GTE_SWC2_RAW(9, w->lv[0]);
+    GTE_SWC2_RAW(10, w->lv[1]);
+    GTE_SWC2_RAW(11, w->lv[2]);
     for (i = 0; i < n1; i++) {
         draw_course_block_clipped(w, list[1][i], drawMode);
     }
@@ -304,16 +305,16 @@ int interpolate_surface_height(CourseMap *map, int *poly, int *pos)
         ctr[0] = cx = (p0[0] + p1[0] + p2[0] + p3[0]) / 4;
         ctr[1] = cz = (p0[1] + p1[1] + p2[1] + p3[1]) / 4;
         ctr[2] = (p0[2] + p1[2] + p2[2] + p3[2]) / 4;
-        __asm__ volatile ("ctc2 %0, $0" : : "r"(x - cx));
-        __asm__ volatile ("ctc2 %0, $2" : : "r"(z - cz));
+        GTE_CTC2(0, x - cx);
+        GTE_CTC2(2, z - cz);
         w = *(int *)p0;
         dz = w >> 16;
         w <<= 16;
         dx = w >> 16;
         w = dx - cx;
-        __asm__ volatile ("mtc2 %0, $9" : : "r"(w));
+        GTE_MTC2_PLAIN(9, w);
         w = dz - cz;
-        __asm__ volatile ("mtc2 %0, $10" : : "r"(w));
+        GTE_MTC2_PLAIN(10, w);
         GTE_OP0();
         w = *(int *)p1;
         dz = w >> 16;

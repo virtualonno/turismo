@@ -10,6 +10,7 @@
 #include "region.h"
 #include "track_node.h"
 #include "gtmain_internal.h"
+#include "race_progress.h"
 
 /* License test control: the test's mode, target and limit, and its result time. */
 

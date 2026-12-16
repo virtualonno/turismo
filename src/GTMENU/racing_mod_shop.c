@@ -2,6 +2,9 @@
 #include "car_list.h"
 #include "rotary_car.h"
 #include "gtmenu_internal.h"
+#include "gtmenu_car_preview.h"
+#include "item_list.h"
+#include "racing_mod_shop.h"
 
 void toggle_racing_mod_color(void)
 {
@@ -27,8 +30,6 @@ int get_racing_mod_color(void)
 #define SHOW_CAR_FLAG g_gtmenu_part_preview_car_visible
 #endif
 extern struct MenuCarRequest g_gtmenu_tune_car_preview_req;
-void *garage_get_car(int slot_index);
-int car_preview_open_gtmenu(struct MenuCarRequest *request, struct CarPreviewViewportRect r, int racing_mod, int load_flags);
 
 void setup_racing_mod_preview(short page_id)
 {

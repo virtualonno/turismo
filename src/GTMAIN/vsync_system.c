@@ -7,6 +7,7 @@
 #include <libetc.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "vsync_system.h"
 
 struct VSyncNode *g_gtmain_vsync_cb_list_head = 0;
 int g_vsync_list_initialized = 0;

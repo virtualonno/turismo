@@ -1,4 +1,4 @@
-void pad_set_actuator(int port, int small_motor, int large_motor);
+#include "pad_set_actuator.h"
 
 void stop_all_pad_vibration(void)
 {

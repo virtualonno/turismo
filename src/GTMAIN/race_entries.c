@@ -8,6 +8,7 @@
 #include "race_entry.h"
 #include "gtmain_internal.h"
 #include "gtmain_player_car_records.h"
+#include "car_loader_tables.h"
 
 extern unsigned char g_gtmain_catchup_boost_cfg[];
 extern int g_gtmain_race_assist_option;
@@ -119,8 +120,6 @@ void setup_opponent_race_entries(void)
     }
 }
 
-extern const unsigned short k_gtmain_car_vram_tex_slots[6];
-extern const unsigned short k_gtmain_car_vram_clut_coords[14];
 
 void setup_car_entries(void)
 {

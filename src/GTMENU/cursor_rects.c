@@ -1,6 +1,7 @@
 #include "gt_crt.h"
 #include "nav_rect.h"
 #include "gtmenu_internal.h"
+#include "cursor_rects.h"
 
 static void init_cursor_rect_list(void)
 {

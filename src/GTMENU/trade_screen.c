@@ -16,6 +16,14 @@
 
 #include "heap.h"
 #include "bss_layout.h"
+#include "car_filter.h"
+#include "draw_filled_rect.h"
+#include "flush_menu_frames.h"
+#include "menu_font.h"
+#include "save_state_access.h"
+#include "scroll_list_draw.h"
+#include "trade_screen.h"
+#include "vs_screen.h"
 
 BSS_ASSERT(sizeof(struct TradeState) == 0x70);
 static struct TradeState trade_state;
@@ -28,8 +36,6 @@ static int g_gtmenu_trade_prev_handler;
 #define TRADE_SAVE_GARAGE_OFFSET 940
 #define TRADE_GARAGE_RECORD_SIZE 96
 
-char *format_car_name(unsigned short *car, char *dst);
-int car_fitted_parts_value(GarageCar *car);
 
 void trade_select_car(void)
 {
@@ -138,9 +144,6 @@ static const char g_trade_htm_2[16] = "trade-info.htm";
 static const char g_trade_htm_1[20] = "trade-loading.htm";
 static const char g_trade_htm_0[12] = "trade.htm";
 
-int menu_font_measure_text(int unused_mode, char *text);
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
-void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 #define PRICE_Y TRADE_PRICE_Y
 
@@ -249,11 +252,8 @@ static void trade_list_event(MenuEvent *event)
 
 /* Trade screen: create the page's car list widget from the primary item list. */
 
-int item_list_primary(void);
 struct ScrollListObject;
 struct ScrollListRect;
-struct ScrollListObject *scroll_list_create_gtmenu(struct ScrollListRect *r, int list_ptr, char price_mode);
-void scroll_list_set_slot_gtmenu(int widget_ptr, int slot_index);
 
 CreatedList trade_list_create(PageWidget *widget, int keep)
 {
@@ -504,7 +504,6 @@ void trade_read_card(void)
     trade_set_page(next);
 }
 
-void save_unpack_car_ids(GarageSave *save);
 
 typedef struct {
     char pad_2[0x200];
@@ -515,7 +514,6 @@ typedef struct {
     short car_count;
 } GameDataFile;
 
-void shop_build_trade_list(void);
 
 enum {
     TRADE_CHK_MC_BUSY = 0,
@@ -734,7 +732,6 @@ static void trade_update_state(MenuEvent *event)
     }
 }
 
-void load_menu_page(char *page_name);
 
 static void trade_set_page(int state)
 {

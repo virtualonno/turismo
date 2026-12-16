@@ -1,6 +1,9 @@
 /* Menu HTML page lookup table. */
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
+#include "flush_menu_frames.h"
+#include "gtmenu_strcasecmp.h"
+#include "page_table_lookup.h"
 
 struct MenuPageEntry {
     char *name;
@@ -700,8 +703,6 @@ static int page_id_to_maker_id(int id)
 }
 
 extern char g_gtmenu_nameentry_page_name[];
-int gtmenu_strcasecmp(char *str1, char *str2);
-void load_menu_page(char *page_name);
 
 int page_resolve_name(char *name)
 {

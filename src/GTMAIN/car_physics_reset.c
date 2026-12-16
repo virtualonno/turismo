@@ -4,10 +4,13 @@
 #include "gt_phys_math.h"
 #include "gt_render.h"
 #include "gtmain_internal.h"
+#include "car_aero_pose.h"
+#include "car_physics_reset.h"
+#include "car_speed_limit.h"
+#include "car_suspension.h"
+#include "gtmain_race_setup.h"
+#include "tire_slip_physics.h"
 
-void car_set_physics_mode(CarCfg *cfg, int mode);
-void car_set_control_mode(CarPhys *car, int mode);
-void car_set_transmission_mode(CarPhys *car, int mode);
 
 enum {
     PHYS_INIT_MODE_UNCHANGED = -1,
@@ -161,7 +164,6 @@ typedef struct CarParam {
     short rear_tire_slip_heat;
 } CarParam;
 
-extern unsigned char g_gtmain_front_tire_grip_mult[4];
 static unsigned char g_gtmain_rear_tire_grip_mult[12] = { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
 
 /* Boost and tuning bytes share this 16-byte record: byte +2 is AI rubberband mode,
@@ -171,16 +173,12 @@ unsigned char g_gtmain_boost_and_tire_tune_bytes[16] = {
     0, 0, 100, 0, 0, 0, 0
 };
 
-extern int g_gtmain_air_density_q12;
 struct TransmissionCarSpec;
 struct Transmission;
 struct EngineCurve;
 void engine_build_torque_curve(struct CarSpec *, struct EngineCurve *, void *);
 void car_build_transmission(struct TransmissionCarSpec *, struct Transmission *, struct EngineCurve *, int);
-int car_find_peak_slip_angle(CarCfg *cfg);
-void car_build_tire_curves(unsigned char *x0, unsigned char *y0, unsigned char *z0, unsigned char *w0, int n, unsigned char *x1, unsigned char *y1, unsigned char *z1, unsigned char *w1, int m, CurveSamples *y, CurveSamples *z, CurveSamples *w, short *axis, short *ys, short *zs, short *ws, short *peak0, short *peak1);
 int fixed_sqrt(unsigned int value, int fraction);
-void car_init_speed_limit(CarCfg *cfg, int update);
 
 static inline int percent_to_fixed(int x) { return (x << 12) / 100; }
 static inline int fiftieths_to_fixed(int x) { return (x << 12) / 50; }
@@ -618,9 +616,6 @@ enum {
     CAR_PLACE_STATE_PARKED = 4
 };
 
-void car_update_corners(CarPhys *car);
-void car_copy_corners(CarPhys *car);
-void car_update_body_pose(CarPhys *car);
 
 int car_place(CarPhys *car, int sector, int x, int z, int sin, int cos)
 {

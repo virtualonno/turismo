@@ -5,8 +5,8 @@
 #include "replay_file.h"
 #include "replay_list_mode.h"
 #include "gtmain_internal.h"
+#include "mc_replay_name_input.h"
 
-void mc_replay_entry_delete(ReplayFileHeader *file, int slot);
 
 int mc_replay_save_input(unsigned short *input, ReplayFileHeader *replay_file, int replay_size)
 {

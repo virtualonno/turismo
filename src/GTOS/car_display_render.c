@@ -10,6 +10,9 @@
 #include "camera_view.h"
 #include "car_model_render.h"
 #include "shadow.h"
+#include "car_wheels_render.h"
+#include "gte_inline.h"
+#include "psx_intrinsics.h"
 #if GT_LOCALE_WEST
 #ifndef GTMAIN_CAR_DISPLAY
 #include "texture_sprite.h"
@@ -49,7 +52,6 @@ void camera_build_view_rotation(void *camera, void *basis);
 void set_camera(RenderCtx *ctx, CameraPose *cam);
 void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb);
 int car_body_render(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod);
-void car_wheels_render(void *ctx, WheelSpec *spec, int bank_in, int steer, int spin);
 struct ShadowRenderCtx;
 void car_shadow_render(struct ShadowRenderCtx *, ShadowMesh *);
 void set_rot_matrix_neg_y(unsigned int *m);
@@ -96,10 +98,10 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
         unsigned int h = sp->dist;
         int ofx = sp->ofx;
         int ofy;
-        __asm__ volatile ("ctc2 %0, $26" : : "r"(h));
+        GTE_CTC2(26, h);
         ofy = sp->ofy;
-        __asm__ volatile (".set push\n\t.set noreorder\n\tctc2 %0, $24\n\t.set pop" : : "r"(ofx));
-        __asm__ volatile (".set push\n\t.set noreorder\n\tctc2 %0, $25\n\t.set pop" : : "r"(ofy));
+        GTE_CTC2_NR(24, ofx);
+        GTE_CTC2_NR(25, ofy);
     }
 
     sp->env_clut_tp = ((env_tpage | 0x20) << 16) | env_clut;
@@ -194,7 +196,7 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
             ".set reorder"
             : : "r"((nx & 0xffff) | (ny << 16)), "r"(nz));
         set_rot_matrix_neg_y(mat_p);
-        __asm__ volatile ("nop; nop; c2 0x486012");
+        GTE_MVMVA(0x486012);
         __asm__ volatile (
             "mfc2 %0, $25\n\t"
             "mfc2 %1, $26\n\t"
@@ -266,7 +268,7 @@ void car_display_render(int ot, int cx, int cy, int yaw, void *model, int tpage,
             pkt[5] = 0;
             pkt[6] = prev_sxy;
             sh = (unsigned int)pkt << 8;
-            __asm__ volatile ("lwl %0, %1" : "=r"(ot_next) : "m"(((char *)ot_disc)[2]));
+            PSX_OT_LOAD_MEM_RAW(ot_next, ((char *)ot_disc)[2]);
             SWL_OFF(sh, ot_disc, 2);
             __asm__ volatile ("swl %0, %1" : : "r"(ot_next), "m"(((char *)pkt)[2]) : "memory");
             pkt += 7;

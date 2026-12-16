@@ -5,6 +5,7 @@
 #include "gtmain_internal.h"
 #include "race_font.h"
 #include "license_icon.h"
+#include "license_menu_draw.h"
 #if GT_LOCALE_JP
 extern char k_gtmain_str_try_session[];
 extern char k_gtmain_fmt_decimal[];

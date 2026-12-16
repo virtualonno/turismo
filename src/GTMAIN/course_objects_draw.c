@@ -7,6 +7,8 @@
 #include "model_lod.h"
 #include "scene_mesh_draw.h"
 #include "gtmain_active_camera_ptr.h"
+#include "frustum_cull_points.h"
+#include "gte_matrix_scale.h"
 
 
 struct Mesh {
@@ -94,9 +96,7 @@ void *draw_billboard_polys(struct BillboardPolyCtx *ctx, void *poly_ptr, int cou
 void draw_object_light_flares(void *ctx, void *flares, int count);
 void gte_set_rot_neg_y(void *mat);
 void gte_load_clip_planes(unsigned int *ctx);
-unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul(void *dst, void *lhs, void *rhs);
-void matrix_scale_vec(MATRIX *dst, MATRIX *src, SVECTOR *scale);
 int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
 void matrix_scale(short *dst, int *src, int scale);
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);

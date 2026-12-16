@@ -4,6 +4,7 @@
 #include "inst_bank_load.h"
 #include "player_pad.h"
 #include "sound_entry.h"
+#include "pad_driver.h"
 /* Clears the ending's pad record and sets each button's key repeat from the defaults. */
 
 union GtendInstBankStorage {
@@ -14,7 +15,6 @@ union GtendInstBankStorage {
 static PadState ending_pad;
 static union GtendInstBankStorage inst_bank;
 
-void player_pad_reset(PadState *pad);
 
 void ending_pad_reset(void)
 {
@@ -23,7 +23,6 @@ void ending_pad_reset(void)
 
 /* Reads pad port 0 into the ending's pad record and returns the record. */
 
-void player_pad_decode(PadState *pad, PadPacket *packet);
 
 int ending_pad_read(void)
 {
@@ -51,7 +50,6 @@ void ending_load_inst_bank(void)
 }
 
 /* Plays entry idx of a table of 20-byte sound entries; no routine calls it. */
-void sound_entry_play_stereo(SoundEntry *entry, int stereo);
 
 static void ending_play_sound_entry(int idx)
 {

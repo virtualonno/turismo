@@ -13,6 +13,10 @@
 #include "screen_rect.h"
 #include "tim_block.h"
 #include "gtmenu_internal.h"
+#include "draw_filled_rect.h"
+#include "page_elements.h"
+#include "page_link_rects.h"
+#include "upload_tim_block.h"
 
 extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
@@ -35,7 +39,6 @@ int page_align_x(int w)
     return res;
 }
 
-void draw_cached_glyph(unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size, int mode);
 
 void draw_outlined_glyph(unsigned short code, void *ot, unsigned int size, int blend)
 {
@@ -270,7 +273,6 @@ void draw_page_rect(unsigned int *ot, unsigned int color, PageRect r)
 
 extern PageLayout g_gtmenu_page_layout;
 
-int upload_tim_block(TimBlock *block, int xy, int wh);
 
 PageCursorPoint load_page_tim_tex(ImgNode *node, int clut_xy, int img_xy)
 {
@@ -538,7 +540,6 @@ void measure_page_table(LayoutTable **table)
     (*table)->h = sum + pad * (nrows + 1) + (*table)->border * 2;
 }
 
-void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 void draw_page_table_borders(void *ot, PageTableBorderLayout **table_p)
 {

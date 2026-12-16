@@ -16,6 +16,17 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "carinfo_overlay.h"
+#include "cursor_pos_nav.h"
+#include "cursor_rects.h"
+#include "draw_filled_rect.h"
+#include "garage_list_prep.h"
+#include "gtmenu_strcasecmp.h"
+#include "menu_font.h"
+#include "menu_status_widgets.h"
+#include "page_init.h"
+#include "parts_shop_list.h"
+#include "trade_screen.h"
 
 void init_page_layout(void)
 {
@@ -42,8 +53,6 @@ struct RectList {
 };
 static int page_widget_rect_count_eu(void);
 static int page_widget_fill_rects(struct MenuBoundingRect *rects, int start);
-void set_cursor_rect_list(struct CursorRectListBuf *rect_list);
-struct MenuBoundingRect circle_to_bounding_rect(int pt, int r);
 
 int page_build_hit_rects(void)
 {
@@ -102,8 +111,6 @@ void page_invalidate_hit_rects(void)
 
 extern int g_gtmenu_press_button_blink_timer;
 
-int menu_font_measure_text(int unused_mode, char *text);
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 static void draw_press_button(int ot)
 {
@@ -123,7 +130,6 @@ static void draw_press_button(int ot)
     }
 }
 
-void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 static void draw_pal_letterbox(int ot)
 {
@@ -191,7 +197,6 @@ const char g_menu_key_0[12] = "LIST_GARAGE";
 extern char g_gtmenu_hide_carspec2_link;
 extern char g_gtmenu_hifi_mode_locked;
 extern struct NameValue g_gtmenu_special_link_table[29];
-int gtmenu_strcasecmp(char *str1, char *str2);
 
 int page_widget_type_from_name(char *name)
 {
@@ -233,7 +238,6 @@ static PageWidgetList g_gtmenu_widget_list;
 void trade_list_draw(int ot, PageWidget *element);
 static void draw_press_button(int ot);
 static void draw_pal_letterbox(int ot);
-void draw_game_day(int ot);
 
 void list_menu_draw(int ot, PageWidget *widget);
 void dealer_list_draw(int ot, PageWidget *widget);
@@ -363,11 +367,6 @@ void page_widgets_draw(int ot)
 #endif
 }
 
-CreatedList dealer_list_create(PageWidget *widget);
-CreatedList list_garage_create(PageWidget *element);
-CreatedList trade_list_create(PageWidget *widget, int keep);
-void set_car_model_rect(int *box);
-CreatedList create_parts_scroll_list(PageWidget *bounds);
 
 static CreatedList page_widget_create_one(PageWidget *spec)
 {
@@ -478,7 +477,6 @@ static void page_widgets_add_trade(ScrollList *value, PageWidgetBox *area)
     g_gtmenu_widget_list.head->list = value;
 }
 
-void page_widgets_reset(void);
 
 void page_widgets_free(void)
 {
@@ -509,7 +507,6 @@ static int page_widgets_count(void)
 }
 
 static void page_widget_set_active(int widget);
-int point_in_rect(RECT *rect, DVECTOR *point);
 
 int page_widgets_hit_test(int x, int y)
 {

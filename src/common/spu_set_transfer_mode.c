@@ -1,4 +1,5 @@
 /* Sets the SPU transfer mode and updates both SDK transfer-mode globals. */
+#include "spu_set_transfer_mode.h"
 extern long _spu_transMode;
 extern long _spu_trans_mode;
 

@@ -5,11 +5,14 @@
 #include "input_stream.h"
 #include "psx_hw.h"
 #include "gtmain_internal.h"
+#include "ai_drive_race.h"
+#include "car_aero_pose.h"
+#include "car_collision.h"
+#include "car_suspension.h"
+#include "car_update_time_step.h"
+#include "tire_slip_physics.h"
 
 extern char g_gtmain_car_slots[];
-extern int g_gtmain_ai_rank_pace_table[7];
-void race_standings_init(CarSlot *cars, int count);
-void race_standings_update(CarSlot *cars, int count);
 
 void init_race_cars(void)
 {
@@ -261,16 +264,11 @@ static void car_clear_pedal_flags(CarPhys *car)
     car->pedal_levels = 0;
 }
 
-extern int g_gtmain_slipstream_min_drag_q12;
 
 struct DecodedCarControls;
 void decode_car_controls(struct DecodedCarControls *, PlayerPad *, int, struct InputStream *);
 struct CarPedalCtrl;
-void car_update_ai(CarPhys *car, int ctrl, int idx);
 int curve_eval_i32(LinearCurve *c, int x);
-void update_car_wheel_loads(CarSlot *cars, int count);
-void car_update_time_step(CarPhys *car);
-void car_cache_step_deltas(CarSlot *cars, int count);
 
 static __inline__ int update_slipstream(CarPhys *phys)
 {
@@ -416,9 +414,6 @@ void car_update_body_pose(CarPhys *car)
 
 extern const int k_gtmain_yaw_spring_stiffness_tbl[7];
 
-void update_car_suspensions(CarSlot *cars, int count);
-void car_update_feedback(CarPhys *car);
-void car_update_local_velocities(CarSlot *cars, int count);
 
 void update_car_body_poses(CarSlot *cars, int count)
 {

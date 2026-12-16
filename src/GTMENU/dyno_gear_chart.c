@@ -1,10 +1,11 @@
 #include "gear_chart.h"
 #include "engine_curve.h"
 #include "gt_render.h"
+#include "build_transmission_spec.h"
+#include "dyno_gear_chart.h"
 
 /* A car's gear chart from its spec. */
 
-void build_transmission_spec(TransmissionCarSpec *car, Transmission *trans, EngineCurve *eng, int unused);
 void build_gear_chart(Transmission *trans, EngineCurve *eng, GearChart *out);
 
 static void compute_car_gear_chart(void *spec, GearChart *gear_chart)

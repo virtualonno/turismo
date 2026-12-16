@@ -1,4 +1,5 @@
 #include "nav_rect.h"
+#include "cursor_snap.h"
 
 extern int g_gtmenu_cursor_gliding;
 extern int g_gtmenu_cursor_target_y;

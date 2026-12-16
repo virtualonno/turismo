@@ -5,8 +5,9 @@
 #include "gtos_internal.h"
 #include "kanji_glyph_cache.h"
 #include "gt_render.h"
+#include "glyph_cache_lookup.h"
+#include "glyph_draw.h"
 
-unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *u, int *v);
 
 void glyph_draw(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                    unsigned int xy, unsigned int size)

@@ -1,5 +1,6 @@
 #include "gt_render.h"
 #include "boot_internal.h"
+#include "fill_quad.h"
 /* Adds a flat quad spanning corner rect[0] to corner rect[1], both inclusive, to ot. */
 
 

@@ -1,6 +1,8 @@
 #include "gt_config.h"
 #include "gtmain_internal.h"
 #include "car_physics.h"
+#include "race_result_headings.h"
+#include "tire_temperature_color.h"
 
 enum {
     CHAMP_FINISH_QUALIFY_BANNER = 6,
@@ -122,8 +124,6 @@ static void championship_result_draw(void *ot, int page, int prompt)
 }
 
 extern char g_gtmain_car_slots[];
-void draw_wheel_icon(unsigned int *ot, int x, int y, CarSlot *car);
-int draw_race_hud(int ot);
 
 void championship_draw(void)
 {

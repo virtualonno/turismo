@@ -1,5 +1,6 @@
 /* Loads the GTE rotation matrix (control registers 0-4) from a packed MATRIX
    with its second row negated. */
+#include "gte_inline.h"
 void set_rot_matrix_neg_y(unsigned int *m)
 {
     unsigned int w1 = m[1];
@@ -7,18 +8,18 @@ void set_rot_matrix_neg_y(unsigned int *m)
     unsigned int hi;
     unsigned int lo;
 
-    __asm__ volatile ("ctc2 %0, $0" : : "r"(m[0]));
+    GTE_CTC2(0, m[0]);
     w1 ^= 0xffff0000;
     w1 += 0x10000;
-    __asm__ volatile ("ctc2 %0, $1" : : "r"(w1));
+    GTE_CTC2(1, w1);
     w2 = m[2];
     hi = (-(w2 >> 16)) << 16;
     lo = w2;
     w2 = w2 & 0xffff;
     w2 = (-w2) & 0xffff;
     lo = w2 | hi;
-    __asm__ volatile ("ctc2 %0, $2" : : "r"(lo));
+    GTE_CTC2(2, lo);
     w1 = m[4];
-    __asm__ volatile ("ctc2 %0, $3" : : "r"(m[3]));
-    __asm__ volatile ("ctc2 %0, $4" : : "r"(w1));
+    GTE_CTC2(3, m[3]);
+    GTE_CTC2(4, w1);
 }

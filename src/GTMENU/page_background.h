@@ -52,4 +52,6 @@ typedef struct {
 
 extern BackgroundTexture g_gtmenu_bg_tex_state;
 
+extern void draw_page_nodes(void *ot, PageNode **head);
+
 #endif

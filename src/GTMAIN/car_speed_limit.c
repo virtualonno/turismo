@@ -6,6 +6,7 @@
 #include "gt_phys_math.h"
 
 #include "linear_curve.h"
+#include "car_speed_limit.h"
 
 extern LinearCurve g_gtmain_aero_drag_curve;
 int curve_eval_i32(LinearCurve *c, int x);

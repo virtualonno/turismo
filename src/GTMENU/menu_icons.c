@@ -3,6 +3,7 @@
 #include "heap.h"
 #include "gtmenu_internal.h"
 #include "region.h"
+#include "menu_icons.h"
 
 typedef struct {
     short x;

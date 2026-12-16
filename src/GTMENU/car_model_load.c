@@ -10,6 +10,7 @@
 /* Load one entry of the configured car file's archive. */
 
 #include "archive_io.h"
+#include "model_square_lod_dists.h"
 
 
 void *car_file_load_entry(int index, void *dst, int max_size)
@@ -112,7 +113,6 @@ static void car_model_patch_tpage(CarModelMesh *mesh, int page)
     }
 }
 
-void model_square_lod_dists(ModelLodTable *table);
 void car_model_relocate_gtmenu(struct ModelSet *base, int clut)
 {
     struct ModelSet *set = base;

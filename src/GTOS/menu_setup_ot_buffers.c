@@ -1,6 +1,7 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtos_internal.h"
+#include "menu_setup_ot_buffers.h"
 extern char g_gtmain_shared_kanji_cache[];
 extern char g_gtmain_shared_kanji_cache_end[];
 asm("\t.extern\tg_gtmain_shared_kanji_cache_end, 1\n");

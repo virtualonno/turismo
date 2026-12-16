@@ -1,6 +1,7 @@
 /* Pad button state helpers: reset button words, latch pressed/released edges,
  * and advance auto-repeat timers. */
 #include "player_pad.h"
+#include "pad_buttons.h"
 
 void pad_buttons_clear(PadState *pad)
 {

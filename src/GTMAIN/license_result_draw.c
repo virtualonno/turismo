@@ -9,13 +9,13 @@
 #include "license_description.h"
 #include "gt_crt.h"
 #include "license_test_info.h"
+#include "format_race_time.h"
 
 extern struct RaceResultLabel g_gtmain_license_test_result_label;
 extern struct RaceResultLabel g_gtmain_press_any_button_label;
 extern struct RaceResultLabel g_gtmain_license_pass_fail_labels[];
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
-char *format_race_time(char *buf, unsigned int time_ms);
 
 int draw_license_result_screen(void)
 {

@@ -6,9 +6,8 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "draw_glyph.h"
 
-void draw_glyph_16(MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size);
-void draw_glyph_12(MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size);
 
 void draw_kanji_text(int ot, short x, short y, unsigned int color, int small, unsigned char *text)
 {

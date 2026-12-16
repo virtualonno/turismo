@@ -8,6 +8,7 @@
 #include "menu_context.h"
 #include "pad_config.h"
 #include "replay_file.h"
+#include "negcon_calib_draw.h"
 /* Draws the neGcon calibration page in the options screen. */
 
 enum {

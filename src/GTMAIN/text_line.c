@@ -2,11 +2,11 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "race_font.h"
+#include "font_draw_char.h"
 
 struct TextureCache;
 struct MenuGlyphCache;
 extern struct TextureCache g_gtmain_text_glyph_cache;
-int font_draw_char(int ch_arg);
 void font_set_pos(int x, int y);
 void font_set_ot(int ot);
 void font_set_face(int font);

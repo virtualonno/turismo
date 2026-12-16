@@ -9,6 +9,9 @@
 #include "page_node.h"
 #include "gtmenu_internal.h"
 #include "gt_render.h"
+#include "glyph_cache_lookup.h"
+#include "glyph_expand_1bpp_4bpp.h"
+#include "page_link_rects.h"
 
 int rect_contains_point(RECT r, short px, short py)
 {
@@ -62,8 +65,6 @@ int link_area_hit(struct LinkArea *area, int origin, int x, int y)
     return hit;
 }
 
-extern unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *u, int *v);
-extern void glyph_expand_1bpp_4bpp(unsigned int *dst, const unsigned short *src, unsigned int colors, int stride);
 
 void draw_cached_glyph(unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size, int mode)
 {

@@ -2,11 +2,12 @@
 #include "gt_crt.h"
 #include "player_pad.h"
 #include "gtmenu_internal.h"
+#include "gtmenu_pad_poll_actuator.h"
+#include "pad_buttons.h"
+#include "pad_raw.h"
 
 /* Clears a pad's buttons and gives every button the default auto-repeat. */
 
-extern KeyRepeat g_gtmenu_key_repeat_default;
-void pad_buttons_clear(PadState *pad);
 
 void reset_pad_state(PadState *pad)
 {
@@ -61,8 +62,6 @@ unsigned char *pad_get_raw_buf(unsigned int port)
 /* Updates a pad's buttons from the buffer the pad was read into: edges, then auto-repeat.
    A neGcon's analog I, II and L count as pressed at 0x68 and over. */
 
-void pad_buttons_update(PadState *pad, unsigned short buttons);
-int pad_repeat_step(KeyRepeat *timer, int pressed);
 
 void pad_update_buttons(PadState *pad, unsigned char *buf)
 {

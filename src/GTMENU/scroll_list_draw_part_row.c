@@ -1,9 +1,9 @@
 #include "car_list.h"
 #include "gtmenu_internal.h"
+#include "menu_font.h"
+#include "part_install.h"
+#include "scroll_list_lifecycle.h"
 
-char *part_format_name(CarListItem *part, int short_only);
-void scroll_list_draw_divider(int ot, int x, int y, int w, int h);
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 void scroll_list_draw_part_row(void *ctx, int x, int y, int width, void *item)
 {

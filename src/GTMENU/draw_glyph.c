@@ -7,9 +7,10 @@
 #include "kanji_glyph_cache.h"
 #include "gtmenu_internal.h"
 #include "gt_render.h"
+#include "draw_glyph.h"
+#include "glyph_cache_lookup.h"
+#include "glyph_expand_1bpp_4bpp.h"
 
-extern unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *u, int *v);
-extern void glyph_expand_1bpp_4bpp(unsigned int *dst, const unsigned short *src, unsigned int colors, int stride);
 extern void glyph_rasterize_4bpp(unsigned char *dst, const unsigned short *src, int stride);
 
 void draw_glyph_16(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,

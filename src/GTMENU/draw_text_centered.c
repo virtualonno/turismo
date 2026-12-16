@@ -1,6 +1,7 @@
 /* A line of text centred across a box at a given height. */
 #include "gt_config.h"
 #include "menu_box.h"
+#include "draw_text_centered.h"
 #if GT_LOCALE_WEST
 #include "font_glyph.h"
 void menu_font_select(int);

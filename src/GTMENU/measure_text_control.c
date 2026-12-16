@@ -1,4 +1,5 @@
 #include "page_layout_types.h"
+#include "measure_text_control.h"
 
 TextExtent measure_text_control(TextExtent extent, unsigned char code)
 {

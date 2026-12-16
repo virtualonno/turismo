@@ -35,7 +35,7 @@ The stub copies itself (`0x18C` bytes) to the unpacked end (word 4), then reads 
 
 ## Compressed asset header (`@(#)GT-ZIP`)
 
-Embedded boot splash images (`src/BOOT/splash_data.s`) and in-memory compressed assets use Polyphony's forward LZ77 container, read by `src/common/gtzip_unpack.c` and decompressed by `src/common/gtzip_decompress.c` using unaligned word accessors from `include/psx_hw.h`.
+Embedded boot splash images (`src/BOOT/splash_data.s`) and in-memory compressed assets use Polyphony's forward LZ77 container, read by `src/common/gtzip_unpack.c` and decompressed by `src/common/gtzip_decompress.c` using unaligned word accessors from `include/psx_intrinsics.h`.
 
 ### Header (16 bytes)
 

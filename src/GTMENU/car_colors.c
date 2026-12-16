@@ -3,6 +3,7 @@
 #include "gt_render.h"
 #include "system_dat.h"
 #include "gtmenu_internal.h"
+#include "car_colors.h"
 
 unsigned char *string_table_nth(unsigned char *p, int count)
 {

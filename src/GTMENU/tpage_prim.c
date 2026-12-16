@@ -6,6 +6,7 @@
 #include "gt_render.h"
 #include "menu_font.h"
 #include "gtmenu_internal.h"
+#include "tpage_prim.h"
 
 /* Width of a string in a menu font: each glyph's advance less its kerning against the next character. */
 

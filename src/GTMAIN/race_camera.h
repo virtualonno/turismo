@@ -74,4 +74,8 @@ RaceCamera *camera_leading_car_preview(void);
 void camera_update_start_intro(RaceCamera *cam);
 void camera_update_chase(RaceCamera *cam);
 
+extern void camera_place_car_angle(RaceCamera *cam, int angle, int fov);
+extern void camera_set_mode(void *car, RaceCamera *cam, unsigned int mode);
+extern void camera_update(RaceCamera *cam);
+
 #endif

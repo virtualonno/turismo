@@ -1,5 +1,7 @@
 #include "course_block_types.h"
 #include "clip_poly_ctx.h"
+#include "gte_inline.h"
+#include "course_block_draw_clipped.h"
 struct BillboardRenderCtx;
 void *draw_course_billboards(struct BillboardRenderCtx *ctx, void *poly_ptr, int count);
 
@@ -8,20 +10,20 @@ void *draw_course_billboards(struct BillboardRenderCtx *ctx, void *poly_ptr, int
 static __inline__ int course_clip_read_flag(void)
 {
     int flg;
-    __asm__ volatile ("cfc2 %0, $31" : "=r"(flg));
+    GTE_GET_FLAG(flg);
     return flg;
 }
 
 static __inline__ void course_clip_set_ir0(int dp)
 {
-    __asm__ volatile ("mtc2 %0, $8" : : "r"(dp));
+    GTE_SET_IR0(dp);
 }
 
 static __inline__ void course_clip_set_rgb012(unsigned int c1, unsigned int c2, unsigned int c3)
 {
-    __asm__ volatile (".set noreorder\n\tmtc2 %0, $20\n\t.set reorder" : : "r"(c1));
-    __asm__ volatile (".set noreorder\n\tmtc2 %0, $21\n\t.set reorder" : : "r"(c2));
-    __asm__ volatile (".set noreorder\n\tmtc2 %0, $22\n\t.set reorder" : : "r"(c3));
+    GTE_MTC2_NR(20, c1);
+    GTE_MTC2_NR(21, c2);
+    GTE_MTC2_NR(22, c3);
 }
 
 static __inline__ void course_clip_ld_rgb_dp(const CoursePolyFlat *p_rec, int dp)
@@ -35,9 +37,9 @@ static __inline__ void course_clip_ld_rgb_dp(const CoursePolyFlat *p_rec, int dp
 }
 
 #define COURSE_CLIP_MT_V0_READ_OPZ(v3_xy, v3_z, opz) { \
-    __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(v3_xy)); \
-    __asm__ volatile (".set noreorder\n\tmtc2 %0, $1\n\t.set reorder" : : "r"(v3_z)); \
-    __asm__ volatile (".set noreorder\n\tmfc2 %0, $24\n\t.set reorder" : "=r"(opz)); \
+    GTE_MTC2_NR(0, v3_xy); \
+    GTE_MTC2_NR(1, v3_z); \
+    GTE_MFC2_NR(24, opz); \
 }
 
 #define COURSE_CLIP_LD_RGB_READ_FLG_SZ3(p_rec, flg, sz3) __asm__ volatile ( \
@@ -103,21 +105,21 @@ static __inline__ void course_clip_store_v012_pos(GtVec3Word *sv0, GtVec3Word *s
         int az, b0, t, b2; \
         int c0, c2; \
         ax -= cx; \
-        __asm__ volatile ("ctc2 %0, $0" : : "r"(ax)); \
+        GTE_CTC2(0, ax); \
         ay -= cy; \
         az = (va)->vz; \
-        __asm__ volatile ("ctc2 %0, $2" : : "r"(ay)); \
+        GTE_CTC2(2, ay); \
         b0 = (vc)->vx; \
         az -= cz; \
-        __asm__ volatile ("ctc2 %0, $4" : : "r"(az)); \
+        GTE_CTC2(4, az); \
         b0 -= cx; \
         t = (vc)->vy; \
-        __asm__ volatile ("mtc2 %0, $9" : : "r"(b0)); \
+        GTE_MTC2(9, b0); \
         b2 = (vc)->vz; \
         t -= cy; \
-        __asm__ volatile ("mtc2 %0, $10" : : "r"(t)); \
+        GTE_MTC2(10, t); \
         b2 -= cz; \
-        __asm__ volatile ("mtc2 %0, $11" : : "r"(b2)); \
+        GTE_MTC2(11, b2); \
         c0 = (vb)->vx; \
         t = (vb)->vy; \
         GTE_OP0(); \
@@ -140,17 +142,17 @@ static __inline__ void course_clip_store_v012_pos(GtVec3Word *sv0, GtVec3Word *s
             ".set reorder" \
             : : "r"(c0), "r"(t), "r"(c2)); \
     } \
-    __asm__ volatile ("ctc2 %0, $16" : : "r"((cx & 0xfff) | ((cy & 0xfff) << 16))); \
+    GTE_CTC2(16, (cx & 0xfff) | ((cy & 0xfff) << 16)); \
     cx >>= 12; \
     cy >>= 12; \
-    __asm__ volatile ("ctc2 %0, $17" : : "r"((cz & 0xfff) | ((cx & 0xfff) << 16))); \
+    GTE_CTC2(17, (cz & 0xfff) | ((cx & 0xfff) << 16)); \
     cz >>= 12; \
     cx >>= 12; \
-    __asm__ volatile ("ctc2 %0, $18" : : "r"((cy & 0xfff) | ((cz & 0xfff) << 16))); \
+    GTE_CTC2(18, (cy & 0xfff) | ((cz & 0xfff) << 16)); \
     cy >>= 12; \
     cz >>= 12; \
-    __asm__ volatile ("ctc2 %0, $19" : : "r"((cx & 0xffff) | (cy << 16))); \
-    __asm__ volatile ("ctc2 %0, $20" : : "r"(cz)); \
+    GTE_CTC2(19, (cx & 0xffff) | (cy << 16)); \
+    GTE_CTC2(20, cz); \
     r0 = (ctx)->mv_mat.w[0]; \
     r1 = (ctx)->mv_mat.w[2]; \
     GTE_LCIR_SF0(); \

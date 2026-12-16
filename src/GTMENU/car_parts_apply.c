@@ -3,6 +3,7 @@
 #include "gt_crt.h"
 #include "part_table.h"
 #include "car_parts_cmd.h"
+#include "car_parts_apply.h"
 
 /* Copies a whole car spec record; build_tuned_car_spec uses it for a part that replaces the spec. */
 

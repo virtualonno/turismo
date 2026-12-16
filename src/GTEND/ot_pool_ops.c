@@ -4,6 +4,7 @@
 #include "ot_layer.h"
 #include "gtend_internal.h"
 #include "disp_state.h"
+#include "gtend_comm_16.h"
 
 void ot_pool_clear(int idx)
 {
@@ -34,8 +35,6 @@ void disp_put_disp_env(int use_back)
 
 /* GPU packet buffers: start filling buffer idx, from its base up to base + size. */
 
-extern int g_gtend_gpu_pkt_limit;
-extern int g_gtend_gpu_pkt_buf_idx;
 
 void prim_buf_select(int idx)
 {

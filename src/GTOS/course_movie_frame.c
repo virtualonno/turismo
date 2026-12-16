@@ -1,6 +1,7 @@
 #include <sys/types.h>
 #include "movie.h"
 #include "gtos_internal.h"
+#include "course_movie_frame.h"
 
 /* Course select: sets up the course preview movie's work area, frame ring and buffers. */
 

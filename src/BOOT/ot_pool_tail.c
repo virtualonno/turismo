@@ -1,10 +1,10 @@
 #include "boot_internal.h"
 #include "ordering_table.h"
+#include "cd_load_store.h"
+#include "shuffle.h"
 
 /* Starts filling primitive buffer idx from its base. */
 
-extern int g_boot_prim_buf_end;
-extern int g_boot_prim_buf_idx;
 
 void prim_buf_reset(int idx)
 {

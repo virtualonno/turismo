@@ -9,6 +9,12 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "region.h"
+#include "credits_layout_build.h"
+#include "ending_movie.h"
+#include "gtend_comm_0.h"
+#include "gtend_comm_1.h"
+#include "gtend_comm_8.h"
+#include "pad_vsync_init.h"
 
 /* Builds a POLY_FT4 textured quad from a screen and a texture rectangle and links it
    into an ordering table. */
@@ -61,9 +67,6 @@ void add_textured_rect(void *ot, unsigned int xy, unsigned int wh, unsigned shor
 #include "ot_layer.h"
 
 static OtLayer g_gtend_ending_ot_layer;
-extern unsigned int g_gtend_movie_frame_count;
-void credits_draw_text(OtLayer *layer);
-void credits_roll(OtLayer *layer);
 
 void ending_draw(void)
 {
@@ -151,7 +154,6 @@ static int ending_wait_vblank(int vblank_mode, int pass_first, int pass_second, 
 
 /* Clears the 640x480 display to black over four vblanks. */
 
-extern RECT k_gtend_clear_screen_rect;
 
 void clear_screen(void)
 {
@@ -172,11 +174,7 @@ void clear_screen(void)
 #include "heap.h"
 #include "gt_crt.h"
 
-extern KeyRepeat g_gtend_pad_repeat_cfg;
-extern char g_gtend_gpu_packet_pool[0x8000];
-extern char g_gtend_ot_buffer[0x100];
 void disp_set_mask(int on);
-void movie_request_stop(void);
 
 void ending_run(void)
 {
@@ -239,9 +237,6 @@ static int g_gtend_draw_timer_ticks = 0;
 /* 4-byte zero word in .data after g_gtend_draw_timer_ticks across all three regional builds. */
 static int s_gtend_draw_timer_pad = 0;
 static int g_gtend_draw_timer_event;
-extern int g_gtend_frame_loop_vsync_total;
-extern FrameLoop *g_gtend_active_frame_loop;
-extern int g_gtend_frame_vblank_count;
 
 static void frame_loop_draw_sync_noop(void)
 {

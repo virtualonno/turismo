@@ -6,6 +6,7 @@
 #include "scroll_menu.h"
 #include "gt_screen_descriptor.h"
 #include "race_font.h"
+#include "tune_setting_read.h"
 /* Setup screen: runs the load routine of a category's setting. */
 
 

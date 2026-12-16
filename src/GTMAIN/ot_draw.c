@@ -2,8 +2,8 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "gtmain_internal.h"
+#include "ot_last_tag.h"
 
-u_long *gtmain_ot_last_tag(int idx);
 void ot_draw(int pool_index)
 {
     u_long *last_tag;

@@ -1,10 +1,11 @@
 #include "course_map.h"
 #include "gt_render.h"
+#include "gte_inline.h"
 
 #define GTE_LDSXYP3(a, b, c) { \
     __asm__ volatile (".set noreorder\n\tmtc2 %0, $15" : : "r"(a)); \
-    __asm__ volatile ("mtc2 %0, $15" : : "r"(b)); \
-    __asm__ volatile ("mtc2 %0, $15\n\t.set reorder" : : "r"(c)); \
+    GTE_MTC2(15, b); \
+    GTE_MTC2(15, c); \
 }
 
 #define VERT_XZ_BY_OFFSET(verts, byte_off) (*(int *)((char *)(verts) + (byte_off)))

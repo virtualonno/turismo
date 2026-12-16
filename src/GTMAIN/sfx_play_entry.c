@@ -4,6 +4,7 @@
 #include "gtmain_internal.h"
 #include "gt_sound.h"
 #include "sound_entry_def.h"
+#include "sfx_play_entry.h"
 
 void sfx_play_entry(SoundEntry *entry, int vol, int pan, int prio)
 {

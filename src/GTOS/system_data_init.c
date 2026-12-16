@@ -5,9 +5,10 @@
 #include "pad_config.h"
 #include "system_dat_def.h"
 #include "gtos_internal.h"
+#include "spu_set_transfer_mode.h"
+#include "system_data_init.h"
 
 unsigned int calc_edc(const unsigned char *buf, unsigned int len);
-void spu_set_transfer_mode(int mode);
 
 /* Loads and validates the persistent session state block stored in SPU RAM. */
 void gtosInit(GtosSpuState *state)

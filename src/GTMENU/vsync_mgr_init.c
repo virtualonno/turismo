@@ -6,6 +6,7 @@
 #include "gtmenu_internal.h"
 #include <libgte.h>
 #include <libgpu.h>
+#include "vsync_mgr_init.h"
 
 void PadInitDirect(unsigned char *port1, unsigned char *port2);
 void PadStartCom(void);

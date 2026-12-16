@@ -4,9 +4,9 @@
 #include "psx_hw.h"
 #include "spu_voice.h"
 #include "gtos_internal.h"
+#include "spu_set_transfer_mode.h"
 
 unsigned int calc_edc(const unsigned char *buf, unsigned int len);
-void spu_set_transfer_mode(int mode);
 
 /* Updates the elapsed session time, mutes SPU voices, and writes session state to SPU RAM. */
 void gtosExit(GtosSpuState *state)

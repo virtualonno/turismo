@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "car_setup.h"
 #include "gtos_internal.h"
-extern short k_gtos_part_check_categories[16];
+#include "tune_group_refresh_labels.h"
 
 int check_car_parts(unsigned short *target)
 {

@@ -1,6 +1,7 @@
 /* View-frustum outcode test for an array of 3D points using the GTE clip planes. */
 #include "gt_render.h"
 #include "camera_view.h"
+#include "frustum_cull_points.h"
 
 unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count)
 {

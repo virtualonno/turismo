@@ -11,6 +11,9 @@
 #include "item_list.h"
 #include "part_type.h"
 #include "gtmenu_internal.h"
+#include "carinfo_overlay.h"
+#include "part_ownership.h"
+#include "trade_screen.h"
 
 static ItemList g_gtmenu_car_list_primary;
 static ItemList g_gtmenu_car_list_secondary;
@@ -67,7 +70,6 @@ static int item_list_alloc_node(void)
 /* The trade garage's car list: every car in the trade garage, appended to the primary car
    list. */
 
-char *trade_garage_get_car(int idx);
 
 void car_list_add_trade_garage(void)
 {
@@ -105,7 +107,6 @@ void car_list_noop(void)
 
 /* The garage's car list: every car the player owns, appended to the primary car list. */
 
-void *garage_get_car(int slot_index);
 
 void car_list_add_garage(unsigned char list_type)
 {
@@ -623,7 +624,6 @@ typedef struct {
     char records[100][96];
 } GaragePlayerState;
 
-void parts_mark_car_owned(GarageCar *car);
 
 int garage_add_car_entry(int entry, int flags)
 {
@@ -775,8 +775,6 @@ int garage_get_current_car(void)
 }
 
 static int item_list_get_node(ItemList *list, int index);
-int item_list_primary(void);
-int carinfo_open_list(CarListItem *item, int return_page);
 
 enum {
     CAR_LIST_PAGE_TOYOTA_SPECIAL = 0x35,

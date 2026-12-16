@@ -1,6 +1,7 @@
 /* Appends a text node to the current cell inside a table and otherwise to the given list;
    inside a table's caption the text becomes that table's caption instead. */
 #include "page_node.h"
+#include "append_page_text.h"
 
 int strlen(char *);
 int append_page_node(PageNode **list, PageNode *node);

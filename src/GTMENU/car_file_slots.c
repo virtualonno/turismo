@@ -3,13 +3,14 @@
 #include "gt_crt.h"
 #include "heap.h"
 #include "gtmenu_internal.h"
+#include "car_assign_asset_slots.h"
+#include "car_file_set_base.h"
+#include "car_file_slots.h"
 
 /* Loads each distinct car of the slot list from car.file: its texture (entry 2n) goes to VRAM
  * with one CLUT per slot colour, its model (entry 2n+1) to a buffer the slots share. */
 
-extern int car_file_base;
 
-int car_assign_asset_slots(CarModelLoadEntry *slots, int count, int *ids, int *tags, int *id_count, int *tag_count);
 
 int load_car_slots(CarModelLoadEntry *slots, int count, void **bufs, void *tex_buf)
 {

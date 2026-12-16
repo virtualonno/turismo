@@ -4,6 +4,7 @@
 #include <libetc.h>
 #include "cd_toc.h"
 #include "gtend_internal.h"
+#include "gtend_comm_17.h"
 
 enum {
     GTEND_CD_PROBE_DONE = 0,
@@ -30,7 +31,6 @@ enum {
 extern unsigned char g_gtend_cd_toc_track_bcd;
 extern unsigned char g_gtend_cd_probe_mode_arg;
 extern unsigned char k_gtend_cd_probe_loc;
-extern struct Toc g_gtend_cd_toc_entries[104];
 
 static void cd_probe_sync_callback(unsigned char status, unsigned char *res)
 {

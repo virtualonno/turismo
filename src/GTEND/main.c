@@ -9,6 +9,7 @@
 #include <libcd.h>
 #include <libetc.h>
 #include "gtend_internal.h"
+#include "stream_dat_locate.h"
 
 unsigned int g_crt_heap_buf = 0x20000;
 
@@ -16,7 +17,6 @@ static VSyncNode g_gtend_spu_vsync_cb_node;
 
 int vsync_list_init(int mode);
 void gtosInit(GtosSpuState *state);
-int system_dat_load(char *path, void *buf, int size);
 
 int main(int argc, char **argv)
 {

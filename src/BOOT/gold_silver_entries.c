@@ -1,6 +1,7 @@
 /* Default records: names the two top entries of a record table "G.T.GOLD" and "G.T.SILVER". */
 #include "records.h"
 #include "gt_crt.h"
+#include "gold_silver_entries.h"
 
 static const char s_silver[] = "G.T.SILVER";
 static const char s_gold[] = "G.T.GOLD";

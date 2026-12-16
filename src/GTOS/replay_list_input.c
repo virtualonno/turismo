@@ -6,6 +6,7 @@
 #include "keyboard_state.h"
 #include "replay_file.h"
 #include "scroll_menu.h"
+#include "replay_dir.h"
 
 typedef struct {
     unsigned char item_flags;
@@ -24,7 +25,6 @@ extern int g_gtos_replay_list_entries_us;
 extern short g_gtos_replay_selected_slot_us;
 #endif
 
-void replay_dir_delete(ReplayFileHeader *file, int slot);
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 
 enum {

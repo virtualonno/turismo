@@ -6,6 +6,7 @@
 #include "gt_screen_descriptor.h"
 #include "texture_sprite.h"
 #include "options.h"
+#include "gtos_strings_jp.h"
 
 extern int menu_screen_noop(void);
 extern int root_screen_update(void);
@@ -15,19 +16,6 @@ extern int root_screen_enter(void);
 extern int root_screen_return(void);
 extern int exit_screen_draw(void);
 extern int exit_screen_enter(void);
-extern char k_gtos_jp_opt_tire_damage_label[12];
-extern char k_gtos_jp_opt_laps_label[8];
-extern char k_gtos_jp_opt_handicap_label[12];
-extern char k_gtos_jp_opt_music_label[8];
-extern char k_gtos_jp_opt_effect_label[8];
-extern char k_gtos_jp_opt_vibration_label[28];
-extern char k_gtos_jp_opt_none_label[8];
-extern char k_gtos_jp_opt_slow_label[8];
-extern char k_gtos_jp_opt_fast_label[8];
-extern char k_gtos_jp_opt_off_label[4];
-extern char k_gtos_jp_opt_on_label[4];
-extern char k_gtos_jp_opt_low_label[4];
-extern char k_gtos_jp_opt_high_label[28];
 
 static const char k_gtos_jp_opt_laps_free[8] = "FREE";
 static const char k_gtos_jp_opt_laps_30[8] = "30 LAPS";

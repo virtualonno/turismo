@@ -5,6 +5,7 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include <libcd.h>
+#include "car_model_relocate.h"
 
 void draw_sprite_scaled(TextureSprite *a0, char *a1, int a2, int a3, int a4_in, int a5);
 
@@ -49,7 +50,6 @@ extern struct CarcadeSlot g_gtos_carcade_slots[][4];
 extern struct CarcadeTexHdr g_gtos_p2_car_tex_buf;
 void *gtzip_decompress(void *, void *, int);
 #include "car_model_load.h"
-void car_model_relocate(char *base, unsigned int clut);
 
 void carcade_upload_car_step(int maker, int car_slot, int player)
 {

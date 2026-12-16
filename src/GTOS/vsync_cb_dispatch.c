@@ -1,6 +1,6 @@
 #include "vsync_node.h"
 #include "gtos_internal.h"
-extern VSyncNode *g_gtos_vsync_cb_head;
+#include "vsync_list_init.h"
 
 void vsync_cb_dispatch(void)
 {

@@ -1,4 +1,5 @@
 #include "gt_crt.h"
+#include "format_race_time.h"
 
 char *format_race_time(char *buf, unsigned int time_ms)
 {

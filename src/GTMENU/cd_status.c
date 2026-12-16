@@ -5,6 +5,7 @@
 #include "cd_read_async.h"
 #include "cd_toc.h"
 #include "gtmenu_internal.h"
+#include "cd_async_cmd.h"
 
 /* CD sync callback while idle: keeps the interrupt and status, and runs the
    lid-open handling when the status shows the shell open. */
@@ -40,7 +41,6 @@ static int g_gtmenu_cd_setmode_arg = 0;
 static int g_gtmenu_cd_seek_loc_arg = 0x200;
 char k_gtmenu_carinf_filename[12] = "carinf.file";
 extern struct Toc g_gtmenu_cd_toc_entries[104];
-void cd_send_cmd_async(int com, u_char *param);
 
 enum {
     CD_PROBE_OP_NONE = 0,

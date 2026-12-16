@@ -8,12 +8,13 @@
 #include "gtos_internal.h"
 #include "shadow.h"
 #include "shadow_render_ctx.h"
+#include "gte_inline.h"
+#include "frustum_cull_points.h"
 
 static const char g_car_dbg_s_0[28] = "CAROBJDRAWTMP(%d) >= 1024\n";
 static const char g_car_dbg_s_1[32] = "CARCLIPSAVETMP(%d) > PFDIVWORK\n";
 
 void set_mv_matrix_neg_y(RenderCtx *ctx, void *mat);
-unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 
 void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
@@ -291,7 +292,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                     GTE_RTPT();
                     count--;
                     w0 = v[6]; w1 = v[7]; w2 = v[8]; w3 = v[9];
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(flg));
+                    GTE_GET_FLAG(flg);
                     GTE_MFC2(17, sz1);
                     ot = ctx->ot;
                     near_z = ctx->near_z;
@@ -413,7 +414,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                     GTE_RTPT();
                     count--;
                     w0 = v[8]; w1 = v[9]; w2 = v[10]; w3 = v[11];
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(flg));
+                    GTE_GET_FLAG(flg);
                     GTE_SWC2(12, pkt[3]);
                     GTE_SWC2(12, ctx->clip_v[1].sx);
                     __asm__ volatile ("swc2 $0, %0\n\tswc2 $1, %1" : "=m"(ctx->clip_v[1].pos.vx), "=m"(ctx->clip_v[1].pos.vz));
@@ -441,7 +442,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                     cmp = sz1 < sz3;
                     if (cmp) sz1 = sz3;
                     w4 = v[12]; w5 = v[13];
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(rtps_flag));
+                    GTE_GET_FLAG(rtps_flag);
                     GTE_MFC2(19, sz4);
                     flg |= rtps_flag;
                     cmp = sz1 < sz4;

@@ -18,4 +18,8 @@ typedef struct ItemList {
 void item_list_init(ItemList *list);
 void item_list_clear(ItemList *list);
 
+extern void *garage_get_car(int slot_index);
+extern int item_list_primary(void);
+extern void shop_build_trade_list(void);
+
 #endif

@@ -1,4 +1,5 @@
 #include "gtos_internal.h"
+#include "gtos_after_math.h"
 
 
 void mc_event_sw_ioe(void)
@@ -41,7 +42,6 @@ void mc_event_hw_new(void)
     mc_event_set_flag(0x80);
 }
 
-extern struct McEventSpec k_gtos_mc_event_specs[8];
 
 void mc_events_open(void)
 {

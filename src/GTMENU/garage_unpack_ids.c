@@ -1,5 +1,6 @@
+#include "garage_unpack_ids.h"
+#include "item_list.h"
 int garage_car_count(void);
-void *garage_get_car(int slot_index);
 
 void garage_unpack_car_ids(void)
 {

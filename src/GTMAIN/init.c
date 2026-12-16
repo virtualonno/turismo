@@ -11,9 +11,9 @@
 #include "mc_events.h"
 #include "psx_hw.h"
 #include "gtmain_internal.h"
+#include "vsync_system.h"
 
 extern struct VSyncHandler g_gtmain_main_vsync_node;
-int vsync_system_init(int mode);
 
 /* The fn and prio words of a VSync list node (struct VSyncNode in vsync_list_add's unit). */
 struct VSyncHandler {

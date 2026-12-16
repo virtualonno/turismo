@@ -12,6 +12,10 @@
 #include "page_background.h"
 #include "tim_block.h"
 #include "heap.h"
+#include "begin_page_anchor.h"
+#include "page_box_table.h"
+#include "page_cursor_draw.h"
+#include "upload_tim_block.h"
 
 /* Draws a page's node list into the ordering table, each node by its type. */
 
@@ -21,12 +25,6 @@ typedef struct {
 
 extern PagePrevDrawnNode g_gtmenu_page_prev_drawn_node;
 
-void draw_page_text(void *ot, PageTextDrawNode **node_p);
-void draw_page_image_or_bg(void *ot, PageImage *node);
-void begin_page_anchor(MenuNode *node);
-void draw_page_table(void *ot, PageTable **table_p);
-void draw_page_box(u_long *ot, PageBox *box);
-void apply_page_tag(TagNode *node);
 
 void draw_page_nodes(void *ot, PageNode **head)
 {
@@ -87,7 +85,6 @@ void reset_page_layout(void)
 }
 
 /* The page background texture: uploads a TIM to VRAM and draws it as SPRT tiles. */
-int upload_tim_block(TimBlock *block, int xy, int wh);
 
 void draw_background_sprite(void *ot, int tpage, unsigned int xy, unsigned int wh)
 {

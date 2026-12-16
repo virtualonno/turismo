@@ -1,5 +1,6 @@
 #include "page_node.h"
 #include "gtmenu_internal.h"
+#include "begin_page_anchor.h"
 
 typedef struct {
     unsigned int flags;

@@ -2,6 +2,7 @@
 #include "gtmain_internal.h"
 #include "mc_dir_frame.h"
 #include "gt_crt.h"
+#include "mc_create_file.h"
 
 /* Memory card: creates a file of blocks 8 KB blocks on the selected card. */
 

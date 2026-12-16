@@ -1,4 +1,4 @@
-void __do_global_ctors(void);
+#include "ctors.h"
 
 /* Empty constructor list: count and terminator, overridden by a linked list. */
 void (*__CTOR_LIST__[2])(void);

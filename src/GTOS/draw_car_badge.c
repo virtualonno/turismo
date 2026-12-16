@@ -1,5 +1,7 @@
 #include "gt_config.h"
 #include "texture_sprite.h"
+#include "carcade_read_maker_step.h"
+#include "draw_car_badge.h"
 #if GT_LOCALE_WEST
 TextureSprite g_gtos_arcade_maker_logo_sprites[21] = {
     { 0x1f, 0x7c3e1888, 120, 24, (24 << 16) | 120 },
@@ -312,7 +314,6 @@ void carcade_queue_player_load(int bank)
 }
 
 extern int g_gtos_carcade_stream_owner;
-int carcade_read_maker_step(int maker, int player);
 
 int carcade_poll_player_load(int player)
 {
@@ -334,7 +335,6 @@ int carcade_poll_player_load(int player)
     return 0;
 }
 
-void carcade_abort_read(void);
 
 void carcade_cancel_player_load(int player)
 {

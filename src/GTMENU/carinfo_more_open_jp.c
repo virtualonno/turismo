@@ -2,10 +2,11 @@
 #include "menu_event.h"
 #include "car_db.h"
 #include "gtmenu_active_event_handler.h"
+#include "car_logo.h"
+#include "carinfo_more_panel.h"
+#include "flush_menu_frames.h"
 
 extern short g_gtmenu_carinfo_more_ret_page;
-extern short g_gtmenu_carinfo_more_option;
-extern const unsigned short *g_gtmenu_carinfo_more_car;
 extern int g_gtmenu_jp_carinfo_prev_handler;
 extern char g_gtmenu_jp_carinfo_page1_htm[];
 extern char g_gtmenu_jp_carinfo_page2_htm[];
@@ -14,9 +15,7 @@ extern void (*g_gtmenu_active_event_handler)(MenuEvent *);
 extern unsigned short g_gtmenu_prev_page_id;
 extern unsigned short g_gtmenu_cur_page_id;
 
-void load_menu_page(char *page_name);
 void car_preview_set_pitch_gtmenu(int pitch);
-void carinfo_more_event(MenuEvent *event);
 
 void carinfo_more_open_jp(const unsigned short *car, int page, char option)
 {

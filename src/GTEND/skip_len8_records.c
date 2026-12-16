@@ -3,10 +3,11 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include <libcd.h>
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 #include "gt_crt.h"
 #include "iso9660.h"
 #include "heap.h"
+#include "dir_cached_lba.h"
 
 /* Steps past count records, each a length byte and that many bytes. */
 
@@ -33,7 +34,6 @@ char *skip_len8_u16_records(char *p, int count)
 
 /* Look up a disc file by path in the ISO 9660 directory and fill in its CdlFILE. */
 
-unsigned char *dir_find_record(char *name, int is_dir, unsigned char *buf);
 char *path_resolve(char *dst, const char *src);
 
 int cd_find_file(char *name, CdlFILE *file)

@@ -5,8 +5,8 @@
 #include "gtos_internal.h"
 #include "iso_walk.h"
 #include <strings.h>
+#include "int_to_bcd.h"
 
-extern int g_gtos_iso_cached_file_lba;
 void *g_gtmain_cd_sector_dest_ptr = 0;
 static signed char g_gtos_iso_walk_state = ISO_WALK_IDLE;
 

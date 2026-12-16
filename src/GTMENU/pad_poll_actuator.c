@@ -1,5 +1,6 @@
 #include "pad_mgr.h"
 #include "player_pad.h"
+#include "gtmenu_pad_poll_actuator.h"
 
 static unsigned char k_gtmenu_pad_act_align[6] = { 0, 1, 0xff, 0xff, 0xff, 0xff };
 KeyRepeat g_gtmenu_key_repeat_default = { 30, 10, 0 };

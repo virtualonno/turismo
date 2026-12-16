@@ -1,8 +1,8 @@
 /* Uploads a TIM image to VRAM: its pixels alone, or its CLUT and pixels in either order. */
 #include "tim_block.h"
 #include "gtmenu_internal.h"
+#include "upload_tim_block.h"
 
-int upload_tim_block(TimBlock *block, int xy, int wh);
 
 void upload_tim_image(int *tim, int clut_xy, int clut_wh, int pixel_xy, int pixel_wh, int pixels_first)
 {

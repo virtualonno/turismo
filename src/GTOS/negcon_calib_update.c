@@ -2,6 +2,7 @@
 #include "player_pad.h"
 #include "pad_config.h"
 #include "gtos_internal.h"
+#include "negcon_calib_update.h"
 
 enum NegconCalibAxisMode {
     NEGCON_CALIB_STEER_LO,

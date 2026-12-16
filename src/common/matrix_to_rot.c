@@ -1,6 +1,7 @@
 /* Matrix library: rotation angles (4096 = one turn) recovered from a rotation matrix. */
 #include <sys/types.h>
 #include <libgte.h>
+#include "matrix_to_rot.h"
 
 extern short k_cos_from_sin_q12_table[];
 int fixed_asin(short x);

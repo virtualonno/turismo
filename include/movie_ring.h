@@ -2,6 +2,7 @@
 #define MOVIE_RING_H
 
 #include <sys/types.h>
+#include "mdec_slice.h"
 
 /* The ring of movie frame buffers CD sectors fill: sectors are written at
    write_index, frames are taken at read_index, and count frames are full. */
@@ -22,5 +23,19 @@ typedef struct {
 #define MOVIE_RING_SECTOR_PENDING 8 /* a sector waits for the MDEC slice to finish */
 
 void movie_ring_init(MovieRing *ring);
+
+extern void mdec_slice_abort(MdecSlice *m);
+extern void mdec_slice_reset(MdecSlice *m);
+extern void mdec_slice_start(MdecSlice *m, int x, int y, int rl);
+extern void mdec_slice_step(MdecSlice *slice, int *ring_flags);
+extern void movie_ring_clear(MovieRing *ring);
+extern int movie_ring_dequeue(MovieRing *ring);
+extern int movie_ring_push_sector(MovieRing *ring);
+extern int movie_ring_read_sector(MovieRing *s);
+extern void movie_ring_release(MovieRing *ring);
+extern void movie_ring_release_frame(MovieRing *ring);
+extern void movie_ring_reset(MovieRing *ring);
+extern void movie_ring_start(MovieRing *ring);
+extern int movie_ring_take_frame(MovieRing *ring);
 
 #endif

@@ -1,6 +1,7 @@
 /* Common storage block 8: frame loop state and credits title colour. */
 
 #include "frame_loop.h"
+#include "gtend_comm_8.h"
 
 int g_gtend_frame_loop_vsync_total;
 FrameLoop *g_gtend_active_frame_loop;

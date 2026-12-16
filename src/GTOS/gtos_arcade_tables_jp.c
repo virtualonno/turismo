@@ -7,20 +7,9 @@
 #define GTOS_DEFINE_CAR_SPEC_TABLE
 #include "car_spec.h"
 #include "gtos_internal.h"
+#include "gtos_strings_jp.h"
 
 extern TextureSprite g_gtos_arcade_mode_banner_sprs[];
-extern char k_gtos_str_single_race_jp[12];
-extern char k_gtos_str_time_attack_jp[12];
-extern char k_gtos_jp_arcade_goodies_label[8];
-extern char k_gtos_jp_course_grand_valley[16];
-extern char k_gtos_jp_course_grand_valley_east[48];
-extern char k_gtos_jp_course_autumn_ring[12];
-extern char k_gtos_jp_course_ss_route_11[24];
-extern char k_gtos_jp_course_ss_route_5[24];
-extern char k_gtos_jp_course_clubman_route_5[64];
-extern char k_gtos_jp_course_high_speed_ring[16];
-extern char k_gtos_jp_course_deep_forest[12];
-extern char k_gtos_jp_course_trial_mountain[16];
 
 static const char k_gtos_arcade_track_len_grand_valley[8] = "4.960km";
 static const char k_gtos_arcade_track_len_ss_route_5[8] = "3.776km";

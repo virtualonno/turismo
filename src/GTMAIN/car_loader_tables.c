@@ -1,5 +1,6 @@
 /* Car VRAM texture slot indices and CLUT coordinates. */
 
+#include "car_loader_tables.h"
 const unsigned short k_gtmain_car_vram_tex_slots[6] = { 7, 8, 9, 23, 24, 25 };
 
 const unsigned short k_gtmain_car_vram_clut_coords[14] = {

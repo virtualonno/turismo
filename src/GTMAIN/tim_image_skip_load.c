@@ -3,6 +3,7 @@
    it. A TIM is an id word, a flag word whose bit 3 says a CLUT block follows, then its blocks, each
    led by its length in bytes; the CLUT is skipped. */
 #include "gtmain_internal.h"
+#include "gtzip_unpack.h"
 
 int tim_upload_block(struct TimBlock *block, int xy, int wh);
 
@@ -21,7 +22,6 @@ extern unsigned char k_gtmain_smoke_textures_lz[612];
 
 #include "gtzip.h"
 
-void *gtzip_unpack(void *dst, GtZip *zip);
 
 void load_smoke_textures(void)
 {

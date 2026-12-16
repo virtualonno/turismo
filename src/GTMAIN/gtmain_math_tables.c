@@ -1,5 +1,6 @@
 /* CD sector-ready handler pointer, carinf.file path, and asin/atan lookup tables. */
 
+#include "gtmain_math_tables.h"
 extern int cd_copy_sector_cb(void);
 int (*g_gtmain_cd_ready_handler)(void) = cd_copy_sector_cb;
 char k_gtmain_carinf_filename[12] = "carinf.file";

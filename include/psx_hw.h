@@ -1,6 +1,6 @@
 /* PlayStation hardware registers the Runtime Library modules use. */
-#ifndef PSX_HW_H
-#define PSX_HW_H
+#ifndef _PSX_HW_H_
+#define _PSX_HW_H_
 
 #include <sys/types.h>
 
@@ -9,6 +9,10 @@
 
 #define INTR_STAT_ADDR          0x1f801070
 #define INTR_MASK_ADDR          0x1f801074
+
+/* Bus delay/size registers: the CD-ROM controller's, and the common one */
+#define CDROM_DELAY_ADDR        0x1f801018
+#define COM_DELAY_ADDR          0x1f801020
 
 /* Interrupt numbers: bits of the status and mask registers. */
 #define PSX_IRQ_VBLANK          0
@@ -94,6 +98,9 @@ struct Sio1Reg {
 #define DMA4_MADR_ADDR          0x1f8010c0
 #define DMA4_BCR_ADDR           0x1f8010c4
 #define DMA4_CHCR_ADDR          0x1f8010c8
+#define DMA5_MADR_ADDR          0x1f8010d0
+#define DMA5_BCR_ADDR           0x1f8010d4
+#define DMA5_CHCR_ADDR          0x1f8010d8
 #define DMA_DPCR_ADDR           0x1f8010f0
 #define DMA_DICR_ADDR           0x1f8010f4
 
@@ -112,6 +119,17 @@ struct DmaChReg {
     u_long chcr;
     u_long unused;              /* nothing reads or writes it */
 };
+
+#define PSX_DMA_CHANNELS        ((volatile struct DmaChReg *)DMA0_MADR_ADDR)
+
+struct PsxDmaPorts {
+    struct DmaChReg ch[DMA_CH_COUNT];
+    u_long dpcr;
+    u_long dicr;
+};
+
+#define PSX_DMA_PORTS           ((volatile struct PsxDmaPorts *)(DMA0_MADR_ADDR))
+#define PSX_DMA_WORDS           ((volatile unsigned int *)(DMA0_MADR_ADDR))
 
 /* DICR: bits 24..30 are the channels' interrupt flags, cleared by writing 1. */
 #define DICR_BUS_ERROR          0x8000
@@ -162,6 +180,9 @@ struct RCntReg {
     u_long unused3;
 };
 
+#define PSX_ROOT_COUNTER(n) \
+    ((volatile struct RCntReg *)(RCNT_REG_BASE + (n) * sizeof(struct RCntReg)))
+
 #define CDROM_REG0_ADDR         0x1f801800
 #define CDROM_REG1_ADDR         0x1f801801
 #define CDROM_REG2_ADDR         0x1f801802
@@ -172,6 +193,7 @@ struct RCntReg {
 
 /* GPU status bits */
 #define GPUSTAT_VRES_480        0x00080000
+#define GPUSTAT_INTERLACE_ENABLED 0x00400000
 #define GPUSTAT_INTERLACE_FIELD 0x80000000
 
 #define MDEC_DATA_ADDR          0x1f801820
@@ -181,6 +203,8 @@ struct RCntReg {
 #define SPU_REG_BASE            0x1f801c00
 #define SPU_REVERB_REG_BASE     0x1f801dc0
 #define SPU_DELAY_ADDR          0x1f801014
+#define PSX_SPU_HALFWORDS       ((volatile unsigned short *)(SPU_REG_BASE))
+#define PSX_SPU_DELAY           ((volatile unsigned int *)(SPU_DELAY_ADDR))
 
 /* SPU sound RAM, in bytes. */
 #define SPU_RAM_SIZE            0x80000
@@ -195,6 +219,7 @@ struct RCntReg {
 #define SPU_VREG_ADSR1          4
 #define SPU_VREG_ADSR2          5
 #define SPU_VREG_ENVX           6
+#define SPU_VREG_LOOP_ADDR      7
 
 /* Halfword offsets from SPU_REG_BASE; a _L/_H pair holds voices 0..15 and 16..23. */
 #define SPU_REG_MVOL_L          0xc0
@@ -212,6 +237,7 @@ struct RCntReg {
 #define SPU_REG_EON_L           0xcc
 #define SPU_REG_EON_H           0xcd
 #define SPU_REG_MBASE           0xd1
+#define SPU_REG_IRQ_ADDR        0xd2
 #define SPU_REG_TSA             0xd3
 #define SPU_REG_DATA            0xd4
 #define SPU_REG_SPUCNT          0xd5
@@ -221,6 +247,8 @@ struct RCntReg {
 #define SPU_REG_CDVOL_R         0xd9
 #define SPU_REG_EXTVOL_L        0xda
 #define SPU_REG_EXTVOL_R        0xdb
+#define SPU_REG_CUR_MVOL_L      0xdc
+#define SPU_REG_CUR_MVOL_R      0xdd
 
 #define SPUCNT_CD_MIX           0x0001
 #define SPUCNT_EXT_MIX          0x0002
@@ -230,6 +258,7 @@ struct RCntReg {
 #define SPUCNT_TRANS_IO         0x0010
 #define SPUCNT_TRANS_DMAW       0x0020
 #define SPUCNT_TRANS_DMAR       0x0030
+#define SPUCNT_IRQ_ENABLE       0x0040
 #define SPUCNT_REVERB_SHIFT     7
 #define SPUCNT_REVERB_ENABLE    0x0080
 #define SPUCNT_NOISE_CLK_SHIFT  8
@@ -242,85 +271,6 @@ struct RCntReg {
 #define SPUSTAT_MASK                0x07ff
 #define SPUSTAT_DATA_TRANSFER_BUSY  0x0400
 #define SPUSTAT_DMA_BUSY            SPUSTAT_DATA_TRANSFER_BUSY
+#define SPUSTAT_CAPTURE_HALF        0x0800  /* capture buffers: 1 while the second half is written */
 
-/*
- * MIPS R3000A and PlayStation BIOS low-level hardware intrinsics.
- */
-
-#define PSX_STR_(x)             #x
-#define PSX_XSTR_(x)            PSX_STR_(x)
-
-/* Sample the live MIPS return-address register ($ra / $31) for diagnostics.
- * NOTE: this reads whatever is currently in $31 at the expansion point; it
- * equals the function's incoming return address only before any call clobbers $31. */
-#define PSX_GET_RETURN_ADDRESS(dst) \
-    __asm__ volatile ("move %0, $31" : "=r"(dst))
-
-/* Direct PS1 kernel BIOS A0/B0/C0 selector setup ($t1/$9 = function id).
- * NOTE: these macros ONLY load the selector register $9; the caller must load
- * the BIOS table vector (e.g. PSX_BIOS_A0_ADDR) into $10 ($t2) and invoke it
- * through a function pointer so the call itself supplies call clobbers. */
-#define PSX_BIOS_A0_ADDR        0xA0
-#define PSX_BIOS_A0_EXEC        0x43
-#define PSX_SET_BIOS_CALL(id) \
-    __asm__ volatile ("li $9, " PSX_XSTR_(id) : : : "$9")
-#define PSX_SET_BIOS_CALL_A0_43() \
-    PSX_SET_BIOS_CALL(PSX_BIOS_A0_EXEC)
-
-/* Asynchronous signed 32-bit MIPS hardware division/multiplication overlapped
- * with CPU/GTE work; collect results with MIPS_MFLO / MIPS_MFHI.
- * - MIPS_DIV_START uses the 3-operand `div $0, a, b` form to suppress the
- *   divide-by-zero trap expansion (unchecked signed division).
- * - MIPS_MULT issues signed `mult a, b` (same asynchronous HI/LO protocol).
- * - HI/LO LIFETIME CONTRACT: there is no implicit dataflow link between
- *   producer and consumer. No intervening multiply, divide, 64-bit arithmetic,
- *   or function call may execute before MIPS_MFLO / MIPS_MFHI collects HI/LO. */
-#ifndef MIPS_DIV_START
-#define MIPS_DIV_START(a, b) \
-    __asm__ volatile ("div $0, %0, %1" : : "r"(a), "r"(b) : "hi", "lo")
-#define MIPS_MULT(a, b) \
-    __asm__ volatile ("mult %0, %1" : : "r"(a), "r"(b) : "hi", "lo")
-#define MIPS_MFLO(q) \
-    __asm__ volatile ("mflo %0" : "=r"(q))
-#define MIPS_MFHI(h) \
-    __asm__ volatile ("mfhi %0" : "=r"(h))
-#endif
-
-/* Unaligned little-endian 32-bit word load/store primitives (MIPS lwl/lwr/swl/swr).
- * - PsxUnalignedU32 gives the memory operand 1-byte alignment without a
- *   word-alignment assumption while keeping SImode scheduling intact (no whole-
- *   memory barrier). Callers must pass side-effect-free ptr/base expressions.
- * - PSX_LOAD_UNALIGNED32 / PSX_LOAD_UNALIGNED32_OFF / PSX_LOAD_UNALIGNED32_LR
- *   mark dst early-clobber (`=&r`) so dst cannot overlap the base register.
- * - PSX_LWR is an OUTPUT-ONLY first-half load (`=r`): it carries no dependency
- *   on prior bytes in dst and is valid ONLY to start a fresh register value
- *   whose fetched low byte(s) are used alone or completed by PSX_LWL.
- * - PSX_LWL ties `"0"(dst)` to merge upper bytes into a register already
- *   seeded by PSX_LWR. */
-typedef struct {
-    unsigned int word __attribute__((packed));
-} PsxUnalignedU32;
-
-#define PSX_LOAD_UNALIGNED32(dst, ptr) \
-    __asm__ volatile ("lwl %0, 3(%1)\n\tlwr %0, 0(%1)" \
-        : "=&r"(dst) : "r"(ptr), "m"(*(const PsxUnalignedU32 *)(const void *)(ptr)))
-#define PSX_LOAD_UNALIGNED32_OFF(dst, base, off_hi, off_lo) \
-    __asm__ volatile ("lwl %0, " PSX_XSTR_(off_hi) "(%1)\n\tlwr %0, " PSX_XSTR_(off_lo) "(%1)" \
-        : "=&r"(dst) : "r"(base), "m"(*(const PsxUnalignedU32 *)(const void *)((const char *)(base) + (off_lo))))
-#define PSX_LWR(dst, ptr, off) \
-    __asm__ volatile ("lwr %0, " PSX_XSTR_(off) "(%1)" \
-        : "=r"(dst) : "r"(ptr) : "memory")
-#define PSX_LWL(dst, ptr, off) \
-    __asm__ volatile ("lwl %0, " PSX_XSTR_(off) "(%2)" \
-        : "=r"(dst) : "0"(dst), "r"(ptr) : "memory")
-#define PSX_LOAD_UNALIGNED32_LR(dst, ptr) \
-    __asm__ volatile ("lwr %0, 0(%1)\n\tlwl %0, 3(%1)" \
-        : "=&r"(dst) : "r"(ptr), "m"(*(const PsxUnalignedU32 *)(const void *)(ptr)))
-#define PSX_STORE_UNALIGNED32(val, ptr) \
-    __asm__ volatile ("swr %0, 0(%1)\n\tswl %0, 3(%1)" : : "r"(val), "r"(ptr) : "memory")
-#define PSX_SWR(val, ptr, off) \
-    __asm__ volatile ("swr %0, " PSX_XSTR_(off) "(%1)" : : "r"(val), "r"(ptr) : "memory")
-#define PSX_SWL(val, ptr, off) \
-    __asm__ volatile ("swl %0, " PSX_XSTR_(off) "(%1)" : : "r"(val), "r"(ptr) : "memory")
-
-#endif /* PSX_HW_H */
+#endif /* _PSX_HW_H_ */

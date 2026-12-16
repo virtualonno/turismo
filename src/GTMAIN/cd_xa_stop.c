@@ -2,6 +2,7 @@
 #include <libcd.h>
 #include <libetc.h>
 #include "gtmain_internal.h"
+#include "cd_xa_stop.h"
 
 /* The next entry of a shuffled play order; at its end the order is shuffled again. */
 typedef struct Shuffle {

@@ -7,6 +7,9 @@
 #include "pad_mgr.h"
 #include <libapi.h>
 #include "vsync_list.h"
+#include "pad_buttons.h"
+#include "pad_driver.h"
+#include "pad_vsync_init.h"
 
 void PadStopCom(void);
 
@@ -53,7 +56,6 @@ void pad_shutdown(void)
     PadStopCom();
 }
 
-extern int g_gtend_vsync_cb_initialized;
 int vsync_list_shutdown(void)
 {
     int ret;
@@ -71,8 +73,6 @@ int vsync_list_shutdown(void)
 /* Clears a pad's buttons and gives every button the default auto-repeat. */
 
 
-extern KeyRepeat g_gtend_pad_repeat_cfg;
-void pad_buttons_clear(PadState *pad);
 
 void player_pad_reset(PadState *pad)
 {
@@ -100,8 +100,6 @@ unsigned char *pad_get_raw_packet(unsigned int port_slot)
    L1 when its I, II and L are pressed past 0x68. */
 
 
-void pad_buttons_update(PadState *pad, unsigned short buttons);
-int pad_repeat_step(KeyRepeat *timer, int pressed);
 
 void player_pad_decode(PadState *pad, PadPacket *packet)
 {

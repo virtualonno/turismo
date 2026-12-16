@@ -9,12 +9,16 @@
 #include "vector_math.h"
 #include "smoke_particle.h"
 #include "gtmain_internal.h"
+#include "gte_inline.h"
+#include "matrix_to_rot.h"
+#include "pad_set_actuator.h"
+#include "race_standings_draw.h"
+#include "step_race_physics.h"
 
 /* Passes a player car's vibration to its pad, stilled once the race finishes;
    off in replays or when vibration is switched off. */
 
 extern int g_gtmain_vibration_disable_flag;
-void pad_set_actuator(int port, int small_motor, int large_motor);
 
 enum {
     VIB_DRIVER_P1 = 1,
@@ -193,7 +197,6 @@ void physics_to_render_pose(RenderPose *pose, PhysicsPose *phys)
 /* Per-frame render pose of a car: both physics poses converted, then shifted by the rotated
  * body offset, and the wheel positions placed from their suspension offsets. */
 
-void matrix_to_rot(SVECTOR *rot, MATRIX *mat);
 
 void update_car_render_pose(CarSlot *car)
 {
@@ -222,14 +225,14 @@ void update_car_render_pose(CarSlot *car)
         /* kept: block sched2 from hoisting m[1] ahead of -axle_midpoint_offset across the 3-cycle load-use delay */
         __asm__ volatile ("" : "=r"(z_off) : "0"(z_off));
         m1 = m[1];
-        __asm__ volatile ("ctc2 %0, $0" : : "r"(m_init));
+        GTE_CTC2(0, m_init);
         m0 = m[2];
-        __asm__ volatile ("ctc2 %0, $1" : : "r"(m1));
+        GTE_CTC2(1, m1);
         m1 = m[3];
-        __asm__ volatile ("ctc2 %0, $2" : : "r"(m0));
+        GTE_CTC2(2, m0);
         m0 = m[4];
-        __asm__ volatile ("ctc2 %0, $3" : : "r"(m1));
-        __asm__ volatile ("ctc2 %0, $4" : : "r"(m0));
+        GTE_CTC2(3, m1);
+        GTE_CTC2(4, m0);
     }
     __asm__ volatile (".set noreorder; mtc2 %0, $0; mtc2 %1, $1; .set reorder"
                       : : "r"(0), "r"(z_off));
@@ -293,7 +296,6 @@ void update_car_render_pose(CarSlot *car)
 /* Steps every car once per frame: physics, standings, vibration, wheel smoke and the license test result. */
 
 extern char g_gtmain_car_slots[];
-void step_race_physics(void);
 
 void update_race_cars(void)
 {
@@ -355,7 +357,6 @@ int probe_course_surface(int x, int z, int y, unsigned int *sector)
 
 /* Race standings: links the cars in finishing order and gives each its place. */
 
-extern int g_gtmain_race_order_list_head;
 
 void sort_race_standings(void)
 {

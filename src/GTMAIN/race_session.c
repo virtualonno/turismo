@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include "heap.h"
 #include "gtmain_internal.h"
+#include "race_audio_banks.h"
 
 /* Sets the race session's globals to their starting values. */
 
@@ -37,7 +38,6 @@ void show_loading_screen_west(void);
 extern char g_gtmain_replay_bgm_shuffle_bag[];
 void shuffle_init(char *, int);
 #endif
-void spu_enable_audio(void);
 
 void init_session(void)
 {

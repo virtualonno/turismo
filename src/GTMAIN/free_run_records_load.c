@@ -4,6 +4,7 @@
 #include "lap_times.h"
 #include "race_entry.h"
 #include "gt_crt.h"
+#include "gt_event_record.h"
 
 /* Loads the course's best lap and best total time from the Time Trial or GT HiFi course records. */
 
@@ -68,7 +69,6 @@ void store_free_run_record(int mode)
 #endif
 }
 
-extern const char *speed_test_titles[3];
 
 void set_speed_test_title(int test_idx)
 {

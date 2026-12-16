@@ -1,7 +1,7 @@
 /* Copies a PS-X EXE image to its load address and starts it with BIOS Exec. */
 #include "exec_image.h"
 #include <kernel.h>
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 
 /* Runs from a copy on the stack, as the image overwrites this program. */
 int exec_image(u_long *src, u_long stack)

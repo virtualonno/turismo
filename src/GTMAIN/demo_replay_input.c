@@ -4,9 +4,9 @@
 #include "gtmain_internal.h"
 #include "replay_list_mode.h"
 #include "replay_file.h"
+#include "gtmain_tune_data.h"
 
 struct GTScreenDescriptor;
-extern struct GTScreenDescriptor tuning_screen;
 extern char g_gtmain_mc_replay_contents_buf[];
 extern char g_gtmain_menu_work_area[];
 

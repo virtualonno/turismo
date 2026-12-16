@@ -2,8 +2,8 @@
 #include "car_setup.h"
 #include "tune_setting.h"
 #include "gtmain_internal.h"
+#include "setup_part_dispatch.h"
 
-extern SettingItem g_gtmain_slider_gear_ratios[8];
 
 void setting_save_gear_ratios(void)
 {

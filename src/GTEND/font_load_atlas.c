@@ -8,6 +8,7 @@
 
 #include "font.h"
 #include "gt_crt.h"
+#include "font_load_atlas.h"
 
 void *gtzip_decompress(void *, void *, int);
 

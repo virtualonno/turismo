@@ -1,6 +1,10 @@
 #include "gt_config.h"
 #include "car_physics.h"
 #include "gtmain_internal.h"
+#include "car_init.h"
+#include "car_physics_reset.h"
+#include "car_speed_limit.h"
+#include "car_update_time_step.h"
 
 /* Sets up a car for a race: its spec, its place on the course and its race state. */
 
@@ -17,15 +21,11 @@ static AiParams g_gtmain_drivetrain_aid_awd = {
     4096, 4096, 0, 4096, 1365, 2048, 41, 655360, 6553600,
 };
 
-void car_set_control_mode(CarPhys *car, int mode);
-void car_set_transmission_mode(CarPhys *car, int mode);
 struct CarParam;
 struct CarSpec;
 void car_build_physics_params(struct CarParam *p, struct CarSpec *s, int mode, int update_speed_limit, int physics_mode);
-void car_reset_heading(CarPhys *car);
 int course_line_pick(unsigned int pref);
 void car_set_line(int car_addr, int line);
-void car_update_time_step(CarPhys *car);
 
 void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
                    int sin, int cos, int a7, int a8, int a9, int a10)

@@ -4,6 +4,7 @@
 #include "gt_phys_math.h"
 #include "car_physics.h"
 #include "dyno_format.h"
+#include "engine_torque_curve.h"
 
 /* The turbo boost multiplier (q12, 4096 = 1.0), capped at 1.0 plus the curve's boost_limit. */
 

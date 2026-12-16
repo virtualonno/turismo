@@ -4,13 +4,14 @@
 #include "gt_crt.h"
 #include "carcade.h"
 #include "gtos_internal.h"
+#include "car_model_relocate.h"
+#include "replay_screen_update.h"
 
 #if GT_LOCALE_WEST
 extern char g_gtos_localized_course_str_buf[];
 #endif
 
 #include "car_model_load.h"
-void car_model_relocate(char *base, unsigned int clut);
 
 void shell_load_arcade2_assets(int replay)
 {
@@ -61,7 +62,6 @@ void option_screen_run(void)
     cd_pause(1);
 }
 
-extern void *g_gtos_replay_theater_screen[7];
 extern char g_gtos_launch_replay_flag;
 
 int replay_screen(void)

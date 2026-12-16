@@ -2,6 +2,7 @@
 #include "gt_ui_manifests.h"
 #include "records.h"
 #include "boot_internal.h"
+#include "default_records.h"
 
 /* Default license leaderboard seed times (in milliseconds) indexed as
  * [license class: B, A, IA][test 1..8][0 = gold, 1 = silver].

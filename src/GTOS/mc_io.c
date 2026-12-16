@@ -4,6 +4,8 @@
 #include <libetc.h>
 #include "gt_crt.h"
 #include "gtos_internal.h"
+#include "mc_decode_event_status.h"
+#include "mc_port_to_channel.h"
 
 unsigned int calc_edc(const unsigned char *buf, unsigned int len)
 {
@@ -33,7 +35,6 @@ unsigned short g_gtos_mc_poll_state = 0;
 unsigned short g_mc_port_state = 3;
 static unsigned short g_gtos_mc_dir_loaded = 0;
 static unsigned short g_gtos_mc_last_events = 0;
-int mc_port_to_channel(int port);
 
 void mc_select_port(int slot)
 {
@@ -94,7 +95,6 @@ enum {
     MC_IO_STAT_UNFORMATTED = 5
 };
 
-int mc_decode_event_status(int ev_bits);
 
 static int mc_io_step_inner(void)
 {

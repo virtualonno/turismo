@@ -11,6 +11,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "gt_render.h"
+#include "page_link_rects.h"
 
 /* Reads a 16-bit value stored low byte first from page data. */
 
@@ -326,7 +327,6 @@ struct LinkRect {
     char href[32];
     RECT rect;
 };
-int rect_contains_point(RECT r, short px, short py);
 
 void *page_link_hit_test(int x, int y)
 {

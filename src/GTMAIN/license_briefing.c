@@ -7,6 +7,7 @@
 #include "race_ctrl.h"
 #include "total_time.h"
 #include "gtmain_internal.h"
+#include "race_progress.h"
 
 enum {
     LICENSE_SCREEN_OVERVIEW = 1,
@@ -114,7 +115,6 @@ void begin_license_briefing(void)
 
 struct LicenseEvalCarSlot;
 extern char g_gtmain_car_slots[];
-void camera_set_mode(void *car, RaceCamera *cam, unsigned int mode);
 
 void set_license_orbit_camera(void)
 {
@@ -123,7 +123,6 @@ void set_license_orbit_camera(void)
     }
 }
 
-void camera_update(RaceCamera *cam);
 
 void update_license_screen(void)
 {
@@ -156,7 +155,6 @@ struct LicenseTimeTargets {
     unsigned char pad_1[24];
     unsigned int silver_time;
 };
-int race_ctrl_check_car(CarPhys *car);
 
 void evaluate_license_test_result(void)
 {

@@ -1,4 +1,5 @@
 #include "gtmain_internal.h"
+#include "gte_inline.h"
 
 #define GTE_LOAD_IR0123(ir0, ir1, ir2, ir3) __asm__ volatile ( \
     ".set noreorder\n\t" \
@@ -9,8 +10,8 @@
     ".set reorder" \
     : : "r"(ir0), "r"(ir1), "r"(ir2), "r"(ir3))
 
-#define GTE_GPF0() __asm__ volatile ("nop; nop; c2 0x190003d")
-#define GTE_GPL0() __asm__ volatile ("nop; nop; c2 0x1a0003e")
+#define GTE_GPF0() GTE_GPF0_RAW()
+#define GTE_GPL0() GTE_GPL0_RAW()
 
 #define GTE_READ_MAC123(m1, m2, m3) __asm__ volatile ( \
     "mfc2 %0, $25\n\t" \

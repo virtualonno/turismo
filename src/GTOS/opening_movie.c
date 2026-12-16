@@ -10,6 +10,8 @@
 #include "heap.h"
 #include "movie.h"
 #include "region.h"
+#include "fade_draw.h"
+#include "opening_movie.h"
 
 static DISPENV g_gtos_intro_dispenvs[4];
 static short g_gtos_intro_disp_idx;
@@ -117,8 +119,6 @@ typedef struct {
     void (*callback)(void);
 } MenuState;
 
-extern RECT g_gtos_movie_disp_rects[4];
-extern short g_gtos_movie_decode_vram_xy[4][2];
 extern char g_gtos_intro_movie_buf1[];
 extern char g_gtos_intro_movie_ring_pool[];
 

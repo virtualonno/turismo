@@ -3,17 +3,17 @@
 #include "menu_input.h"
 #include "menu_list.h"
 #include "gtos_internal.h"
+#include "arcade_bonus_makers.h"
+#include "choice_open_first.h"
+#include "draw_car_badge.h"
+#include "machine_bind_banner_slot.h"
 
 extern signed char g_gtos_menu_cmd_model_p2;
 extern signed char g_gtos_menu_cmd_setting_p2;
 extern signed char g_gtos_menu_cmd_gear_p2;
-int carcade_poll_player_load(int player);
 struct MenuInput;
 struct MenuList;
-int menu_list_update(struct MenuList *list, struct MenuInput *input);
 struct BannerSlot;
-void machine_bind_banner_slot(struct BannerSlot *slots, char *flags, int slot, int banner);
-void choice_open_first_gtos(Choice *choice);
 
 enum {
     MACHINE_SEL_STEP_MODEL = 1,

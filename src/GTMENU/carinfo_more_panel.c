@@ -6,8 +6,12 @@
 #include "region.h"
 #include "screen_rect.h"
 #include "gtmenu_internal.h"
+#include "carinfo_more_panel.h"
+#include "flush_menu_frames.h"
+#include "gtmenu_car_preview.h"
+#include "gtmenu_strcasecmp.h"
+#include "page_table_lookup.h"
 
-void page_open_carinfo(int page_id);
 
 void carinfo_more_close(void)
 {
@@ -23,8 +27,6 @@ void carinfo_more_close(void)
 
 /* Car-info page command dispatcher (URL, info pages P1/P2/P3, and INFO_BACK). */
 
-void load_menu_page(char *page_name);
-int gtmenu_strcasecmp(char *str1, char *str2);
 
 int carinfo_more_command(void)
 {
@@ -76,7 +78,6 @@ int carinfo_more_command(void)
 }
 
 struct PulseState;
-void car_preview_set_viewport(unsigned short *viewport);
 void draw_logo(int ot, int spriteX, int spriteY);
 
 static void carinfo_more_draw(int ot)

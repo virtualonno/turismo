@@ -8,6 +8,7 @@
 #include "menu_context.h"
 #include "player_pad.h"
 #include "race_font.h"
+#include "gtmain_replay_usage_bar_draw.h"
 
 extern int g_gtmain_mc_replay_list_visible;
 extern int g_gtmain_mc_replay_list_items_ptr;
@@ -131,7 +132,6 @@ typedef struct {
 } Panel;
 
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
-void gtmain_replay_usage_bar_draw(unsigned int *ot, int x, int y, int alpha, int index, int saving);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 

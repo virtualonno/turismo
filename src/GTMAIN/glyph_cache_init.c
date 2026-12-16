@@ -4,8 +4,8 @@
 #include "kanji_glyph_cache.h"
 #include "gtmain_internal.h"
 #include "texture_cache.h"
+#include "gtmain_license_tests_jp.h"
 
-extern RECT g_gtmain_glyph_cache_vram_rect;
 
 void init_glyph_cache(void)
 {

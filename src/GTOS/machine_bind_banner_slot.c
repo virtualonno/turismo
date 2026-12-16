@@ -1,5 +1,6 @@
 #include "texture_sprite.h"
 #include "gtos_internal.h"
+#include "machine_bind_banner_slot.h"
 
 struct BannerSlot {
     unsigned char pad_0[4];

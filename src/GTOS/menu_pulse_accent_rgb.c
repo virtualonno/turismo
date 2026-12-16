@@ -9,6 +9,9 @@
 /* Menu alert colour: the alert pulse table's current RGB entry (white or red) scaled by
    scale/255, as 0x00BBGGRR. */
 #include "player_pad.h"
+#include "glyph_draw.h"
+#include "menu_pulse_accent_rgb.h"
+#include "menu_push_screen.h"
 
 static unsigned char k_gtos_ui_alert_pulse_rgb[16][3] = {
 #include "menu_alert_colors.inc"
@@ -56,7 +59,6 @@ void menu_play_sfx(int index)
 
 /* Menu input: reads the pads once a frame into the running menu's two pad states. */
 
-void player_pad_update(PadState *pad, unsigned char *buf);
 
 int menu_poll_pads(void)
 {
@@ -93,7 +95,6 @@ asm("\t.globl\tg_gtos_mc_screen_desc\ng_gtos_mc_screen_desc = kanji_cache_rect +
 #include <libgpu.h>
 #include "kanji_glyph_cache.h"
 
-int invoke_callback(int (*fn)(void));
 static void kanji_cache_disable(void);
 struct GlyphCache;
 struct MenuCtx;
@@ -101,7 +102,6 @@ void glyph_cache_reset(struct GlyphCache *cache);
 void glyph_cache_set_rect(struct MenuGlyphCache *cache, struct GlyphVramRect *rect);
 void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
-void glyph_draw(MenuGlyphCache *cache, unsigned short code, P_TAG *ot, unsigned int xy, unsigned int size);
 
 void kanji_cache_init(void);
 void menu_draw_screen(struct MenuCtx *ctx, int x_off, int y_off, int mode);

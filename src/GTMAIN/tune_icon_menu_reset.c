@@ -6,6 +6,7 @@
 #include "race_font.h"
 #include "box.h"
 #include "menu_pulse.h"
+#include "gtmain_bmp_font.h"
 
 /* Puts a tune icon menu cursor back on its first icon. */
 void tune_icon_menu_reset(TuneIconScrollMenu *menu)
@@ -302,7 +303,6 @@ typedef struct {
     short values[8];
 } SetupGearRatioRow;
 
-void font_draw_mono_string(int ot, int x, int y, char *s);
 
 static inline void set_bounds(SetupRowBounds *b, short left, short top, short right, short bottom)
 {

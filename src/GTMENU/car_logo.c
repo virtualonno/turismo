@@ -1,6 +1,8 @@
 #include "gt_config.h"
 #include "gtmenu_internal.h"
 #include "gt_crt.h"
+#include "car_logo.h"
+#include "item_list.h"
 
 #if GT_LOCALE_JP
 typedef struct {
@@ -153,7 +155,6 @@ asm("\t.globl\tg_gtmenu_car_logo_offsets_jp\ng_gtmenu_car_logo_offsets_jp = g_gt
 #endif
 
 struct CarDb;
-void *garage_get_car(int slot_index);
 
 int car_logo_load_current(void)
 {

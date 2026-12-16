@@ -1,6 +1,7 @@
 #include "boot_internal.h"
 #include <sys/types.h>
 #include <libcd.h>
+#include "load_gtzip_tim.h"
 
 /* Converts an unsigned integer to packed BCD, two digits per byte, a byte at a time. */
 
@@ -27,8 +28,6 @@ unsigned int uint_to_bcd(unsigned int value)
 
 /* Issues a CD-ROM command without waiting, remembering it and its parameter. */
 
-extern int g_boot_cd_param;
-extern unsigned char g_boot_cd_com;
 
 void cd_issue_cmd(int com, int param)
 {

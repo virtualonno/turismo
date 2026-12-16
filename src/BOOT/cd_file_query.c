@@ -1,16 +1,17 @@
 #include "gt_config.h"
 #include <sys/types.h>
 #include <libcd.h>
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 #include "gt_crt.h"
 #include "iso9660.h"
 #include "boot_internal.h"
+#include "cd_file_query.h"
+#include "cd_io.h"
+#include "fill_quad.h"
+#include "iso_dir.h"
 
 /* Looks up a disc file by path in the ISO 9660 directory and fills in its CdlFILE. */
 
-extern void *g_boot_cd_root_dir_buf;
-extern unsigned char g_boot_cd_sector_buf[0x800];
-int cd_toc_step_boot(void);
 char *path_resolve(char *dst, const char *src);
 #if GT_LOCALE_WEST
 int printf(const char *fmt, ...);

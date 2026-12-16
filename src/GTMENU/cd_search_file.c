@@ -3,7 +3,7 @@
 #include <sys/types.h>
 #include <libcd.h>
 #include "cd_directory.h"
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
 #include <libapi.h>

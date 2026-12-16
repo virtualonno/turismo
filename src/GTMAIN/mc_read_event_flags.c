@@ -1,8 +1,8 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include "gtmain_internal.h"
+#include "vsync_system.h"
 
-extern unsigned short g_gtmain_mc_event_flags;
 
 enum {
     MC_EV_POLL_ALL = 1,

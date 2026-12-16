@@ -1,4 +1,5 @@
 #include "course_block_types.h"
+#include "course_block_draw.h"
 
 struct BillboardRenderCtx;
 void *draw_course_billboards(struct BillboardRenderCtx *ctx, void *poly_ptr, int count);
@@ -27,8 +28,6 @@ void *draw_course_billboards(struct BillboardRenderCtx *ctx, void *poly_ptr, int
     : "=r"(sz3) : "m"(rgb_mem))
 
 #define COURSE_MTC2(reg, val) __asm__ volatile ("mtc2 %0, $" #reg : : "r"(val))
-#define GTE_MTC2_NR(reg, val) __asm__ volatile ( \
-    ".set noreorder\n\tmtc2 %0, $" #reg "\n\t.set reorder" : : "r"(val))
 
 #define GTE_STORE_V012_POS(sv0, sv1, sv2) __asm__ volatile ( \
     "swc2 $0, %0\n\tswc2 $1, %1\n\t" \

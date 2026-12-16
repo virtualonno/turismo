@@ -3,13 +3,15 @@
 #include "scroll_menu.h"
 #include "gt_screen_descriptor.h"
 #include "gtos_internal.h"
+#include "draw_menu_background.h"
+#include "gtos_scroll_menu_reset.h"
+#include "negcon_calib_draw.h"
+#include "replay_screen_update.h"
 /* Replay screen: update handler for its menu (load, edit title, delete, demonstration, exit). */
 
 /* Replay screen: update handler for its menu (load, edit title, delete, demonstration, exit). */
 static struct ScrollMenu replay_menu;
-extern void *k_gtos_demo_replay_screen_desc[7];
 /* Keep int g/b here: unsigned char parameters add an andi 0xff at the call sites. */
-void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 void mc_setup_replay_load(void (*)(void), void (*)(int, int, int, int));
 void mc_setup_replay_save(int, int, int, int, int, int, int, int, void (*)(void), void (*)(int, int, int, int));
@@ -113,7 +115,6 @@ struct ScrollMenuItem g_gtos_replay_menu_items_west[5] = {
 #endif
 void draw_kanji_string(void *, int, int, unsigned char *);
 int kanji_string_width(unsigned char *text);
-int scroll_menu_total_height(const struct ScrollMenu *menu);
 #if GT_LOCALE_WEST
 void font_set_mode(int);
 void font_set_face(int);

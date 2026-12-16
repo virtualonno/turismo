@@ -88,4 +88,6 @@ static __inline__ const char *car_name_string(struct CarDb *db, unsigned int key
     return (const char *)string_table_nth(db->names->tab[key >> 16], key & 0xffff) + 1;
 }
 
+extern unsigned short car_db_find_by_code(char *name);
+
 #endif

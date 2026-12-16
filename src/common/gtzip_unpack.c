@@ -1,6 +1,7 @@
 /* Unpacks a "@(#)GT-ZIP" image into dst, or into a new heap allocation when dst is null. */
 #include "gtzip.h"
 #include "heap.h"
+#include "gtzip_unpack.h"
 
 void *gtzip_decompress(unsigned char *dst_base, unsigned char *src, int rem);
 

@@ -9,13 +9,13 @@
 #include "page_node.h"
 #include "page_table.h"
 #include "gtmenu_internal.h"
+#include "page_background.h"
+#include "page_box_table.h"
+#include "page_cursor_draw.h"
+#include "page_elements.h"
 
 extern PageLayout g_gtmenu_page_layout;
 
-void draw_page_nodes(void *ot, PageNode **head);
-void draw_page_text(void *ot, PageTextDrawNode **node_p);
-void measure_page_table(LayoutTable **table);
-void draw_page_table_borders(void *ot, PageTableBorderLayout **table_p);
 
 void draw_page_table(void *ot, PageTable **table_p)
 {

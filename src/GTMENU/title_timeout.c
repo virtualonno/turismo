@@ -9,9 +9,14 @@
 #include "garage_car.h"
 #include "screen_rect.h"
 #include "gtmenu_active_event_handler.h"
+#include "confirm_open.h"
+#include "flush_menu_frames.h"
+#include "gtmenu_car_preview.h"
+#include "item_list.h"
+#include "menu_default_event.h"
+#include "menu_font.h"
 
 extern char g_gtmenu_gamemode_page_name[];
-void load_menu_page(char *page_name);
 
 int title_timeout(void)
 {
@@ -36,14 +41,12 @@ int title_timeout(void)
     return ret;
 }
 
-void menu_default_event(MenuEvent *event);
 
 void used_sell_close(void)
 {
     g_gtmenu_used_sell_has_car = 0;
     g_gtmenu_active_event_handler = (int)menu_default_event;
 }
-void *garage_get_car(int slot_index);
 
 int garage_find_car(void *target)
 {
@@ -58,7 +61,6 @@ int garage_find_car(void *target)
     }
     return res;
 }
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 static void used_sell_draw_price(int ot)
 {
@@ -91,7 +93,6 @@ static void used_sell_draw_price(int ot)
         menu_font_draw_text(ot, 420, y, text);
     }
 }
-void confirm_open(int kind, int subject_text, int return_page, int subject_kind);
 
 static int used_sell_select(void)
 {
@@ -125,9 +126,6 @@ typedef struct {
     ScreenPoint br;
 } ScreenBox;
 extern short g_gtmenu_used_sell_rot_step;
-int car_preview_color_count_gtmenu(int car_slot);
-int car_preview_get_color_gtmenu(int car_slot);
-void car_preview_set_viewport(unsigned short *viewport);
 void draw_logo(int ot, int spriteX, int spriteY);
 
 static void used_sell_event(MenuEvent *event)

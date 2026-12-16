@@ -6,12 +6,16 @@
 #include "gt_crt.h"
 #include "special_car_link.h"
 #include "gtmenu_internal.h"
+#include "car_filter.h"
+#include "confirm_open.h"
+#include "flush_menu_frames.h"
+#include "gtmenu_strcasecmp.h"
+#include "item_list.h"
+#include "scroll_list_draw.h"
 
 /* Maker special-car links: a link to a maker's SPECIAL page opens that maker's special car. */
 
 extern SpecialCarLink g_gtmenu_special_car_link_table[7];
-unsigned short car_db_find_by_code(char *name);
-int gtmenu_strcasecmp(char *str1, char *str2);
 
 int special_car_command(const char *command)
 {
@@ -74,8 +78,6 @@ static int champ_requirement_met(void)
     return ret;
 }
 
-void *garage_get_car(int slot_index);
-void confirm_open(int kind, int subject_text, int return_page, int subject_kind);
 
 enum {
     LEAGUE_SUNDAY_CUP = 0,
@@ -225,7 +227,6 @@ static const char g_spec_htm_1[20] = "NISSAN-SPECIAL.HTM";
 static const char g_spec_car_0[8] = "tsplr";
 static const char g_spec_htm_0[20] = "TOYOTA-SPECIAL.HTM";
 
-int car_matches_race_filter(const unsigned short *car, int field, int value);
 
 enum {
     SPECIAL_EVT_NORMAL_CAR = 0,
@@ -934,8 +935,6 @@ int on_menu_page_enter(char *name)
 #include <sys/types.h>
 #include <stdio.h>
 #endif
-void scroll_list_activate_gtmenu(int input_mode);
-void load_menu_page(char *page_name);
 
 int dispatch_menu_command(void)
 {

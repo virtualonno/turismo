@@ -5,6 +5,7 @@
 #include "screen_rect.h"
 #include "gtmain_internal.h"
 #include "race_font.h"
+#include "format_race_time.h"
 
 enum {
     REPLAY_SLOT_OK = 0,
@@ -76,7 +77,6 @@ void gtmain_string_truncate_ellipsis(char *str, int width);
 #else
 int kanji_string_width(unsigned char *str);
 #endif
-char *format_race_time(char *buf, unsigned int time_ms);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 void font_set_tint(unsigned int rgb);
 void font_set_face(int font);

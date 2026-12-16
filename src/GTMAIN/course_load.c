@@ -1,5 +1,8 @@
 #include "gt_config.h"
 #include "gtmain_internal.h"
+#include "course_lines_init.h"
+#include "course_sectors.h"
+#include "loaded_course_reset.h"
 
 #if GT_LOCALE_WEST
 #include <sys/types.h>
@@ -12,9 +15,6 @@ int course_name_by_index(int);
 #include "course_data.h"
 #include "course_line.h"
 struct TexList;
-extern int g_gtmain_loaded_course_idx;
-void course_set_pointers(CourseData *data);
-void course_lines_init(CourseLineTbl *tbl);
 
 void load_course(int index)
 {

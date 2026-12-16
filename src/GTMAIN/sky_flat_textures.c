@@ -3,6 +3,7 @@
 #include "sky_model.h"
 #include "gt_crt.h"
 #include "archive.h"
+#include "sky_flat_textures.h"
 
 typedef union {
     struct {

@@ -9,8 +9,15 @@
 #include "part_type.h"
 #include "region.h"
 #include "gtmenu_internal.h"
+#include "car_parts_apply.h"
+#include "car_power_calc.h"
+#include "confirm_open.h"
+#include "dyno_gear_chart.h"
+#include "gtmenu_car_preview.h"
+#include "item_list.h"
+#include "menu_font.h"
+#include "part_install.h"
 
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 #if GT_LOCALE_WEST
 char dash_text[8] = "- - - -";
@@ -82,7 +89,6 @@ int convert_ps_to_hp(int power);
 #define SHOP_PREVIEW_VISIBLE g_gtmenu_tune_preview_visible
 #define SHOP_PREVIEW_SPIN g_gtmenu_tune_preview_rot_step
 #endif
-void car_preview_set_viewport(unsigned short *viewport);
 
 typedef union {
     struct {
@@ -244,8 +250,6 @@ void draw_shop_part_info(int ot)
     }
 }
 
-char *part_format_name(CarListItem *part, int short_only);
-void confirm_open(int kind, int subject_text, int return_page, int subject_kind);
 
 int open_buy_part_confirm(void)
 {
@@ -481,9 +485,6 @@ extern CarListItem g_gtmenu_tune_part_preview;
 extern char g_gtmenu_tune_spec_after[];
 
 struct DbHdr;
-void *garage_get_car(int slot_index);
-unsigned short compute_car_dyno_and_gears(void *spec, void *gear_chart, unsigned short *dyno);
-void build_tuned_car_spec(CarSpec *dst, TuneCar *settings, struct DbHdr *db);
 void set_part_settings(TuneCar *settings, int table, void *data);
 
 /* Clones the active garage car, resolves the selected shop part by maker and stage, and recomputes before/after dyno specs for preview. */

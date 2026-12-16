@@ -7,8 +7,10 @@
 #include "region.h"
 #include "screen_rect.h"
 #include "gtmenu_internal.h"
+#include "item_list.h"
+#include "menu_font.h"
+#include "menu_status_widgets.h"
 
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 enum {
     TROPHY_RANK_GOLD = 1,
@@ -161,7 +163,6 @@ void draw_credit_balance(int ot)
     font_print_amount(ot, pos.s.x, pos.s.y, 1, credits);
 }
 
-void *garage_get_car(int slot_index);
 
 void draw_current_car_name(int ot)
 {
@@ -197,7 +198,6 @@ extern char g_gtmenu_us_loc_day_fmt[];
 #else
 extern char k_gtmenu_jp_str_day_suffix[];
 #endif
-int menu_font_measure_text(int unused_mode, char *text);
 
 void draw_game_day(int ot)
 {

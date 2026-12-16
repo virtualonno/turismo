@@ -9,6 +9,8 @@
 #include "menu_list.h"
 #include "options.h"
 #include "gtos_state.h"
+#include "arcade_bonus_makers.h"
+#include "negcon_calib_update.h"
 
 int menu_gray_color(int gray);
 void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
@@ -23,7 +25,7 @@ struct OptionItem {
     void *ptr;
 };
 
-extern OptionLabel g_gtos_opt_cfg1_items[];
+extern OptionLabel g_gtos_opt_cfg1_items[6];
 extern unsigned char g_boot_ot_buf;
 extern short g_gtos_opt_view_vol_fov_values[];
 #if GT_LOCALE_WEST
@@ -273,9 +275,7 @@ struct MenuInput;
 void scroll_menu_reset_gtos(struct ScrollMenu *menu);
 int scroll_menu_sync_previous_gtos(struct ScrollMenu *menu);
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
-int menu_list_update(struct MenuList *list, struct MenuInput *input);
 struct PadConfig;
-int negcon_calib_update(int sel, PadState *primary_input, PadState *secondary_input, int slot, struct PadConfig *profile);
 
 static void option_edit_view_status(PadState *pad)
 {

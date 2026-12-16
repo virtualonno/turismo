@@ -1,11 +1,10 @@
 /* A line of text centred in a box, in the menu font. */
 #include "menu_box.h"
 #include "font_glyph.h"
+#include "menu_font.h"
 
 void menu_font_select(int id);
 void menu_font_set_color(int color);
-int menu_font_measure_text(int unused_mode, char *text);
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 void draw_text_in_box(int ot, struct MenuBounds *box, int color, char *text)
 {

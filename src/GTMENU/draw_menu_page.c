@@ -7,10 +7,11 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "gtmenu_add_draw_area.h"
+#include "page_background.h"
 
 /* Draw the current menu page into the ordering table. */
 
-void draw_page_nodes(void *ot, PageNode **head);
 
 void draw_menu_page(int ot)
 {
@@ -39,7 +40,6 @@ static void submit_front_ot(void)
 
 /* Menu drawing-area commands. */
 
-void add_draw_area_rect(void *ot, RECT *rect);
 
 void set_menu_draw_area(void *ot)
 {

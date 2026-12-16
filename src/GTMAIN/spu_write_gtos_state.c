@@ -4,7 +4,7 @@
 #include "gtos_state.h"
 #include "gtmain_internal.h"
 #include "psx_hw.h"
-void spu_set_transfer_mode(int mode);
+#include "spu_set_transfer_mode.h"
 
 #if GT_LOCALE_US
 extern int g_gtmain_us_vsync_tick_count;

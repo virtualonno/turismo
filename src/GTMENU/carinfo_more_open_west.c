@@ -5,6 +5,8 @@
 #include "gt_crt.h"
 #include "menu_event.h"
 #include "gtmenu_active_event_handler.h"
+#include "carinfo_more_panel.h"
+#include "flush_menu_frames.h"
 
 int car_has_more_info(const char *code)
 {
@@ -29,9 +31,7 @@ extern unsigned short g_gtmenu_prev_page_id;
 extern unsigned short g_gtmenu_cur_page_id;
 extern char g_gtmenu_us_carinfo_page2_name[];
 
-void load_menu_page(char *page_name);
 void car_preview_set_pitch_gtmenu(int pitch);
-void carinfo_more_event(MenuEvent *event);
 
 void carinfo_more_open(const unsigned short *car, int page, char option)
 {

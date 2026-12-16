@@ -2,6 +2,8 @@
 #include "system_dat.h"
 #include "xa_track.h"
 #include "gtos_internal.h"
+#include "stream_file_locate.h"
+#include "xa_stream_start.h"
 
 const char *k_gtos_bgm_track_names[26] = {
 #include "xa_track_names.inc"
@@ -12,8 +14,6 @@ int music_track_from_id(int track_id)
     return music_track_index(k_gtos_bgm_track_names[track_id]);
 }
 
-extern int music_file_pos;
-extern int xa_track_size;
 
 int xa_set_track(int track, int loop)
 {
@@ -38,7 +38,6 @@ int xa_poll_status(void)
     return xa_get_status(1);
 }
 
-void xa_stream_start(void);
 
 void xa_play_if_ready(void)
 {

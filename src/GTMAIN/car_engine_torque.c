@@ -3,10 +3,10 @@
 #include "gt_phys_math.h"
 #include "car_physics.h"
 #include "gtmain_internal.h"
+#include "engine_torque_curve.h"
 
 /* Engine torque at the car's current rpm: turbo spool and boost, the rev limiter, then throttle against engine braking. */
 
-int engine_calc_boost_clamped(EngineCurve *eng, short rpm0, short rpm1);
 
 int car_engine_torque(CarPhys *arg)
 {

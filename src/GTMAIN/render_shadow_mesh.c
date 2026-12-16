@@ -3,6 +3,8 @@
 #include <inline_c.h>
 #include "gt_render.h"
 #include "gtmain_internal.h"
+#include "gte_inline.h"
+#include "frustum_cull_points.h"
 
 /* DMA packet length tags and GP0 flat-shaded black primitive command words. */
 #define SHADOW_DMA_TAG_F3   (4 << 24)
@@ -14,7 +16,6 @@ void matrix_mul(void *, void *, void *);
 void gte_set_rot_neg_y(void *);
 void matrix_scale(short *, int *, int);
 void gte_load_clip_planes(unsigned int *ctx);
-unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul_svec(SVECTOR *, const MATRIX *, const SVECTOR *);
 #include "clip_poly_ctx.h"
 
@@ -295,7 +296,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                     GTE_RTPT();
                     count--;
                     w0 = v[6]; w1 = v[7]; w2 = v[8]; w3 = v[9];
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(flg));
+                    GTE_GET_FLAG(flg);
                     GTE_MFC2(17, sz1);
                     ot = ctx->ot;
                     near_z = ctx->near_z;
@@ -417,7 +418,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                     GTE_RTPT();
                     count--;
                     w0 = v[8]; w1 = v[9]; w2 = v[10]; w3 = v[11];
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(flg));
+                    GTE_GET_FLAG(flg);
                     GTE_SWC2(12, pkt[3]);
                     GTE_SWC2(12, *(int *)&ctx->clip_v[1].sx);
                     __asm__ volatile ("swc2 $0, %0\n\tswc2 $1, %1" : "=m"(*(int *)&ctx->clip_v[1].pos.vx), "=m"(*(int *)&ctx->clip_v[1].pos.vz));
@@ -445,7 +446,7 @@ void car_shadow_render(ShadowRenderCtx *ctx, ShadowMesh *mesh_arg)
                     cmp = sz1 < sz3;
                     if (cmp) sz1 = sz3;
                     w4 = v[12]; w5 = v[13];
-                    __asm__ volatile ("cfc2 %0, $31" : "=r"(rtps_flag));
+                    GTE_GET_FLAG(rtps_flag);
                     GTE_MFC2(19, sz4);
                     flg |= rtps_flag;
                     cmp = sz1 < sz4;

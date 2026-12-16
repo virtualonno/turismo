@@ -1,5 +1,6 @@
 #include "model_lod.h"
 #include "gtmenu_internal.h"
+#include "model_square_lod_dists.h"
 
 /* Squares each level of detail's switch distance, after dropping its low 14 bits. */
 

@@ -8,6 +8,8 @@
 #include "ordering_table.h"
 #include "player_pad.h"
 #include "gtos_internal.h"
+#include "title_items.h"
+#include "title_screen.h"
 
 int title_screen_done(void)
 {
@@ -15,7 +17,6 @@ int title_screen_done(void)
 }
 
 extern int g_gtos_title_cursor_index;
-extern int g_gtos_title_idle_demo_timer;
 extern KeyRepeat g_key_repeat_default;
 static struct OtNode g_gtos_title_ot_node;
 extern char g_gtos_title_next_action;

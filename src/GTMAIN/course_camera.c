@@ -3,18 +3,18 @@
 #include "camera_path.h"
 #include "race_camera.h"
 #include "track_node.h"
+#include "camera_cycle_car.h"
+#include "camera_fixed_presets.h"
+#include "camera_path_sample.h"
+#include "course_camera.h"
+#include "course_sectors.h"
+#include "vec3_lerp_q12.h"
 
 /* Course camera: find the camera event the followed car is in and place the camera by its type. */
 
 
 extern int *g_gtmain_track_nodes_ptr;
-void camera_cycle_car(RaceCamera *cam, int buttons);
-void camera_place_path(RaceCamera *cam);
-void camera_place_fixed(RaceCamera *cam);
-void camera_place_preset(RaceCamera *cam);
-void camera_place_zoom(RaceCamera *cam);
 void camera_update_car(char *cam);
-CameraEvent *camera_event_find(int lap, int course_dist);
 
 void camera_update_course(RaceCamera *cam)
 {
@@ -92,7 +92,6 @@ int camera_distance(VECTOR *dir)
 /* Evaluate a linear camera path. */
 
 
-int vec3_lerp_q12(int *dst, int *a, int *b, int t);
 
 void camera_path_linear(LinePath *path, Vec3i *out)
 {

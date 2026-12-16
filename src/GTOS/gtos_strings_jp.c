@@ -1,5 +1,6 @@
 /* Menu UI strings, championship cup name table, and memory-card titles. */
 
+#include "gtos_strings_jp.h"
 extern char g_gtos_cup_s_0[];
 extern char g_gtos_cup_s_1[];
 extern char g_gtos_cup_s_2[];

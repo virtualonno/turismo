@@ -1,10 +1,10 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include "camera_view.h"
+#include "vec2_normalize_q12.h"
 
 typedef DVECTOR AlignedDvector __attribute__((aligned(4)));
 
-int vec2_normalize_q12(DVECTOR *dst, DVECTOR *src);
 
 void camera_build_horiz_planes(CameraView *cam)
 {

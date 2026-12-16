@@ -8,6 +8,7 @@
 #include "car_physics.h"
 #include "input_stream.h"
 #include "game_mode.h"
+#include "cd_xa_stop.h"
 
 extern short g_gtmain_p2_car_id;
 extern ReplayModeTag g_gtmain_arcade_replay_tag;
@@ -99,7 +100,6 @@ void tick_start_countdown(void)
 
 extern char g_gtmain_car_slots[];
 
-void camera_set_mode(void *car, RaceCamera *cam, unsigned int mode);
 
 enum {
     RACE_UPD_PHASE_RUNNING = 0,
@@ -148,7 +148,6 @@ static void race_finish_update(void)
 
 /* Race sound for the frame: pausing stops the XA track and the cars' sounds, resuming restarts
    them; while running, the XA track restarts when xa_poll returns 0 and the cars' audio updates. */
-void xa_stop(int wait);
 
 static void update_race_audio(int was_paused, int paused)
 {
@@ -170,7 +169,6 @@ static void update_race_audio(int was_paused, int paused)
 }
 
 extern char g_gtmain_p2_camera_state[];
-void camera_update(RaceCamera *cam);
 
 void race_update(void)
 {

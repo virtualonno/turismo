@@ -5,6 +5,9 @@
 #include "gt_crt.h"
 #include "mc_status.h"
 #include "gtmain_internal.h"
+#include "mc_decode_event_status.h"
+#include "mc_driver_core.h"
+#include "mc_port_to_channel.h"
 
 /* The checksum stored with saved game data, replays and the sound state: a
    CRC-16 (polynomial 0x1021) of the bytes in the low half and an add-and-XOR
@@ -51,8 +54,6 @@ static unsigned short k_gtmain_dualshock_act_align_2 = 0xffff;
 static unsigned short k_gtmain_dualshock_act_align_pad = 0;
 extern int g_gtmain_mc_open_fd;
 
-int mc_port_to_channel(int port);
-int mc_decode_event_status(int ev_bits);
 
 void mc_select_port(int port)
 {

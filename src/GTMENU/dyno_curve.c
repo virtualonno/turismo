@@ -1,6 +1,7 @@
 #include "gt_config.h"
 #include "engine_curve.h"
 #include "gt_phys_math.h"
+#include "dyno_gear_chart.h"
 
 /* The turbo boost multiplier (q12, 4096 = 1.0), capped at 1.0 plus the curve's boost_limit. */
 
@@ -144,7 +145,6 @@ typedef struct DynoOut {
     short torque[16];
 } DynoOut;
 
-int eval_engine_curve(EngineCurve *c, int x);
 
 void compute_dyno_curve(EngineSpec *spec, DynoOut *out)
 {

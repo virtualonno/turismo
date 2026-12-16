@@ -4,8 +4,8 @@
 #include "gtmenu_internal.h"
 #include "player_pad.h"
 #include "gt_crt.h"
+#include "pad_raw.h"
 
-void reset_pad_state(PadState *pad);
 
 extern unsigned short g_gtmenu_input_viewport_dims[][2];
 extern char g_gtmenu_input_repeat_cfg[];

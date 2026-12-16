@@ -8,6 +8,11 @@
 #include "split_mode.h"
 #include "vector_math.h"
 #include "gtmain_internal.h"
+#include "gte_inline.h"
+#include "camera_cycle_car.h"
+#include "course_camera.h"
+#include "libgcc2.h"
+#include "vec3_lerp_q12.h"
 
 /* The race camera beside the followed car: the start countdown's fly-in through keyframed
  * offsets and angles, and the chase views behind the car. */
@@ -49,7 +54,6 @@ extern unsigned char g_gtmain_west_camera_preset;
 #else
 extern int g_gtmain_default_camera_preset;
 #endif
-int vec3_lerp_q12(int *dst, int *a, int *b, int t);
 
 
 void camera_update_start_intro(RaceCamera *cam)
@@ -355,7 +359,6 @@ extern int g_gtmain_session_camera_setting;
 #define UPDATE_SETTING (*(short *)&g_gtmain_session_camera_setting)
 #endif
 
-void camera_cycle_car(RaceCamera *cam, int buttons);
 
 static void camera_update_driver(RaceCamera *cam)
 {
@@ -504,11 +507,11 @@ void camera_set_projection(CameraView *camera, int dist)
     camera_build_frustum(cam);
     ofs = cam->cx;
     ofs <<= 16;
-    __asm__ volatile ("ctc2 %0, $24" : : "r"(ofs));
+    GTE_CTC2(24, ofs);
     ofs = cam->cy;
     ofs <<= 16;
-    __asm__ volatile ("ctc2 %0, $25" : : "r"(ofs));
-    __asm__ volatile ("ctc2 %0, $26" : : "r"((unsigned short)cam->dist));
+    GTE_CTC2(25, ofs);
+    GTE_CTC2(26, (unsigned short)cam->dist);
 }
 
 typedef struct {
@@ -560,7 +563,6 @@ void init_camera(void *cam, void *car, void *pad)
 /* Race camera: per-frame update. In a replay the d-pad switches between course and car
    cameras; the camera's movement since the last frame gives its speed. */
 
-void camera_update_course(RaceCamera *cam);
 
 /* RaceCamera.prev_t as one record */
 typedef struct CameraTrans {
@@ -749,7 +751,7 @@ int car_is_bumper_camera(CarSlot *car)
 /* What the active race camera shows: the view from the front bumper, and
    whether it follows a given car. */
 #include <stdio.h>
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 
 int camera_is_forward_bumper(void)
 {
@@ -780,7 +782,6 @@ int camera_follows_car(CarSlot *car)
 }
 
 long long __negdi2(long long);
-unsigned long long __udivmoddi4(unsigned long long n, unsigned long long d, unsigned long long *rp);
 
 long long __divdi3(long long u, long long v)
 {

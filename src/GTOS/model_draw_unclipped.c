@@ -26,7 +26,7 @@
 /* Start the V0 upload with both packed words in registers. XY is consumed
  * before Z, and the NCLIP result can reuse the last input register. */
 #define GTE_LOAD_V0_WORDS_AND_OPZ(xy, zp, opz) { \
-    __asm__ volatile (".set noreorder; mtc2 %0, $0; .set reorder" : : "r"(xy) : "memory"); \
+    GTE_MTC2_NR_MEM(0, xy); \
     GTE_MTC2(1, zp); \
     GTE_MFC2_NR(24, opz); \
 }

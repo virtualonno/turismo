@@ -1,4 +1,5 @@
 #include "movie.h"
+#include "gtend_comm_4.h"
 
 /* Common storage block 4: ending movie playback context. */
 

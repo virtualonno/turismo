@@ -3,6 +3,7 @@
 #include "result_menu.h"
 #include "scroll_menu.h"
 #include "gtmain_internal.h"
+#include "result_screen_ctrl.h"
 
 /* Results screens: starts the results music, track 16 or 18 by mode, new
    record and rank. */

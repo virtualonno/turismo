@@ -1,8 +1,7 @@
 #include "race_labels.h"
 #include "gtmain_internal.h"
+#include "gtmain_race_result_labels_jp.h"
 
-extern struct RaceResultLabel g_gtmain_track_banner_labels[10];
-extern struct RaceResultLabel g_gtmain_race_caption_labels[22];
 
 void center_race_labels(void)
 {

@@ -1,5 +1,6 @@
 /* Common storage block 2: ending movie display delay counter. */
 
+#include "gtend_comm_2.h"
 char g_gtend_movie_show_delay;
 
 /* Common storage block 3: ending movie frame ring buffer pointers. */

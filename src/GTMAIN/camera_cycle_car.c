@@ -4,6 +4,7 @@
 #include <inline_c.h>
 #include "race_camera.h"
 #include "gte_inline.h"
+#include "camera_cycle_car.h"
 
 /* Race camera: triangle and cross step the followed car one place up or down the order. */
 
@@ -80,7 +81,7 @@ void rotation_from_direction(MATRIX *out, long *dir)
     gte_ldlzc(ax | ay | az);
     gte_nop();
     gte_nop();
-    __asm__ volatile ("mfc2 %0, $31" : "=r"(leading));
+    GTE_GET_LZCR(leading);
     shift = 17 - leading;
     if (shift >= 0) {
         sx = x >> shift;
@@ -96,9 +97,9 @@ void rotation_from_direction(MATRIX *out, long *dir)
     gte_nop();
     gte_nop();
     GTE_SQR0_B();
-    __asm__ volatile ("mfc2 %0, $25" : "=r"(xx));
-    __asm__ volatile ("mfc2 %0, $26" : "=r"(yy));
-    __asm__ volatile ("mfc2 %0, $27" : "=r"(zz));
+    GTE_MFC2(25, xx);
+    GTE_MFC2(26, yy);
+    GTE_MFC2(27, zz);
     sinPitch = 0;
     cosPitch = 4096;
     len = fixed_sqrt(xx + yy + zz, 0);
@@ -111,7 +112,7 @@ void rotation_from_direction(MATRIX *out, long *dir)
     gte_ldlzc(ax | az);
     gte_nop();
     gte_nop();
-    __asm__ volatile ("mfc2 %0, $31" : "=r"(horiz_leading));
+    GTE_GET_LZCR(horiz_leading);
     shift = 17 - horiz_leading;
     if (shift >= 0) {
         zs = z >> shift;
@@ -125,8 +126,8 @@ void rotation_from_direction(MATRIX *out, long *dir)
     gte_nop();
     gte_nop();
     GTE_SQR0_B();
-    __asm__ volatile ("mfc2 %0, $25" : "=r"(x2));
-    __asm__ volatile ("mfc2 %0, $26" : "=r"(z2));
+    GTE_MFC2(25, x2);
+    GTE_MFC2(26, z2);
     sinYaw = 0;
     cosYaw = 4096;
     horizontal = fixed_sqrt(x2 + z2, 0);

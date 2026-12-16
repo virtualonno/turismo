@@ -9,14 +9,20 @@
 #include "menu_overlays.h"
 #include "page_draw.h"
 #include "gtmenu_internal.h"
+#include "car_power_calc.h"
+#include "carinfo_overlay.h"
+#include "confirm_dialog.h"
+#include "flush_menu_frames.h"
+#include "item_list.h"
+#include "menu_font.h"
+#include "menu_status_widgets.h"
+#include "page_table_lookup.h"
+#include "put_on_part.h"
 
 /* Confirm dialog: close it, restoring the screen's handler and page ids, and return to its page. */
 
-extern short confirm_return_page;
-extern unsigned short g_gtmenu_confirm_saved_item_id;
 extern void (*g_gtmenu_confirm_prev_handler)(MenuEvent *);
 
-void page_open_carinfo(int page_id);
 
 static void confirm_close(void)
 {
@@ -71,10 +77,7 @@ int g_gtmenu_confirm_subject_text = 0;
 char g_gtmenu_confirm_subject_kind = 0;
 char confirm_kind = 0;
 char g_gtmenu_confirm_show_power_diff = 0;
-int menu_font_measure_text(int unused_mode, char *text);
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 void draw_logo(int ot, int spriteX, int spriteY);
-void draw_game_day(int ot);
 
 void confirm_draw(void)
 {
@@ -192,11 +195,6 @@ void confirm_draw(void)
     }
 }
 
-void *garage_get_car(int slot_index);
-int carinfo_buy_car(void);
-void load_menu_page(char *page_name);
-void put_on_part(GarageCar *car);
-void compute_car_spec_summary(void *garage_car);
 
 static void confirm_accept_close(void)
 {

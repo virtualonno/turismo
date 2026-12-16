@@ -6,6 +6,7 @@
 /* VS results screen setup: titles the screen for the winner or a draw, formats
    the total time, looks up the car and course names and starts the music. */
 #include "gtmain_internal.h"
+#include "format_race_time.h"
 #if GT_LOCALE_JP
 extern char k_gtmain_str_player1_win[];
 extern char k_gtmain_str_player2_win[];
@@ -13,7 +14,6 @@ extern char k_gtmain_str_draw[];
 #endif
 
 extern struct GTScreenDescriptor vs_result_screen;
-char *format_race_time(char *buf, unsigned int time_ms);
 
 enum {
     RESULT_MUSIC_VS_BATTLE = 2

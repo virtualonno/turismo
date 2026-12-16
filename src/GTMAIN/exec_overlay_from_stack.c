@@ -4,8 +4,8 @@
 #include <libapi.h>
 #include "gt_crt.h"
 #include "gtmain_internal.h"
+#include "gtmain_octant.h"
 
-extern void *k_gtmain_exec_stack_top;
 
 int exec_overlay_from_stack(int exe)
 {

@@ -2,9 +2,9 @@
 #include "menu_context.h"
 #include "frame_loop.h"
 #include "gtos_internal.h"
+#include "menu_init.h"
+#include "menu_push_screen.h"
 
-void player_pad_init(PadState *pad);
-int invoke_callback(int (*fn)(void));
 
 static void menu_activate(struct MenuContext *menu)
 {
@@ -50,7 +50,6 @@ static void menu_first_screen_compact(struct MenuContext *menu, struct GTScreenD
     g_gtos_menu_grid_rows[0] = 13;
 }
 
-void menu_init(FrameLoop *loop);
 
 int menu_run(void)
 {

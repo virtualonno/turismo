@@ -2,12 +2,12 @@
 #include "car_physics.h"
 #include "total_time.h"
 #include "lap_times.h"
+#include "format_race_time.h"
 
 extern char g_gtmain_car_slots[];
 struct CarPhys;
 void car_mark_finished(struct CarPhys *car);
 /* Matches lap_time_display.c included in the same GTMAIN_US/EU translation unit. */
-char *format_race_time(char *buf, unsigned int time_ms);
 
 short g_gtmain_lap_banner_style_idx = 0;
 short lap_time_display_frames = 0;

@@ -4,8 +4,8 @@
 #include "psx_hw.h"
 #include "spu_voice.h"
 #include "gtmenu_internal.h"
+#include "spu_set_transfer_mode.h"
 
-void spu_set_transfer_mode(int mode);
 
 /* Silence SPU voices, update elapsed playtime and checksum, and write state to SPU RAM. */
 void gtosExit(GtosSpuState *state)

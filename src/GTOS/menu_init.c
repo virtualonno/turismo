@@ -1,13 +1,12 @@
 #include "frame_loop.h"
 #include "player_pad.h"
 #include "region.h"
+#include "menu_init.h"
+#include "menu_pulse_accent_rgb.h"
+#include "menu_setup_ot_buffers.h"
 
 extern KeyRepeat g_key_repeat_default;
-void menu_draw_frame(void);
-int menu_is_exiting(void);
-int menu_update_frame(void);
 void kanji_cache_flush(void);
-void menu_setup_ot_buffers(void);
 void disp_init_mode(int flags);
 void disp_set_vsync(int);
 void disp_set_bg_color(unsigned char isbg, unsigned char r, unsigned char g, unsigned char b);

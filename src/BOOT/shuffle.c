@@ -1,6 +1,7 @@
 #include "gt_config.h"
 #include "pad_bindings.h"
 #include "cd_load.h"
+#include "shuffle.h"
 
 #if GT_LOCALE_WEST
 /* Starts a shuffled play order: position 0, then count, then a random order of 0..count-1. */

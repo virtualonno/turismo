@@ -3,6 +3,7 @@
 #include "kanji_glyph_cache.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
+#include "gtmenu_glyph_cache_init.h"
 
 void glyph_cache_init(MenuGlyphCache *cache)
 {

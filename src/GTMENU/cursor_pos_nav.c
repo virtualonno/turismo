@@ -5,6 +5,7 @@
 #include "link_area.h"
 #include "nav_rect.h"
 #include "gtmenu_internal.h"
+#include "cursor_pos_nav.h"
 
 #if !GT_LOCALE_US
 int cursor_hit_test_rects(int x, int y);

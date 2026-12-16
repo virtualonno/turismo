@@ -1,4 +1,5 @@
 #include "gt_config.h"
+#include "int_to_bcd.h"
 static unsigned char k_gtos_bin_to_bcd_table[];
 
 unsigned int int_to_bcd(unsigned int number)

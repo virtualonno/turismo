@@ -1,7 +1,7 @@
 #include "gt_config.h"
 #include "gtmenu_internal.h"
+#include "flush_menu_frames.h"
 
-void load_menu_page(char *page_name);
 
 #if GT_LOCALE_WEST
 #define bgm_switch bgm_change_west

@@ -1,6 +1,7 @@
 /* Memory-card event handler table and key-repeat timing defaults. */
 #include "player_pad.h"
 #include "gtos_internal.h"
+#include "gtos_after_math.h"
 
 struct McEventSpec k_gtos_mc_event_specs[8] = {
     { 0xf0000011, 0x00000004, mc_event_sw_ioe },

@@ -1,5 +1,6 @@
 #include "inst_bank.h"
 #include "gtos_internal.h"
+#include "load_sfx_bank.h"
 
 static union {
     struct InstBank header;

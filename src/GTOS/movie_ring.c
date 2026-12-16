@@ -210,7 +210,6 @@ void mdec_slice_abort(MdecSlice *m)
     m->state = 2;
 }
 
-int movie_ring_push_sector(MovieRing *ring);
 
 void mdec_slice_step(MdecSlice *slice, int *ring_flags)
 {

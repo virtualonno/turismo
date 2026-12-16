@@ -2,6 +2,7 @@
 #include <libpress.h>
 #include "mdec_slice.h"
 #include "gtend_internal.h"
+#include "movie_decode.h"
 
 
 void movie_decode_start(MdecSlice *slice, int x, int y, u_long *bs)

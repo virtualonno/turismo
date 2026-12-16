@@ -1,5 +1,9 @@
 #include "player_pad.h"
 #include "gtmenu_internal.h"
+#include "menu_icons.h"
+#include "menu_pad_ctrl.h"
+#include "pad_raw.h"
+#include "page_cursor_draw.h"
 
 extern char g_gtmenu_pad_state_port0[];
 extern char g_gtmenu_pad_state_port1[];
@@ -54,15 +58,9 @@ struct FrameEv {
     short x;
     short y;
 };
-extern int g_gtmenu_pad0_reset_pending;
-extern int g_gtmenu_pad1_port_cached;
-extern int g_gtmenu_idle_input_ticks;
 static int g_gtmenu_cursor_idle_armed = 1;
 extern unsigned char g_gtmenu_cursor_visible;
 extern struct FrameEv g_gtmenu_frame_draw_event;
-void reset_pad_state(PadState *pad);
-void pad_update_buttons(PadState *pad, unsigned char *buf);
-int send_pad_event(PadState *pad, int port);
 
 void menu_dispatch_frame(void)
 {

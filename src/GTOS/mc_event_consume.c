@@ -1,8 +1,8 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include "gtos_internal.h"
+#include "vsync_list_init.h"
 
-extern unsigned short g_gtos_mc_event_mask;
 
 enum {
     MC_EV_CONSUME_POLL = 0,

@@ -1,5 +1,6 @@
 #include "gt_config.h"
 #include "menu_sfx.h"
+#include "draw_menu_background.h"
 #if GT_LOCALE_WEST
 #include <stdio.h>
 #include <string.h>
@@ -300,7 +301,6 @@ int auto_load_enter(void)
 
 struct GTScreenDescriptor;
 void shell_xa_poll(void);
-void draw_menu_background(int ot, int x, int y, int r, int g, int b);
 void *add_tpage_prim(void *ot, unsigned short mode);
 
 #if GT_LOCALE_WEST

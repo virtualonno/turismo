@@ -1,10 +1,10 @@
 #include "gt_config.h"
 #include "menu_list.h"
 #include "gtos_internal.h"
+#include "machine_bind_banner_slot.h"
 /* Enter handler for the Machine Selection screen. */
 
 struct BannerSlot;
-void machine_bind_banner_slot(struct BannerSlot *slots, char *flags, int slot, int banner);
 
 #if GT_LOCALE_WEST
 extern char g_gtos_car_spec_sprite_idx_04;

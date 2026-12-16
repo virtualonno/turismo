@@ -12,6 +12,9 @@
 #include "race_menu_root.h"
 #include "gtmain_internal.h"
 #include "gtmain_menu_work_area.h"
+#include "cd_xa_stop.h"
+#include "prize_screens.h"
+#include "render_menu_model.h"
 
 #if GT_LOCALE_JP
 extern char k_gtmain_str_ordinal_4th[];
@@ -424,7 +427,6 @@ int series_champion_update(void)
     return result;
 }
 
-void spin_object_draw(struct CarPreviewPose *obj, int ot, int x, int y, int a4, int a5, int a6, unsigned short a7, int a8, unsigned short a9, int a10, int a11, int a12);
 
 struct ChampState {
     unsigned char flags;
@@ -517,7 +519,6 @@ struct GTScreenDescriptor g_gtmain_prize_credit_screen = {
 #endif
 extern int g_gtmain_prize_tim_frame_count;
 void cd_set_drive_mode(u_char mode);
-void xa_stop(int wait);
 
 typedef struct {
     unsigned char flags;

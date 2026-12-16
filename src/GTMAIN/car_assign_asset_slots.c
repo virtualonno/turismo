@@ -2,6 +2,7 @@
  * own CLUT index; returns 1 or 2 when the ids or the slots exceed the loader's limits. */
 #include "gtmain_internal.h"
 #include "car_model_load.h"
+#include "car_assign_asset_slots.h"
 
 int car_assign_asset_slots(CarModelLoadEntry *slots, int count, int *ids, int *tags, int *id_count, int *tag_count)
 {

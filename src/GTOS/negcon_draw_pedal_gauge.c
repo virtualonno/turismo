@@ -2,8 +2,8 @@
 #include "texture_sprite.h"
 #include "screen_rect.h"
 #include "gtos_internal.h"
+#include "clear_information_exit.h"
 
-extern TextureSprite k_gtos_analog_gauge_cursor_sprite;
 #if GT_LOCALE_US
 #define ADJUST_LABELS g_gtos_us_ctrl_gauge_sublabels
 #elif GT_LOCALE_EU

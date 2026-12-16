@@ -11,8 +11,12 @@
 #include "rotary_car.h"
 #include "screen_rect.h"
 #include "gtmenu_internal.h"
+#include "flush_menu_frames.h"
+#include "menu_default_event.h"
+#include "menu_font.h"
+#include "page_table_lookup.h"
+#include "part_install.h"
 
-void page_open_carinfo(int page_id);
 
 /* Car-spec page: close it, restoring the previous handler, and return to its page. */
 void car_spec_close(void)
@@ -26,7 +30,6 @@ void car_spec_close(void)
     page_open_carinfo(return_page);
 }
 
-void menu_default_event(MenuEvent *event);
 
 void car_spec_restore_default_event(void)
 {
@@ -71,8 +74,6 @@ static const char g_f67c_car_2[8] = "afo7";
 static const char g_f67c_car_1[8] = "acoe";
 static const char g_f67c_car_0[8] = "acos";
 
-char *part_format_name(CarListItem *part, int short_only);
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 struct FittedPartQuery {
     struct CarListItem *prev;
@@ -667,7 +668,6 @@ RotaryCar g_gtmenu_rotary_car_table[12] = {
     { (char *)g_f67c_car_10, 2 },
     { 0, 0 },
 };
-void load_menu_page(char *page_name);
 static const char g_carspec_1[] = "CARSPEC_1";
 static const char g_car_spec_htm[] = "CAR-SPEC.HTM";
 

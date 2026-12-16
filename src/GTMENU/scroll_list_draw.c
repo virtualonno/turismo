@@ -9,17 +9,18 @@
 #include "page_draw.h"
 #include "scroll_list.h"
 #include "gtmenu_internal.h"
+#include "draw_filled_rect.h"
+#include "flush_menu_frames.h"
+#include "gtmenu_add_draw_area.h"
+#include "menu_font.h"
+#include "scroll_list_draw.h"
+#include "selection_bar.h"
 
 #if GT_LOCALE_US
 extern char g_gtmenu_us_loc_nothing_label[];
 #elif GT_LOCALE_EU
 extern char g_gtmenu_eu_loc_nothing_label[];
 #endif
-int menu_font_measure_text(int unused_mode, char *text);
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
-void add_draw_area_rect(void *ot, RECT *rect);
-void draw_selection_bar(int ot, int x, int y, int w, int slow);
-void *draw_filled_rect(void *ot, const void *rect, unsigned int color);
 
 typedef union {
     struct {
@@ -179,7 +180,6 @@ int g_gtmenu_scroll_list_reserved_word = 0;
 #endif
 #define ALLOC_RECT_OBJECT scroll_list_alloc_gtmenu
 struct ScrollListObject *ALLOC_RECT_OBJECT(void);
-void load_menu_page(char *page_name);
 
 static void scroll_list_event_gtmenu(ScrollListEvent *event)
 {

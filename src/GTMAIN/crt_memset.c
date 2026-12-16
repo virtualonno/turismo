@@ -1,5 +1,5 @@
 /* Word-aligned memset using unaligned head/tail stores (Polyphony mini-CRT). */
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 #include "gt_crt.h"
 
 void *crt_memset(void *buf, int c, unsigned int n)

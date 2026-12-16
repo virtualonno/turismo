@@ -3,6 +3,7 @@
 #include "gtmain_internal.h"
 #include "menu_context.h"
 #include "player_pad.h"
+#include "menu_stack_push.h"
 
 /* Course basenames used by the result panels, in original .rdata order. */
 
@@ -93,7 +94,6 @@ void menu_play_sfx(int sfx_id)
 
 /* Menu runner: reads both pads into the running menu's pad states. */
 
-void player_pad_update(PadState *pad, unsigned char *buf);
 
 int menu_poll_pads(void)
 {

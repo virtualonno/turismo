@@ -7,6 +7,10 @@
 /* Fills the race-result headings: the session, the car name and the course
    name without its "ARCADE " or "2P " prefix. */
 #include <strings.h>
+#include "gtmain_bmp_font.h"
+#include "race_result_headings.h"
+#include "speed_test_draw.h"
+#include "tire_temperature_color.h"
 
 extern const char *g_gtmain_ordinal_suffix_table[4];
 extern char *g_gtmain_result_session_heading_ptr[];
@@ -193,7 +197,6 @@ extern char k_gtmain_hud_lap_label[];
 #else
 const char k_gtmain_hud_lap_label[4] = "LAP";
 #endif
-void font_printf(int ot, int x, int y, char *fmt, ...);
 
 static void draw_lap_counter(int ot, int x, int y, CarSlot *car)
 {
@@ -245,7 +248,6 @@ void draw_lap_record_banner(int style, char *text)
 #include "region.h"
 #include "total_time.h"
 
-void font_draw_mono_string(int ot, int x, int y, char *s);
 
 void draw_split_time_delta(char *text)
 {
@@ -311,7 +313,6 @@ static void draw_replay_label(void)
 
 extern short k_gtmain_split_hud_p2_pos_rect[];
 extern short k_gtmain_split_hud_p1_pos_rect[];
-void draw_wheel_icon(unsigned int *ot, int x, int y, CarSlot *car);
 
 #define OFF_STEP (12 - GTMAIN_HUD_PAL_Y_SHIFT)
 #define X_BASE   (16 - GTMAIN_HUD_PAL_Y_SHIFT)
@@ -460,7 +461,6 @@ void draw_replay_start_captions(void)
 /* Race HUD of the current game mode: replay label, transmission choice, the mode's own display. */
 #include "game_mode.h"
 
-void speed_test_draw(void);
 static void draw_replay_label(void);
 
 void draw_mode_race_hud(void)

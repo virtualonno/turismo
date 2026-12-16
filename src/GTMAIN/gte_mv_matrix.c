@@ -1,6 +1,7 @@
 #include "camera_view.h"
 #include "sky_model.h"
 #include "gtmain_internal.h"
+#include "gte_inline.h"
 
 /* Splits the sky backdrop's screen box by a line: which corners lie on its positive side,
    and where the line cuts each edge it crosses. */
@@ -81,22 +82,22 @@ void gte_set_translation(int *ctx, const int *v)
     int a, b;
 
     if (v == 0) {
-        __asm__ volatile ("ctc2 $0, $5");
-        __asm__ volatile ("ctc2 $0, $6");
-        __asm__ volatile ("ctc2 $0, $7");
+        GTE_CTC2_ZERO(5);
+        GTE_CTC2_ZERO(6);
+        GTE_CTC2_ZERO(7);
     } else {
         const volatile int *tr = v;
         int tx = tr[0];
         int ty = tr[1];
-        __asm__ volatile ("ctc2 %0, $5" : : "r"(tx));
+        GTE_CTC2(5, tx);
         tx = tr[2];
-        __asm__ volatile ("ctc2 %0, $6" : : "r"(ty));
-        __asm__ volatile (".set noreorder\n\tctc2 %0, $7\n\t.set reorder" : : "r"(tx));
+        GTE_CTC2(6, ty);
+        GTE_CTC2_NR(7, tx);
     }
-    __asm__ volatile ("cfc2 %0, $5" : "=r"(a));
-    __asm__ volatile ("cfc2 %0, $6" : "=r"(b));
+    GTE_CFC2(5, a);
+    GTE_CFC2(6, b);
     ctx[21] = a;
-    __asm__ volatile ("cfc2 %0, $7" : "=r"(a));
+    GTE_CFC2(7, a);
     ctx[22] = b;
     ctx[23] = a;
 }

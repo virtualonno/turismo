@@ -3,12 +3,12 @@
 #include <libcd.h>
 #include "gtend_internal.h"
 #include <strings.h>
+#include "dir_cached_lba.h"
 
 enum { DIR_LOOKUP_IDLE, DIR_LOOKUP_VOLUME, DIR_LOOKUP_PATH };
 
 static void *dir_read_buf = 0;
 static signed char dir_lookup_state = 0;
-unsigned char *dir_find_record(char *name, int is_dir, unsigned char *buf);
 
 static int dir_lookup_sector_cb(void)
 {

@@ -9,7 +9,6 @@
 /* Movie: the CD sector callback.  Reads the sector into the ring at once while the MDEC is
    idle, else leaves it pending for the slice decoder; returns 1 once the last frame has arrived. */
 
-int movie_ring_push_sector(MovieRing *ring);
 
 static int movie_sector_cb(void)
 {
@@ -30,10 +29,6 @@ static int movie_sector_cb(void)
     return ret;
 }
 
-void mdec_slice_reset(MdecSlice *m);
-void mdec_slice_step(MdecSlice *slice, int *ring_flags);
-void movie_ring_clear(MovieRing *ring);
-void movie_ring_reset(MovieRing *ring);
 
 void movie_dct_out_callback(void)
 {
@@ -120,7 +115,6 @@ int movie_poll_status(void)
 /* Stops the playing movie: its MDEC slice decoding and its XA audio. */
 
 
-void mdec_slice_abort(MdecSlice *m);
 
 void movie_abort(void)
 {
@@ -136,7 +130,6 @@ void movie_stop(void)
 /* Movie: sizes the MDEC slice decoder for the current frame and starts it on run-level data rl. */
 
 void mdec_slice_set_size(MdecSlice *m, int width, int height);
-void mdec_slice_start(MdecSlice *m, int x, int y, int rl);
 
 void movie_decode_frame_gtend(Movie *movie, int rl)
 {
@@ -146,8 +139,6 @@ void movie_decode_frame_gtend(Movie *movie, int rl)
     mdec_slice_start(slice, movie->x, movie->y, rl);
 }
 /* Decode a queued movie frame into a run-level buffer. */
-int movie_ring_take_frame(MovieRing *ring);
-void movie_ring_release_frame(MovieRing *ring);
 
 static int movie_vlc_frame(Movie *movie, int x, int y)
 {

@@ -8,8 +8,10 @@
 #include "vsync_hook.h"
 #include "boot_internal.h"
 #include "player_pad.h"
+#include "cd_file_query.h"
+#include "pad_buttons.h"
+#include "pad_vsync.h"
 
-extern char g_boot_pad_dma_buf[0x80];
 void PadInitDirect(unsigned char *port1, unsigned char *port2);
 void PadStartCom(void);
 
@@ -104,7 +106,6 @@ int vsync_shutdown(void)
 /* Clears a pad's buttons and gives every button the default auto-repeat. */
 
 KeyRepeat g_boot_key_repeat_default = { 30, 10, 0 };
-void pad_buttons_clear(PadState *pad);
 
 void pad_state_reset(PadState *pad)
 {
@@ -117,7 +118,6 @@ void pad_state_reset(PadState *pad)
     }
 }
 
-extern unsigned char g_boot_pad_poll_buf[0x80];
 
 unsigned char *pad_get_packet(unsigned int port_slot)
 {
@@ -131,8 +131,6 @@ unsigned char *pad_get_packet(unsigned int port_slot)
 
 /* Pad: turns a pad's answer into its buttons, edges and auto-repeat for the frame. */
 
-void pad_buttons_update(PadState *pad, unsigned short buttons);
-int pad_repeat_step(KeyRepeat *timer, int pressed);
 
 void pad_decode_packet(PadState *pad, PadPacket *packet)
 {

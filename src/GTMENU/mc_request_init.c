@@ -2,6 +2,7 @@
 #include "mc_request.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
+#include "mc_driver.h"
 /* Memory card request initialization. */
 
 void mc_request_init(void *req)
@@ -29,9 +30,6 @@ void mc_request_queue_check(void *req, int channel)
 }
 
 /* Memory card request polling. */
-
-/* prototype kept ahead of mc_request_poll to preserve declaration order */
-int mc_poll_state_gtmenu(void);
 
 int mc_request_poll(void *req)
 {

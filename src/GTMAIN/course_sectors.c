@@ -3,6 +3,8 @@
 #include "track_node.h"
 #include "gtmain_internal.h"
 #include "wall_probe.h"
+#include "course_sectors.h"
+#include "gte_inline.h"
 
 /* The course sector that holds the starting grid's origin. */
 
@@ -278,15 +280,15 @@ static void intersect_course_walls(WallProbe *quads, WallIntersectCourseMap *map
         count--;
         mac2 = verts[w & 0xffff].xz;
         vert1 = verts[w >> 16].xz;
-        __asm__ volatile ("lwc2 $0, %0" : : "m"(edge->dir));
-        __asm__ volatile ("ctc2 %0, $3" : : "r"(mac2));
-        __asm__ volatile ("ctc2 %0, $8" : : "r"(mac2));
-        __asm__ volatile ("ctc2 %0, $11" : : "r"(vert1));
+        GTE_LWC2_RAW(0, edge->dir);
+        GTE_CTC2(3, mac2);
+        GTE_CTC2(8, mac2);
+        GTE_CTC2(11, vert1);
         inner = 4;
         do {
-            __asm__ volatile ("ctc2 %0, $0" : : "r"(m0));
-            __asm__ volatile ("ctc2 %0, $1" : : "r"(m1));
-            __asm__ volatile ("ctc2 %0, $2" : : "r"(m1));
+            GTE_CTC2(0, m0);
+            GTE_CTC2(1, m1);
+            GTE_CTC2(2, m1);
             /* Retail emits trapping addi (plain inner-- emits addiu). */
             __asm__ volatile ("addi %0, %0, -1" : "=r"(inner) : "0"(inner));
             __asm__ volatile (
@@ -298,18 +300,18 @@ static void intersect_course_walls(WallProbe *quads, WallIntersectCourseMap *map
                 "c2 0x406012\n\t"
                 ".set pop"
             );
-            __asm__ volatile ("ctc2 %0, $9" : : "r"(m1));
-            __asm__ volatile ("ctc2 %0, $10" : : "r"(m1));
-            __asm__ volatile ("lwc2 $2, %0" : : "m"(*(unsigned int *)&cur->neg_dz));
+            GTE_CTC2(9, m1);
+            GTE_CTC2(10, m1);
+            GTE_LWC2_RAW(2, *(unsigned int *)&cur->neg_dz);
             next = quads;
             if (inner != 0) {
                 next = cur + 1;
             }
             m0 = *(unsigned int *)&next->lx0;
             m1 = *(unsigned int *)&next->lz1;
-            __asm__ volatile ("mfc2 %0, $27" : "=r"(mac3));
-            __asm__ volatile ("mfc2 %0, $25" : "=r"(mac1));
-            __asm__ volatile ("mfc2 %0, $26" : "=r"(mac2));
+            GTE_MFC2(27, mac3);
+            GTE_MFC2(25, mac1);
+            GTE_MFC2(26, mac2);
             /* Retail emits trapping sub (plain -= emits subu). */
             __asm__ volatile ("sub %0, %0, %1" : "=r"(mac1) : "r"(mac3), "0"(mac1));
             __asm__ volatile ("sub %0, %0, %1" : "=r"(mac2) : "r"(mac3), "0"(mac2));
@@ -326,9 +328,9 @@ static void intersect_course_walls(WallProbe *quads, WallIntersectCourseMap *map
                 int denom = mac1 - mac2;
                 if (cond < 0) {
                     int d2, d3;
-                    __asm__ volatile ("mfc2 %0, $26" : "=r"(d2));
-                    __asm__ volatile ("mfc2 %0, $25" : "=r"(mac3));
-                    __asm__ volatile ("mfc2 %0, $27" : "=r"(d3));
+                    GTE_MFC2(26, d2);
+                    GTE_MFC2(25, mac3);
+                    GTE_MFC2(27, d3);
                     mac3 -= d2;
                     d3 -= d2;
                     if ((mac3 ^ d3) < 0) {
@@ -337,7 +339,7 @@ static void intersect_course_walls(WallProbe *quads, WallIntersectCourseMap *map
                         if (t < best) {
                             int hx, hz;
                             cur->dist = t;
-                            __asm__ volatile ("swc2 $0, %0" : "=m"(*(unsigned int *)&cur->hit_x));
+                            GTE_SWC2_RAW(0, *(unsigned int *)&cur->hit_x);
                             hx = cur->hit_x;
                             hz = cur->hit_z;
                             cur->hit_x = hz;

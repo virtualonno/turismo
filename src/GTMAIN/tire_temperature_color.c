@@ -1,4 +1,5 @@
 #include "car_physics.h"
+#include "tire_temperature_color.h"
 
 int tire_temperature_color(int temperature)
 {

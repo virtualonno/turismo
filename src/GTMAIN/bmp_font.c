@@ -5,6 +5,8 @@
 #include "race_font.h"
 #include "gtmain_internal.h"
 #include "gt_render.h"
+#include "font_draw_char.h"
+#include "gtmain_bmp_font.h"
 
 extern int g_gtmain_font_ot_ptr;
 
@@ -13,7 +15,6 @@ void font_set_ot(int ot)
     g_gtmain_font_ot_ptr = (int)font_emit_tpage((unsigned short *)&g_gtmain_font_state, (void *)ot);
 }
 
-int font_draw_char(int ch_arg);
 
 void font_printf(int ot, int x, int y, char *fmt, ...)
 {

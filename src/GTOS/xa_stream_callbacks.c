@@ -2,6 +2,8 @@
 #include <libcd.h>
 #include "gt_crt.h"
 #include "gtos_internal.h"
+#include "gtos_xa_stream_callbacks.h"
+#include "xa_stream_control.h"
 
 /* Music: the index of the track whose key is name; -1 when none has it. */
 
@@ -115,7 +117,6 @@ int xa_check_end(void *loc)
     return state;
 }
 
-void disc_check_reset(void);
 
 static void xa_stream_on_error(unsigned char intr, int status)
 {

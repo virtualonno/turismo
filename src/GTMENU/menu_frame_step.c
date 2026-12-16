@@ -1,7 +1,8 @@
 #include "page_draw.h"
 #include "gtmenu_internal.h"
+#include "menu_frame_step.h"
+#include "menu_pad_ctrl.h"
 
-void menu_dispatch_frame(void);
 void menu_frame_step(int buffer_select)
 {
     disp_begin_frame(buffer_select);

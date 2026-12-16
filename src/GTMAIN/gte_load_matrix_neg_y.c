@@ -1,3 +1,4 @@
+#include "gte_inline.h"
 void gte_set_rot_neg_y(void *mat_in)
 {
     unsigned int *mat = (unsigned int *)mat_in;
@@ -14,11 +15,11 @@ void gte_set_rot_neg_y(void *mat_in)
     if ((w2 & 0xffff) != 0) {
         w2 += add;
     }
-    __asm__ volatile ("ctc2 %0, $0" : : "r"(w0));
-    __asm__ volatile ("ctc2 %0, $1" : : "r"(w1));
-    __asm__ volatile ("ctc2 %0, $2" : : "r"(w2));
-    __asm__ volatile ("ctc2 %0, $3" : : "r"(w3));
-    __asm__ volatile ("ctc2 %0, $4" : : "r"(w4));
+    GTE_CTC2(0, w0);
+    GTE_CTC2(1, w1);
+    GTE_CTC2(2, w2);
+    GTE_CTC2(3, w3);
+    GTE_CTC2(4, w4);
 }
 
 #include "gte_load_clip_planes.inc"

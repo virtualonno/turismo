@@ -4,10 +4,9 @@
 #include "paired_archive.h"
 #include "gtmain_internal.h"
 #include "sky_model.h"
+#include "sky_flat_textures.h"
 
-extern int loaded_sky;
 extern char g_gtmain_jp_sky_resource_buf[];
-void init_sky_model(SkyModel *data);
 
 void load_sky(int index)
 {

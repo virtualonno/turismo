@@ -5,6 +5,8 @@
 #include "gt_crt.h"
 #include "part_type.h"
 #include "gtmenu_internal.h"
+#include "car_filter.h"
+#include "vs_screen.h"
 
 /* Tuning-part check for race entry. A zero part index means no part is fitted. */
 
@@ -37,7 +39,6 @@ int car_has_fitted_parts(int car)
     return fitted;
 }
 
-extern char *g_gtmenu_lightweight_eligible_cars[69];
 
 enum {
     RACE_FILTER_COUNTRY = 0,

@@ -2,6 +2,7 @@
 #include "car_setup.h"
 #include "garage_car.h"
 #include "part_type.h"
+#include "put_on_part.h"
 void set_part_settings(TuneCar *settings, int table, void *data);
 
 void put_on_part(GarageCar *car)

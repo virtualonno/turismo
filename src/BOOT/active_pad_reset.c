@@ -3,12 +3,11 @@
 #include "player_pad.h"
 #include "boot_internal.h"
 #include "frame_loop.h"
+#include "pad_vsync.h"
 
 int g_boot_active_pad_port = -1;    /* port active_pad_find last found; -1: none */
 static PadState g_boot_pad_input_state;
 
-void pad_state_reset(PadState *pad);
-void pad_decode_packet(PadState *pad, PadPacket *packet);
 
 static void active_pad_reset(void)
 {

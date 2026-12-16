@@ -1,5 +1,6 @@
 #include "gt_config.h"
 #include "gt_crt.h"
+#include "gtmain_replay_usage_bar_draw.h"
 
 typedef struct {
     char name[34];

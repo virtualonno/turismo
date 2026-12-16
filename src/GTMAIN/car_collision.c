@@ -4,6 +4,11 @@
 #include "car_pose.h"
 #include "gt_phys_math.h"
 #include "gtmain_internal.h"
+#include "car_collision.h"
+#include "car_proximity.h"
+#include "car_scale_step_delta.h"
+#include "car_suspension.h"
+#include "car_update_time_step.h"
 
 /* Per-step car readouts: speed in the car's own axes, the speedometer and
  * rpm, wheel spin angles, and the pad's vibration, skid volume and smoke. */
@@ -325,7 +330,6 @@ void car_wall_hit_response(CarPhys *car)
 /* The race step's collision pass: each car advances by its step delta and
  * slides along any wall it hits, then the car-to-car passes run. */
 
-void car_scale_step_delta(CarPhys *car, int *delta, int factor);
 
 /* Scratchpad: each car's step delta {x, z, height, yaw}. */
 
@@ -339,8 +343,6 @@ extern short start_countdown_seconds;
 #else
 int car_at_line_endpoint(CarPhys *car);
 #endif
-void car_update_corners(CarPhys *car);
-int car_probe_wall_hits(CarPhys *car, int *out_t, int *out_idx);
 
 int car_advance_check_wall(CarPhys *car, int *delta, int *out_remaining, int mode)
 {
@@ -490,11 +492,6 @@ static void car_update_wall_collision(CarPhys *car, int *delta)
     }
 }
 
-void car_collision_project_corners(CarSlot *cars, int count);
-void car_collision_detect_pairs(CarSlot *cars, int count);
-void car_collision_reproject_hits(CarSlot *cars, int count);
-void car_clear_proximity(CarPhys *car);
-int car_update_proximity(CarPhys *a, CarPhys *b);
 
 void update_car_collisions(CarSlot *entries, int count)
 {

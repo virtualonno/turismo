@@ -2,6 +2,7 @@
 #include "gt_config.h"
 #include "pad_mgr.h"
 #include "video_mode_info.h"
+#include "gtmain_post_font_data.h"
 
 const char g_gtmain_mode_hdr_gt[16] = "GRAN TURISMO";
 const char g_gtmain_mode_hdr_arcade[8] = "ARCADE";

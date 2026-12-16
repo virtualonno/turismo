@@ -5,6 +5,10 @@
 #include "screen_rect.h"
 #include "scroll_list.h"
 #include "gtmenu_internal.h"
+#include "car_filter.h"
+#include "menu_font.h"
+#include "scroll_list_lifecycle.h"
+#include "trade_screen.h"
 
 struct ScrollListObject *scroll_list_alloc_gtmenu(void)
 {
@@ -46,9 +50,6 @@ void scroll_list_draw_divider(int ot, int x, int y, int w, int h)
 /* A car row of a scroll list: the car's model and suffix names and, when the list shows
    prices, its list price or its trade garage price with its fitted parts. */
 
-int car_fitted_parts_value(GarageCar *car);
-char *trade_garage_get_car(int idx);
-void menu_font_draw_text(int ot, int x, int y, char *str_in);
 
 void scroll_list_draw_car_row(int ot, int x, int y, int width, struct CarListItem *item)
 {

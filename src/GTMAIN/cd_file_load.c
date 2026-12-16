@@ -9,12 +9,12 @@
    allocating the buffer when none is given. */
 #include <stdio.h>
 #include "iso9660.h"
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 #include "heap.h"
+#include "iso_dir_cache.h"
 
 int cd_find_file(char *name, CdlFILE *file);
 int cd_poll_disc_ready(void);
-void iso_dir_cache_reset(void);
 
 void *cd_load_file(char *path, void *buf, unsigned int size, unsigned int lz_size)
 {

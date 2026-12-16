@@ -8,6 +8,7 @@
 #include "vsync_list.h"
 #include "gtend_internal.h"
 #include "player_pad.h"
+#include "pad_vsync_init.h"
 
 /* Starts the controllers: clears the pad state and has the BIOS receive
    each port's packets into its own 64-byte buffer. */

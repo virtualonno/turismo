@@ -4,8 +4,8 @@
 #include <libapi.h>
 #include "kanji_glyph_cache.h"
 #include "gt_render.h"
+#include "glyph_cache_lookup.h"
 
-extern unsigned char *glyph_cache_lookup(MenuGlyphCache *cache, unsigned short code, int *pu, int *pv);
 extern void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
 extern void *g_gpu_pkt_ptr;
 

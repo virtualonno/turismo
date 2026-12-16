@@ -2,6 +2,7 @@
 #include "car_setup.h"
 #include "tune_setting.h"
 #include "gtmain_internal.h"
+#include "setup_part_dispatch.h"
 extern SettingItem g_gtmain_slider_downforce[];
 
 static void tune_write_downforce(void)
@@ -42,7 +43,6 @@ extern SettingItem g_gtmain_slider_camber[];
 extern SettingItem g_gtmain_slider_stabilizer[2];
 extern SettingItem g_gtmain_slider_brake_balance[];
 extern SettingItem g_gtmain_slider_turbo_boost;
-extern SettingItem g_gtmain_slider_gear_ratios[8];
 static void tune_write_downforce(void);
 
 unsigned char k_gtmain_setup_suspension_slider_counts[8] = { 2, 2, 2, 2, 2, 2 };

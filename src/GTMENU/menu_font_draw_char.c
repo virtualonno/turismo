@@ -11,6 +11,8 @@
 #include "gtmenu_internal.h"
 #include <strings.h>
 #include "gt_render.h"
+#include "menu_font_draw_char.h"
+#include "scroll_list_draw.h"
 
 
 int menu_font_draw_char(int ch)
@@ -201,7 +203,6 @@ static void menu_font_set_prim_code(int prim_flags)
 
 /* Sets the colour (0xBBGGRR) of both menu fonts, scaled by the text brightness in tenths. */
 
-extern int g_gtmenu_text_brightness_scale;
 extern unsigned int g_gtmenu_kanji_font_rgb;
 extern unsigned int g_gtmenu_ascii_font_color;
 

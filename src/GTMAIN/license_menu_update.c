@@ -5,10 +5,10 @@
 #include "gt_screen_descriptor.h"
 #include "gtmain_internal.h"
 #include "gtmain_quick_menu_state.h"
+#include "license_menu_draw.h"
 
 /* The license menu's view of g_gtmain_quick_menu_state. */
 
-extern struct ScrollMenu g_gtmain_license_session_menu;
 extern char g_gtmain_quick_menu_state[];
 extern struct GTScreenDescriptor g_gtmain_license_records_screen;
 extern struct GTScreenDescriptor memcard_screen;

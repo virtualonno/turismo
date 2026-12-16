@@ -2,6 +2,7 @@
 #include "garage_save.h"
 #include "gt_crt.h"
 #include "gtmenu_internal.h"
+#include "save_pack_buf.h"
 
 void save_pack_buffer(GarageSave *save)
 {

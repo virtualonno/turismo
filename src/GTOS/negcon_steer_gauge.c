@@ -2,8 +2,8 @@
 #include "screen_rect.h"
 #include "texture_sprite.h"
 #include "gtos_internal.h"
+#include "clear_information_exit.h"
 
-extern TextureSprite k_gtos_analog_gauge_cursor_sprite;
 #if GT_LOCALE_US
 extern char g_gtos_us_ctrl_steering_label[];
 #define GAUGE_LABELS g_gtos_us_ctrl_steering_label

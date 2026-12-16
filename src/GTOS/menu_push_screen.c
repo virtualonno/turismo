@@ -1,6 +1,7 @@
 #include <strings.h>
 #include "menu_context.h"
 #include "gtos_internal.h"
+#include "menu_push_screen.h"
 
 int invoke_callback(int (*fn)(void))
 {

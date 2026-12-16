@@ -1,5 +1,6 @@
 /* Benchmark finish times, indexed by class and circuit. */
 #include "gt_config.h"
+#include "gtmain_class_records.h"
 static int k_gtmain_arcade_class_a_times[8] = { 66983, 95054, 74362, 59751, 83318, 82085, 95860, 136574 };
 static int k_gtmain_arcade_class_b_times[8] = { 65546, 93856, 74327, 58468, 82972, 79597, 92615, 135423 };
 static int k_gtmain_arcade_class_c_times[8] = { 64503, 89688, 70776, 56217, 80624, 78998, 91491, 129578 };

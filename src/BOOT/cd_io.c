@@ -12,6 +12,8 @@
 /* Entry 0 holds CdlGetTN's first and last track; entry n holds track n's start
    as CdlGetTD answers it, and the entry after the last track the lead-out. BCD. */
 #include "cd_toc.h"
+#include "cd_io.h"
+#include "start_program.h"
 
 enum {
     BOOT_CD_TOC_DONE = 0,
@@ -38,7 +40,6 @@ enum {
 static unsigned char g_boot_cd_toc_track = 0;    /* BCD track for CdlGetTD; 0: the lead-out */
 static int g_boot_cd_toc_mode = 0;                /* CdlSetmode parameter */
 static int g_boot_cd_toc_loc = 0x200;             /* CdlSetloc parameter: 00:02:00, the first sector */
-extern struct Toc g_boot_cd_toc_entries[104];
 
 static void cd_toc_sync_cb(unsigned char status, unsigned char *res)
 {

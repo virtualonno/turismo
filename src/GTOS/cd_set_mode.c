@@ -2,6 +2,7 @@
 #include <sys/types.h>
 #include <libcd.h>
 #include <libetc.h>
+#include "cd_set_mode.h"
 
 #if GT_LOCALE_JP
 short cd_audio_volume = 0x7fff;

@@ -6,10 +6,12 @@
 #include "model_lod.h"
 #include "car_model_render.h"
 #include "gtmenu_internal.h"
+#include "draw_car_3d.h"
+#include "draw_car_wheel.h"
+#include "frustum_cull_points.h"
 
 int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
 void gte_load_clip_planes(unsigned int *ctx);
-unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 struct Model;
 struct ModelClippedRenderCtx;
@@ -251,7 +253,6 @@ int draw_car_body_3d(CarBodyRenderCtx *ctx, CarLodTable *lod_tbl, int force_lod)
     return lod;
 }
 
-void draw_car_wheel(WheelMeshRenderCtx *ctx, int scale, int model_idx);
 
 void draw_car_wheels_3d(CarBodyRenderCtx *ctx, WheelSpec *spec, int bank_in, int steer, int spin)
 {

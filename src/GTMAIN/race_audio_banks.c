@@ -12,6 +12,8 @@
 #include "vector_math.h"
 #include "gtmain_internal.h"
 #include "game_mode.h"
+#include "race_audio_banks.h"
+#include "vec2_normalize_q12.h"
 
 static void stop_car_sound(CarSlot *car)
 {
@@ -52,7 +54,6 @@ typedef struct {
 } CamAudio;
 
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
-int vec2_normalize_q12(DVECTOR *dst, DVECTOR *src);
 
 static void update_car_audio(ScratchBuf *scratch, CarSlot *car, int car_index, int prio)
 {

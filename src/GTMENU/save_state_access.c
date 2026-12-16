@@ -1,6 +1,7 @@
 #include "gt_config.h"
 #include "garage_save.h"
 #include "gtmenu_internal.h"
+#include "save_state_access.h"
 
 extern int g_gtmenu_player_credits;
 

@@ -6,10 +6,10 @@
 #include "gt_render.h"
 #include "car_model_render.h"
 #include "gtos_internal.h"
+#include "frustum_cull_points.h"
 
 int select_lod(ModelLodTable *tbl, int *pos, int fov_scale);
 void set_mv_matrix_neg_y(RenderCtx *ctx, void *mat);
-unsigned int frustum_cull_points(FrustumView *view, FrustumPoint *pts, int count);
 void matrix_mul_svec(SVECTOR *out, const MATRIX *matrix, const SVECTOR *in);
 struct Model;
 struct ModelRenderCtx;

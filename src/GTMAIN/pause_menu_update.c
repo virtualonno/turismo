@@ -3,8 +3,8 @@
 #include "pause_menu.h"
 #include "player_pad.h"
 #include "race_font.h"
+#include "pause_menu_setup.h"
 
-extern void *g_gtmain_pause_active_list_ptr;
 
 #if GT_LOCALE_WEST
 int pause_check_pads(void);
@@ -219,7 +219,6 @@ void update_pause_menu(void)
 /* Pause menu and Ghost setting. */
 
 extern RECT g_gtmain_pause_menu_box;
-extern char g_gtmain_pause_blink_frame;
 #if GT_LOCALE_WEST
 extern char *g_gtmain_us_pause_label_table[8];
 int crt_sprintf_gtos_alias(char *, const char *, ...);

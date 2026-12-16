@@ -6,10 +6,11 @@
 #include "race_font.h"
 #include "total_time.h"
 #include "gtmain_internal.h"
+#include "format_race_time.h"
+#include "gtmain_bmp_font.h"
 
 /* Raw and formatted total race time. */
 
-char *format_race_time(char *buf, unsigned int time_ms);
 
 void reset_total_time(void)
 {
@@ -30,7 +31,6 @@ void set_total_time(int time_ms)
 
 /* Total time on the race HUD. */
 
-void font_draw_mono_string(int ot, int x, int y, char *s);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 extern char g_gtmain_hud_total_time_str[16];

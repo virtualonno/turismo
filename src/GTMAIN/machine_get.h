@@ -22,4 +22,6 @@ int machine_get_update(void);
 int machine_get_draw(int x, int y, int z, int unused, int time);
 int machine_get_init(void);
 
+extern const char g_empty_machine_text[4];
+
 #endif

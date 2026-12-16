@@ -2,6 +2,7 @@
 #include "gtmain_internal.h"
 #include <sys/types.h>
 #include "ordering_table.h"
+#include "ot_last_tag.h"
 
 u_long *gtmain_ot_last_tag(int idx)
 {

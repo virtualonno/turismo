@@ -5,6 +5,9 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include <libetc.h>
+#include "flush_menu_frames.h"
+#include "menu_frame_step.h"
+#include "submit_frame.h"
 
 void gtmenu_submit_frame(void)
 {
@@ -14,8 +17,6 @@ void gtmenu_submit_frame(void)
     glyph_cache_flush((MenuGlyphCache *)vram_cache);
 }
 
-void flush_menu_frames(void);
-void menu_frame_step(int buffer_select);
 
 int gtmenu_main_loop(void)
 {

@@ -13,8 +13,11 @@
 #include "region.h"
 #include "vector_math.h"
 #include "gtmain_internal.h"
+#include "car_init.h"
+#include "car_physics_reset.h"
+#include "course_sectors.h"
+#include "race_grid_init.h"
 
-int *course_grid_pos(int slot);
 int update_course_sector(int sector, int *pos);
 
 void place_car_on_grid(CarSlot *car, int grid_slot, int course)
@@ -75,7 +78,6 @@ extern struct InputStream g_gtmain_replay_ghost_input_stream[];
 extern char g_gtmain_car_slots[];
 static unsigned short k_gtmain_car_init_ctrl_flags[4] = { 0, 3, 1, 0 };
 
-void apply_game_mode_settings(void);
 void update_car_render_pose(CarSlot *car);
 
 /* Configures 30/60 Hz physics step rates, places each car slot on its grid sector, binds player/ghost input streams, and initializes CarPhys state. */
@@ -320,7 +322,6 @@ void init_race_state(void)
 
 extern char g_gtmain_car0_phys_state[];
 extern int g_gtmain_replay_primary_physics_opt;
-void car_set_drive_modes(CarPhys *car, int physics_mode, int control_mode, int trans_mode);
 
 void set_player_transmission(int trans_mode)
 {

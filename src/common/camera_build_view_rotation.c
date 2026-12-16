@@ -3,8 +3,8 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include "camera_view.h"
+#include "matrix_to_rot.h"
 
-void matrix_to_rot(SVECTOR *rot, MATRIX *mat);
 void matrix_transpose(short *dst, short *src);
 void matrix_mul(void *dst, void *lhs, void *rhs);
 

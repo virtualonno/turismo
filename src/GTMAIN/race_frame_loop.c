@@ -16,6 +16,10 @@
 #include "vector_math.h"
 #include "psx_hw.h"
 #include "gtmain_internal.h"
+#include "gte_inline.h"
+#include "race_buffers.h"
+#include "sky_draw_mesh.h"
+#include "xa_song_track.h"
 
 void begin_split_screen_frame(void)
 {
@@ -87,12 +91,8 @@ typedef struct {
     unsigned int *ot;
 } MirrorView;
 
-extern char g_gtmain_mirror_outer_frame_rect[8];
-extern char g_gtmain_mirror_inner_frame_rect[8];
-extern short k_gtmain_z_flip_matrix[10];
 extern int g_gtmain_ot_cur_prio4_mirror;
 struct SkyMeshScratch;
-void draw_sky_backdrop(struct SkyMeshScratch *ctx_in);
 struct CourseCtx;
 int draw_course_blocks(struct CourseCtx *work, unsigned int *table, int drawMode);
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
@@ -135,10 +135,10 @@ static int draw_rear_view_mirror(MirrorView *view)
     set_camera(view, vp);
     h = view->proj_dist;
     ofx = view->ofx;
-    __asm__ volatile ("ctc2 %0, $26" : : "r"(h));
+    GTE_CTC2(26, h);
     ofy = view->ofy;
-    __asm__ volatile ("ctc2 %0, $24" : : "r"(ofx));
-    __asm__ volatile ("ctc2 %0, $25" : : "r"(ofy));
+    GTE_CTC2(24, ofx);
+    GTE_CTC2(25, ofy);
     buf_y = -(g_gtmain_front_buffer_idx == 0) & 0xf0;
     add_draw_area(g_gtmain_ot_cur_prio4_mirror, buf_y << 11, buf_y << 10, (buf_y + 0xef) << 10 | 0x13f);
     view->ot = &((unsigned int *)g_gtmain_ot_cur_prio4_mirror)[4192];
@@ -178,10 +178,10 @@ void draw_race_viewport(int split)
     view = PSX_SCRATCHPAD_ADDR;
     h = ((MirrorView *)PSX_SCRATCHPAD_ADDR)->proj_dist;
     ofx = ((MirrorView *)PSX_SCRATCHPAD_ADDR)->ofx;
-    __asm__ volatile ("ctc2 %0, $26" : : "r"(h));
+    GTE_CTC2(26, h);
     ofy = ((MirrorView *)PSX_SCRATCHPAD_ADDR)->ofy;
-    __asm__ volatile ("ctc2 %0, $24" : : "r"(ofx));
-    __asm__ volatile ("ctc2 %0, $25" : : "r"(ofy));
+    GTE_CTC2(24, ofx);
+    GTE_CTC2(25, ofy);
     draw_sky(PSX_SCRATCHPAD_ADDR, g_gtmain_ot_cur_prio6_bg, split);
     mask = draw_course_blocks(PSX_SCRATCHPAD_ADDR, g_gtmain_ot_cur_prio5_world, 0);
     if (g_gtmain_dbg_disable_track_pass[0] == 0) {

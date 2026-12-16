@@ -57,4 +57,7 @@ extern unsigned char *g_gtmenu_vs_save_buf_ptr;
 
 void vs_screen_open(void);
 
+extern char *format_car_name(unsigned short *car, char *dst);
+extern char *g_gtmenu_lightweight_eligible_cars[69];
+
 #endif

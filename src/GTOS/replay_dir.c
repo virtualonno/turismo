@@ -6,6 +6,7 @@
 #include "gt_render.h"
 #include "replay_file.h"
 #include "gtos_internal.h"
+#include "replay_dir.h"
 
 int replay_fat_find_free(ReplayFileHeader *buf, int sector)
 {

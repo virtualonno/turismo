@@ -6,8 +6,13 @@
 #include "page_draw.h"
 #include "page_node.h"
 #include "gtmenu_internal.h"
+#include "append_page_text.h"
+#include "flush_menu_frames.h"
+#include "free_link_area_groups.h"
+#include "page_init.h"
+#include "page_tags.h"
+#include "submit_frame.h"
 
-void gtmenu_submit_frame(void);
 
 void flush_menu_frames(void)
 {
@@ -21,10 +26,6 @@ void flush_menu_frames(void)
     }
 }
 
-void free_link_area_groups(void);
-void append_page_text(PageNode **list, char *text, int len);
-void page_widgets_instantiate(void);
-char *parse_tag_caption(void *list, char *src);
 char *parse_tag_hr(struct PageNode **doc, unsigned char *p);
 char *parse_tag_img(struct PageNode **doc, unsigned char *p);
 

@@ -6,8 +6,9 @@
 /* Looks a file up in the disc's ISO 9660 directories, loading its directory
    first when it is not cached; returns 0 and fills *file, or -1. */
 #include <stdio.h>
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
 #include "gt_crt.h"
+#include "xa_stream_control.h"
 
 /* An ISO 9660 directory record; the extent and size are read in their
    little-endian copies. */
@@ -119,7 +120,6 @@ static void cd_issue_pause(void)
 
 /* A CD read's interrupt other than completion: a disc error stops the read, finishing it when the shell is open. */
 
-void disc_check_reset(void);
 
 int cd_read_on_error(int intr, int status)
 {

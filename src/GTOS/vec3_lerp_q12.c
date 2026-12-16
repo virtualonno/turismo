@@ -1,5 +1,6 @@
 /* Linearly interpolates 3D integer vectors a and b by Q12 weight t into dst. */
-#include "psx_hw.h"
+#include "psx_intrinsics.h"
+#include "vec3_lerp_q12.h"
 
 int vec3_lerp_q12(int *dst, int *a, int *b, int t)
 {

@@ -4,6 +4,11 @@
 #include "psx_hw.h"
 #include "gtmain_internal.h"
 #include "gt_phys_math.h"
+#include "battle_update_catchup.h"
+#include "car_suspension.h"
+#include "car_update_time_step.h"
+#include "course_line_follow.h"
+#include "tire_slip_physics.h"
 
 /* Sets a leading computer car's catch-up scale (CarPhys.mass, 1/4096) from its
  * lap and distance differences: 1.0 up to the start gap, falling to 1 less the
@@ -27,7 +32,6 @@ static void ai_catchup_slowdown(CarPhys *car, int lap_diff, int pos_diff)
 /* Catch-up for a computer car: sets its catch-up scale (CarPhys.mass, 1/4096) from its lap and
  * distance difference to the next car toward the player, as the race's catch-up mode decides. */
 
-void ai_catchup_boost(CarPhys *car, int lap_diff, int pos_diff);
 void car_progress_diff(CarPhys *car0, CarPhys *car1, int *lap_diff, int *progress_diff);
 
 void ai_update_catchup(CarPhys *neighbour, CarPhys *car)
@@ -561,7 +565,6 @@ void car_collision_resolve(CarSlot *cars, int count)
     }
 }
 
-void car_update_corners(CarPhys *car);
 
 static inline void car_reproject_other_corners(CarSlot *cars, int i, int count)
 {
@@ -888,9 +891,6 @@ struct CarControllerInput {
     signed char handbrake;
 };
 
-extern int g_gtmain_steer_spring_gain_q12;
-extern int g_gtmain_steer_damper_gain_q12;
-extern int g_gtmain_steer_return_gain_q12;
 static short k_gtmain_analog_steer_curve_xs[10] = { 0x0000, 0x0200, 0x0400, 0x0600, 0x0800, 0x0a00, 0x0c00, 0x0e00, 0x1000, 0 };
 static short k_gtmain_analog_steer_curve_ys[10] = { 0x0000, 0x06b8, 0x0a28, 0x0c58, 0x0db6, 0x0e92, 0x0f28, 0x0f8c, 0x1000, 0 };
 struct SteerResponseCurve { int count; short *x; short *y; };
@@ -1140,8 +1140,6 @@ struct AiAssistConfig {
 };
 extern struct AiAssistConfig g_gtmain_ai_assist_cfg_table[];
 struct CarControllerInput;
-void car_apply_abs(CarPhys *car);
-void car_apply_tcs(CarPhys *car);
 
 void car_update_player_controls(CarPhys *car, struct CarControllerInput *input, int car_idx)
 {

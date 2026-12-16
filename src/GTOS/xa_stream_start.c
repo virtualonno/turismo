@@ -1,6 +1,8 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include "gtos_internal.h"
+#include "gtos_xa_stream_callbacks.h"
+#include "xa_stream_start.h"
 
 enum {
     GTOS_XA_START_IDLE = 0,
@@ -13,7 +15,6 @@ enum {
     GTOS_XA_START_REQ_RESTART = 1
 };
 
-int xa_apply_filter(void);
 int xa_can_start(int state);
 
 

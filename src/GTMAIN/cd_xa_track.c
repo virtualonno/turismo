@@ -6,6 +6,7 @@
 #include "gt_crt.h"
 #include "xa_stream.h"
 #include "gtmain_internal.h"
+#include "iso_dir_cache.h"
 
 void cd_reset_disc_state(void);
 
@@ -35,7 +36,6 @@ void xa_set_cd_volume_shift(int shift)
     spu[SPU_REG_CDVOL_R] = v;
 }
 
-void iso_dir_cache_reset(void);
 
 void cd_reset_disc_state(void)
 {

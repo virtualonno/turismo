@@ -1,8 +1,8 @@
 #include <sys/types.h>
 #include <libapi.h>
 #include "gtmenu_internal.h"
+#include "vsync_mgr_init.h"
 
-extern unsigned short g_gtmenu_mc_event_bits;
 
 enum {
     MC_POLL_ALL = 1,

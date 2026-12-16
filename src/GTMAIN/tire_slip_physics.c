@@ -7,6 +7,8 @@
 #include "linear_curve.h"
 #include "race_setup.h"
 #include "gtmain_internal.h"
+#include "car_update_time_step.h"
+#include "tire_slip_physics.h"
 
 /* Builds a car spec's engine and gearbox and its gear chart into chart. */
 struct CarSpec;
@@ -45,12 +47,6 @@ int car_measure_dyno(void *spec, void *chart, struct DynoCurve *curve)
     return curve->peak_power;
 }
 
-extern short g_gtmain_throttle_rise_rate[2];
-extern short g_gtmain_throttle_fall_rate[2];
-extern short g_gtmain_brake_rise_rate[2];
-extern short g_gtmain_brake_fall_rate[2];
-extern short g_gtmain_handbrake_rise_rate[2];
-extern short g_gtmain_handbrake_fall_rate[2];
 
 static void physics_unpack_constants(void);
 

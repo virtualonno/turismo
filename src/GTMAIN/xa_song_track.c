@@ -1,6 +1,7 @@
 /* The CD and XA driver data block, the XA song-name table and the lookup of a song's track. */
 #include "gt_config.h"
 #include "gtmain_internal.h"
+#include "xa_song_track.h"
 
 #if GT_LOCALE_WEST
 #define XA_DATA_GAMEFONT_PAGE \

@@ -1,5 +1,6 @@
 #include "heap.h"
 #include "link_area.h"
+#include "free_link_area_groups.h"
 
 void free_link_areas(struct LinkAreaGroup *group);
 

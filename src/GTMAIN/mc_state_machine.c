@@ -1,4 +1,5 @@
 #include "gt_config.h"
+#include "mc_driver_core.h"
 #if GT_LOCALE_WEST
 #if GT_LOCALE_US
 const char k_gtmain_us_mc_dialog_empty_hdr[4] = "";
@@ -172,7 +173,6 @@ asm("\t.globl\tg_gtmain_mc_dialog_sel_0\n"
 #define MC_MSG_8 k_gtmain_mc_help_retry_or_slot
 #endif
 
-extern unsigned short g_gtmain_mc_last_status;
 
 enum {
     MC_FSM_SELECT_SLOT = 0,

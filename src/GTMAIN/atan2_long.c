@@ -1,5 +1,6 @@
 #include <inline_c.h>
 #include "gtmain_internal.h"
+#include "gte_inline.h"
 
 int atan2_long(int x, int y)
 {
@@ -11,7 +12,7 @@ int atan2_long(int x, int y)
     gte_ldlzc(s);
     gte_nop();
     gte_nop();
-    __asm__ volatile ("mfc2 %0, $31" : "=r"(s));
+    GTE_GET_LZCR(s);
     s = 18 - s;
     if (s > 0) {
         y >>= s;

@@ -46,12 +46,12 @@ typedef struct {
     unsigned int uv3;
 } ClipGpuPolyFT4;
 
-#define SMC_CFC2_FLAG(dst) __asm__ volatile ("cfc2 %0, $31" : "=r"(dst))
+#define SMC_CFC2_FLAG(dst) GTE_GET_FLAG(dst)
 
 static inline int smc_ld_v0_rd_opz(unsigned int w0, unsigned int w1)
 {
     int opz;
-    __asm__ volatile (".set noreorder\n\tmtc2 %0, $0\n\t.set reorder" : : "r"(w0));
+    GTE_MTC2_NR(0, w0);
     __asm__ volatile (
         ".set noreorder\n\t"
         "mtc2 %1, $1\n\t"
@@ -171,21 +171,21 @@ static inline int clip_backface_test(SceneMeshClippedCtx *ctx, const SVECTOR *va
         int az, dx, t, dz;
         int bx, bz;
         ax -= cx;
-        __asm__ volatile ("ctc2 %0, $0" : : "r"(ax));
+        GTE_CTC2(0, ax);
         ay -= cy;
         az = va->vz;
-        __asm__ volatile ("ctc2 %0, $2" : : "r"(ay));
+        GTE_CTC2(2, ay);
         dx = vc->vx;
         az -= cz;
-        __asm__ volatile ("ctc2 %0, $4" : : "r"(az));
+        GTE_CTC2(4, az);
         dx -= cx;
         t = vc->vy;
-        __asm__ volatile ("mtc2 %0, $9" : : "r"(dx));
+        GTE_MTC2(9, dx);
         dz = vc->vz;
         t -= cy;
-        __asm__ volatile ("mtc2 %0, $10" : : "r"(t));
+        GTE_MTC2(10, t);
         dz -= cz;
-        __asm__ volatile ("mtc2 %0, $11" : : "r"(dz));
+        GTE_MTC2(11, dz);
         bx = vb->vx;
         t = vb->vy;
         GTE_OP0();
@@ -208,17 +208,17 @@ static inline int clip_backface_test(SceneMeshClippedCtx *ctx, const SVECTOR *va
             ".set reorder"
             : : "r"(bx), "r"(t), "r"(bz));
     }
-    __asm__ volatile ("ctc2 %0, $16" : : "r"((cx & 0xfff) | ((cy & 0xfff) << 16)));
+    GTE_CTC2(16, (cx & 0xfff) | ((cy & 0xfff) << 16));
     cx >>= 12;
     cy >>= 12;
-    __asm__ volatile ("ctc2 %0, $17" : : "r"((cz & 0xfff) | ((cx & 0xfff) << 16)));
+    GTE_CTC2(17, (cz & 0xfff) | ((cx & 0xfff) << 16));
     cz >>= 12;
     cx >>= 12;
-    __asm__ volatile ("ctc2 %0, $18" : : "r"((cy & 0xfff) | ((cz & 0xfff) << 16)));
+    GTE_CTC2(18, (cy & 0xfff) | ((cz & 0xfff) << 16));
     cy >>= 12;
     cz >>= 12;
-    __asm__ volatile ("ctc2 %0, $19" : : "r"((cx & 0xffff) | (cy << 16)));
-    __asm__ volatile ("ctc2 %0, $20" : : "r"(cz));
+    GTE_CTC2(19, (cx & 0xffff) | (cy << 16));
+    GTE_CTC2(20, cz);
     r0 = ctx->mv_mat.w[0];
     r1 = ctx->mv_mat.w[2];
     GTE_LCIR_SF0();

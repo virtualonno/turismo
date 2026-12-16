@@ -9,6 +9,10 @@
 #include "race_font.h"
 #include "result_menu.h"
 #include "gtmain_internal.h"
+#include "cd_xa_stop.h"
+#include "format_race_time.h"
+#include "result_screen_ctrl.h"
+#include "speed_test_result.h"
 
 /* Speed-test results screen update: turns the car, steps the timed reveal and,
    on a button press, goes to name entry for a ranked result. */
@@ -75,9 +79,7 @@ extern char g_gtmain_fmt_speed_kmh[];
 extern char k_gtmain_str_time[];
 extern char k_gtmain_str_max_speed[];
 #endif
-char *format_race_time(char *buf, unsigned int time_ms);
 
-void result_draw_time_row(int ot, int x, int y, const char *text, int fade, int slide, int record, int lap, int alternate);
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
@@ -411,7 +413,6 @@ struct GTScreenDescriptor name_entry_screen = {
     name_entry_init, menu_screen_noop, 12,
 };
 
-void xa_stop(int wait);
 
 int arc_result_menu(int new_record, int rank, int lap_records, int total_records, int laps, int lap_count, int total, int mode, int theme_color, int give_machine)
 {

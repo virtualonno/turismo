@@ -1,9 +1,10 @@
 /* Unpacks a GT-ZIP packed TIM and loads it into VRAM at the given CLUT and image positions. */
 #include "gtzip.h"
 #include "boot_internal.h"
+#include "default_records.h"
+#include "gtzip_unpack.h"
+#include "load_gtzip_tim.h"
 
-extern char g_boot_gtzip_unpack_buf_data[];
-void *gtzip_unpack(void *dst, GtZip *zip);
 
 void load_gtzip_tim(int clut_xy, int image_xy, GtZip *zip)
 {
