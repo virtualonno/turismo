@@ -1,8 +1,6 @@
 #include "gt_config.h"
+#include "gtos_internal.h"
 #if GT_LOCALE_WEST
-extern void mc_dialog_set_font(int brightness);
-extern int kanji_string_width(unsigned char *text);
-extern void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
 
 void mc_draw_two_line_notice(void *ot, int x, int y, unsigned char *first, unsigned char *second, int fade)
 {

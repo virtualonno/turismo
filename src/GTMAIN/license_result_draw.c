@@ -52,7 +52,6 @@ int draw_license_result_screen(void)
     return draw_license_header_bars(ot);
 }
 
-extern char g_gtmain_car_slots[];
 
 void draw_license_test_hud(void)
 {
@@ -214,7 +213,6 @@ extern const char *k_gtmain_license_class_codes[3];
 #if GT_LOCALE_WEST
 extern char g_gtmain_str_license_prefix[];
 #else
-extern char g_gtmain_jp_license_title_buf[16];
 asm("\t.extern\tg_gtmain_jp_license_title_buf, 16\n");
 #endif
 

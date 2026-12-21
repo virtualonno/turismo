@@ -103,7 +103,6 @@ void load_player_car_record(int player, int record, int car_db)
     resolve_car_model_id(player, car_db);
 }
 
-extern char g_gtmain_session_settings[];
 
 void save_player_car_record(void)
 {
@@ -130,7 +129,6 @@ static void build_opponent_car_specs(char *db, int section)
    that database's tables and part names. */
 
 asm("\t.extern\tg_gtmain_car_param_db_buf, 0x1060\n");
-extern char g_gtmain_car_param_db_buf[0x1060];
 
 extern char g_gtmain_replay_primary_spec_param;
 extern char g_gtmain_p2_car_entry[];

@@ -73,9 +73,6 @@ int speed_test_result_update(void)
 }
 
 #if GT_LOCALE_JP
-extern char g_gtmain_fmt_speed_kmh[];
-#endif
-#if GT_LOCALE_JP
 extern char k_gtmain_str_time[];
 extern char k_gtmain_str_max_speed[];
 #endif

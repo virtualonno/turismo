@@ -231,7 +231,6 @@ int xa_end_sector(int start, int size)
 }
 
 /* XA streaming: the CD mode byte sent by CdlSetmode before the stream is read. */
-extern u_char g_gtmain_xa_cd_mode;
 
 void xa_set_mode(int mode)
 {
@@ -239,8 +238,6 @@ void xa_set_mode(int mode)
 }
 
 /* XA streaming: the file and channel sent by CdlSetfilter before the stream is read. */
-extern u_char g_gtmain_xa_filter_file;
-extern u_char g_gtmain_xa_filter_channel;
 
 void xa_set_filter(int file, int chan)
 {

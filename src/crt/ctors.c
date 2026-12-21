@@ -1,8 +1,6 @@
 #include "ctors.h"
 typedef void (*Constructor)(void);
 
-extern void (*__CTOR_LIST__[2])(void);
-
 void __do_global_ctors(void)
 {
     Constructor *cursor;

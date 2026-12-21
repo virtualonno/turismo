@@ -1,10 +1,9 @@
 #include "gt_config.h"
 #include "pause_menu.h"
+#include "gtmain_internal.h"
 #if GT_LOCALE_EU
-extern signed char g_gtmain_eu_pad1_unplug_frames, g_gtmain_eu_pad2_unplug_frames;
-extern char g_gtmain_pause_selected_idx, g_gtmain_pause_item_count, g_gtmain_eu_pause_active;
+extern char g_gtmain_pause_selected_idx, g_gtmain_pause_item_count;
 extern void *g_gtmain_pause_active_list_ptr;
-extern char *g_gtmain_us_pause_label_table[];
 extern int crt_strlen(const char *text);
 
 extern RECT g_gtmain_eu_pause_menu_box;

@@ -6,6 +6,12 @@ typedef struct {
     short y;
 } CourseVert;
 
+static __inline__ int course_vert_xz_at(const CourseVert *verts, unsigned int byte_off)
+{
+    const CourseVert *v = (const CourseVert *)((const char *)verts + byte_off);
+    return v->xz;
+}
+
 typedef struct {
     short x0;
     short z0;

@@ -21,7 +21,6 @@ int carcade_begin_read(void)
     return 1;
 }
 
-extern struct CarcadeSlot g_gtos_carcade_slots[][4];
 
 void carcade_prepare_maker_slots(int selection, int bank)
 {

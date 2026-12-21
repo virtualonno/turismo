@@ -4,7 +4,7 @@
 
 union GtosPrimaryGpuPktPool {
     unsigned char gpu_pkt_pool0[0x10000];
-    struct {
+    struct GtosPrimaryGpuPktPoolSplit {
         unsigned char head[0x8730];
         unsigned char mdec_still_rl_buf[0x78d0];
     } split;
@@ -146,7 +146,7 @@ struct GtosHiBssWest {
     unsigned char west_cup_bss_16[0xe];
     char west_cup_bss_17[0x22];
     struct BssGpuQueueEntry gpu_queue[4];
-    struct { struct BssSpuReqQueue rq; unsigned char pad_tail[12]; } spu_rq;
+    struct BssSpuReqQueueSlot spu_rq;
     char g_gtos_arcade_car_color_cnt[0x28];
     unsigned char g_gtos_us_active_input_state_ptr[0x8];
     char g_gtos_lang_select_menu_ctx_buf[0x100];

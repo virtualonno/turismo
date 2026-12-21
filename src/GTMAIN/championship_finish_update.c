@@ -123,7 +123,6 @@ static void championship_result_draw(void *ot, int page, int prompt)
     draw_choice_footer_bar(ot);
 }
 
-extern char g_gtmain_car_slots[];
 
 void championship_draw(void)
 {

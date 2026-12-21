@@ -8,7 +8,6 @@
 #include "format_race_time.h"
 
 
-extern char g_gtmain_car_slots[];
 
 void race_set_gap(int car_idx, int ms)
 {

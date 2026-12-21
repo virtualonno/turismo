@@ -5,15 +5,13 @@
 #include "car_logo.h"
 #include "carinfo_more_panel.h"
 #include "flush_menu_frames.h"
+#include "gtmenu_internal.h"
 
 extern short g_gtmenu_carinfo_more_ret_page;
 extern int g_gtmenu_jp_carinfo_prev_handler;
 extern char g_gtmenu_jp_carinfo_page1_htm[];
 extern char g_gtmenu_jp_carinfo_page2_htm[];
 extern char g_gtmenu_jp_carinfo_page3_htm[];
-extern void (*g_gtmenu_active_event_handler)(MenuEvent *);
-extern unsigned short g_gtmenu_prev_page_id;
-extern unsigned short g_gtmenu_cur_page_id;
 
 void car_preview_set_pitch_gtmenu(int pitch);
 

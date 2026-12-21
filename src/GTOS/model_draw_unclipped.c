@@ -50,13 +50,10 @@ static inline void link_prim_ot(unsigned int *ot, void *p)
 
 #include "model_vert.h"
 
-typedef struct {
+typedef struct SubVert {
     unsigned char pad_0[2];
     union {
-        struct {
-            unsigned char u; /* 2 */
-            unsigned char v; /* 3 */
-        } b;
+        ModelUvBytePair b;
         unsigned short h;   /* 2 */
     } uv;
     ModelVert pos;          /* 4 */

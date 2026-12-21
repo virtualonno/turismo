@@ -218,9 +218,7 @@ void update_pause_menu(void)
 
 /* Pause menu and Ghost setting. */
 
-extern RECT g_gtmain_pause_menu_box;
 #if GT_LOCALE_WEST
-extern char *g_gtmain_us_pause_label_table[8];
 int crt_sprintf_gtos_alias(char *, const char *, ...);
 #endif
 void font_set_face(int font);

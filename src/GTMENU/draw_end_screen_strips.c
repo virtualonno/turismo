@@ -4,6 +4,7 @@
 #include "ot_pool.h"
 #include "display_loop.h"
 #include "gt_crt.h"
+#include "heap.h"
 
 /* Upload a TIM to the given CLUT and pixel positions in VRAM. */
 
@@ -81,7 +82,6 @@ static void run_end_screen(char *work_mem)
 /* Return through _crt_return with the $sp, $ra and $s0 the player state carries
    in place of those the startup saved. */
 
-extern unsigned int g_boot_saved_sp;
 extern unsigned int g_boot_saved_ra;
 extern unsigned int g_boot_saved_regs[];
 int _crt_return(int code);

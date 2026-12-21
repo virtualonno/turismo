@@ -1,6 +1,7 @@
 #include "gt_crt.h"
 #include "keyboard_input.h"
 #include "gtmain_internal.h"
+#include "keyboard.h"
 
 /* Text replacement in the on-screen keyboard. */
 
@@ -31,7 +32,6 @@ int keyboard_grid_char(signed char col, signed char row)
     return r;
 }
 
-extern char g_gtmain_kb_measure_char_buf[4];
 
 int keyboard_input(KbState *kb, unsigned short *pad)
 {

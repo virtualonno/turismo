@@ -17,6 +17,35 @@ Patched GNU `ld` 2.9.1 links the raw ELF32 IDO 7.1 objects directly alongside th
 
 ## Hardware interface, voice pool, and ISR/main-loop locking
 
+```mermaid
+flowchart TD
+    subgraph IDOC["SGI IDO C 7.1 Shared Modules (src/sound/*.c: 20 code units + 3 .rdata tables)"]
+        direction LR
+        INST["INST banks & SFX: inst_bank_relocate, spu_dma_upload, voice_play, voice_note_to_pitch, voice_pan_volume"]
+        SEQG["SEQG 16-track sequencer (GTOS/GTMENU/GTMAIN): seq_update → seq_step_tracks → seq_note_on (25 GtosSeqSlot)"]
+        ENGN["ENGN RPM band crossfader (GTMAIN): engine_sound_update (EngineSoundState ch[0..1], continuity slot swap, engine_sound_set_pitch & gt_sin_tbl equal-power engine_sound_set_volume)"]
+    end
+
+    subgraph ASM["8 Hand-Written CPU-Side MIPS Assembly Voice Units (src/sound/voice_*.s)"]
+        direction LR
+        ALLOC["voice_alloc.s (two-pass round-robin + steal fallback) & voice_start.s"]
+        SETTERS["Owner-checked setters: voice_set_pitch.s, voice_set_volume.s, voice_key_off.s, voice_release.s, voice_set_priority.s, voice_set_reverb.s"]
+    end
+
+    POOL["g_sound_voice_state.voices[24] (24 × 40 B struct Voice): lock-free ISR protocol (lock=0 free, lock=1 handle check, lock=2 write in progress)"]
+    VSYNC["VSync ISR: sound_update → sound_flush_voices (skip lock==2, expire envx==0 or elapsed exceeds timer, build 24-bit koff / dirty / kon / rev masks)"]
+    HW["PS1 SPU MMIO (0x1F801C00) & Reverb Regs (0x1F801DC0): ordered koff → dirty pitch/vol/ADSR/SSA → kon → eon flush"]
+    RAM[("512 KiB SPU RAM (0x00000 - 0x7FFFF): INST 0x01010..0x2C7FF, ENGN 0x2C800..reverb, hardware reverb work area")]
+
+    INST --> ASM
+    SEQG --> ASM
+    ENGN -->|"surviving voice in-place update or key_off/release + voice_play"| ASM
+    ALLOC -->|"lock = 1 / 2"| POOL
+    SETTERS -->|"lock = 1 → verify handle → lock = 2"| POOL
+    POOL --> VSYNC --> HW
+    RAM -.->|"ADPCM sample DMA & playback"| HW
+```
+
 The driver writes PlayStation SPU hardware registers directly at `0x1F801C00` (`src/sound/sound_init.c`, `src/sound/sound_update.c`). `sound_init` calls `SpuInit`, sets master stereo volume (`mvol_l`/`mvol_r`) to `0x3FFF`, selects DMA transfer mode (`spu_set_transfer_mode(0)`), zeroes the 24-voice pool, seeds `last_voice = 23` so the first round-robin allocation checks voice 0, and initializes the tick rate to 60 Hz (`scale = (rate << 8) / 60`).
 
 Each of the 24 voice slots is a 40-byte `struct Voice` / `struct SpuVoice` (`include/spu_voice.h`) holding `active`, `playing`, `keyon`, `prio`, `lock`, a `dirty` bitmask (bit 0 = pitch, bit 1 = stereo volume, bit 2 = `adsr1`/`adsr2`/`ssa`), `trig` (pending key-on), `stop` (pending key-off), stereo volumes (`vol_l`, `vol_r`), hardware `pitch`, sample start address `ssa`, `adsr1`/`adsr2`, caller back-pointer `signed char *handle`, `age`, `timer`, `elapsed`, and reverb enable `rev`.

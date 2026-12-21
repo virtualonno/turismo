@@ -29,7 +29,6 @@ typedef struct {
 
 extern int g_gtmenu_showroom_car_shine;
 extern short k_gtmenu_rcos_table[];
-extern CarModelLoadEntry g_gtmenu_car_preview_slots[16];
 
 void camera_build_frustum(CameraView *cam);
 void transform_init(PlacementTransform *xf);

@@ -36,7 +36,6 @@ unsigned char g_gtmain_jp_cup_param_offsets_hi[7] = { 43, 46, 51, 56, 61, 62, 63
 #define TBL_1F81C_A g_gtmain_jp_cup_param_offsets_lo
 #define TBL_1F81C_B g_gtmain_jp_cup_param_offsets_hi
 #endif
-extern char g_gtmain_session_settings[];
 
 enum {
     RACE_PARAM_KIND_ARCADE = 1,
@@ -74,7 +73,6 @@ int current_race_param_index(void)
     }
 }
 
-extern unsigned char g_gtmain_catchup_boost_cfg[];
 
 void save_default_race_params(void)
 {

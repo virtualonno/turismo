@@ -1,10 +1,10 @@
 #include "gt_config.h"
 #include "menu_sfx.h"
+#include "gtos_internal.h"
 #if GT_LOCALE_WEST
 #include "choice.h"
 #include "memory_card_state.h"
 
-extern struct MemoryCardState g_gtos_mc_op_ctx;
 #if GT_LOCALE_US
 const char k_gtos_mc_prompt_empty_hdr_us[8] = "";
 extern char g_gtos_loc_str_mc_slot1_us[];
@@ -21,10 +21,8 @@ extern char g_gtos_us_mc_save_again_choice_str[];
 extern char g_gtos_us_mc_cancel_choice_str[];
 extern char g_gtos_us_mc_load_choice_str[];
 extern char g_gtos_us_mc_load_again_choice_str[];
-extern char k_gtmain_eu_mc_overwrite_txt[];
 extern char g_gtos_us_mc_try_again_choice_str[];
 extern char g_gtos_us_mc_overwrite_choice_str[];
-extern char k_gtmain_mc_save_game_label[];
 extern char g_gtmain_mc_slot_change_active;
 int mc_screen_update(void);
 int mc_screen_draw(unsigned int *, int, int, int, int);
@@ -69,7 +67,6 @@ int setting_save_list_build(struct SettingListBuffer *buf);
 #define INIT_LIST_B setting_save_list_build
 #else
 const char k_gtos_mc_prompt_empty_hdr_eu[8] = "";
-extern char k_gtmain_mc_save_game_label[];
 int mc_screen_update(void);
 int mc_screen_draw(unsigned int *, int, int, int, int);
 int mc_screen_enter_us(void);
@@ -131,7 +128,6 @@ int setting_save_list_build(struct SettingListBuffer *buf);
 #define INIT_LIST_B setting_save_list_build
 #endif
 
-extern unsigned short g_mc_port_state;
 void choice_open_first_gtos(Choice *);
 void choice_open_second_gtos(Choice *);
 void setting_name_open(char *, int);

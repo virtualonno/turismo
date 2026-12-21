@@ -118,6 +118,7 @@ Environment variables (one per PsyQ kit release):
   GNU_LD_2_9_1_ECOFF_ALIGN4 Root directory of the matching PsyQ kit
   IDO              Root directory of the matching PsyQ kit
   PSYQ_ROOTS       Optional space-separated extra kit directories to search
+  PSYQ_ROOTS_LINES Optional extra kit paths, one per line; overrides PSYQ_ROOTS
   LIB_DIR          Optional extra directory searched for per-build library archives
   GNU_AS           GNU MIPS assembler executable (default: mipsel-unknown-elf-as)
 
@@ -151,6 +152,7 @@ Runners (on non-Windows hosts or for DOS tools):
                    Interface: $WIN32_RUNNER <exe> [args...] executed in the current directory.
   DOS_RUNNER       Command prefix to run a DOS/X-32 executable (required for this target).
                    Interface: $DOS_RUNNER <exe> [args...] executed in the current directory.
+  DOS_RUNNER_BIN   Executable path for a DOS runner (quoted; optional DOS_RUNNER_ARGS prefix).
   CC_RUNNER        Optional command prefix for direct C compiler drivers (e.g. IRIX runner).
                    Interface: $CC_RUNNER <cc> [args...] executed in the current directory.
 
@@ -211,11 +213,16 @@ run_win32() {
 }
 
 run_dos() {
-    if [ -n "${DOS_RUNNER:-}" ]; then
+    _dos_prog="$(host_path "$1")" || return
+    shift
+    if [ -n "${DOS_RUNNER_BIN:-}" ]; then
         # shellcheck disable=SC2086
-        $DOS_RUNNER "$@"
+        "$DOS_RUNNER_BIN" ${DOS_RUNNER_ARGS:-} "$_dos_prog" "$@"
+    elif [ -n "${DOS_RUNNER:-}" ]; then
+        # shellcheck disable=SC2086
+        $DOS_RUNNER "$_dos_prog" "$@"
     else
-        echo "error: DOS tool requires DOS_RUNNER (interface: \$DOS_RUNNER <exe> [args...] in cwd)" >&2
+        echo "error: DOS tool requires DOS_RUNNER or DOS_RUNNER_BIN" >&2
         exit 1
     fi
 }
@@ -272,17 +279,36 @@ mkdir -p "$BUILD_DIR/tmp" "$BUILD_DIR/gen" "$BUILD_DIR/work" "$BUILD_DIR/out" "$
 BUILD_DIR="$(resolve_physical_dir "$BUILD_DIR")"
 export TMPDIR="$(host_path "$BUILD_DIR/tmp")"
 
-if [ "$NEEDS_DOS" = "1" ] && [ -z "${DOS_RUNNER:-}" ]; then
-    echo "error: this target uses DOS period tools and requires DOS_RUNNER (interface: \$DOS_RUNNER <exe> [args...] in cwd)" >&2
+if [ "$NEEDS_DOS" = "1" ] && [ -z "${DOS_RUNNER_BIN:-}" ] && [ -z "${DOS_RUNNER:-}" ]; then
+    echo "error: this target uses DOS period tools and requires DOS_RUNNER or DOS_RUNNER_BIN" >&2
     exit 1
 fi
+
+# Preserve quoted primary paths and the proof's exact alternate roots. The
+# public PSYQ_ROOTS compatibility variable remains a space-separated list.
+kit_root_lines() {
+    _last="$1"; shift
+    if [ "$#" -gt 0 ]; then
+        printf '%s\n' "$@"
+    fi
+    if [ -n "${PSYQ_ROOTS_LINES:-}" ]; then
+        printf '%s\n' "$PSYQ_ROOTS_LINES"
+    else
+        for _extra in ${PSYQ_ROOTS:-}; do
+            printf '%s\n' "$_extra"
+        done
+    fi
+    if [ -n "$_last" ]; then
+        printf '%s\n' "$_last"
+    fi
+}
 
 # Locate a tool by filename and SHA-256 across the given kit directories.
 find_tool() {
     _fname="$1" _want="$2" _kvar="$3"; shift 3
     _listf="$BUILD_DIR/tmp/find_tool.list"
     _wrong=""
-    for _dir in "$@"; do
+    while IFS= read -r _dir; do
         [ -n "$_dir" ] && [ -d "$_dir" ] || continue
         _dir=$(resolve_physical_dir "$_dir" 2>/dev/null) || continue
         find "$_dir" -type f -iname "$_fname" 2>/dev/null > "$_listf" || true
@@ -295,28 +321,30 @@ find_tool() {
             fi
             _wrong="$_wrong $_cand($_got)"
         done < "$_listf"
-    done
+    done <<KIT_ROOT_LINES
+$(kit_root_lines "" "$@")
+KIT_ROOT_LINES
     if [ -n "$_wrong" ]; then
         echo "error: $_fname expected sha256 $_want (set $_kvar), found mismatched:$_wrong" >&2
     else
-        echo "error: $_fname (sha256 $_want) not found (set $_kvar or PSYQ_ROOTS)" >&2
+        echo "error: $_fname (sha256 $_want) not found (set $_kvar, PSYQ_ROOTS_LINES or PSYQ_ROOTS)" >&2
     fi
     return 1
 }
 
 # Verify every required period tool by SHA-256
 TOOL_ERR=0
-TOOL_CPP_0=$(find_tool 'CPPPSX.EXE' '2eef12fc06c6f02844e2679d3fb42dab88886b84a1a7ca1fb01cc713c466c78d' PSYQ_4_1 "${PSYQ_4_1:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_CPP_0=$(find_tool 'CPPPSX.EXE' '2eef12fc06c6f02844e2679d3fb42dab88886b84a1a7ca1fb01cc713c466c78d' PSYQ_4_1 "${PSYQ_4_1:-}") || TOOL_ERR=1
 TOOLOS_CPP_0=win32
-TOOL_ASMPSX_1=$(find_tool 'ASMPSX.EXE' '48dbf425831d4c7d7086e12ce6ab92c92770ebbea4d2939e0d0f8e8b2abfd74f' PSYQ_4_1 "${PSYQ_4_1:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_ASMPSX_1=$(find_tool 'ASMPSX.EXE' '48dbf425831d4c7d7086e12ce6ab92c92770ebbea4d2939e0d0f8e8b2abfd74f' PSYQ_4_1 "${PSYQ_4_1:-}") || TOOL_ERR=1
 TOOLOS_ASMPSX_1=win32
-TOOL_DMPSX_2=$(find_tool 'DMPSX.EXE' 'd651d94d7a346d8e723436ce3264a5d3c29f52eb0874e8e4927811c38e8936a9' PSYQ_4_1 "${PSYQ_4_1:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_DMPSX_2=$(find_tool 'DMPSX.EXE' 'd651d94d7a346d8e723436ce3264a5d3c29f52eb0874e8e4927811c38e8936a9' PSYQ_4_1 "${PSYQ_4_1:-}") || TOOL_ERR=1
 TOOLOS_DMPSX_2=dos
-TOOL_LINK_3=$(find_tool 'ld.exe' 'dde2f1c1c93dae8282eb875c12e8c634e737c0d3f61210656b696969115ab9aa' GNU_LD_2_9_1_ECOFF_ALIGN4 "${GNU_LD_2_9_1_ECOFF_ALIGN4:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_LINK_3=$(find_tool 'ld.exe' 'dde2f1c1c93dae8282eb875c12e8c634e737c0d3f61210656b696969115ab9aa' GNU_LD_2_9_1_ECOFF_ALIGN4 "${GNU_LD_2_9_1_ECOFF_ALIGN4:-}") || TOOL_ERR=1
 TOOLOS_LINK_3=win32
-TOOL_CC1_4=$(find_tool 'CC1PSX.EXE' '17b0d9dc6a80b2aaec90f912bb442321ec8bc5cecaf7071f5bd187e1d6525d49' PSYQ_4_1 "${PSYQ_4_1:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_CC1_4=$(find_tool 'CC1PSX.EXE' '17b0d9dc6a80b2aaec90f912bb442321ec8bc5cecaf7071f5bd187e1d6525d49' PSYQ_4_1 "${PSYQ_4_1:-}") || TOOL_ERR=1
 TOOLOS_CC1_4=win32
-TOOL_CC_5=$(find_tool 'cc' 'b4e1567a86ef8bf909ba5cc46052525255c22756fba187d30a6ac04daa12ec4c' IDO "${IDO:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_CC_5=$(find_tool 'cc' 'b4e1567a86ef8bf909ba5cc46052525255c22756fba187d30a6ac04daa12ec4c' IDO "${IDO:-}") || TOOL_ERR=1
 TOOLOS_CC_5=win32
 [ "$TOOL_ERR" = "0" ] || { echo "error: one or more required period tools are missing or mismatched" >&2; exit 1; }
 
@@ -327,8 +355,9 @@ T_LINK="$TOOL_LINK_3"
 T_LINK_OS="$TOOLOS_LINK_3"
 
 eval "PRIMARY_KIT=\${PSYQ_4_1:-}"
+INCLUDE_KIT=''
 SDK_INC=""
-for _root in "$PRIMARY_KIT" ${PSYQ_ROOTS:-}; do
+while IFS= read -r _root; do
     [ -n "$_root" ] && [ -d "$_root" ] || continue
     _root=$(resolve_physical_dir "$_root" 2>/dev/null) || continue
     for _sub in "PSX/INCLUDE" "psx/include" "INCLUDE" "include"; do
@@ -339,8 +368,10 @@ for _root in "$PRIMARY_KIT" ${PSYQ_ROOTS:-}; do
             fi
         fi
     done
-done
-[ -n "$SDK_INC" ] || { echo "error: PSX/INCLUDE not found under $PRIMARY_KIT_VAR" >&2; exit 1; }
+done <<KIT_ROOT_LINES
+$(kit_root_lines "" "$INCLUDE_KIT" "$PRIMARY_KIT")
+KIT_ROOT_LINES
+[ -n "$SDK_INC" ] || { echo "error: PSX/INCLUDE not found in configured SDK roots ($PRIMARY_KIT_VAR)" >&2; exit 1; }
 
 HDR_ERR=0
 while read -r _hsha _hrel; do
@@ -368,7 +399,7 @@ find_kit_lib() {
     _stem="${_file%.*}"
     _listf="$BUILD_DIR/tmp/find_lib.list"
     _wrong=""
-    for _dir in "${PSYQ_4_1:-}" "${GNU_LD_2_9_1_ECOFF_ALIGN4:-}" "${IDO:-}" ${PSYQ_ROOTS:-} "${LIB_DIR:-}"; do
+    while IFS= read -r _dir; do
         [ -n "$_dir" ] && [ -d "$_dir" ] || continue
         _dir=$(resolve_physical_dir "$_dir" 2>/dev/null) || continue
         find "$_dir" -type f \( -iname "$_file" -o -iname "${_stem}.a" -o -iname "${_stem}.lib" \) 2>/dev/null > "$_listf" || true
@@ -381,11 +412,13 @@ find_kit_lib() {
             fi
             _wrong="$_wrong $_cand($_got)"
         done < "$_listf"
-    done
+    done <<KIT_ROOT_LINES
+$(kit_root_lines "${LIB_DIR:-}" "${PSYQ_4_1:-}" "${GNU_LD_2_9_1_ECOFF_ALIGN4:-}" "${IDO:-}")
+KIT_ROOT_LINES
     if [ -n "$_wrong" ]; then
         echo "error: kit library $_file expected sha256 $_want, found mismatched:$_wrong" >&2
     else
-        echo "error: kit library $_file (sha256 $_want) not found (set PSYQ_ROOTS or LIB_DIR)" >&2
+        echo "error: kit library $_file (sha256 $_want) not found (set PSYQ_ROOTS_LINES, PSYQ_ROOTS or LIB_DIR)" >&2
     fi
     return 1
 }
@@ -1065,11 +1098,17 @@ compile_c() {
     _src="$1" _out="$2" _cc1="$3" _cc1os="$4" _cflags="$5" _as="$6" _asos="$7" _div="$8" _pflag="$9"
     shift 9
     _def="$1" _hinc="$2"
+    _lang="-lang-c" _input="in.i"
+    _pp="-D__GNUC__=2 -Dmips -D__mips__ -D__mips -Dpsx -D__psx__ -D__psx -D_PSYQ -D__EXTENSIONS__ -D_MIPSEL -D__CHAR_UNSIGNED__ -D_LANGUAGE_C -DLANGUAGE_C"
+    if [ "${3:-c}" = "cxx" ]; then
+        _lang="-lang-c++" _input="unit.ii" _pp="$R_CXX_PP"
+    fi
     _w="$BUILD_DIR/work"
     _sdir="$(host_path "$(dirname "$_src")")"
     _gflag=$(printf '%s\n' "$_cflags" | awk '{for(i=1;i<=NF;i++) if($i~/^-G[0-9]+$/) print $i}')
     _opt_def=""
     case " $_cflags " in *" -O0 "*) ;; *) _opt_def="-D__OPTIMIZE__" ;; esac
+    [ "${3:-c}" != "cxx" ] || _opt_def=""
     _dflag=""
     [ "$_def" = "-" ] || for _d in $_def; do _dflag="$_dflag -D$_d"; done
     _divflag=""
@@ -1095,20 +1134,18 @@ compile_c() {
                 ;;
         esac
         # shellcheck disable=SC2086
-        run_win32 "$T_CPP" -undef -lang-c \
-            -D__GNUC__=2 -Dmips -D__mips__ -D__mips -Dpsx -D__psx__ -D__psx \
-            -D_PSYQ -D__EXTENSIONS__ -D_MIPSEL -D__CHAR_UNSIGNED__ -D_LANGUAGE_C -DLANGUAGE_C \
-            $_opt_def $_dflag \
+        run_win32 "$T_CPP" -undef "$_lang" \
+            $_pp $_opt_def $_dflag \
             "-I${_sdir}/" "-I${_hinc}/" "-I${H_GEN}/" "-I${H_SDK}/" \
-            "$(host_path "$_src")" "in.i"
+            "$(host_path "$_src")" "$_input"
         case "$_cc1os" in
             external:*)
                 # shellcheck disable=SC2086
-                run_external_tool "$_cc1" "${_cc1os#external:}" -quiet $_cflags "in.i" -o "in.s"
+                run_external_tool "$_cc1" "${_cc1os#external:}" -quiet $_cflags "$_input" -o "in.s"
                 ;;
             *)
                 # shellcheck disable=SC2086
-                run_tool "$_cc1os" "$_cc1" -quiet $_cflags "in.i" -o "in.s"
+                run_tool "$_cc1os" "$_cc1" -quiet $_cflags "$_input" -o "in.s"
                 ;;
         esac
         case "$_asos" in
@@ -1219,6 +1256,7 @@ select_program_recipe() {
     case "$1" in
         *)
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             ;;
     esac
 }
@@ -1228,986 +1266,1232 @@ select_unit_recipe() {
     case "$_upath" in
         'src/crt/ctors.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char -fno-schedule-insns2'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS='-O00'
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/crt/sprintf_cursor.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/crt/exit.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS='-O00'
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/crt/guard.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS='-O00'
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/crt/text_tail.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char -membedded-pic'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/crt/libgcc2.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -G0 -fsigned-char'; R_AS='AS_ASPSX_2_67_WIN32'; R_ASOS='external:aspsx-2.67-win32'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/gpu/ext.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/gpu/ktrans.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/gpu/p00.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/gpu/p01.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/gpu/sys.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/gpu/ext_37.c')
             R_CC1='CC1_GCC_2_6_0_SONY_NEWS'; R_CC1OS='external:gcc-2.6.0-sony-news'; R_CFLAGS='-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float'; R_AS='AS_NEWSOS_AS_2_11'; R_ASOS='external:newsos-as-2.11'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/gpu/prim_37.c')
             R_CC1='CC1_GCC_2_6_0_SONY_NEWS'; R_CC1OS='external:gcc-2.6.0-sony-news'; R_CFLAGS='-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float'; R_AS='AS_NEWSOS_AS_2_11'; R_ASOS='external:newsos-as-2.11'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/gpu/sys_37.c')
             R_CC1='CC1_GCC_2_6_0_SONY_NEWS'; R_CC1OS='external:gcc-2.6.0-sony-news'; R_CFLAGS='-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float'; R_AS='AS_NEWSOS_AS_2_11'; R_ASOS='external:newsos-as-2.11'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/libpad/padcmd.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/libpad/padentry.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/libpad/padif.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/libpad/padmain.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/libpad/padportd.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/libpad/padseqd.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/lib/libpad/waitrc2.c')
             R_CC1='CC1_GCC_2_7_2_SONY_LIB_4X'; R_CC1OS='external:gcc-2.7.2-sony-lib-4x'; R_CFLAGS='-O2 -G0 -fsigned-char -mmips-as -mhard-float'; R_AS='AS_UNIX_MIPS_AS_REORDER'; R_ASOS='external:unix-mips-as-reorder'; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/BOOT/fill_quad.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTEND/add_flat_rect.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/course_block_matrix.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/course_fog_lut.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/common/draw_rect_outline.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/draw_rect_poly.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/license_record.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/parts_check.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/tex_table_load_tims.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/confirm_open.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/draw_filled_rect.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/add_rect_f4.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/clip_poly_ft.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/clip_poly_gouraud.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/common/clip_poly_flat.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/append_page_text.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/auto_load_step_west.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/draw_car_badge.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTEND/font_set_pos.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTEND/mdec_decode_bitstream.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTEND/movie_decode.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/arcade_opponents.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/bitmap_font_text.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/build_euler_basis.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/camera_cycle_car.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/camera_path_sample.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/car_color_group.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/car_half_extents.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/car_loader_tables.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/car_scale_step_delta.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/carinf_manifest.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/cd_read_cancel.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/championship_finish_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/chart_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/tune_setting_ui.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/prize_screens.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/menu_stack_push.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/crt_getcwd.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/crt_strlcpy.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/demo_replay_input.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/draw_car_preview.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/draw_fixed_number_text.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/draw_flat_triangle.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/draw_license_test_badge_eu.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/draw_mixed_kanji_string.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/draw_record_row.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/license_result.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/draw_spaced_text.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/common/vec2_normalize_q12.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/engine_calc_turbo_boost.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/gtmain_car_dbg_rdata.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/gtmain_course_keys_west.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/gtmain_crs_dbg_rdata.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/gtmain_license_classes_jp.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/gtmain_license_tests_jp.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/gtmain_license_titles_jp.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/gtmain_post_font_data.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/gtmain_race_result_labels_jp.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/gtmain_race_tables.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/keyboard_char_slots.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/keyboard_ui.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/license_description.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/license_menu_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/license_records_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/machine_get.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/mc_notice.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/mc_replay_entry_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/mc_replay_list.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/mc_replay_name_input.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/mc_setting_ops.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/mc_setting_load.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/mc_setting_name_init.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/result_screen.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/result_screen_ctrl.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/menu_system_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/meter_point_rotate.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/speed_test_result.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/part_masks.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/pit_menu.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/player_reset.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/race_menu_loop_setup.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/render_menu_model.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/replay_edc.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/setting_save_gear_ratios.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/setting_slider_reset.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/result_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/scroll_menu_sync_previous.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/setup_part_dispatch.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/setup_front_stabilizer.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/setup_invoke_handler.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/tune_icon_menu_reset.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/setup_stabilizer_west.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/setup_suspension.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/short_vector_normalize.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/solve_wheel_suspension.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/time_has_hours.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/tire_temperature_color.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/tune_file.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/tune_pit_menu.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/tune_setting_read.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/tune_write_downforce.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/tuning_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/vs_result_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/car_db_entry.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/cursor_snap.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/init_carinf_subtable.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/load_notices_dat.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/lookup_car_db_entry.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/mc_request_init.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/mdec_vlc_decode.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/measure_text_control.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/menu_font_char_advance_us.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/menu_font_emit_tpage.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/menu_font_kern_advance.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/put_on_part.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/scroll_list_draw_part_row.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMENU/submit_frame.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/arcade_level.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/battle_2p_init_player_cars.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/car_preview_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/carcade_read_maker_step.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/cd_read_stop.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/choice_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/choice_open_first.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/int_math.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/clear_information.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/course_draw_record_row.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/course_movie_frame.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/demo_replay_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/draw_car_stat_bars.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/draw_menu_background.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/draw_text_spaced.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/exit_screen_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/font_draw_text_spaced.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/format_power.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/glyph_cache_flush.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/gtmain_memory_card_jp.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/gtmain_replay_usage_bar_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/gtmain_scroll_menu_jp.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/gtmain_string_truncate_ellipsis.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/gtos_mc_jp.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/gtos_replay_list_jp.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/indexed_font.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/keyboard_grid.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/common/keyboard_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/load_replay.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/machine_image.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/machine_select_enter.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/machine_select_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/maker_select_draw_us.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mc_dialog_draw_line.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mc_dialog_draw_two_lines_west.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mc_draw_notice.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mc_exit_delay_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mc_init_save_header.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mc_prompt_input_eu.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mc_screen.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mc_screen_gtos.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mc_screen_state_west.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mc_setup_current_replay_save.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/mdec_vlc_decode.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/menu_init.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/menu_list_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/menu_pulse_accent_rgb.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/negcon_calib_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/negcon_calib_enter.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/negcon_steer_gauge.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/option_clamp_value.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/option_screen_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/pad_config_input.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/part_masks.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/player_car.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/replay_archive_load.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/replay_dir.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/replay_item_draw_us.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/replay_item_prompt_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/replay_list_input.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/replay_screen_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/replay_size.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/scroll_menu_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/scroll_menu_reset.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/setting_delete_slot.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/setting_name.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/setting_save_list_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/shell_load_arcade2_assets.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/string_truncate_ellipsis_west.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/tune_populate_part_slots.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/common/mc_choice_input.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/common/spu_set_transfer_mode.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/crt_start.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/mc_setting_list.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/pit_menu_assets.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/replay_list_build.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/car_display_render.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/gtmain_car_display.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/machine_select_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/negcon_calib_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/pad_bind_actions.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/replay_list_build.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/setting_list_west.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/setting_load_list.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/license_menu_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/championship_standings_draw.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -fno-strength-reduce -fno-rerun-cse-after-loop -mhard-float -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTMAIN/quick_menu_update.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/GTOS/arcade_mode.c')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -G0 -mmips-as -fsigned-char'; R_AS='gnu-as-2.8.1-ecoff-align4'; R_ASOS=gnu-as; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/engine_sound.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/inst_bank_relocate.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/seq_bank_relocate.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/seq_fade.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/seq_init.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/seq_open.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/seq_play.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/seq_set_master_volume.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/seq_stop.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/seq_update.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/sound_init.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/sound_quit.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/sound_update.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/spu_dma_upload.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/spu_reverb_mode.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/spu_reverb_volume.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/voice_note_to_pitch.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/voice_pan_volume.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/voice_play.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
         'src/sound/voice_stop_all.c')
             R_CC1="$TOOL_CC_5"; R_CC1OS=direct; R_CFLAGS='-non_shared -G 0 -O2 -mips1 -EL'; R_AS=""; R_ASOS=none; R_DIV=yes; R_PFLAG=yes; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             return 0
             ;;
     esac
@@ -2361,6 +2645,13 @@ build_program() {
         if [ -f "$ROOT/$_objsin/${_stem}.c" ]; then
             select_unit_recipe "$_prog" "$_objsin/${_stem}.c"
             compile_c "$ROOT/$_objsin/${_stem}.c" "$_dst" "$R_CC1" "$R_CC1OS" "$R_CFLAGS" "$R_AS" "$R_ASOS" "$R_DIV" "$R_PFLAG" "$_udef" "$_hinc"
+        elif [ -f "$ROOT/$_objsin/${_stem}.cpp" ]; then
+            select_unit_recipe "$_prog" "$_objsin/${_stem}.cpp"
+            if [ -z "$R_CXX" ] || [ "$R_ASOS" != "gnu-as" ]; then
+                echo "error: no pinned GNU C++ recipe for $_prog: $_objsin/${_stem}.cpp" >&2
+                exit 1
+            fi
+            compile_c "$ROOT/$_objsin/${_stem}.cpp" "$_dst" "$R_CXX" "$R_CXXOS" "$R_CXX_FLAGS" "$R_AS" "$R_ASOS" "$R_DIV" "$R_PFLAG" "$_udef" "$_hinc" cxx
         elif [ -f "$ROOT/$_objsin/${_stem}.s" ]; then
             select_unit_recipe "$_prog" "$_objsin/${_stem}.s"
             assemble_s "$ROOT/$_objsin/${_stem}.s" "$_dst" "$R_AS" "$R_ASOS" "$R_CFLAGS" "$R_DIV" "$R_PFLAG" "$_udef" "$_hinc"

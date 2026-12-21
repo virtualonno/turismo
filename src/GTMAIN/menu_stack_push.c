@@ -20,7 +20,7 @@ const char result_course_hifi_highway[16] = "hifi_highway";
 const char result_course_hifi_shortway[16] = "hifi_shortway";
 
 #define MENU_STRIP_PREFIX strip_arcade_course_prefix
-#define MENU_ACTIVE ((struct MenuContext *)g_gtmain_menu_runner_ptr)
+#define MENU_ACTIVE g_gtmain_menu_runner_ptr
 #define MENU_POP menu_stack_pop
 #define MENU_REPLACE void menu_stack_replace
 #include "menu_stack.inc"

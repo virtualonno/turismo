@@ -8,7 +8,6 @@
 #include "linear_curve.h"
 #include "car_speed_limit.h"
 
-extern LinearCurve g_gtmain_aero_drag_curve;
 int curve_eval_i32(LinearCurve *c, int x);
 
 /* Speeds are m/s in q12: 14745 is 3.6 (to km/h) and 1138 its inverse; 25736 is 2 pi. */

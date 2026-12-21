@@ -12,7 +12,7 @@
 #include "gtmain_bmp_font.h"
 #include "gte_inline.h"
 
-typedef struct {
+typedef struct CourseRenderData {
     unsigned char pad_8[8];
     unsigned char *tex;
     CourseBlock *block[1];
@@ -41,7 +41,7 @@ typedef struct CourseCtx {
     unsigned int *pkt;
 } CourseCtx;
 
-typedef struct {
+typedef struct CourseCar {
     char pad_7[0x86];
     unsigned short angle;
 } CourseCar;

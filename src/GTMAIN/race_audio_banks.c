@@ -39,13 +39,13 @@ enum {
 
 /* Speed of sound in per-tick fixed-point units for Doppler pitch = (c_sound + v_cam) / (c_sound + v_car) (Q12). */
 
-typedef struct {
+typedef struct ScratchBuf {
     SVECTOR pos_dir; /* normalized position direction, then camera-rotated direction for pan */
     SVECTOR vel_dir; /* normalized velocity direction */
     DVECTOR dv;
 } ScratchBuf;
 
-typedef struct {
+typedef struct CamAudio {
     unsigned char pad_0[0xbc];
     short mat[16];
     unsigned char pad_1[0xc];
@@ -333,7 +333,7 @@ struct EngineSampleBank *load_engine_audio_bank(struct EngineSampleBank *bank, i
    player's in a 2P battle, when the cars change. */
 
 /* Two instrument bank ids at +0x176 of each 386-byte car record. */
-typedef struct {
+typedef struct CarBankIds {
     unsigned short engine;
     unsigned char pad_2[8];
     unsigned short exhaust;

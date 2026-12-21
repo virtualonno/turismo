@@ -12,7 +12,6 @@
 #include "car_update_time_step.h"
 #include "tire_slip_physics.h"
 
-extern char g_gtmain_car_slots[];
 
 void init_race_cars(void)
 {
@@ -74,7 +73,6 @@ void set_tire_temperature_level(int level)
 
 /* Catch-up boost presets: the boost percentage and the gaps at which it starts and peaks. */
 
-extern unsigned char g_gtmain_catchup_boost_cfg[];
 
 enum {
     CATCHUP_BOOST_LOW = 1,

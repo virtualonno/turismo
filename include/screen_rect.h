@@ -10,10 +10,18 @@ typedef struct ScreenRect {
 } __attribute__((aligned(4))) ScreenRect;
 
 /* 2D signed screen coordinate offset pair. */
-typedef struct {
+typedef struct ScreenOffset {
     short x;
     short y;
 } ScreenOffset;
+
+/* Four-edge screen rectangle (left, top, right, bottom). */
+typedef struct RectEdges {
+    short left;
+    short top;
+    short right;
+    short bottom;
+} RectEdges;
 
 /* Word-aliased 4-short screen rectangle for callers passing int[2] words. */
 typedef union PackedScreenRect {

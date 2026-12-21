@@ -9,7 +9,6 @@
 #if !GT_LOCALE_US
 #include "car_physics.h"
 
-extern int g_gtmain_catchup_boost_max_q12;
 void battle_apply_catchup(CarPhys *other, CarPhys *car, int lap_diff, int pos_diff);
 void car_progress_diff(CarPhys *car0, CarPhys *car1, int *lap_diff, int *progress_diff);
 

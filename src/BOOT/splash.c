@@ -29,7 +29,6 @@ RECT vram_clear_rect = { 0, 0, 640, 512 };
 
 extern unsigned int k_boot_splash_main_gtzip[];
 extern unsigned int k_boot_splash_sub_gtzip[];
-extern char g_boot_ot_buf[0x100];
 #if GT_LOCALE_EU
 extern char k_boot_splash_eu_warning_gtzip[];
 #endif

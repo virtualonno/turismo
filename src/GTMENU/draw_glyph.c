@@ -11,7 +11,6 @@
 #include "glyph_cache_lookup.h"
 #include "glyph_expand_1bpp_4bpp.h"
 
-extern void glyph_rasterize_4bpp(unsigned char *dst, const unsigned short *src, int stride);
 
 void draw_glyph_16(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                    unsigned int xy, unsigned int size)

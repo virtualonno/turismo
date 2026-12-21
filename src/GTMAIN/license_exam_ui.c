@@ -21,9 +21,6 @@ void shade_description_panel(int ot)
     add_tpage_prim((unsigned int *)ot, 0x200);
 }
 
-#if GT_LOCALE_JP
-extern char g_gtmain_jp_license_title_buf[];
-#endif
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
 
@@ -277,7 +274,6 @@ struct LicenseTestInfo *current_license_test(void)
     return (struct LicenseTestInfo *)(test * 24 + (int)k_gtmain_license_test_tables[g_gtmain_active_series_or_license_class]);
 }
 
-extern char g_gtmain_car_slots[];
 void camera_set_mode(void *car, RaceCamera *cam, unsigned int mode);
 
 enum {

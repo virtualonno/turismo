@@ -4,12 +4,12 @@
 #include "gt_crt.h"
 #include "gtos_internal.h"
 
-typedef struct {
+typedef struct SjisPair {
     unsigned char hi;
     unsigned char lo;
 } SjisPair;
 
-typedef struct {
+typedef struct McSaveHeader {
     short magic;
     unsigned char icon_flag;
     unsigned char blocks;

@@ -5,9 +5,8 @@
 #include "kanji_glyph_cache.h"
 #include "gt_render.h"
 #include "glyph_cache_lookup.h"
+#include "ordering_table.h"
 
-extern void glyph_rasterize_4bpp(unsigned char *, const unsigned short *, int);
-extern void *g_gpu_pkt_ptr;
 
 void glyph_cache_draw_kanji(MenuGlyphCache *cache, unsigned short code, P_TAG *ot,
                             unsigned int xy, unsigned int size)

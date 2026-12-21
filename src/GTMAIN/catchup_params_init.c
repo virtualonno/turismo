@@ -2,10 +2,6 @@
 #include "gtmain_internal.h"
 #include "catchup_params_init.h"
 
-extern unsigned char g_gtmain_catchup_boost_cfg[];
-#if GT_LOCALE_WEST
-extern int g_gtmain_ai_handicap_global_scale;
-#endif
 
 asm(".extern g_gtmain_ai_base_handicap_q12, 4");
 

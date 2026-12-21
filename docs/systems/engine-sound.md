@@ -12,7 +12,20 @@ To avoid clicks across RPM transitions, `engine_sound_update` (`src/sound/engine
 
 ## Two-voice crossfader (`src/sound/engine_sound.c`)
 
-Each car holds two engine-layer state blocks (`eng1` at `car + 0x848` and `eng2` at `car + 0x870`; `"ENGN"` headers carry no text labels identifying them as intake vs exhaust). `engine_sound_update` reads each block as `struct EngineUpdateState` pointing to `struct EngineUpdateEntry` bands (`div`, `min`, `max`, `vol`, `mul`, `spu_addr`), while the pitch and volume helpers use matching local views (`struct EnginePitchState`, `struct EngineVolumeState`). Each layer drives up to two SPU voices (`ch[0]`, `ch[1]`):
+```mermaid
+flowchart LR
+    SCAN["engine_sound_update(EngineSoundState): RPM floor (≥ 200 JP/US), scan EngineSampleEntry bands [min..max] vs inter-band gaps"]
+    SWAP["Continuity swap: if ch[0].idx == ch[1].cur_idx or ch[1].idx == ch[0].cur_idx, swap ch[0].idx and ch[1].idx so active SPU voice stays live"]
+    LIVE{"Slot idx == cur_idx and handle ≥ 0?"}
+    UPD["Surviving voice: engine_sound_set_pitch & gt_sin_tbl equal-power engine_sound_set_volume (JP/US slew clamps) → voice_set_pitch / voice_set_volume"]
+    REP["Changed slot: voice_key_off + voice_release → ssa = spu_addr / 8, ADSR 0x0003000F (JP/US) / 0x0007000F (EU) → voice_play"]
+
+    SCAN --> SWAP --> LIVE
+    LIVE -->|"Yes"| UPD
+    LIVE -->|"No"| REP
+```
+
+Each car holds two engine-layer state blocks (`eng1` at `car + 0x848` and `eng2` at `car + 0x870`; `"ENGN"` headers carry no text labels identifying them as intake vs exhaust). `engine_sound_update`, `engine_sound_set_pitch`, and `engine_sound_set_volume` read each block as `struct EngineSoundState` (`include/gt_sound.h`) pointing to `struct EngineSampleEntry` bands (`div`, `min`, `max`, `vol`, `mul`, `spu_addr`). Each layer drives up to two SPU voices (`ch[0]`, `ch[1]`):
 
 1. RPM floor and band scan: Japan and North America clamp `rpm` to at least 200; Europe omits the floor. Walking `s->eng[0..s->count-1]`, an RPM inside a band (`rpm >= cur->min && rpm <= cur->max`) assigns that single band to `ch[0]` (`ch[1].idx = -1`), while an RPM inside a gap (`rpm > prev->max && rpm < cur->min`) assigns the lower band (`i - 1`) to `ch[0]` and the upper band (`i`) to `ch[1]`.
 2. Continuity swap: if either newly chosen band matches the opposite slot's `cur_idx`, the routine swaps `ch[0].idx` and `ch[1].idx` so the live SPU voice keeps playing uninterrupted.

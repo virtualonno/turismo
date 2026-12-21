@@ -2,13 +2,13 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "gtmenu_internal.h"
+#include "menu_font.h"
 
 #ifndef offsetof
 #define offsetof(type, member) ((unsigned long)&((type *)0)->member)
 #endif
-#include "menu_font.h"
 #include "font_glyph.h"
-#include "gtmenu_internal.h"
 #include <strings.h>
 #include "gt_render.h"
 #include "menu_font_draw_char.h"
@@ -63,7 +63,7 @@ int menu_font_draw_char(int ch)
     return 0;
 }
 
-extern short g_gtmenu_ascii_font_id, g_gtmenu_ascii_font_cursor_x;
+extern short g_gtmenu_ascii_font_cursor_x;
 
 int menu_font_draw_amount_char(char ch)
 {
@@ -132,7 +132,6 @@ int menu_font_draw_amount_char(char ch)
     font->cursor = cursor + advance;
     return 0;
 }
-extern MenuFont g_gtmenu_kanji_font_state;
 extern unsigned short g_gtmenu_ascii_font_base_clut;
 extern unsigned char k_gtmenu_font2_kern_rows[];
 

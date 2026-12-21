@@ -67,4 +67,93 @@ int clip_poly_ft(ClipPolyCtx *ctx);
 int clip_poly_g(ClipPolyCtx *ctx);
 int clip_poly_gt(ClipPolyCtx *ctx);
 
+typedef struct ClipPolyFT4 {
+    unsigned int tag;
+    unsigned int rgb;
+    unsigned int sxy0;
+    unsigned char u0, v0;
+    unsigned short clut;
+    unsigned int sxy1;
+    unsigned char u1, v1;
+    unsigned short tpage;
+    unsigned int sxy2;
+    unsigned char u2, v2;
+    unsigned short uv2_pad;
+    unsigned int sxy3;
+    unsigned char u3, v3;
+    unsigned short uv3_pad;
+} ClipPolyFT4;
+
+typedef struct ClipPolyFT3 {
+    unsigned int tag;
+    unsigned int rgb;
+    unsigned int sxy0;
+    unsigned char u0, v0;
+    unsigned short clut;
+    unsigned int sxy1;
+    unsigned char u1, v1;
+    unsigned short tpage;
+    unsigned int sxy2;
+    unsigned char u2, v2;
+    unsigned short uv2_pad;
+} ClipPolyFT3;
+
+typedef struct ClipPolyG4 {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int sxy0;
+    unsigned int rgb1;
+    unsigned int sxy1;
+    unsigned int rgb2;
+    unsigned int sxy2;
+    unsigned int rgb3;
+    unsigned int sxy3;
+} ClipPolyG4;
+
+typedef struct ClipPolyG3 {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int sxy0;
+    unsigned int rgb1;
+    unsigned int sxy1;
+    unsigned int rgb2;
+    unsigned int sxy2;
+} ClipPolyG3;
+
+typedef struct ClipPolyGT4 {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int sxy0;
+    unsigned char u0, v0;
+    unsigned short clut;
+    unsigned int rgb1;
+    unsigned int sxy1;
+    unsigned char u1, v1;
+    unsigned short tpage;
+    unsigned int rgb2;
+    unsigned int sxy2;
+    unsigned char u2, v2;
+    unsigned short uv2_pad;
+    unsigned int rgb3;
+    unsigned int sxy3;
+    unsigned char u3, v3;
+    unsigned short uv3_pad;
+} ClipPolyGT4;
+
+typedef struct ClipPolyGT3 {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int sxy0;
+    unsigned char u0, v0;
+    unsigned short clut;
+    unsigned int rgb1;
+    unsigned int sxy1;
+    unsigned char u1, v1;
+    unsigned short tpage;
+    unsigned int rgb2;
+    unsigned int sxy2;
+    unsigned char u2, v2;
+    unsigned short uv2_pad;
+} ClipPolyGT3;
+
 #endif

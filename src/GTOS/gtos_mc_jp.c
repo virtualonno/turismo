@@ -11,25 +11,6 @@
 #include "memory_card_state.h"
 
 const char k_gtos_mc_prompt_empty_hdr_jp[8] = "";
-#ifndef GTOS_MC_JOINED
-extern char k_gtos_mc_jp_str_slot1[];
-extern char k_gtos_mc_jp_str_slot2[];
-extern char k_gtos_mc_jp_str_slot_change[];
-extern char k_gtos_mc_jp_str_exit[];
-extern char k_gtos_mc_jp_str_yes[];
-extern char k_gtos_mc_jp_str_no[];
-extern char k_gtos_mc_jp_str_mc_slot1[];
-extern char k_gtos_mc_jp_str_mc_slot2[];
-extern char k_gtos_mc_jp_str_select_other_slot[];
-extern char k_gtos_mc_jp_str_format_action[];
-extern char k_gtos_mc_jp_str_retry_save[];
-extern char k_gtos_mc_jp_str_cancel[];
-extern char k_gtos_mc_jp_str_load_action[];
-extern char k_gtos_mc_jp_str_retry_load[];
-extern char k_gtos_mc_jp_str_finish[];
-extern char k_gtos_mc_jp_str_retry[];
-extern char k_gtos_mc_jp_str_overwrite[];
-#endif
 
 static struct GTScreenDescriptor s_mc_screen_desc = {
     0x200, k_gtmain_mc_save_game_label, mc_screen_update, mc_screen_draw,

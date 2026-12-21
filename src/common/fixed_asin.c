@@ -68,9 +68,11 @@ int fixed_atan2(int x, int y)
     }
     {
         int idx = oct << 1;
+        const short *off_entry;
 
         tbl = k_atan_q12_table;
-        off = *(short *)((char *)k_atan2_octant_offset + idx);
+        off_entry = (const short *)((const char *)k_atan2_octant_offset + idx);
+        off = *off_entry;
         xmask = k_atan2_octant_xor[oct];
         MIPS_MFLO(q);
         v = tbl[q];

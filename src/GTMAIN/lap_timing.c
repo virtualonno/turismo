@@ -211,7 +211,6 @@ void clear_distance_checkpoint_times(void)
     crt_memset((int)g_gtmain_dist_checkpoint_times, 0, 0x14);
 }
 
-extern char g_gtmain_car_slots[];
 struct CarPhys;
 void car_mark_finished(struct CarPhys *car);
 

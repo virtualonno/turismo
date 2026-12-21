@@ -9,6 +9,7 @@
 #include "race_font.h"
 #include "format_race_time.h"
 #include "result_screen_ctrl.h"
+#include "gtmain_internal.h"
 #if GT_LOCALE_JP
 extern char k_gtmain_str_result[];
 extern char k_gtmain_str_you_get_new_record[];
@@ -17,18 +18,10 @@ extern char k_gtmain_str_lap_time[];
 extern char k_gtmain_str_ranking[];
 extern char k_gtmain_str_out_of_ranking[];
 extern char k_gtmain_fmt_rank_th[];
-extern char k_gtmain_str_ordinal_1st[];
-extern char k_gtmain_str_ordinal_2nd[];
-extern char k_gtmain_str_ordinal_3rd[];
 #endif
 
 extern struct GTScreenDescriptor result_screen;
 asm("\t.extern\tresult_screen, 28\n");
-extern unsigned char current_course;
-extern short g_gtmain_player_car_ids[];
-#if GT_LOCALE_WEST
-extern char g_gtmain_str_results_title[];
-#endif
 
 void result_start_music(int mode);
 char *strip_arcade_course_prefix(char *name);
@@ -36,12 +29,6 @@ int car_name_by_index(int car_index);
 int course_name_by_index(int course_index);
 
 #if GT_LOCALE_WEST
-extern char g_gtmain_str_ordinal_1st_base[];
-extern char g_gear_label_1[];
-extern char g_gear_label_2[];
-extern char g_gear_label_3[];
-extern char g_gear_label_4[];
-extern char g_gear_label_5[];
 char *g_gtmain_west_rank_ordinal_ptrs[6] = {
     g_gtmain_str_ordinal_1st_base, g_gear_label_1, g_gear_label_2, g_gear_label_3, g_gear_label_4, g_gear_label_5,
 };

@@ -5,7 +5,6 @@
 #include "menu_pulse_accent_rgb.h"
 #include "menu_setup_ot_buffers.h"
 
-extern KeyRepeat g_key_repeat_default;
 void kanji_cache_flush(void);
 void disp_init_mode(int flags);
 void disp_set_vsync(int);

@@ -49,6 +49,20 @@ typedef struct BitmapFontState {
 
 extern BitmapFontState g_gtos_font_state;
 extern BitmapFontState g_gtmain_font_state;
+extern GlyphInfo font0_glyphs[];
+extern GlyphInfo font1_glyphs[];
+extern GlyphInfo font2_glyphs[];
+extern GlyphInfo font3_glyphs[];
+extern int g_gtmain_eu_font_glyph_spacing;
+extern int g_gtmain_us_font_glyph_spacing;
+extern int g_gtos_eu_font_glyph_spacing;
+extern int g_gtos_us_font_glyph_spacing;
+
+void font_set_face(int font);
+void font_set_mode(int mode);
+void font_set_tint(unsigned int rgb);
+int font_string_width(int font, char *s);
+void font_print_string(void *ot, int x, int y, const char *text);
 
 /* Bitfield-packed font atlas header initialized when uploading a 64x256 sheet. */
 typedef struct BitmapFontAtlas {

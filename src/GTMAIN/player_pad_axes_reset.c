@@ -58,18 +58,18 @@ void init_player_pads(void)
     p2->port = g_gtmain_p2_controller_port;
 }
 
-typedef struct {
+typedef struct PadRawPacket {
     unsigned char header[4];
     unsigned char axes[16];
 } PadRawPacket;
 
-typedef struct {
+typedef struct SteerCalibration {
     unsigned char center;
     unsigned char deadzone;
     unsigned char range;
 } SteerCalibration;
 
-typedef struct {
+typedef struct PedalCalibration {
     unsigned char min;
     unsigned char max;
 } PedalCalibration;
@@ -96,7 +96,7 @@ static int scale_analog_pedal(int axis_cfg, PlayerPad *pad, PadRawPacket *raw_pk
     return value;
 }
 
-typedef struct {
+typedef struct PadButtonMap {
     unsigned char rear_view;
     unsigned char change_view;
     unsigned char steer;

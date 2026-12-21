@@ -27,4 +27,23 @@ extern char k_gtos_jp_opt_vibration_label[28];
 extern char k_gtos_str_single_race_jp[12];
 extern char k_gtos_str_time_attack_jp[12];
 
+extern char g_gtos_cup_s_0[];
+extern char g_gtos_cup_s_1[];
+extern char g_gtos_cup_s_2[];
+extern char g_gtos_cup_s_3[];
+extern char g_gtos_cup_s_4[];
+extern char g_gtos_cup_s_5[];
+extern char g_gtos_cup_s_6[];
+extern char g_gtos_cup_s_7[];
+extern char g_gtos_cup_s_8[];
+extern char g_gtos_cup_s_9[];
+extern char g_gtos_cup_s_11[];
+extern char g_gtos_cup_s_12[];
+extern char g_gtos_cup_s_13[];
+extern char g_gtos_cup_s_14[];
+extern char g_gtos_cup_s_15[];
+extern char g_gtos_cup_s_16[];
+extern char g_gtos_cup_s_17[];
+extern char g_gtos_cup_s_18[];
+
 #endif

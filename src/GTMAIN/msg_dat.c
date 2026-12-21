@@ -1,8 +1,7 @@
 #include "archive_io.h"
+#include "gtmain_internal.h"
 
 extern char g_gtmain_loc_string_block[];
-extern char g_gtmain_eu_hud_locale_text_bank[];
-extern int g_gtmain_eu_language_index;
 extern char g_gtmain_eu_session_settings[];
 extern char g_gtmain_eu_license_desc_table[];
 

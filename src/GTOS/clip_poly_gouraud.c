@@ -3,64 +3,6 @@
 
 #include "clip_poly_ctx.h"
 
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int sxy0;
-    unsigned int rgb1;
-    unsigned int sxy1;
-    unsigned int rgb2;
-    unsigned int sxy2;
-    unsigned int rgb3;
-    unsigned int sxy3;
-} ClipPolyG4;
-
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int sxy0;
-    unsigned int rgb1;
-    unsigned int sxy1;
-    unsigned int rgb2;
-    unsigned int sxy2;
-} ClipPolyG3;
-
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int sxy0;
-    unsigned char u0, v0;
-    unsigned short clut;
-    unsigned int rgb1;
-    unsigned int sxy1;
-    unsigned char u1, v1;
-    unsigned short tpage;
-    unsigned int rgb2;
-    unsigned int sxy2;
-    unsigned char u2, v2;
-    unsigned short uv2_pad;
-    unsigned int rgb3;
-    unsigned int sxy3;
-    unsigned char u3, v3;
-    unsigned short uv3_pad;
-} ClipPolyGT4;
-
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int sxy0;
-    unsigned char u0, v0;
-    unsigned short clut;
-    unsigned int rgb1;
-    unsigned int sxy1;
-    unsigned char u1, v1;
-    unsigned short tpage;
-    unsigned int rgb2;
-    unsigned int sxy2;
-    unsigned char u2, v2;
-    unsigned short uv2_pad;
-} ClipPolyGT3;
-
 int clip_poly_g(ClipPolyCtx *ctx)
 {
     int sh_n_code;
@@ -119,8 +61,9 @@ int clip_poly_g(ClipPolyCtx *ctx)
         GTE_MFC2(9, dl);
         GTE_MFC2(10, sh_dr_tail);
         vz -= near_z;
-        /* kept: unused zero input triggers the dead move $25, $0 emitted before LCV0 */
-        __asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));
+        /* kept: empty zero-input barrier triggers the dead move $25, $0 emitted before LCV0 */
+        __asm__ volatile ("" : : "r"(0));
+        GTE_LCV0();
 
         code = (unsigned int)vz >> 31;
         vp->dist[0] = vz;
@@ -510,8 +453,9 @@ int clip_poly_gt(ClipPolyCtx *ctx)
         GTE_MFC2(9, dl);
         GTE_MFC2(10, dr);
         vz -= near_z;
-        /* kept: unused zero input triggers the dead move $25, $0 emitted before LCV0 */
-        __asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));
+        /* kept: empty zero-input barrier triggers the dead move $25, $0 emitted before LCV0 */
+        __asm__ volatile ("" : : "r"(0));
+        GTE_LCV0();
 
         code = (unsigned int)vz >> 31;
         vp->dist[0] = vz;

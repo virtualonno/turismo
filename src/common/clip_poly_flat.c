@@ -60,8 +60,9 @@ int clip_poly_flat(ClipPolyCtx *ctx)
         GTE_MFC2(9, dl);
         GTE_MFC2(10, dr);
         vz -= near_z;
-        /* kept: unused zero input triggers the dead move $25, $0 emitted before LCV0 */
-        __asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));
+        /* kept: empty zero-input barrier triggers the dead move $25, $0 emitted before LCV0 */
+        __asm__ volatile ("" : : "r"(0));
+        GTE_LCV0();
 
         code = (unsigned int)vz >> 31;
         vp->dist[0] = vz;
@@ -170,8 +171,9 @@ int clip_poly_flat(ClipPolyCtx *ctx)
                             GTE_RTPS();
 
                             GTE_CTC2(8, w0);
-                            /* kept: balance global-alloc priority so v1 beats ctx ($a3 vs $t0) */
-                            __asm__ volatile ("ctc2 %0, $10" : : "r"(w1), "r"(vert1));
+                            GTE_CTC2(10, w1);
+                            /* kept: empty barrier balances global-alloc priority so vert0/vert1 beat ctx ($a2/$a3 vs $t0) */
+                            __asm__ volatile ("" : : "r"(vert0), "r"(vert1), "r"(vert1));
                             w0 &= 0xffff0000;
                             w1 &= 0xffff;
                             w0 |= w1;

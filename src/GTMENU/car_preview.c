@@ -7,7 +7,6 @@
 #include "car_file_slots.h"
 #include "gtmenu_car_preview.h"
 
-extern CarModelLoadEntry g_gtmenu_car_preview_slots[16];
 extern char g_gtmenu_car_model_mem_buf[];
 
 static void load_car_preview_slots(int car_index, int load_flags)

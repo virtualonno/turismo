@@ -7,10 +7,11 @@
 
 #if GT_PROG_GTEND
 #define DISPLAY_STATE g_gtend_disp
+#define PRIM_BUF_SELECT prim_buf_select
 void prim_buf_select(int idx);
 #else
 #define DISPLAY_STATE g_boot_disp
-#define prim_buf_select prim_buf_reset
+#define PRIM_BUF_SELECT prim_buf_reset
 void prim_buf_reset(int idx);
 #endif
 
@@ -25,7 +26,7 @@ void disp_reset_prim_buf(int back)
     } else {
         idx = ds->back;
     }
-    prim_buf_select(idx);
+    PRIM_BUF_SELECT(idx);
 }
 
 /* A flip can wait for no blanks, the next blank, or a specified count. */

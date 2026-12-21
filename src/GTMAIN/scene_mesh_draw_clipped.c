@@ -10,42 +10,6 @@
 
 #include "clip_poly_ctx.h"
 
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int xy0;
-    unsigned int rgb1;
-    unsigned int xy1;
-    unsigned int rgb2;
-    unsigned int xy2;
-    unsigned int rgb3;
-    unsigned int xy3;
-} GpuPolyG4;
-
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int xy0;
-    unsigned int uv0;
-    unsigned int xy1;
-    unsigned int uv1;
-    unsigned int xy2;
-    unsigned int uv2;
-} ClipGpuPolyFT3;
-
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int xy0;
-    unsigned int uv0;
-    unsigned int xy1;
-    unsigned int uv1;
-    unsigned int xy2;
-    unsigned int uv2;
-    unsigned int xy3;
-    unsigned int uv3;
-} ClipGpuPolyFT4;
-
 #define SMC_CFC2_FLAG(dst) GTE_GET_FLAG(dst)
 
 static inline int smc_ld_v0_rd_opz(unsigned int w0, unsigned int w1)
@@ -72,7 +36,7 @@ static inline void smc_ld_rgb_ir0(const void *rgb, int ir0)
 }
 
 #define SMC_SWC2_AFTER(reg, mem, dep) \
-    __asm__ ("swc2 $" #reg ", %0" : "=m"(mem) : "r"(dep))
+    { __asm__ volatile ("" : : "r"(dep)); __asm__ ("swc2 $" #reg ", %0" : "=m"(mem)); }
 
 static inline void smc_ld_rgb_fifo(unsigned int c1, unsigned int c2, unsigned int c3)
 {

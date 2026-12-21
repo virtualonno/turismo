@@ -19,7 +19,7 @@
 
 /* Draws a page's node list into the ordering table, each node by its type. */
 
-typedef struct {
+typedef struct PagePrevDrawnNode {
     int *prev;
 } PagePrevDrawnNode;
 
@@ -65,7 +65,6 @@ void draw_page_nodes(void *ot, PageNode **head)
     }
 }
 
-extern PageLayout g_gtmenu_page_layout;
 
 void reset_page_layout(void)
 {
@@ -186,7 +185,7 @@ void load_archive_image(int archive, int index, int x, int y, int w, int h)
 
 /* Loads a page background: an archive's CLUT and six tiles into VRAM, then sets the background texture. */
 
-typedef struct {
+typedef struct BgTileField {
     short value;
     short stride_pair;
 } BgTileField;

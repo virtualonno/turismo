@@ -4,6 +4,8 @@
 #include "system_dat.h"
 #include "heap.h"
 #include <sys/types.h>
+#include "gtos_internal.h"
+#include "gtos_state.h"
 #if GT_LOCALE_WEST
 #include <stdio.h>
 #endif
@@ -14,7 +16,6 @@
 #include <libgpu.h>
 #include <libpress.h>
 #include "callback.h"
-#include "gtos_state.h"
 #include "fade_draw.h"
 #include "load_sfx_bank.h"
 #include "opening_movie.h"
@@ -35,11 +36,7 @@ static const char s_system_dat[] = "system.dat";
 #else
 const char s_system_dat[] = "system.dat";
 #endif
-extern short cd_audio_volume;
 static VSyncNode sound_node;
-extern GtosSpuState gtos_state;
-extern char g_gtos_exec_launch_kind;
-extern signed char g_gtos_exec_arcade_mode;
 
 struct PadConfig;
 #if GT_LOCALE_WEST

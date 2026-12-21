@@ -11,13 +11,11 @@ void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int
 
 #if GT_LOCALE_WEST
 #if GT_LOCALE_US
-extern TextureSprite g_gtos_arcade_maker_sprites_us[12];
 #define MAKER_SCROLL_MENU g_gtos_maker_scroll_menu_us
 #define MAKER_SPRITES     g_gtos_arcade_maker_sprites_us
 #define MAKER_LANG        g_gtos_us_selected_language
 #else
 extern struct ScrollMenu g_gtos_maker_scroll_menu_eu;
-extern TextureSprite g_gtos_arcade_maker_sprites_eu[];
 #define MAKER_SCROLL_MENU g_gtos_maker_scroll_menu_eu
 #define MAKER_SPRITES     g_gtos_arcade_maker_sprites_eu
 #define MAKER_LANG        g_gtos_eu_selected_language

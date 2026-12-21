@@ -7,7 +7,6 @@
 
 #if GT_LOCALE_WEST
 extern char g_gtmain_str_enter_your_name[];
-extern char g_gtmain_str_menu_records[];
 int license_acquired_update(void);
 int license_acquired_draw(int xbuf, int x, int y, int unused, int brightness);
 int license_acquired_init(void);

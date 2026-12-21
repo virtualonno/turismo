@@ -10,7 +10,6 @@ typedef struct {
     unsigned char counts[16];
 } ControllerPortPollState;
 
-extern unsigned char g_gtmenu_pad_latched_buf[];
 int pad_scan_ports(PadMgr *mgr);
 
 unsigned int pad_poll_all(void)

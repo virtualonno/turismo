@@ -90,23 +90,25 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
 
 /* Applies the game mode's race rules: catch-up boost and the tire temperature level. */
 #if GT_LOCALE_US
-#define g_gtmain_session_settings g_gtmain_us_session_settings
+#define SESSION_SETTINGS g_gtmain_us_session_settings
 #elif GT_LOCALE_EU
-#define g_gtmain_session_settings g_gtmain_eu_session_settings
+#define SESSION_SETTINGS g_gtmain_eu_session_settings
+#else
+#define SESSION_SETTINGS g_gtmain_session_settings
 #endif
 
-extern char g_gtmain_session_settings[];
+extern char SESSION_SETTINGS[];
 
 void apply_game_mode_settings(void)
 {
 #if GT_LOCALE_WEST
     int volume = 100;
-    if ((unsigned char)g_gtmain_session_settings[0] == 1) {
+    if ((unsigned char)SESSION_SETTINGS[0] == 1) {
         volume = 125;
     }
     set_catchup_base_scale(volume);
 #endif
-    switch ((unsigned char)g_gtmain_session_settings[1]) {
+    switch ((unsigned char)SESSION_SETTINGS[1]) {
     case 4:
         catchup_params_init(0);
         set_tire_temperature_level(0);

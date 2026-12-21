@@ -18,7 +18,6 @@
 #include "page_link_rects.h"
 #include "upload_tim_block.h"
 
-extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
 int page_align_x(int w)
 {
@@ -243,7 +242,7 @@ int find_link_area_group(int group_name)
     return group;
 }
 
-typedef struct {
+typedef struct PageTilePkt {
     unsigned char tag_lo[3];
     unsigned char len;
     unsigned int color;
@@ -271,7 +270,6 @@ void draw_page_rect(unsigned int *ot, unsigned int color, PageRect r)
     p->h = r.h;
 }
 
-extern PageLayout g_gtmenu_page_layout;
 
 
 PageCursorPoint load_page_tim_tex(ImgNode *node, int clut_xy, int img_xy)
@@ -320,7 +318,7 @@ PageCursorPoint load_page_tim_tex(ImgNode *node, int clut_xy, int img_xy)
     return dim;
 }
 
-typedef struct {
+typedef struct VramAlloc {
     unsigned short img_x;
     unsigned short img_y;
     unsigned short clut_x;

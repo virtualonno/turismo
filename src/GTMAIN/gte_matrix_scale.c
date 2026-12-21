@@ -6,11 +6,11 @@
 #include "psx_intrinsics.h"
 #include "gte_matrix_scale.h"
 
-typedef struct {
+typedef struct MatrixWords {
     int w[5];
 } MatrixWords;
 
-typedef struct {
+typedef struct ScaleWords {
     int xy;
     int z;
 } ScaleWords;

@@ -2,13 +2,13 @@
 #include "screen_rect.h"
 #include "gtos_internal.h"
 
-typedef struct {
+typedef struct McSlot {
     char pad_0[0x22];
     unsigned short sectors;
     char pad_1[0x10];
 } McSlot;
 
-typedef struct {
+typedef struct McInfo {
     unsigned char file_count;
     unsigned char pad_2[1];
     unsigned short used_sectors;

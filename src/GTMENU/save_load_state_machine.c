@@ -15,16 +15,16 @@
 #include "flush_menu_frames.h"
 #include "save_pack_buf.h"
 
-typedef struct {
+typedef struct SaveLoadBoxHalf {
     int top_left, bottom_right;
 } SaveLoadBoxHalf;
 
-typedef struct {
+typedef struct SaveLoadBoxPair {
     SaveLoadBoxHalf lo;
     SaveLoadBoxHalf hi;
 } SaveLoadBoxPair;
 
-typedef struct {
+typedef struct SaveLoadPageEntry {
     char *name;
     SaveLoadBoxPair *rect;
 } SaveLoadPageEntry;

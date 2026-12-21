@@ -14,7 +14,6 @@
 #include "page_cursor_draw.h"
 #include "page_elements.h"
 
-extern PageLayout g_gtmenu_page_layout;
 
 
 void draw_page_table(void *ot, PageTable **table_p)
@@ -96,14 +95,13 @@ void draw_page_table(void *ot, PageTable **table_p)
 /* Draws a page box once: a grey (or, with flag 0x1000000, black) tile of the box's
    size centred between the margins on its own line, moving the cursor below it. */
 
-typedef struct {
+typedef struct TileRect {
     u_long tag;
     u_long rgbc;
     short x0, y0;
     short w, h;
 } TileRect;
 
-extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
 void draw_page_box(u_long *ot, PageBox *box)
 {
@@ -144,7 +142,7 @@ void draw_page_box(u_long *ot, PageBox *box)
     p->h = r.h;
 }
 
-typedef struct {
+typedef struct PageFontDimensions {
     unsigned short w;
     unsigned short h;
 } PageFontDimensions;

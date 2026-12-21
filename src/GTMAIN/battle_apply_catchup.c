@@ -6,9 +6,6 @@
 #include "gtmain_internal.h"
 #include "catchup_params_init.h"
 
-#if GT_LOCALE_WEST
-extern int g_gtmain_ai_handicap_global_scale;
-#endif
 
 void battle_apply_catchup(CarPhys *other, CarPhys *car, int lap_diff, int pos_diff)
 {

@@ -6,6 +6,7 @@
 #include "kanji_enable.h"
 #include "menu_stack_push.h"
 #include "prize_screens.h"
+#include "kanji_glyph_cache.h"
 
 void menu_slide_start(signed char slide);
 
@@ -142,7 +143,6 @@ int menu_screen_noop(void)
    after each flip while kanji text is enabled. */
 
 extern short kanji_cache_rect[4];
-extern char g_gtmain_shared_kanji_cache[0x830];
 asm("\t.extern\tg_gtmain_shared_kanji_cache, 0x830\n");
 
 void kanji_cache_flush(void)

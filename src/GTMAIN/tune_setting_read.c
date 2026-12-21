@@ -6,7 +6,10 @@
 #include "scroll_menu.h"
 #include "gt_screen_descriptor.h"
 #include "race_font.h"
+#include "part_table.h"
 #include "tune_setting_read.h"
+#include "mc_screen_state.h"
+#include "ordering_table.h"
 /* Setup screen: runs the load routine of a category's setting. */
 
 
@@ -62,7 +65,6 @@ void tune_car_info_init(void)
     printf((int)"car information address ok.\n");
 }
 
-extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
 void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 static void tune_number_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
@@ -72,8 +74,6 @@ static void tune_number_sprite_draw(int ot, int x, int y, int sprite_idx, int co
     add_sprite_prim(ot, xy, s->uvclut, s->wh, color);
 }
 
-extern struct TuneSpriteEntry g_gtmain_frontend_icon_sprites[];
-extern void *add_tpage_prim(void *ot, unsigned short tpage);
 
 void tune_value_sprites_draw(unsigned int *ot, int x, int y, int shade, int value, int places, int icon)
 {
@@ -272,29 +272,21 @@ void tune_help_text_draw(int ot, int text, int x, int y, int shade)
 }
 
 #if GT_LOCALE_JP
-extern char k_gtmain_str_pit_start_qualify[];
 extern char k_gtmain_str_machine_setting[];
 extern char k_gtmain_str_pit_test_run[];
-extern char k_gtmain_pit_str_entry_list[];
-extern char g_rpl_lbl_4[];
 extern char k_gtmain_pit_str_set_up[];
 extern char k_gtmain_pit_str_change_parts[];
 extern char k_gtmain_pit_str_save_setting[];
 extern char k_gtmain_pit_str_load_setting[];
-extern char k_gtmain_jp_help_start_qualify[];
 extern char k_gtmain_jp_help_pit_setting[];
 extern char k_gtmain_jp_help_test_run[];
-extern char k_gtmain_jp_help_entry_list[];
-extern char k_gtmain_jp_help_exit_race[];
 extern char k_gtmain_jp_help_setup[];
 extern char k_gtmain_jp_help_change_parts[];
 extern char k_gtmain_jp_help_save_setting[];
 extern char k_gtmain_jp_help_load_setting[];
 extern char k_gtmain_jp_help_setting_return[];
-extern char k_gtmain_jp_qualify_pit_title[];
 #else
-extern char k_gtmain_mc_files_free_fmt[], g_rpl_lbl_4[], g_gtmain_pitmenu_locale_text_bank[];
-extern char k_gt_tune_desc_default_parts[], k_gtmain_mc_load_setting_title[];
+extern char k_gtmain_mc_load_setting_title[];
 #endif
 
 #if GT_LOCALE_WEST
@@ -354,9 +346,6 @@ asm("\t.globl g_gtmain_tune_file_return_label_ptr\ng_gtmain_tune_file_return_lab
 asm("\t.globl g_gtmain_tune_file_menu_cursor\ng_gtmain_tune_file_menu_cursor = tune_file_menu + 1\n");
 asm("\t.globl g_gtmain_pit_screen_title_ptr\ng_gtmain_pit_screen_title_ptr = tune_pit_screen + 4\n");
 
-#if GT_LOCALE_JP
-extern char k_gtmain_replay_str_test_course[];
-#endif
 /* Draws the first car's name and the course name as two centred text lines. */
 
 

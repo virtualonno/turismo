@@ -9,12 +9,12 @@ static int g_gtmenu_img_arc_toc_ptr;
 static int g_gtmenu_img_arc_base_lba;
 static MenuResourceNames g_gtmenu_img_name_index;
 #if GT_LOCALE_WEST
-static struct { int header; int reserved; } image_archive;
+static struct MenuImgArchiveHandle { int header; int reserved; } image_archive;
 #endif
 static int g_gtmenu_seq_arc_base_ptr;
-static union {
+static union MenuSeqNameIndex {
     ResourceNameIndex index;
-    struct { int count, unused; char *lines[30]; } storage;
+    struct MenuSeqNameStorage { int count, unused; char *lines[30]; } storage;
 } g_gtmenu_seq_name_index;
 
 void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);

@@ -23,4 +23,6 @@ typedef struct KbState {
     signed char row;
 } KbState;
 
+extern char g_gtmain_kb_measure_char_buf[4];
+
 #endif

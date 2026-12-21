@@ -7,6 +7,7 @@
 #include "card_lists.h"
 #include "menu_input.h"
 #include "gtmain_internal.h"
+#include "mc_screen_state.h"
 
 struct ScrollMenu g_gtmain_mc_setting_list_menu = { 0, 0, 0, 4, 0, 0, 26, 4, 1, 0, 0, 0 };
 asm("\t.globl\tg_gtmain_mc_setting_list_cursor\n"
@@ -255,7 +256,6 @@ int setting_save_list_build(struct SettingListBuffer *buf)
 extern struct ScrollMenuItem *SETTING_LIST_ENTRIES;
 extern signed char *SETTING_LIST_FLAGS;
 extern char SETTING_LIST_UI_STATE[3];
-extern char SETTING_DELETE_MODE;
 void SETTING_DELETE_SLOT(struct SettingData *, int);
 
 int setting_save_list_input(char *buffer, unsigned short *pad)

@@ -1,10 +1,10 @@
 #include "gt_config.h"
+#include "kanji_glyph_cache.h"
 #if GT_LOCALE_WEST
 void mc_set_text_style_west(int);
 int kanji_string_width(unsigned char *text);
 void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
 #else
-extern void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
 int kanji_string_width(unsigned char *str);
 #endif
 
@@ -23,7 +23,6 @@ void mc_draw_notice(void *ot, int x, int y, unsigned char *text)
     draw_kanji_string((int)ot, x - offset, y + 114, text);
 }
 
-extern int kanji_string_width(unsigned char *str);
 #if GT_LOCALE_WEST
 extern void mc_set_text_style_west(int);
 #endif

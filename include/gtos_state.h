@@ -112,4 +112,6 @@ typedef struct GtosSpuStateBuf {
     unsigned char storage_pad[0x20];
 } GtosSpuStateBuf;
 
+extern GtosSpuState gtos_state;
+
 #endif

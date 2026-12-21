@@ -14,6 +14,8 @@ typedef struct HeapBlock {
 
 extern HeapBlock *g_crt_heap_end;
 extern unsigned int g_crt_heap_cur;
+extern char end[];
+extern unsigned int g_boot_saved_sp;
 
 void heap_init(void);
 void heap_init_region(HeapBlock *base, unsigned int size);

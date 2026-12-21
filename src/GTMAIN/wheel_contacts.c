@@ -157,7 +157,7 @@ void update_wheel_offsets(CarPhys *car)
     car->w[3].offset_y = rear_side_y - rear_y;
 }
 
-typedef struct {
+typedef struct WheelRay {
     char pad_0[8];
     short id;
     unsigned char pad_10[2];
@@ -263,7 +263,7 @@ void probe_wheel_surfaces(CarSlot *cars, int count)
 /* Wheel contact state derived from course surface queries. */
 
 
-typedef struct {
+typedef struct ContactSample {
     unsigned char surface;
     unsigned char detail;
     unsigned char flags;

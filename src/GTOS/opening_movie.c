@@ -109,12 +109,12 @@ int opening_movie_check_skip(void)
     return 0;
 }
 
-typedef struct {
+typedef struct BufferConfig {
     unsigned char pad_0[80];
     char *buffers[2];
 } BufferConfig;
 
-typedef struct {
+typedef struct MenuState {
     unsigned char pad_1[52];
     void (*callback)(void);
 } MenuState;

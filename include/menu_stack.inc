@@ -10,7 +10,7 @@ char *MENU_STRIP_PREFIX(char *str)
 
 int menu_stack_push(struct GTScreenDescriptor *screen)
 {
-    struct MenuContext *menu = MENU_ACTIVE;
+    struct MenuContext *menu = (struct MenuContext *)MENU_ACTIVE;
 
     if (menu->depth >= 15) {
         return -1;
@@ -24,7 +24,7 @@ int menu_stack_push(struct GTScreenDescriptor *screen)
 
 int MENU_POP(void)
 {
-    struct MenuContext *menu = MENU_ACTIVE;
+    struct MenuContext *menu = (struct MenuContext *)MENU_ACTIVE;
     int ret;
 
     if (menu->depth > 0) {
@@ -40,7 +40,7 @@ int MENU_POP(void)
 
 MENU_REPLACE(struct GTScreenDescriptor *screen)
 {
-    struct MenuContext *menu = MENU_ACTIVE;
+    struct MenuContext *menu = (struct MenuContext *)MENU_ACTIVE;
 
     menu->screens[menu->depth] = screen;
 }
@@ -49,5 +49,5 @@ MENU_REPLACE(struct GTScreenDescriptor *screen)
 
 void menu_set_fade_speed(int mode)
 {
-    MENU_ACTIVE->footer_mode = mode;
+    ((struct MenuContext *)MENU_ACTIVE)->footer_mode = mode;
 }

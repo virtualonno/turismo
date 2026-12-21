@@ -5,6 +5,7 @@
 #include "setup_row_bounds.h"
 #include "race_font.h"
 #include "box.h"
+#include "screen_rect.h"
 #include "menu_pulse.h"
 #include "gtmain_bmp_font.h"
 
@@ -198,11 +199,11 @@ static void setup_row_set_color(int flags, int level)
 }
 
 typedef union {
-    struct { short left, top, right, bottom; } edges;
+    RectEdges edges;
     int words[2];
 } SetupCellRect;
 
-typedef struct {
+typedef struct SetupPairRow {
     const char *label;
     short left_val, right_val;
     signed char places, unit_icon;
@@ -249,7 +250,7 @@ static int setup_row_pair_draw(int layer, SetupPairRow *row, int x, int y, int c
     return 17;
 }
 
-typedef struct {
+typedef struct SetupSingleRow {
     const char *label;
     short val;
     signed char places;
@@ -296,7 +297,7 @@ enum {
     SETUP_ROW_TEXT = 3
 };
 
-typedef struct {
+typedef struct SetupGearRatioRow {
     const char *label;
     signed char count;
     const char *names[8];
@@ -394,7 +395,7 @@ static int setup_row_text_draw(int layer, const char **text, int x, int y, int c
 void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 
 typedef union {
-    struct { short left, top, right, bottom; } edges;
+    RectEdges edges;
     int words[2];
 } SetupPageRect;
 
@@ -406,7 +407,7 @@ static inline void setup_set_box_edges(SetupPageRect *r, short x0, short y0, sho
     r->edges.bottom = y1;
 }
 
-typedef struct {
+typedef struct SetupPageRowEntry {
     signed char kind;
     unsigned char pad_0[3];
     void *data;

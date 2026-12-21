@@ -3,7 +3,6 @@
 
 extern short g_gtmain_setup_stabilizer_front;
 extern char g_gtmain_setup_stabilizer_item[];
-extern unsigned char k_gtmain_car_part_slot_offsets[];
 extern short g_gtmain_tune_active_part_id;
 extern char g_gtmain_tune_car_spec_ptr[];
 struct CarParts;
@@ -17,7 +16,7 @@ int setup_load_front_stabilizer(void)
     int step;
     StabilizerPart *rec;
 
-    n = *(unsigned short *)((char *)g_gtmain_tune_car_record_ptr + (k_gtmain_car_part_slot_offsets - 15)[g_gtmain_tune_active_part_id]);
+    n = tune_car_part_at_offset((TuneCar *)g_gtmain_tune_car_record_ptr, (k_gtmain_car_part_slot_offsets - 15)[g_gtmain_tune_active_part_id]);
     step = 0;
     if (n == 0) {
         g_gtmain_setup_stabilizer_item[0] |= 0x20;
@@ -42,7 +41,7 @@ int setup_load_rear_stabilizer(void)
     unsigned char flags;
 
     category = *(short *)&g_gtmain_tune_active_part_id;
-    part = *(unsigned short *)((char *)g_gtmain_tune_car_record_ptr + (k_gtmain_car_part_slot_offsets - 15)[category]);
+    part = tune_car_part_at_offset((TuneCar *)g_gtmain_tune_car_record_ptr, (k_gtmain_car_part_slot_offsets - 15)[category]);
     if (part != 0) {
         rec_end = (StabilizerPart *)(part * sizeof(StabilizerPart) + car_db_section_ptr(PART_TABLE_STABILIZER_R));
         scaled = setup_value_to_level(rec_end[-1].range.min, rec_end[-1].range.max, (*(CarSpec **)g_gtmain_tune_car_spec_ptr)->stabilizer_r, rec_end[-1].levels);

@@ -6,6 +6,8 @@
 #include "tune_setting.h"
 #include "race_font.h"
 #include "setting_slider_reset.h"
+#include "mc_screen_state.h"
+#include "ordering_table.h"
 
 /* Puts the setting slider list back on its first setting. */
 
@@ -110,10 +112,6 @@ typedef union {
 extern char k_gtos_front_icon7_tpage;
 extern unsigned int k_gtos_front_icon7_wh, k_gtos_front_icon7_uv;
 extern int font_text_width_spaced(int face, char *text, int spacing);
-extern void font_set_tint(unsigned int rgb);
-extern void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
-extern void *add_tpage_prim(void *, unsigned short);
-extern void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 extern void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 static __inline__ void SetMeterRect(MeterRect *rect, short left, short top, short right, short bottom)
@@ -298,7 +296,7 @@ void setting_slider_list_draw(unsigned int *ot, SettingSliderList *list, int x, 
 }
 
 #if GT_LOCALE_WEST
-extern char g_rpl_lbl_0[], g_rpl_lbl_1[], g_rpl_lbl_2[], g_rpl_lbl_3[], g_rpl_lbl_4[], g_rpl_title[];
+extern char g_rpl_lbl_0[], g_rpl_lbl_1[], g_rpl_lbl_2[], g_rpl_lbl_3[], g_rpl_title[];
 extern unsigned char g_rpl_desc_0[], g_rpl_desc_1[], g_rpl_desc_2[], g_rpl_desc_3[], g_rpl_desc_4[];
 #else
 struct TheaterDemoAndTitles {
@@ -311,7 +309,7 @@ struct TheaterDemoAndTitles {
     char starting_grid[16];
     char battle_grid[12];
 };
-extern char g_rpl_lbl_0[], g_rpl_lbl_1[], g_rpl_lbl_2[], g_rpl_lbl_3[], g_rpl_lbl_4[], g_rpl_title[];
+extern char g_rpl_lbl_0[], g_rpl_lbl_1[], g_rpl_lbl_2[], g_rpl_lbl_3[], g_rpl_title[];
 extern char k_gtmain_theater_desc_watch_replay[24];
 extern char k_gtmain_theater_desc_rename_replay[40];
 extern char k_gtmain_theater_desc_delete_replay[32];
@@ -818,7 +816,6 @@ extern char arcade_bonus_caption[];
 #else
 extern char k_gtmain_str_single_race[], k_gtmain_str_time_attack[], k_gtmain_str_2p_versus[];
 #endif
-extern char k_gtmain_mc_save_game_label[], k_gtmain_mc_load_game_label[];
 struct ScrollMenuItem arcade_main_items[6] = {
 #if GT_LOCALE_WEST
     { 0, 0, arcade_race_type_text }, { 0, 0, arcade_race_type_text + 17 },

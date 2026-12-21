@@ -32,6 +32,11 @@ typedef struct {
     unsigned char pad_0[2];
 } BillboardVec;
 
+/* RaceCamera.prev_t / camera view basis copied as five 32-bit words. */
+typedef struct CameraTrans {
+    int word[5];
+} CameraTrans;
+
 struct CarSize {
     unsigned char pad_0[0x48];
     short front;
@@ -607,7 +612,54 @@ extern char pulse_phase[1];
 extern int replay_mode;
 extern short start_countdown_frames;
 extern short start_countdown_seconds;
+extern short g_gtmain_us_countdown_frames;
+extern short g_gtmain_eu_countdown_frames;
+extern short g_gtmain_us_countdown_secs;
+extern short g_gtmain_eu_countdown_secs;
 extern short xa_repeat;
+extern char g_gtmain_car_slots[];
+extern char g_gtmain_session_settings[];
+extern unsigned char g_gtmain_catchup_boost_cfg[];
+extern char g_gtmain_jp_license_title_buf[];
+extern char g_gtmain_quick_menu_state[];
+extern char g_gtmain_str_ordinal_1st_base[];
+extern char k_gtmain_str_ordinal_4th[];
+extern char k_gtmain_str_ordinal_5th[];
+extern char k_gtmain_str_ordinal_6th[];
+extern char k_gtmain_str_ordinal_7th[];
+extern int g_gtmain_ai_handicap_global_scale;
+extern char g_gtmain_pitmenu_locale_text_bank[];
+extern char *g_gtmain_us_pause_label_table[];
+extern char g_rpl_lbl_4[];
+extern unsigned char g_cd_lz_abort;
+extern char g_gear_label_6[];
+extern char *g_gtmain_arcade_class_a_cars[];
+extern char *g_gtmain_arcade_class_c_cars[];
+extern int g_gtmain_champ_overall_place;
+extern signed char g_gtmain_eu_pad1_unplug_frames;
+extern signed char g_gtmain_eu_pad2_unplug_frames;
+extern char g_gtmain_eu_pause_active;
+extern char g_gtmain_fmt_speed_kmh[];
+extern unsigned short g_gtmain_license_desc_b_offsets[];
+extern unsigned char g_gtmain_race_finished_flag;
+extern signed char g_gtmain_replay_blink_counter;
+extern unsigned char g_gtmain_selectable_lap_counts[12];
+extern int g_gtmain_session_camera_setting;
+extern char g_gtmain_str_menu_records[];
+extern char g_gtmain_str_menu_start[];
+extern char g_gtmain_str_setup_front[];
+extern char g_gtmain_str_setup_rear[];
+extern short g_gtmain_us_session_options_block;
+extern unsigned char g_gtmain_xa_cd_mode;
+extern unsigned char g_gtmain_xa_filter_channel;
+extern unsigned char g_gtmain_xa_filter_file;
+extern char k_gtmain_pit_str_entry_list[];
+extern char k_gtmain_replay_str_test_course[];
+extern char k_gtmain_str_gear_final[];
+extern char k_gtmain_str_pit_start_qualify[];
+extern char k_gtmain_tune_str_aerodynamics[];
+extern char k_gtmain_tune_str_front[];
+extern char k_gtmain_tune_str_rear[];
 
 /* Shared program routines. */
 struct CarColorTable;

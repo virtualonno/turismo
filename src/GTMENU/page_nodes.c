@@ -56,11 +56,11 @@ unsigned char *read_u24_le(unsigned char *src, int *value)
     return src + 1;
 }
 
-typedef struct {
+typedef struct PendingBgSlot {
     PageNode *node;
 } PendingBgSlot;
 
-extern struct {
+extern struct BgImgVramPos {
     int img_pos;
     int clut_pos;
 } g_gtmenu_bg_img_vram_pos;

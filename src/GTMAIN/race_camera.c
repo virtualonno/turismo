@@ -258,7 +258,7 @@ void camera_update_chase(RaceCamera *cam)
  * chase camera. */
 
 /* An angle's turn from the car's heading, 4096 to a turn, and its offset in the car's frame. */
-typedef struct {
+typedef struct CamPreset {
     unsigned short yaw;
     unsigned short pitch;
     Vec3i ofs;
@@ -349,13 +349,11 @@ static void camera_update_replay_angle(char *cam)
  * chase view, which the shown view follows; view 0 is from the car. */
 
 #if GT_LOCALE_US
-extern short g_gtmain_us_session_options_block;
 #define UPDATE_SETTING g_gtmain_us_session_options_block
 #elif GT_LOCALE_EU
 extern short g_gtmain_eu_session_camera_setting;
 #define UPDATE_SETTING g_gtmain_eu_session_camera_setting
 #else
-extern int g_gtmain_session_camera_setting;
 #define UPDATE_SETTING (*(short *)&g_gtmain_session_camera_setting)
 #endif
 
@@ -514,12 +512,12 @@ void camera_set_projection(CameraView *camera, int dist)
     GTE_CTC2(26, (unsigned short)cam->dist);
 }
 
-typedef struct {
+typedef struct HudCameraOptions {
     unsigned char minimap_hide;
     unsigned char default_camera_preset;
 } HudCameraOptions;
 
-typedef struct {
+typedef struct ActiveEventState {
     unsigned char kind;
 } ActiveEventState;
 
@@ -562,12 +560,6 @@ void init_camera(void *cam, void *car, void *pad)
 
 /* Race camera: per-frame update. In a replay the d-pad switches between course and car
    cameras; the camera's movement since the last frame gives its speed. */
-
-
-/* RaceCamera.prev_t as one record */
-typedef struct CameraTrans {
-    int word[5];
-} CameraTrans;
 
 
 void camera_update(RaceCamera *cam)

@@ -9,7 +9,6 @@
 #include "gtos_internal.h"
 #include "gtos_strings_jp.h"
 
-extern TextureSprite g_gtos_arcade_mode_banner_sprs[];
 
 static const char k_gtos_arcade_track_len_grand_valley[8] = "4.960km";
 static const char k_gtos_arcade_track_len_ss_route_5[8] = "3.776km";

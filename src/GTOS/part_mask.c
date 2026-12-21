@@ -18,10 +18,6 @@
 #define PART_COUNT car_db_section_count
 #endif
 
-extern int CURRENT_CAR;
-extern int OWNED_PARTS;
-extern char PART_DATA[];
-extern int PART_COUNT(int category);
 
 int part_mask(unsigned char *categories, int count)
 {

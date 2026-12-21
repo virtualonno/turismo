@@ -295,7 +295,6 @@ void update_car_render_pose(CarSlot *car)
 
 /* Steps every car once per frame: physics, standings, vibration, wheel smoke and the license test result. */
 
-extern char g_gtmain_car_slots[];
 
 void update_race_cars(void)
 {
@@ -443,7 +442,6 @@ void snapshot_race_standings(void)
     }
 }
 
-extern int g_gtmain_champ_overall_place;
 
 void sort_championship_standings(void)
 {

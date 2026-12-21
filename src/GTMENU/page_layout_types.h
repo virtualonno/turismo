@@ -203,4 +203,7 @@ typedef struct {
     } sizes[1];
 } PageTableBorderLayout;
 
+extern PageLayout g_gtmenu_page_layout;
+extern MenuPageCursorState g_gtmenu_page_cursor_state;
+
 #endif

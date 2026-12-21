@@ -10,12 +10,14 @@
 
 
 #if GT_LOCALE_US
-#define g_gtmain_active_event_kind g_gtmain_us_active_event_kind
+#define ACTIVE_EVENT_KIND g_gtmain_us_active_event_kind
 #elif GT_LOCALE_EU
-#define g_gtmain_active_event_kind g_gtmain_eu_active_event_kind
+#define ACTIVE_EVENT_KIND g_gtmain_eu_active_event_kind
+#else
+#define ACTIVE_EVENT_KIND g_gtmain_active_event_kind
 #endif
 
-extern unsigned char g_gtmain_active_event_kind;
+extern unsigned char ACTIVE_EVENT_KIND;
 CarSlot *find_car_by_rank(int rank);
 
 void camera_cycle_car(RaceCamera *cam, int buttons)
@@ -24,7 +26,7 @@ void camera_cycle_car(RaceCamera *cam, int buttons)
     int step;
     CarSlot *car;
 
-    if (g_gtmain_active_event_kind != 2) {
+    if (ACTIVE_EVENT_KIND != 2) {
         step = 0;
         if (pad & 0x10)
             step = pad | ~pad;

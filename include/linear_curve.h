@@ -10,4 +10,6 @@ typedef struct LinearCurve {
     int *ys;
 } LinearCurve;
 
+extern LinearCurve g_gtmain_aero_drag_curve;
+
 #endif /* LINEAR_CURVE_H */

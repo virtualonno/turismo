@@ -1,20 +1,46 @@
 /*
  * draw_course_light_flares(void *ctx, void *flares, int count)
- *   $a0 ($4): render context (color-matrix row 2 at +56..+60, saved GTE state
- *             and 2D flare scratch at +184..+299, OT base at +948, prim_ptr at +952)
- *   $a1 ($5): pointer to array of 20-byte course light-flare descriptors
- *   $a2 ($6): number of light flares to render
- *   returns $v0 ($2): flares + count * 20 (unchanged $a1 on count == 0 exit,
- *             which skips GTE save/restore and the prim_ptr store)
  *
  * Projects each course light flare with GTE and splices a 13-packet (392 B)
  * additive 6-sided flare into the OT: DR_TPAGE 0xE1000220 (DFE=1, ABR=1 B+F
  * additive), 6 POLY_G4 inner-to-outer sector quads (opcode 0x3b, 36 B each),
  * and 6 POLY_G3 outer-ring triangles (opcode 0x33, 28 B each).
+ *
+ * Uses numeric GPRs ($0-$31) and numeric COP2 registers ($0-$31);
+ * COP2 $0 (VXY0 / RT11_RT12) is distinct from GPR $0 (zero).
+ *
+ *   In:        $4 (a0) = render context (pos_shift at +40, mat_shift at +42,
+ *                        obj_cam at +56..+60, saved GTE state and 2D flare
+ *                        scratch at +184..+299, OT base at +948,
+ *                        prim_ptr at +952);
+ *              $5 (a1) = pointer to array of 20-byte course light-flare
+ *                        descriptors;
+ *              $6 (a2) = number of light flares to render
+ *   Out:       $2 (v0) = flares + count * 20 (unchanged $a1 on count == 0
+ *                        exit, which skips GTE save/restore and the prim_ptr
+ *                        store); updates ctx->prim_ptr (+952) and links
+ *                        emitted flare chains into OT
+ *   Clobbers:  $2-$15, $24-$25, hi/lo; ctx scratch (+184..+299);
+ *              when count != 0: COP2 data V0-V2/RGBC/IR0-IR3/SXY0-SXY2/
+ *              SZ0-SZ3/RGB0-RGB2/MAC0-MAC3 and ctrl LCM rows 0 & 2 ($16-$17,
+ *              $19-$20), DQA ($27, left at 2048), DQB ($28, left at 0),
+ *              FLAG ($31)
+ *   Preserves: $1, $16-$23, $28-$31; COP2 ctrl RT ($0-$4), TR ($5-$7),
+ *              LLM/BK ($8-$15), LCM LG2/LG3 ($18), FC ($21-$23),
+ *              OFX/OFY/H ($24-$26), ZSF3/ZSF4 ($29-$30) (all COP2 regs if
+ *              count == 0)
  */
 	.set	noreorder
 	.set	noat
 	.text
+
+/* GTE COP2 command encodings (c2 <imm25>). */
+	.equ	GTE_RTPS,		0x180001	/* cmd=0x01 sf=1 lm=0: single-vertex perspective */
+	.equ	GTE_DPCS,		0x780010	/* cmd=0x10 sf=1 lm=0: single-color depth cue */
+	.equ	GTE_MVMVA_LCM_V1_SF1,	0x4ce012	/* cmd=0x12 sf=1 mx=LCM v=V1 cv=NONE: flare/camera dot products */
+	.equ	GTE_RTPT,		0x280030	/* cmd=0x30 sf=1 lm=0: triple-vertex perspective */
+	.equ	GTE_GPF12,		0x198003d	/* cmd=0x3d sf=1 lm=0: general-purpose interpolation (sf=1) */
+
 	.globl	draw_course_light_flares
 draw_course_light_flares:
 	addiu	$29, $29, -24
@@ -80,7 +106,7 @@ draw_course_light_flares:
 	addi	$6, $6, -1
 	nop
 	nop
-	c2	0x180001	/* RTPS */
+	c2	GTE_RTPS
 	lw	$25, 16($5)
 	lwc2	$2, 8($5)
 	lwc2	$3, 12($5)
@@ -98,7 +124,7 @@ draw_course_light_flares:
 	srl	$12, $12, 0x10
 	nop
 	nop
-	c2	0x4ce012	/* LCV1 (MVMVA) */
+	c2	GTE_MVMVA_LCM_V1_SF1
 	lhu	$2, 40($15)
 	bltz	$4, .Lnext_flare
 	srav	$16, $9, $2
@@ -145,7 +171,7 @@ draw_course_light_flares:
 	add	$7, $7, $2
 	nop
 	nop
-	c2	0x780010	/* DPCS */
+	c2	GTE_DPCS
 	srav	$3, $3, $14
 	subu	$3, $3, $4
 	sra	$2, $3, 0x2
@@ -186,7 +212,7 @@ draw_course_light_flares:
 	mtc2	$12, $9
 	nop
 	nop
-	c2	0x198003d	/* GPF12 */
+	c2	GTE_GPF12
 	lui	$4, 0xe100
 	ori	$4, $4, 0x220
 	and	$3, $9, $19
@@ -305,7 +331,7 @@ draw_course_light_flares:
 	mtc2	$20, $8
 	nop
 	nop
-	c2	0x780010	/* DPCS */
+	c2	GTE_DPCS
 	/* Set up GTE for 2D screen-space flare ring projection: TR=(0,0,H), H,
 	 * OFX/OFY=(sx,sy)<<16, and the 2x2 XY rotation words in $0-$2 ($3-$4 untouched). */
 	addu	$20, $0, $0
@@ -332,7 +358,7 @@ draw_course_light_flares:
 	mfc2	$2, $22
 	nop
 	nop
-	c2	0x280030	/* RTPT */
+	c2	GTE_RTPT
 	sw	$2, 12($9)
 	sw	$2, 48($9)
 	sw	$2, 84($9)
@@ -353,7 +379,7 @@ draw_course_light_flares:
 	lwc2	$4, 272($10)
 	nop
 	nop
-	c2	0x280030	/* RTPT */
+	c2	GTE_RTPT
 	sw	$2, 32($9)
 	sw	$3, 68($9)
 	sw	$4, 104($9)
@@ -377,7 +403,7 @@ draw_course_light_flares:
 	lwc2	$4, 284($10)
 	nop
 	nop
-	c2	0x280030	/* RTPT */
+	c2	GTE_RTPT
 	sw	$2, 140($9)
 	sw	$3, 176($9)
 	sw	$4, 212($9)
@@ -401,7 +427,7 @@ draw_course_light_flares:
 	lwc2	$4, 296($10)
 	nop
 	nop
-	c2	0x280030	/* RTPT */
+	c2	GTE_RTPT
 	sw	$2, 196($9)
 	sw	$3, 16($9)
 	sw	$4, 52($9)

@@ -4,9 +4,8 @@
 #include "confirm_dialog.h"
 #include "confirm_open.h"
 #include "flush_menu_frames.h"
+#include "gtmenu_internal.h"
 
-extern void (*g_gtmenu_active_event_handler)(MenuEvent *);
-extern void (*g_gtmenu_confirm_prev_handler)(MenuEvent *);
 extern int confirm_active;
 
 static char *confirm_pages[26] = {
@@ -18,8 +17,6 @@ static char *confirm_pages[26] = {
     (void *)&k_gtmenu_confirm_htm_need_normal, (void *)&k_gtmenu_confirm_htm_need_ff, (void *)&k_gtmenu_confirm_htm_need_fr, (void *)&k_gtmenu_confirm_htm_need_4wd,
     (void *)&k_gtmenu_confirm_htm_need_lightweight, (void *)&k_gtmenu_confirm_htm_false_racing,
 };
-extern unsigned short g_gtmenu_prev_page_id;
-extern unsigned short g_gtmenu_cur_page_id;
 extern unsigned short g_gtmenu_cur_page_sub_id;
 #if GT_LOCALE_WEST
 int car_logo_load_current_west(void);

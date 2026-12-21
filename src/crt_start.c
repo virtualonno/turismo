@@ -3,10 +3,11 @@
 #include "gt_config.h"
 #include "gt_crt.h"
 #include "exit.h"
+#include "heap.h"
 
 /* The linker supplies the bounds of .text, .data and .bss. */
 extern char _ftext[], etext[], _fdata[], edata[];
-extern char _fbss[], end[];
+extern char _fbss[];
 
 static char *programTextStart = _ftext;
 static int programTextSize = 0;

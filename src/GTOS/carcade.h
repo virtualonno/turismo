@@ -70,4 +70,6 @@ struct CarcadeTexHdr {
     short count;
 };
 
+extern struct CarcadeSlot g_gtos_carcade_slots[][4];
+
 #endif

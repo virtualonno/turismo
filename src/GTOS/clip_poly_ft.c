@@ -1,37 +1,5 @@
 /* View-frustum polygon clipping and flat-textured GPU packet emission. */
 #include "gt_render.h"
-
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb;
-    unsigned int sxy0;
-    unsigned char u0, v0;
-    unsigned short clut;
-    unsigned int sxy1;
-    unsigned char u1, v1;
-    unsigned short tpage;
-    unsigned int sxy2;
-    unsigned char u2, v2;
-    unsigned short uv2_pad;
-    unsigned int sxy3;
-    unsigned char u3, v3;
-    unsigned short uv3_pad;
-} ClipPolyFT4;
-
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb;
-    unsigned int sxy0;
-    unsigned char u0, v0;
-    unsigned short clut;
-    unsigned int sxy1;
-    unsigned char u1, v1;
-    unsigned short tpage;
-    unsigned int sxy2;
-    unsigned char u2, v2;
-    unsigned short uv2_pad;
-} ClipPolyFT3;
-
 #include "clip_poly_ctx.h"
 
 int clip_poly_ft(ClipPolyCtx *ctx)
@@ -89,8 +57,9 @@ int clip_poly_ft(ClipPolyCtx *ctx)
         GTE_MFC2(9, dl);
         GTE_MFC2(10, dr);
         vz -= near_z;
-        /* kept: unused zero input triggers the dead move $25, $0 emitted before LCV0 */
-        __asm__ volatile ("nop; nop; c2 0x4c6012" : : "r"(0));
+        /* kept: empty zero-input barrier triggers the dead move $25, $0 emitted before LCV0 */
+        __asm__ volatile ("" : : "r"(0));
+        GTE_LCV0();
 
         code = (unsigned int)vz >> 31;
         vp->dist[0] = vz;

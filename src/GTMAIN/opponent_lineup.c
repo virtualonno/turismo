@@ -10,16 +10,16 @@ struct Garage {
     char pad_0[14];
     short count;
     int ids[100];
-    struct { unsigned short flags; char d[94]; } records[100];
+    struct GarageSlotRecord { unsigned short flags; char d[94]; } records[100];
 };
 
 extern struct Garage g_gtmain_garage_header;
 
-typedef struct {
+typedef struct CarTemplateRow {
     unsigned short code;
     char rest[106];
 } CarTemplateRow;
-typedef struct {
+typedef struct CarSpecIdRow {
     char before_id[412];
     int id;
     char tail[CAR_RECORD_SIZE - 416];

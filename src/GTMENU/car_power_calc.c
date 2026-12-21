@@ -90,21 +90,21 @@ int convert_ps_to_hp(int power);
 #define SHOP_PREVIEW_SPIN g_gtmenu_tune_preview_rot_step
 #endif
 
-typedef union {
-    struct {
+typedef union ShopPartScreenPoint {
+    struct ShopPartScreenPointXY {
         short x;
         short y;
     } s;
     int raw;
 } ShopPartScreenPoint;
 
-typedef struct {
+typedef struct ShopPartScreenBox {
     ShopPartScreenPoint tl;
     ShopPartScreenPoint br;
 } ShopPartScreenBox;
 
-typedef union {
-    struct {
+typedef union ShopPartRect {
+    struct ShopPartRectCoords {
         short x0;
         short y0;
         short x1;
@@ -124,7 +124,7 @@ void draw_shop_part_info(int ot)
     char buf1[128];
     char buf2[128];
     ShopPartRect r, box_rect;
-    struct { short x, y; } pos;
+    struct ShopPartScreenPointXY pos;
     ShopPartRect pulse_rect, pulse_src;
 
     pos.x = CAR_POWER_BAR_X;
@@ -331,7 +331,7 @@ enum {
     SHOP_ITEM_TIRES_STAGE_4 = 0x31
 };
 
-typedef struct {
+typedef struct ShopCarSettings {
     unsigned short packed_car_id;
     unsigned char pad_0[2];
     unsigned short engine_balance_id;
@@ -357,14 +357,6 @@ typedef struct {
     unsigned short turbine_id;
     unsigned char pad_1[50];
 } ShopCarSettings;
-
-typedef struct { unsigned char pad_0[6]; unsigned short car_id; unsigned char stage; unsigned char pad_1[3]; int price; PART_TAIL_VAR; } ClutchPartRecord;
-typedef struct { unsigned char pad_0[16]; unsigned short car_id; unsigned char flag; int price; PART_TAIL_VAR; } ComputerPartRecord;
-typedef struct { unsigned char pad_0[1]; unsigned char stage; unsigned char pad_1[48]; unsigned short car_id; unsigned char pad_2[4]; int price; PART_TAIL_VAR; } TransmissionPartRecord;
-typedef struct { unsigned char pad_0[16]; unsigned short car_id; unsigned char stage; int price; PART_TAIL_VAR; } IntercoolerPartRecord;
-typedef struct { unsigned char pad_0[16]; unsigned short car_id; unsigned char stage; unsigned char pad_1[5]; int price; PART_TAIL_VAR; } Part1A;
-typedef struct { unsigned char pad_0[54]; unsigned short car_id; unsigned char stage; unsigned char pad_1[3]; int price; PART_TAIL_VAR; } SuspensionPartRecord;
-typedef struct { unsigned char pad_0[26]; unsigned short car_id; unsigned char pad_1[15]; unsigned char stage; int price; PART_TAIL_VAR; } TurboPartRecord;
 
 signed char g_gtmenu_part_already_owned = 0;
 signed char g_gtmenu_part_unavailable = 0;

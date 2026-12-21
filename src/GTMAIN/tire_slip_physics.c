@@ -172,7 +172,6 @@ int g_gtmain_oval_frame_origin[3] = { 0, 0, 0 };
 unsigned short g_gtmain_oval_frame_axis_x[4] = { 0, 0, 4096, 0 };
 unsigned short g_gtmain_oval_frame_axis_y[4] = { 4096, 0, 0, 0 };
 short surface_ripple_scale[8] = { 0, 0, 2048, 2048, 4096, 4096, 0, 0 };
-extern LinearCurve g_gtmain_aero_drag_curve;
 
 static void physics_unpack_constants(void)
 {

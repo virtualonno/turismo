@@ -10,6 +10,7 @@
 #include "race_entry.h"
 #include "race_font.h"
 #include "tire_slip_physics.h"
+#include "tune_setting_read.h"
 
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade, int highlight, int from_left, int below);
@@ -211,19 +212,12 @@ extern char k_gtmain_jp_help_start_race[];
 #endif
 extern char k_gtmain_jp_qualify_entry_title[12];
 extern unsigned char k_gtmain_jp_race_grid_title[16];
-extern unsigned char k_gtmain_jp_qualify_pit_title[16];
 extern unsigned char k_gtmain_jp_race_pit_title[16];
-extern unsigned char k_gtmain_jp_help_start_qualify[8];
 extern unsigned char k_gtmain_jp_help_skip_qualify[12];
-extern unsigned char k_gtmain_jp_help_exit_race[8];
-extern unsigned char k_gtmain_jp_help_entry_list[8];
 extern unsigned char k_gtmain_jp_help_check_grid[16];
 extern int g_gtmain_pit_menu_start_label_ptr;
 extern unsigned char g_gtmain_pit_menu_setting_row_flags;
 extern int g_gtmain_pit_menu_grid_label_ptr;
-#if GT_LOCALE_WEST
-extern char g_gtmain_pitmenu_locale_text_bank[];
-#endif
 
 extern int g_gtmain_pit_menu_grid_help_ptr;
 extern int g_gtmain_pit_menu_exit_help_ptr;
@@ -231,8 +225,6 @@ extern int g_gtmain_pit_screen_title_ptr;
 extern struct MenuChoice g_gtmain_pit_choice_start_confirm;
 extern struct MenuChoice g_gtmain_pit_choice_exit_confirm;
 
-extern char k_gtmain_pit_str_entry_list[16];
-extern char k_gtmain_str_pit_start_qualify[16];
 extern char k_gtmain_pit_str_check_grid[16];
 extern char k_gtmain_pit_str_start_race[12];
 extern char k_gtmain_str_confirm_exit_champ[20];
@@ -329,8 +321,8 @@ int tune_details_input(void)
 #if GT_LOCALE_JP
 extern char k_gtmain_unit_weight_kg[];
 #endif
-typedef union {
-    struct {
+typedef union PitMenuPt {
+    struct PitMenuPtXY {
         short x, y;
     } s;
     int w;
@@ -339,7 +331,7 @@ typedef union {
 #endif
 } Pt;
 
-typedef struct {
+typedef struct PitMenuSeg {
     Pt v[2];
 } Seg;
 
@@ -366,7 +358,7 @@ void tune_details_row_draw(int ot, int x, int y, int color, int car, int rank)
     char buf[32];
     Seg line;
     Seg seg;
-    struct {
+    struct TuneDetailsCarRec {
         unsigned char before_weight[90];
         short weight;
         unsigned char before_drivetrain[46];

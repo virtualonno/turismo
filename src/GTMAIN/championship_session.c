@@ -4,15 +4,11 @@
 #include "gtmain_internal.h"
 
 extern unsigned char g_gtmain_champ_session_flag;
-#if GT_LOCALE_WEST
-extern unsigned char g_gtmain_race_finished_flag;
-#endif
 typedef struct {
     char pad_0[0x6bb5];
     unsigned char retry;
 } RaceState;
 
-extern char g_gtmain_session_settings[];
 #if GT_LOCALE_WEST
 unsigned char g_gtmain_eu_pause_race_ids[] = { 1, 2, 3, 0 };
 unsigned char g_gtmain_eu_pause_ghost_ids[] = { 1, 7, 2, 3, 0 };

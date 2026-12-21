@@ -5,37 +5,6 @@
 #include "archive.h"
 #include "sky_flat_textures.h"
 
-typedef union {
-    struct {
-        unsigned int coords : 16;
-        unsigned int pageBase : 5;
-        unsigned int blendMode : 2;
-        unsigned int depth : 2;
-    } bits;
-    struct {
-        unsigned char u, v;
-        unsigned short tpage;
-    } uv;
-} TexturePageUV;
-
-typedef struct {
-    unsigned int header[5];
-    unsigned char u0, v0;
-    unsigned short clut;
-    unsigned int xy1;
-    TexturePageUV uv1;
-    unsigned int xy2;
-    unsigned char u2, v2;
-    unsigned short third_uv_gap;
-} TexturedTriangle;
-
-typedef struct {
-    TexturedTriangle tri;
-    unsigned int xy3;
-    unsigned char u3, v3;
-    unsigned short fourth_uv_gap;
-} TexturedFace;
-
 static TexturedFace *bind_sky_flat_textures(int *textures, TexturedFace *face, int count, int sides)
 {
     int i;
@@ -67,23 +36,6 @@ static TexturedFace *bind_sky_flat_textures(int *textures, TexturedFace *face, i
     }
     return face;
 }
-
-typedef struct {
-    unsigned int header[5];
-    unsigned char u0, v0;
-    unsigned short clut;
-    unsigned int rgb1;
-    unsigned int xy1;
-    TexturePageUV uv1;
-    unsigned int rgb2;
-    unsigned int xy2;
-    unsigned char u2, v2;
-    unsigned short third_vertex_uv_gap;
-    unsigned int rgb3;
-    unsigned int xy3;
-    unsigned char u3, v3;
-    unsigned short fourth_vertex_uv_gap;
-} ShadedFace;
 
 static ShadedFace *bind_sky_shaded_textures(int *textures, ShadedFace *face, int count, int sides)
 {

@@ -1,8 +1,8 @@
 #include "gt_config.h"
+#include "gtmenu_internal.h"
 #if GT_LOCALE_US
 #include <sys/types.h>
 #include <libetc.h>
-extern int g_gtmenu_lang_unit_mode;
 extern int g_gtmenu_us_raw_arc_base;
 
 void sound_vsync_install(void);

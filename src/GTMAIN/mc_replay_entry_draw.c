@@ -6,6 +6,7 @@
 #include "gtmain_internal.h"
 #include "race_font.h"
 #include "format_race_time.h"
+#include "mc_screen_state.h"
 
 enum {
     REPLAY_SLOT_OK = 0,
@@ -17,7 +18,6 @@ enum {
 };
 
 #if GT_LOCALE_US
-extern const char ellipsis_text[4];
 extern const char replay_sector_format[8];
 #endif
 #if GT_LOCALE_JP
@@ -32,14 +32,11 @@ extern const char replay_missing_car[4];
 #define replay_sector_format "%d"
 #endif
 
-extern char k_gtmain_eu_mc_overwrite_txt[];
 extern char g_mc_act_1[];
 extern unsigned char g_mc_act_2[20];
 extern unsigned char g_mc_act_3[16];
 extern unsigned char g_mc_act_4[28];
 extern unsigned char g_mc_act_5[40];
-extern char k_gtmain_eu_mc_new_file_txt[];
-extern char k_gtmain_eu_mc_cancel_txt[];
 extern unsigned char g_mc_act_8[16];
 static char *k_gtmain_replay_list_action_prompts[6][5] = {
     { (char *)k_gtmain_eu_mc_overwrite_txt, (char *)g_mc_act_1, (char *)g_mc_act_2, (char *)g_mc_act_3, (char *)g_mc_act_3 },
@@ -56,7 +53,6 @@ extern char k_gtmain_replay_str_time_attack[12];
 extern char k_gtmain_replay_str_0_400m[8];
 extern char k_gtmain_replay_str_0_1000m[8];
 extern char k_gtmain_replay_str_max_speed[12];
-extern char k_gtmain_replay_str_test_course[12];
 extern char k_gtmain_replay_str_license[8];
 extern char k_gtmain_replay_fmt_license_b[16];
 extern char k_gtmain_replay_fmt_license_a[16];

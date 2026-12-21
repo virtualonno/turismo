@@ -25,10 +25,6 @@
 #define DEFAULT_LABEL k_gtmain_empty_text_label
 extern signed char k_gtmain_tire_compound_slot_order[12];
 #define PART_ORDER k_gtmain_tire_compound_slot_order
-extern int CURRENT_CAR;
-extern int OWNED_PARTS;
-extern char PART_DATA[];
-extern int PART_COUNT(int category);
 
 struct PartSlotState {
     unsigned char flags;

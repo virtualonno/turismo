@@ -5,7 +5,7 @@
 #include "item_list.h"
 
 #if GT_LOCALE_JP
-typedef struct {
+typedef struct MenuEntry {
     const char *name;
     int value;
 } MenuEntry;
@@ -175,7 +175,7 @@ int car_logo_load_current(void)
 }
 
 #if GT_LOCALE_JP
-typedef struct {
+typedef struct CarLogoPlacementEntry {
     short value;
     short xOffset;
     unsigned char pad_0[4];

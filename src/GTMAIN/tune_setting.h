@@ -145,4 +145,10 @@ typedef struct {
     signed char mode;
 } TuneDiagramPartRow;
 
+extern SettingItem g_gtmain_slider_stabilizer[2];
+extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
+extern struct TuneSpriteEntry g_gtmain_frontend_icon_sprites[];
+extern struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[];
+extern PitSprite g_gtos_tune_tab_icon_sprs[];
+
 #endif

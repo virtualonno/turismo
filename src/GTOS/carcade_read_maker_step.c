@@ -5,7 +5,6 @@ extern signed char g_gtos_carcade_load_slot;
 extern signed char g_gtos_carcade_load_part;
 extern signed char k_gtos_carcade_maker_base_entries[12];
 extern int g_gtos_carcade_stream_busy;
-extern struct CarcadeSlot g_gtos_carcade_slots[][4];
 
 int carcade_read_maker_step(int maker, int player)
 {

@@ -131,12 +131,12 @@ void car_list_add_garage(unsigned char list_type)
 /* Shop lists: offer a maker's used cars, from this cycle's used-car table, as a car list. */
 
 /* One used car: its price in thousands, and its colour << 9 | car database index. */
-typedef struct {
+typedef struct UsedCar {
     unsigned short price;
     unsigned short car;
 } UsedCar;
 
-typedef struct {
+typedef struct UsedCarList {
     int count;
     UsedCar cars[1];
 } UsedCarList;
@@ -236,90 +236,6 @@ void car_list_populate(int maker, int list_type)
 /* Fills the car list with the parts of one parts-database table that fit the
    current garage car. */
 
-
-typedef struct {
-    unsigned char before_car_id[14];
-    unsigned short car_id;
-    unsigned char tail[16];
-} PartRowRacingMod;
-
-typedef struct {
-    unsigned char before_stage[3];
-    unsigned char stage;
-    unsigned short car_id;
-    unsigned char tail[18];
-} PartRowBrakes;
-
-typedef struct {
-    unsigned char before_car_id[54];
-    unsigned short car_id;
-    unsigned char stage;
-    unsigned char tail[15 + PART_VAR_TAIL_EXTRA];
-} PartRowSuspension;
-
-typedef struct {
-    unsigned char lead;
-    unsigned char stage;
-    unsigned char between_stage_and_car_id[48];
-    unsigned short car_id;
-    unsigned char tail[16 + PART_VAR_TAIL_EXTRA];
-} PartRowTransmission;
-
-typedef struct {
-    unsigned char before_car_id[6];
-    unsigned short car_id;
-    unsigned char stage;
-    unsigned char tail[15 + PART_VAR_TAIL_EXTRA];
-} PartRowClutch;
-
-typedef struct {
-    unsigned char before_car_id[16];
-    unsigned short car_id;
-    unsigned char stage;
-    unsigned char tail[17 + PART_VAR_TAIL_EXTRA];
-} PartRowMuffler;
-
-typedef struct {
-    unsigned char before_car_id[16];
-    unsigned short car_id;
-    unsigned char stage;
-    unsigned char tail[13 + PART_VAR_TAIL_EXTRA];
-} PartRowEngineAux;
-
-typedef struct {
-    unsigned char before_car_id[16];
-    unsigned short car_id;
-    unsigned char tail[14];
-} PartRowEngineStep;
-
-typedef struct {
-    unsigned char before_car_id[16];
-    unsigned short car_id;
-    unsigned char after_car_id;
-    unsigned char stage;
-    unsigned char tail[16];
-} PartRowNaTuning;
-
-typedef struct {
-    unsigned char before_car_id[26];
-    unsigned short car_id;
-    unsigned char between_car_id_and_stage[15];
-    unsigned char stage;
-    unsigned char tail[12 + PART_VAR_TAIL_EXTRA];
-} PartRowTurbine;
-
-typedef struct {
-    unsigned char before_car_id[2];
-    unsigned short car_id;
-    unsigned char tail[16];
-} PartRowWeightRed;
-
-typedef struct {
-    unsigned char before_car_id[4];
-    unsigned short car_id;
-    unsigned char stage;
-    unsigned char tail[13 + PART_VAR_TAIL_EXTRA];
-} PartRowCompact;
 
 static __inline__ int gtmain_part_fits_car(int part_type, void *base, int i, short car_id)
 {
@@ -615,7 +531,7 @@ static void shop_lists_reset(void)
     shop_lists_clear();
 }
 
-typedef struct {
+typedef struct GaragePlayerState {
     char before_count[90];
     unsigned short count;
     int car_ids[100];
@@ -672,7 +588,7 @@ int garage_add_car_entry(int entry, int flags)
 
 /* Remove a car from the player's garage, closing the gap in its cars and prices; -1 when the garage is empty. */
 
-typedef struct {
+typedef struct PlayerStateWithGarage {
     char pad_0[0x40];
     GarageSave garage;
 } PlayerStateWithGarage;

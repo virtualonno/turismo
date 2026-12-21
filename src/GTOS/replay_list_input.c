@@ -21,7 +21,6 @@ struct ListItem;
 extern char g_gtos_replay_list_cursor_eu[];
 extern short g_gtos_replay_selected_slot_eu;
 #elif GT_LOCALE_US
-extern int g_gtos_replay_list_entries_us;
 extern short g_gtos_replay_selected_slot_us;
 #endif
 

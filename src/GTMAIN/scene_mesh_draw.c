@@ -88,30 +88,6 @@
 
 #include "scene_mesh_types.h"
 
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int xy0;
-    TexWord uv0;
-    unsigned int xy1;
-    TexWord uv1;
-    unsigned int xy2;
-    TexWord uv2;
-} GpuPolyFT3;
-
-typedef struct {
-    unsigned int tag;
-    unsigned int rgb0;
-    unsigned int xy0;
-    TexWord uv0;
-    unsigned int xy1;
-    TexWord uv1;
-    unsigned int xy2;
-    TexWord uv2;
-    unsigned int xy3;
-    TexWord uv3;
-} GpuPolyFT4;
-
 static inline void *subdiv_ft3(SceneMeshRenderCtx *sc)
 {
     SceneSubVert *va;

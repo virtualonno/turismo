@@ -9,7 +9,6 @@
 
 extern unsigned short g_gtmenu_input_viewport_dims[][2];
 extern char g_gtmenu_input_repeat_cfg[];
-extern short g_gtmenu_pointer_x, g_gtmenu_pointer_y;
 extern short g_gtmenu_pointer_min_x, g_gtmenu_pointer_min_y, g_gtmenu_pointer_max_x, g_gtmenu_pointer_max_y;
 
 void init_input(void)
@@ -69,7 +68,7 @@ static int cursor_history_find(int *pos, int name)
             offset = slot * 68;
             if (strcmp(g_gtmenu_page_img_cache_names + offset, name) == 0) {
                 found = slot;
-                *pos = *(int *)((char *)&g_gtmenu_page_img_cache_vram + offset);
+                *pos = ((const int *)((const char *)&g_gtmenu_page_img_cache_vram + offset))[0];
             }
             slot++;
             if (found < 0) {

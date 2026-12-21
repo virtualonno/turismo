@@ -6,7 +6,6 @@
 #include "gtmain_internal.h"
 
 extern short g_gtmain_car0_lap_count;
-extern char g_gtmain_car_slots[];
 
 void update_race_timers(void)
 {

@@ -121,7 +121,7 @@ void draw_gear(int ctx, int x, int y, int box, unsigned char *car_raw)
     draw_rect_poly(ctx, box, 0);
 }
 
-typedef struct {
+typedef struct DisplayInput {
     char pad_2[76];
     short speed;
     short rpm;
@@ -129,12 +129,12 @@ typedef struct {
     short max_rpm_round;
 } DisplayInput;
 
-typedef struct {
+typedef struct NeedleVertex {
     unsigned int rgb;
     short xy[2];
 } NeedleVertex;
 
-typedef struct {
+typedef struct NeedleQuad {
     unsigned int tag;
     NeedleVertex vertices[4];
 } NeedleQuad;

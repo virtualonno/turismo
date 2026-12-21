@@ -61,13 +61,13 @@ static void disc_check_sync_cb(unsigned char status, unsigned char *res)
                 unsigned char b = res[1];
                 g_gtos_cd_toc_info[0].first = b;
                 g_gtos_cd_toc_info[0].last = res[2];
-                disc_check_track = b;
+                disc_check_track[0] = b;
                 state = DISC_CHECK_STATE_GET_TD;
             }
             break;
         case DISC_CHECK_CMD_GET_TD:
             {
-                int t = disc_check_track;
+                int t = disc_check_track[0];
                 if (t == 0) {
                     t = bcd_to_int(g_gtos_cd_toc_info[0].last) + 1;
                     state = DISC_CHECK_STATE_SETLOC;
@@ -78,7 +78,7 @@ static void disc_check_sync_cb(unsigned char status, unsigned char *res)
                     if (g_gtos_cd_toc_info[0].last < next) {
                         next = 0;
                     }
-                    disc_check_track = next;
+                    disc_check_track[0] = next;
                 }
                 g_gtos_cd_toc_info[t].first = res[1];
                 g_gtos_cd_toc_info[t].last = res[2];
@@ -123,9 +123,9 @@ int disc_check_step(void)
         switch (state) {
         case DISC_CHECK_STATE_WAIT_SPIN: c = 1; n = DISC_CHECK_CMD_NOP; break;
         case DISC_CHECK_STATE_GET_TN: c = 19; n = DISC_CHECK_CMD_GET_TN; break;
-        case DISC_CHECK_STATE_GET_TD: c = 20; arg = &disc_check_track; n = DISC_CHECK_CMD_GET_TD; break;
+        case DISC_CHECK_STATE_GET_TD: c = 20; arg = disc_check_track; n = DISC_CHECK_CMD_GET_TD; break;
         case DISC_CHECK_STATE_SETLOC: c = 2; arg = &disc_check_loc; n = DISC_CHECK_CMD_SETLOC; break;
-        case DISC_CHECK_STATE_SETMODE: c = 14; arg = &disc_check_mode; n = DISC_CHECK_CMD_SETMODE; break;
+        case DISC_CHECK_STATE_SETMODE: c = 14; arg = disc_check_mode; n = DISC_CHECK_CMD_SETMODE; break;
         case DISC_CHECK_STATE_READ: c = 6; n = DISC_CHECK_CMD_READ; break;
         case DISC_CHECK_STATE_PAUSE: c = 9; n = DISC_CHECK_CMD_PAUSE; break;
         default: ExitCriticalSection();

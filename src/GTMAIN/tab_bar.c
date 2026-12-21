@@ -1,4 +1,5 @@
 #include "gt_config.h"
+#include "menu_input.h"
 #include "race_font.h"
 #include "tab_bar.h"
 #include "texture_sprite.h"
@@ -35,13 +36,6 @@ static int tab_bar_step_anim(struct TabBar *bar)
     return -1;
 }
 
-typedef struct MenuButtons {
-    unsigned short lead_unused[2];
-    unsigned short pressed;
-    unsigned short between_pressed_and_held_unused;
-    unsigned short held;
-} MenuButtons;
-
 #if GT_LOCALE_WEST
 void play_sfx_pan(int, int, int, int);
 #define MENU_PLAY_SFX play_sfx_pan
@@ -49,7 +43,7 @@ void play_sfx_pan(int, int, int, int);
 #define MENU_PLAY_SFX play_sfx_pan
 #endif
 
-int tab_bar_input(TabBarState *menu, MenuButtons *buttons)
+int tab_bar_input(TabBarState *menu, struct MenuInput *buttons)
 {
     int mode = menu->flags & 31;
     char index = menu->selected;
@@ -71,7 +65,7 @@ int tab_bar_input(TabBarState *menu, MenuButtons *buttons)
         } else if (keys & 0x9000) {
             result = -2;
         } else {
-            keys |= buttons->held;
+            keys |= buttons->repeated;
             switch (mode) {
             case 1:
                 up = keys & 0x10;

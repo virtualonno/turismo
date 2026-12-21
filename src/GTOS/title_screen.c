@@ -17,7 +17,6 @@ int title_screen_done(void)
 }
 
 extern int g_gtos_title_cursor_index;
-extern KeyRepeat g_key_repeat_default;
 static struct OtNode g_gtos_title_ot_node;
 extern char g_gtos_title_next_action;
 
@@ -80,19 +79,18 @@ static void display_mask_off(void)
 #if GT_LOCALE_US
 extern unsigned char g_gtos_us_boot_resume_target;
 extern char g_gtos_us_menu_entered_flag;
-#define g_gtos_title_next_action g_gtos_us_boot_resume_target
-#define g_gtos_exec_launch_kind g_gtos_us_menu_entered_flag
-#define g_gtos_title_cursor_index g_gtos_title_cursor_index
+#define TITLE_NEXT_ACTION g_gtos_us_boot_resume_target
+#define TITLE_LAUNCH_KIND g_gtos_us_menu_entered_flag
 #define REGION_MODE g_gtos_us_selected_language
 #elif GT_LOCALE_EU
 extern unsigned char g_gtos_eu_boot_resume_target;
 extern char g_gtos_eu_menu_entered_flag;
-#define g_gtos_title_next_action g_gtos_eu_boot_resume_target
-#define g_gtos_exec_launch_kind g_gtos_eu_menu_entered_flag
-#define g_gtos_title_cursor_index g_gtos_title_cursor_index
+#define TITLE_NEXT_ACTION g_gtos_eu_boot_resume_target
+#define TITLE_LAUNCH_KIND g_gtos_eu_menu_entered_flag
 #define REGION_MODE g_gtos_eu_selected_language
 #else
-extern char g_gtos_exec_launch_kind;
+#define TITLE_NEXT_ACTION g_gtos_title_next_action
+#define TITLE_LAUNCH_KIND g_gtos_exec_launch_kind
 #endif
 
 #if GT_LOCALE_WEST
@@ -131,7 +129,7 @@ void gtos_main_loop(void)
 #endif
     }
 #endif
-    switch ((unsigned char)g_gtos_title_next_action) {
+    switch ((unsigned char)TITLE_NEXT_ACTION) {
     case TITLE_RESUME_ARCADE:
         goto menu;
     case TITLE_RESUME_REPLAY:
@@ -144,8 +142,8 @@ void gtos_main_loop(void)
         case TITLE_ITEM_ARCADE:
 menu:
             display_mask_off();
-            g_gtos_title_next_action = TITLE_RESUME_ARCADE;
-            g_gtos_exec_launch_kind = 1;
+            TITLE_NEXT_ACTION = TITLE_RESUME_ARCADE;
+            TITLE_LAUNCH_KIND = 1;
             switch (arcade_mode_run()) {
             case 0:
                 exec_program(0);
@@ -161,7 +159,7 @@ menu:
         case TITLE_ITEM_REPLAY:
 replay:
             display_mask_off();
-            g_gtos_title_next_action = TITLE_RESUME_REPLAY;
+            TITLE_NEXT_ACTION = TITLE_RESUME_REPLAY;
             replay_screen();
             break;
         case TITLE_ITEM_OPTIONS:

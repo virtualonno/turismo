@@ -55,7 +55,7 @@ static void draw_license_banner(int ot)
 }
 
 #if GT_LOCALE_WEST
-extern unsigned short g_gtmain_license_desc_b_offsets[], g_gtmain_license_desc_a_offsets[], g_gtmain_license_desc_ia_offsets[];
+extern unsigned short g_gtmain_license_desc_a_offsets[], g_gtmain_license_desc_ia_offsets[];
 extern char g_gtmain_license_desc_text_base[];
 #endif
 
@@ -114,7 +114,6 @@ void begin_license_briefing(void)
 }
 
 struct LicenseEvalCarSlot;
-extern char g_gtmain_car_slots[];
 
 void set_license_orbit_camera(void)
 {

@@ -73,7 +73,7 @@ void draw_race_overlay(int player)
 
 /* The first 0xb8 bytes of a camera, as camera_build_frustum, camera_build_view_rotation and
    set_camera read them. */
-typedef struct {
+typedef struct MirrorCamera {
     short viewport[60];
     Vec3i pos;
     unsigned char pad_6[8];
@@ -82,7 +82,7 @@ typedef struct {
 } MirrorCamera;
 
 /* The render context set_camera fills; the GTE's screen offset and projection distance. */
-typedef struct {
+typedef struct MirrorView {
     char pad_0[0x18];
     int ofx;
     int ofy;
@@ -208,18 +208,18 @@ void draw_race_viewport(int split)
     }
 }
 
-typedef struct {
+typedef struct ScenarioEntry {
     char pad_2[0x10];
     short value;
 } ScenarioEntry;
 
-typedef struct {
+typedef struct ScenarioRecord {
     char pad_3[0xb4];
     ScenarioEntry *entry;
     char pad_4[0x5c];
 } ScenarioRecord;
 
-typedef struct {
+typedef struct ScenarioSetupState {
     char pad_5[0x26];
     char ready;
 } ScenarioSetupState;
@@ -284,8 +284,6 @@ void reset_race_timing_state(void)
 }
 
 extern unsigned char g_gtmain_dbg_race_loop_flag;
-extern char g_gtmain_session_settings[];
-extern char g_gtmain_car_param_db_buf[0x1060];
 asm("\t.extern\tg_gtmain_car_param_db_buf, 4192\n");
 
 int run_race_loop(void)

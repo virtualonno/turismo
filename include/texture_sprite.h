@@ -25,6 +25,11 @@ struct PolyFT4 {
 };
 
 extern TextureSprite g_gtos_car_spinner_sprite;
+extern TextureSprite g_gtos_arcade_maker_sprites_us[12];
+extern TextureSprite g_gtos_arcade_maker_sprites_eu[];
+extern TextureSprite g_gtos_arcade_mode_banner_sprs[];
+extern TextureSprite g_gtos_arcade_drivetrain_sprites[4];
+extern TextureSprite g_gtos_arcade_maker_logo_sprites[];
 
 typedef struct {
     unsigned char used;

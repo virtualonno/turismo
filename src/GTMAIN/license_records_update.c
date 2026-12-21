@@ -15,11 +15,11 @@
 #include "license_icon.h"
 #include "race_font.h"
 #include "cd_xa_stop.h"
+#include "mc_screen_state.h"
 /* License records screen: tab and list input. */
 
 struct TabBarState;
-struct MenuButtons;
-int tab_bar_input(struct TabBarState *, struct MenuButtons *);
+int tab_bar_input(struct TabBarState *, struct MenuInput *);
 
 int license_records_update(void)
 {
@@ -29,7 +29,7 @@ int license_records_update(void)
     if (input->active != 0) {
         int choice;
         kanji_enable();
-        tab_bar_input((struct TabBarState *)&frontend_grid_state, &input->edge_mask);
+        tab_bar_input((struct TabBarState *)&frontend_grid_state, (struct MenuInput *)&input->edge_mask);
         choice = scroll_menu_input((struct ScrollMenu *)g_gtos_frontend_scroll_state, &input->edge_mask);
         scroll_menu_clamp_window((struct ScrollMenu *)g_gtos_frontend_scroll_state);
         if (choice == SCROLL_MENU_CANCEL) {
@@ -43,7 +43,6 @@ int license_records_update(void)
     return ret;
 }
 
-extern Icon k_gtmain_license_tier_icons[];
 #define TIER_ICONS k_gtmain_license_tier_icons
 #if GT_LOCALE_WEST
 #define SESSION_FMT (g_gtmain_loc_string_block + 0x9a2)
@@ -174,7 +173,6 @@ struct LicenseRecordsScrollList {
     unsigned char item_gap;
 };
 
-extern char g_gtmain_quick_menu_state[];
 
 int license_records_init(void)
 {
@@ -210,16 +208,9 @@ int license_records_init(void)
 
 /* Shows a license test's result after the run and returns what the player chose next. */
 extern char g_gtmain_license_result_assets_loaded[];
-extern char g_gtmain_menu_work_area[];
 extern char g_gtmain_license_result_tim_buf[];
 
-#define LICENSE_RESULT_STATE ((struct LicenseResultState *)g_gtmain_quick_menu_state)
 void cd_set_drive_mode(u_char mode);
-
-#if GT_LOCALE_WEST
-#else
-extern char g_gtmain_jp_license_title_buf[];
-#endif
 
 struct GTScreenDescriptor g_gtmain_license_result_screen = {
     0,
@@ -250,7 +241,7 @@ int license_result_menu(int medal, int slot, int flags)
     int choice;
 
     loaded = *(char *)g_gtmain_license_result_assets_loaded;
-    state = LICENSE_RESULT_STATE;
+    state = (struct LicenseResultState *)g_gtmain_quick_menu_state;
     if (loaded == 0) {
         *(char *)g_gtmain_license_result_assets_loaded = 1;
         cd_set_drive_mode(0x80);
@@ -265,13 +256,13 @@ int license_result_menu(int medal, int slot, int flags)
     screen = (int)(char *)&g_gtmain_license_session_screen;
     license_class = *(unsigned char *)&g_gtmain_active_series_or_license_class;
     test = *(unsigned char *)&g_gtmain_active_round_or_license_test;
-    LICENSE_RESULT_STATE->rank.medal = medal;
-    LICENSE_RESULT_STATE->name_entry_slot = slot;
-    LICENSE_RESULT_STATE->flags = flags;
-    LICENSE_RESULT_STATE->license_class = license_class;
-    LICENSE_RESULT_STATE->test = test;
+    state->rank.medal = medal;
+    state->name_entry_slot = slot;
+    state->flags = flags;
+    state->license_class = license_class;
+    state->test = test;
     machine_get_setup(&state->body.machine_get, 1, (struct GTScreenDescriptor *)screen, 0x12, 0);
-    LICENSE_RESULT_STATE->next_test = 0;
+    state->next_test = 0;
 #if GT_LOCALE_WEST
     if (medal <= 0)
         race_menu_set_initial_screen(screen);

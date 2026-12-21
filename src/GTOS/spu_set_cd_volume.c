@@ -1,5 +1,6 @@
 #include "gt_config.h"
 #include "psx_hw.h"
+#include "gtos_internal.h"
 #if GT_LOCALE_WEST
 short cd_audio_volume = 0x7fff;
 unsigned char cd_last_intr = 0;
@@ -9,13 +10,9 @@ unsigned char g_gtos_cd_drive_ready_state = 4;
 unsigned char cd_pending_cmd = 0;
 unsigned char disc_check_state = 1;
 unsigned char disc_check_result = 0;
-static unsigned char s_disc_check_align_unused_a = 0;
-static unsigned char s_disc_check_align_unused_b = 0;
-static unsigned char s_disc_check_align_unused_c = 0;
 unsigned char cd_mode[4] = { 0 };
 static unsigned char s_stream_dat_base_lba_storage[4] = { 0 };
 #else
-extern short cd_audio_volume;
 #endif
 
 void spu_set_cd_volume(int shift)

@@ -2,8 +2,8 @@
 #include "gt_render.h"
 #include "psx_intrinsics.h"
 #include "gte_inline.h"
+#include "gtmain_math_tables.h"
 
-extern short gt_sin_tbl[];
 
 
 void rotation_from_yxz(short *out, int yaw, int pitch, int roll)

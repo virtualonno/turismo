@@ -2,6 +2,7 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include "car_setup.h"
+#include "part_table.h"
 #include "engine_curve.h"
 #include "setup_page.h"
 #include "tune_setting.h"
@@ -21,7 +22,7 @@ int setup_load_brake(void)
     BrakePart *rec;
     CarSpec **car;
 
-    part = *(unsigned short *)((char *)g_gtmain_tune_car_record_ptr + (k_gtmain_car_part_slot_offsets - 15)[g_gtmain_tune_active_part_id]);
+    part = tune_car_part_at_offset((TuneCar *)g_gtmain_tune_car_record_ptr, (k_gtmain_car_part_slot_offsets - 15)[g_gtmain_tune_active_part_id]);
     if (part != 0) {
         rec = (BrakePart *)(part * sizeof(BrakePart) + car_db_section_ptr(PART_TABLE_BRAKE_CTRL));
         car = (CarSpec **)g_gtmain_tune_car_spec_ptr;
@@ -49,7 +50,7 @@ int setup_load_turbo(void)
     parts = (TurboPart *)car_db_section_ptr(0x23);
     partOff = k_gtmain_car_part_slot_offsets[20];
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
-    index = *(unsigned short *)((unsigned char *)car + partOff) - 1;
+    index = tune_car_part_at_offset(car, partOff) - 1;
     if (index >= 0) {
         setup_engine_items->flags &= 0x1f;
         value = car->wastegate - parts[index].wastegate_range.min + 1;
@@ -77,11 +78,6 @@ struct RaceItems {
     unsigned char count;
 };
 asm("\t.extern\tk_gtmain_car_part_slot_offsets, 24\n");
-#if GT_LOCALE_WEST
-extern char g_gtmain_str_results_title[];
-#else
-extern char k_gtmain_str_gear_final[];
-#endif
 int setup_load_gear_ratios(void)
 {
     int pad[2];
@@ -91,7 +87,7 @@ int setup_load_gear_ratios(void)
     unsigned short *value;
     char **src;
 
-    if (*(unsigned short *)(*(unsigned char **)&g_gtmain_tune_car_record_ptr + (k_gtmain_car_part_slot_offsets - 15)[*(short *)&g_gtmain_tune_active_part_id])) {
+    if (tune_car_part_at_offset((TuneCar *)g_gtmain_tune_car_record_ptr, (k_gtmain_car_part_slot_offsets - 15)[*(short *)&g_gtmain_tune_active_part_id])) {
         unsigned char *flags = &((struct MenuItems *)&setup_ratios)->flags;
         *flags &= 0x1f;
     } else {
@@ -133,7 +129,7 @@ int setup_load_aero(void)
 {
     unsigned char *p; /* local pointer keeps bitmask read-modify-write on one base register */
 
-    if (*(unsigned short *)((char *)g_gtmain_tune_car_record_ptr + (k_gtmain_car_part_slot_offsets - 15)[*(short *)&g_gtmain_tune_active_part_id]) != 0) {
+    if (tune_car_part_at_offset((TuneCar *)g_gtmain_tune_car_record_ptr, (k_gtmain_car_part_slot_offsets - 15)[*(short *)&g_gtmain_tune_active_part_id]) != 0) {
         p = (unsigned char *)setup_aero_items;
         *p &= 0x1f;
     } else {
@@ -146,7 +142,6 @@ int setup_load_aero(void)
 }
 
 #if GT_LOCALE_JP
-extern char k_gtmain_tune_str_aerodynamics[], k_gtmain_tune_str_front[], k_gtmain_tune_str_rear[], k_gtmain_jp_help_downforce[];
 extern char *setup_aero_label;
 extern char *setup_suspension_help[6], *setup_engine_help[2];
 
@@ -160,12 +155,8 @@ void *setup_help_pages[3] = { setup_suspension_help, setup_engine_help, setup_ae
 
 #endif
 
-#if GT_LOCALE_JP
-
-#endif
 
 #if GT_LOCALE_WEST
-extern char k_gt_tune_group_suspension[], k_gt_tune_cur_tires[], g_gtmain_str_setup_front[], g_gtmain_str_setup_rear[];
 extern char *setup_aero_label;
 extern char *setup_suspension_help[6], *setup_engine_help[2];
 int setup_aero_count = 2;
@@ -194,7 +185,7 @@ int setup_apply_suspension(void)
     category = (short *)&g_gtmain_tune_active_part_id;
     table = car_db_section_ptr(*category);
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
-    part_no = *(u_short *)((u_char *)*car + k_gtmain_car_part_slot_offsets[*category - 15]);
+    part_no = tune_car_part_at_offset(*car, k_gtmain_car_part_slot_offsets[*category - 15]);
     idx = part_no - 1;
     if (idx >= 0) {
         part = (SuspensionPart *)(idx * sizeof(SuspensionPart) + table);
@@ -251,7 +242,7 @@ int setup_apply_front_stabilizer(void)
     category = (short *)&g_gtmain_tune_active_part_id;
     table = car_db_section_ptr(*category);
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
-    part_no = *(u_short *)((u_char *)*car + k_gtmain_car_part_slot_offsets[*category - 15]);
+    part_no = tune_car_part_at_offset(*car, k_gtmain_car_part_slot_offsets[*category - 15]);
     idx = part_no - 1;
     if (idx >= 0) {
         part = (StabilizerPart *)(idx * sizeof(StabilizerPart) + table);
@@ -283,7 +274,7 @@ int setup_apply_rear_stabilizer(void)
     category = (short *)&g_gtmain_tune_active_part_id;
     table = car_db_section_ptr(*category);
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
-    part_no = *(u_short *)((u_char *)*car + k_gtmain_car_part_slot_offsets[*category - 15]);
+    part_no = tune_car_part_at_offset(*car, k_gtmain_car_part_slot_offsets[*category - 15]);
     idx = part_no - 1;
     if (idx >= 0) {
         part = (StabilizerPart *)(idx * sizeof(StabilizerPart) + table);
@@ -315,7 +306,7 @@ int setup_apply_brake(void)
     category = (short *)&g_gtmain_tune_active_part_id;
     table = car_db_section_ptr(*category);
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
-    part_no = *(u_short *)((u_char *)*car + k_gtmain_car_part_slot_offsets[*category - 15]);
+    part_no = tune_car_part_at_offset(*car, k_gtmain_car_part_slot_offsets[*category - 15]);
     idx = part_no - 1;
     if (idx >= 0) {
         printf("---------------- CARINFMODIFY parameter -----------------\n");
@@ -350,7 +341,7 @@ int setup_apply_turbo(void)
     category = (short *)&g_gtmain_tune_active_part_id;
     parts = (TurboPart *)car_db_section_ptr(*category);
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
-    part_no = *(u_short *)((u_char *)*car + k_gtmain_car_part_slot_offsets[*category - 15]);
+    part_no = tune_car_part_at_offset(*car, k_gtmain_car_part_slot_offsets[*category - 15]);
     idx = part_no - 1;
     if (idx >= 0) {
         (*car)->wastegate = parts[idx].wastegate;
@@ -378,7 +369,7 @@ int setup_apply_gear_ratios(void)
     category = (short *)&g_gtmain_tune_active_part_id;
     table = car_db_section_ptr(*category);
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
-    part_no = *(u_short *)((u_char *)*car + k_gtmain_car_part_slot_offsets[*category - 15]);
+    part_no = tune_car_part_at_offset(*car, k_gtmain_car_part_slot_offsets[*category - 15]);
     idx = part_no - 1;
     if (idx >= 0) {
         part = (GearPart *)(idx * sizeof(GearPart) + table);
@@ -425,7 +416,7 @@ int setup_apply_aero(void)
     category = (short *)&g_gtmain_tune_active_part_id;
     table = car_db_section_ptr(*category);
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
-    part_no = *(u_short *)((u_char *)*car + k_gtmain_car_part_slot_offsets[*category - 15]);
+    part_no = tune_car_part_at_offset(*car, k_gtmain_car_part_slot_offsets[*category - 15]);
     idx = part_no - 1;
     if (idx >= 0) {
         part = (AeroPart *)(idx * sizeof(AeroPart) + table);
@@ -500,14 +491,6 @@ void setup_apply_part_defaults(int part_id)
     printf("status change ok.\n\n");
 }
 
-#if GT_LOCALE_WEST
-extern char g_gtmain_str_setup_front[];
-extern char g_gtmain_str_setup_rear[];
-#else
-extern char k_gtmain_tune_str_front[];
-extern char k_gtmain_tune_str_rear[];
-#endif
-
 SettingItem g_gtmain_slider_spring_rate[2] = {
     {
 #if GT_LOCALE_WEST
@@ -541,7 +524,7 @@ void setting_load_spring_rate(void)
     partOff = k_gtmain_car_part_slot_offsets[18];
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
     front = car->spring_f;
-    partId = *(unsigned short *)((unsigned char *)car + partOff);
+    partId = tune_car_part_at_offset(car, partOff);
     g_gtmain_slider_spring_rate[0].value = front;
     rear = car->spring_r;
     idx = partId - 1;
@@ -586,7 +569,7 @@ void setting_load_ride_height(void)
     partOff = k_gtmain_car_part_slot_offsets[18];
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
     front = car->ride_height_f;
-    partId = *(unsigned short *)((unsigned char *)car + partOff);
+    partId = tune_car_part_at_offset(car, partOff);
     g_gtmain_slider_ride_height[0].value = front;
     rear = car->ride_height_r;
     idx = partId - 1;
@@ -630,7 +613,7 @@ void setting_load_damper(void)
     parts = (SuspensionPart *)car_db_section_ptr(0x21);
     partOff = k_gtmain_car_part_slot_offsets[18];
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
-    partId = *(unsigned short *)((unsigned char *)car + partOff);
+    partId = tune_car_part_at_offset(car, partOff);
     front = car->damper_f_level;
     g_gtmain_slider_damper[0].min = 1;
     idx = partId - 1;
@@ -676,7 +659,7 @@ void setting_load_camber(void)
     partOff = k_gtmain_car_part_slot_offsets[18];
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
     front = car->camber_f;
-    partId = *(unsigned short *)((unsigned char *)car + partOff);
+    partId = tune_car_part_at_offset(car, partOff);
     g_gtmain_slider_camber[0].value = front;
     rear = car->camber_r;
     idx = partId - 1;
@@ -687,7 +670,6 @@ void setting_load_camber(void)
     g_gtmain_slider_camber[1].max = parts[idx].camber_r_range.max;
 }
 
-extern SettingItem g_gtmain_slider_stabilizer[2];
 
 void setting_load_stabilizer(void)
 {
@@ -709,8 +691,8 @@ void setting_load_stabilizer(void)
     frontOffset = k_gtmain_car_part_slot_offsets[16];
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
     rearOffset = k_gtmain_car_part_slot_offsets[17];
-    frontId = *(unsigned short *)((unsigned char *)car + frontOffset);
-    rearId = *(unsigned short *)((unsigned char *)car + rearOffset);
+    frontId = tune_car_part_at_offset(car, frontOffset);
+    rearId = tune_car_part_at_offset(car, rearOffset);
     frontIndex = frontId - 1;
     rearIndex = rearId - 1;
     if (frontIndex >= 0) {
@@ -739,11 +721,6 @@ void setting_load_stabilizer(void)
     g_gtmain_slider_stabilizer[1].max = max;
 }
 
-#if GT_LOCALE_WEST
-extern char g_gtmain_str_setup_front[], g_gtmain_str_setup_rear[];
-#else
-extern char k_gtmain_tune_str_front[], k_gtmain_tune_str_rear[];
-#endif
 SettingItem g_gtmain_slider_stabilizer[2] = {
     {
 #if GT_LOCALE_WEST
@@ -796,7 +773,7 @@ void setting_load_brake_balance(void)
     parts = (BrakePart *)car_db_section_ptr(0x11);
     partOff = k_gtmain_car_part_slot_offsets[2];
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
-    partId = *(unsigned short *)((unsigned char *)car + partOff);
+    partId = tune_car_part_at_offset(car, partOff);
     front = car->brake_f_level;
     g_gtmain_slider_brake_balance[0].min = 1;
     idx = partId - 1;
@@ -838,7 +815,7 @@ void setting_load_turbo_boost(void)
     partOff = k_gtmain_car_part_slot_offsets[20];
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
     boost = car->wastegate;
-    idx = *(unsigned short *)((unsigned char *)car + partOff) - 1;
+    idx = tune_car_part_at_offset(car, partOff) - 1;
     g_gtmain_slider_turbo_boost.value = boost;
     minBoost = parts[idx].wastegate_range.min;
     g_gtmain_slider_turbo_boost.min = minBoost;
@@ -848,19 +825,8 @@ void setting_load_turbo_boost(void)
 
 /* Gear-ratio sliders of the tuning screen: the tuned car's ratios within its transmission part's limits. */
 
-#if GT_LOCALE_JP
-extern char k_gtmain_str_ordinal_1st[];
-extern char k_gtmain_str_ordinal_2nd[];
-extern char k_gtmain_str_ordinal_3rd[];
-extern char k_gtmain_str_ordinal_4th[];
-extern char k_gtmain_str_ordinal_5th[];
-extern char k_gtmain_str_ordinal_6th[];
-extern char k_gtmain_str_ordinal_7th[];
-extern char k_gtmain_str_gear_final[];
-#endif
 
 #if GT_LOCALE_WEST
-extern char g_gtmain_str_ordinal_1st_base[];
 #define GEAR_LABEL(i, text) (g_gtmain_str_ordinal_1st_base + (i) * 4)
 #else
 #define GEAR_LABEL(i, text) (text)
@@ -892,7 +858,7 @@ void setting_load_gear_ratios(void)
     parts = (GearPart *)car_db_section_ptr(0x17);
     slot_offset = k_gtmain_car_part_slot_offsets[8];
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
-    part_id = *(unsigned short *)((unsigned char *)car + slot_offset);
+    part_id = tune_car_part_at_offset(car, slot_offset);
     g_gtmain_slider_gear_ratios[0].label = GEAR_LABEL(0, k_gtmain_str_ordinal_1st);
     ratio_1st = car->gear_ratio[0];
     index = part_id - 1;
@@ -969,7 +935,7 @@ void setting_load_downforce(void)
     parts = (AeroPart *)car_db_section_ptr(0x1e);
     partOff = k_gtmain_car_part_slot_offsets[15];
     car = (TuneCar *)g_gtmain_tune_car_record_ptr;
-    partId = *(unsigned short *)((unsigned char *)car + partOff);
+    partId = tune_car_part_at_offset(car, partOff);
     front = car->downforce_f;
     idx = partId - 1;
     g_gtmain_slider_downforce[0].value = front;
@@ -1015,7 +981,7 @@ void setting_save_damper(void)
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
     offset = k_gtmain_car_part_slot_offsets[18];
     setting = g_gtmain_slider_damper[0].value - 1;
-    partId = *(unsigned short *)((unsigned char *)*car + offset);
+    partId = tune_car_part_at_offset(*car, offset);
     (*car)->damper_f_level = setting;
     partOffset = (partId - 1) * (int)sizeof(*part);
     part = (SuspensionPart *)(partOffset + (int)parts);
@@ -1048,8 +1014,8 @@ void setting_save_stabilizer(void)
     StabilizerPart *firstTable = (StabilizerPart *)car_db_section_ptr(PART_TABLE_STABILIZER_F);
     StabilizerPart *secondTable = (StabilizerPart *)car_db_section_ptr(PART_TABLE_STABILIZER_R);
     TuneCar **car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
-    int first = *(unsigned short *)((unsigned char *)*car + k_gtmain_car_part_slot_offsets[16]) - 1;
-    int second = *(unsigned short *)((unsigned char *)*car + k_gtmain_car_part_slot_offsets[17]) - 1;
+    int first = tune_car_part_at_offset(*car, k_gtmain_car_part_slot_offsets[16]) - 1;
+    int second = tune_car_part_at_offset(*car, k_gtmain_car_part_slot_offsets[17]) - 1;
 
     int setting;
     if (first >= 0) {
@@ -1077,7 +1043,7 @@ void setting_save_brake_balance(void)
     parts = (BrakePart *)car_db_section_ptr(PART_TABLE_BRAKE_CTRL);
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
     offset = k_gtmain_car_part_slot_offsets[2];
-    partIndex = *(unsigned short *)((unsigned char *)*car + offset) - 1;
+    partIndex = tune_car_part_at_offset(*car, offset) - 1;
     setting = g_gtmain_slider_brake_balance[0].value - 1;
     (*car)->brake_f_level = setting;
     partOffset = partIndex * (int)sizeof(*part);

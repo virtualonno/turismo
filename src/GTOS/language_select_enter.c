@@ -1,4 +1,5 @@
 #include "gt_config.h"
+#include "gtos_internal.h"
 #if GT_LOCALE_WEST
 void shell_xa_play(int track_id);
 
@@ -14,9 +15,6 @@ int language_select_enter(void)
 #if GT_LOCALE_WEST
 #include "carcade.h"
 
-extern char g_gtos_localized_text_buf[];
-extern unsigned char g_gtos_eu_selected_language;
-extern char g_gtos_eu_shared_scratch_buf[];
 extern char g_gtos_eu_mc_save_area[];
 struct ArchiveHeader;
 void cd_set_mode(unsigned char mode);
@@ -58,9 +56,6 @@ void language_select_load(void)
 #if GT_LOCALE_WEST
 #include <sys/types.h>
 #include <stdio.h>
-extern char g_gtos_lang_select_state_us[];
-extern char g_gtos_lang_select_skip_flag;
-extern const char k_gtos_lang_screen_empty_title_us[];
 int auto_load_update(void);
 int auto_load_draw(unsigned int *ot, int x, int y, int draw_state, int fade);
 int auto_load_enter(void);
@@ -77,8 +72,6 @@ void *g_gtos_lang_select_screen_us[7] = {
     (void *)language_select_enter, (void *)menu_screen_noop, (void *)0xf
 };
 struct GTScreenDescriptor;
-extern struct GTScreenDescriptor g_gtos_root_screen;
-extern char g_gtos_lang_select_menu_ctx_buf[];
 struct MenuContext;
 struct GTScreenDescriptor;
 void language_select_load(void);

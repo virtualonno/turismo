@@ -2,13 +2,9 @@
 #include "gt_config.h"
 #include "font_glyph.h"
 
-extern GlyphInfo font0_glyphs[];
 extern unsigned int *font0_kerns[];
-extern GlyphInfo font1_glyphs[];
 extern unsigned int *font1_kerns[];
-extern GlyphInfo font2_glyphs[];
 extern unsigned int *font2_kerns[];
-extern GlyphInfo font3_glyphs[];
 extern unsigned int *font3_kerns[];
 
 int font_string_width(int font, char *s)

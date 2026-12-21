@@ -1,5 +1,6 @@
 #include "gt_config.h"
 #include "car_setup.h"
+#include "part_table.h"
 #include "engine_curve.h"
 #include "scroll_menu.h"
 #include "setup_page.h"
@@ -17,7 +18,6 @@ struct DbHdr;
 int part_stage(int part_category, int id, struct DbHdr *db);
 
 #if GT_LOCALE_WEST
-extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
 unsigned char tune_page_order[12] = { 0, 1, 0x20, 2, 3, 0x20, 4, 5, 0x20 };
 struct TuneViewportCursor tune_viewport_cursor = { 3, 3, 0, 0, tune_page_order, &g_gtmain_tuning_digit_and_cursor_sprites[11], 0x20, 0 };
 asm("\t.globl g_gtmain_setup_selected_category\n"
@@ -39,7 +39,6 @@ struct SetupRec {
 };
 extern struct SetupRec g_gtmain_setup_suspension_rows[6];
 #if GT_LOCALE_WEST
-extern char k_gt_tune_group_suspension[];
 #define SETUP_SPRING_RATE (k_gt_tune_group_suspension + 0x60)
 #define SETUP_RIDE_HEIGHT (k_gt_tune_group_suspension + 0x6d)
 #define SETUP_DAMPER      (k_gt_tune_group_suspension + 0x7e)
@@ -100,7 +99,7 @@ int setup_load_suspension(void)
     items[1].flags |= 0x20;
     items[2].flags |= 0x20;
     items[3].flags |= 0x20;
-    part_id = *(unsigned short *)((unsigned char *)g_gtmain_tune_car_record_ptr + (k_gtmain_car_part_slot_offsets - 15)[g_gtmain_tune_active_part_id]);
+    part_id = tune_car_part_at_offset((TuneCar *)g_gtmain_tune_car_record_ptr, (k_gtmain_car_part_slot_offsets - 15)[g_gtmain_tune_active_part_id]);
     damper_front = 0;
     damper_rear = 0;
     if (part_id > 0) {
@@ -161,6 +160,13 @@ struct SetupChoices {
     unsigned char count;
 };
 
+struct SetupRatios {
+    char *label;
+    unsigned char count;
+    char *choices[8];
+    short values[8];
+};
+
 #if GT_LOCALE_JP
 extern char k_gtmain_jp_help_spring_rate[];
 extern char k_gtmain_jp_help_ride_height[];
@@ -170,23 +176,10 @@ extern char k_gtmain_jp_help_stabilizer[];
 extern char k_gtmain_jp_help_brake_balance[];
 extern char k_gtmain_tune_str_turbo_boost[];
 extern char k_gtmain_tune_str_gear_ratio[];
-extern char k_gtmain_tune_str_front[];
-extern char k_gtmain_tune_str_rear[];
 extern char k_gtmain_empty_label_str[];
 extern char k_gtmain_tune_str_down_force[];
 extern char k_gtmain_jp_help_turbo_boost[];
 extern char k_gtmain_jp_help_gear_ratio[];
-extern char k_gtmain_jp_help_downforce[];
-extern char k_gtmain_tune_str_aerodynamics[];
-extern char k_gtmain_str_ordinal_1st[];
-extern char k_gtmain_str_ordinal_2nd[];
-extern char k_gtmain_str_ordinal_3rd[];
-extern char k_gtmain_str_ordinal_4th[];
-extern char k_gtmain_str_ordinal_5th[];
-extern char k_gtmain_str_ordinal_6th[];
-extern char k_gtmain_str_ordinal_7th[];
-extern char k_gtmain_str_gear_final[];
-extern char k_gt_tune_group_suspension[], k_gt_tune_group_engine[];
 
 struct SetupPage setup_suspension_page = {
     6, 0, setup_select_items, k_gt_tune_group_suspension, k_gtmain_tune_str_front, k_gtmain_tune_str_rear, 6, 0x84, 0xe4, 0xfc,
@@ -199,12 +192,6 @@ struct SetupChoices setup_boost = { k_gtmain_tune_str_turbo_boost, 0, 0, 5 };
 char *setup_ratio_labels[7] = {
     k_gtmain_str_ordinal_1st, k_gtmain_str_ordinal_2nd, k_gtmain_str_ordinal_3rd, k_gtmain_str_ordinal_4th,
     k_gtmain_str_ordinal_5th, k_gtmain_str_ordinal_6th, k_gtmain_str_ordinal_7th,
-};
-struct SetupRatios {
-    char *label;
-    unsigned char count;
-    char *choices[8];
-    short values[8];
 };
 struct SetupRatios setup_ratios = {
     k_gtmain_tune_str_gear_ratio, 7,
@@ -221,16 +208,7 @@ char *setup_aero_label = k_gtmain_tune_str_down_force;
 asm("\t.globl g_gtmain_setup_boost_value\ng_gtmain_setup_boost_value = setup_boost + 4\n");
 #endif
 
-#if GT_LOCALE_JP
-
-#endif
-
 #if GT_LOCALE_WEST
-extern char k_gt_tune_group_engine[], g_tune_empty[];
-extern char g_gtmain_str_setup_front[], g_gtmain_str_setup_rear[];
-extern char k_gt_tune_cur_tires[];
-extern char g_gtmain_str_ordinal_1st_base[], g_gear_label_1[], g_gear_label_2[], g_gear_label_3[];
-extern char g_gear_label_4[], g_gear_label_5[], g_gear_label_6[];
 
 struct SetupPage setup_suspension_page = {
     6, 0, setup_select_items, k_gt_tune_group_suspension, g_gtmain_str_setup_front, g_gtmain_str_setup_rear, 6, 0x84, 0xe4, 0xfc,
@@ -244,12 +222,6 @@ struct SetupChoices setup_boost = { k_gt_tune_group_suspension + 0xb0, 0, 0, 5 }
 char *setup_ratio_labels[7] = {
     g_gtmain_str_ordinal_1st_base, g_gear_label_1, g_gear_label_2, g_gear_label_3,
     g_gear_label_4, g_gear_label_5, g_gear_label_6,
-};
-struct SetupRatios {
-    char *label;
-    unsigned char count;
-    char *choices[8];
-    short values[8];
 };
 struct SetupRatios setup_ratios = {
     k_gt_tune_group_suspension + 0xbf, 7,

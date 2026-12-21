@@ -147,7 +147,6 @@ void generate_opponent_lineup(int candidates, int count, int mode, int color_mod
 
 /* Championship qualifying: computer cars' times spread in random pairs behind a base time. */
 
-extern char g_gtmain_car_slots[];
 
 void generate_qualifying_times(int base_time)
 {

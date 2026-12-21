@@ -304,7 +304,6 @@ void time_attack_finish_update(void)
     g_gtmain_finish_phase_timer = count;
 }
 
-extern char g_gtmain_session_settings[];
 
 int time_attack_draw(void)
 {

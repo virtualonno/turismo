@@ -6,8 +6,8 @@
 #include "gt_render.h"
 #include "psx_intrinsics.h"
 #include "font_draw_char.h"
+#include "ordering_table.h"
 
-extern void *g_gpu_pkt_ptr;
 
 int font_draw_char(int ch_arg)
 {

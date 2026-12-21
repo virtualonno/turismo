@@ -285,7 +285,6 @@ void draw_split_time_delta(char *text)
 
 /* Blinking replay label in the lower left corner during a replay. */
 
-extern signed char g_gtmain_replay_blink_counter;
 extern const char g_gtmain_replay_label[8];
 
 static void draw_replay_label(void)
@@ -302,17 +301,21 @@ static void draw_replay_label(void)
 }
 
 #if GT_LOCALE_US
-#define k_gtmain_split_hud_p2_pos_rect k_gtmain_us_split_hud_p2_pos_rect
-#define k_gtmain_split_hud_p1_pos_rect k_gtmain_us_split_hud_p1_pos_rect
-#define g_gtmain_ot_cur_prio2_hud g_gtmain_us_ot_cur_prio2_hud
+#define SPLIT_HUD_P2_POS_RECT k_gtmain_us_split_hud_p2_pos_rect
+#define SPLIT_HUD_P1_POS_RECT k_gtmain_us_split_hud_p1_pos_rect
+#define SPLIT_HUD_OT_CUR_PRIO2 g_gtmain_us_ot_cur_prio2_hud
 #elif GT_LOCALE_EU
-#define k_gtmain_split_hud_p2_pos_rect g_gtmain_eu_split_p1_pos_rect
-#define k_gtmain_split_hud_p1_pos_rect g_gtmain_eu_split_p2_pos_rect
-#define g_gtmain_ot_cur_prio2_hud g_gtmain_eu_ot_cur_prio2_hud
+#define SPLIT_HUD_P2_POS_RECT g_gtmain_eu_split_p1_pos_rect
+#define SPLIT_HUD_P1_POS_RECT g_gtmain_eu_split_p2_pos_rect
+#define SPLIT_HUD_OT_CUR_PRIO2 g_gtmain_eu_ot_cur_prio2_hud
+#else
+#define SPLIT_HUD_P2_POS_RECT k_gtmain_split_hud_p2_pos_rect
+#define SPLIT_HUD_P1_POS_RECT k_gtmain_split_hud_p1_pos_rect
+#define SPLIT_HUD_OT_CUR_PRIO2 g_gtmain_ot_cur_prio2_hud
 #endif
 
-extern short k_gtmain_split_hud_p2_pos_rect[];
-extern short k_gtmain_split_hud_p1_pos_rect[];
+extern short SPLIT_HUD_P2_POS_RECT[];
+extern short SPLIT_HUD_P1_POS_RECT[];
 
 #define OFF_STEP (12 - GTMAIN_HUD_PAL_Y_SHIFT)
 #define X_BASE   (16 - GTMAIN_HUD_PAL_Y_SHIFT)
@@ -326,7 +329,7 @@ void draw_split_hud(int player, struct CarSlot *car)
     int message_y;
 
     off = player ? 0 : OFF_STEP;
-    ot = (int)g_gtmain_ot_cur_prio2_hud + 4;
+    ot = (int)SPLIT_HUD_OT_CUR_PRIO2 + 4;
     bottom_y_offset = off ^ OFF_STEP;
     message_y = 8;
     if (player) {
@@ -334,13 +337,13 @@ void draw_split_hud(int player, struct CarSlot *car)
     }
     draw_race_status_banner(ot, message_y, car);
     draw_lap_counter(ot, 16, X_BASE - off, car);
-    draw_race_position(ot, 64, X_BASE - off, player ? k_gtmain_split_hud_p2_pos_rect : k_gtmain_split_hud_p1_pos_rect, car);
+    draw_race_position(ot, 64, X_BASE - off, player ? SPLIT_HUD_P2_POS_RECT : SPLIT_HUD_P1_POS_RECT, car);
     draw_meter(ot, 0xee, bottom_y_offset + OFF2_Y, car);
     draw_wheel_icon((unsigned int *)ot, 16, bottom_y_offset + 72, car);
 }
-#undef k_gtmain_split_hud_p2_pos_rect
-#undef k_gtmain_split_hud_p1_pos_rect
-#undef g_gtmain_ot_cur_prio2_hud
+#undef SPLIT_HUD_P2_POS_RECT
+#undef SPLIT_HUD_P1_POS_RECT
+#undef SPLIT_HUD_OT_CUR_PRIO2
 #undef OFF_STEP
 #undef X_BASE
 #undef OFF2_Y
@@ -369,15 +372,14 @@ void draw_race_times(int ot)
     draw_fastest_lap(ot, 0xe0, 0x26 - GTMAIN_HUD_PAL_Y_SHIFT);
 }
 
-extern char g_gtmain_car_slots[];
 void *add_tpage_prim(void *ot, unsigned short tpage);
 void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
-typedef struct {
+typedef struct MapRect {
     short x0, y0, x1, y1;
 } MapRect;
 
-typedef struct {
+typedef struct MapMarker {
     MapRect outline;
     MapRect fill;
 } MapMarker;

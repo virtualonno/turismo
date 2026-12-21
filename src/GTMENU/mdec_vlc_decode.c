@@ -77,7 +77,7 @@ void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out)
                     continue;
                 }
                 t += (bits >> (23 - n)) & 0xfc;
-                e = *(unsigned int *)((char *)k_gtmenu_huff_decode_table + (t - VLC_ROW_BYTES));
+                e = ((const unsigned int *)((const char *)k_gtmenu_huff_decode_table + (t - VLC_ROW_BYTES)))[0];
                 out_p++;
                 n = e >> 26;
                 out_p[-1] = e;

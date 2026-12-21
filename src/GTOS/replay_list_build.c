@@ -99,7 +99,6 @@ int replay_list_build(char *buffer, int size, int mode, int execMode, int course
 
 #if GT_LOCALE_US
 struct ReplayHeader;
-extern int g_gtos_replay_list_entries_us;
 extern signed char g_gtos_replay_has_new_slot_us;
 extern char *g_gtos_us_replay_work_buf_ptr;
 

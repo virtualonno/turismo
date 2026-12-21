@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "gtmain_internal.h"
 
 #ifndef offsetof
 #define offsetof(type, member) ((unsigned long)&((type *)0)->member)
@@ -12,7 +13,6 @@
 #include "replay_session_state.h"
 #include "region.h"
 #include "vector_math.h"
-#include "gtmain_internal.h"
 #include "car_init.h"
 #include "car_physics_reset.h"
 #include "course_sectors.h"
@@ -52,7 +52,7 @@ enum {
     FPS_MODE_2P = 2
 };
 
-typedef struct {
+typedef struct RaceInitPlayerRecord {
     unsigned char pad_0[90];
     unsigned short odometer;
     unsigned char ctrl_idx;
@@ -61,21 +61,16 @@ typedef struct {
     unsigned char pad_1[1];
 } RaceInitPlayerRecord;
 
-typedef struct {
+typedef struct RacePlayers {
     RaceInitPlayerRecord player[2];
 } RacePlayers;
 
 extern int g_gtmain_replay_flag_alias;
 extern int g_gtmain_fps_mode_alias;
 extern signed char g_gtmain_start_countdown_enable;
-extern short start_countdown_seconds;
-extern short start_countdown_frames;
-extern char g_gtmain_session_settings[];
-extern unsigned char g_gtmain_active_event_kind;
 extern int g_gtmain_entry1_model_ptr;
 extern struct InputStream g_gtmain_replay_primary_input_stream[];
 extern struct InputStream g_gtmain_replay_ghost_input_stream[];
-extern char g_gtmain_car_slots[];
 static unsigned short k_gtmain_car_init_ctrl_flags[4] = { 0, 3, 1, 0 };
 
 void update_car_render_pose(CarSlot *car);
@@ -433,7 +428,6 @@ struct ChampionshipCarSpecCopy {
 struct ChampionshipRaceEntryCopy {
     int data[19];
 };
-extern short g_gtmain_ai_car_packed_ids[6];
 extern unsigned char g_gtmain_grid_order_map[6];
 
 void reorder_championship_grid(void)

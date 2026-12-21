@@ -1,49 +1,11 @@
 #include "car_list.h"
+#include "carinf_db.h"
 #include "garage_car.h"
 #include "part_type.h"
 #include "gtmenu_internal.h"
 #include "part_ownership.h"
 
 /* Price lookup for a selected tuning part. */
-
-typedef union {
-    struct {
-        unsigned char before_price[0x04];
-        int price;
-    } weight_reduction;
-    struct {
-        unsigned char before_price[0x08];
-        int price;
-    } compact;
-    struct {
-        unsigned char before_price[0x0c];
-        int price;
-    } clutch;
-    struct {
-        unsigned char before_price[0x10];
-        int price;
-    } racemod_or_brake_ctrl;
-    struct {
-        unsigned char before_price[0x14];
-        int price;
-    } engine_tune;
-    struct {
-        unsigned char before_price[0x18];
-        int price;
-    } muffler;
-    struct {
-        unsigned char before_price[0x2c];
-        int price;
-    } turbine;
-    struct {
-        unsigned char before_price[0x38];
-        int price;
-    } transmission;
-    struct {
-        unsigned char before_price[0x3c];
-        int price;
-    } suspension;
-} PartPriceRow;
 
 int part_get_price(const CarListItem *item)
 {

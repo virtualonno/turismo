@@ -819,18 +819,21 @@ int dispatch_race_command(char *cmd)
 #undef RETURN_MODE_LICENSE_IA
 
 #if GT_LOCALE_WEST
-#define get_race_trophy get_race_trophy
-#define bgm_switch bgm_change_west
-#define setup_racing_mod_preview setup_racing_mod_preview_west
+#define MENU_BGM_SWITCH bgm_change_west
+#define MENU_SETUP_RACING_MOD_PREVIEW setup_racing_mod_preview_west
 #if GT_LOCALE_EU
-#define g_gtmenu_cur_page_id g_gtmenu_eu_cur_page_id
+#define MENU_ENTER_CUR_PAGE_ID g_gtmenu_eu_cur_page_id
 #else
-#define g_gtmenu_cur_page_id g_gtmenu_eu_active_event_handler
+#define MENU_ENTER_CUR_PAGE_ID g_gtmenu_eu_active_event_handler
 #endif
+#else
+#define MENU_BGM_SWITCH bgm_switch
+#define MENU_SETUP_RACING_MOD_PREVIEW setup_racing_mod_preview
+#define MENU_ENTER_CUR_PAGE_ID g_gtmenu_cur_page_id
 #endif
 
-void bgm_switch(int idx);
-void setup_racing_mod_preview(short page_id);
+void MENU_BGM_SWITCH(int idx);
+void MENU_SETUP_RACING_MOD_PREVIEW(short page_id);
 
 enum {
     ENTER_PAGE_MAP = 1,
@@ -863,7 +866,7 @@ int on_menu_page_enter(char *name)
     page_set_hifi_locked(1);
     if (id >= 165 && id <= 654) {
         prepare_shop_part_preview(id);
-        setup_racing_mod_preview((short)id);
+        MENU_SETUP_RACING_MOD_PREVIEW((short)id);
         return id;
     }
 
@@ -872,15 +875,15 @@ int on_menu_page_enter(char *name)
         bgm_stop();
         break;
     case ENTER_PAGE_MAP:
-        bgm_switch(1);
+        MENU_BGM_SWITCH(1);
         break;
     case ENTER_PAGE_HOME ... ENTER_PAGE_LOADSAVE:
-        bgm_switch(0);
+        MENU_BGM_SWITCH(0);
         break;
     case ENTER_PAGE_LICENSE:
     case ENTER_PAGE_GTF:
     case ENTER_PAGE_TEST:
-        bgm_switch(MENU_TEST_PAGE_BGM);
+        MENU_BGM_SWITCH(MENU_TEST_PAGE_BGM);
         break;
     case ENTER_PAGE_GTF_SPECIAL2:
 #if GT_LOCALE_WEST
@@ -891,40 +894,40 @@ int on_menu_page_enter(char *name)
         }
         break;
     case ENTER_PAGE_ASTON:
-        bgm_switch(4);
+        MENU_BGM_SWITCH(4);
         break;
     case ENTER_PAGE_CHRYSLER:
-        bgm_switch(5);
+        MENU_BGM_SWITCH(5);
         break;
     case ENTER_PAGE_TVR:
-        bgm_switch(7);
+        MENU_BGM_SWITCH(7);
         break;
     case ENTER_PAGE_CHEVROLET:
-        bgm_switch(12);
+        MENU_BGM_SWITCH(12);
         break;
     case ENTER_PAGE_TOYOTA:
-        bgm_switch(11);
+        MENU_BGM_SWITCH(11);
         break;
     case ENTER_PAGE_NISSAN:
-        bgm_switch(13);
+        MENU_BGM_SWITCH(13);
         break;
     case ENTER_PAGE_SUBARU:
-        bgm_switch(8);
+        MENU_BGM_SWITCH(8);
         break;
     case ENTER_PAGE_HONDA:
-        bgm_switch(9);
+        MENU_BGM_SWITCH(9);
         break;
     case ENTER_PAGE_MITSUBISHI:
-        bgm_switch(6);
+        MENU_BGM_SWITCH(6);
         break;
     case ENTER_PAGE_MAZDA:
-        bgm_switch(10);
+        MENU_BGM_SWITCH(10);
         break;
     case ENTER_PAGE_USED_SELL_FIRST ... ENTER_PAGE_USED_SELL_LAST:
-        used_sell_open(g_gtmenu_cur_page_id);
+        used_sell_open(MENU_ENTER_CUR_PAGE_ID);
         break;
     case ENTER_PAGE_WASH:
-        bgm_switch(MENU_WASH_PAGE_BGM);
+        MENU_BGM_SWITCH(MENU_WASH_PAGE_BGM);
         carwash_open();
         break;
     }
@@ -1004,7 +1007,7 @@ int dispatch_menu_command(void)
     }
     if (strcmp(cmd, (int)"RACE_INFO") == 0) {
         menu_play_sfx_gtmenu(MENU_SFX_CONFIRM);
-        race_info_open(*(unsigned short *)&g_gtmenu_cur_page_id);
+        race_info_open(*(unsigned short *)&MENU_ENTER_CUR_PAGE_ID);
         return 0;
     }
     if (gtmenu_strcasecmp(cmd, (int)"title.htm") == 0) {

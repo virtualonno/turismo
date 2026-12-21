@@ -3,25 +3,8 @@
 
 #include "gt_screen_descriptor.h"
 #include "gtmain_internal.h"
+#include "gtos_strings_jp.h"
 
-extern char g_gtos_cup_s_0[];
-extern char g_gtos_cup_s_1[];
-extern char g_gtos_cup_s_2[];
-extern char g_gtos_cup_s_3[];
-extern char g_gtos_cup_s_4[];
-extern char g_gtos_cup_s_5[];
-extern char g_gtos_cup_s_6[];
-extern char g_gtos_cup_s_7[];
-extern char g_gtos_cup_s_8[];
-extern char g_gtos_cup_s_9[];
-extern char g_gtos_cup_s_11[];
-extern char g_gtos_cup_s_12[];
-extern char g_gtos_cup_s_13[];
-extern char g_gtos_cup_s_14[];
-extern char g_gtos_cup_s_15[];
-extern char g_gtos_cup_s_16[];
-extern char g_gtos_cup_s_17[];
-extern char g_gtos_cup_s_18[];
 
 extern char k_gtmain_str_records[8];
 
@@ -87,7 +70,7 @@ unsigned char k_gtmain_jp_help_entry_list[8] = "\x1d\x54\x36\x4f\x0a\x5a\x87";
 unsigned char k_gtmain_jp_help_check_grid[16] = "\x2b\x2f\x0a\x34\x1a\x54\x25\x09\x25\x4f\x32\x37\x14\x5a\x87";
 char k_gtmain_jp_hint_switch_to_parts[12] = "\x64\x71\x14\x3d\x0a\x33\x14\x5a\x87";
 char k_gtmain_jp_hint_switch_to_setup[12] = "\x64\x71\x14\x82\x79\x81\x14\x5a\x87";
-unsigned char k_gtmain_jp_hint_parts_swap_unused[12] = "\x0c\x0b\x3d\x0a\x33\x14\x8a\x69";
+unsigned char k_gtmain_jp_hint_parts_swap[12] = "\x0c\x0b\x3d\x0a\x33\x14\x8a\x69";
 unsigned char k_gtmain_jp_help_spring_rate[12] = "\x64\x71\x14\x3c\x3a\x51\x0a\x36";
 unsigned char k_gtmain_jp_help_ride_height[8] = "\x64\x71\x14\x72\x6b";
 unsigned char k_gtmain_jp_help_damper[8] = "\x64\x71\x14\x30\x54\x3d\x0a";
@@ -96,8 +79,8 @@ unsigned char k_gtmain_jp_help_camber[12] = "\x64\x71\x14\x22\x4a\x54\x3c\x0a";
 unsigned char k_gtmain_jp_help_brake_balance[12] = "\x64\x71\x14\x41\x51\x0a\x22\x3c\x4e\x54\x2b";
 unsigned char k_gtmain_jp_help_turbo_boost[12] = "\x64\x71\x14\x2f\x0a\x45\x41\x0a\x2b\x36\x55";
 unsigned char k_gtmain_jp_help_gear_ratio[12] = "\x64\x71\x14\x59\x7d\x23\x19\x89";
-unsigned char k_gtmain_jp_help_drivetrain_unused_a[12] = "\x64\x71\x14\x40\x18\x1b\x38\x50\x23\x19";
-unsigned char k_gtmain_jp_help_drivetrain_unused_b[8] = "\x64\x71\x14\x61\x5c\x83\x68";
+unsigned char k_gtmain_jp_help_final_gear[12] = "\x64\x71\x14\x40\x18\x1b\x38\x50\x23\x19";
+unsigned char k_gtmain_jp_help_aero_drag[8] = "\x64\x71\x14\x61\x5c\x83\x68";
 unsigned char k_gtmain_jp_help_downforce[8] = "\x64\x71\x14\x61\x92\x84\x78";
 unsigned char k_gt_tune_cur_tires[8] = "\x64\x71\x14\x2f\x1b\x4b";
 unsigned char k_gt_tune_cur_brake_type[8] = "\x64\x71\x14\x41\x51\x0a\x22";
@@ -121,14 +104,14 @@ unsigned char k_gtmain_jp_desc_stabilizer[20] = "\x7b\x66\x85\x8f\x0f\x11\x52\x0
 unsigned char k_gtmain_jp_desc_brake_balance[20] = "\x41\x51\x0a\x22\x14\x7b\x66\x3c\x4e\x54\x2b\x17\x82\x79\x0f\x15\x10";
 unsigned char k_gtmain_jp_desc_turbo_boost[20] = "\x70\x80\x41\x0a\x2b\x36\x55\x02\x3d\x53\x0a\x17\x82\x79\x0f\x15\x10";
 unsigned char k_gtmain_jp_desc_gear_ratio[12] = "\x23\x19\x51\x29\x1f\x17\x82\x79\x0f\x15\x10";
-unsigned char k_gtmain_jp_desc_drivetrain_unused[12] = "\x40\x18\x1b\x38\x50\x23\x19\x14\x82\x79";
+unsigned char k_gtmain_jp_desc_final_gear[12] = "\x40\x18\x1b\x38\x50\x23\x19\x14\x82\x79";
 unsigned char k_gtmain_jp_desc_downforce[20] = "\x7b\x66\x14\x30\x1c\x54\x40\x1e\x0a\x2b\x17\x82\x79\x0f\x15\x10";
 unsigned char k_gt_tune_desc_semi_racing_tires[12] = "\x2b\x46\x0a\x33\x7c\x6a\x8e\x2f\x1b\x4b";
 unsigned char k_gt_tune_desc_racing_tires[8] = "\x51\x0a\x2b\x8e\x2f\x1b\x4b";
-unsigned char k_gtmain_jp_desc_tire_unused_a[16] = "\x2b\x42\x4f\x54\x36\x51\x0a\x2b\x8e\x2e\x40\x36\x2d\x32\x36";
-unsigned char k_gtmain_jp_desc_tire_unused_b[16] = "\x7f\x5e\x51\x0a\x2b\x8e\x3b\x0a\x37\x2d\x32\x36";
-unsigned char k_gtmain_jp_desc_susp_unused_a[12] = "\x19\x54\x30\x0a\x2d\x32\x34\x1a\x54\x25";
-unsigned char k_gtmain_jp_desc_susp_unused_b[12] = "\x1f\x0a\x3c\x0a\x2d\x32\x34\x1a\x54\x25";
+unsigned char k_gtmain_jp_desc_sprint_soft_tires[16] = "\x2b\x42\x4f\x54\x36\x51\x0a\x2b\x8e\x2e\x40\x36\x2d\x32\x36";
+unsigned char k_gtmain_jp_desc_endurance_hard_tires[16] = "\x7f\x5e\x51\x0a\x2b\x8e\x3b\x0a\x37\x2d\x32\x36";
+unsigned char k_gtmain_jp_desc_understeer_setting[12] = "\x19\x54\x30\x0a\x2d\x32\x34\x1a\x54\x25";
+unsigned char k_gtmain_jp_desc_oversteer_setting[12] = "\x1f\x0a\x3c\x0a\x2d\x32\x34\x1a\x54\x25";
 unsigned char k_gt_tune_desc_carbon_brake_pads[16] = "\x20\x0a\x45\x54\x48\x2f\x4f\x32\x24\x3d\x32\x37";
 unsigned char k_gt_tune_desc_brake_balance[16] = "\x7b\x66\x14\x41\x51\x0a\x22\x3c\x4e\x54\x2b\x17\x82\x79";
 unsigned char k_gt_tune_desc_susp_street_spec[12] = "\x2b\x36\x4f\x0a\x36\x2b\x43\x32\x24";
@@ -140,7 +123,7 @@ unsigned char k_gt_tune_desc_lightly_modified[8] = "\x4e\x1b\x36\x31\x4c\x0a\x54
 unsigned char k_gt_tune_desc_turbo_racing[16] = "\x51\x0a\x2b\x8e\x3c\x4e\x54\x2b\x31\x4c\x0a\x54";
 unsigned char k_gt_tune_desc_turbo_0_400[16] = "\x03\x01\x04\x03\x03\x8e\x80\x3d\x53\x0a\x31\x4c\x0a\x54";
 unsigned char k_gt_tune_desc_turbo_max_speed[16] = "\x70\x6b\x7d\x8e\x06\x05\x08\x3d\x53\x0a\x31\x4c\x0a\x54";
-unsigned char k_gtmain_jp_desc_part_unused[16] = "\x2b\x46\x0a\x33\x7c\x6a\x8e\x4e\x1b\x36\x31\x4c\x0a\x54";
+unsigned char k_gtmain_jp_desc_na_light_sports[16] = "\x2b\x46\x0a\x33\x7c\x6a\x8e\x4e\x1b\x36\x31\x4c\x0a\x54";
 unsigned char k_gt_tune_desc_na_light_racing[12] = "\x51\x0a\x2b\x8e\x4e\x1b\x36\x31\x4c\x0a\x54";
 unsigned char k_gt_tune_desc_na_heavy_racing[12] = "\x51\x0a\x2b\x8e\x3b\x0a\x37\x31\x4c\x0a\x54";
 unsigned char k_gt_tune_desc_gear_close_ratio[8] = "\x24\x52\x2b\x51\x29\x1f";

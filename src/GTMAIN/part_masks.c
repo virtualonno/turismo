@@ -1,12 +1,9 @@
 #include "car_record.h"
+#include "part_table.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtmain_internal.h"
 
-extern unsigned char k_gtmain_tune_suspension_cat_ids[];
-extern unsigned char k_gtmain_tune_engine_cat_ids[];
-extern unsigned char k_gtmain_tune_drivetrain_cat_ids[];
-extern unsigned char k_gtmain_tune_aspiration_cat_ids[];
 extern unsigned char g_gtmain_tune_group0_mask;
 extern unsigned char g_gtmain_tune_group1_mask;
 extern unsigned char g_gtmain_tune_group2_mask;

@@ -9,28 +9,30 @@
 #include "gt_crt.h"
 
 #if GT_LOCALE_US
-#define g_gtmain_mc_setting_list_menu g_gtmain_mc_setting_list_menu
-#define g_gtos_setting_new_slot_idx g_gtos_setting_new_slot_idx_us
-#define g_gtos_setting_menu_entries g_gtos_setting_list_entries_us
-#define g_gtos_setting_entry_flags g_gtos_setting_compat_flags_us
-#define g_gtos_setting_ui_flags g_gtos_setting_list_ops_us
-#define g_gtos_setting_delete_mode g_gtos_setting_delete_mode_us
+#define SETTING_NEW_SLOT_IDX g_gtos_setting_new_slot_idx_us
+#define SETTING_MENU_ENTRIES g_gtos_setting_list_entries_us
+#define SETTING_ENTRY_FLAGS g_gtos_setting_compat_flags_us
+#define SETTING_UI_FLAGS g_gtos_setting_list_ops_us
+#define SETTING_DELETE_MODE g_gtos_setting_delete_mode_us
 #elif GT_LOCALE_EU
-#define g_gtmain_mc_setting_list_menu g_gtmain_mc_setting_list_menu
-#define g_gtos_setting_new_slot_idx g_gtos_setting_new_slot_idx_eu
-#define g_gtos_setting_menu_entries g_gtos_setting_list_entries_eu
-#define g_gtos_setting_entry_flags g_gtos_setting_compat_flags_eu
-#define g_gtos_setting_ui_flags g_gtos_setting_list_ops_eu
-#define g_gtos_setting_delete_mode g_gtos_setting_delete_mode_eu
+#define SETTING_NEW_SLOT_IDX g_gtos_setting_new_slot_idx_eu
+#define SETTING_MENU_ENTRIES g_gtos_setting_list_entries_eu
+#define SETTING_ENTRY_FLAGS g_gtos_setting_compat_flags_eu
+#define SETTING_UI_FLAGS g_gtos_setting_list_ops_eu
+#define SETTING_DELETE_MODE g_gtos_setting_delete_mode_eu
+#else
+#define SETTING_NEW_SLOT_IDX g_gtos_setting_new_slot_idx
+#define SETTING_MENU_ENTRIES g_gtos_setting_menu_entries
+#define SETTING_ENTRY_FLAGS g_gtos_setting_entry_flags
+#define SETTING_UI_FLAGS g_gtos_setting_ui_flags
+#define SETTING_DELETE_MODE g_gtos_setting_delete_mode
 #endif
 
-extern char k_gtmain_mc_files_free_fmt[];
 extern struct ScrollMenu g_gtmain_mc_setting_list_menu;
-extern unsigned short g_gtos_setting_new_slot_idx;
-extern struct ScrollMenuItem *g_gtos_setting_menu_entries;
-extern signed char *g_gtos_setting_entry_flags;
-extern char g_gtos_setting_ui_flags[3];
-extern char g_gtos_setting_delete_mode;
+extern unsigned short SETTING_NEW_SLOT_IDX;
+extern struct ScrollMenuItem *SETTING_MENU_ENTRIES;
+extern signed char *SETTING_ENTRY_FLAGS;
+extern char SETTING_UI_FLAGS[3];
 
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);
@@ -82,7 +84,7 @@ void setting_save_list_draw_us(struct SettingData *file, int ot, int x, int y, i
     width = font_string_width(1, text);
     font_print_string(ot, x + 304 - width, y + 180, text);
 
-    if (g_gtos_setting_delete_mode != 1) {
+    if (SETTING_DELETE_MODE != 1) {
         font_set_tint(menu_gray_color(menu_pulse_channel(PULSE_CH_R, half_bright)));
         draw_spaced_text(ot, x + 24, y + 41, prompt, 0);
     }
@@ -105,19 +107,19 @@ void setting_save_list_draw_us(struct SettingData *file, int ot, int x, int y, i
             font_set_mode(2);
             font_set_face(2);
             font_set_tint(menu_gray_color(bright >> 1));
-            setting_list_draw_status(ot, x + 160, y + 192, g_gtos_setting_entry_flags[layout.idx[i]]);
+            setting_list_draw_status(ot, x + 160, y + 192, SETTING_ENTRY_FLAGS[layout.idx[i]]);
 #else
-            setting_list_draw_status(ot, x + 160, y + 192, g_gtos_setting_entry_flags[item]);
+            setting_list_draw_status(ot, x + 160, y + 192, SETTING_ENTRY_FLAGS[item]);
 #endif
         }
-        if ((item == g_gtos_setting_new_slot_idx) & (g_gtos_setting_ui_flags[0] == 1)) {
+        if ((item == SETTING_NEW_SLOT_IDX) & (SETTING_UI_FLAGS[0] == 1)) {
             int brightness = alpha[i];
-            if (g_gtos_setting_delete_mode != 0) {
+            if (SETTING_DELETE_MODE != 0) {
                 brightness >>= 1;
             }
             setting_list_draw_row(ot, rows->x[i], rows->y[i], brightness, -1, 1, selected, 1);
         } else {
-            setting_list_draw_row(ot, rows->x[i], rows->y[i], alpha[i], (int)g_gtos_setting_menu_entries[layout.idx[i]].data, g_gtos_setting_entry_flags[layout.idx[i]], selected, 1);
+            setting_list_draw_row(ot, rows->x[i], rows->y[i], alpha[i], (int)SETTING_MENU_ENTRIES[layout.idx[i]].data, SETTING_ENTRY_FLAGS[layout.idx[i]], selected, 1);
         }
     }
 }

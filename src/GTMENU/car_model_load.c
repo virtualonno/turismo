@@ -51,7 +51,7 @@ void car_tex_upload_clut(CarTexture *tex, int clut, int clut_index)
 /* A mesh's 80-byte header; its two tables of 8-byte entries and eight primitive lists follow it.
    Lists 4..7 hold textured primitives. */
 
-typedef struct {
+typedef struct CarModelMesh {
     SVECTOR *verts;
     SVECTOR *normals;
     char *prims[8];
@@ -61,7 +61,7 @@ typedef struct {
     char pad_0[20];
 } CarModelMesh;
 
-typedef struct {
+typedef struct CarModelPrim {
     unsigned char pad_1[20];
     unsigned int before_page_bits : 16;
     unsigned int page : 5;

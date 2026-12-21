@@ -9,27 +9,24 @@
 
 #include "clip_poly_ctx.h"
 
-typedef struct {
+typedef struct ClippedSubVert {
     unsigned short clip_flags; /* 0 */
     union {
-        struct {
-            unsigned char u;   /* 2 */
-            unsigned char v;   /* 3 */
-        } b;
+        ModelUvBytePair b;
         unsigned short uv;     /* 2 */
     } tex;
     ModelVert pos;             /* 4 */
     union {
         unsigned int sxy;
-        struct { short sx, sy; } s;
+        struct ClippedScreenXY { short sx, sy; } s;
     } sc;                      /* 12 */
 } ClippedSubVert; /* 16 bytes */
 
-typedef struct {
+typedef struct ModelClipVert {
     ModelVert pos;             /* 0 */
     union {
         unsigned int sxy;
-        struct { short sx, sy; } s;
+        struct ClippedScreenXY s;
     } sc;                      /* 8 */
     short u;                   /* 12 */
     short v;                   /* 14 */
@@ -59,7 +56,7 @@ typedef struct ModelClippedRenderCtx {
     unsigned int sub_rgb1;     /* 160 */
     union {
         unsigned int clut_tp;
-        struct { unsigned short clut, tpage; } s;
+        struct ClippedClutTpage { unsigned short clut, tpage; } s;
     } sub_ct;                  /* 164 */
     unsigned int *clip_ot;     /* 168 (sub_ot) */
     void *clip_pkt;            /* 172 (sub_head) */
@@ -75,7 +72,7 @@ typedef struct ModelClippedRenderCtx {
     ClippedSubVert *sub_stack[25];    /* 204..303 */
     union {
         ClippedSubVert sub_verts[29]; /* 304..767 */
-        struct {
+        struct ModelClipVertBuf {
             unsigned char pad_4[20];        /* 304..323 */
             ModelClipVert v[4];     /* 324..451 */
         } clip;

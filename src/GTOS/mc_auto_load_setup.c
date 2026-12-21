@@ -1,13 +1,11 @@
 #include "gt_config.h"
+#include "gtos_internal.h"
 #if GT_LOCALE_WEST
 #include "memory_card_state.h"
 #include "region.h"
 
 extern int g_gtos_autoload_timer_us;
 extern int g_gtos_autoload_step_us;
-extern int g_gtos_mc_busy_vsync_cb;
-extern char g_gtos_mc_save_area[];
-extern struct MemoryCardState g_gtos_mc_op_ctx;
 void mc_init_save_header(void);
 
 int mc_setup_auto_load(void)

@@ -211,6 +211,16 @@ typedef struct TuneCar {
     u_char damper_r_level;
 } TuneCar;
 
+/* Reads a fitted part ID from TuneCar using a runtime byte offset from
+   k_gtmain_car_part_slot_offsets[]. */
+extern unsigned char k_gtmain_car_part_slot_offsets[];
+
+static __inline__ u_short tune_car_part_at_offset(const TuneCar *car, unsigned int byte_offset)
+{
+    const u_short *slot = (const u_short *)((const u_char *)car + byte_offset);
+    return *slot;
+}
+
 struct CarDbSectionEntry {
     int offset;
     int other[2];

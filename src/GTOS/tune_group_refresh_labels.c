@@ -22,52 +22,6 @@ asm("\t.extern\tg_gtos_eu_shared_scratch_buf, 4\n");
 asm("\t.extern\tg_gtos_jp_shared_scratch_buf, 4\n");
 #endif
 
-extern char k_gt_tune_lbl_tires[];
-extern char k_gt_tune_lbl_brake_type[12];
-extern char k_gt_tune_lbl_brake_controller[20];
-extern char k_gt_tune_lbl_suspension_type[16];
-extern char k_gt_tune_lbl_computer[12];
-extern char k_gt_tune_lbl_turbine_type[12];
-extern char k_gt_tune_lbl_na_tuning[];
-extern char k_gt_tune_lbl_gear_type[12];
-extern char k_gt_tune_lbl_flywheel[12];
-extern char k_gt_tune_lbl_clutch[8];
-extern char k_gt_tune_lbl_drive_shaft[16];
-extern char k_gt_tune_lbl_muffler_air_filter[20];
-extern char k_gt_tune_lbl_intercooler[];
-extern char k_gt_tune_lbl_front_stabilizer[20];
-extern char k_gt_tune_lbl_rear_stabilizer[16];
-extern char k_gt_tune_lbl_normal[];
-extern char k_gt_tune_lbl_semi_r_hh[16];
-extern char k_gt_tune_lbl_semi_r_sh[16];
-extern char k_gt_tune_lbl_semi_r_hs[16];
-extern char k_gt_tune_lbl_semi_r_ss[16];
-extern char k_gt_tune_lbl_racing_hh[16];
-extern char k_gt_tune_lbl_racing_sh[16];
-extern char k_gt_tune_lbl_racing_hs[16];
-extern char k_gt_tune_lbl_racing_ss[16];
-extern char k_gt_tune_lbl_racing[8];
-extern char k_gt_tune_lbl_sports[8];
-extern char k_gt_tune_lbl_semi_racing[12];
-extern char k_gt_tune_lbl_racing_support[16];
-extern char k_gt_tune_lbl_soft[8];
-extern char k_gt_tune_lbl_medium[8];
-extern char k_gt_tune_lbl_hard[8];
-extern char k_gt_tune_lbl_tuned_rom[12];
-extern char k_gt_tune_lbl_spec1[8];
-extern char k_gt_tune_lbl_spec2[8];
-extern char k_gt_tune_lbl_spec3[8];
-extern char k_gt_tune_lbl_spec4[8];
-extern char k_gt_tune_lbl_stage1[8];
-extern char k_gt_tune_lbl_stage2[8];
-extern char k_gt_tune_lbl_stage3[8];
-extern char k_gt_tune_lbl_close[8];
-extern char k_gt_tune_lbl_super_close[12];
-extern char k_gt_tune_lbl_single[8];
-extern char k_gt_tune_lbl_twin[8];
-extern char k_gt_tune_lbl_triple[8];
-extern char k_gt_tune_lbl_carbon[8];
-
 struct PartGroupMenu {
     int count;
     struct PartLabelLink *links;
@@ -83,67 +37,6 @@ struct PartCatMeta {
     unsigned char c[4];
     unsigned char pad_0c[4];
 };
-
-extern unsigned char k_gt_tune_title_stabilizer[16];
-extern char k_gt_tune_title_brake_balance[];
-extern unsigned char k_gt_tune_title_tires[12];
-extern unsigned char k_gt_tune_title_brake_type[16];
-extern unsigned char k_gt_tune_title_suspension_type[16];
-extern unsigned char k_gt_tune_title_computer[16];
-extern unsigned char k_gt_tune_title_turbine_type[16];
-extern unsigned char k_gt_tune_title_na_tuning[16];
-extern unsigned char k_gt_tune_title_gear_type[12];
-extern unsigned char k_gt_tune_title_flywheel[12];
-extern unsigned char k_gt_tune_title_clutch[12];
-extern unsigned char k_gt_tune_title_drive_shaft[16];
-extern unsigned char k_gt_tune_title_muffler[20];
-extern unsigned char k_gt_tune_title_intercooler[16];
-extern char k_gt_tune_desc_default_parts[];
-extern unsigned char k_gt_tune_cur_tires[8];
-extern unsigned char k_gt_tune_cur_brake_type[8];
-extern unsigned char k_gt_tune_cur_brake_controller[8];
-extern unsigned char k_gt_tune_cur_suspension_type[12];
-extern unsigned char k_gt_tune_cur_stabilizers[12];
-extern unsigned char k_gt_tune_cur_computer[12];
-extern unsigned char k_gt_tune_cur_turbine_type[12];
-extern unsigned char k_gt_tune_cur_na_tuning[12];
-extern unsigned char k_gt_tune_cur_gear_type[12];
-extern unsigned char k_gt_tune_cur_flywheel[12];
-extern unsigned char k_gt_tune_cur_clutch[8];
-extern unsigned char k_gt_tune_cur_drive_shaft[12];
-extern unsigned char k_gt_tune_cur_muffler[16];
-extern char k_gt_tune_cur_intercooler[];
-extern unsigned char k_gt_tune_desc_semi_racing_tires[12];
-extern char k_gt_tune_desc_racing_tires[];
-extern unsigned char k_gt_tune_desc_carbon_brake_pads[16];
-extern unsigned char k_gt_tune_desc_brake_balance[16];
-extern unsigned char k_gt_tune_desc_susp_street_spec[12];
-extern unsigned char k_gt_tune_desc_susp_circuit_spec[12];
-extern unsigned char k_gt_tune_desc_susp_full_custom[16];
-extern unsigned char k_gt_tune_desc_stabilizer_roll[16];
-extern unsigned char k_gt_tune_desc_sports_computer[12];
-extern unsigned char k_gt_tune_desc_lightly_modified[8];
-extern unsigned char k_gt_tune_desc_turbo_racing[16];
-extern unsigned char k_gt_tune_desc_turbo_0_400[16];
-extern char k_gt_tune_desc_turbo_max_speed[];
-extern unsigned char k_gt_tune_desc_na_light_racing[12];
-extern unsigned char k_gt_tune_desc_na_heavy_racing[12];
-extern unsigned char k_gt_tune_desc_gear_close_ratio[8];
-extern unsigned char k_gt_tune_desc_gear_super_close[12];
-extern unsigned char k_gt_tune_desc_gear_full_custom[16];
-extern unsigned char k_gt_tune_desc_flywheel_response[12];
-extern unsigned char k_gt_tune_desc_clutch_power[8];
-extern unsigned char k_gt_tune_desc_clutch_twin_blade[16];
-extern unsigned char k_gt_tune_desc_clutch_triple_blade[16];
-extern unsigned char k_gt_tune_desc_carbon_prop_shaft[16];
-extern unsigned char k_gt_tune_desc_muffler_sports[12];
-extern unsigned char k_gt_tune_desc_muffler_competition[8];
-extern unsigned char k_gt_tune_desc_muffler_racing[16];
-extern unsigned char k_gt_tune_desc_intercooler_high_cap[12];
-extern char k_gt_tune_group_suspension[12];
-extern char k_gt_tune_group_engine[];
-extern char k_gt_tune_group_drivetrain[12];
-extern char k_gt_tune_group_aspiration[12];
 
 extern IconInfo k_gtos_frontend_icon_table[];
 
@@ -204,7 +97,6 @@ short k_gtos_part_check_categories[16] = {
 #else
 extern struct PartLabelLink g_gtmain_tune_suspension_links[], g_gtmain_tune_engine_links[], g_gtmain_tune_drivetrain_links[], g_gtmain_tune_aspiration_links[];
 extern struct PartLabel *k_gtmain_tune_suspension_opt_tables[], *k_gtmain_tune_engine_opt_tables[], *k_gtmain_tune_drivetrain_opt_tables[], *k_gtmain_tune_aspiration_opt_tables[];
-extern unsigned char k_gtmain_tune_suspension_cat_ids[], k_gtmain_tune_engine_cat_ids[], k_gtmain_tune_drivetrain_cat_ids[], k_gtmain_tune_aspiration_cat_ids[];
 #endif
 
 static struct PartLabelLink *k_gtos_tune_group_links[4] = {
@@ -217,10 +109,7 @@ static unsigned char *k_gtos_tune_group_types[4] = {
     k_gtmain_tune_suspension_cat_ids, k_gtmain_tune_engine_cat_ids, k_gtmain_tune_drivetrain_cat_ids, k_gtmain_tune_aspiration_cat_ids,
 };
 static unsigned char k_gtos_tune_group_counts[4] = { 0x06, 0x03, 0x04, 0x02 };
-extern unsigned char k_gtmain_car_part_slot_offsets[];
-extern int CURRENT_CAR;
 extern unsigned char DEFAULT_PARTS;
-extern char PART_DATA[];
 
 void tune_group_refresh_labels(int group)
 {

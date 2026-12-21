@@ -17,4 +17,6 @@ struct GtmainMenuWorkArea {
     struct RecordsTabBarItem items[21];
 };
 
+extern char g_gtmain_menu_work_area[];
+
 #endif

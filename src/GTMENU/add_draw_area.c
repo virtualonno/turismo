@@ -6,12 +6,12 @@
 #include "gtmenu_internal.h"
 #include "gtmenu_add_draw_area.h"
 
-typedef struct {
+typedef struct DrAreaPrim {
     unsigned char ot_link[3];
     unsigned char len;
     union {
         unsigned int raw;
-        struct {
+        struct DrAreaBitfield {
             unsigned int x : 10;
             unsigned int y : 10;
             unsigned int hi : 12;

@@ -1,4 +1,5 @@
 #include "gt_config.h"
+#include "gtos_internal.h"
 #if GT_LOCALE_US
 struct ReplayHeader;
 extern char g_gtos_us_replay_new_file_label[];
@@ -11,12 +12,10 @@ extern char g_gtos_us_replay_max_speed_label[];
 extern char g_gtos_us_replay_test_course_label[];
 extern char g_gtos_us_replay_license_label[];
 extern char g_gtos_us_replay_license_b_fmt[];
-extern char k_gtos_mc_rename_complete_status_jp[];
 extern char g_gtos_us_replay_license_ia_fmt[];
 extern char g_gtos_us_mc_sector_unit_str[];
 extern char *g_gtos_cup_event_names_us[];
 extern char *g_gtos_replay_event_mode_strs[];
-extern int g_gtos_replay_list_entries_us;
 extern int g_gtos_replay_delete_tint_us;
 extern int g_gtos_replay_dim_ineligible_us;
 extern unsigned char g_gtos_replay_delete_anim_us;
@@ -51,8 +50,6 @@ char g_gtos_replay_list_menu_state[16] = { 0, 0, 0, 4, 0, 0, 0, 0, 0, 36, 4, 1, 
 asm("\t.globl\tg_gtos_replay_list_menu_cursor\n"
     "g_gtos_replay_list_menu_cursor = g_gtos_replay_list_menu_state + 1\n");
 
-extern char k_gtmain_eu_mc_overwrite_txt[], g_rpl_mc_str_1[], g_rpl_mc_str_2[], g_rpl_mc_str_3[], g_rpl_mc_str_4[], g_rpl_mc_str_5[], k_gtmain_eu_mc_new_file_txt[], k_gtmain_eu_mc_cancel_txt[], g_rpl_mc_str_8[];
-extern char g_tune_empty[];
 
 char *k_gtos_replay_mc_action_table[6][5] = {
     { (char *)k_gtmain_eu_mc_overwrite_txt, (char *)g_rpl_mc_str_1, (char *)g_rpl_mc_str_2, (char *)g_rpl_mc_str_3, (char *)g_rpl_mc_str_3 },
@@ -131,8 +128,6 @@ extern struct ReplayHeader *g_gtos_eu_replay_header_ptr;
 
 char g_gtos_replay_list_menu_state[16] = { 0, 0, 0, 4, 0, 0, 0, 0, 0, 36, 4, 1, 0, 0, 0, 0 };
 
-extern char k_gtmain_eu_mc_overwrite_txt[], g_rpl_mc_str_1[], g_rpl_mc_str_2[], g_rpl_mc_str_3[], g_rpl_mc_str_4[], g_rpl_mc_str_5[], k_gtmain_eu_mc_new_file_txt[], k_gtmain_eu_mc_cancel_txt[], g_rpl_mc_str_8[];
-extern char g_tune_empty[];
 
 char *k_gtos_replay_mc_action_table[6][5] = {
     { (char *)k_gtmain_eu_mc_overwrite_txt, (char *)g_rpl_mc_str_1, (char *)g_rpl_mc_str_2, (char *)g_rpl_mc_str_3, (char *)g_rpl_mc_str_3 },

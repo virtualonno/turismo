@@ -48,4 +48,6 @@ typedef struct {
     SaveHead save;
 } GameState;
 
+extern ReplayModeTag g_gtmain_arcade_replay_tag;
+
 #endif /* GTMAIN_REPLAY_SESSION_STATE_H */

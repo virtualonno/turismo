@@ -84,7 +84,6 @@ short kanji_cache_rect[6] = { 0x180, 0x80, 0x40, 0x80, 0x200, 0 };
 #else
 short kanji_cache_rect[4] = { 0x180, 0x80, 0x40, 0x80 };
 #endif
-extern char g_gtmain_shared_kanji_cache[0x830];
 asm("\t.extern\tg_gtmain_shared_kanji_cache, 0x830\n");
 asm("\t.globl\tblink_on\nblink_on = g_gtos_ui_blink_phase + 1\n");
 #if GT_LOCALE_WEST

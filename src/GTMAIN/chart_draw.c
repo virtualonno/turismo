@@ -17,11 +17,13 @@ struct GearData4BDFC {
 
 extern char g_gtmain_unit_rpm_upper[4];
 #if GT_LOCALE_WEST
-#define k_gtmain_unit_kmh (g_gtmain_unit_rpm_upper + 4)
-#define k_gtmain_fmt_rpm_lower (g_gtmain_unit_rpm_upper + 9)
+#define CHART_UNIT_KMH (g_gtmain_unit_rpm_upper + 4)
+#define CHART_FMT_RPM_LOWER (g_gtmain_unit_rpm_upper + 9)
 #else
 extern char k_gtmain_unit_kmh[];
 extern char k_gtmain_fmt_rpm_lower[];
+#define CHART_UNIT_KMH k_gtmain_unit_kmh
+#define CHART_FMT_RPM_LOWER k_gtmain_fmt_rpm_lower
 #endif
 extern char *k_gtmain_gear_graph_gear_labels[7];
 
@@ -63,7 +65,7 @@ void gear_chart_draw(int ot, int x, int y, int alpha, int sel_gear, int tx, int 
     draw_rect_poly(ot, &r, col);
     font_set_tint(col);
     draw_text_fixed_pitch(ot, x + 4, y - 4, g_gtmain_unit_rpm_upper, 7, 1);
-    draw_spaced_text(ot, x + 94, y + 69, k_gtmain_unit_kmh, 0);
+    draw_spaced_text(ot, x + 94, y + 69, CHART_UNIT_KMH, 0);
 
     dp = &data;
     i = 0;
@@ -122,7 +124,7 @@ void gear_chart_draw(int ot, int x, int y, int alpha, int sel_gear, int tx, int 
         font_set_tint(menu_gray_color(alpha >> 1));
         crt_sprintf_gtos_alias(str, "--%s", k_gtmain_gear_graph_gear_labels[i]);
         draw_text_fixed_pitch(ot, tx, ty, str, 7, 1);
-        draw_text_fixed_pitch(ot, tx + 75, ty, k_gtmain_unit_kmh, 7, 1);
+        draw_text_fixed_pitch(ot, tx + 75, ty, CHART_UNIT_KMH, 7, 1);
         font_set_tint(menu_palette_color(6, alpha >> 1));
         crt_sprintf_gtos_alias(str, dyno_decimal_format, data.max_spd[i]);
         draw_text_fixed_pitch(ot, tx - text_w75(str), ty, str, 7, 1);
@@ -130,19 +132,16 @@ void gear_chart_draw(int ot, int x, int y, int alpha, int sel_gear, int tx, int 
     }
 
     font_set_tint(menu_gray_color(alpha >> 1));
-    crt_sprintf_gtos_alias(str, k_gtmain_fmt_rpm_lower, data.max_rpm[0]);
+    crt_sprintf_gtos_alias(str, CHART_FMT_RPM_LOWER, data.max_rpm[0]);
     draw_text_fixed_pitch(ot, tx + 47, ty + 2, str, 7, 1);
 }
 
 #if GT_LOCALE_WEST
-extern char g_gear_label_6[];
 char *k_gtmain_gear_graph_gear_labels[7] = {
     g_gear_label_1, g_gear_label_2, g_gear_label_3, g_gear_label_4,
     g_gear_label_5, g_gear_label_6, g_tune_empty
 };
 #else
-extern char k_gtmain_str_ordinal_2nd[], k_gtmain_str_ordinal_3rd[], k_gtmain_str_ordinal_4th[];
-extern char k_gtmain_str_ordinal_5th[], k_gtmain_str_ordinal_6th[], k_gtmain_str_ordinal_7th[];
 char *k_gtmain_gear_graph_gear_labels[7] = {
     k_gtmain_str_ordinal_2nd, k_gtmain_str_ordinal_3rd, k_gtmain_str_ordinal_4th,
     k_gtmain_str_ordinal_5th, k_gtmain_str_ordinal_6th, k_gtmain_str_ordinal_7th, g_tune_empty

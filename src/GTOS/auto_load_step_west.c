@@ -1,14 +1,13 @@
 #include "gt_config.h"
 #include "menu_sfx.h"
 #include "draw_menu_background.h"
+#include "gtos_internal.h"
 #if GT_LOCALE_WEST
 #include <stdio.h>
 #include <string.h>
 #include "memory_card_state.h"
 
 const char k_gtos_lang_screen_empty_title_us[8] = "";
-extern unsigned short g_mc_port_state;
-extern struct MemoryCardState g_gtos_mc_op_ctx;
 /* Declare the full 1200-byte size of the external memory-card state block. */
 asm("\t.extern\tg_gtos_mc_op_ctx, 1200\n");
 int mc_step(void);
@@ -159,8 +158,6 @@ done:
 #include "memory_card_state.h"
 #include "region.h"
 
-extern int g_gtos_mc_busy_vsync_cb;
-extern char g_gtos_mc_save_area[];
 void mc_init_save_header(void);
 
 int mc_setup_auto_load(void)
@@ -191,9 +188,6 @@ struct MenuContext;
 extern struct MenuContext *g_gtos_active_menu_ctx;
 extern void *g_gtos_lang_select_screen_us[7];
 extern struct GTScreenDescriptor g_gtos_exit_screen;
-extern unsigned char g_gtos_us_selected_language;
-extern char g_gtos_lang_select_skip_flag;
-extern const char k_gtos_lang_screen_empty_title_us[];
 extern char g_gtos_loc_str_autoload_base_us[];
 
 int auto_load_step(void);
@@ -304,7 +298,6 @@ void shell_xa_poll(void);
 void *add_tpage_prim(void *ot, unsigned short mode);
 
 #if GT_LOCALE_WEST
-extern signed char g_gtos_lang_select_state_us[];
 #if GT_LOCALE_EU
 extern struct InputState *g_gtos_eu_active_input_state_ptr;
 #define LANG_SELECT_INPUT g_gtos_eu_active_input_state_ptr
@@ -389,9 +382,6 @@ int language_select_enter(void)
 #if GT_LOCALE_WEST
 #include "carcade.h"
 
-extern char g_gtos_localized_text_buf[];
-extern unsigned char g_gtos_eu_selected_language;
-extern char g_gtos_eu_shared_scratch_buf[];
 struct ArchiveHeader;
 void cd_set_mode(unsigned char mode);
 void *archive_read_header(char *path, int *out_lba, void *buf, unsigned int size);
@@ -448,8 +438,6 @@ void *g_gtos_lang_select_screen_us[7] = {
     (void *)language_select_enter, (void *)menu_screen_noop, (void *)0xf
 };
 struct GTScreenDescriptor;
-extern struct GTScreenDescriptor g_gtos_root_screen;
-extern char g_gtos_lang_select_menu_ctx_buf[];
 struct MenuContext;
 struct GTScreenDescriptor;
 void language_select_load(void);

@@ -5,7 +5,6 @@
 #include "pad_mgr.h"
 #include "pad_buttons.h"
 
-extern KeyRepeat g_key_repeat_default;
 
 void player_pad_init(PadState *pad)
 {

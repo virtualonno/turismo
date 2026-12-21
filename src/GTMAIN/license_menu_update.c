@@ -6,12 +6,11 @@
 #include "gtmain_internal.h"
 #include "gtmain_quick_menu_state.h"
 #include "license_menu_draw.h"
+#include "mc_screen_state.h"
 
 /* The license menu's view of g_gtmain_quick_menu_state. */
 
-extern char g_gtmain_quick_menu_state[];
 extern struct GTScreenDescriptor g_gtmain_license_records_screen;
-extern struct GTScreenDescriptor memcard_screen;
 static void license_menu_car_preview(int ot, int x, int y);
 
 asm("\t.extern\tg_gtmain_license_records_screen, 28\n");

@@ -13,8 +13,8 @@
 #include <libetc.h>
 #include <libspu.h>
 #include "cd_load_store.h"
+#include "heap.h"
 
-extern char end[];
 void pad_init_direct(void);
 
 int main(int argc, char **argv)

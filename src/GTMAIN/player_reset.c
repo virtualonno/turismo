@@ -1,15 +1,13 @@
 #include "gt_crt.h"
 #include "car_physics.h"
 #include "race_grid_init.h"
+#include "gtmain_internal.h"
 
-extern short gt_sin_tbl[];
-extern char g_gtmain_player_car_records[];
 extern unsigned char g_gtmain_car_specs[];
 extern unsigned char g_gtmain_p1_entry_grid_slot;
 void car_model_half_extents(char *model, char *out);
 int grid_course_sector(void);
 void init_race_cars(void);
-extern char g_gtmain_car_slots[];
 struct CarPose { int x; int y; int z; unsigned char pad_0c[2]; unsigned short yaw; };
 extern struct CarPose g_gtmain_car0_pose;
 extern char *g_gtmain_car0_model_ptr;

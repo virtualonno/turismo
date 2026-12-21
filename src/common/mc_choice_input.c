@@ -2,9 +2,9 @@
 #include "choice.h"
 
 #if GT_PROG_GTOS
-#define allow_cancel g_gtos_mc_op_allow_cancel
+#define MC_ALLOW_CANCEL g_gtos_mc_op_allow_cancel
 #else
-#define allow_cancel g_gtmain_mc_choice_allow_cancel
+#define MC_ALLOW_CANCEL g_gtmain_mc_choice_allow_cancel
 #endif
 
 /* Ignore a cancel press while the current memory-card operation forbids it. */
@@ -18,7 +18,7 @@ int mc_choice_input(unsigned short *pad, Choice *choice)
 #endif
 
     if (result == -2) {
-        if (allow_cancel != 0) {
+        if (MC_ALLOW_CANCEL != 0) {
             ret = -2;
         }
     } else if (result != -1) {

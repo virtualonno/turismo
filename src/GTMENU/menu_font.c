@@ -8,7 +8,6 @@
 #include "menu_font_draw_char.h"
 #include "tpage_prim.h"
 
-extern short g_gtmenu_ascii_font_id;
 
 int menu_font_measure_text(int unused_mode, char *text)
 {
@@ -72,13 +71,13 @@ int find_char_code(unsigned short *table, unsigned short code)
 
 /* Adds a draw-mode packet selecting a font's texture page to an ordering table. */
 
-typedef struct {
+typedef struct FontTPagePkt {
     unsigned char tag_lo[3];
     unsigned char len;
     unsigned int cmd;
 } FontTPagePkt;
 
-typedef struct {
+typedef struct FontGlyphSprtPkt {
     unsigned char tag_lo[3];
     unsigned char len;
     int color;
@@ -108,7 +107,6 @@ void font_add_tpage(MenuFont *font, unsigned int *ot)
 
 #if GT_LOCALE_JP
 extern unsigned short k_gtmenu_jp_sjis_char_table[];
-extern MenuFont g_gtmenu_kanji_font_state;
 int find_char_code(unsigned short *table, unsigned short code);
 #endif
 
@@ -300,7 +298,6 @@ static void menu_font_draw_simple(void *ot, int x, int y, char *str)
 
 extern char k_gtmenu_font_atlas01_data[];
 extern char k_gtmenu_font_atlas23_data[];
-extern MenuFont g_gtmenu_kanji_font_state;
 
 void load_menu_fonts(int page)
 {

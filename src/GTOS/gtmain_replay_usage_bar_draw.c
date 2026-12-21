@@ -1,14 +1,19 @@
 #include "gt_config.h"
 #include "gt_crt.h"
+#include "screen_rect.h"
 #include "gtmain_replay_usage_bar_draw.h"
+#include "font_glyph.h"
+#include "mc_screen_state.h"
+#include "menu_pulse.h"
+#include "ordering_table.h"
 
-typedef struct {
+typedef struct ReplayUsageEntry {
     char name[34];
     unsigned short sectors;
     char metadata[16];
 } ReplayUsageEntry;
 
-typedef struct {
+typedef struct ReplayUsage {
     unsigned char count;
     unsigned short used_sectors;
     unsigned short total_sectors;
@@ -16,13 +21,12 @@ typedef struct {
     ReplayUsageEntry items[1];
 } ReplayUsage;
 
-typedef union {
-    struct { short left, top, right, bottom; } edge;
+typedef union UsageBox {
+    RectEdges edge;
     unsigned int words[2];
 } UsageBox;
 
 extern char *g_gtmain_mc_replay_header_ptr;
-extern short g_gtmain_replay_need_sectors;
 #if GT_LOCALE_WEST
 extern char g_gtmain_str_mc_need_sector_fmt[];
 extern char g_gtmain_str_mc_sector_free_fmt[];
@@ -36,15 +40,6 @@ extern char k_gtmain_jp_mc_files_free_sector_fmt[];
 #endif
 
 extern int menu_palette_color(int index, int level);
-extern int menu_gray_color(int level);
-extern void font_set_mode(int mode);
-extern void font_set_tint(unsigned int rgb);
-extern void font_set_face(int font);
-extern int font_string_width(int font, char *s);
-extern void font_print_string(void *ot, int x, int y, const char *text);
-extern void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
-extern void *add_tpage_prim(void *ot, unsigned short tpage);
-extern void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 enum {
     REPLAY_USAGE_FONT_8PX = 1

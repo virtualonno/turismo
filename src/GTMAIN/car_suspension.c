@@ -25,7 +25,7 @@ int car_apply_body_height_floor(CarPhys *car, int offset)
     return 0;
 }
 
-typedef struct {
+typedef struct SpadCar {
     int inv_scale;   /* +4 */
     int air_count;   /* +8 */
     int susp_len[4]; /* +12..+27 */
@@ -33,7 +33,7 @@ typedef struct {
     int damper_f[4]; /* +44..+59 */
 } SpadCar;           /* 56 bytes */
 
-typedef struct {
+typedef struct SpadSusp {
     int dt;
     SpadCar car[6];
 } SpadSusp;

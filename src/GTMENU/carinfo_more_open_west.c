@@ -7,6 +7,7 @@
 #include "gtmenu_active_event_handler.h"
 #include "carinfo_more_panel.h"
 #include "flush_menu_frames.h"
+#include "gtmenu_internal.h"
 
 int car_has_more_info(const char *code)
 {
@@ -18,17 +19,11 @@ int car_has_more_info(const char *code)
 }
 
 short g_gtmenu_carinfo_more_ret_page = 0;
-#if GT_LOCALE_WEST
-
-#endif
 static char g_gtmenu_carinfo_more_opt = 0;
 static const unsigned short *g_gtmenu_carinfo_more_car_ptr = 0;
 extern void (*g_gtmenu_us_more_info_prev_handler)();
 extern char g_gtmenu_us_carinfo_page1_name[];
 extern char g_gtmenu_us_carinfo_page3_name[];
-extern void (*g_gtmenu_active_event_handler)(MenuEvent *);
-extern unsigned short g_gtmenu_prev_page_id;
-extern unsigned short g_gtmenu_cur_page_id;
 extern char g_gtmenu_us_carinfo_page2_name[];
 
 void car_preview_set_pitch_gtmenu(int pitch);

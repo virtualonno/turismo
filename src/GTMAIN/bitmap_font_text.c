@@ -157,7 +157,6 @@ static struct FontGlyph k_gtmain_tune_font_glyph_metrics[] = {
 /* JP tuning page tiles and the viewport's cursor order. */
 #include "tune_diagram_sprites.inc"
 
-extern PitSprite g_gtos_tune_tab_icon_sprs[];
 unsigned char tune_page_order[12] = { 0, 1, 0x20, 2, 3, 0x20, 4, 5, 0x20 };
 struct TuneViewportCursor tune_viewport_cursor = { 3, 3, 0, 0, tune_page_order, g_gtos_tune_tab_icon_sprs, 0x20, 0 };
 asm("\t.globl g_gtmain_setup_selected_category\n"

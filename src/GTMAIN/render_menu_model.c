@@ -15,12 +15,12 @@ void set_camera(RenderCtx *ctx, CameraPose *cam);
 void set_depth_cue(RenderCtx *ctx, int far_color, int dqa, int dqb);
 int car_body_render(void *, void *, int);
 
-typedef struct {
+typedef struct MenuModelCameraCfg {
     CameraPose pose;
     unsigned char pad_1[4];
 } MenuModelCameraCfg;
 
-typedef struct {
+typedef struct ScratchCtx3C6 {
     unsigned char pad_2[24];
     int ofx, ofy;
     unsigned short h;

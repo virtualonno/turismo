@@ -9,13 +9,13 @@ enum {
     MF_KERN_FONT_18_B = 3
 };
 
-typedef struct {
+typedef struct FontGlyphMetrics {
     unsigned char bounds[6];
     unsigned char width;
     unsigned char height;
 } FontGlyphMetrics;
 
-typedef struct {
+typedef struct FontGlyphPosition {
     signed char row;
     signed char position; /* signed word index in bits 3..7, pixel within word in 0..2 */
 } FontGlyphPosition;

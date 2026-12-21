@@ -2,6 +2,7 @@
 #include <libapi.h>
 #include <libcd.h>
 #include "cd_read_callbacks.h"
+#include "gtos_internal.h"
 
 enum {
     GTOS_CD_READ_IDLE = 0,
@@ -25,7 +26,6 @@ extern unsigned char cd_last_intr;
 extern unsigned char g_gtos_cd_subrequest_state;
 extern unsigned char g_gtos_cd_drive_ready_state;
 extern unsigned char cd_pending_cmd;
-extern unsigned char cd_mode[4];
 int cd_read_copy_sector(void);
 int (*g_gtos_cd_sector_callback)(void) = cd_read_copy_sector;
 extern int g_gtos_cd_last_result_word;

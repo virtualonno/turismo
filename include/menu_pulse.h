@@ -8,4 +8,6 @@ typedef enum MenuPulseChannel {
     PULSE_CH_B = 2
 } MenuPulseChannel;
 
+int menu_gray_color(int level);
+
 #endif

@@ -4,8 +4,8 @@
 #include <libgpu.h>
 #include "font_glyph.h"
 #include "gt_render.h"
+#include "ordering_table.h"
 
-extern void *g_gpu_pkt_ptr;
 
 int font_mono_putc(int ch)
 {

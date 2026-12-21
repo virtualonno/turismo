@@ -3,7 +3,6 @@
 
 /* XA streaming: install the stream's CD sync and ready callbacks. */
 
-extern unsigned char g_cd_lz_abort;
 
 void xa_set_cd_callbacks(void)
 {
@@ -26,8 +25,6 @@ void xa_pause(void)
     CdControlF(CdlPause, 0);
 }
 
-extern u_char g_gtmain_xa_filter_file;
-extern u_char g_gtmain_xa_filter_channel;
 
 int xa_send_filter(void)
 {
@@ -110,7 +107,6 @@ void xa_handle_disc_error(u_char intr, int flags)
 }
 
 extern u_char g_gtmain_xa_pending_request;
-extern u_char g_gtmain_xa_cd_mode;
 
 void xa_sync_callback(u_char intr, u_char *result)
 {

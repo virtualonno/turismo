@@ -4,12 +4,13 @@
 
 
 #if GT_LOCALE_WEST
-#define bgm_switch bgm_change_west
+#define ENTRY_BGM_SWITCH bgm_change_west
 void bgm_change_west(int idx);
 void page_set_hifi_locked(int);
 int get_race_trophy(int);
 #define LICENSE_MENU_BGM 3
 #else
+#define ENTRY_BGM_SWITCH bgm_switch
 #define LICENSE_MENU_BGM 2
 #endif
 
@@ -41,7 +42,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 9;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         page_path = "LICENSE-B.HTM";
         break;
     }
@@ -49,7 +50,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0xa;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         page_path = "LICENSE-A.HTM";
         break;
     }
@@ -57,7 +58,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0xb;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         page_path = "LICENSE-IA.HTM";
         break;
     }
@@ -65,7 +66,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0xd;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         page_path = "GTF-GT.HTM";
         break;
     }
@@ -73,7 +74,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0x2c;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         game_day_advance(1);
         page_path = "GTF-TT.HTM";
         break;
@@ -82,7 +83,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0x12;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         page_path = "GTF-SPECIAL.HTM";
         break;
     }
@@ -91,7 +92,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0x13;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         page_set_hifi_locked(1);
         if (get_race_trophy(3) == 1) {
             page_set_hifi_locked(0);
@@ -103,7 +104,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0x27;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         page_path = "GTF-HIFI.HTM";
         break;
     }
@@ -112,7 +113,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0x28;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         page_path = "TEST.HTM";
         break;
     }
@@ -120,7 +121,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0x21;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         page_path = "GTF-SPOT.HTM";
         break;
     }
@@ -128,7 +129,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 1;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(1);
+        ENTRY_BGM_SWITCH(1);
         page_path = "map.htm";
         break;
     }
@@ -136,7 +137,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 0xc;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(LICENSE_MENU_BGM);
+        ENTRY_BGM_SWITCH(LICENSE_MENU_BGM);
         page_path = "GTF.HTM";
         break;
     }
@@ -144,7 +145,7 @@ void open_menu_entry_page(int entry_mode)
         unsigned short previous_page = g_gtmenu_cur_page_id;
         g_gtmenu_cur_page_id = 3;
         g_gtmenu_prev_page_id = previous_page;
-        bgm_switch(0);
+        ENTRY_BGM_SWITCH(0);
         page_path = "loadsave.htm";
         break;
     }

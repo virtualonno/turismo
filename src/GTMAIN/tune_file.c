@@ -3,6 +3,7 @@
 #include "menu_scroll.h"
 #include "gtmain_internal.h"
 #include "tune_setting_read.h"
+#include "mc_screen_state.h"
 
 /* Tune details screen init: nothing to prepare. */
 
@@ -12,7 +13,6 @@ int tune_details_init(void)
 }
 
 /* Tune file menu: Set Up, Change Parts, Save and Load Setting, and the screens they open. */
-extern struct GTScreenDescriptor memcard_screen;
 #if GT_LOCALE_WEST
 extern char g_gtmain_str_tune_setup_title[];
 #else
@@ -139,9 +139,6 @@ extern char k_gtmain_str_start[];
 extern int g_gtmain_tune_file_return_label_ptr;
 extern int g_gtmain_tune_file_menu_cursor;
 
-#if GT_LOCALE_WEST
-extern char g_gtmain_str_menu_start[];
-#endif
 
 int tune_file_init(void)
 {

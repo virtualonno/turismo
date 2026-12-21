@@ -1,5 +1,6 @@
 #include "gt_config.h"
 #include "mc_driver_core.h"
+#include "mc_screen_state.h"
 #if GT_LOCALE_WEST
 #if GT_LOCALE_US
 const char k_gtmain_us_mc_dialog_empty_hdr[4] = "";
@@ -14,7 +15,6 @@ const char k_gtmain_eu_mc_dialog_empty_hdr[4] = "";
 #include "gtmain_internal.h"
 
 #if GT_LOCALE_WEST
-extern char k_gtmain_mc_save_game_label[];
 int mc_screen_update(void);
 int mc_screen_draw(unsigned int *ot, int x, int y, int state, int bright);
 int mc_screen_enter_us(void);

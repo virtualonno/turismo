@@ -6,10 +6,6 @@
 /* Bitmap font: selects one of the four fonts, its glyph and kerning tables,
    CLUT row and character pitch. */
 
-extern GlyphInfo font0_glyphs[];
-extern GlyphInfo font1_glyphs[];
-extern GlyphInfo font2_glyphs[];
-extern GlyphInfo font3_glyphs[];
 extern unsigned short g_gtos_font_base_clut;
 
 enum {

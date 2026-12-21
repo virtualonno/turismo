@@ -6,7 +6,7 @@
 #include "gtmain_race_tables.h"
 #include "speed_test_result.h"
 
-typedef struct {
+typedef struct ChampionshipEvent {
     char **courses;
     int *purse;
     int *target_times;
@@ -16,8 +16,6 @@ typedef struct {
 } ChampionshipEvent;
 
 extern char *g_gtmain_world_cup_opponent_cars[];
-extern char *g_gtmain_arcade_class_c_cars[];
-extern char *g_gtmain_arcade_class_a_cars[];
 extern char *g_gtmain_gv300_enduro_cars[];
 extern char *g_gtmain_ssr11_enduro_cars[];
 
@@ -216,7 +214,6 @@ static ChampionshipEvent g_gtmain_champ_event_table[22] = {
 };
 
 #if GT_LOCALE_WEST
-extern char g_gtmain_eu_hud_locale_text_bank[];
 const char *speed_test_titles[3] = { g_gtmain_eu_hud_locale_text_bank + 0x1c, g_gtmain_eu_hud_locale_text_bank + 0x15, g_gtmain_eu_hud_locale_text_bank + 0x183 };
 #else
 extern const char k_gtmain_speed_test_400m_label[], k_gtmain_speed_test_1000m_label[], k_gtmain_speed_test_max_label[];
@@ -253,11 +250,11 @@ enum GtLeagueEvent {
     GT_EVENT_SSR11_ENDURO_2
 };
 
-typedef struct {
+typedef struct RaceRecord {
     RecordEntry entries[3];
 } RaceRecord;
 
-typedef struct {
+typedef struct RaceResults {
     unsigned char prefix[16512];
     RaceRecord records[64];
     unsigned char rest[5684];
@@ -497,9 +494,8 @@ void award_race_credits(int is_final)
 #include "race_finish_phase.h"
 #include "region.h"
 
-extern int g_gtmain_champ_overall_place;
 
-typedef struct {
+typedef struct PrizeRaceResults {
     int credits;
     char pad_0[0x4064];
     union {
@@ -528,8 +524,6 @@ static inline int award_prize(char **prizes)
 #endif
 }
 
-#if GT_LOCALE_WEST
-#endif
 
 void award_race_prize(void)
 {

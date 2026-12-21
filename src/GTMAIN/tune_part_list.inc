@@ -239,19 +239,23 @@ int tune_part_list_draw(int ot, int x, int y, int fb_y, int shade)
  * car's own curve and every listed part not flagged 0x40 is queued to measure. */
 
 #if GT_LOCALE_US
-#define g_gtmain_tune_part_category_id g_gtmain_us_tune_category_idx
-#define g_gtmain_car_specs g_gtmain_us_car_specs
-#define g_gtmain_menu_work_area g_gtmain_us_menu_work_area
+#define TUNE_PART_CATEGORY_ID g_gtmain_us_tune_category_idx
+#define TUNE_CAR_SPECS g_gtmain_us_car_specs
+#define TUNE_MENU_WORK_AREA g_gtmain_us_menu_work_area
 #elif GT_LOCALE_EU
-#define g_gtmain_tune_part_category_id g_gtmain_eu_tune_category_idx
-#define g_gtmain_car_specs g_gtmain_eu_car_specs
-#define g_gtmain_menu_work_area g_gtmain_eu_menu_work_area
+#define TUNE_PART_CATEGORY_ID g_gtmain_eu_tune_category_idx
+#define TUNE_CAR_SPECS g_gtmain_eu_car_specs
+#define TUNE_MENU_WORK_AREA g_gtmain_eu_menu_work_area
+#else
+#define TUNE_PART_CATEGORY_ID g_gtmain_tune_part_category_id
+#define TUNE_CAR_SPECS g_gtmain_car_specs
+#define TUNE_MENU_WORK_AREA g_gtmain_menu_work_area
 #endif
 
 #define STR(x) #x
 #define XSTR(x) STR(x)
 /* kept: the plain form compiles differently */
-asm(".extern " XSTR(g_gtmain_menu_work_area) ", 1644");
+asm(".extern " XSTR(TUNE_MENU_WORK_AREA) ", 1644");
 
 struct DynoCurve;
 struct DynoData;
@@ -261,10 +265,10 @@ int tune_part_list_init(void)
     int i;
     int n;
 
-    list = (struct TunePartList *)g_gtmain_menu_work_area;
-    if (g_gtmain_tune_part_category_id == 27 || g_gtmain_tune_part_category_id == 35) {
+    list = (struct TunePartList *)TUNE_MENU_WORK_AREA;
+    if (TUNE_PART_CATEGORY_ID == 27 || TUNE_PART_CATEGORY_ID == 35) {
         n = ((struct ScrollMenu *)&g_gtmain_tune_part_list_menu)->count;
-        ((struct TunePartList *)g_gtmain_menu_work_area)->count = n;
+        ((struct TunePartList *)TUNE_MENU_WORK_AREA)->count = n;
         for (i = 0; i < n; i++) {
             list->measured[i] = 0;
             if (!((*(&((struct ScrollMenu *)&g_gtmain_tune_part_list_menu)->items))[i].flags & 0x40)) {
@@ -273,7 +277,7 @@ int tune_part_list_init(void)
         }
         list->pending = 0;
         dyno_bounds_reset(&list->dyno);
-        car_measure_dyno(g_gtmain_car_specs, list->base_engine, &list->base_curve);
+        car_measure_dyno(TUNE_CAR_SPECS, list->base_engine, &list->base_curve);
         dyno_bounds_update(&list->dyno, list->base_engine, &list->base_curve);
     } else {
         list->pending = -1;

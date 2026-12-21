@@ -62,4 +62,10 @@ typedef struct KanjiVramCacheBuf {
     unsigned char data[8192];
 } KanjiVramCacheBuf;
 
+extern char g_gtmain_shared_kanji_cache[0x830];
+
+void glyph_rasterize_4bpp(unsigned char *dst, const unsigned short *src, int stride);
+void draw_kanji_string(void *ot, int x, int y, unsigned char *str);
+int kanji_string_width(unsigned char *text);
+
 #endif

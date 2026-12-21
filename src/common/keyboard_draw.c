@@ -3,7 +3,6 @@
 #include "screen_rect.h"
 #include "menu_pulse.h"
 
-extern char g_gtmain_kb_measure_char_buf[4];
 extern char k_osk_end_key_str[4];
 int menu_gray_color(int gray);
 int menu_pulse_channel(int channel, int scale);

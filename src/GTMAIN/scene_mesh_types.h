@@ -142,4 +142,64 @@ typedef struct SceneMeshClippedCtx {
     int save_count;               /* 960 */
 } SceneMeshClippedCtx;
 
+typedef struct GpuPolyFT3 {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int xy0;
+    TexWord uv0;
+    unsigned int xy1;
+    TexWord uv1;
+    unsigned int xy2;
+    TexWord uv2;
+} GpuPolyFT3;
+
+typedef struct GpuPolyFT4 {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int xy0;
+    TexWord uv0;
+    unsigned int xy1;
+    TexWord uv1;
+    unsigned int xy2;
+    TexWord uv2;
+    unsigned int xy3;
+    TexWord uv3;
+} GpuPolyFT4;
+
+typedef struct GpuPolyG4 {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int xy0;
+    unsigned int rgb1;
+    unsigned int xy1;
+    unsigned int rgb2;
+    unsigned int xy2;
+    unsigned int rgb3;
+    unsigned int xy3;
+} GpuPolyG4;
+
+typedef struct ClipGpuPolyFT3 {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int xy0;
+    unsigned int uv0;
+    unsigned int xy1;
+    unsigned int uv1;
+    unsigned int xy2;
+    unsigned int uv2;
+} ClipGpuPolyFT3;
+
+typedef struct ClipGpuPolyFT4 {
+    unsigned int tag;
+    unsigned int rgb0;
+    unsigned int xy0;
+    unsigned int uv0;
+    unsigned int xy1;
+    unsigned int uv1;
+    unsigned int xy2;
+    unsigned int uv2;
+    unsigned int xy3;
+    unsigned int uv3;
+} ClipGpuPolyFT4;
+
 #endif

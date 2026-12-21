@@ -4,6 +4,7 @@
 #include "gt_crt.h"
 #include "gtmain_internal.h"
 #include "race_font.h"
+#include "screen_rect.h"
 #include "license_icon.h"
 #include "license_menu_draw.h"
 #if GT_LOCALE_JP
@@ -24,14 +25,13 @@ Icon SESSION_TIER_ICONS[4] = {
 };
 
 #if GT_LOCALE_WEST
-extern char g_gtmain_str_menu_start[], g_gtmain_str_menu_records[], g_tune_empty[], g_rpl_lbl_4[];
 struct MenuLabelItem g_gtmain_license_session_items[6] = {
     { 0x000c, g_gtmain_str_menu_records + 0x14 }, { 0x040c, g_gtmain_str_menu_start + 9 }, { 0x0008, g_tune_empty },
     { 0x050d, g_gtmain_str_menu_records + 0x22 }, { 0x170c, g_gtmain_str_menu_records + 8 }, { 0x160c, g_rpl_lbl_4 },
 };
 #else
-extern char k_gtmain_str_menu_replay[], k_gtmain_str_try_again[], g_tune_empty[];
-extern char k_gtmain_str_save_replay[], k_gtmain_str_records_ellipsis[], g_rpl_lbl_4[];
+extern char k_gtmain_str_menu_replay[], k_gtmain_str_try_again[];
+extern char k_gtmain_str_save_replay[], k_gtmain_str_records_ellipsis[];
 struct MenuLabelItem g_gtmain_license_session_items[6] = {
     { 0x000c, k_gtmain_str_menu_replay }, { 0x040c, k_gtmain_str_try_again }, { 0x0008, g_tune_empty },
     { 0x050d, k_gtmain_str_save_replay }, { 0x170c, k_gtmain_str_records_ellipsis }, { 0x160c, g_rpl_lbl_4 },
@@ -46,7 +46,6 @@ struct ScrollMenu g_gtmain_license_session_menu = {
     6, 0, 6, 13, (struct ScrollMenuItem *)g_gtmain_license_session_items, 1, 13, 5, 1, 0, 0, 0,
 };
 
-struct LicenseBadgeRect { short x0, y0, x1, y1; } __attribute__((aligned(4)));
 struct TextureSprite;
 void draw_sprite(struct TextureSprite *sprite, unsigned int *ot, int x, int y, int shade_arg);
 void font_set_face(int font);
@@ -56,8 +55,8 @@ void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 void draw_license_test_badge(int ot, int x, int y, int col, int n)
 {
     char buf[2];
-    struct LicenseBadgeRect r;
-    struct LicenseBadgeRect t;
+    ScreenRect r;
+    ScreenRect t;
     int c;
     short left, top, right, bottom;
 
@@ -83,7 +82,6 @@ void draw_license_test_badge(int ot, int x, int y, int col, int n)
 }
 #endif
 
-extern char g_gtmain_quick_menu_state[];
 int font_text_width_spaced(int face, char *text, int spacing);
 void scroll_menu_draw(int ot, void *m, int x, int y, int state, int bright, int record_layout, void *layout);
 void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
@@ -93,7 +91,7 @@ void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 int license_menu_draw(int ot, int x, int y, int input, int alpha)
 {
     char text[256];
-    struct LicenseBadgeRect box, corners;
+    ScreenRect box, corners;
     int *sessions = (int *)license_test_names();
     int active = 1;
     int color = menu_palette_color(0, alpha);

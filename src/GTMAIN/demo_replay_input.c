@@ -5,10 +5,10 @@
 #include "replay_list_mode.h"
 #include "replay_file.h"
 #include "gtmain_tune_data.h"
+#include "mc_screen_state.h"
 
 struct GTScreenDescriptor;
 extern char g_gtmain_mc_replay_contents_buf[];
-extern char g_gtmain_menu_work_area[];
 
 void load_as_replay(char *buf, int unused);
 int replay_load_list_input(int input, void *unused);

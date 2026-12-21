@@ -4,7 +4,7 @@
 
 union GtmainSystemDatSlot {
     unsigned char raw[0x4000];
-    struct {
+    struct GtmainSystemDatFields {
         unsigned char hdr_00[0x0c];
         short count_0c;
         short count_0e;
@@ -27,12 +27,12 @@ union GtmainSystemDatSlot {
 /* Shared 0x2a000-byte render work arena: menu OT/GPU pools vs race HUD strings,
  * 4192-sample course fog Ramp LUT, two 0x8320-byte race OTs, and prim pool 0. */
 union GtmainRenderArena {
-    struct {
+    struct GtmainRenderMenuArena {
         unsigned char ot_double_buf[0x0a000];
         unsigned char gpu_pkt_pool0[0x10000];
         unsigned char gpu_pkt_pool1[0x10000];
     } menu;
-    struct {
+    struct GtmainRenderRaceArena {
         char hud_total_time_str[16];
         char hud_total_record_str[16];
         char hud_fastest_lap_str[16];
@@ -58,7 +58,7 @@ BSS_ASSERT(BSS_OFFSETOF(union GtmainRenderArena, menu.gpu_pkt_pool1) == 0x1a000)
 struct GtmainHiBssUs {
     unsigned char pad_1[0x4];
     struct BssGpuQueueEntry gpu_queue[4];
-    struct { struct BssSpuReqQueue rq; unsigned char pad_tail[12]; } spu_rq;
+    struct BssSpuReqQueueSlot spu_rq;
     unsigned char g_gtmain_champ_session_flag;
     unsigned char pad_2[0xf];
     unsigned char g_gtmain_ot_node_prio1_overlay[0x18];
@@ -710,7 +710,7 @@ static struct GtmainHiBssUs s_gtmain_hi_bss;
 struct GtmainHiBssEu {
     unsigned char pad_1[0x4];
     struct BssGpuQueueEntry gpu_queue[4];
-    struct { struct BssSpuReqQueue rq; unsigned char pad_tail[12]; } spu_rq;
+    struct BssSpuReqQueueSlot spu_rq;
     unsigned char g_gtmain_champ_session_flag;
     unsigned char pad_2[0xf];
     unsigned char g_gtmain_ot_node_prio1_overlay[0x18];

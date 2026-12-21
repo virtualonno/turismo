@@ -50,6 +50,11 @@ struct SpuVoiceState {
     struct Voice voices[24];
 };
 
+struct BssSpuVoicePool {
+    struct SpuVoiceState state;
+    unsigned char pad_0[8];
+};
+
 typedef struct SpuVoiceReg {
     unsigned short vol_l;
     unsigned short vol_r;

@@ -44,7 +44,6 @@ void draw_transmission_choice_boxes(void)
     draw_choice_box(ot, mt_color, k_gtmain_hud_mt_label, k_gtmain_transmission_right_rect, 160);
 }
 
-extern signed char g_gtmain_replay_blink_counter;
 
 void race_hud_overlay_update(void)
 {

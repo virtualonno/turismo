@@ -11,9 +11,7 @@
 #include "cd_xa_stop.h"
 
 extern short g_gtmain_p2_car_id;
-extern ReplayModeTag g_gtmain_arcade_replay_tag;
 extern ReplayModeTag g_gtmain_sim_replay_tag;
-extern char g_gtmain_session_settings[];
 
 void init_replay_header(void)
 {
@@ -61,34 +59,36 @@ void commit_replay_times(void)
 static void race_finish_update(void);
 
 #if GT_LOCALE_US
-#define start_countdown_frames g_gtmain_us_countdown_frames
-#define start_countdown_seconds g_gtmain_us_countdown_secs
-#define g_gtmain_race_bgm_track_id g_gtmain_us_race_bgm_track
+#define START_COUNTDOWN_FRAMES g_gtmain_us_countdown_frames
+#define START_COUNTDOWN_SECONDS g_gtmain_us_countdown_secs
+#define RACE_BGM_TRACK_ID g_gtmain_us_race_bgm_track
 #elif GT_LOCALE_EU
-#define start_countdown_frames g_gtmain_eu_countdown_frames
-#define start_countdown_seconds g_gtmain_eu_countdown_secs
-#define g_gtmain_race_bgm_track_id g_gtmain_eu_race_bgm_track
+#define START_COUNTDOWN_FRAMES g_gtmain_eu_countdown_frames
+#define START_COUNTDOWN_SECONDS g_gtmain_eu_countdown_secs
+#define RACE_BGM_TRACK_ID g_gtmain_eu_race_bgm_track
+#else
+#define START_COUNTDOWN_FRAMES start_countdown_frames
+#define START_COUNTDOWN_SECONDS start_countdown_seconds
+#define RACE_BGM_TRACK_ID g_gtmain_race_bgm_track_id
 #endif
 
-extern short start_countdown_frames;
-extern short start_countdown_seconds;
-extern char g_gtmain_race_bgm_track_id;
+extern char RACE_BGM_TRACK_ID;
 
 void tick_start_countdown(void)
 {
-    short frames = start_countdown_frames;
+    short frames = START_COUNTDOWN_FRAMES;
     if (frames != 0) {
         int seconds, previous, sound;
 
         frames--;
         seconds = frames / frame_rate;
-        previous = start_countdown_seconds;
-        start_countdown_frames = frames;
-        start_countdown_seconds = seconds;
+        previous = START_COUNTDOWN_SECONDS;
+        START_COUNTDOWN_FRAMES = frames;
+        START_COUNTDOWN_SECONDS = seconds;
         if (previous != seconds && seconds < 4) {
             sound = 8;
             if (seconds == 0) {
-                play_xa_track(g_gtmain_race_bgm_track_id, 1);
+                play_xa_track(RACE_BGM_TRACK_ID, 1);
                 sound = 10;
             }
             play_race_sfx(sound);
@@ -98,7 +98,6 @@ void tick_start_countdown(void)
 
 /* Per-frame finish sequence for races and license tests. */
 
-extern char g_gtmain_car_slots[];
 
 
 enum {

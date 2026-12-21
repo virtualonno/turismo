@@ -5,10 +5,7 @@
 #include "replay_session_state.h"
 #include "gtmain_internal.h"
 
-extern unsigned char g_gtmain_selectable_lap_counts[12];
 extern unsigned char g_gtmain_arcade_2p_lap_index;
-extern ReplayModeTag g_gtmain_arcade_replay_tag;
-extern char g_gtmain_session_settings[];
 
 #if GT_LOCALE_WEST
 unsigned char g_arcade_tt_pause_menu[] = { 1, PAUSE_ITEM_GHOST, 3, 0 };

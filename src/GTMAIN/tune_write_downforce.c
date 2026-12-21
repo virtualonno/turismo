@@ -1,5 +1,6 @@
 #include "gt_config.h"
 #include "car_setup.h"
+#include "part_table.h"
 #include "tune_setting.h"
 #include "gtmain_internal.h"
 #include "setup_part_dispatch.h"
@@ -18,8 +19,6 @@ extern char k_gtmain_jp_tune_spring_rate_title[];
 extern char k_gtmain_jp_tune_ride_height_title[];
 extern char k_gtmain_jp_tune_damper_title[];
 extern char k_gtmain_jp_tune_camber_title[];
-extern char k_gt_tune_title_stabilizer[];
-extern char k_gt_tune_title_brake_balance[];
 extern char g_gtmain_us_memcard_prompt_mismatch[];
 extern char k_gtmain_jp_tune_gear_ratio_title[];
 extern char k_gtmain_jp_tune_downforce_title[];
@@ -33,14 +32,12 @@ extern char k_gtmain_jp_desc_turbo_boost[];
 extern char k_gtmain_jp_desc_gear_ratio[];
 extern char k_gtmain_jp_desc_downforce[];
 #else
-extern char g_gtmain_str_tune_change_parts_title[], k_gt_tune_cur_intercooler[];
-extern char k_gt_tune_title_stabilizer[], k_gt_tune_title_brake_balance[];
+extern char g_gtmain_str_tune_change_parts_title[];
 #endif
 extern SettingItem g_gtmain_slider_spring_rate[];
 extern SettingItem g_gtmain_slider_ride_height[];
 extern SettingItem g_gtmain_slider_damper[];
 extern SettingItem g_gtmain_slider_camber[];
-extern SettingItem g_gtmain_slider_stabilizer[2];
 extern SettingItem g_gtmain_slider_brake_balance[];
 extern SettingItem g_gtmain_slider_turbo_boost;
 static void tune_write_downforce(void);

@@ -46,7 +46,6 @@ void carcade_select_car_slot(int car, int slot)
         g_gtos_car_preview_stage[slot] = 0;
     }
 }
-extern struct CarcadeSlot g_gtos_carcade_slots[][4];
 extern struct CarcadeTexHdr g_gtos_p2_car_tex_buf;
 void *gtzip_decompress(void *, void *, int);
 #include "car_model_load.h"

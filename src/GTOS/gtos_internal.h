@@ -326,6 +326,19 @@ extern unsigned char *k_gtos_title_btn_frame_ptrs_jp[];
 extern int machine_select_items[];
 extern char setting_name_keyboard[];
 extern int xa_track_start;
+extern int g_gtmain_us_current_car_ptr;
+extern int g_gtmain_eu_current_car_ptr;
+extern int g_gtmain_us_owned_parts_ptr;
+extern int g_gtmain_eu_owned_parts_ptr;
+extern int g_gtmain_jp_owned_parts_ptr;
+extern int g_gtos_replay_list_entries_us;
+extern short cd_audio_volume;
+extern signed char g_gtos_exec_arcade_mode;
+extern signed char g_gtos_lang_select_state_us[];
+extern char g_gtos_localized_course_str_buf[];
+
+int car_db_section_count(int category);
+void mc_dialog_set_font(int brightness);
 
 /* Shared program routines. */
 struct BannerSlot;

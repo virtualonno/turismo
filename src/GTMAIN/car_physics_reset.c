@@ -37,7 +37,7 @@ void car_set_drive_modes(CarPhys *car, int physics_mode, int control_mode, int t
 #define FMUL_I(a, b) ({ long long _p_fmi = (long long)(int)(a) * (int)(b); if (_p_fmi < 0) _p_fmi += 4095; (int)(_p_fmi >> 12); })
 #define FMUL_I_INNER(a, b) ({ long long _p_fmi_in = (long long)(int)(a) * (int)(b); if (_p_fmi_in < 0) _p_fmi_in += 4095; (int)(_p_fmi_in >> 12); })
 
-typedef struct {
+typedef struct CarPhysLongSlipCurve {
     CurveSamples hdr;
     short xs[12];
     short ys[12];
@@ -45,12 +45,12 @@ typedef struct {
     short brake_peak_slip;
 } CarPhysLongSlipCurve;
 
-typedef struct {
+typedef struct CarPhysLatScaleCurve {
     CurveSamples hdr;
     short ys[12];
 } CarPhysLatScaleCurve;
 
-typedef struct {
+typedef struct CarPhysSteerCurve {
     short count;
     signed char extrap_lo;
     signed char extrap_hi;
@@ -60,7 +60,7 @@ typedef struct {
     short ys[6];
 } CarPhysSteerCurve;
 
-typedef struct {
+typedef struct CarPhysShortOctCurve {
     short count;
     signed char extrap_lo;
     signed char extrap_hi;
@@ -70,7 +70,7 @@ typedef struct {
     short ys[8];
 } CarPhysShortOctCurve;
 
-typedef struct {
+typedef struct CarPhysShortQuadCurve {
     short count;
     signed char extrap_lo;
     signed char extrap_hi;
@@ -80,7 +80,7 @@ typedef struct {
     short ys[4];
 } CarPhysShortQuadCurve;
 
-typedef struct {
+typedef struct CarPhysIntQuadCurve {
     short count;
     signed char extrap_lo;
     signed char extrap_hi;
@@ -719,7 +719,6 @@ enum {
 };
 
 /* Defined in car_physics_init.c; byte +2 is aliased as g_gtmain_ai_rubberband_mode. */
-extern int g_gtmain_ai_handicap_global_scale;
 
 #define TUNE_BYTE_AI_RUBBERBAND_MODE 2
 

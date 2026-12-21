@@ -21,17 +21,15 @@ int get_racing_mod_color(void)
 }
 
 #if GT_LOCALE_WEST
-#define setup_racing_mod_preview setup_racing_mod_preview_west
-#endif
-
-#if GT_LOCALE_WEST
+#define SETUP_RACING_MOD_PREVIEW setup_racing_mod_preview_west
 #define SHOW_CAR_FLAG g_gtmenu_tune_preview_visible
 #else
+#define SETUP_RACING_MOD_PREVIEW setup_racing_mod_preview
 #define SHOW_CAR_FLAG g_gtmenu_part_preview_car_visible
 #endif
 extern struct MenuCarRequest g_gtmenu_tune_car_preview_req;
 
-void setup_racing_mod_preview(short page_id)
+void SETUP_RACING_MOD_PREVIEW(short page_id)
 {
     CarDbEntry *entry = car_db_get_table(13)->entries;
     struct { MenuPoint p0; MenuPoint p1; } rect = { (MenuPoint) {{186, 55}}, (MenuPoint) {{421, 242}} };

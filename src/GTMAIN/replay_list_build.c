@@ -9,10 +9,10 @@
 #include "player_pad.h"
 #include "race_font.h"
 #include "gtmain_replay_usage_bar_draw.h"
+#include "mc_screen_state.h"
 
 extern int g_gtmain_mc_replay_list_visible;
 extern int g_gtmain_mc_replay_list_items_ptr;
-extern short g_gtmain_replay_need_sectors;
 
 struct ScrollMenu;
 void scroll_menu_reset_gtmain(struct ScrollMenu *menu);

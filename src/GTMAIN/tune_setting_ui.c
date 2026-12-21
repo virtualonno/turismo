@@ -13,7 +13,6 @@ enum {
     TUNE_PREVIEW_TRIPLE = 3
 };
 
-extern struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[];
 void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
 
 void tune_diagram_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
@@ -23,17 +22,17 @@ void tune_diagram_sprite_draw(int ot, int x, int y, int sprite_idx, int color)
     add_sprite_prim(ot, xy, s->uvclut, s->wh, color);
 }
 
-typedef struct {
+typedef struct TuneCarRecordSnapshot {
     char b[96];
 } TuneCarRecordSnapshot;
 
-typedef struct {
+typedef struct TuneSliderItem {
     unsigned char pad_00[6];
     unsigned short max;
     short value;
 } TuneSliderItem;
 
-typedef struct {
+typedef struct TuneDynoWorkBuf {
     int buf_f0[2];
     int buf_e8[27];
     int buf_7c[15];

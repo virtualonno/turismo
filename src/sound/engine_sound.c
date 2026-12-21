@@ -1,8 +1,8 @@
 #include "gt_config.h"
 #include "gt_race_manifests.h"
 #include "gt_sound.h"
+#include "gtmain_math_tables.h"
 
-extern short gt_sin_tbl[];
 
 #if GT_LOCALE_EU
 void engine_sound_set_pitch(struct EngineSoundState *s, int ch_idx, unsigned int rpm)

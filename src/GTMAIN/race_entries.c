@@ -10,10 +10,8 @@
 #include "gtmain_player_car_records.h"
 #include "car_loader_tables.h"
 
-extern unsigned char g_gtmain_catchup_boost_cfg[];
 extern int g_gtmain_race_assist_option;
 extern int g_gtmain_driving_option_flag;
-extern char g_gtmain_session_settings[];
 
 struct RaceSettings {
     unsigned char unused0;

@@ -243,7 +243,6 @@ static void arcade_load_seq_bank(void)
 }
 
 #if GT_LOCALE_US
-extern TextureSprite g_gtos_arcade_maker_sprites_us[12];
 unsigned char g_gtos_lang_badge_uv_table_us[32] = {
     0x00, 0x00, 0x30, 0x00, 0x60, 0x00, 0x90, 0x00,
     0xc0, 0x00, 0x00, 0x10, 0x30, 0x10, 0x60, 0x10,
@@ -255,7 +254,6 @@ extern unsigned char g_gtos_us_session_state_base[];
 #define LANG_UV_TBL g_gtos_lang_badge_uv_table_us
 #define CFG_BASE g_gtos_us_session_state_base
 #elif GT_LOCALE_EU
-extern TextureSprite g_gtos_arcade_maker_sprites_eu[];
 unsigned char g_gtos_lang_badge_uv_table_eu[32] = {
     0x00, 0x00, 0x30, 0x00, 0x60, 0x00, 0x90, 0x00,
     0xc0, 0x00, 0x00, 0x10, 0x30, 0x10, 0x60, 0x10,
@@ -268,18 +266,14 @@ extern unsigned char g_gtos_eu_session_state_base[];
 #define CFG_BASE g_gtos_eu_session_state_base
 #endif
 
-extern TextureSprite g_gtos_arcade_drivetrain_sprites[4];
 extern signed char g_gtos_arcade_car_color_cnt[10][4];
 #if GT_LOCALE_JP
 extern TextureSprite g_gtos_arcade_jp_class_sprs[3];
 #endif
-extern TextureSprite g_gtos_arcade_mode_banner_sprs[3];
 extern char g_gtos_arcade_seq_bank_buf[];
 #if GT_LOCALE_JP
 extern int g_gtos_arcade_archive_size;
 #else
-extern unsigned char g_gtos_us_selected_language;
-extern char g_gtos_localized_course_str_buf[];
 extern char g_gtos_loc_strings_buf[];
 #endif
 
@@ -524,7 +518,6 @@ static void arcade_load_assets(void)
 
 extern char *k_gtos_course_id_strs_normal[9];
 extern char *k_gtos_course_id_strs_hifi[4];
-extern signed char g_gtos_exec_arcade_mode;
 extern signed char g_gtos_exec_course_id;
 extern signed char g_gtos_exec_difficulty;
 extern unsigned short g_gtos_exec_p1_car_id;

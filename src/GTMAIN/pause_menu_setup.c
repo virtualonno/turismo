@@ -6,13 +6,11 @@
 #if GT_LOCALE_WEST
 extern signed char g_gtmain_us_pad1_unplug_frames;
 extern signed char g_gtmain_us_pad2_unplug_frames;
-extern char *g_gtmain_us_pause_label_table[8];
 #else
 extern char k_gtmain_pause_game_end_label[];
 extern char k_gtmain_pause_continue_label[];
 #endif
 
-extern RECT g_gtmain_pause_menu_box;
 
 #if GT_LOCALE_WEST
 unsigned char g_gtmain_default_pause_items[] = { 1, 3, 0 };
@@ -58,9 +56,7 @@ extern char g_gtmain_us_pause_active;
 #define PAUSE_ACTIVE_FLAG g_gtmain_us_pause_active
 #define PAUSE_EVENT_KIND  g_gtmain_us_active_event_kind
 #else
-extern signed char g_gtmain_eu_pad1_unplug_frames, g_gtmain_eu_pad2_unplug_frames;
 extern int g_gtmain_eu_replay_flag;
-extern char g_gtmain_eu_pause_active;
 extern unsigned char g_gtmain_eu_active_event_kind;
 #define PAUSE_PAD1_UNPLUG g_gtmain_eu_pad1_unplug_frames
 #define PAUSE_PAD2_UNPLUG g_gtmain_eu_pad2_unplug_frames

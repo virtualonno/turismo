@@ -32,7 +32,7 @@ void free_page_node(int node)
     heap_free((void *)node);
 }
 
-typedef struct {
+typedef struct PadEvent {
     int type;
     int port;
     unsigned char pad_1[4];
@@ -189,7 +189,6 @@ void store_cursor_pos(int x, int y, int by_field)
     }
 }
 
-extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
 
 void draw_page_text(void *ot, PageTextDrawNode **node_p)
@@ -283,7 +282,7 @@ void draw_page_text(void *ot, PageTextDrawNode **node_p)
     g_gtmenu_page_cursor_state.flags &= ~0x20;
 }
 
-typedef struct {
+typedef struct PageLinkAreaAnchor {
     int next;
     PageCursorPoint pos;
 } PageLinkAreaAnchor;

@@ -7,9 +7,6 @@
 #include "car_model_relocate.h"
 #include "replay_screen_update.h"
 
-#if GT_LOCALE_WEST
-extern char g_gtos_localized_course_str_buf[];
-#endif
 
 #include "car_model_load.h"
 

@@ -8,8 +8,6 @@
     GTE_MTC2(15, c); \
 }
 
-#define VERT_XZ_BY_OFFSET(verts, byte_off) (*(int *)((char *)(verts) + (byte_off)))
-
 unsigned int *find_surface_polygon(CourseMap *map, int *pos)
 {
     int x, z, cx, cz, n, a, b, c, d, r;
@@ -34,16 +32,16 @@ unsigned int *find_surface_polygon(CourseMap *map, int *pos)
             poly = *list;
             w0 = poly[0];
             w1 = poly[1];
-            a = VERT_XZ_BY_OFFSET(verts, (w0 & 0x1ff) << 3);
-            b = VERT_XZ_BY_OFFSET(verts, (w0 >> 6) & 0xff8);
+            a = course_vert_xz_at(verts, (w0 & 0x1ff) << 3);
+            b = course_vert_xz_at(verts, (w0 >> 6) & 0xff8);
             GTE_LDSXYP3(x, a, b);
             GTE_NCLIP();
-            c = VERT_XZ_BY_OFFSET(verts, (w0 >> 15) & 0xff8);
+            c = course_vert_xz_at(verts, (w0 >> 15) & 0xff8);
             GTE_MFC2(24, r);
             if (r >= 0) {
                 GTE_LDSXYP3(x, b, c);
                 GTE_NCLIP();
-                d = VERT_XZ_BY_OFFSET(verts, (w1 & 0x1ff) << 3);
+                d = course_vert_xz_at(verts, (w1 & 0x1ff) << 3);
                 GTE_MFC2(24, r);
                 if (r >= 0) {
                     if (!(w0 & 0x40000000)) {

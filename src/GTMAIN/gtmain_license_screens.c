@@ -4,9 +4,6 @@
 #include "gt_screen_descriptor.h"
 #include "gtmain_internal.h"
 
-#if GT_LOCALE_JP
-extern char g_gtmain_jp_license_title_buf[];
-#endif
 
 int g_gtmain_license_name_kbd_state[4] = { 0, 0, 0xffff, 0 };
 

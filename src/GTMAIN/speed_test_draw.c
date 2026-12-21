@@ -43,7 +43,6 @@ extern char g_gtmain_eu_str_goal_time[];
 #define Y_METER 158
 #define Y_TOTALREC 8
 #else
-extern char g_gtmain_car_slots[];
 #define G_CTX ((int)g_gtmain_ot_cur_prio2_hud)
 #define G_MODE g_gtmain_finish_phase
 #define G_STATE g_gtmain_car_slots

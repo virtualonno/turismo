@@ -2,12 +2,12 @@
    shortened, appends an ellipsis. */
 #include "gt_config.h"
 #include "gt_crt.h"
+#include "mc_screen_state.h"
 
 int font_text_width_spaced(int face, char *text, int spacing);
 
 #if GT_LOCALE_WEST
 #if GT_LOCALE_US
-extern const char ellipsis_text[];
 #define TRUNCATE_ELLIPSIS_STR ((char *)ellipsis_text)
 #else
 #define TRUNCATE_ELLIPSIS_STR "..."

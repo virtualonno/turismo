@@ -31,6 +31,29 @@ The simulation uses one SI fixed-point unit system:
 
 ## Multi-pass tick order and 1 KiB Scratchpad multiplexing
 
+```mermaid
+flowchart TD
+    TICK["step_race_physics() (up to 6 CarSlot × 3,380 B; Q12 m / m/s, Q16 dt & lap distance)"]
+
+    subgraph PASS1["Pass 1: update_car_physics() — Scratchpad 0x1F800000 = PhysScratch (532 B: step_time + 6×84 B CarScratch + 6×4 B CarCtrlScratch)"]
+        direction TB
+        PREP["car_update_time_step (dt/inv_dt), aero drag/downforce/slipstream, update_car_wheel_loads, update_car_slip_angles, pad/replay/AI controls"]
+        DYN1["step_car_dynamics(): car_calc_drivetrain → car_engine_torque (dual-turbo spool[0..1] lag & rev limiter) + car_apply_collision_force + rolling drag"]
+        HALF1["Initial car_calc_longitudinal_forces → Half-step 1: car_integrate_axle_speed(dt / 2), clamped to saved_speed"]
+        MID["Mid-step car_calc_longitudinal_forces → full-dt car_store_wheel_slip, car_update_wheel_grip, cornering/lateral forces, car_integrate_longitudinal"]
+        HALF2["Half-step 2: car_integrate_axle_speed(dt - dt / 2) → car_update_gearbox → yaw/lateral → world velocity → car_update_tire_wear → car_cache_step_deltas"]
+        PREP --> DYN1 --> HALF1 --> MID --> HALF2
+    end
+
+    PASS2["Pass 2: step_collision() → update_car_collisions() — 4 × WallProbe @ 0x1F800004 & SCRATCH_STEP_DELTA @ 0x1F8000B4: 4-corner wall rays (car_probe_wall_hits), car-car impulses, separation, slipstream"]
+    PASS3["Pass 3: build_wheel_surface_queries → probe_wheel_surfaces → update_wheel_contacts — WHEEL_QUERY_SCRATCHPAD (24 ContactSample @ 0x1F800004)"]
+    PASS4["Pass 4: update_car_body_poses → update_car_suspensions — SpadSusp (340 B @ 0x1F800000: dt + 6×56 B SpadCar): springs, 6-regime dampers (solve_wheel_suspension), quadratic ARBs, pitch/roll/heave or pit jack, local vel & feedback"]
+    PASS5["Pass 5: race_standings_update → update_race_progress → race_clock_tick → update_car_render_pose → ai_update_catchup / battle_update_catchup"]
+
+    TICK --> PASS1 --> PASS2 --> PASS3 --> PASS4 --> PASS5
+    PASS5 -.->|"next race tick (wheel ground height, surface ID, loads)"| PASS1
+```
+
 Each tick, `step_race_physics` runs five passes over the `CarSlot` array:
 
 1. `update_car_physics` (`src/GTMAIN/car_aero_pose.c`): updates `car->dt` and `inv_dt` (`car_update_time_step`), evaluates drag, downforce, and slipstream, evaluates peak engine torque (`curve_eval_i32`) and engine braking, computes wheel loads (`update_car_wheel_loads`) and slip angles (`update_car_slip_angles`), dispatches player/replay input (`decode_car_controls`, `car_update_player_controls`) or AI (`car_update_ai`), runs `step_car_dynamics`, and caches step deltas (`car_cache_step_deltas`).
@@ -41,13 +64,13 @@ Each tick, `step_race_physics` runs five passes over the `CarSlot` array:
 
 | Pass | Scratchpad layout | Footprint / addresses | Source |
 | --- | --- | --- | --- |
-| Drivetrain and half-step dynamics | `PhysScratch` (`int step_time` + 6 × 84 B `PhysScratchCar`) | 508 B at `0x1F800000` | `src/GTMAIN/tire_slip_physics.c` |
+| Drivetrain and half-step dynamics | `PhysScratch` (`int step_time` + 6 × 84 B `CarScratch` + 6 × 4 B `CarCtrlScratch`) | 532 B at `0x1F800000` | `src/GTMAIN/car_physics.h`, `src/GTMAIN/tire_slip_physics.c` |
 | Swept wall probing and step deltas | 4 × `WallProbe` corner rays at `0x1F800004`; `SCRATCH_STEP_DELTA` at `0x1F8000B4` | `0x1F800004` / `0x1F8000B4` | `src/GTMAIN/car_suspension.c`, `src/GTMAIN/car_collision.c` |
 | Wheel-to-track surface queries | `WHEEL_QUERY_SCRATCHPAD` (24 `ContactSample` records) | `0x1F800004` | `src/GTMAIN/wheel_contacts.c` |
 | Suspension and chassis pose | `SpadSusp` (`int dt` + 6 × 56 B `SpadCar`) | 340 B at `0x1F800000` | `src/GTMAIN/car_suspension.c` |
 | 3D viewport and quad subdivision | `RenderCtx` + `subdiv_stk[25]` / `subdiv_v[38]` | ~1,024 B at `0x1F800000` | `src/GTMAIN/race_frame_loop.c`, `src/GTMAIN/course_block_draw_clipped.c` |
 
-Inside `step_car_dynamics` (`src/GTMAIN/tire_slip_physics.c`), `PhysScratch` stages drivetrain outputs, heading trig, inverse inertia, saved speed, and rolling resistance (`SPAD->cars[i].drag`). Axle speed advances in two half-steps around a mid-step longitudinal traction refresh: `car_calc_drivetrain` and `car_apply_collision_force` -> `car_calc_longitudinal_forces` -> first half-step `car_integrate_axle_speed` (`dt >> 1`, clamped against `saved_speed` so traction cannot invert slip sign mid-step) -> mid-step `car_calc_longitudinal_forces` -> full-step body update (`car_store_wheel_slip`, `car_update_wheel_grip`, `car_calc_cornering_forces`, `car_calc_lateral_forces`, `car_integrate_longitudinal`) -> second half-step `car_integrate_axle_speed` (`dt - (dt >> 1)`) -> `car_update_gearbox` -> `car_integrate_yaw_and_lateral` (yaw rate clamped to ±4,096) -> `car_integrate_world_velocity` (snapping cars within ±1,137 ≈ ±1 km/h to rest) -> `car_update_tire_wear` (when enabled and `(flags_3a & 0x10) == 0`, outside the pit corridor).
+Inside `step_car_dynamics` (`src/GTMAIN/tire_slip_physics.c`), `PhysScratch` stages drivetrain outputs, heading trig, inverse inertia, saved speed, and rolling resistance (`PHYS_SCRATCH->car[i].drag`). Axle speed advances in two half-steps around a mid-step longitudinal traction refresh: `car_calc_drivetrain` and `car_apply_collision_force` -> `car_calc_longitudinal_forces` -> first half-step `car_integrate_axle_speed` (`dt >> 1`, clamped against `saved_speed` so traction cannot invert slip sign mid-step) -> mid-step `car_calc_longitudinal_forces` -> full-step body update (`car_store_wheel_slip`, `car_update_wheel_grip`, `car_calc_cornering_forces`, `car_calc_lateral_forces`, `car_integrate_longitudinal`) -> second half-step `car_integrate_axle_speed` (`dt - (dt >> 1)`) -> `car_update_gearbox` -> `car_integrate_yaw_and_lateral` (yaw rate clamped to ±4,096) -> `car_integrate_world_velocity` (snapping cars within ±1,137 ≈ ±1 km/h to rest) -> `car_update_tire_wear` (when enabled and `(flags_3a & 0x10) == 0`, outside the pit corridor).
 
 ## Aerodynamics, induced drag, and slipstream (`src/GTMAIN/car_physics_reset.c`, `src/GTMAIN/car_aero_pose.c`, `src/GTMAIN/car_proximity.c`)
 

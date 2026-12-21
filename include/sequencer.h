@@ -65,6 +65,11 @@ struct GtosSequencer {
     struct GtosSeqSlot slots[25];
 };
 
+struct BssGtosSequencerSlot {
+    struct GtosSequencer state;
+    unsigned char pad_0[12];
+};
+
 /* Track bytecode command tags, payload masks, and control opcodes. */
 #define SEQ_CMD_NOTE            0x80
 #define SEQ_CMD_NOTE_MASK       0x7f

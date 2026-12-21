@@ -5,11 +5,6 @@
 #include "car_update_time_step.h"
 #include "step_race_physics.h"
 
-#if GT_LOCALE_EU
-#define race_clock_tick race_clock_tick
-#endif
-
-extern char g_gtmain_car_slots[];
 
 void update_car_render_pose(struct CarSlot *car);
 void update_car_body_poses(struct CarSlot *cars, int count);

@@ -19,4 +19,9 @@ struct BssSpuReqQueue {
     volatile unsigned short entries[10];
 };
 
+struct BssSpuReqQueueSlot {
+    struct BssSpuReqQueue rq;
+    unsigned char pad_tail[12];
+};
+
 #endif

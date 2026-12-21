@@ -20,8 +20,6 @@ void heap_init_region(HeapBlock *base, unsigned int size)
     g_crt_heap_end->flag &= ~1;
 }
 
-extern char end[];
-extern unsigned int g_boot_saved_sp;
 extern unsigned int g_crt_heap_buf;
 
 void heap_init(void)

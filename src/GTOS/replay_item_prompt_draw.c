@@ -21,7 +21,6 @@ void replay_item_prompt_draw(int ot, int x, int y, int item_idx, int mode)
 }
 
 #if GT_LOCALE_JP
-extern char k_gtmain_eu_mc_overwrite_txt[], g_rpl_mc_str_1[], g_rpl_mc_str_2[], g_rpl_mc_str_3[], g_rpl_mc_str_4[], g_rpl_mc_str_5[], k_gtmain_eu_mc_new_file_txt[], k_gtmain_eu_mc_cancel_txt[], g_rpl_mc_str_8[];
 
 char g_gtos_replay_list_menu_state[16] = { 0, 0, 0, 4, 0, 0, 0, 0, 0, 36, 4, 1, 0, 0, 0, 0 };
 asm("\t.globl\tg_gtos_replay_list_menu_cursor\ng_gtos_replay_list_menu_cursor = g_gtos_replay_list_menu_state + 1\n");

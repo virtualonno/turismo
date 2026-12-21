@@ -78,7 +78,6 @@ void play_race_sfx(int sfx_id)
     sfx_play_stereo((SoundEntry *)(void *)(g_gtmain_sfx_entry_table + sfx_id * 20), f);
 }
 
-extern char g_gtmain_car_slots[];
 
 enum {
     FOREACH_CAR_P1 = 1,

@@ -1,6 +1,6 @@
 #include "gt_render.h"
+#include "ordering_table.h"
 
-extern void *g_gpu_pkt_ptr;
 
 void *add_sprite_prim(void *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0)
 {

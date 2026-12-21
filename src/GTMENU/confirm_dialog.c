@@ -21,7 +21,6 @@
 
 /* Confirm dialog: close it, restoring the screen's handler and page ids, and return to its page. */
 
-extern void (*g_gtmenu_confirm_prev_handler)(MenuEvent *);
 
 
 static void confirm_close(void)

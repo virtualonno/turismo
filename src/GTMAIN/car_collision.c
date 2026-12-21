@@ -334,12 +334,12 @@ void car_wall_hit_response(CarPhys *car)
 /* Scratchpad: each car's step delta {x, z, height, yaw}. */
 
 #if GT_LOCALE_US
-#define start_countdown_seconds g_gtmain_us_countdown_secs
+#define WALL_COUNTDOWN_SECS g_gtmain_us_countdown_secs
 #elif GT_LOCALE_EU
-#define start_countdown_seconds g_gtmain_eu_countdown_secs
+#define WALL_COUNTDOWN_SECS g_gtmain_eu_countdown_secs
 #endif
 #if GT_LOCALE_WEST
-extern short start_countdown_seconds;
+extern short WALL_COUNTDOWN_SECS;
 #else
 int car_at_line_endpoint(CarPhys *car);
 #endif
@@ -374,7 +374,7 @@ int car_advance_check_wall(CarPhys *car, int *delta, int *out_remaining, int mod
     car_update_corners(car);
 
 #if GT_LOCALE_WEST
-    if (car->state != CAR_PHYS_INACTIVE && start_countdown_seconds == 0) {
+    if (car->state != CAR_PHYS_INACTIVE && WALL_COUNTDOWN_SECS == 0) {
         hit = car_probe_wall_hits(car, &frac, &hit_edge);
     }
 #else

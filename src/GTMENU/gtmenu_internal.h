@@ -253,6 +253,9 @@ struct PageWidgetList;
 extern char k_gtmenu_carinf_filename[];
 extern int pad_delay;
 extern short gt_sin_tbl[];
+extern void (*g_gtmenu_confirm_prev_handler)(MenuEvent *);
+extern unsigned char g_gtmenu_pad_latched_buf[];
+extern short g_gtmenu_ascii_font_id;
 
 /* Shared program routines. */
 struct CarColorKeyTable;

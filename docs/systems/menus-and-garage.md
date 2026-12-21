@@ -4,6 +4,37 @@ Gran Turismo divides its user interface across two executables. `GTOS.EXE` owns 
 
 ## From page filename to hit test and command dispatch
 
+```mermaid
+flowchart TD
+    ARC["MENU_RAW.ARC (@(#)GT-ARC): entry 0 page names (1,045 JP / 1,043 West) into g_gtmenu_html_name_index + entry 5 compressed HTML archive"]
+    TBL["g_gtmenu_html_page_table (651 named rows + terminator): maps page filename to native C screen handler ID"]
+    DECOMP["load_menu_resource_by_name() → decompress_archive_entry() into g_gtmenu_html_decomp_buf"]
+    PARSE["load_menu_page(): skip 0x10-byte header, walk tokens until 0x00 (bit 7 = 0x80 close; c & 0x7F dispatches 23 tag opcodes + 0x42 text + default 1-byte node)"]
+    DOM["DOM tree: singly linked PageNode list + nested PageCell table containers (PAGE_PARSE_IN_CELL = 0x200)"]
+    MAP["MAP (0x2F) & AREA (0x05) via parse_tag_map / parse_tag_area: AREA_RECT or AREA_CIRCLE (EU y + 16)"]
+    BACK["href prefix BP → set_back_page() (Triangle/Cancel back target, no hotspot)"]
+    HOTSPOT["page_widget_type_from_name == 0x38 → append LinkArea into LinkAreaGroup"]
+    WIDGET["native widget ID → page_widgets_append() + synthesized LIST_MODE1 / LIST_MODE2 LinkArea"]
+    HIT["page_link_hit_test() & link_area_hit(): test g_gtmenu_page_link_rects first, then LinkAreaGroup lists → screen command handler"]
+
+    subgraph CURSOR["Interlaced VRAM Cursor Overlay (no page redraw per VBlank)"]
+        direction LR
+        NAV["cursor_navigate_dir_gtmenu(): 8-way Q12 vectors k_gtmenu_nav_dir_vectors[10][2]"]
+        GLIDE["cursor_update_glide(): (old * 2 + dst) / 3 exponential glide"]
+        DRAW["draw_cursor(): GPU_STATUS_ADDR bit 31 field → cursor_restore_bg / cursor_save_bg emit 17 32×1 MoveImage (0x80000000) packets per field (or 1 32×32 non-interlaced)"]
+        NAV --> GLIDE --> DRAW
+    end
+
+    ARC --> DECOMP --> PARSE
+    TBL -.->|"native handler & widget dispatch"| PARSE
+    PARSE --> DOM --> HIT
+    PARSE --> MAP
+    MAP -->|"BP*"| BACK
+    MAP -->|"id == 0x38"| HOTSPOT --> HIT
+    MAP -->|"widget ID"| WIDGET --> HIT
+    HIT <-->|"focus rects & confirm click"| CURSOR
+```
+
 1. Filename lookup (`src/GTMENU/menu_resource_archive.c`): `GTMENU` builds two separate name catalogs from `MENU_RAW.ARC`. Directory `+0x10` (entry 0, a newline list of 1,045 JP / 1,043 US and EU page names) indexes `+0x4C` (entry 5, the compressed HTML page archive), while directory `+0x1C` (entry 1, starting with `gt.ins`) indexes `MENU_IMG.ARC`. Calling `load_menu_page("LOADSAVE.HTM")` resolves the page index in entry 0 and decompresses entry 5 into `g_gtmenu_html_decomp_buf`.
 2. Dispatch table vs page catalog (`src/GTMENU/page_table_lookup.c`): `g_gtmenu_html_page_table` holds 651 named lookup rows plus one `{0, -1, 0, 0}` terminator (650 distinct case-folded names because `gtf-special-112.htm` repeats). It maps pages that need native C handlers, rather than cataloging all 1,045/1,043 retail page files.
 3. Bytecode parse (`src/GTMENU/flush_menu_frames.c`): `load_menu_page` skips the `0x10`-byte header and walks tokens until `0x00`, dispatching 23 explicit non-text opcode cases (including skip-byte `0x34`) with bit 7 (`0x80`) marking closing tags, inline text `0x42`, and a default 1-byte node path, building a `PageNode` and `PageCell` tree.

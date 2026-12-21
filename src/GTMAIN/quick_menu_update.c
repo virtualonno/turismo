@@ -7,6 +7,7 @@
 #include "gtmain_internal.h"
 #include "cd_xa_stop.h"
 #include "spin_quick_menu_car.h"
+#include "gtmain_menu_work_area.h"
 
 #if GT_LOCALE_WEST
 #include "gtmain_race_menu_data_west.inc"
@@ -14,7 +15,6 @@
 #include "gtmain_race_menu_data_jp.inc"
 #endif
 
-extern char g_gtmain_session_settings[];
 static void quick_menu_car_preview(int, int, int);
 #define MENU_PREVIEW_CALLBACK quick_menu_car_preview
 
@@ -126,7 +126,6 @@ int quick_menu_update(void)
 #include "race_font.h"
 
 #if GT_LOCALE_WEST
-extern short g_gtmain_us_session_options_block;
 extern char g_gtmain_str_menu_ghost[];
 void font_set_face(int font);
 void font_set_tint(unsigned int rgb);
@@ -290,8 +289,7 @@ void draw_backdrop(int ot, int x, int y, int alpha)
 /* Course ranking screen: tab and list input. */
 
 struct TabBarState;
-struct MenuButtons;
-int tab_bar_input(struct TabBarState *, struct MenuButtons *);
+int tab_bar_input(struct TabBarState *, struct MenuInput *);
 
 int course_ranking_update(void)
 {
@@ -300,7 +298,7 @@ int course_ranking_update(void)
     menu_bgm_poll();
     if (input->active != 0) {
         int choice;
-        tab_bar_input((struct TabBarState *)&frontend_grid_state, &input->edge_mask);
+        tab_bar_input((struct TabBarState *)&frontend_grid_state, (struct MenuInput *)&input->edge_mask);
         choice = scroll_menu_input((struct ScrollMenu *)g_gtos_frontend_scroll_state, &input->edge_mask);
         scroll_menu_clamp_window((struct ScrollMenu *)g_gtos_frontend_scroll_state);
         if (choice == SCROLL_MENU_CANCEL) {
@@ -415,7 +413,6 @@ struct RecordsMenu {
     unsigned char prev_selected;
 };
 
-extern char g_gtmain_menu_work_area[];
 
 int ranking_records_init(void)
 {
@@ -593,7 +590,6 @@ int time_records_update(void)
 
 /* One record time row: a rule in the row colour, its label and the record entry's time. */
 #include "box.h"
-#include "gtmain_menu_work_area.h"
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
 
 typedef struct TimeEntry {

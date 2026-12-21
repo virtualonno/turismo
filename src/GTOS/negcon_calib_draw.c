@@ -21,7 +21,7 @@ enum {
     NEGCON_CALIB_PULSE_PRIMARY = 0
 };
 
-typedef struct {
+typedef struct NegconProfile {
     unsigned char button[9];
     unsigned char steer_center;
     unsigned char steer_dead_zone;
@@ -32,7 +32,7 @@ typedef struct {
     unsigned char brake_hi;
 } NegconProfile;
 
-typedef struct {
+typedef struct NegconPacket {
     unsigned char status;
     unsigned char id;
     unsigned char buttons[2];

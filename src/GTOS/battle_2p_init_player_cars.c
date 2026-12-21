@@ -252,7 +252,6 @@ int battle_2p_update(void)
 }
 
 #if GT_LOCALE_WEST
-extern TextureSprite g_gtos_arcade_maker_sprites_us[12];
 int menu_pulse_channel(int, int);
 void draw_sprite_scaled(TextureSprite *sprite, char *ot, int x, int y, int shade_in, int scale);
 

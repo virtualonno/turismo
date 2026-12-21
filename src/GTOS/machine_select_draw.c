@@ -6,7 +6,6 @@
 
 typedef struct Choice Choice;
 
-extern TextureSprite g_gtos_arcade_maker_logo_sprites[21];
 
 int menu_palette_color(int index, int level);
 int menu_gray_color(int gray);

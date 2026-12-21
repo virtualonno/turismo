@@ -98,9 +98,9 @@ static __inline__ void set_rect(MenuDrawRect *dst, short left, short top, short 
 } while (0)
 
 /* Fades header text linearly across a 180-pixel vertical slide and draws into the active 240-line framebuffer half. */
+#if GT_LOCALE_WEST
 void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
 {
-#if GT_LOCALE_WEST
     MenuDrawRect box;
     unsigned int *ot;
     int fb_y;
@@ -243,7 +243,10 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
         add_draw_area(ot + 4, fb_y << 11, fb_y << 10, ((fb_y + 239) << 10) | 0x13f);
     }
     add_draw_area(ot + 4090, fb_y << 11, fb_y << 10, ((fb_y + 239) << 10) | 0x13f);
+}
 #else
+void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
+{
     MenuDrawRect box;
     int fb_y;
     HeaderEntry *entry;
@@ -401,5 +404,5 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
         add_draw_area(ot + 4, fb_y << 11, fb_y << 10, ((fb_y + 239) << 10) | 0x13f);
     }
     add_draw_area(ot + 4090, fb_y << 11, fb_y << 10, ((fb_y + 239) << 10) | 0x13f);
-#endif
 }
+#endif

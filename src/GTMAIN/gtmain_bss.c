@@ -92,7 +92,7 @@ struct GtmainLowBssWest {
     unsigned char g_sound_reverb_active;
     unsigned char g_sound_reverb_dirty;
     unsigned char pad_8[0x5];
-    struct { struct SpuVoiceState state; unsigned char pad_0[8]; } spu_voice_pool;
+    struct BssSpuVoicePool spu_voice_pool;
     unsigned char pad_9[0x2d8];
 };
 BSS_ASSERT(sizeof(struct GtmainLowBssWest) == 0x2388);
@@ -178,7 +178,7 @@ struct GtmainLowBssJp {
     unsigned char g_sound_reverb_active;
     unsigned char g_sound_reverb_dirty;
     unsigned char pad_8[0x5];
-    struct { struct SpuVoiceState state; unsigned char pad_0[8]; } spu_voice_pool;
+    struct BssSpuVoicePool spu_voice_pool;
     unsigned char pad_9[0x2d4];
 };
 BSS_ASSERT(sizeof(struct GtmainLowBssJp) == 0x2308);

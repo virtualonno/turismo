@@ -88,7 +88,7 @@ void mdec_decode_bitstream(unsigned short *in_hdr, unsigned short *out)
                     continue;
                 }
                 tbl_off += (buf >> (23 - lz)) & 0xfc;
-                val = *(unsigned int *)((char *)k_gtend_mdec_vlc_table + (tbl_off - VLC_ROW_BYTES));
+                val = ((const unsigned int *)((const char *)k_gtend_mdec_vlc_table + (tbl_off - VLC_ROW_BYTES)))[0];
                 dst++;
                 n = val >> 26;
                 dst[-1] = val;

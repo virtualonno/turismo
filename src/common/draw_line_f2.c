@@ -1,6 +1,6 @@
 #include "gt_render.h"
+#include "ordering_table.h"
 
-extern void *g_gpu_pkt_ptr;
 
 void *draw_line_f2(void *ot, void *coords, unsigned int color)
 {

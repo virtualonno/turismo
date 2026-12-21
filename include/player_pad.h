@@ -59,6 +59,7 @@ typedef struct PlayerPad {
     unsigned char pad_0[10];
 } PlayerPad;
 
+extern KeyRepeat g_key_repeat_default;
 extern void player_pad_init(PadState *pad);
 extern void player_pad_update(PadState *pad, unsigned char *buf);
 

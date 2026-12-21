@@ -39,9 +39,6 @@ void init_race_buffers(void)
 }
 
 extern struct OtNode g_gtmain_ot_node_prio1_overlay, g_gtmain_ot_node_prio5_world, g_gtmain_ot_node_prio2_hud, g_gtmain_ot_node_prio4_mirror, g_gtmain_ot_node_prio6_bg;
-extern int replay_mode, frame_rate_mode;
-extern char g_gtmain_session_settings[];
-extern char g_gtmain_car_slots[];
 extern char g_gtmain_p1_pad_state[], g_gtmain_p2_pad_state[];
 
 

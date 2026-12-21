@@ -177,17 +177,17 @@ int course_distance(int sector, int *pos)
     return result;
 }
 
-typedef struct {
+typedef struct CourseWallEdge {
     unsigned int verts;
     unsigned int dir;
 } CourseWallEdge;
 
-typedef struct {
+typedef struct CourseWallEdgeList {
     int count;
     CourseWallEdge edges[1];
 } CourseWallEdgeList;
 
-typedef struct {
+typedef struct CourseWallVertex {
     unsigned int xz;
     unsigned char pad_5[4];
 } CourseWallVertex;
@@ -392,7 +392,7 @@ CameraEvent *camera_event_find(int lap, int course_dist)
     return 0;
 }
 
-typedef struct {
+typedef struct CourseHeaderLists {
     char pad_3[0x110];
     char *lists[33];
     char data[1];
@@ -410,7 +410,7 @@ void *course_fixup_header_lists(char *hdr_raw)
     return p;
 }
 
-typedef struct {
+typedef struct ListLayout {
     char *first;
     char *lists[8];
     char *tailA;
@@ -449,14 +449,14 @@ void *course_skip_wall_edges(int *edges)
     return (char *)edges + ((*edges << 3) + 4);
 }
 
-typedef struct {
+typedef struct ListBlock {
     unsigned char pad_6[8];
     unsigned short counts[16];
     unsigned int *lists[16];
     unsigned int entries[1];
 } ListBlock;
 
-typedef struct {
+typedef struct ListOffsets {
     unsigned char pad_7[168];
     int offsets[8];
 } ListOffsets;
@@ -496,7 +496,7 @@ typedef struct CourseBlockNode {
     char *visibility_list;
 } CourseBlockNode;
 
-typedef struct {
+typedef struct CourseBlockTable {
     unsigned char pad_8[4];
     unsigned short count;
     unsigned short tex_entry_count;
@@ -549,7 +549,7 @@ static int course_fixup_blocks(CourseBlockTable *m)
     return (int)p;
 }
 
-typedef struct {
+typedef struct CoursePtrTable {
     unsigned int count;
     void *ptrs[1];
 } CoursePtrTable;

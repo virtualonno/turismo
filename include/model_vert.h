@@ -10,6 +10,12 @@ typedef union {
     } w;
 } ModelVert;
 
+/* Unpacked 8-bit texture coordinate pair inside a subdivided vertex. */
+typedef struct ModelUvBytePair {
+    unsigned char u;
+    unsigned char v;
+} ModelUvBytePair;
+
 /* Model polygon stream record layouts. */
 
 

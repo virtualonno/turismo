@@ -1,6 +1,6 @@
 #include "gt_crt.h"
+#include "mc_screen_state.h"
 
-extern char g_gtmain_menu_work_area[];
 
 void mc_clear_save_buffer(void)
 {

@@ -2,8 +2,9 @@
 #include "gt_race_manifests.h"
 #include <stdio.h>
 #include "game_mode.h"
+#include "gtmain_internal.h"
 
-typedef struct {
+typedef struct SessionSettings {
     unsigned char screen_mode;
     unsigned char game_mode;
     unsigned char sub_mode;
@@ -13,23 +14,12 @@ typedef struct {
     unsigned short car_id;
 } SessionSettings;
 
-extern int replay_mode;
-extern int frame_rate_mode;
-extern short g_gtmain_race_lap_limit;
 extern int g_gtmain_pit_menu_variant;
 extern unsigned char g_gtmain_configured_car_count;
-extern unsigned char current_course;
 extern unsigned char g_gtmain_course_ranking_idx;
-extern short g_gtmain_player_car_ids[];
-#if GT_LOCALE_WEST
-extern unsigned char g_gtmain_race_finished_flag;
-#endif
 extern signed char g_gtmain_player_car_slot_meta[];
 extern int g_gtmain_game_day_counter;
 extern unsigned char g_gtmain_sim_2p_lap_index;
-extern char g_gtmain_session_settings[];
-extern char g_gtmain_car_param_db_buf[];
-extern unsigned char g_gtmain_selectable_lap_counts[12];
 #if GT_LOCALE_JP
 extern const char *g_gtmain_jp_pause_race_items[];
 asm("\t.extern\tg_gtmain_jp_pause_race_items, 16\n");
@@ -455,11 +445,11 @@ void run_gt_mode_session(void)
 #include "course_indices.h"
 #include "gt_crt.h"
 
-typedef struct {
+typedef struct ReplayHeaderCopyBlock {
     short words[97];
 } ReplayHeaderCopyBlock;
 
-typedef struct {
+typedef struct ReplaySessionHeader {
     int total_time_ms;
     int lap_times_ms[LAP_TIME_CAPACITY];
     unsigned char course;
@@ -482,22 +472,12 @@ typedef struct {
     unsigned char lap_limit;
 } ReplaySessionHeader;
 
-extern int replay_mode;
-extern int frame_rate_mode;
-extern short g_gtmain_race_lap_limit;
 extern unsigned char g_gtmain_configured_car_count;
-extern unsigned char current_course;
 extern unsigned char g_gtmain_course_ranking_idx;
-extern short g_gtmain_player_car_ids[];
 extern signed char g_gtmain_player_car_slot_meta[];
-extern short g_gtmain_ai_car_packed_ids[];
-extern char g_gtmain_player_car_records[];
 extern char g_gtmain_p2_car_record[];
-extern char g_gtmain_session_settings[];
-extern unsigned char g_gtmain_active_event_kind;
 extern int g_gtmain_active_stage_phase;
 extern char g_gtmain_replay_primary_buf[];
-extern char g_gtmain_car_param_db_buf[];
 
 void init_race_car_specs(char *buf, int start_kind, int game_mode, int opponent_table);
 void set_speed_test_title(int test_idx);
@@ -550,12 +530,10 @@ int run_replay_session(void)
 
 #include "start_kind.h"
 #include "heap.h"
-#include "gtmain_internal.h"
 
 #if GT_LOCALE_WEST
 extern char demo_replay;
 #endif
-extern char g_gtmain_session_settings[];
 
 void run_session(void)
 {

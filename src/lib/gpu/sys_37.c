@@ -828,12 +828,10 @@ static int _dws(RECT *rect, u_long *p)
 		if (get_alarm())
 			return -1;
 	}
-	cmd = GP0_CPU_TO_VRAM;
 	*GPU_STATUS = GP1_DMA_OFF;
 	*GPU_DATA = GP0_CLEAR_CACHE;
 	dp = GPU_DATA;
-	if (mode)
-		cmd = GP0_CPU_TO_VRAM_ALT;
+	cmd = mode ? GP0_CPU_TO_VRAM_ALT : GP0_CPU_TO_VRAM;
 	*dp = cmd;
 	*GPU_DATA = *(u_long *)&rect->x;
 	*GPU_DATA = *(u_long *)&rect->w;

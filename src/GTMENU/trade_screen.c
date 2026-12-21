@@ -48,7 +48,7 @@ void trade_select_car(void)
     trade_state.costs.car.value = (unsigned int)trade_garage_get_price(idx);
 }
 
-typedef struct {
+typedef struct TradeGarageState {
     unsigned char pad_0[90];
     short count;
     int ids[100];
@@ -280,7 +280,7 @@ void trade_list_draw(int ot, struct PageWidget *element)
 
 /* Trade screen: the number of cars in the garage read from the other memory card. */
 
-typedef struct {
+typedef struct TradeSaveBuf {
     char pad_1[0x200];
     GarageSave garage;
 } TradeSaveBuf;
@@ -505,7 +505,7 @@ void trade_read_card(void)
 }
 
 
-typedef struct {
+typedef struct GameDataFile {
     char pad_2[0x200];
     unsigned char pad_4[4];
     int credits;

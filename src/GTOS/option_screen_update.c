@@ -771,15 +771,12 @@ extern unsigned char g_gtos_us_ctrl_profiles_buf[];
 extern char g_gtos_us_dpad_assign_hint[];
 void option_draw_general_page(int screen, int x, int y, int brightness, short *layout, int selected);
 void option_draw_view_page(int screen, int x, int unused, int brightness, short *layout, int selected);
-#define draw_first option_draw_general_page
-#define draw_second option_draw_view_page
-#define mode_flag (*(char *)&g_gtos_opt_subpage_edit_mode_us)
-#define choices g_gtos_opt_page_menus
-#define first_choice g_gtos_opt_analog_1p_cursor_us
-#define second_choice g_gtos_opt_analog_2p_cursor_us
-#define default_choice g_gtos_opt_ctrl_2p_cursor_us
-#define descriptions g_gtos_us_ctrl_profiles_buf
-#define player_labels (g_gtos_us_dpad_assign_hint + 65)
+#define OPT_MODE_FLAG (*(char *)&g_gtos_opt_subpage_edit_mode_us)
+#define OPT_FIRST_CHOICE g_gtos_opt_analog_1p_cursor_us
+#define OPT_SECOND_CHOICE g_gtos_opt_analog_2p_cursor_us
+#define OPT_DEFAULT_CHOICE g_gtos_opt_ctrl_2p_cursor_us
+#define OPT_DESCRIPTIONS g_gtos_us_ctrl_profiles_buf
+#define OPT_PLAYER_LABELS (g_gtos_us_dpad_assign_hint + 65)
 #elif GT_LOCALE_EU
 extern char g_gtos_opt_subpage_edit_mode_eu;
 extern char g_gtos_opt_analog_1p_cursor_eu, g_gtos_opt_analog_2p_cursor_eu, g_gtos_opt_ctrl_2p_cursor_eu;
@@ -794,28 +791,22 @@ int menu_pulse_channel(int channel, int scale);
 enum {
     OPTION_PAGE_PULSE_LANGUAGE = 3
 };
-#define draw_first option_draw_general_page
-#define draw_second option_draw_view_page
-#define mode_flag g_gtos_opt_subpage_edit_mode_eu
-#define choices g_gtos_opt_page_menus
-#define first_choice g_gtos_opt_analog_1p_cursor_eu
-#define second_choice g_gtos_opt_analog_2p_cursor_eu
-#define default_choice g_gtos_opt_ctrl_2p_cursor_eu
-#define descriptions g_gtos_eu_ctrl_profiles_buf
-#define player_labels (g_gtos_eu_dpad_assign_hint + 65)
+#define OPT_MODE_FLAG g_gtos_opt_subpage_edit_mode_eu
+#define OPT_FIRST_CHOICE g_gtos_opt_analog_1p_cursor_eu
+#define OPT_SECOND_CHOICE g_gtos_opt_analog_2p_cursor_eu
+#define OPT_DEFAULT_CHOICE g_gtos_opt_ctrl_2p_cursor_eu
+#define OPT_DESCRIPTIONS g_gtos_eu_ctrl_profiles_buf
+#define OPT_PLAYER_LABELS (g_gtos_eu_dpad_assign_hint + 65)
 #else
 extern char g_gtos_opt_analog_1p_cursor_jp, g_gtos_opt_analog_2p_cursor_jp, g_gtos_opt_ctrl_cfg_2p_cursor_jp;
 extern char k_gtos_jp_opt_dpad_assign_hint[], k_gtos_jp_opt_player1_label[], k_gtos_jp_opt_player2_label[];
 void option_draw_general_page(int screen, int x, int y, int brightness, short *layout);
 void option_draw_view_page(int screen, int x, int unused, int brightness, short *layout);
-#define draw_first option_draw_general_page
-#define draw_second option_draw_view_page
-#define mode_flag (*(char *)&g_gtos_option_subpage_active)
-#define choices g_gtos_opt_page_menus
-#define first_choice g_gtos_opt_analog_1p_cursor_jp
-#define second_choice g_gtos_opt_analog_2p_cursor_jp
-#define default_choice g_gtos_opt_ctrl_cfg_2p_cursor_jp
-#define descriptions ((unsigned char *)g_gtos_pad_cfg_profiles)
+#define OPT_MODE_FLAG (*(char *)&g_gtos_option_subpage_active)
+#define OPT_FIRST_CHOICE g_gtos_opt_analog_1p_cursor_jp
+#define OPT_SECOND_CHOICE g_gtos_opt_analog_2p_cursor_jp
+#define OPT_DEFAULT_CHOICE g_gtos_opt_ctrl_cfg_2p_cursor_jp
+#define OPT_DESCRIPTIONS ((unsigned char *)g_gtos_pad_cfg_profiles)
 #endif
 
 void option_draw_page(int mode, int screen, int x, int y, int state, int brightness)
@@ -858,32 +849,32 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
 #endif
     case 3:
         draw_pad_config_title(mode, screen, x, y, brightness);
-        negcon_calib_draw(screen, x, y + 64, brightness, first_choice, descriptions, 0, mode_flag);
+        negcon_calib_draw(screen, x, y + 64, brightness, OPT_FIRST_CHOICE, OPT_DESCRIPTIONS, 0, OPT_MODE_FLAG);
         break;
     case 4:
         draw_pad_config_title(mode, screen, x, y, brightness);
-        negcon_calib_draw(screen, x, y + 64, brightness, second_choice, descriptions + 41, 1, mode_flag);
+        negcon_calib_draw(screen, x, y + 64, brightness, OPT_SECOND_CHOICE, OPT_DESCRIPTIONS + 41, 1, OPT_MODE_FLAG);
         break;
     case 0:
     case 1:
     case 2:
-        choice = (char *)choices[mode];
+        choice = (char *)g_gtos_opt_page_menus[mode];
         draw_pad_config_title(mode, screen, x, y, brightness);
         switch (mode) {
         case 0:
             scroll_menu_draw(screen + 4, (struct ScrollMenu *)choice, x - 130, y + 94, state, brightness, 1, (ScrollMenuLayout *)layout);
 #if GT_LOCALE_WEST
-            draw_first(screen, x, y, brightness, layout, choice[1]);
+            option_draw_general_page(screen, x, y, brightness, layout, choice[1]);
 #else
-            draw_first(screen, x, y, brightness, layout);
+            option_draw_general_page(screen, x, y, brightness, layout);
 #endif
             break;
         case 1:
             scroll_menu_draw(screen + 4, (struct ScrollMenu *)choice, x - 130, y + 94, state, brightness, mode, (ScrollMenuLayout *)layout);
 #if GT_LOCALE_WEST
-            draw_second(screen, x, y, brightness, layout, choice[1]);
+            option_draw_view_page(screen, x, y, brightness, layout, choice[1]);
 #else
-            draw_second(screen, x, y, brightness, layout);
+            option_draw_view_page(screen, x, y, brightness, layout);
 #endif
             break;
         case 2:
@@ -891,10 +882,10 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
             font_set_face(2);
             font_set_tint(menu_palette_color(7, brightness >> 1));
 #if GT_LOCALE_WEST
-            draw_spaced_text(screen, x - 140, y + 208, player_labels, 0);
+            draw_spaced_text(screen, x - 140, y + 208, OPT_PLAYER_LABELS, 0);
             {
-                int offset = font_text_width_spaced(2, player_labels + 5, 0) - 140;
-                draw_spaced_text(screen, x - offset, y + 208, player_labels + 5, 0);
+                int offset = font_text_width_spaced(2, OPT_PLAYER_LABELS + 5, 0) - 140;
+                draw_spaced_text(screen, x - offset, y + 208, OPT_PLAYER_LABELS + 5, 0);
             }
 #else
             draw_spaced_text(screen, x - 140, y + 208, k_gtos_jp_opt_player1_label, 0);
@@ -904,22 +895,30 @@ void option_draw_page(int mode, int screen, int x, int y, int state, int brightn
             }
 #endif
             font_set_face(1);
-            if (mode_flag == 1) {
+            if (OPT_MODE_FLAG == 1) {
                 font_set_tint(menu_palette_color(2, brightness >> 1));
 #if GT_LOCALE_WEST
-                draw_spaced_text(screen, x - (font_text_width_spaced(1, player_labels - 65, 0) >> 1), y + 44, player_labels - 65, 0);
+                draw_spaced_text(screen, x - (font_text_width_spaced(1, OPT_PLAYER_LABELS - 65, 0) >> 1), y + 44, OPT_PLAYER_LABELS - 65, 0);
 #else
                 draw_spaced_text(screen, x - (font_text_width_spaced(1, k_gtos_jp_opt_dpad_assign_hint, 0) >> 1), y + 44, k_gtos_jp_opt_dpad_assign_hint, 0);
 #endif
             }
             scroll_menu_draw(screen + 4, (struct ScrollMenu *)choice, x, y + 45, state, brightness, 1, (ScrollMenuLayout *)layout);
-            pad_config_draw_column(screen, x - PAD_CONFIG_COL_LEFT_X_OFF, y, brightness, layout, descriptions, 0, choice[1], x - 128, mode_flag);
-            pad_config_draw_column(screen, x + PAD_CONFIG_COL_RIGHT_X_OFF, y, brightness, layout, descriptions + 41, 1, default_choice, x + 128, mode_flag);
+            pad_config_draw_column(screen, x - PAD_CONFIG_COL_LEFT_X_OFF, y, brightness, layout, OPT_DESCRIPTIONS, 0, choice[1], x - 128, OPT_MODE_FLAG);
+            pad_config_draw_column(screen, x + PAD_CONFIG_COL_RIGHT_X_OFF, y, brightness, layout, OPT_DESCRIPTIONS + 41, 1, OPT_DEFAULT_CHOICE, x + 128, OPT_MODE_FLAG);
             break;
         }
         break;
     }
 }
+#undef OPT_MODE_FLAG
+#undef OPT_FIRST_CHOICE
+#undef OPT_SECOND_CHOICE
+#undef OPT_DEFAULT_CHOICE
+#undef OPT_DESCRIPTIONS
+#ifdef OPT_PLAYER_LABELS
+#undef OPT_PLAYER_LABELS
+#endif
 
 /* Option screen: draw handler; lays out the option menu, draws the shown pages and the window. */
 /* Keep int g/b here: unsigned char parameters add an andi 0xff at the call site. */

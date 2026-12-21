@@ -1,19 +1,14 @@
 #include "gt_config.h"
+#include "font_glyph.h"
+#include "license_icon.h"
+#include "menu_pulse.h"
+#include "ordering_table.h"
 #if GT_LOCALE_EU
 #include "screen_rect.h"
 #include "race_font.h"
-#include "license_icon.h"
-extern Icon k_gtmain_license_tier_icons[];
 extern unsigned char *license_group_ranks(void);
 struct TextureSprite;
 extern void draw_sprite(struct TextureSprite *, unsigned int *, int, int, int);
-extern void *draw_rect_outline(void *, const void *, unsigned int);
-extern int menu_gray_color(int);
-extern void font_set_tint(unsigned int);
-extern void font_set_face(int);
-extern void font_set_mode(int);
-extern int font_string_width(int, char *);
-extern void font_print_string(void *, int, int, const char *);
 
 void draw_license_test_badge_eu(void *draw, int x, int y, int style, int index)
 {

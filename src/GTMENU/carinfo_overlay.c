@@ -54,15 +54,7 @@ static __inline__ int is_imperial_units(void)
 #endif
 void draw_logo(int ot, int spriteX, int spriteY);
 
-typedef union {
-    struct {
-        short x0;
-        short y0;
-        short x1;
-        short y1;
-    } s;
-    int w[2];
-} CarInfoOverlayBox;
+typedef PackedScreenRect CarInfoOverlayBox;
 
 /* Overlays the dealership or garage car's color name, price, drivetrain, power, weight, manufacturer logo, and purchase/color availability boxes. */
 void carinfo_draw_overlay(void)
@@ -318,7 +310,7 @@ static void carinfo_event(MenuEvent *event)
 
 /* Car-info screen: set the box the car model is drawn in. */
 
-typedef struct {
+typedef struct CarPreviewRectWords {
     int xy;
     int wh;
 } CarPreviewRectWords;
@@ -605,12 +597,12 @@ int carinfo_open_garage(int slot, int return_page)
     return car_logo_load(entry);
 }
 
-typedef struct {
+typedef struct CarInfoBuySpec {
     unsigned char pad_0[388];
     unsigned int price;
 } CarInfoBuySpec;
 
-typedef struct {
+typedef struct CarInfoBuyOffer {
     unsigned char pad_1[12];
     CarInfoBuySpec *spec;
     int price;
@@ -675,7 +667,7 @@ void dealer_list_prepare(int maker, int list_type)
 CreatedList dealer_list_create(PageWidget *widget)
 {
     /* preserves original stack frame layout and zero-init stores */
-    struct { int a, b; } zeroed;
+    struct DealerListZeroPad { int a, b; } zeroed;
     CreatedList result;
     ScrollList *list;
 

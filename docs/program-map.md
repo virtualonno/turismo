@@ -8,25 +8,28 @@ Solid arrows show executable launches (`Exec`); dotted arrows show `GtosSpuState
 
 ```mermaid
 flowchart TD
-    CNF["SYSTEM.CNF<br/>(STACK = 0x801FFF00)"] --> BOOT["BOOT<br/>SCPS_100.45 / SCUS_941.94 / SCES_009.84<br/>HW init, @(#)GT-ZIP splashes, async GTOS preload"]
-    BOOT -->|"gtos.exe"| GTOS["GTOS.EXE<br/>Shell: title, Arcade/Sim hub, options, memory card, movies"]
+    CNF["SYSTEM.CNF (STACK = 0x801FFF00)"] --> BOOT["BOOT (SCPS_100.45 / SCUS_941.94 / SCES_009.84): HW init, @(#)GT-ZIP splashes, async GTOS preload"]
+    BOOT -->|"gtos.exe via exec_image"| GTOS["GTOS.EXE: title, Arcade/Sim hub, options, memory card, movies"]
     GTOS -->|"gtos.exe (US/EU)"| GTOS
-    GTOS -->|"gtmenu.exe"| GTMENU["GTMENU.EXE<br/>Dealerships, garage, tuning, car & course select"]
+    GTOS -->|"gtmenu.exe"| GTMENU["GTMENU.EXE: dealerships, garage, tuning, binary-HTML UI"]
     GTMENU -->|"gtos.exe"| GTOS
-    GTMENU -->|"gtmain.exe"| GTMAIN["GTMAIN.EXE<br/>Race engine: 3D GTE renderer, physics, AI, pits, replays"]
+    GTMENU -->|"gtmain.exe (flags & 2)"| GTMAIN["GTMAIN.EXE: 3D GTE renderer, 5-pass physics, AI, pits, replays"]
     GTOS -->|"gtmain.exe"| GTMAIN
     GTMAIN -->|"gtos.exe"| GTOS
     GTMAIN -->|"gtmenu.exe"| GTMENU
-    GTMAIN -->|"gtend.exe (ending unlocked)"| GTEND["GTEND.EXE<br/>Ending movies, staff credits"]
+    GTMAIN -->|"gtend.exe (ending unlocked)"| GTEND["GTEND.EXE: ending movies, staff credits"]
     GTOS -->|"gtend.exe"| GTEND
-    GTEND -->|"gtos.exe (also immediately if state[+0x6BF4] == 0)"| GTOS
+    GTEND -->|"gtos.exe (immediate if ending_mode at +0x6BF4 == 0)"| GTOS
 
-    SPU[("SPU RAM @ 0x2000<br/>GtosSpuState (0xB3C0 bytes)<br/>magic + payload + 32-bit checksum")]
-    BOOT -.->|"SpuWrite"| SPU
+    TRAMP["256 B stack-copied exec_image trampoline near 0x801FFF00: EnterCriticalSection, FlushCache, copy XF_HDR + body to 0x80010000, BIOS A(0x43) Exec"]
+    SPU[("SPU Audio RAM @ 0x2000..0xD3BF: GtosSpuState (0xB3C0 B / 46,016 B, magic + payload + 32-bit checksum)")]
+
+    BOOT -.->|"SpuWrite before handoff"| SPU
     GTOS <-.->|"SpuRead / SpuWrite"| SPU
     GTMENU <-.->|"SpuRead / SpuWrite"| SPU
     GTMAIN <-.->|"SpuRead / SpuWrite"| SPU
     GTEND <-.->|"SpuRead / SpuWrite"| SPU
+    SPU -.->|"persists across self-replacing Exec"| TRAMP
 ```
 
 Direct chain-load call sites across the five programs:
@@ -49,31 +52,28 @@ Every unpacked executable loads at `0x80010000` with entry `0x80010000` and zero
 
 For example, unpacked Japanese `BOOT` is 145,408 bytes (`0x23800`): the `0x800`-byte PS-X EXE header plus a `0x23000`-byte padded body loaded at `[0x80010000, 0x80033000)`. Code runs through `etext = 0x8001D5CC`, `.rdata`/`.data` run through `_fbss = 0x800328BC`, and `.bss`/`COMMON` span `[0x800328BC, 0x8007B0B0)` in RAM.
 
-```
-PlayStation Main RAM (2 MiB: 0x80000000 - 0x801FFFFF)
-+-------------------------+----------------------------------------------------------+
-| 0x80000000 - 0x8000FFFF | PlayStation BIOS kernel, exception vectors, A/B/C tables |
-+-------------------------+----------------------------------------------------------+
-| 0x80010000 (_ftext)     | src/start.s (_start, _crt_return) + src/crt_start.c      |
-|                         | Program C / assembly units                               |
-|                         | In-house SGI IDO C 7.1 sound driver (all except BOOT)    |
-|                         | Sony Runtime Library (LIBPAD first, then LIBGPU/SPU/...) |
-|                         | Polyphony mini-CRT (src/crt/ and shared helpers)         |
-+-------------------------+----------------------------------------------------------+
-| etext .. _fbss          | .rdata and .data (_fdata = ceil16(.data_start))          |
-+-------------------------+----------------------------------------------------------+
-| _fbss .. end            | .bss and 16-byte-aligned COMMON blocks (zeroed at boot)  |
-+-------------------------+----------------------------------------------------------+
-| end .. stack            | Dynamic heap (and BOOT's CD staging buffer at `end`;     |
-|                         | GTMAIN reuses replay_ghost_header_tail + 0x8078/0x9078)  |
-+-------------------------+----------------------------------------------------------+
-| 0x801FFF00              | Initial stack pointer ($sp; supplied by CNF / launcher)  |
-|                         | 256-byte stack copy starting at BIOS A(0x43) trampoline  |
-+-------------------------+----------------------------------------------------------+
+```mermaid
+flowchart LR
+    subgraph MAINRAM["PlayStation Main RAM (2 MiB: 0x80000000 - 0x801FFFFF)"]
+        direction TB
+        BIOS["0x80000000 - 0x8000FFFF: PlayStation BIOS kernel, exception vectors, A/B/C tables"]
+        TEXT["0x80010000 (_ftext) .. etext: src/start.s + src/crt_start.c, program C/asm, SGI IDO C 7.1 sound driver (all except BOOT), Sony Runtime Library (LIBPAD first), Polyphony mini-CRT"]
+        DATA["etext .. _fbss: .rdata and .data (_fdata = ceil16(.data_start))"]
+        BSS["_fbss .. end: .bss and 16-byte-aligned COMMON (zeroed at boot by _crt_start)"]
+        HEAP["end .. stack: dynamic heap + packed PS-X EXE staging (BOOT at end; GTMAIN at g_gtmain_replay_ghost_header_tail + 0x8078 JP / +0x9078 West)"]
+        STACK["0x801FFF00: initial $sp + 256 B stack-copied exec_image() BIOS A(0x43) trampoline"]
+        BIOS --- TEXT --- DATA --- BSS --- HEAP --- STACK
+    end
 
-Auxiliary Hardware RAM
-- Scratchpad RAM (0x1F800000, 1 KiB): GTMAIN per-tick renderer, suspension & drivetrain workspace
-- SPU Audio RAM  (0x00002000, 0xB3C0 B, inclusive end 0xD3BF): GtosSpuState across Exec handoffs
+    subgraph AUXRAM["Auxiliary Hardware RAM"]
+        direction TB
+        SPAD["Scratchpad RAM (0x1F800000, 1 KiB): GTMAIN PhysScratch / SpadSusp / WallProbe / RenderCtx and GTMENU ScratchCtx"]
+        SPURAM[("SPU Audio RAM (0x00000 - 0x7FFFF, 512 KiB): GtosSpuState (0xB3C0 B / 46,016 B at 0x2000..0xD3BF) parked across Exec; overwritten by INST/ENGN banks during play")]
+    end
+
+    HEAP -->|"load next packed PS-X EXE"| STACK
+    STACK -->|"BIOS A(0x43) Exec overwrites 0x80010000"| TEXT
+    BSS <-.->|"gtosExit SpuWrite / gtosInit SpuRead"| SPURAM
 ```
 
 In the tables below, Library Start is the start of Sony's Runtime Library region (the exclusive end of preceding program or audio code; Polyphony's own mini-CRT helpers can also follow Sony's library code, and in `GTMENU` the IDO 7.1 sound driver ends earlier at `0x8002F968` JP, `0x800304CC` US, and `0x800304E4` EU). Unpacked file size equals the 2,048-byte (`0x800`) PS-X EXE header plus the body size in parentheses.

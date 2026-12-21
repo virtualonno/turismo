@@ -1,13 +1,11 @@
 #include "gt_config.h"
 #include "car_record.h"
+#include "part_table.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "gtos_internal.h"
+#include "car_setup.h"
 
-extern unsigned char k_gtmain_tune_suspension_cat_ids[];
-extern unsigned char k_gtmain_tune_engine_cat_ids[];
-extern unsigned char k_gtmain_tune_drivetrain_cat_ids[];
-extern unsigned char k_gtmain_tune_aspiration_cat_ids[];
 extern unsigned char g_gtos_default_part_mask_0;
 extern unsigned char g_gtos_default_part_mask_1;
 extern unsigned char g_gtos_default_part_mask_2;
@@ -21,7 +19,6 @@ static void update_part_masks(void)
     g_gtos_default_part_mask_3 = part_mask(k_gtmain_tune_aspiration_cat_ids, 2);
 }
 
-extern unsigned char k_gtmain_car_part_slot_offsets[];
 
 static void gtos_set_car_part(int category, int part)
 {
@@ -58,16 +55,16 @@ int check_part(unsigned char *setting, int category)
             have = owned[bit >> 3] & (1 << (bit & 7));
             printf("\t    check a parts : type %d --- <%d> :", category, part);
 #if GT_LOCALE_US
-#define PART_MASKS_CARINF_DB ((struct DbHdr *)g_gtos_us_shared_scratch_buf)
+#define PART_MASKS_CARINF_DB g_gtos_us_shared_scratch_buf
 #elif GT_LOCALE_EU
-#define PART_MASKS_CARINF_DB ((struct DbHdr *)g_gtos_eu_shared_scratch_buf)
+#define PART_MASKS_CARINF_DB g_gtos_eu_shared_scratch_buf
 #else
-#define PART_MASKS_CARINF_DB ((struct DbHdr *)g_gtos_jp_shared_scratch_buf)
+#define PART_MASKS_CARINF_DB g_gtos_jp_shared_scratch_buf
 #endif
             if (!have) {
                 printf(" no item\n");
                 result = -2;
-            } else if (!gtmain_part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, PART_MASKS_CARINF_DB)) {
+            } else if (!gtmain_part_fits_car(*(unsigned short *)g_gtos_current_car_setting_ptr & 0xfff, category, part, (struct DbHdr *)PART_MASKS_CARINF_DB)) {
                 printf(" can't equipment!!! \n");
                 result = -3;
             } else {

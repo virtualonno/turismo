@@ -11,4 +11,6 @@ typedef struct SessionTierIcon {
     unsigned short draw_w, draw_h;
 } Icon;
 
+extern Icon k_gtmain_license_tier_icons[];
+
 #endif

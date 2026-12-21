@@ -113,15 +113,12 @@ static int used_sell_select(void)
     return ret;
 }
 
-typedef union {
-    struct {
-        short x;
-        short y;
-    } s;
+typedef union UsedSellScreenPoint {
+    ScreenOffset s;
     int raw;
 } ScreenPoint;
 
-typedef struct {
+typedef struct UsedSellScreenBox {
     ScreenPoint tl;
     ScreenPoint br;
 } ScreenBox;
@@ -247,7 +244,7 @@ void carwash_close(void)
     load_menu_page((char *)g_map_htm);
 }
 
-typedef struct {
+typedef struct CarwashCarRecord {
     unsigned char pad_0[90];
     unsigned short dirty;
 } CarwashCarRecord;

@@ -1,8 +1,7 @@
 #include "gt_config.h"
+#include "player_pad.h"
 #if GT_LOCALE_EU
 #include "frame_loop.h"
-#include "player_pad.h"
-extern KeyRepeat g_key_repeat_default;
 extern int g_gtmain_eu_key_repeat_rate;
 void menu_system_draw(void);
 int menu_system_done(void);

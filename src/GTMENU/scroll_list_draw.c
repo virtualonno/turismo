@@ -22,8 +22,8 @@ extern char g_gtmenu_us_loc_nothing_label[];
 extern char g_gtmenu_eu_loc_nothing_label[];
 #endif
 
-typedef union {
-    struct {
+typedef union ScrollListViewRect {
+    struct ScrollListViewRectXYWH {
         short x;
         short y;
         short w;
@@ -38,7 +38,7 @@ typedef struct ScrollListNode {
     unsigned char type;
 } ScrollListNode;
 
-typedef struct {
+typedef struct ScrollListMenu {
     int widget_type;
     ScrollListViewRect box;
     int (*draw)();
@@ -146,13 +146,13 @@ static void scroll_list_draw_gtmenu(int ot, ScrollListMenu *menu)
     add_draw_area_rect(ot, &menu->box);
 }
 
-typedef struct {
+typedef struct ScrollListData {
     int items_head;
     int stride_flags;
     int count;
 } ScrollListData;
 
-typedef struct {
+typedef struct ScrollListWidget {
     int widget_type;
     short x, y, w, h;
     int draw_callback;
@@ -161,7 +161,7 @@ typedef struct {
     short scroll_y;
 } ScrollListWidget;
 
-typedef struct {
+typedef struct ScrollListEvent {
     unsigned int type;
     int ot;
     int data_hi;

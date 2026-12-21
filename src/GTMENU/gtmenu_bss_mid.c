@@ -79,8 +79,8 @@ struct GtmenuMidBssWest {
     int g_gtmenu_race_info_prev_handler;
     unsigned char g_gtmenu_pad_input_event[0x18];
     unsigned char g_gtmenu_page_saved_font_size[0x4];
-    struct { struct SpuVoiceState state; unsigned char pad_0[8]; } spu_voice_mgr;
-    struct { struct GtosSequencer state; unsigned char pad_0[12]; } sequencer;
+    struct BssSpuVoicePool spu_voice_mgr;
+    struct BssGtosSequencerSlot sequencer;
 };
 BSS_ASSERT(sizeof(struct GtmenuMidBssWest) == 0x193c8);
 BSS_ASSERT(BSS_OFFSETOF(struct GtmenuMidBssWest, g_gtmenu_car_file_io_buf) == 0x4bc);

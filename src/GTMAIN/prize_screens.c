@@ -17,10 +17,6 @@
 #include "render_menu_model.h"
 
 #if GT_LOCALE_JP
-extern char k_gtmain_str_ordinal_4th[];
-extern char k_gtmain_str_ordinal_5th[];
-extern char k_gtmain_str_ordinal_6th[];
-extern char k_gtmain_str_ordinal_7th[];
 char *g_gtmain_prize_rank_ptrs[] = {
     k_gtmain_str_ordinal_1st, k_gtmain_str_ordinal_2nd, k_gtmain_str_ordinal_3rd, k_gtmain_str_ordinal_4th,
     k_gtmain_str_ordinal_5th, k_gtmain_str_ordinal_6th, k_gtmain_str_ordinal_7th,
@@ -31,7 +27,6 @@ extern unsigned char g_gtmain_prize_credit_color_index;
 void font_set_tint(unsigned int rgb);
 
 #if GT_LOCALE_WEST
-extern char g_gtmain_str_ordinal_1st_base[];
 char *g_gtmain_prize_rank_ptrs[7] = {
     g_gtmain_str_ordinal_1st_base, g_gtmain_str_ordinal_1st_base + 4, g_gtmain_str_ordinal_1st_base + 8, g_gtmain_str_ordinal_1st_base + 12,
     g_gtmain_str_ordinal_1st_base + 16, g_gtmain_str_ordinal_1st_base + 20, g_gtmain_str_ordinal_1st_base + 24,
@@ -125,9 +120,6 @@ void format_credit_amount(int n, char *s)
 }
 
 extern struct GTScreenDescriptor g_gtmain_championship_congrats_screen;
-extern char g_gtmain_menu_work_area[];
-
-#define MENU (*(struct ResultState *)g_gtmain_menu_work_area)
 
 enum {
     PRIZE_PHASE_ROW_1 = 54,
@@ -150,27 +142,27 @@ int prize_result_update(void)
     char *text;
 
     menu_bgm_poll();
-    menu = &MENU;
+    menu = (struct ResultState *)g_gtmain_menu_work_area;
     if (pad->valid) {
-        switch (MENU.phase) {
+        switch (menu->phase) {
         case PRIZE_PHASE_COUNT_UP:
-            MENU.before -= MENU.rate;
-            if (MENU.before < 0) {
-                MENU.before = 0;
-                MENU.phase++;
+            menu->before -= menu->rate;
+            if (menu->before < 0) {
+                menu->before = 0;
+                menu->phase++;
                 menu_play_sfx(PRIZE_SFX_COUNT_DONE);
             } else {
-                menu_play_sfx((MENU.lang & 1) + PRIZE_SFX_COUNT);
-                MENU.frames++;
+                menu_play_sfx((menu->lang & 1) + PRIZE_SFX_COUNT);
+                menu->frames++;
                 if (pad->held & 0x6000) {
                     step = 50;
                 }
-                if (MENU.frames >= 11) {
-                    MENU.frames = 0;
-                    MENU.rate += step;
+                if (menu->frames >= 11) {
+                    menu->frames = 0;
+                    menu->rate += step;
                 }
                 if (pad->pressed & 0x9000) {
-                    MENU.before = MENU.rate - 1;
+                    menu->before = menu->rate - 1;
                 }
             }
             break;
@@ -208,7 +200,6 @@ int prize_result_update(void)
     }
     return result;
 }
-#undef MENU
 
 #if GT_LOCALE_JP
 extern char k_gtmain_str_credit_unit[];
@@ -333,20 +324,19 @@ extern char k_gtmain_str_bonus_credit[];
 extern char g_gtmain_championship_bonus_str[];
 #endif
 
-#define RESULT (*(struct ResultState *)g_gtmain_menu_work_area)
-
 int prize_result_init(void)
 {
     int local[8];
     int sound;
     int w;
     struct GTScreenDescriptor *menu;
+    struct ResultState *result = (struct ResultState *)g_gtmain_menu_work_area;
     char *text;
 
     /* kept: stops GCC 2.7.2 CSE from folding &g_gtmain_prize_credit_screen into direct offsets. */
     __asm__("" : "=r"(menu) : "0"(&g_gtmain_prize_credit_screen));
 
-    RESULT.phase = 0;
+    result->phase = 0;
 #if GT_LOCALE_WEST
     text = g_gtmain_loc_string_block + 0x9e9;
     /* Original: menu is initialized by the __asm__ barrier above (stripped on LP64). */
@@ -355,12 +345,12 @@ int prize_result_init(void)
     /* Original: menu is initialized by the __asm__ barrier above (stripped on LP64). */
     menu->title = k_gtmain_str_bonus_credit;
 #endif
-    if (RESULT.mode == 0) {
+    if (result->mode == 0) {
         sound = 20;
     } else {
         sound = 21;
     }
-    if (RESULT.flags & 1) {
+    if (result->flags & 1) {
 #if GT_LOCALE_WEST
         menu->title = text + 80;
 #else
@@ -369,23 +359,21 @@ int prize_result_init(void)
         sound = 19;
     }
     menu_bgm_play(sound);
-    format_credit_amount(RESULT.before, local);
-    RESULT.before_width = fixed_number_text_width(RACE_FONT_24, local);
-    format_credit_amount(RESULT.after, local);
-    RESULT.width = fixed_number_text_width(RACE_FONT_24, local);
-    RESULT.gain = RESULT.after - RESULT.before;
-    format_credit_amount(RESULT.gain, local);
+    format_credit_amount(result->before, local);
+    result->before_width = fixed_number_text_width(RACE_FONT_24, local);
+    format_credit_amount(result->after, local);
+    result->width = fixed_number_text_width(RACE_FONT_24, local);
+    result->gain = result->after - result->before;
+    format_credit_amount(result->gain, local);
     text = (char *)local;
     w = fixed_number_text_width(RACE_FONT_24, text);
-    if (RESULT.width < w) {
-        RESULT.width = w;
+    if (result->width < w) {
+        result->width = w;
     }
-    RESULT.rate = 1;
-    RESULT.frames = 0;
+    result->rate = 1;
+    result->frames = 0;
     return 0;
 }
-
-#define RECORD (*(struct GtmainMenuWorkArea *)g_gtmain_menu_work_area)
 
 int series_champion_update(void)
 {
@@ -395,10 +383,10 @@ int series_champion_update(void)
     char *text;
 
     menu_bgm_poll();
-    record = &RECORD;
+    record = (struct GtmainMenuWorkArea *)g_gtmain_menu_work_area;
     spin_object_update(&record->pose, 1);
     if (pad->valid) {
-        switch (RECORD.phase) {
+        switch (record->phase) {
         case CHAMP_PHASE_READY:
             if (pad->pressed & 0xff0f) {
                 if (record->flags & 2) {
@@ -436,7 +424,6 @@ struct ChampState {
     struct CarPreviewPose pose;
     short lang;
 };
-#define CHAMP (*(struct ChampState *)g_gtmain_menu_work_area)
 #if GT_LOCALE_WEST
 #define LINE1 (g_gtmain_loc_string_block + 0x88c)
 #define LINE2 (g_gtmain_loc_string_block + 0x89a)
@@ -449,7 +436,7 @@ struct ChampState {
 
 int series_champion_draw(int ot, int x, int y, int fb_y, int brightness)
 {
-    struct ChampState *champ = &CHAMP;
+    struct ChampState *champ = (struct ChampState *)g_gtmain_menu_work_area;
     int color;
 #if GT_LOCALE_JP
     char line1[] = "You Are The";
@@ -488,7 +475,7 @@ int series_champion_draw(int ot, int x, int y, int fb_y, int brightness)
 
 int series_champion_init(void)
 {
-    struct ChampState *w = &CHAMP;
+    struct ChampState *w = (struct ChampState *)g_gtmain_menu_work_area;
 
     w->phase = 0;
     pad_info_act_gtos_alias(&w->pose);

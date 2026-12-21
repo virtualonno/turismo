@@ -65,7 +65,6 @@ enum {
 struct GTScreenDescriptor;
 extern struct GTScreenDescriptor g_gtmain_license_award_screen;
 extern struct GTScreenDescriptor g_gtmain_license_name_entry_screen;
-extern char g_gtmain_quick_menu_state[];
 
 asm("\t.extern\tg_gtmain_license_session_screen, 28\n\t.extern\tg_gtmain_license_name_entry_screen, 28\n\t.extern\tg_gtmain_license_award_screen, 28\n");
 

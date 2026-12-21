@@ -6,7 +6,6 @@
 #include "cd_xa_stop.h"
 
 extern char g_gtmain_xa_music_playing;
-extern unsigned char g_cd_lz_abort;
 
 void restart_xa_track(void)
 {

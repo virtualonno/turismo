@@ -14,7 +14,7 @@ void append_page_text(PageNode **list, char *text, int len)
     if ((g_gtmenu_page_parse_flags.flags & (PAGE_PARSE_IN_CELL | PAGE_PARSE_IN_CAPTION))
         == (PAGE_PARSE_IN_CELL | PAGE_PARSE_IN_CAPTION)) {
         g_gtmenu_page_active_table_node->data.table->caption = (int)text;
-        (*(PageNode **)((char *)&g_gtmenu_page_cell_cursor - sizeof(PageNode *)))->data.table->caption_len = strlen(text);
+        ((PageNode **)&g_gtmenu_page_cell_cursor)[-1]->data.table->caption_len = strlen(text);
         return;
     }
     node = new_page_node();

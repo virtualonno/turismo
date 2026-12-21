@@ -1,7 +1,7 @@
 /* Emits 1 to 4 LINE_F2 primitives drawing a 1-pixel rectangle outline. */
 #include "gt_render.h"
+#include "ordering_table.h"
 
-extern void *g_gpu_pkt_ptr;
 
 void *draw_rect_outline(void *ot, const void *rect, unsigned int color)
 {

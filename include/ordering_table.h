@@ -21,4 +21,12 @@ struct OtPool {
     unsigned int limit;
 };
 
+extern void *g_gpu_pkt_ptr;
+extern char *g_gpu_pkt_bases[2];
+extern int g_gpu_pkt_pool_size;
+
+void *add_tpage_prim(void *ot, unsigned short tpage);
+void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
+void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
+
 #endif

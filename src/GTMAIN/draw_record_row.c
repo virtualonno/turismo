@@ -1,6 +1,7 @@
 #include "gt_crt.h"
 #include "race_font.h"
 #include "format_race_time.h"
+#include "gtmain_internal.h"
 
 int menu_palette_color(int index, int level);
 void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
@@ -87,7 +88,6 @@ void font_set_mode(int mode);
 void font_set_tint(unsigned int rgb);
 void font_print_string(void *ot, int x, int y, const char *text);
 extern char g_gtmain_str_no_entry[16];
-extern char g_gtmain_fmt_speed_kmh[8];
 
 void draw_record_row(void *ot, int rank, int maximum, int x, int y, int intensity,
                    char *name, int speed, int car, int flags, int fullHeight)

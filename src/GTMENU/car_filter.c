@@ -110,7 +110,7 @@ int car_matches_race_filter(const unsigned short *car, int field, int value)
 /* A car's torque and power curves from its spec, with the peak of each. */
 
 /* Power is torque times rpm over 716.2, the kgf-m rpm per PS constant. */
-typedef struct {
+typedef struct CarPowerCurve {
     int power[16];
     int torque[16];
     unsigned short peak_torque;
@@ -144,13 +144,6 @@ static CarPowerCurve *car_calc_power_curve(CarSpec *car, CarPowerCurve *curve, i
 /* Sums the shop prices of all tuning parts fitted to a garage car. */
 
 struct CarDb;
-
-typedef struct { int before_price[3]; int price; PART_TAIL_VAR; } ClutchPartRow;
-typedef struct { int before_price[5]; int price; PART_TAIL_VAR; } EngineAuxPartRow;
-typedef struct { int before_price[14]; int price; PART_TAIL_VAR; } TransmissionPartRow;
-typedef struct { int before_price[6]; int price; PART_TAIL_VAR; } MufflerPartRow;
-typedef struct { int before_price[11]; int price; PART_TAIL_VAR; } TurbinePartRow;
-typedef struct { int before_price[15]; int price; PART_TAIL_VAR; } SuspensionPartRow;
 
 #define PART_TABLE_ROWS(type, table_id) ((const type *)((CarinfTable *)car_db_get_table(table_id) + 1))
 

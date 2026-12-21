@@ -38,7 +38,6 @@ const char *exe_names[] = {
     "gtos.exe",
 #endif
 };
-extern GtosSpuState gtos_state;
 void gtosExit(GtosSpuState *state);
 
 #if GT_LOCALE_WEST

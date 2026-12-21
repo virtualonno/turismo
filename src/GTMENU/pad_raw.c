@@ -47,7 +47,6 @@ void mouse_state_init(MouseState *state)
     state->active_flag = 1;
 }
 
-extern unsigned char g_gtmenu_pad_latched_buf[];
 
 unsigned char *pad_get_raw_buf(unsigned int port)
 {

@@ -1,6 +1,7 @@
 #include "pad_mgr.h"
 #include "player_pad.h"
 #include "gtmenu_pad_poll_actuator.h"
+#include "gtmenu_internal.h"
 
 static unsigned char k_gtmenu_pad_act_align[6] = { 0, 1, 0xff, 0xff, 0xff, 0xff };
 KeyRepeat g_gtmenu_key_repeat_default = { 30, 10, 0 };
@@ -68,7 +69,6 @@ int pad_poll_actuator(PadMgr *mgr, int port, int idx)
 /* Polls the pads on both ports, each slot of a multitap in turn. Returns the
  * present bits of PadMgr. */
 
-extern unsigned char g_gtmenu_pad_latched_buf[];
 int pad_poll_actuator(PadMgr *, int, int);
 
 int pad_scan_ports(PadMgr *mgr)

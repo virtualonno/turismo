@@ -73,7 +73,6 @@ void draw_car_badge(int badge_type, int ot, int right_x, int y, int shade)
 #define GTOS_DEFINE_CAR_SPEC_TABLE
 #include "car_spec.h"
 
-extern TextureSprite g_gtos_arcade_drivetrain_sprites[4];
 int menu_gray_color(int gray);
 void draw_text_spaced(int ot, int x, int y, char *text, int pitch, int font);
 void format_power(char *text, int value, char *suffix);
@@ -363,8 +362,6 @@ void carcade_cancel_all_loads(void)
 #include "screen_rect.h"
 
 #if GT_LOCALE_WEST
-extern TextureSprite g_gtos_arcade_maker_logo_sprites[];
-extern TextureSprite g_gtos_arcade_mode_banner_sprs[];
 int arcade_top_update(void);
 int arcade_top_draw(int ot, int x, int y, int state, int brightness);
 int arcade_top_enter(void);
