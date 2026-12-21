@@ -2,6 +2,8 @@
 
 A matching decompilation of **Gran Turismo** (*グランツーリスモ*, Polys Entertainment / Sony Computer Entertainment, 1997–1998, PlayStation / PS1) in C and MIPS assembly. One shared source tree builds all three retail releases: Japan (`SCPS-10045`), North America (`SCUS-94194`), and Europe (`SCES-00984`), five chain-loaded PlayStation executables each (`BOOT`, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND`), with every linked Sony PsyQ Runtime Library module decompiled in `src/lib/`.
 
+The full documentation is published as a static reference at [virtualonno.github.io/turismo](https://virtualonno.github.io/turismo/).
+
 ![Matching progress](https://github.com/virtualonno/turismo/blob/pages/assets/progress.png?raw=true)
 
 ![Naming progress](https://github.com/virtualonno/turismo/blob/pages/assets/naming.png?raw=true)
@@ -70,6 +72,7 @@ Where regional builds differ, C source tests the `0`/`1` capability predicates i
 
 ## Documents
 
+- [Online documentation](https://virtualonno.github.io/turismo/): all reference chapters, subsystem guides, and progress figures rendered as a static document.
 - [docs/building.md](docs/building.md): toolchain, per-unit compiler recipes, Runtime Library mix, non-source inputs, and verification.
 - [docs/build-identities.md](docs/build-identities.md): complete SHA-256 registry for retail discs, packed and unpacked executables, and Sony library baseline archives.
 - [docs/program-map.md](docs/program-map.md): five-program chain, per-build memory maps, and the index of all thirteen subsystem guides.
