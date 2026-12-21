@@ -111,9 +111,6 @@ int menu_poll_pads(void)
     return 1;
 }
 
-struct MenuCtx;
-void menu_draw_screen(struct MenuCtx *, int, int, int);
-
 void menu_system_draw(void)
 {
     struct MenuContext *menu;
@@ -124,28 +121,28 @@ void menu_system_draw(void)
     }
     switch (menu->slide) {
     case MENU_SCREEN_SLIDE_NONE:
-        menu_draw_screen((struct MenuCtx *)g_gtmain_menu_runner_ptr, 0, 0, 0);
+        menu_draw_screen((struct MenuContext *)g_gtmain_menu_runner_ptr, 0, 0, 0);
         break;
     case MENU_SCREEN_SLIDE_DOWN: {
-        struct MenuCtx **ctx_ptr = (struct MenuCtx **)&g_gtmain_menu_runner_ptr;
+        struct MenuContext **ctx_ptr = (struct MenuContext **)&g_gtmain_menu_runner_ptr;
         menu_draw_screen(*ctx_ptr, 0, -menu->slide_y, 0);
         menu_draw_screen(*ctx_ptr, 0, menu->height - menu->slide_y, 1);
         break;
     }
     case MENU_SCREEN_SLIDE_UP: {
-        struct MenuCtx **ctx_ptr = (struct MenuCtx **)&g_gtmain_menu_runner_ptr;
+        struct MenuContext **ctx_ptr = (struct MenuContext **)&g_gtmain_menu_runner_ptr;
         menu_draw_screen(*ctx_ptr, 0, menu->slide_y - menu->height, 1);
         menu_draw_screen(*ctx_ptr, 0, menu->slide_y, 0);
         break;
     }
     case MENU_SCREEN_SLIDE_RIGHT: {
-        struct MenuCtx **ctx_ptr = (struct MenuCtx **)&g_gtmain_menu_runner_ptr;
+        struct MenuContext **ctx_ptr = (struct MenuContext **)&g_gtmain_menu_runner_ptr;
         menu_draw_screen(*ctx_ptr, -menu->slide_x, 0, 0);
         menu_draw_screen(*ctx_ptr, menu->width - menu->slide_x, 0, 1);
         break;
     }
     case MENU_SCREEN_SLIDE_LEFT: {
-        struct MenuCtx **ctx_ptr = (struct MenuCtx **)&g_gtmain_menu_runner_ptr;
+        struct MenuContext **ctx_ptr = (struct MenuContext **)&g_gtmain_menu_runner_ptr;
         menu_draw_screen(*ctx_ptr, menu->slide_x - menu->width, 0, 1);
         menu_draw_screen(*ctx_ptr, menu->slide_x, 0, 0);
         break;

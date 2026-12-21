@@ -35,9 +35,6 @@ static inline void smc_ld_rgb_ir0(const void *rgb, int ir0)
         : : "m"(*(const unsigned int *)rgb), "r"(ir0));
 }
 
-#define SMC_SWC2_AFTER(reg, mem, dep) \
-    { __asm__ volatile ("" : : "r"(dep)); __asm__ ("swc2 $" #reg ", %0" : "=m"(mem)); }
-
 static inline void smc_ld_rgb_fifo(unsigned int c1, unsigned int c2, unsigned int c3)
 {
     __asm__ volatile (
@@ -708,7 +705,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
     unsigned char *quad_cursor;
     unsigned int pass_r14;
     unsigned int quad_rgb3;
-    int quad_depth3;
+    int quad_rtpt_sz3;
 
     /* 1. POLY_F3 */
     {
@@ -765,7 +762,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                 GTE_MFC2(24, cull);
                 {
                     int lt = maxz < pass_r10;
-                    SMC_SWC2_AFTER(12, ctx->vbuf.clip.v[2].sxy.w, lt);
+                    GTE_SWC2_V(12, ctx->vbuf.clip.v[2].sxy.w);
                     if (!lt) {
                         cull &= (int)cur_hdr;
                         if (pass_flg_shift < 0) {
@@ -787,7 +784,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             tri_depth >>= 13;
                             {
                                 int lt4k = tri_depth < 4096;
-                                SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[0].sxy.w, lt4k);
+                                GTE_SWC2_V(14, ctx->vbuf.clip.v[0].sxy.w);
                                 if (!lt4k) tri_depth = 4095;
                             }
                             fog = 0;
@@ -897,12 +894,12 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                 opz1 = smc_ld_v0_rd_opz(pass_z, pass_v3_w1);
                 GTE_MFC2(17, minz);
                 GTE_MFC2(18, pass_v3_w1);
-                GTE_MFC2(19, quad_depth3);
+                GTE_MFC2(19, quad_rtpt_sz3);
                 pass_r24 = (int)(cur_hdr << 1);
                 nofog = w1 & 0x400;
                 GTE_RTPS();
                 pass_poly_cnt = (int)&verts[(hdr >> 20) & 0x3ff];
-                SMC_QUAD_MINMAX_Z(minz, maxz, pass_v3_w1, quad_depth3, opz1);
+                SMC_QUAD_MINMAX_Z(minz, maxz, pass_v3_w1, quad_rtpt_sz3, opz1);
                 SMC_CFC2_FLAG(rtps_flag);
                 GTE_MFC2(19, sz4);
                 pass_flg_shift = ctx->pos_shift;
@@ -936,7 +933,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             if (pass_r24 >= 0) z = minz << pass_flg_shift;
                             z >>= 13;
                             lt4k = z < 4096;
-                            SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[3].sxy.w, lt4k);
+                            GTE_SWC2_V(14, ctx->vbuf.clip.v[3].sxy.w);
                             if (!lt4k) z = 4095;
                             fog = 0;
                             if (nofog == 0)
@@ -1055,7 +1052,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                 GTE_MFC2(24, cull);
                 {
                     int lt = maxz < pass_r10;
-                    SMC_SWC2_AFTER(12, ctx->vbuf.clip.v[2].sxy.w, lt);
+                    GTE_SWC2_V(12, ctx->vbuf.clip.v[2].sxy.w);
                     if (!lt) {
                         cull &= (int)cur_hdr;
                         if (pass_flg_shift < 0) {
@@ -1077,7 +1074,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                             if (hdr_sh >= 0) tri_depth = minz << sh;
                             tri_depth >>= 13;
                             lt4k = tri_depth < 4096;
-                            SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[0].sxy.w, lt4k);
+                            GTE_SWC2_V(14, ctx->vbuf.clip.v[0].sxy.w);
                             if (!lt4k) tri_depth = 4095;
                             fog = 0;
                             if (nofog == 0)
@@ -1232,7 +1229,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                         if (pass_r24 >= 0) sz4 = minz << pass_flg_shift;
                         sz4 >>= 13;
                         lt4k = sz4 < 4096;
-                        SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[3].sxy.w, lt4k);
+                        GTE_SWC2_V(14, ctx->vbuf.clip.v[3].sxy.w);
                         if (!lt4k) sz4 = 4095;
                         fog = 0;
                         if (nofog == 0)
@@ -1349,7 +1346,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                     GTE_MFC2(24, pass_r24);
                     {
                         int lt = pass_r12 < near_z;
-                        SMC_SWC2_AFTER(12, ctx->vbuf.subdiv_v[2].sxy.w, lt);
+                        GTE_SWC2_V(12, ctx->vbuf.subdiv_v[2].sxy.w);
                         if (!lt) {
                             cull = pass_r24 & (int)cur_hdr;
                             if (pass_flg < 0) {
@@ -1372,7 +1369,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                                 if (hdr_sh >= 0) ot_depth = pass_r8 << sh;
                                 ot_depth >>= 13;
                                 lt4k = ot_depth < 4096;
-                                SMC_SWC2_AFTER(14, ctx->vbuf.subdiv_v[0].sxy.w, lt4k);
+                                GTE_SWC2_V(14, ctx->vbuf.subdiv_v[0].sxy.w);
                                 if (!lt4k) ot_depth = 4095;
                                 fog = 0;
                                 if (nofog == 0)
@@ -1806,7 +1803,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                         if (pass_r25 >= 0) z = minz << pass_flg_shift;
                         z >>= 13;
                         lt4k = z < 4096;
-                        SMC_SWC2_AFTER(14, ctx->vbuf.subdiv_v[3].sxy.w, lt4k);
+                        GTE_SWC2_V(14, ctx->vbuf.subdiv_v[3].sxy.w);
                         if (!lt4k) z = 4095;
                         {
                             /* kept: GCC 2.7.2 global-alloc reassigns $s7 across 326 insns when unpinned. */
@@ -1956,7 +1953,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
             GTE_MFC2(24, cull);
             {
                 int lt = maxz < (int)pass_cur_hdr_slot;
-                SMC_SWC2_AFTER(12, ctx->vbuf.clip.v[2].sxy.w, lt);
+                GTE_SWC2_V(12, ctx->vbuf.clip.v[2].sxy.w);
                 if (!lt) {
                     cull &= (int)cur_hdr;
                     if (pass_flg_shift < 0) {
@@ -1979,7 +1976,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                         if (hdr_sh >= 0) ot_depth = minz << sh;
                         ot_depth >>= 13;
                         lt4k = ot_depth < 4096;
-                        SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[0].sxy.w, lt4k);
+                        GTE_SWC2_V(14, ctx->vbuf.clip.v[0].sxy.w);
                         if (!lt4k) ot_depth = 4095;
                         fog = 0;
                         if (nofog == 0)
@@ -2104,12 +2101,12 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
             opz1 = smc_ld_v0_rd_opz(pass_z, pass_v3_w1);
             GTE_MFC2(17, minz);
             GTE_MFC2(18, pass_v3_w1);
-            GTE_MFC2(19, quad_depth3);
+            GTE_MFC2(19, quad_rtpt_sz3);
             pass_r24 = (int)(pass_cur_hdr_slot << 1);
             pass_r25 = w1 & 0x400;
             GTE_RTPS();
             textured_v2 = &verts[(hdr >> 20) & 0x3ff];
-            SMC_QUAD_MINMAX_Z_B(minz, maxz, pass_v3_w1, quad_depth3, opz1);
+            SMC_QUAD_MINMAX_Z_B(minz, maxz, pass_v3_w1, quad_rtpt_sz3, opz1);
             SMC_CFC2_FLAG(rtps_flag);
             GTE_MFC2(19, sz4);
             pass_flg_shift = ctx->pos_shift;
@@ -2144,7 +2141,7 @@ CourseMesh *draw_scene_mesh_clipped(SceneMeshClippedCtx *ctx, CourseMesh *mesh)
                         if (pass_r24 >= 0) sz4 = minz << pass_flg_shift;
                         sz4 >>= 13;
                         lt4k = sz4 < 4096;
-                        SMC_SWC2_AFTER(14, ctx->vbuf.clip.v[3].sxy.w, lt4k);
+                        GTE_SWC2_V(14, ctx->vbuf.clip.v[3].sxy.w);
                         if (!lt4k) sz4 = 4095;
                         fog = 0;
                         if (pass_r25 == 0)

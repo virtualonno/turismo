@@ -96,14 +96,12 @@ asm("\t.globl\tg_gtos_mc_screen_desc\ng_gtos_mc_screen_desc = kanji_cache_rect +
 
 static void kanji_cache_disable(void);
 struct GlyphCache;
-struct MenuCtx;
 void glyph_cache_reset(struct GlyphCache *cache);
 void glyph_cache_set_rect(struct MenuGlyphCache *cache, struct GlyphVramRect *rect);
 void draw_spaced_text(void *ot, int x, int y, const char *text, int spacing);
 int font_text_width_spaced(int font, char *str, int spacing);
 
 void kanji_cache_init(void);
-void menu_draw_screen(struct MenuCtx *ctx, int x_off, int y_off, int mode);
 
 void menu_draw_frame(void)
 {
@@ -115,30 +113,30 @@ void menu_draw_frame(void)
     }
     switch (menu->slide) {
     case MENU_SCREEN_SLIDE_NONE:
-        menu_draw_screen((struct MenuCtx *)g_gtos_active_menu_ctx, 0, 0, 0);
+        menu_draw_screen(g_gtos_active_menu_ctx, 0, 0, 0);
         break;
     case MENU_SCREEN_SLIDE_DOWN: {
         struct MenuContext **ctx_ptr = &g_gtos_active_menu_ctx;
-        menu_draw_screen((struct MenuCtx *)*ctx_ptr, 0, -menu->slide_y, 0);
-        menu_draw_screen((struct MenuCtx *)*ctx_ptr, 0, menu->height - menu->slide_y, 1);
+        menu_draw_screen(*ctx_ptr, 0, -menu->slide_y, 0);
+        menu_draw_screen(*ctx_ptr, 0, menu->height - menu->slide_y, 1);
         break;
     }
     case MENU_SCREEN_SLIDE_UP: {
         struct MenuContext **ctx_ptr = &g_gtos_active_menu_ctx;
-        menu_draw_screen((struct MenuCtx *)*ctx_ptr, 0, menu->slide_y - menu->height, 1);
-        menu_draw_screen((struct MenuCtx *)*ctx_ptr, 0, menu->slide_y, 0);
+        menu_draw_screen(*ctx_ptr, 0, menu->slide_y - menu->height, 1);
+        menu_draw_screen(*ctx_ptr, 0, menu->slide_y, 0);
         break;
     }
     case MENU_SCREEN_SLIDE_RIGHT: {
         struct MenuContext **ctx_ptr = &g_gtos_active_menu_ctx;
-        menu_draw_screen((struct MenuCtx *)*ctx_ptr, -menu->slide_x, 0, 0);
-        menu_draw_screen((struct MenuCtx *)*ctx_ptr, menu->width - menu->slide_x, 0, 1);
+        menu_draw_screen(*ctx_ptr, -menu->slide_x, 0, 0);
+        menu_draw_screen(*ctx_ptr, menu->width - menu->slide_x, 0, 1);
         break;
     }
     case MENU_SCREEN_SLIDE_LEFT: {
         struct MenuContext **ctx_ptr = &g_gtos_active_menu_ctx;
-        menu_draw_screen((struct MenuCtx *)*ctx_ptr, menu->slide_x - menu->width, 0, 1);
-        menu_draw_screen((struct MenuCtx *)*ctx_ptr, menu->slide_x, 0, 0);
+        menu_draw_screen(*ctx_ptr, menu->slide_x - menu->width, 0, 1);
+        menu_draw_screen(*ctx_ptr, menu->slide_x, 0, 0);
         break;
     }
     }

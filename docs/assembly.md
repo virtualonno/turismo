@@ -9,6 +9,18 @@ An assembly file proves only that this reconstruction assembles those instructio
 
 Two concrete examples explain why neither file extension nor unit count should be read mechanically: `src/BOOT/splash_data.s` contains zero instructions (`.data` asset includes only), whereas the five former mixed CRT/constructor exit carriers now compile from C under `src/crt/` (`src/crt/exit.c`, `src/crt/ctors.c`, and runtime state units). Conversely, `src/GTMAIN/gtmain_matrix_shift_left.s` is a single 4-byte instruction (`sub $6, $0, $6`) with no return, placed in `GTMAIN.LNK` immediately before `src/GTMAIN/matrix_vector.c` so execution falls directly into `matrix_shift_right`, a cross-unit boundary ANSI C cannot express.
 
+## Checking register contracts
+
+The assembly contract audit derives 170 routine instances across all 15 programs from
+18 source files. All 170 have headers, with no contradictions. This is not a contract check
+of every `.s` file: the BIOS tail jump in `src/crt/_exit.s`, the 60 library units and the
+11 data wrappers are outside that result.
+
+The checker reports 150 O32 deviations, all in `src/start.s`. In each program `_start` changes
+`$sp`, and `_crt_return` restores `$sp` and `$s0`–`$s7` from the saved caller context rather
+than preserving the values at entry to `_crt_return`. The two entries implement one save/restore
+pair, not two independent C calls.
+
 ## Summary of `.s` files in the tree
 
 Counting each source unit once (regional releases appear in the `Program(s)` column rather than multiplying the count; units and exported routine entries are listed separately where one file exports two routines):
@@ -138,7 +150,7 @@ Compiled C units access PlayStation coprocessor, memory-mapped I/O, and MIPS R30
 
 Outside the 66 inline-assembly definitions inside those four shared hardware headers (`include/gte_inline.h` 28, `include/psx_intrinsics.h` 20, `include/gt_render.h` 17, `include/gt_mesh_render.h` 1), the remaining unwrapped hardware/CPU inline-assembly statements are:
 
-- **234 statements across 43 non-library `.c` units:** 209 GTE/COP2 (mostly multi-instruction `.set noreorder` blocks and 5 scheduling-sensitive units where wrapping altered emitted bytes), 6 ordering-table `lwl`/`swl`, 11 unaligned `lwl`/`lwr`/`swl`/`swr`, 1 HI/LO `multu` (`umul_ppmm` in `src/crt/libgcc2.c`), and 7 CPU arithmetic `add`/`sub`/`addi` statements (`src/GTMAIN/course_billboards_draw.c`, `src/GTMAIN/course_sectors.c`, `src/GTMAIN/smoke_billboards.c`). Non-hardware inline-assembly forms are tracked separately (161 assembler directives, 153 empty/tied compiler barriers, and 16 register pins in `.c` units; 6 directives, 2 empty barriers, and 1 register pin in `src/` `.inc` fragments).
+- Non-library `.c` units also contain multi-instruction GTE/COP2 sequences, ordering-table and unaligned word accesses, HI/LO multiplication (`umul_ppmm` in `src/crt/libgcc2.c`), and trapping CPU arithmetic. The [compiler constraint inventory](kept-constructs.md#register-and-scheduling-constraints) separates these operations from empty statements and fixed-register declarations across `.c` and `.inc` sources.
 - **1 statement in `src/GTMAIN/course_block_types.h`** (GTE/COP2 helper macro) and **15 in `include/shadow_render_ctx.h`** (`static inline clip_backface_test`).
 - **46 statements across 7 shared `include/*.inc` fragments:** `font_emit_tpage.inc` (1 ordering-table link), `gte_load_clip_planes.inc` (10), `matrix_mul.inc` (8), `matrix_mul_svec.inc` (9), `matrix_scale.inc` (11), `set_mv_matrix_neg_y.inc` (5), and `wheel_apply_matrix.inc` (2).
 - **0 statements** in `include/psx_hw.h` and `src/lib/`.

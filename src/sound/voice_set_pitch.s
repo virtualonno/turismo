@@ -6,6 +6,10 @@
  * sets the state byte at +4, checks owner (+20 == handle), and on a match sets
  * +4=2, stores pitch (+12), and sets pending bit 0 (+5 |= 1). Restores the
  * saved +4 byte on either outcome (SPU pitch is written on the driver tick).
+ *
+ * In: a0, a1
+ * Out: none
+ * Clobbers: at, v0, v1, t0, t1
  */
 	.set	noreorder
 	.set	noat

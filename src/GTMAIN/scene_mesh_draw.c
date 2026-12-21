@@ -88,192 +88,6 @@
 
 #include "scene_mesh_types.h"
 
-static inline void *subdiv_ft3(SceneMeshRenderCtx *sc)
-{
-    SceneSubVert *va;
-    int depth;
-    SceneSubVert **stk;
-    SceneSubVert *vp;
-    SceneSubVert *c2, *c1, *c0;
-    int i;
-    int index_or_words;
-    depth = 0;
-    stk = sc->subdiv_stk;
-    {
-        void *hd = sc->clip_pkt;
-        unsigned int r0;
-        sc->subdiv_stk[0] = &sc->subdiv_v[0];
-        sc->subdiv_stk[1] = &sc->subdiv_v[1];
-        sc->subdiv_stk[2] = &sc->subdiv_v[2];
-        r0 = sc->clip_rgb;
-        vp = &sc->subdiv_v[3];
-        sc->subdiv_last = hd;
-        sc->clip_pkt_out = hd;
-        sc->subdiv_rgb = r0 | 0x08000000;
-    }
-tri_top:
-    {
-        SceneSubVert *p0 = stk[0];
-        /* kept: GCC 2.7.2 global-alloc reassigns $t0 across 54 insns when unpinned. */
-        register SceneSubVert *p1 __asm__("$8") = stk[1];
-        va = stk[2];
-        { int a = p0->pos.s.vx, b = p1->pos.s.vx, c = va->pos.s.vx; vp[0].pos.s.vx = (a + b) >> 1; vp[1].pos.s.vx = (b + c) >> 1; vp[2].pos.s.vx = (c + a) >> 1; }
-        { int a = p0->pos.s.vy, b = p1->pos.s.vy, c = va->pos.s.vy; vp[0].pos.s.vy = (a + b) >> 1; vp[1].pos.s.vy = (b + c) >> 1; vp[2].pos.s.vy = (c + a) >> 1; }
-        { int a = p0->pos.s.vz, b = p1->pos.s.vz, c = va->pos.s.vz; vp[0].pos.s.vz = (a + b) >> 1; vp[1].pos.s.vz = (b + c) >> 1; vp[2].pos.s.vz = (c + a) >> 1; }
-        GTE_LD_SUBDIV_V012(vp[0].pos, vp[1].pos, vp[2].pos);
-        { int a = p0->uv.b.u, b = p1->uv.b.u, c; GTE_RTPT(); c = va->uv.b.u; vp[0].uv.b.u = (a + b) >> 1; vp[1].uv.b.u = (b + c) >> 1; vp[2].uv.b.u = (c + a) >> 1; }
-        { int a = p0->uv.b.v, b = p1->uv.b.v, c = va->uv.b.v; vp[0].uv.b.v = (a + b) >> 1; vp[1].uv.b.v = (b + c) >> 1; vp[2].uv.b.v = (c + a) >> 1; }
-        GTE_ST_SXY0_V(vp[0].sxy);
-        GTE_ST_SXY1_V(vp[1].sxy);
-        GTE_ST_SXY2_V(vp[2].sxy);
-    }
-    {
-        GpuPolyFT3 *cp = (GpuPolyFT3 *)sc->clip_pkt_out;
-        unsigned int rgb;
-        unsigned int clut;
-        unsigned int tpage;
-        int edge;
-        int prev;
-        /* kept: pins instruction order across GTE/packet boundary in GCC 2.7.2 sched2. */
-        __asm__ volatile ("" : "=r"(cp) : "0"(cp));
-        index_or_words = 7;
-        rgb = sc->clip_rgb;
-        LWL_OFF(clut, sc, 165);
-        tpage = sc->clip_tex.w;
-        /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
-        __asm__ volatile ("" : "=r"(tpage) : "0"(tpage));
-        edge = 2;
-        prev = 1;
-        do {
-            SceneSubVert *vm;
-            SceneSubVert *vb;
-            unsigned int uv_c, next_sh;
-            int area;
-            int vm_off;
-            va = stk[edge];
-            if (prev < 0) prev = 2;
-            vm_off = prev << 4;
-            vm = (SceneSubVert *)((char *)vp + vm_off);
-            vb = stk[prev];
-            GTE_LWC2(12, va->sxy);
-            GTE_LWC2(13, vm->sxy);
-            GTE_LWC2(14, vb->sxy);
-            setlen(cp, index_or_words);
-            LWR_NEW(uv_c, vb, 2);
-            GTE_NCLIP();
-            LWR_OFF(clut, va, 2);
-            cp->uv2.w = uv_c;
-            LWR_OFF(tpage, vm, 2);
-            cp->uv0.w = clut;
-            cp->uv1.w = tpage;
-            next_sh = (unsigned int)(cp + 1) << 8;
-            SWL_OFF(next_sh, cp, 2);
-            GTE_MFC2(24, area);
-            GTE_ST_SXY0(cp->xy0);
-            GTE_ST_SXY1(cp->xy1);
-            if (area != 0) {
-                GTE_ST_SXY2_V(cp->xy2);
-                cp->rgb0 = rgb;
-                sc->subdiv_last = cp;
-                cp++;
-            }
-            edge--;
-            prev = edge - 1;
-        } while (edge >= 0);
-        sc->clip_pkt_out = cp;
-    }
-    i = 3;
-    do {
-        int prev;
-        index_or_words = 3;
-        prev = i - 1;
-        if (i >= 0) {
-            do {
-                GpuPolyFT3 *cp;
-                unsigned int clut;
-                unsigned int tpage;
-                int area;
-                int max_d;
-                int thresh;
-                if (i == index_or_words) {
-                    c0 = &vp[0];
-                    c1 = &vp[1];
-                    c2 = &vp[2];
-                } else {
-                    c0 = stk[i];
-                    c1 = &vp[i];
-                    if (prev < 0) prev = 2;
-                    c2 = &vp[prev];
-                }
-                i--;
-                GTE_LWC2(12, c1->sxy);
-                GTE_LWC2(13, c0->sxy);
-                GTE_LWC2(14, c2->sxy);
-                max_d = sc->subdiv_max_depth;
-                thresh = sc->subdiv_thresh;
-                GTE_NCLIP();
-                cp = (GpuPolyFT3 *)sc->clip_pkt_out;
-                max_d = depth < max_d;
-                LWL_OFF(clut, sc, 165);
-                tpage = sc->clip_tex.w;
-                LWR_OFF(clut, c1, 2);
-                LWR_OFF(tpage, c0, 2);
-                cp->uv0.w = clut;
-                cp->uv1.w = tpage;
-                GTE_MFC2(24, area);
-                GTE_ST_SXY0(cp->xy0);
-                GTE_ST_SXY1(cp->xy1);
-                if (area < 0) area = -area;
-                thresh = area < thresh;
-                GTE_ST_SXY2(cp->xy2);
-                if (!thresh && max_d) {
-                    sc->subdiv_idx[depth] = i;
-                    stk += 3;
-                    stk[0] = c0;
-                    stk[1] = c1;
-                    stk[2] = c2;
-                    vp += 3;
-                    depth++;
-                    goto tri_top;
-                }
-                {
-                    unsigned int rgb0 = sc->clip_rgb;
-                    int leaf_words;
-                    GpuPolyFT3 *np;
-                    unsigned int nsh;
-                    LWR_OFF(tpage, c2, 2);
-                    cp->rgb0 = rgb0;
-                    leaf_words = 7;
-                    /* kept: prevents GCC 2.7.2 loop pass from hoisting constant packet length to preheader. */
-                    __asm__ volatile ("" : "=r"(leaf_words) : "0"(leaf_words));
-                    cp->uv2.w = tpage;
-                    np = cp + 1;
-                    setlen(cp, leaf_words);
-                    nsh = (unsigned int)np << 8;
-                    SWL_OFF(nsh, cp, 2);
-                    prev = i - 1;
-                    sc->subdiv_last = cp;
-                    sc->clip_pkt_out = np;
-                }
-            } while (i >= 0);
-        }
-        index_or_words = --depth;
-        i = sc->subdiv_idx[index_or_words];
-        stk -= 3;
-        vp -= 3;
-    } while (depth >= 0);
-    {
-        unsigned int hsh = (unsigned int)sc->clip_pkt << 8;
-        unsigned int *sot = (unsigned int *)sc->clip_ot;
-        void *tail = sc->subdiv_last;
-        unsigned int old;
-        LWL_OFF(old, sot, 2);
-        SWL_OFF(hsh, sot, 2);
-        SWL_OFF(old, tail, 2);
-    }
-    return sc->clip_pkt_out;
-}
-
 static inline void *subdiv_ft4(SceneMeshRenderCtx *sc, int area)
 {
     int earea;
@@ -738,6 +552,9 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
     int pass_cnt_f3_bias;
     int gouraud_tri_count;
     int pass_z3_s;
+    int pass_subdiv_i;
+    unsigned int pass_subdiv_p1;
+    unsigned int pass_subdiv_vp;
     int pass_cull;
     unsigned int pass_cur_hdr;
     unsigned int pass_w1;
@@ -849,7 +666,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             second_vertex = &verts[(hdr >> 10) & 0x3ff];
             pass_w1 = (unsigned int)&verts[(hdr >> 20) & 0x3ff];
             while (quad_count != 0) {
-                unsigned int f4_word1;
+                unsigned int fourth_vertex_and_flags;
                 unsigned int v3_0, v3_1;
                 int opz2;
                 int z0, z1, z2;
@@ -860,9 +677,9 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 quad_count--;
                 pass_c0 = hdr;
                 GTE_RTPT();
-                f4_word1 = p->w1;
+                fourth_vertex_and_flags = p->w1;
                 hdr = p[1].hdr;
-                vert3 = &verts[f4_word1 & 0x3ff];
+                vert3 = &verts[fourth_vertex_and_flags & 0x3ff];
                 v3_0 = vert3->w.xy;
                 v3_1 = vert3->w.zp;
                 GTE_NCLIP_SYNC();
@@ -881,7 +698,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 pass_opz_first = -pass_opz_first;
                 if (cmp == quad_depth_mode) z0 = z1;
                 cmp = z0 < z2;
-                nofog = f4_word1 & 0x400;
+                nofog = fourth_vertex_and_flags & 0x400;
                 if (cmp == quad_depth_mode) z0 = z2;
                 pass_w1 = (unsigned int)&verts[(hdr >> 20) & 0x3ff];
                 GTE_LD_RGB_RD_SZ2(p->rgb, pass_z3_s);
@@ -1037,7 +854,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             while (quad_count != 0) {
                 unsigned int v3_0, v3_1;
                 int opz2;
-                int z0, z1, z2, z3;
+                int z0, z1, z2;
                 int cmp;
                 Vec3Word *vert3;
                 GTE_LOAD_V012(vert1, vert2, vert0);
@@ -1068,12 +885,12 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 pass_w1 = pass_w1 & 0x400;
                 if (cmp == quad_depth_mode) z0 = z2;
                 vert2 = &verts[(pass_cur_hdr >> 20) & 0x3ff];
-                GTE_LD_RGB_RD_SZ2(p->rgb[0], z3);
+                GTE_LD_RGB_RD_SZ2(p->rgb[0], pass_z3_s);
                 { int _c = (int)pass_poly_hdr & pass_opz_first; pass_opz_first = _c; }
-                cmp = z0 < z3;
+                cmp = z0 < pass_z3_s;
                 GTE_NCLIP();
                 quad_ot_index = -quad_depth_mode;
-                if (cmp == quad_depth_mode) z0 = z3;
+                if (cmp == quad_depth_mode) z0 = pass_z3_s;
                 z0 <<= shift;
                 z0 >>= 13;
                 cmp = z0 < 4096;
@@ -1143,10 +960,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             vert1 = &verts[(hdr >> 10) & 0x3ff];
             vert2 = &verts[(hdr >> 20) & 0x3ff];
             while (count != 0) {
-                /* kept: GCC 2.7.2 local-alloc qty_size prefers shorter p->flags over cur_hdr ($v1/$a0 swap). */
-                register unsigned int cur_hdr __asm__("$3");
-                unsigned int w1;
-                int z1, z2;
+                unsigned int cur_hdr;
+                int z1;
                 int hdr_sh;
                 unsigned int nofog;
                 int opz;
@@ -1157,12 +972,12 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 cur_hdr = hdr;
                 GTE_RTPT();
                 hdr = p[1].hdr;
-                w1 = p->flags;
+                quad_depth_mode = (int)p->flags;
                 vert0 = &verts[hdr & 0x3ff];
                 vert1 = &verts[(hdr >> 10) & 0x3ff];
                 vert2 = &verts[(hdr >> 20) & 0x3ff];
                 hdr_sh = (cur_hdr >> 30) & 1;
-                nofog = w1 & 0x400;
+                nofog = (unsigned int)quad_depth_mode & 0x400;
                 GTE_NCLIP();
                 pass_cnt_f3_bias = (-hdr_sh) & 0x60;
                 cmp = 7;
@@ -1174,15 +989,15 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     unsigned int *ot_e;
                     unsigned int uv0, uv1, uv2;
                     GTE_MFC2(18, z1);
-                    GTE_MFC2(19, z2);
+                    GTE_MFC2(19, pass_subdiv_i);
                     cmp = pass_cull < z1;
                     GTE_ST_SXY0(((GpuPolyFT3 *)pass_hdr_ft3pkt)->xy2);
                     if (cmp == hdr_sh) pass_cull = z1;
                     /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
-                    cmp = pass_cull < z2;
+                    cmp = pass_cull < pass_subdiv_i;
                     GTE_ST_SXY1(((GpuPolyFT3 *)pass_hdr_ft3pkt)->xy1);
-                    if (cmp == hdr_sh) pass_cull = z2;
+                    if (cmp == hdr_sh) pass_cull = pass_subdiv_i;
                     /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     pass_cull <<= shift;
@@ -1223,7 +1038,183 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                         GTE_ST_SXY0_V(ctx->subdiv_v[2].sxy);
                         GTE_ST_SXY1_V(ctx->subdiv_v[1].sxy);
                         GTE_ST_SXY2_V(ctx->subdiv_v[0].sxy);
-                        pass_hdr_ft3pkt = (unsigned int)subdiv_ft3(sc);
+                        {
+
+    int depth;
+    SceneSubVert **stk;
+    SceneSubVert *c1, *c0;
+    int index_or_words;
+    depth = 0;
+    stk = sc->subdiv_stk;
+    {
+        void *hd = sc->clip_pkt;
+        unsigned int r0;
+        sc->subdiv_stk[0] = &sc->subdiv_v[0];
+        sc->subdiv_stk[1] = &sc->subdiv_v[1];
+        sc->subdiv_stk[2] = &sc->subdiv_v[2];
+        r0 = sc->clip_rgb;
+        pass_subdiv_vp = (unsigned int)&sc->subdiv_v[3];
+        sc->subdiv_last = hd;
+        sc->clip_pkt_out = hd;
+        sc->subdiv_rgb = r0 | 0x08000000;
+    }
+tri_top:
+    {
+        SceneSubVert *p0 = stk[0];
+        pass_subdiv_p1 = (unsigned int)stk[1];
+        pass_z3_s = (int)stk[2];
+        { int a = p0->pos.s.vx, b = ((SceneSubVert *)pass_subdiv_p1)->pos.s.vx, c = ((SceneSubVert *)pass_z3_s)->pos.s.vx; ((SceneSubVert *)pass_subdiv_vp)[0].pos.s.vx = (a + b) >> 1; ((SceneSubVert *)pass_subdiv_vp)[1].pos.s.vx = (b + c) >> 1; ((SceneSubVert *)pass_subdiv_vp)[2].pos.s.vx = (c + a) >> 1; }
+        { int a = p0->pos.s.vy, b = ((SceneSubVert *)pass_subdiv_p1)->pos.s.vy, c = ((SceneSubVert *)pass_z3_s)->pos.s.vy; ((SceneSubVert *)pass_subdiv_vp)[0].pos.s.vy = (a + b) >> 1; ((SceneSubVert *)pass_subdiv_vp)[1].pos.s.vy = (b + c) >> 1; ((SceneSubVert *)pass_subdiv_vp)[2].pos.s.vy = (c + a) >> 1; }
+        { int a = p0->pos.s.vz, b = ((SceneSubVert *)pass_subdiv_p1)->pos.s.vz, c = ((SceneSubVert *)pass_z3_s)->pos.s.vz; ((SceneSubVert *)pass_subdiv_vp)[0].pos.s.vz = (a + b) >> 1; ((SceneSubVert *)pass_subdiv_vp)[1].pos.s.vz = (b + c) >> 1; ((SceneSubVert *)pass_subdiv_vp)[2].pos.s.vz = (c + a) >> 1; }
+        GTE_LD_SUBDIV_V012(((SceneSubVert *)pass_subdiv_vp)[0].pos, ((SceneSubVert *)pass_subdiv_vp)[1].pos, ((SceneSubVert *)pass_subdiv_vp)[2].pos);
+        { int a = p0->uv.b.u, b = ((SceneSubVert *)pass_subdiv_p1)->uv.b.u, c; GTE_RTPT(); c = ((SceneSubVert *)pass_z3_s)->uv.b.u; ((SceneSubVert *)pass_subdiv_vp)[0].uv.b.u = (a + b) >> 1; ((SceneSubVert *)pass_subdiv_vp)[1].uv.b.u = (b + c) >> 1; ((SceneSubVert *)pass_subdiv_vp)[2].uv.b.u = (c + a) >> 1; }
+        { int a = p0->uv.b.v, b = ((SceneSubVert *)pass_subdiv_p1)->uv.b.v, c = ((SceneSubVert *)pass_z3_s)->uv.b.v; ((SceneSubVert *)pass_subdiv_vp)[0].uv.b.v = (a + b) >> 1; ((SceneSubVert *)pass_subdiv_vp)[1].uv.b.v = (b + c) >> 1; ((SceneSubVert *)pass_subdiv_vp)[2].uv.b.v = (c + a) >> 1; }
+        GTE_ST_SXY0_V(((SceneSubVert *)pass_subdiv_vp)[0].sxy);
+        GTE_ST_SXY1_V(((SceneSubVert *)pass_subdiv_vp)[1].sxy);
+        GTE_ST_SXY2_V(((SceneSubVert *)pass_subdiv_vp)[2].sxy);
+    }
+    {
+        GpuPolyFT3 *cp = (GpuPolyFT3 *)sc->clip_pkt_out;
+        unsigned int rgb;
+        unsigned int clut;
+        /* kept: pins instruction order across GTE/packet boundary in GCC 2.7.2 sched2. */
+        __asm__ volatile ("" : "=r"(cp) : "0"(cp));
+        index_or_words = 7;
+        rgb = sc->clip_rgb;
+        LWL_OFF(clut, sc, 165);
+        pass_subdiv_p1 = sc->clip_tex.w;
+        /* kept: GCC 2.7.2 sched2 schedules ALU/move ahead of load before next GTE barrier regardless of order. */
+        __asm__ volatile ("" : "=r"(pass_subdiv_p1) : "0"(pass_subdiv_p1));
+        pass_subdiv_i = 2;
+        quad_depth_mode = 1;
+        do {
+            SceneSubVert *vm;
+            SceneSubVert *vb;
+            unsigned int uv_c, next_sh;
+            int area;
+            int vm_off;
+            pass_z3_s = (int)stk[pass_subdiv_i];
+            if (quad_depth_mode < 0) quad_depth_mode = 2;
+            vm_off = quad_depth_mode << 4;
+            vm = (SceneSubVert *)((char *)((SceneSubVert *)pass_subdiv_vp) + vm_off);
+            vb = stk[quad_depth_mode];
+            GTE_LWC2(12, ((SceneSubVert *)pass_z3_s)->sxy);
+            GTE_LWC2(13, vm->sxy);
+            GTE_LWC2(14, vb->sxy);
+            setlen(cp, index_or_words);
+            LWR_NEW(uv_c, vb, 2);
+            GTE_NCLIP();
+            LWR_OFF(clut, ((SceneSubVert *)pass_z3_s), 2);
+            cp->uv2.w = uv_c;
+            LWR_OFF(pass_subdiv_p1, vm, 2);
+            cp->uv0.w = clut;
+            cp->uv1.w = pass_subdiv_p1;
+            next_sh = (unsigned int)(cp + 1) << 8;
+            SWL_OFF(next_sh, cp, 2);
+            GTE_MFC2(24, area);
+            GTE_ST_SXY0(cp->xy0);
+            GTE_ST_SXY1(cp->xy1);
+            if (area != 0) {
+                GTE_ST_SXY2_V(cp->xy2);
+                cp->rgb0 = rgb;
+                sc->subdiv_last = cp;
+                cp++;
+            }
+            pass_subdiv_i--;
+            quad_depth_mode = pass_subdiv_i - 1;
+        } while (pass_subdiv_i >= 0);
+        sc->clip_pkt_out = cp;
+    }
+    pass_subdiv_i = 3;
+    do {
+        int prev;
+        index_or_words = 3;
+        prev = pass_subdiv_i - 1;
+        if (pass_subdiv_i >= 0) {
+            do {
+                unsigned int clut;
+                unsigned int tpage;
+                int area;
+                int max_d;
+                int thresh;
+                if (pass_subdiv_i == index_or_words) {
+                    c0 = &((SceneSubVert *)pass_subdiv_vp)[0];
+                    c1 = &((SceneSubVert *)pass_subdiv_vp)[1];
+                    pass_subdiv_p1 = (unsigned int)&((SceneSubVert *)pass_subdiv_vp)[2];
+                } else {
+                    c0 = stk[pass_subdiv_i];
+                    c1 = &((SceneSubVert *)pass_subdiv_vp)[pass_subdiv_i];
+                    if (prev < 0) prev = 2;
+                    pass_subdiv_p1 = (unsigned int)&((SceneSubVert *)pass_subdiv_vp)[prev];
+                }
+                pass_subdiv_i--;
+                GTE_LWC2(12, c1->sxy);
+                GTE_LWC2(13, c0->sxy);
+                GTE_LWC2(14, ((SceneSubVert *)pass_subdiv_p1)->sxy);
+                max_d = sc->subdiv_max_depth;
+                thresh = sc->subdiv_thresh;
+                GTE_NCLIP();
+                quad_depth_mode = (int)sc->clip_pkt_out;
+                max_d = depth < max_d;
+                LWL_OFF(clut, sc, 165);
+                tpage = sc->clip_tex.w;
+                LWR_OFF(clut, c1, 2);
+                LWR_OFF(tpage, c0, 2);
+                ((GpuPolyFT3 *)quad_depth_mode)->uv0.w = clut;
+                ((GpuPolyFT3 *)quad_depth_mode)->uv1.w = tpage;
+                GTE_MFC2(24, area);
+                GTE_ST_SXY0(((GpuPolyFT3 *)quad_depth_mode)->xy0);
+                GTE_ST_SXY1(((GpuPolyFT3 *)quad_depth_mode)->xy1);
+                if (area < 0) area = -area;
+                thresh = area < thresh;
+                GTE_ST_SXY2(((GpuPolyFT3 *)quad_depth_mode)->xy2);
+                if (!thresh && max_d) {
+                    sc->subdiv_idx[depth] = pass_subdiv_i;
+                    stk += 3;
+                    stk[0] = c0;
+                    stk[1] = c1;
+                    stk[2] = ((SceneSubVert *)pass_subdiv_p1);
+                    pass_subdiv_vp = (unsigned int)((SceneSubVert *)pass_subdiv_vp + 3);
+                    depth++;
+                    goto tri_top;
+                }
+                {
+                    unsigned int rgb0 = sc->clip_rgb;
+                    GpuPolyFT3 *np;
+                    unsigned int nsh;
+                    LWR_OFF(tpage, ((SceneSubVert *)pass_subdiv_p1), 2);
+                    ((GpuPolyFT3 *)quad_depth_mode)->rgb0 = rgb0;
+                    rgb0 = 7;
+                    /* kept: prevents GCC 2.7.2 loop pass from hoisting constant packet length to preheader. */
+                    __asm__ volatile ("" : "=r"(rgb0) : "0"(rgb0));
+                    ((GpuPolyFT3 *)quad_depth_mode)->uv2.w = tpage;
+                    np = (GpuPolyFT3 *)quad_depth_mode + 1;
+                    setlen((GpuPolyFT3 *)quad_depth_mode, rgb0);
+                    nsh = (unsigned int)np << 8;
+                    SWL_OFF(nsh, (GpuPolyFT3 *)quad_depth_mode, 2);
+                    prev = pass_subdiv_i - 1;
+                    sc->subdiv_last = (GpuPolyFT3 *)quad_depth_mode;
+                    sc->clip_pkt_out = np;
+                }
+            } while (pass_subdiv_i >= 0);
+        }
+        index_or_words = --depth;
+        pass_subdiv_i = sc->subdiv_idx[index_or_words];
+        stk -= 3;
+        pass_subdiv_vp = (unsigned int)((SceneSubVert *)pass_subdiv_vp - 3);
+    } while (depth >= 0);
+    {
+        unsigned int hsh = (unsigned int)sc->clip_pkt << 8;
+        unsigned int *sot = (unsigned int *)sc->clip_ot;
+        void *tail = sc->subdiv_last;
+        unsigned int old;
+        LWL_OFF(old, sot, 2);
+        SWL_OFF(hsh, sot, 2);
+        SWL_OFF(old, tail, 2);
+    }
+    pass_hdr_ft3pkt = (unsigned int)sc->clip_pkt_out;
+
+}
                         verts = ctx->verts;
                         ot = ctx->ot;
                         flut = ctx->fog_lut;
@@ -1384,12 +1375,12 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
         gouraud_tri_count = mesh->n_gt3;
         if ((unsigned short)gouraud_tri_count != 0) {
             unsigned int hdr = p->hdr;
-            GpuPolyGT3 *pkt = (GpuPolyGT3 *)ctx->pkt;
             Vec3Word *verts = ctx->verts;
             unsigned int *ot = ctx->ot;
             unsigned short *flut = ctx->fog_lut;
             int shift = ctx->pos_shift;
             Vec3Word *vert2, *vert0;
+            pass_subdiv_p1 = (unsigned int)ctx->pkt;
             vert0 = &verts[hdr & 0x3ff];
             second_vertex = &verts[(hdr >> 10) & 0x3ff];
             vert2 = &verts[(hdr >> 20) & 0x3ff];
@@ -1422,7 +1413,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     GTE_MFC2(24, cull);
                     GTE_MFC2(17, z0);
                     cull &= (int)cur_hdr;
-                    setlen(pkt, pkt_len);
+                    setlen(((GpuPolyGT3 *)pass_subdiv_p1), pkt_len);
                 }
                 if (cull >= 0) {
                     int fog;
@@ -1432,19 +1423,19 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     GTE_MFC2(18, z1);
                     GTE_MFC2(19, z2);
                     cmp = z0 < z1;
-                    GTE_ST_SXY0(pkt->xy2);
+                    GTE_ST_SXY0(((GpuPolyGT3 *)pass_subdiv_p1)->xy2);
                     if (cmp == hdr_sh) z0 = z1;
                     /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     cmp = z0 < z2;
-                    GTE_ST_SXY1(pkt->xy1);
+                    GTE_ST_SXY1(((GpuPolyGT3 *)pass_subdiv_p1)->xy1);
                     if (cmp == hdr_sh) z0 = z2;
                     /* kept: prevents GCC 2.7.2 sched2 from reordering shift/compare across branch or store. */
                     __asm__ volatile ("");
                     z0 <<= shift;
                     z0 >>= 13;
                     cmp = z0 < 4096;
-                    GTE_ST_SXY2(pkt->xy0);
+                    GTE_ST_SXY2(((GpuPolyGT3 *)pass_subdiv_p1)->xy0);
                     if (!cmp) z0 = 4095;
                     fog = 0;
                     if (nofog == 0)
@@ -1454,35 +1445,35 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     ot_e = ot + gt3_ot_index;
                     GTE_DPCT();
                     {
-                        unsigned int psh = (unsigned int)pkt << 8;
+                        unsigned int psh = (unsigned int)((GpuPolyGT3 *)pass_subdiv_p1) << 8;
                         unsigned int ot_next_word;
                         uv0 = p->uv0;
                         uv1 = p->uv1;
                         uv2 = p->uv2;
                         LWL_OFF(ot_next_word, ot_e, 2);
                         __asm__ volatile ("swl %1, 2(%2)" : "=m"(*ot_e) : "r"(psh), "r"(ot_e));
-                        pkt->uv0 = uv0;
-                        __asm__ ("swl %1, 2(%2)" : "=m"(pkt->tag) : "r"(ot_next_word), "r"(pkt));
+                        ((GpuPolyGT3 *)pass_subdiv_p1)->uv0 = uv0;
+                        __asm__ ("swl %1, 2(%2)" : "=m"(((GpuPolyGT3 *)pass_subdiv_p1)->tag) : "r"(ot_next_word), "r"(((GpuPolyGT3 *)pass_subdiv_p1)));
                     }
-                    pkt->uv1 = uv1;
-                    pkt->uv2 = uv2;
-                    GTE_ST_RGB0(pkt->rgb0);
-                    GTE_ST_RGB1(pkt->rgb1);
-                    GTE_ST_RGB2(pkt->rgb2);
-                    pkt++;
+                    ((GpuPolyGT3 *)pass_subdiv_p1)->uv1 = uv1;
+                    ((GpuPolyGT3 *)pass_subdiv_p1)->uv2 = uv2;
+                    GTE_ST_RGB0(((GpuPolyGT3 *)pass_subdiv_p1)->rgb0);
+                    GTE_ST_RGB1(((GpuPolyGT3 *)pass_subdiv_p1)->rgb1);
+                    GTE_ST_RGB2(((GpuPolyGT3 *)pass_subdiv_p1)->rgb2);
+                    pass_subdiv_p1 = (unsigned int)((GpuPolyGT3 *)pass_subdiv_p1 + 1);
                 }
                 p++;
             }
             mesh = ctx->mesh;
             ctx->poly_ptr = p;
-            ctx->pkt = pkt;
+            ctx->pkt = (void *)pass_subdiv_p1;
         }
     }
 
     /* 8. POLY_GT4 */
     {
         int count = mesh->n_gt4;
-        ScenePolyGT4 *p = (ScenePolyGT4 *)ctx->poly_ptr;
+        pass_subdiv_vp = (unsigned int)ctx->poly_ptr;
         if ((unsigned short)count != 0) {
             GpuPolyGT4 *pkt = (GpuPolyGT4 *)ctx->pkt;
             Vec3Word *verts = ctx->verts;
@@ -1492,7 +1483,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
             Vec3Word *vert0;
             Vec3Word *vert1;
             Vec3Word *vert2;
-            pass_poly_hdr = p->hdr;
+            pass_poly_hdr = ((ScenePolyGT4 *)pass_subdiv_vp)->hdr;
             vert0 = &verts[pass_poly_hdr & 0x3ff];
             vert1 = &verts[(pass_poly_hdr >> 10) & 0x3ff];
             vert2 = &verts[(pass_poly_hdr >> 20) & 0x3ff];
@@ -1508,8 +1499,8 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 count--;
                 pass_c0 = pass_poly_hdr;
                 GTE_RTPT();
-                w1 = p->w1;
-                pass_poly_hdr = p[1].hdr;
+                w1 = ((ScenePolyGT4 *)pass_subdiv_vp)->w1;
+                pass_poly_hdr = ((ScenePolyGT4 *)pass_subdiv_vp)[1].hdr;
                 vert3 = &verts[w1 & 0x3ff];
                 v3_0 = vert3->w.xy;
                 v3_1 = vert3->w.zp;
@@ -1532,7 +1523,7 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                 nofog = w1 & 0x400;
                 if (cmp == quad_depth_mode) z0 = z2;
                 vert2 = &verts[(pass_poly_hdr >> 20) & 0x3ff];
-                GTE_LD_RGB_RD_SZ2(p->rgb0, pass_z3_s);
+                GTE_LD_RGB_RD_SZ2(((ScenePolyGT4 *)pass_subdiv_vp)->rgb0, pass_z3_s);
                 { int _c = (int)pass_c0 & pass_opz_first; pass_opz_first = _c; }
                 cmp = z0 < pass_z3_s;
                 GTE_NCLIP();
@@ -1561,17 +1552,17 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     ot_e = ot + quad_ot_index;
                     tag = 0x0c000000;
                     GTE_DPCS();
-                    c1 = p->rgb1;
-                    c2 = p->rgb2;
-                    c3 = p->rgb3;
+                    c1 = ((ScenePolyGT4 *)pass_subdiv_vp)->rgb1;
+                    c2 = ((ScenePolyGT4 *)pass_subdiv_vp)->rgb2;
+                    c3 = ((ScenePolyGT4 *)pass_subdiv_vp)->rgb3;
                     GTE_ST_RGB2(pkt->rgb0);
                     SMD_MTC2_NR(20, c1);
                     SMD_MTC2_NR(21, c2);
                     SMD_MTC2_NR(22, c3);
                     GTE_DPCT();
-                    uv0 = p->uv0;
-                    uv1 = p->uv1;
-                    uv23 = p->uv23;
+                    uv0 = ((ScenePolyGT4 *)pass_subdiv_vp)->uv0;
+                    uv1 = ((ScenePolyGT4 *)pass_subdiv_vp)->uv1;
+                    uv23 = ((ScenePolyGT4 *)pass_subdiv_vp)->uv23;
                     {
                         unsigned int psh = (unsigned int)pkt << 8;
                         pkt->tag = tag;
@@ -1586,11 +1577,11 @@ CourseMesh *draw_scene_mesh(SceneMeshRenderCtx *ctx, CourseMesh *mesh)
                     GTE_ST_RGB2(pkt->rgb2);
                     pkt++;
                 }
-                p++;
+                pass_subdiv_vp = (unsigned int)((ScenePolyGT4 *)pass_subdiv_vp + 1);
             }
             mesh = ctx->mesh;
             ctx->pkt = pkt;
-            ctx->poly_ptr = p;
+            ctx->poly_ptr = (void *)pass_subdiv_vp;
         }
     }
     return mesh;

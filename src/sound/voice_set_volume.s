@@ -6,6 +6,10 @@
  * *handle < 0; otherwise saves and sets +4=1, verifies owner (+20 == handle),
  * sets +4=2, copies the 32-bit volume word to +8, sets pending bit 1 (+5 |= 2),
  * and restores the saved +4 byte on either outcome.
+ *
+ * In: a0, a1
+ * Out: none
+ * Clobbers: at, v0, v1, a1, t0, t1
  */
 	.set	noreorder
 	.set	noat

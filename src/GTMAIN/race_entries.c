@@ -7,7 +7,7 @@
 #include "gt_crt.h"
 #include "race_entry.h"
 #include "gtmain_internal.h"
-#include "gtmain_player_car_records.h"
+#include "car_record.h"
 #include "car_loader_tables.h"
 
 extern int g_gtmain_race_assist_option;
@@ -77,7 +77,7 @@ void shift_opponent_grid_slots(int player_slot)
 
 void setup_player_race_entry(int player_idx)
 {
-    unsigned short car_id = ((struct GtmainPlayerCarRecords *)g_gtmain_player_car_records)[player_idx].car_id;
+    unsigned short car_id = ((struct CarParts *)g_gtmain_player_car_records)[player_idx].setup.car_id;
     struct RaceEntry *dst = &g_gtmain_race_entries[player_idx];
     int id = g_gtmain_player_car_ids[player_idx];
     int b = g_gtmain_player_car_slot_meta[player_idx * 3];

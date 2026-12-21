@@ -1,4 +1,5 @@
 #include "font_glyph.h"
+#include "menu_context.h"
 #include "texture_sprite.h"
 
 enum {
@@ -15,31 +16,6 @@ enum {
     MENU_FOOTER_CANCEL_CENTER = 3,
     MENU_FOOTER_NONE = 4
 };
-
-typedef struct {
-    char pad_0[1];
-    signed char align;
-    char *str;
-    int update_cb;
-    int draw_cb;
-    int enter_cb;
-    int leave_cb;
-    unsigned char palette_id;
-} HeaderEntry;
-
-typedef struct MenuCtx {
-    char pad_1[152];
-    unsigned char *pad_raw0;
-    char pad_2[28];
-    unsigned int *ot;
-    HeaderEntry *alt_entry;
-    HeaderEntry *entries[16];
-    signed char cur_idx;
-    unsigned char pad_4[1];
-    unsigned char footer_mode;
-    char pad_3[15];
-    unsigned char use_bmp_header;
-} MenuCtx;
 
 typedef union {
     struct {
@@ -65,14 +41,18 @@ int font_text_width_spaced(int font, char *str, int spacing);
 #else
 int font_text_width(unsigned char *);
 #endif
-void *add_tpage_prim(void *ot, unsigned short mode);
 void *add_draw_area(unsigned int *ot, unsigned int offset, unsigned int top_left, unsigned int bottom_right);
-void *draw_rect_poly(void *ot, const void *rect, unsigned int color);
 void font_set_face(int font);
 void font_set_mode(int code);
 void font_set_tint(unsigned int rgb);
 int font_string_width(int font, char *s);
 void font_print_string(void *ot, int x, int y, const char *str);
+
+/* The second byte of the screen flags selects the title layout. */
+static __inline__ int menu_header_alignment(const struct GTScreenDescriptor *entry)
+{
+    return ((const signed char *)&entry->flags)[1];
+}
 
 static __inline__ void draw_box_ot(MenuDrawRect *dst, unsigned int *ot, short left, short top, short right, short bottom, unsigned int col)
 {
@@ -99,12 +79,12 @@ static __inline__ void set_rect(MenuDrawRect *dst, short left, short top, short 
 
 /* Fades header text linearly across a 180-pixel vertical slide and draws into the active 240-line framebuffer half. */
 #if GT_LOCALE_WEST
-void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
+void menu_draw_screen(struct MenuContext *ctx, int x_off, int y_off, int mode)
 {
     MenuDrawRect box;
     unsigned int *ot;
     int fb_y;
-    HeaderEntry *entry;
+    struct GTScreenDescriptor *entry;
     int centered;
     unsigned char flag;
     int t;
@@ -115,7 +95,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
     unsigned int col;
     int bright;
 
-    ot = ctx->ot + 1;
+    ot = (unsigned int *)ctx->ot_node.cur + 1;
     fb_y = (g_gtmain_active_draw_buf_idx == 0) ? 240 : 0;
     flag = ctx->use_bmp_header;
     t = y_off;
@@ -127,18 +107,19 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
     }
     t = ((180 - t) * 255) / 180;
 
-    entry = ctx->entries[ctx->cur_idx];
+    /* During a slide the outgoing screen keeps its own title and draw callback. */
+    entry = ctx->screens[ctx->depth];
     if (mode == 1) {
-        entry = ctx->alt_entry;
+        entry = ctx->leaving;
     }
-    str = entry->str;
+    str = entry->title;
     if (str != 0) {
         centered = 0;
         if (flag == 0) {
             w = font_text_width_spaced(3, (char *)str, 0);
             {
                 int d;
-                switch (entry->align) {
+                switch (menu_header_alignment(entry)) {
                     case MENU_HDR_ALIGN_LEFT:
                         x = x_off + 16;
                         y = y_off + 19;
@@ -174,8 +155,8 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             font_set_tint((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
             w = font_string_width(3, str);
             x = x_off + ((320 - w) >> 1);
-            if (entry->align != MENU_HDR_ALIGN_LEFT) {
-                if (entry->align == MENU_HDR_ALIGN_SPLASH) {
+            if (menu_header_alignment(entry) != MENU_HDR_ALIGN_LEFT) {
+                if (menu_header_alignment(entry) == MENU_HDR_ALIGN_SPLASH) {
                     y = y_off + 109;
                     centered = 1;
                     goto draw_sys_text;
@@ -192,7 +173,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             }
         }
 
-        col = menu_palette_color(entry->palette_id, t);
+        col = menu_palette_color((unsigned char)entry->banner_palette, t);
         if (!centered) {
             DRAW_BAR(ot + 4, x_off, y_off, x_off + 319, y_off + 27, col);
         } else {
@@ -208,9 +189,10 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             DRAW_BAR(ot4, rx, y + 13, rx + left_w - 3, y + 14, col);
         }
 
-        call_draw_callback(entry->draw_cb, (int)(ot + 8), x_off, y_off, fb_y, t);
+        call_draw_callback(entry->draw, (int)(ot + 8), x_off, y_off, fb_y, t);
 
         if (flag == 0) {
+            /* The callback draws above the footer. The header and icons use all 240 lines. */
             add_draw_area(ot + 16, fb_y << 11, fb_y << 10, ((fb_y + 207) << 10) | 0x13f);
             col = 0x00808080;
             if (mode == 0) {
@@ -227,7 +209,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                         break;
                 }
                 x = 192;
-                y = ((ctx->pad_raw0[1] & 0xf0) == 0x20) ? 1 : 0;
+                y = ((ctx->pad_raw[0][1] & 0xf0) == PAD_TYPE_NEGCON) ? 1 : 0;
                 if (ctx->footer_mode & 0x10) {
                     x = 160;
                     y += 2;
@@ -245,11 +227,11 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
     add_draw_area(ot + 4090, fb_y << 11, fb_y << 10, ((fb_y + 239) << 10) | 0x13f);
 }
 #else
-void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
+void menu_draw_screen(struct MenuContext *ctx, int x_off, int y_off, int mode)
 {
     MenuDrawRect box;
     int fb_y;
-    HeaderEntry *entry;
+    struct GTScreenDescriptor *entry;
     int centered;
     unsigned char flag;
     int t;
@@ -262,7 +244,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
     int bright;
 
     t = y_off;
-    ot = ctx->ot + 1;
+    ot = (unsigned int *)ctx->ot_node.cur + 1;
     fb_y = (g_gtmain_active_draw_buf_idx == 0) ? 240 : 0;
     flag = ctx->use_bmp_header;
     if (y_off < 0) {
@@ -273,11 +255,12 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
     }
     t = ((180 - t) * 255) / 180;
 
-    entry = ctx->entries[ctx->cur_idx];
+    /* During a slide the outgoing screen keeps its own title and draw callback. */
+    entry = ctx->screens[ctx->depth];
     if (mode == 1) {
-        entry = ctx->alt_entry;
+        entry = ctx->leaving;
     }
-    str = entry->str;
+    str = entry->title;
     if (str != 0) {
         centered = 0;
         if (flag == 0) {
@@ -285,7 +268,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             w = font_text_width((unsigned char *)str);
             {
                 int d;
-                switch (entry->align) {
+                switch (menu_header_alignment(entry)) {
                     case MENU_HDR_ALIGN_LEFT:
                         x = x_off + 16;
                         y = y_off + 19;
@@ -326,8 +309,8 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             font_set_tint((bright & 0xff) | ((bright & 0xff) << 8) | ((bright & 0xff) << 16));
             w = font_string_width(3, str);
             x = x_off + ((320 - w) >> 1);
-            if (entry->align != MENU_HDR_ALIGN_LEFT) {
-                if (entry->align == MENU_HDR_ALIGN_SPLASH) {
+            if (menu_header_alignment(entry) != MENU_HDR_ALIGN_LEFT) {
+                if (menu_header_alignment(entry) == MENU_HDR_ALIGN_SPLASH) {
                     y = y_off + 109;
                     centered = 1;
                     goto draw_sys_text;
@@ -341,7 +324,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             DRAW_LINE(ot + 4, x, y + 24, x + w - 1, y + 24, (unsigned char)t);
         }
 
-        col = menu_palette_color(entry->palette_id, t);
+        col = menu_palette_color((unsigned char)entry->banner_palette, t);
         if (!centered) {
             DRAW_BAR(ot + 4, x_off, y_off, x_off + 319, y_off + 27, col);
         } else {
@@ -354,9 +337,10 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
             DRAW_BAR(ot + 4, rx, y + 13, rx + left_w - 3, y + 14, col);
         }
 
-        call_draw_callback(entry->draw_cb, (int)(ot + 8), x_off, y_off, fb_y, t);
+        call_draw_callback(entry->draw, (int)(ot + 8), x_off, y_off, fb_y, t);
 
         if (flag == 0) {
+            /* The callback draws above the footer. The header and icons use all 240 lines. */
             add_draw_area(ot + 16, fb_y << 11, fb_y << 10, ((fb_y + 207) << 10) | 0x13f);
             col = 0x00808080;
             if (mode == 0) {
@@ -388,7 +372,7 @@ void menu_draw_screen(MenuCtx *ctx, int x_off, int y_off, int mode)
                     add_sprite_prim(ot, (x & 0xffff) | 0x00d00000, ic->uv, ic->wh, col);
                 }
                 x = 192;
-                y = ((ctx->pad_raw0[1] & 0xf0) == 0x20) ? 1 : 0;
+                y = ((ctx->pad_raw[0][1] & 0xf0) == PAD_TYPE_NEGCON) ? 1 : 0;
                 if (ctx->footer_mode & 0x10) {
                     x = 160;
                     y += 2;

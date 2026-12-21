@@ -17,6 +17,12 @@ g_boot_saved_regs:
 	.text
 	.align	2
 	.globl	_start
+/*
+ * Saves the incoming context before handing control to _crt_start.
+ * In: s0, s1, s2, s3, s4, s5, s6, s7, sp, ra
+ * Out: none
+ * Clobbers: at, v0, sp
+ */
 _start:
 	la	$2, g_boot_saved_regs
 	sw	$16, 0($2)
@@ -36,6 +42,12 @@ _start:
 	j	_crt_start
 
 	.globl	_crt_return
+/*
+ * Restores the saved context rather than returning on the current stack.
+ * In: a0
+ * Out: v0, s0, s1, s2, s3, s4, s5, s6, s7
+ * Clobbers: sp, ra
+ */
 _crt_return:
 	lw	$31, g_boot_saved_ra
 	lw	$29, g_boot_saved_sp

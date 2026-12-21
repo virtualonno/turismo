@@ -18,6 +18,8 @@ int clip_poly_flat(ClipPolyCtx *ctx)
     FrustumClipVert **list_ptr;
     unsigned int rem_or;
     int plane;
+    FrustumClipVert **v0_tail;
+    FrustumClipVert **v1_head;
 
     __asm__ volatile (".set noreorder; lwc2 $0, %0; lwc2 $1, %1; .set reorder"
                       : : "m"(ctx->verts[0].pos.w[0]), "m"(ctx->verts[0].pos.w[1]));
@@ -127,32 +129,32 @@ int clip_poly_flat(ClipPolyCtx *ctx)
             while (sh_n_rgb != 0) {
                 unsigned int o0;
                 unsigned int o1;
-                FrustumClipVert *vert0 = in_p[0];
-                FrustumClipVert *vert1 = in_p[1];
-                o0 = vert0->outcode;
-                o1 = vert1->outcode;
+                v0_tail = (FrustumClipVert **)in_p[0];
+                o0 = ((FrustumClipVert *)v0_tail)->outcode;
                 o0 &= mask;
+                v1_head = (FrustumClipVert **)in_p[1];
+                o1 = ((FrustumClipVert *)v1_head)->outcode;
                 o1 &= mask;
 
                 if (o0 == 0) {
-                    *out_p++ = vert0;
+                    *out_p++ = (FrustumClipVert *)v0_tail;
                 }
                 sh_n_rgb--;
                 if (o0 != o1) {
                     FrustumClipVert *new_v;
                     int d0;
                     if (o0 != 0) {
-                        new_v = vert0;
-                        vert0 = vert1;
-                        vert1 = new_v;
+                        new_v = (FrustumClipVert *)v0_tail;
+                        v0_tail = v1_head;
+                        v1_head = (FrustumClipVert **)new_v;
                     }
                     d0 = ctx->cross_budget;
                     if (--d0 != -1) {
                         int d1;
                         unsigned int w1;
                         ctx->cross_budget = d0;
-                        d0 = vert0->dist[plane];
-                        d1 = vert1->dist[plane];
+                        d0 = ((FrustumClipVert *)v0_tail)->dist[plane];
+                        d1 = ((FrustumClipVert *)v1_head)->dist[plane];
                         w1 = d0 - d1;
                         if (d0 != 0) {
                             unsigned int w0;
@@ -166,20 +168,18 @@ int clip_poly_flat(ClipPolyCtx *ctx)
                             GTE_CTC2(4, w1);
                             GTE_MTC2(0, 0);
                             GTE_MTC2(1, 4096);
-                            w0 = vert0->pos.w[0];
-                            w1 = vert1->pos.w[0];
+                            w0 = ((FrustumClipVert *)v0_tail)->pos.w[0];
+                            w1 = ((FrustumClipVert *)v1_head)->pos.w[0];
                             GTE_RTPS();
 
                             GTE_CTC2(8, w0);
                             GTE_CTC2(10, w1);
-                            /* kept: empty barrier balances global-alloc priority so vert0/vert1 beat ctx ($a2/$a3 vs $t0) */
-                            __asm__ volatile ("" : : "r"(vert0), "r"(vert1), "r"(vert1));
                             w0 &= 0xffff0000;
                             w1 &= 0xffff;
                             w0 |= w1;
                             GTE_CTC2(9, w0);
-                            w0 = vert0->pos.w[1];
-                            w1 = vert1->pos.w[1];
+                            w0 = ((FrustumClipVert *)v0_tail)->pos.w[1];
+                            w1 = ((FrustumClipVert *)v1_head)->pos.w[1];
                             GTE_CTC2_MEM(11, w0);
                             GTE_CTC2(12, w1);
 
@@ -265,8 +265,6 @@ int clip_poly_flat(ClipPolyCtx *ctx)
         int n;
         FrustumClipVert *va;
         FrustumClipVert *vb;
-        FrustumClipVert **head;
-        FrustumClipVert **tail;
         void *last_pkt;
         unsigned int p0_sh;
         unsigned char *ot;
@@ -275,15 +273,15 @@ int clip_poly_flat(ClipPolyCtx *ctx)
         sh_n_rgb = ctx->color.w;
         vp = (FrustumClipVert *)ctx->pkt_start;
         sh_n_rgb |= 0x08000000;
-        n = ctx->vert_count;
-        head = ctx->list_in;
-        tail = head + n - 1;
-        /* kept: prevent backward sched2 from hoisting *head load above tail computation */
+        n = ctx->vert_count * (int)sizeof(*v1_head);
+        v1_head = ctx->list_in;
+        v0_tail = (FrustumClipVert **)((char *)v1_head + n) - 1;
+        /* kept: prevent backward sched2 from hoisting *v1_head load above v0_tail computation */
         __asm__ volatile ("");
         last_pkt = 0;
-        va = *head++;
-        vb = *tail--;
-        if (head < tail) {
+        va = *v1_head++;
+        vb = *v0_tail--;
+        if (v1_head < v0_tail) {
             int more;
             do {
                 ClipPolyF4 *q = (ClipPolyF4 *)vp;
@@ -295,15 +293,15 @@ int clip_poly_flat(ClipPolyCtx *ctx)
                 sxy1 = vb->sxy;
                 q->sxy0 = sxy0;
                 q->sxy2 = sxy1;
-                va = *head++;
-                vb = *tail--;
+                va = *v1_head++;
+                vb = *v0_tail--;
                 sxy2 = va->sxy;
                 sxy3 = vb->sxy;
                 /* kept: keep last_pkt = pkt after sxy2/sxy3 loads in backward sched2 */
                 __asm__ volatile ("");
                 /* kept: volatile stores pin sxy1/rgb ordering around the loop comparison in sched2. */
                 *(volatile unsigned int *)&q->sxy1 = sxy2;
-                more = (head < tail);
+                more = (v1_head < v0_tail);
                 *(volatile unsigned int *)&q->rgb = sh_n_rgb;
                 q->sxy3 = sxy3;
                 last_pkt = q;
@@ -311,7 +309,7 @@ int clip_poly_flat(ClipPolyCtx *ctx)
             } while (more);
         }
         ctx->pkt_end = (void *)vp;
-        if (head == tail) {
+        if (v1_head == v0_tail) {
             ClipPolyF3 *tri = (ClipPolyF3 *)vp;
             unsigned int sxy0, sxy1;
             sh_n_rgb &= ~0x08000000;
@@ -319,7 +317,7 @@ int clip_poly_flat(ClipPolyCtx *ctx)
             sxy1 = vb->sxy;
             tri->sxy0 = sxy0;
             tri->sxy2 = sxy1;
-            va = *head;
+            va = *v1_head;
             tri->tag = 0x04000000;
             tri->rgb = sh_n_rgb;
             tri->sxy1 = va->sxy;

@@ -700,18 +700,18 @@ int time_records_init(void)
     int count = 21;
     int i;
     struct QuickMenuState *state = (struct QuickMenuState *)g_gtmain_quick_menu_state;
-    struct GtmainMenuWorkArea *work = (struct GtmainMenuWorkArea *)g_gtmain_menu_work_area;
+    union GtmainMenuWorkArea *work = (union GtmainMenuWorkArea *)g_gtmain_menu_work_area;
     struct LicenseRecordsTabBar *menu = &frontend_grid_state;
-    work->records = g_gtmain_course_time_records_primary;
+    work->time_records.records = g_gtmain_course_time_records_primary;
     if (state->kind == 9) {
         count = QM_SECONDARY_RECORD_COUNT;
-        work->records = g_gtmain_course_time_records_secondary;
+        work->time_records.records = g_gtmain_course_time_records_secondary;
     }
     for (i = 0; i < count; i++) {
-        work->items[i].flags = 3;
+        work->time_records.items[i].flags = 3;
     }
     tab_bar_reset((struct TabBarState *)menu);
-    menu->items = work->items;
+    menu->items = work->time_records.items;
     menu->count = count;
     menu->selected = state->course;
     menu->previous = state->course;

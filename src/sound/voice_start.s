@@ -5,6 +5,10 @@
  * sets +4=2, clears playing/age/elapsed, copies vol/pitch/ssa/adsr from desc,
  * computes timer = desc->length * scale, stores rev = desc->rev & 1, sets
  * dirty_rev = 1 (+2), and writes 0x00010700 to +4 (lock=0, dirty=7, trig=1).
+ *
+ * In: a0, a1
+ * Out: none
+ * Clobbers: at, a0, a2, t0, t1, t2, t3, t4, hi, lo
  */
 	.set	noreorder
 	.set	noat

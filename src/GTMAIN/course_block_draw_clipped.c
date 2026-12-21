@@ -267,7 +267,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
     void *pass_19_f3_ft4;
     int tri_depth_shift;
     int tri_near_z;
-    int quad_area1;
+    int first_triangle_area;
     pass_w1_17 = (unsigned int)(&obj->main_mesh);
     if (lod != 0) {
         pass_w1_17 = (unsigned int)(obj->lod_mesh);
@@ -1321,7 +1321,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                 GTE_NCLIP();
                 idx = (pass_ft4_hdr_ot_bias & 0x1ff) << 3; pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                 idx = (pass_ft4_hdr_ot_bias >> 6) & 0xff8; pass_ot = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-                COURSE_CLIP_MT_V0_READ_OPZ(v3_w0, v3_w1, quad_area1);
+                COURSE_CLIP_MT_V0_READ_OPZ(v3_w0, v3_w1, first_triangle_area);
                 GTE_MFC2(17, sz1);
                 GTE_MFC2(18, sz2);
                 GTE_MFC2(19, sz3);
@@ -1339,12 +1339,12 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                 flg |= rtps_flag;
                 cmp = sz1 < sz4;
                 GTE_NCLIP();
-                quad_area1 = -quad_area1;
+                first_triangle_area = -first_triangle_area;
                 if (cmp) sz1 = sz4;
                 cmp = sz1 < near_or_height; if (!cmp) {
                                         unsigned int nofog = 0x08000000;
                                         sz1 >>= pass_md;
-                                        cull = (int)cur_hdr & quad_area1;
+                                        cull = (int)cur_hdr & first_triangle_area;
                                         quad_ot = ctx->ot;
                                         /* kept: clobbers $s7 ($23) across GTE pass boundary to match GCC 2.7.2 global-alloc coloring. */
                                         __asm__ ("" : : : "$23");
@@ -1382,11 +1382,11 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                                 unsigned int ti;
                                                 tt = ctx->tex_table;
                                                 ti = pass_w1_17 << 9;
-                                                if (quad_area1 < 0) quad_area1 = -quad_area1;
+                                                if (first_triangle_area < 0) first_triangle_area = -first_triangle_area;
                                                 te = &tt[ti >> 18];
                                                 if (pass_gt4_flg < 0) pass_gt4_flg = -pass_gt4_flg;
                                             }
-                                            area = quad_area1 + pass_gt4_flg;
+                                            area = first_triangle_area + pass_gt4_flg;
                                             uvp = te->lo;
                                             if (te->area_thresh < (unsigned int)area) {
                                                 uvp = te->hi;
@@ -1986,7 +1986,7 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     GTE_NCLIP();
                     idx = (pass_hdr_nofog & 0x1ff) << 3; pass_v_25 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
                     idx = (pass_hdr_nofog >> 6) & 0xff8; vert1 = COURSE_CLIP_VERT_AT_OFF(verts, idx);
-                    COURSE_CLIP_MT_V0_READ_OPZ(v3_w0, v3_w1, quad_area1);
+                    COURSE_CLIP_MT_V0_READ_OPZ(v3_w0, v3_w1, first_triangle_area);
                     GTE_MFC2(17, sz1);
                     GTE_MFC2(18, sz2);
                     GTE_MFC2(19, sz3);
@@ -2004,12 +2004,12 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                     pass_gt4_flg |= rtps_flag;
                     cmp = sz1 < sz4;
                     GTE_NCLIP();
-                    quad_area1 = -quad_area1;
+                    first_triangle_area = -first_triangle_area;
                     if (cmp) sz1 = sz4;
                     if (sz1 >= near_z) {
                         unsigned int nofog = 0x08000000;
                         sz1 >>= pass_md;
-                        cull = (int)pass_subdiv_or_hdr & quad_area1;
+                        cull = (int)pass_subdiv_or_hdr & first_triangle_area;
                         quad_ot = ctx->ot;
                         GTE_MFC2(24, near_z);
                         cull &= near_z;
@@ -2046,12 +2046,12 @@ void draw_course_block_clipped(CourseBlockRenderCtx *ctx, CourseBlock *obj, int 
                                 unsigned int ti;
                                 tt = ctx->tex_table;
                                 ti = pass_24_u << 9;
-                                if (quad_area1 < 0) quad_area1 = -quad_area1;
+                                if (first_triangle_area < 0) first_triangle_area = -first_triangle_area;
                                 te = &tt[ti >> 18];
                                 if (near_z < 0) near_z = -near_z;
                             }
                             uvp = te->lo;
-                            sz2 = quad_area1 + near_z;
+                            sz2 = first_triangle_area + near_z;
                             if (te->area_thresh < (unsigned int)sz2) {
                                 uvp = te->hi;
                             }

@@ -378,19 +378,19 @@ int prize_result_init(void)
 int series_champion_update(void)
 {
     struct PadInput *pad = (struct PadInput *)g_gtmain_menu_runner_ptr;
-    struct GtmainMenuWorkArea *record;
+    union GtmainMenuWorkArea *record;
     int result = 0;
     char *text;
 
     menu_bgm_poll();
-    record = (struct GtmainMenuWorkArea *)g_gtmain_menu_work_area;
-    spin_object_update(&record->pose, 1);
+    record = (union GtmainMenuWorkArea *)g_gtmain_menu_work_area;
+    spin_object_update(&record->champ.pose, 1);
     if (pad->valid) {
-        switch (record->phase) {
+        switch (record->champ.phase) {
         case CHAMP_PHASE_READY:
             if (pad->pressed & 0xff0f) {
-                if (record->flags & 2) {
-                    machine_get_setup((MachineGetState *)record->name, 0, &g_gtmain_menu_exit_screen_desc, 17, 0);
+                if (record->champ.flags & 2) {
+                    machine_get_setup((MachineGetState *)record->champ.machine_get_buf, 0, &g_gtmain_menu_exit_screen_desc, 17, 0);
                     text = (char *)&machine_get_screen;
                 } else {
                     text = (char *)&g_gtmain_menu_exit_screen_desc;
@@ -407,11 +407,11 @@ int series_champion_update(void)
             /* fallthrough */
         case CHAMP_PHASE_HOLD:
         default:
-            record->phase++;
+            record->champ.phase++;
             break;
         }
     }
-    record->tick = (record->tick + 1) & 3;
+    record->champ.tick = (record->champ.tick + 1) & 3;
     return result;
 }
 

@@ -27,6 +27,8 @@ struct MenuContext {
     char use_bmp_header;
 };
 
+void menu_draw_screen(struct MenuContext *ctx, int x_off, int y_off, int mode);
+
 enum {
     MENU_SCREEN_SLIDE_NONE,
     MENU_SCREEN_SLIDE_RIGHT,    /* x: the new screen enters from the left */

@@ -2,7 +2,7 @@
 #include "gt_render.h"
 #include "gtmain_internal.h"
 #include "smoke_particle.h"
-#include "gtmain_active_camera_ptr.h"
+#include "camera_view.h"
 
 void clear_smoke_particles(void)
 {
@@ -104,7 +104,7 @@ struct FlarePrim {
 };
 
 
-void set_rot_matrix_neg_y(int *);
+void set_rot_matrix_neg_y(unsigned int *m);
 
 void draw_smoke_particles(void)
 {
@@ -123,7 +123,7 @@ void draw_smoke_particles(void)
     __asm__ volatile ("ctc2 %0, $5" : : "r"(0));
     __asm__ volatile ("ctc2 %0, $6" : : "r"(0));
     __asm__ volatile ("ctc2 %0, $7" : : "r"(0));
-    set_rot_matrix_neg_y(((struct GtmainActiveCameraPtr *)g_gtmain_active_camera_ptr)->matrix);
+    set_rot_matrix_neg_y((unsigned int *)((CameraPose *)g_gtmain_active_camera_ptr)->view_mat.word);
     __asm__ volatile ("ctc2 %0, $28" : : "r"(0));
     f = (SmokeParticle *)g_gtmain_flare_pool;
     p = (struct FlarePrim *)g_gpu_pkt_ptr;
@@ -136,9 +136,9 @@ void draw_smoke_particles(void)
             dx = f->pos.x;
             dy = f->pos.y;
             dz = f->pos.z;
-            dx -= ((struct GtmainActiveCameraPtr *)g_gtmain_active_camera_ptr)->x;
-            dy -= ((struct GtmainActiveCameraPtr *)g_gtmain_active_camera_ptr)->y;
-            dz -= ((struct GtmainActiveCameraPtr *)g_gtmain_active_camera_ptr)->z;
+            dx -= ((CameraPose *)g_gtmain_active_camera_ptr)->pos[0];
+            dy -= ((CameraPose *)g_gtmain_active_camera_ptr)->pos[1];
+            dz -= ((CameraPose *)g_gtmain_active_camera_ptr)->pos[2];
             a = dx < 0 ? -dx : dx;
             b = dy < 0 ? -dy : dy;
             c = dz < 0 ? -dz : dz;

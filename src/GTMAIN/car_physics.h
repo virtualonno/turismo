@@ -470,7 +470,8 @@ void car_reset_wheels(CarPhys *car);
 void car_reset_tires(CarPhys *car);
 int car_place(CarPhys *car, int sector, int x, int z, int sin, int cos);
 void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
-                   int sin, int cos, int a7, int a8, int a9, int a10);
+              int sin, int cos, int control_mode, int transmission_mode,
+              int collision_disabled, int physics_mode);
 int calc_drag(CarCfg *cfg, int speed);
 void calc_downforce(CarCfg *cfg, int speed, int *front, int *rear);
 void update_wheel_offsets(CarPhys *car);

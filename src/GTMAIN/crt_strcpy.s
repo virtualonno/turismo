@@ -1,4 +1,8 @@
-/* Word-loading MIPS strcpy from the Polyphony mini-CRT. */
+/* Word-loading MIPS strcpy from the Polyphony mini-CRT.
+ * In: a0, a1
+ * Out: v0
+ * Clobbers: v1, a1, a2, a3
+ */
 	.text
 	.set	noreorder
 	.set	noat

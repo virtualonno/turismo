@@ -28,16 +28,17 @@ int course_line_pick(unsigned int pref);
 void car_set_line(int car_addr, int line);
 
 void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
-                   int sin, int cos, int a7, int a8, int a9, int a10)
+              int sin, int cos, int control_mode, int transmission_mode,
+              int collision_disabled, int physics_mode)
 {
     CarCfg *cfg;
     unsigned int half;
     int *course;
     int value;
 
-    car_set_control_mode(car, a7);
+    car_set_control_mode(car, control_mode);
     cfg = &car->cfg;
-    car_build_physics_params((struct CarParam *)cfg, (struct CarSpec *)spec, car->state, 1, a10);
+    car_build_physics_params((struct CarParam *)cfg, (struct CarSpec *)spec, car->state, 1, physics_mode);
     car->flags_3a = 0;
     car_place(car, sector, x, z, sin, cos);
     car_reset_heading(car);
@@ -45,7 +46,7 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
     car_reset_tires(car);
     car_update_time_step(car);
 
-    car->ai_pace_scale = a7 == 0 ? 4096 : -1;
+    car->ai_pace_scale = control_mode == 0 ? 4096 : -1;
     switch (cfg->drivetrain) {
     case DRIVETRAIN_REAR:
         car->ai_params = &g_gtmain_drivetrain_aid_ff;
@@ -61,8 +62,8 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
         car->ai_params = &g_gtmain_drivetrain_aid_awd;
         break;
     }
-    car_set_transmission_mode(car, a8);
-    car->collision_disabled = a9;
+    car_set_transmission_mode(car, transmission_mode);
+    car->collision_disabled = collision_disabled;
     course = g_gtmain_track_nodes_ptr;
     car->lap = 0;
     half = (unsigned int)*course >> 1;

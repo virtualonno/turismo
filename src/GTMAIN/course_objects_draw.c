@@ -6,7 +6,6 @@
 #include "gtmain_internal.h"
 #include "model_lod.h"
 #include "scene_mesh_draw.h"
-#include "gtmain_active_camera_ptr.h"
 #include "frustum_cull_points.h"
 #include "gte_matrix_scale.h"
 
@@ -251,7 +250,7 @@ void draw_course_objects(void *scratch, unsigned int mask)
     DrawContext *ctx = scratch;
     int data = g_gtmain_ot_cur_prio5_world;
     unsigned int *primitive = g_gpu_pkt_ptr;
-    struct GtmainActiveCameraPtr *view = (struct GtmainActiveCameraPtr *)g_gtmain_active_camera_ptr;
+    CameraPose *view = (CameraPose *)g_gtmain_active_camera_ptr;
     int i;
     /* kept: retail binary allocates 8 B untouched stack slot in the 40-byte frame. */
     char unused[8];
@@ -259,8 +258,8 @@ void draw_course_objects(void *scratch, unsigned int mask)
     ctx->workspace = g_gtmain_course_fog_lut;
     ctx->data = data;
     ctx->primitive = primitive;
-    ctx->sinHalf = (short)((unsigned short *)gt_sin_tbl)[view->angle & 0xfff] / 2;
-    ctx->cosHalf = (short)((unsigned short *)gt_cos_tbl)[view->angle & 0xfff] / 2;
+    ctx->sinHalf = (short)((unsigned short *)gt_sin_tbl)[view->angles.vy & 0xfff] / 2;
+    ctx->cosHalf = (short)((unsigned short *)gt_cos_tbl)[view->angles.vy & 0xfff] / 2;
     for (i = 0; i < 32; ++i) {
         if (mask & 1)
             draw_course_object_list(ctx, g_gtmain_course_data_ptr->objects[i]);

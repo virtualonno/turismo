@@ -10,7 +10,6 @@
 #include "record_store.h"
 #include "start_kind.h"
 #include "gtmain_internal.h"
-#include "gtmain_player_car_records.h"
 #include "build_car_spec_from_parts.h"
 
 struct CarSpecSectionEntry {
@@ -41,23 +40,23 @@ void load_arcade_player_car_gtmain(int player_idx, char *buf)
 {
     struct ArcadeCarSelectEntry *e = (struct ArcadeCarSelectEntry *)&g_gtmain_player_car_entry + player_idx;
     short id = e->id;
-    struct GtmainPlayerCarRecords *rec;
+    struct CarParts *rec;
     int t;
     int n;
 
     g_gtmain_player_car_ids[player_idx] = id;
     t = id;
-    rec = (struct GtmainPlayerCarRecords *)g_gtmain_player_car_records + player_idx;
+    rec = (struct CarParts *)g_gtmain_player_car_records + player_idx;
     n = 1;
     if (e->physics_mode) {
         n = 2;
     }
-    crt_memcpy(rec, find_car_spec_record(t, (struct CarDbDirectory *)(void *)buf, n), 96);
-    t = rec->car_id;
-    rec->car_id = t | (e->color << 12);
-    rec->b92 = e->control_mode;
-    rec->b93 = e->transmission_mode;
-    rec->b94 = e->physics_mode;
+    crt_memcpy(rec, find_car_spec_record(t, (struct CarDbDirectory *)(void *)buf, n), sizeof(*rec));
+    t = rec->setup.car_id;
+    rec->setup.car_id = t | (e->color << 12);
+    rec->driving.control_mode = e->control_mode;
+    rec->driving.transmission_mode = e->transmission_mode;
+    rec->driving.physics_mode = e->physics_mode;
 }
 
 /* Resolves a player's car to its index in the car list from the car's code

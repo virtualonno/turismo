@@ -5,6 +5,7 @@
 #define offsetof(type, member) ((unsigned long)&((type *)0)->member)
 #endif
 #include "car_physics.h"
+#include "car_record.h"
 #include "clear_ot.h"
 #include "gt_crt.h"
 #include "engine_curve.h"
@@ -51,19 +52,6 @@ enum {
     FPS_MODE_60 = 1,
     FPS_MODE_2P = 2
 };
-
-typedef struct RaceInitPlayerRecord {
-    unsigned char pad_0[90];
-    unsigned short odometer;
-    unsigned char ctrl_idx;
-    unsigned char assist_mode;
-    unsigned char extra_ctrl;
-    unsigned char pad_1[1];
-} RaceInitPlayerRecord;
-
-typedef struct RacePlayers {
-    RaceInitPlayerRecord player[2];
-} RacePlayers;
 
 extern int g_gtmain_replay_flag_alias;
 extern int g_gtmain_fps_mode_alias;
@@ -133,12 +121,12 @@ void init_race_state(void)
         int odometer;
         int flag_bit;
         int tbl_idx;
-        int assist_mode;
-        int extra_ctrl;
+        int transmission_mode;
+        int physics_mode;
         int ctrl_type;
         int driver_kind;
         int ghost_flag;
-        unsigned char *slot_p;
+        struct DrivingOptions *options;
         int entry_offset;
         int spec_offset;
         car = &((CarSlot *)g_gtmain_car_slots)[i];
@@ -160,14 +148,14 @@ void init_race_state(void)
             {
                 car->input = g_gtmain_replay_primary_input_stream;
                 reset_car_buffer(g_gtmain_replay_primary_input_stream, mode);
-                slot_p = &((RacePlayers *)g_gtmain_player_car_records)->player[0].ctrl_idx;
-                if (!slot_p) {
-                    slot_p = &((RacePlayers *)g_gtmain_player_car_records)->player[0].ctrl_idx;
+                options = &((struct CarParts *)g_gtmain_player_car_records)[0].driving;
+                if (!options) {
+                    options = &((struct CarParts *)g_gtmain_player_car_records)[0].driving;
                 }
-                tbl_idx = slot_p[0];
-                assist_mode = slot_p[1];
-                extra_ctrl = slot_p[2];
-                odometer = ((RaceInitPlayerRecord *)(slot_p - offsetof(RaceInitPlayerRecord, ctrl_idx)))->odometer;
+                tbl_idx = options->control_mode;
+                transmission_mode = options->transmission_mode;
+                physics_mode = options->physics_mode;
+                odometer = ((struct CarParts *)((char *)options - offsetof(struct CarParts, driving)))->odometer;
                 ctrl_type = (mode == 1) ? CAR_CTRL_REPLAY : CAR_CTRL_PLAYER1;
                 ghost_flag = 0;
                 driver_kind = 1;
@@ -175,14 +163,14 @@ void init_race_state(void)
             break;
         case 1:
             {
-                slot_p = &((RacePlayers *)g_gtmain_player_car_records)->player[1].ctrl_idx;
-                if (!slot_p) {
-                    slot_p = &((RacePlayers *)g_gtmain_player_car_records)->player[1].ctrl_idx;
+                options = &((struct CarParts *)g_gtmain_player_car_records)[1].driving;
+                if (!options) {
+                    options = &((struct CarParts *)g_gtmain_player_car_records)[1].driving;
                 }
-                tbl_idx = slot_p[0];
-                assist_mode = slot_p[1];
-                extra_ctrl = slot_p[2];
-                odometer = ((RaceInitPlayerRecord *)(slot_p - offsetof(RaceInitPlayerRecord, ctrl_idx)))->odometer;
+                tbl_idx = options->control_mode;
+                transmission_mode = options->transmission_mode;
+                physics_mode = options->physics_mode;
+                odometer = ((struct CarParts *)((char *)options - offsetof(struct CarParts, driving)))->odometer;
                 switch (((GameState *)g_gtmain_session_settings)->sub) {
                 case 2:
                     car->input = g_gtmain_replay_ghost_input_stream;
@@ -215,8 +203,8 @@ void init_race_state(void)
             tbl_idx = -2;
         zero_ctrl:
             ghost_flag = 0;
-            assist_mode = 0;
-            extra_ctrl = 0;
+            transmission_mode = 0;
+            physics_mode = 0;
             odometer = 0;
             ctrl_type = CAR_CTRL_NONE;
             driver_kind = 0;
@@ -246,9 +234,9 @@ void init_race_state(void)
             sin_t[car->pose[0].rot.vy & 0xfff],
             cos_t[car->pose[0].rot.vy & 0xfff],
             tbl_idx,
-            assist_mode,
+            transmission_mode,
             ghost_flag,
-            extra_ctrl
+            physics_mode
         );
 
         car->phys.travel = (int)(((long long)odometer * 600000) >> 12);

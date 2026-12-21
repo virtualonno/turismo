@@ -5,6 +5,10 @@
  * *handle: returns immediately if *handle < 0; otherwise saves and sets +4=1,
  * verifies owner (+20 == handle), writes 0x0100 to +6 (trig=0, stop=1) on
  * match, and restores the saved +4 byte on either outcome.
+ *
+ * In: a0
+ * Out: none
+ * Clobbers: at, v0, v1, t0, t1
  */
 	.set	noreorder
 	.set	noat

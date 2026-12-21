@@ -1,4 +1,8 @@
-/* Word-at-a-time MIPS strcmp from the Polyphony mini-CRT. */
+/* Word-at-a-time MIPS strcmp from the Polyphony mini-CRT.
+ * In: a0, a1
+ * Out: v0
+ * Clobbers: v1, a0, a1, a2, a3, t0, t1, t2, t3
+ */
 	.text
 	.set	noreorder
 	.set	noat

@@ -387,7 +387,7 @@ void arcade_xa_start(void);
 void arcade_xa_stop(void);
 int bcd_to_int(unsigned int bcd);
 int bios_open_event(int desc, int spec, int mode, int func);
-void call_draw_callback(int draw, int ot, int x, int y, int fb_y, int t);
+void call_draw_callback(int (*draw)(int, int, int, int, int), int ot, int x, int y, int fb_y, int t);
 void camera_build_horiz_planes(struct CameraView *cam);
 void camera_build_vert_planes(struct CameraView *cam);
 int car_code_index(char *code);

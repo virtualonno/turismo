@@ -1,6 +1,6 @@
 # Turismo
 
-A matching decompilation of **Gran Turismo** (*グランツーリスモ*, Polys Entertainment / Sony Computer Entertainment, 1997–1998, PlayStation / PS1) in C and MIPS assembly. One shared source tree builds all three retail releases: Japan (`SCPS-10045`), North America (`SCUS-94194`), and Europe (`SCES-00984`), five chain-loaded PlayStation executables each (`BOOT`, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND`), with every linked Sony PsyQ Runtime Library module decompiled in `src/lib/`.
+A matching decompilation and disassembly of **Gran Turismo** (*グランツーリスモ*, Polys Entertainment / Sony Computer Entertainment, 1997–1998, PlayStation / PS1) in C and MIPS assembly. One shared source tree builds all three retail releases: Japan (`SCPS-10045`), North America (`SCUS-94194`), and Europe (`SCES-00984`), five chain-loaded PlayStation executables each (`BOOT`, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND`), with every linked Sony PsyQ Runtime Library module reconstructed in C and MIPS assembly in `src/lib/`.
 
 The full documentation is published as a static reference at [virtualonno.github.io/turismo](https://virtualonno.github.io/turismo/).
 

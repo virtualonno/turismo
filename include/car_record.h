@@ -3,11 +3,19 @@
 
 #include "car_setup.h"
 
+/* The arcade selection fills these three bytes before the grid reads them. */
+struct DrivingOptions {
+    unsigned char control_mode;
+    unsigned char transmission_mode;
+    unsigned char physics_mode;
+};
+
 /* The 96-byte car record includes the fitted parts and adjustments.
    Special models restrict part replacement to the tire table. */
 struct CarParts {
     TuneCar setup;
-    unsigned char before_special[95 - sizeof(TuneCar)];
+    unsigned short odometer;
+    struct DrivingOptions driving;
     unsigned char special_model;
 };
 

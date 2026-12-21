@@ -5,6 +5,10 @@
  * indexed by *handle: returns immediately if *handle < 0; otherwise saves and
  * sets +4=1, verifies owner (+20 == handle), writes prio to +3 on match, and
  * restores the saved +4 byte on either outcome.
+ *
+ * In: a0, a1
+ * Out: none
+ * Clobbers: at, v0, v1, a3, t0
  */
 	.set	noreorder
 	.set	noat

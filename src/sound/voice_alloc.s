@@ -3,9 +3,17 @@
  *
  * Allocates one of the 24 40-byte SPU voice slots in g_sound_voice_state
  * round-robin from last_voice (+0). First scans for an idle (active==0) slot
- * with +4==0; if full, steals an active slot with prio >= $a0 comparing
- * priority, keyon/trig state, and age, detaching any prior owner (*handle = -1).
+ * with +4==0. If full, the last eligible slot wins: the priority, trigger
+ * and age comparisons all lead to .Lsteal_replace. Stealing detaches the
+ * prior owner (*handle = -1).
  * Returns the claimed slot index (updating last_voice) or -1 if none available.
+ *
+ * Only a0 is an argument. The scan carries the candidate index, age,
+ * trigger and priority in t5, t7, t8 and t9. Only a nonzero t6 makes
+ * these values valid; the delay-slot copy of t5 is discarded on failure.
+ * In: a0, t5, t7, t8, t9
+ * Out: v0
+ * Clobbers: at, v1, a1, a2, a3, t0, t1, t2, t3, t4, t5, t6, t7, t8, t9
  */
 	.set	noreorder
 	.set	noat

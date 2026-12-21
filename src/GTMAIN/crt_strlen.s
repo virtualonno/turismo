@@ -1,4 +1,3 @@
-/* Word-at-a-time MIPS strlen from the Polyphony mini-CRT. */
 	.text
 	.set	noreorder
 	.set	noat
@@ -6,6 +5,11 @@
 	.globl	crt_strlen
 	.globl	strlen
 strlen:
+/* Word-at-a-time MIPS strlen from the Polyphony mini-CRT.
+ * In: a0
+ * Out: v0
+ * Clobbers: v1, a0, a1, a2, a3, t0, t1
+ */
 crt_strlen:
 	addiu	$2, $0, -4
 	and	$7, $4, $2
