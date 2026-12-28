@@ -1,4 +1,4 @@
-# Constructs the original's bytes need
+# Kept compiler constructs
 
 Some routines in this source keep C constructs or compiler constraints that ordinary C would not
 write — for example, `int unused[4];` in `src/BOOT/splash.c` (`show_region_screen`) to

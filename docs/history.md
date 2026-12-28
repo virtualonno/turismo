@@ -1,4 +1,4 @@
-# The three releases
+# Build history and regional releases
 
 One shared source tree builds all three retail PlayStation releases (fifteen executables total). None of the executables embed a game-level build-date string; the dates below are the ISO 9660 directory timestamps of the five retail executables on each disc (distinct from retail release dates):
 
