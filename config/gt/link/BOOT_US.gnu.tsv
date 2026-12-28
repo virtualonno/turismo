@@ -1,0 +1,6 @@
+key	value
+origin	0x80010000
+groups	1
+flags	'-N' '-G' '0' '-Ttext' '0x80010000' '-e' '_start'
+bss_origin	-
+sbss_origin	-
