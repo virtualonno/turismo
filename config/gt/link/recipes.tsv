@@ -21,211 +21,212 @@ unit	src/lib/libpad/padmain.c	ENV:CC1_GCC_2_7_2_SONY_LIB_4X	external:gcc-2.7.2-s
 unit	src/lib/libpad/padportd.c	ENV:CC1_GCC_2_7_2_SONY_LIB_4X	external:gcc-2.7.2-sony-lib-4x	-O2 -G0 -fsigned-char -mmips-as -mhard-float	ENV:AS_UNIX_MIPS_AS_REORDER	external:unix-mips-as-reorder	yes	yes	-	-	-	-	-
 unit	src/lib/libpad/padseqd.c	ENV:CC1_GCC_2_7_2_SONY_LIB_4X	external:gcc-2.7.2-sony-lib-4x	-O2 -G0 -fsigned-char -mmips-as -mhard-float	ENV:AS_UNIX_MIPS_AS_REORDER	external:unix-mips-as-reorder	yes	yes	-	-	-	-	-
 unit	src/lib/libpad/waitrc2.c	ENV:CC1_GCC_2_7_2_SONY_LIB_4X	external:gcc-2.7.2-sony-lib-4x	-O2 -G0 -fsigned-char -mmips-as -mhard-float	ENV:AS_UNIX_MIPS_AS_REORDER	external:unix-mips-as-reorder	yes	yes	-	-	-	-	-
-unit	src/BOOT/fill_quad.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTEND/add_flat_rect.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/course_block_matrix.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/course_fog_lut.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/common/draw_rect_outline.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/draw_rect_poly.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/license_record.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/parts_check.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/tex_table_load_tims.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/confirm_open.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/draw_filled_rect.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/add_rect_f4.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/clip_poly_ft.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/clip_poly_gouraud.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/common/clip_poly_flat.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/append_page_text.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/auto_load_step_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/draw_car_badge.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTEND/font_set_pos.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTEND/mdec_decode_bitstream.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTEND/movie_decode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/arcade_opponents.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/bitmap_font_text.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/build_euler_basis.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/camera_cycle_car.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/camera_path_sample.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/car_color_group.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/car_half_extents.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/car_loader_tables.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/car_scale_step_delta.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/carinf_manifest.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/cd_read_cancel.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/championship_finish_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/chart_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/tune_setting_ui.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/prize_screens.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/menu_stack_push.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/crt_getcwd.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/crt_strlcpy.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/demo_replay_input.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/draw_car_preview.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/draw_fixed_number_text.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/draw_flat_triangle.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/draw_license_test_badge_eu.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/draw_mixed_kanji_string.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/draw_record_row.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/license_result.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/draw_spaced_text.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/common/vec2_normalize_q12.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/engine_calc_turbo_boost.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/gtmain_car_dbg_rdata.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/gtmain_course_keys_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/gtmain_crs_dbg_rdata.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/gtmain_license_classes_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/gtmain_license_tests_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/gtmain_license_titles_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/gtmain_post_font_data.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/gtmain_race_result_labels_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/gtmain_race_tables.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/keyboard_char_slots.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/keyboard_ui.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/license_description.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/license_menu_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/license_records_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/machine_get.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/mc_notice.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/mc_replay_entry_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/mc_replay_list.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/mc_replay_name_input.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/mc_setting_ops.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/mc_setting_load.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/mc_setting_name_init.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/result_screen.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/result_screen_ctrl.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/menu_system_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/meter_point_rotate.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/speed_test_result.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/part_masks.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/pit_menu.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/player_reset.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/race_menu_loop_setup.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/render_menu_model.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/replay_edc.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/setting_save_gear_ratios.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/setting_slider_reset.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/result_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/scroll_menu_sync_previous.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/setup_part_dispatch.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/setup_front_stabilizer.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/setup_invoke_handler.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/tune_icon_menu_reset.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/setup_stabilizer_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/setup_suspension.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/short_vector_normalize.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/solve_wheel_suspension.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/time_has_hours.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/tire_temperature_color.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/tune_file.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/tune_pit_menu.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/tune_setting_read.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/tune_write_downforce.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/tuning_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/vs_result_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/car_db_entry.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/cursor_snap.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/init_carinf_subtable.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/load_notices_dat.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/lookup_car_db_entry.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/mc_request_init.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/mdec_vlc_decode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/measure_text_control.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/menu_font_char_advance_us.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/menu_font_emit_tpage.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/menu_font_kern_advance.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/put_on_part.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/scroll_list_draw_part_row.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMENU/submit_frame.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/arcade_level.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/battle_2p_init_player_cars.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/car_preview_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/carcade_read_maker_step.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/cd_read_stop.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/choice_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/choice_open_first.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/int_math.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/clear_information.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/course_draw_record_row.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/course_movie_frame.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/demo_replay_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/draw_car_stat_bars.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/draw_menu_background.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/draw_text_spaced.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/exit_screen_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/font_draw_text_spaced.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/format_power.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/glyph_cache_flush.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/gtmain_memory_card_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/gtmain_replay_usage_bar_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/gtmain_scroll_menu_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/gtmain_string_truncate_ellipsis.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/gtos_mc_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/gtos_replay_list_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/indexed_font.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/keyboard_grid.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/common/keyboard_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/load_replay.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/machine_image.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/machine_select_enter.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/machine_select_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/maker_select_draw_us.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mc_dialog_draw_line.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mc_dialog_draw_two_lines_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mc_draw_notice.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mc_exit_delay_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mc_init_save_header.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mc_prompt_input_eu.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mc_screen.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mc_screen_gtos.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mc_screen_state_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mc_setup_current_replay_save.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/mdec_vlc_decode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/menu_init.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/menu_list_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/menu_pulse_accent_rgb.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/negcon_calib_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/negcon_calib_enter.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/negcon_steer_gauge.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/option_clamp_value.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/option_screen_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/pad_config_input.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/part_masks.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/player_car.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/replay_archive_load.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/replay_dir.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/replay_item_draw_us.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/replay_item_prompt_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/replay_list_input.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/replay_screen_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/replay_size.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/scroll_menu_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/scroll_menu_reset.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/setting_delete_slot.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/setting_name.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/setting_save_list_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/shell_load_arcade2_assets.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/string_truncate_ellipsis_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/tune_populate_part_slots.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/common/mc_choice_input.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/common/spu_set_transfer_mode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/BOOT/graphics/fill_quad.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTEND/graphics/add_flat_rect.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/course/course_block_matrix.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/course/course_fog_lut.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/common/graphics/draw_rect_outline.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/render/draw_rect_poly.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/license/license_record.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/tuning/parts_check.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/render/tex_table_load_tims.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/widgets/confirm_open.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/widgets/draw_filled_rect.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/graphics/add_rect_f4.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/graphics/clip_poly_ft.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/graphics/clip_poly_gouraud.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/common/math/clip_poly_flat.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/pages/append_page_text.c	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/memcard/auto_load_step_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/cars/draw_car_badge.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTEND/graphics/font_set_pos.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTEND/movie/mdec_decode_bitstream.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTEND/movie/movie_decode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/ai/arcade_opponents.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/font/bitmap_font_text.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/math/build_euler_basis.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/camera/camera_cycle_car.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/camera/camera_path_sample.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/cars/car_color_group.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/physics/car_half_extents.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/cars/car_loader_tables.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/physics/car_scale_step_delta.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/cars/carinf_manifest.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/cd/cd_read_cancel.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/race/championship_finish_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/pit/chart_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/tuning/tune_setting_ui.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/results/prize_screens.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/menus/menu_stack_push.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/crt/crt_getcwd.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/crt/crt_strlcpy.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/replay/demo_replay_input.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/cars/draw_car_preview.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/font/draw_fixed_number_text.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/render/draw_flat_triangle.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/license/draw_license_test_badge_eu.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/font/draw_mixed_kanji_string.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/ui/draw_record_row.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/license/license_result.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/font/draw_spaced_text.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/common/math/vec2_normalize_q12.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/physics/engine_calc_turbo_boost.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/cars/gtmain_car_dbg_rdata.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/course/gtmain_course_keys_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/course/gtmain_crs_dbg_rdata.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/license/gtmain_license_classes_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/license/gtmain_license_tests_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/license/gtmain_license_titles_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/font/gtmain_post_font_data.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/results/gtmain_race_result_labels_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/race/gtmain_race_tables.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/ui/keyboard_char_slots.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/ui/keyboard_ui.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/license/license_description.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/license/license_menu_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/license/license_records_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/cars/machine_get.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/save/mc_notice.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/save/mc_replay_entry_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/save/mc_replay_list.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/save/mc_replay_name_input.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/save/mc_setting_ops.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/save/mc_setting_load.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/save/mc_setting_name_init.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/results/result_screen.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/results/result_screen_ctrl.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/menus/menu_system_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/hud/meter_point_rotate.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/results/speed_test_result.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/tuning/part_masks.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/pit/pit_menu.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/race/player_reset.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/race/race_menu_loop_setup.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/race/race_menu_loop_setup_eu.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/render/render_menu_model.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/replay/replay_edc.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/pit/setting_save_gear_ratios.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/pit/setting_slider_reset.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/results/result_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/menus/scroll_menu_sync_previous.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/pit/setup_part_dispatch.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/pit/setup_front_stabilizer.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/pit/setup_invoke_handler.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/tuning/tune_icon_menu_reset.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/pit/setup_stabilizer_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/pit/setup_suspension.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/math/short_vector_normalize.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/physics/solve_wheel_suspension.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/results/time_has_hours.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/physics/tire_temperature_color.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/tuning/tune_file.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/tuning/tune_pit_menu.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/tuning/tune_setting_read.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/tuning/tune_write_downforce.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/tuning/tuning_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/results/vs_result_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/cars/car_db_entry.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/widgets/cursor_snap.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/cars/init_carinf_subtable.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/ui/load_notices_dat.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/cars/lookup_car_db_entry.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/save/mc_request_init.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/cd/mdec_vlc_decode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/font/measure_text_control.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/font/menu_font_char_advance_us.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/font/menu_font_emit_tpage.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/font/menu_font_kern_advance.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/shop/put_on_part.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/widgets/scroll_list_draw_part_row.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMENU/graphics/submit_frame.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/arcade_level.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/battle_2p_init_player_cars.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/cars/car_preview_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/carcade_read_maker_step.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/cd/cd_read_stop.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/choice_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/choice_open_first.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/math/int_math.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/screens/clear_information.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/course/course_draw_record_row.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/course/course_movie_frame.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/demo_replay_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/cars/draw_car_stat_bars.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/graphics/draw_menu_background.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/font/draw_text_spaced.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/screens/exit_screen_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/font/font_draw_text_spaced.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/font/format_power.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/font/glyph_cache_flush.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/memcard/gtmain_memory_card_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/gtmain_replay_usage_bar_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/gtmain_scroll_menu_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/gtmain_string_truncate_ellipsis.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/memcard/gtos_mc_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/gtos_replay_list_jp.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/font/indexed_font.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/keyboard_grid.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/common/graphics/keyboard_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/load_replay.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/machine_image.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/machine_select_enter.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/machine_select_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/maker_select_draw_us.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/save/mc_dialog_draw_line.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/save/mc_dialog_draw_two_lines_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/save/mc_draw_notice.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/save/mc_exit_delay_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/memcard/mc_init_save_header.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/save/mc_prompt_input_eu.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/memcard/mc_screen.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/memcard/mc_screen_gtos.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/memcard/mc_screen_state_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/memcard/mc_setup_current_replay_save.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/graphics/mdec_vlc_decode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/menu_init.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/menu_list_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/menu_pulse_accent_rgb.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/input/negcon_calib_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/input/negcon_calib_enter.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/input/negcon_steer_gauge.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/screens/option_clamp_value.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/screens/option_screen_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/input/pad_config_input.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/tuning/part_masks.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/cars/player_car.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/replay_archive_load.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/replay_dir.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/replay_item_draw_us.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/replay_item_prompt_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/replay_list_input.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/replay_screen_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/replay_size.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/scroll_menu_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/scroll_menu_reset.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/save/setting_delete_slot.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/save/setting_name.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/save/setting_save_list_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/shell_load_arcade2_assets.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/ui/string_truncate_ellipsis_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/tuning/tune_populate_part_slots.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/common/input/mc_choice_input.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/common/audio/spu_set_transfer_mode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
 unit	src/crt_start.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/mc_setting_list.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/pit_menu_assets.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/replay_list_build.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/car_display_render.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/gtmain_car_display.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/machine_select_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/negcon_calib_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/pad_bind_actions.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/replay_list_build.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/setting_list_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/setting_load_list.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/license_menu_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/championship_standings_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -fno-strength-reduce -fno-rerun-cse-after-loop -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTMAIN/quick_menu_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/GTOS/arcade_mode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/save/mc_setting_list.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/pit/pit_menu_assets.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/replay/replay_list_build.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/cars/car_display_render.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/cars/gtmain_car_display.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/machine_select_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/input/negcon_calib_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/input/pad_bind_actions.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/replay/replay_list_build.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/save/setting_list_west.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/save/setting_load_list.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/license/license_menu_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -fforce-addr -fno-rerun-cse-after-loop -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/hud/championship_standings_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -fno-strength-reduce -fno-rerun-cse-after-loop -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTMAIN/menus/quick_menu_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
+unit	src/GTOS/arcade/arcade_mode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
 unit	src/sound/engine_sound.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
 unit	src/sound/inst_bank_relocate.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
 unit	src/sound/seq_bank_relocate.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
