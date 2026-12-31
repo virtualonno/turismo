@@ -1,7 +1,7 @@
 ; _ExitCard: writes three nops over the kernel exception handler's words at +$70..+$7b.
 	opt	c+
-#include <hilo.h>
-#include <kernel_call.h>
+#include <hw/hilo.h>
+#include <hw/kernel_call.h>
 
 	xref	EnterCriticalSection
 	xref	ExitCriticalSection
@@ -32,7 +32,9 @@ _ExitCard:
 	bne	t2,t1,.Lcopy
 	addiu	v0,v0,4
 #else
-	KCALL	$b0,GetC0Table
+	addiu	t2,zero,$b0
+	jalr	ra,t2
+	addiu	t1,zero,GetC0Table
 	lui	t2,HI(.Lpatch)
 	lui	t1,HI(.Lpatch_end)
 	lw	v0,C0TBL_EXCEPTION(v0)

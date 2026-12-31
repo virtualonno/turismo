@@ -1,4 +1,4 @@
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 void seq_fade_start(struct GtosSeqFade *f, int from, int to, int ms)
 {

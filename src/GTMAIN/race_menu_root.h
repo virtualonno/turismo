@@ -1,7 +1,7 @@
 #ifndef GTMAIN_RACE_MENU_ROOT_H
 #define GTMAIN_RACE_MENU_ROOT_H
 
-#include "gt_screen_descriptor.h"
+#include "ui/gt_screen_descriptor.h"
 
 struct MenuContext;
 

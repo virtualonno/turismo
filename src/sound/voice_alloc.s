@@ -18,107 +18,110 @@
 	.set	noreorder
 	.set	noat
 	.text
-	.globl	voice_alloc
-voice_alloc:
-	lui	$7, %hi(g_sound_voice_state)
-	addiu	$7, $7, %lo(g_sound_voice_state)
-	lb	$2, 0($7)
-	addiu	$6, $0, 23
-	sll	$1, $2, 2
-	addu	$1, $1, $2
-	sll	$3, $1, 3
-	addu	$3, $3, $7
-	addiu	$3, $3, 8
-	or	$5, $6, $0
+	.macro	voice_alloc_body zero=$0,at=$1,v0=$2,v1=$3,a0=$4,a1=$5,a2=$6,a3=$7,t0=$8,t1=$9,t2=$10,t3=$11,t4=$12,t5=$13,t6=$14,t7=$15,s0=$16,s1=$17,s2=$18,s3=$19,s4=$20,s5=$21,s6=$22,s7=$23,t8=$24,t9=$25,k0=$26,k1=$27,gp=$28,sp=$29,fp=$30,ra=$31
+	lui	\a3, %hi(g_sound_voice_state)
+	addiu	\a3, \a3, %lo(g_sound_voice_state)
+	lb	\v0, 0(\a3)
+	addiu	\a2, \zero, 23
+	sll	\at, \v0, 2
+	addu	\at, \at, \v0
+	sll	\v1, \at, 3
+	addu	\v1, \v1, \a3
+	addiu	\v1, \v1, 8
+	or	\a1, \a2, \zero
 .Lfree_loop:
-	bne	$2, $6, .Lfree_chk
-	addiu	$3, $3, 40
-	addiu	$3, $7, 8
-	nor	$2, $0, $0
+	bne	\v0, \a2, .Lfree_chk
+	addiu	\v1, \v1, 40
+	addiu	\v1, \a3, 8
+	nor	\v0, \zero, \zero
 .Lfree_chk:
-	lbu	$8, 4($3)
-	lbu	$9, 0($3)
-	bne	$8, $0, .Lfree_next
-	addiu	$2, $2, 1
-	bne	$9, $0, .Lfree_next
-	ori	$8, $0, 1
-	sb	$8, 4($3)
-	lbu	$9, 0($3)
+	lbu	\t0, 4(\v1)
+	lbu	\t1, 0(\v1)
+	bne	\t0, \zero, .Lfree_next
+	addiu	\v0, \v0, 1
+	bne	\t1, \zero, .Lfree_next
+	ori	\t0, \zero, 1
+	sb	\t0, 4(\v1)
+	lbu	\t1, 0(\v1)
 	nop
-	bne	$9, $0, .Lfree_unlock
+	bne	\t1, \zero, .Lfree_unlock
 	nop
 .Ltake_free:
-	sb	$4, 3($3)
-	jr	$31
-	sb	$2, 0($7)
+	sb	\a0, 3(\v1)
+	jr	\ra
+	sb	\v0, 0(\a3)
 .Lfree_unlock:
-	sb	$0, 4($3)
+	sb	\zero, 4(\v1)
 .Lfree_next:
-	bne	$5, $0, .Lfree_loop
-	addiu	$5, $5, -1
-	xor	$14, $14, $14
-	addiu	$5, $0, 23
+	bne	\a1, \zero, .Lfree_loop
+	addiu	\a1, \a1, -1
+	xor	\t6, \t6, \t6
+	addiu	\a1, \zero, 23
 .Lsteal_loop:
-	bne	$2, $6, .Lsteal_chk
-	addiu	$3, $3, 40
-	addiu	$3, $7, 8
-	nor	$2, $0, $0
+	bne	\v0, \a2, .Lsteal_chk
+	addiu	\v1, \v1, 40
+	addiu	\v1, \a3, 8
+	nor	\v0, \zero, \zero
 .Lsteal_chk:
-	lbu	$8, 4($3)
-	addiu	$2, $2, 1
-	bne	$8, $0, .Lsteal_next
-	ori	$9, $0, 1
-	sb	$9, 4($3)
-	lw	$8, 0($3)
-	ori	$10, $0, 1
-	andi	$9, $8, 0xff
-	beq	$9, $0, .Ltake_free
-	srl	$11, $8, 16
-	bne	$9, $10, .Lsteal_unlock
-	srl	$10, $8, 24
-	sltu	$1, $10, $4
-	bne	$1, $0, .Lsteal_unlock
-	andi	$11, $11, 0xff
-	bne	$11, $0, .Lsteal_cmp
-	lw	$12, 24($3)
-	lbu	$11, 6($3)
+	lbu	\t0, 4(\v1)
+	addiu	\v0, \v0, 1
+	bne	\t0, \zero, .Lsteal_next
+	ori	\t1, \zero, 1
+	sb	\t1, 4(\v1)
+	lw	\t0, 0(\v1)
+	ori	\t2, \zero, 1
+	andi	\t1, \t0, 255
+	beq	\t1, \zero, .Ltake_free
+	srl	\t3, \t0, 16
+	bne	\t1, \t2, .Lsteal_unlock
+	srl	\t2, \t0, 24
+	sltu	\at, \t2, \a0
+	bne	\at, \zero, .Lsteal_unlock
+	andi	\t3, \t3, 255
+	bne	\t3, \zero, .Lsteal_cmp
+	lw	\t4, 24(\v1)
+	lbu	\t3, 6(\v1)
 .Lsteal_cmp:
-	beq	$14, $0, .Lsteal_best
+	beq	\t6, \zero, .Lsteal_best
 	nop
-	bne	$10, $25, .Lsteal_replace
-	slt	$8, $11, $24
-	bne	$8, $0, .Lsteal_replace
-	sltu	$8, $15, $12
-	bne	$8, $0, .Lsteal_replace
+	bne	\t2, \t9, .Lsteal_replace
+	slt	\t0, \t3, \t8
+	bne	\t0, \zero, .Lsteal_replace
+	sltu	\t0, \t7, \t4
+	bne	\t0, \zero, .Lsteal_replace
 	nop
 .Lsteal_replace:
-	sb	$0, 4($14)
+	sb	\zero, 4(\t6)
 .Lsteal_best:
-	or	$13, $2, $0
-	or	$14, $3, $0
-	or	$15, $12, $0
-	or	$24, $11, $0
-	beq	$0, $0, .Lsteal_next
-	or	$25, $10, $0
+	or	\t5, \v0, \zero
+	or	\t6, \v1, \zero
+	or	\t7, \t4, \zero
+	or	\t8, \t3, \zero
+	beq	\zero, \zero, .Lsteal_next
+	or	\t9, \t2, \zero
 .Lsteal_unlock:
-	sb	$0, 4($3)
+	sb	\zero, 4(\v1)
 .Lsteal_next:
-	bne	$5, $0, .Lsteal_loop
-	addiu	$5, $5, -1
-	bne	$14, $0, .Lcommit_steal
-	or	$2, $13, $0
-	jr	$31
-	nor	$2, $0, $0
+	bne	\a1, \zero, .Lsteal_loop
+	addiu	\a1, \a1, -1
+	bne	\t6, \zero, .Lcommit_steal
+	or	\v0, \t5, \zero
+	jr	\ra
+	nor	\v0, \zero, \zero
 .Lcommit_steal:
-	lw	$8, 20($14)
-	nor	$9, $0, $0
-	beq	$8, $0, .Lcommit_done
-	lui	$10, 0x100
-	sw	$0, 20($14)
-	sb	$9, 0($8)
+	lw	\t0, 20(\t6)
+	nor	\t1, \zero, \zero
+	beq	\t0, \zero, .Lcommit_done
+	lui	\t2, 256
+	sw	\zero, 20(\t6)
+	sb	\t1, 0(\t0)
 .Lcommit_done:
-	ori	$10, $10, 1
-	sw	$10, 4($14)
-	jr	$31
-	sb	$2, 0($7)
+	ori	\t2, \t2, 1
+	sw	\t2, 4(\t6)
+	jr	\ra
+	sb	\v0, 0(\a3)
 	nop
+	.endm
+	.globl	voice_alloc
+voice_alloc:
+	voice_alloc_body

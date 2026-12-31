@@ -1,14 +1,18 @@
 #include "gt_config.h"
 #include "gt_race_manifests.h"
-#include "gt_sound.h"
-#include "gtmain_math_tables.h"
+#include "audio/gt_sound.h"
+#include "math/math_decls.h"
 
 
 #if GT_LOCALE_EU
-void engine_sound_set_pitch(struct EngineSoundState *s, int ch_idx, unsigned int rpm)
+#define ENGINE_SOUND_SET_PITCH_PARAMS  struct EngineSoundState *s, int ch_idx, unsigned int rpm
+#define ENGINE_SOUND_SET_VOLUME_PARAMS struct EngineSoundState *s, int ch_idx, int rpm
 #else
-void engine_sound_set_pitch(struct EngineSoundState *s, int ch_idx, unsigned int rpm, int limit)
+#define ENGINE_SOUND_SET_PITCH_PARAMS  struct EngineSoundState *s, int ch_idx, unsigned int rpm, int limit
+#define ENGINE_SOUND_SET_VOLUME_PARAMS struct EngineSoundState *s, int ch_idx, int rpm, int limit
 #endif
+
+void engine_sound_set_pitch(ENGINE_SOUND_SET_PITCH_PARAMS)
 {
     struct EngineSampleEntry *e;
     unsigned int x;
@@ -32,11 +36,7 @@ void engine_sound_set_pitch(struct EngineSoundState *s, int ch_idx, unsigned int
     s->ch[ch_idx].pitch = x;
 }
 
-#if GT_LOCALE_EU
-void engine_sound_set_volume(struct EngineSoundState *s, int ch_idx, int rpm)
-#else
-void engine_sound_set_volume(struct EngineSoundState *s, int ch_idx, int rpm, int limit)
-#endif
+void engine_sound_set_volume(ENGINE_SOUND_SET_VOLUME_PARAMS)
 {
     struct EngineSampleEntry *e;
     int other_idx;
@@ -79,6 +79,29 @@ void engine_sound_set_volume(struct EngineSoundState *s, int ch_idx, int rpm, in
     s->ch[ch_idx].vol_r = vr;
 }
 
+#if GT_LOCALE_EU
+#define ENGINE_SOUND_CLAMP_MIN_RPM(rpm_val) ((void)(rpm_val))
+#define ENGINE_SOUND_UPDATE_PRE(st, pre_ch, rpm_val) \
+    if ((st)->ch[pre_ch].idx >= 0) { \
+        engine_sound_set_pitch((st), (pre_ch), (rpm_val)); \
+        engine_sound_set_volume((st), (pre_ch), (rpm_val)); \
+    }
+#define ENGINE_SOUND_UPDATE_ACTIVE(st, active_ch, rpm_val) ((void)(st), (void)(active_ch), (void)(rpm_val))
+#define ENGINE_SOUND_UPDATE_START(st, start_ch, rpm_val)   ((void)(st), (void)(start_ch), (void)(rpm_val))
+#else
+#define ENGINE_SOUND_CLAMP_MIN_RPM(rpm_val) \
+    if ((rpm_val) < 200) { \
+        (rpm_val) = 200; \
+    }
+#define ENGINE_SOUND_UPDATE_PRE(st, pre_ch, rpm_val) ((void)(st), (void)(pre_ch), (void)(rpm_val))
+#define ENGINE_SOUND_UPDATE_ACTIVE(st, active_ch, rpm_val) \
+    engine_sound_set_pitch((st), (active_ch), (rpm_val), 1); \
+    engine_sound_set_volume((st), (active_ch), (rpm_val), 1)
+#define ENGINE_SOUND_UPDATE_START(st, start_ch, rpm_val) \
+    engine_sound_set_pitch((st), (start_ch), (rpm_val), 0); \
+    engine_sound_set_volume((st), (start_ch), (rpm_val), 0)
+#endif
+
 void engine_sound_update(struct EngineSoundState *s)
 {
     int rpm;
@@ -87,11 +110,7 @@ void engine_sound_update(struct EngineSoundState *s)
     struct EngineSampleEntry *cur;
 
     rpm = s->rpm;
-#if !GT_LOCALE_EU
-    if (rpm < 200) {
-        rpm = 200;
-    }
-#endif
+    ENGINE_SOUND_CLAMP_MIN_RPM(rpm);
     prev = 0;
     cur = s->eng;
     for (i = 0; i < (int)s->count; i++, cur++) {
@@ -113,18 +132,10 @@ void engine_sound_update(struct EngineSoundState *s)
         s->ch[1].idx = swap_index;
     }
     for (i = 0; i < 2; i++) {
-#if GT_LOCALE_EU
-        if (s->ch[i].idx >= 0) {
-            engine_sound_set_pitch(s, i, rpm);
-            engine_sound_set_volume(s, i, rpm);
-        }
-#endif
+        ENGINE_SOUND_UPDATE_PRE(s, i, rpm);
         if (s->ch[i].idx == s->ch[i].cur_idx && s->ch[i].handle >= 0) {
             if (s->ch[i].idx >= 0) {
-#if !GT_LOCALE_EU
-                engine_sound_set_pitch(s, i, rpm, 1);
-                engine_sound_set_volume(s, i, rpm, 1);
-#endif
+                ENGINE_SOUND_UPDATE_ACTIVE(s, i, rpm);
                 voice_set_pitch(&s->ch[i].handle, s->ch[i].pitch);
                 voice_set_volume(&s->ch[i].handle, (struct VolPair *)&s->ch[i].vol_l);
             }
@@ -138,10 +149,7 @@ void engine_sound_update(struct EngineSoundState *s)
                     struct VoiceDesc desc;
                     unsigned int vol_word;
                 } vp;
-#if !GT_LOCALE_EU
-                engine_sound_set_pitch(s, i, rpm, 0);
-                engine_sound_set_volume(s, i, rpm, 0);
-#endif
+                ENGINE_SOUND_UPDATE_START(s, i, rpm);
                 s->ch[i].ssa = s->eng[s->ch[i].idx].spu_addr >> 3;
                 /* Original: EngineSoundChannel in include/gt_sound.h holds adjacent short vol_l/vol_r; IDO 7.1 requires a single 32-bit lw/sw copy here. */
                 vp.vol_word = *(unsigned int *)&s->ch[i].vol_l;

@@ -1,7 +1,7 @@
 #ifndef GTOS_MENU_LIST_H
 #define GTOS_MENU_LIST_H
 
-#include "menu_list_item.h"
+#include "ui/ui_decls.h"
 
 struct MenuList {
     char count;

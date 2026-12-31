@@ -1,7 +1,7 @@
 #ifndef PAD_BINDINGS_H
 #define PAD_BINDINGS_H
 
-#include "pad_mgr.h"
+#include "input/pad_mgr.h"
 
 typedef PlayerPadBindings PadBindings;
 

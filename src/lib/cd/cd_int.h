@@ -6,7 +6,7 @@
 
 #include <sys/types.h>
 #include <libcd.h>
-#include "psx_hw.h"
+#include "hw/psx_hw.h"
 
 /* Controller commands not defined by libcd.h. */
 #define CdlReset		0x0a

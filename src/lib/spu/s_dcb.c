@@ -3,8 +3,8 @@
  */
 #include <sys/types.h>
 #include <libspu.h>
-#include "etc_int.h"
-#include "spu_int.h"
+#include "hw/etc_int.h"
+#include "hw/spu_int.h"
 
 void _SpuDataCallback(void (*func)(void))
 {

@@ -1,5 +1,5 @@
 /* Unlink and initialize a sequence instance from a SEQG header and instrument bank. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 void seq_unlink(struct GtosSequence *p)
 {

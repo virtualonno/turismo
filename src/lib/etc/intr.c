@@ -5,8 +5,8 @@
 #include <stdio.h>
 #include <setjmp.h>
 #include <libetc.h>
-#include "psx_hw.h"
-#include "etc_int.h"
+#include "hw/psx_hw.h"
+#include "hw/etc_int.h"
 
 /* not from kernel.h, whose _96_remove takes no argument: this module passes one */
 extern void _96_remove(void *);

@@ -1,7 +1,7 @@
 #ifndef GTMENU_OT_POOL_H
 #define GTMENU_OT_POOL_H
 
-#include "ordering_table.h"
+#include "graphics/ordering_table.h"
 
 struct OtPoolAllocCfg {
     int count;

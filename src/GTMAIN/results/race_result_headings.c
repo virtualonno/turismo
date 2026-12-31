@@ -1,0 +1,691 @@
+/* Fills the race-result headings: the session, the car name and the course
+   name without its "ARCADE " or "2P " prefix. */
+#include "font/font_glyph.h"
+#include "gt_config.h"
+#include "region.h"
+#include "race/game_mode.h"
+#include "gt_crt.h"
+#include "../gtmain_internal.h"
+#include <strings.h>
+#include "font/font_decls.h"
+#include "race/race_decls.h"
+#include "../gtmain_domain_decls.h"
+#include "../race_timing.h"
+#include "../race_labels.h"
+#include "../race_font.h"
+#include "../car_physics.h"
+#include "../lap_time_list.h"
+#include "../total_time.h"
+#include "../championship_stage.h"
+#include "graphics/screen_rect.h"
+#include "../gtmain_data_externs.h"
+
+
+void set_race_result_headings(int session)
+{
+    char *course_name;
+#if GT_LOCALE_JP
+    char **tab;
+#endif
+
+    course_name = (char *)course_name_by_index(current_course);
+    if (strncmp(course_name, "ARCADE ", 7) == 0) {
+        course_name += 7;
+    } else if (strncmp(course_name, "2P ", 3) == 0) {
+        course_name += 3;
+    }
+#if GT_LOCALE_WEST
+    crt_sprintf_gtos_alias((char *)g_gtmain_race_caption_labels[5].text, "%s %s", g_gtmain_ordinal_suffix_table[session], session_text);
+#else
+    tab = g_gtmain_ordinal_suffix_table;
+    crt_sprintf_gtos_alias((char *)g_gtmain_race_caption_labels[5].text, "%d%s Session", session + 1, *(session < 3 ? &tab[session] : &tab[3]));
+#endif
+    crt_strcpy((char *)g_gtmain_race_caption_labels[14].text, (const char *)car_name_by_index(g_gtmain_car0_model_id));
+    crt_strcpy((char *)g_gtmain_race_caption_labels[6].text, course_name);
+}
+
+char *set_race_title_text(const char *title)
+{
+    return crt_strcpy((char *)g_gtmain_race_caption_labels[6].text, title);
+}
+
+
+
+
+enum {
+    STATUS_BANNER_PHASE_RUNNING = 0
+};
+
+enum {
+    STATUS_BANNER_WRONG_WAY = 1,
+    STATUS_BANNER_CAUTION = 4,
+    STATUS_BANNER_PIT_IN = 5,
+    STATUS_BANNER_PIT_OUT = 6,
+    STATUS_BANNER_FINAL_LAP = 11
+};
+
+static inline int status_banner_suppressed(void)
+{
+#if GT_LOCALE_WEST
+    return g_gtmain_finish_phase != STATUS_BANNER_PHASE_RUNNING;
+#else
+    return 0;
+#endif
+}
+
+static inline void status_banner_after_draw(void)
+{
+#if GT_LOCALE_WEST
+    hide_lap_checkpoint_time();
+#endif
+}
+
+void draw_race_status_banner(int ot, int y, CarSlot *car)
+{
+    int index;
+    int color;
+
+    if (status_banner_suppressed())
+        return;
+    color = 0x808080;
+    index = -1;
+    switch (car->phys.notice) {
+    case STATUS_BANNER_WRONG_WAY:
+        color = 0x80;
+        index = 4;
+        break;
+    case STATUS_BANNER_FINAL_LAP:
+        color = 0x808080;
+        index = 5;
+        break;
+    case STATUS_BANNER_CAUTION:
+        color = 0x8080;
+        index = 6;
+        break;
+    case STATUS_BANNER_PIT_IN:
+        color = 0x8000;
+        index = 7;
+        break;
+    case STATUS_BANNER_PIT_OUT:
+        color = 0x8000;
+        index = 8;
+        break;
+    }
+    if (index >= 0) {
+        font_set_face(RACE_FONT_12);
+        font_set_tint(color);
+        font_print_string(ot, g_gtmain_track_banner_labels[index].x, y,
+                     (int)g_gtmain_track_banner_labels[index].text);
+        status_banner_after_draw();
+    }
+}
+
+#if GT_LOCALE_JP
+const char g_gtmain_decimal_format[4] = "%d";
+#endif
+
+/* Draws a car's race position: the rank (car +0x6c9, 1-based) in font 3,
+   its ordinal suffix in font 2, and the box behind them. */
+void draw_race_position(int ot, int x, int y, short *box, CarSlot *car)
+{
+    int position;
+#if GT_LOCALE_WEST
+    char *ordinal;
+    char text[2];
+
+    position = car->phys.rank;
+    if (position != 0) {
+        position -= 1;
+    }
+    ordinal = g_gtmain_ordinal_suffix_table[position];
+    text[0] = position + '1';
+    text[1] = 0;
+    font_set_tint(0x4080);
+    font_set_face(RACE_FONT_24);
+    font_print_string(ot, x + 3, y, (int)text);
+    font_set_face(RACE_FONT_12);
+    font_print_string(ot, x + 16, y + 7, (int)(ordinal + 1));
+#else
+    int suffix;
+    char text[32];
+
+    position = car->phys.rank;
+    if (position >= 4) {
+        suffix = 4;
+    } else {
+        suffix = position;
+    }
+    if (position == 0) {
+        suffix = 1;
+    }
+    font_set_tint(0x4080);
+    font_set_face(RACE_FONT_12);
+    font_print_string(ot, x + 16, y + 7, (int)g_gtmain_ordinal_suffix_table[suffix - 1]);
+    crt_sprintf_gtos_alias(text, g_gtmain_decimal_format, position);
+    font_set_face(RACE_FONT_24);
+    font_print_string(ot, x + 3, y, (int)text);
+#endif
+    draw_rect_poly((unsigned int *)ot, (unsigned int *)box, 0);
+}
+
+/* The race position box of a one-player race, and the boxes split_hud draws for each player of a
+   split-screen race. */
+#if GT_LOCALE_US
+short k_gtmain_us_hud_pos_rects[4] = { 64, 16, 98, 40 };
+short k_gtmain_us_split_hud_p2_pos_rect[4] = { 64, 16, 98, 40 };
+short k_gtmain_us_split_hud_p1_pos_rect[4] = { 64, 4, 98, 28 };
+#define HUD_POS_RECT_1P k_gtmain_us_hud_pos_rects
+#elif GT_LOCALE_EU
+short g_gtmain_eu_hud_pos_rects[4] = { 64, 8, 98, 32 };
+short g_gtmain_eu_split_p1_pos_rect[4] = { 64, 8, 98, 32 };
+short g_gtmain_eu_split_p2_pos_rect[4] = { 64, 4, 98, 28 };
+#define HUD_POS_RECT_1P g_gtmain_eu_hud_pos_rects
+#else
+static short k_gtmain_hud_pos_rect_1p[4] = { 64, 16, 98, 40 };
+short k_gtmain_split_hud_p2_pos_rect[4] = { 64, 16, 98, 40 };
+short k_gtmain_split_hud_p1_pos_rect[4] = { 64, 4, 98, 28 };
+#define HUD_POS_RECT_1P k_gtmain_hud_pos_rect_1p
+#endif
+
+static void draw_player_race_position(int ot, CarSlot *car, int unused)
+{
+    unsigned char mode;
+
+    mode = g_gtmain_active_event_kind;
+    if (mode != GAME_MODE_TIME_TRIAL && (mode != GAME_MODE_CHAMPIONSHIP || *(unsigned char *)&g_gtmain_active_stage_phase != 2)) {
+        draw_race_position(ot, 0x40, 0x10 - GTMAIN_HUD_PAL_Y_SHIFT, HUD_POS_RECT_1P, car);
+    }
+}
+
+#if GT_LOCALE_WEST
+extern char k_gtmain_hud_lap_label[];
+#else
+const char k_gtmain_hud_lap_label[4] = "LAP";
+#endif
+
+static void draw_lap_counter(int ot, int x, int y, CarSlot *car)
+{
+    char buf[32];
+    int lap = car->phys.lap;
+    int total;
+    if (lap <= 0) {
+        lap = 1;
+    }
+    total = (g_gtmain_race_lap_limit > 0) ? g_gtmain_race_lap_limit : lap;
+    if (lap > total) {
+        lap = total;
+    }
+    if (lap >= 100) {
+        lap = 99;
+    }
+    if (total >= 100) {
+        total = 99;
+    }
+    font_set_tint(16512);
+    font_set_face(RACE_FONT_8);
+#if GT_LOCALE_WEST
+    font_print_string(ot, x, y, (int)k_gtmain_hud_lap_label);
+#else
+    font_printf(ot, x, y, (char *)k_gtmain_hud_lap_label);
+#endif
+    crt_sprintf_gtos_alias(buf, "%d/%d", lap, total);
+    font_set_face(RACE_FONT_12);
+    font_print_string(ot, x, y + 9, (int)buf);
+}
+
+/* Draws the lap time banner's text on the race HUD. */
+
+void draw_lap_record_banner(int style, char *text)
+{
+    int ot;
+
+    ot = (int)g_gtmain_ot_cur_prio2_hud;
+    font_set_tint(0x80);
+#if GT_LOCALE_JP
+    font_set_face(RACE_FONT_8);
+    font_printf(ot, 0x60, 0x44, "Lap ");
+#endif
+    font_set_face(RACE_FONT_12);
+    font_printf(ot, 0x78, 0x42, text);
+}
+
+
+
+void draw_split_time_delta(char *text)
+{
+    int color = 0x808080;
+    int oppositeColor = 0x808080;
+    int sign = *text;
+    int ot = (int)g_gtmain_ot_cur_prio2_hud;
+    int oppositeSign = sign;
+
+    switch (sign) {
+    case '+':
+        color = 0x8080;
+        oppositeColor = 0x8000;
+        oppositeSign = '-';
+        break;
+    case '-':
+        color = 0x8000;
+        oppositeColor = 0x8080;
+        oppositeSign = '+';
+        break;
+    }
+    font_set_face(RACE_FONT_8);
+    font_set_tint(color);
+    if (!g_gtmain_split_screen_flag) {
+        int y = g_gtmain_finish_phase ? 106 : 82;
+        font_draw_mono_string(ot, 120, y, text);
+    } else {
+        font_draw_mono_string(ot, 120, 82, text);
+        *text = oppositeSign;
+        font_set_tint(oppositeColor);
+        font_draw_mono_string(ot, 120, 190, text);
+        *text = sign;
+    }
+}
+
+/* Blinking replay label in the lower left corner during a replay. */
+
+
+static void draw_replay_label(void)
+{
+    if (replay_mode == 1 && g_gtmain_replay_blink_counter >= 0) {
+        font_set_face(RACE_FONT_8);
+        font_set_tint(0x808080);
+#if GT_LOCALE_WEST
+        font_print_string((int)g_gtmain_ot_cur_prio2_hud, REPLAY_LABEL_X, REPLAY_LABEL_Y, (int)g_gtmain_replay_label);
+#else
+        font_draw_mono_string((int)g_gtmain_ot_cur_prio2_hud, REPLAY_LABEL_X, REPLAY_LABEL_Y, g_gtmain_replay_label);
+#endif
+    }
+}
+
+#if GT_LOCALE_US
+#define SPLIT_HUD_P2_POS_RECT k_gtmain_us_split_hud_p2_pos_rect
+#define SPLIT_HUD_P1_POS_RECT k_gtmain_us_split_hud_p1_pos_rect
+#define SPLIT_HUD_OT_CUR_PRIO2 g_gtmain_us_ot_cur_prio2_hud
+#elif GT_LOCALE_EU
+#define SPLIT_HUD_P2_POS_RECT g_gtmain_eu_split_p1_pos_rect
+#define SPLIT_HUD_P1_POS_RECT g_gtmain_eu_split_p2_pos_rect
+#define SPLIT_HUD_OT_CUR_PRIO2 g_gtmain_eu_ot_cur_prio2_hud
+#else
+#define SPLIT_HUD_P2_POS_RECT k_gtmain_split_hud_p2_pos_rect
+#define SPLIT_HUD_P1_POS_RECT k_gtmain_split_hud_p1_pos_rect
+#define SPLIT_HUD_OT_CUR_PRIO2 g_gtmain_ot_cur_prio2_hud
+#endif
+
+
+#define OFF_STEP (12 - GTMAIN_HUD_PAL_Y_SHIFT)
+#define X_BASE   (16 - GTMAIN_HUD_PAL_Y_SHIFT)
+#define OFF2_Y   (30 + GTMAIN_HUD_PAL_Y_SHIFT)
+
+void draw_split_hud(int player, struct CarSlot *car)
+{
+    int ot;
+    int off;
+    int bottom_y_offset;
+    int message_y;
+
+    off = player ? 0 : OFF_STEP;
+    ot = (int)SPLIT_HUD_OT_CUR_PRIO2 + 4;
+    bottom_y_offset = off ^ OFF_STEP;
+    message_y = 8;
+    if (player) {
+        message_y = 20;
+    }
+    draw_race_status_banner(ot, message_y, car);
+    draw_lap_counter(ot, 16, X_BASE - off, car);
+    draw_race_position(ot, 64, X_BASE - off, player ? SPLIT_HUD_P2_POS_RECT : SPLIT_HUD_P1_POS_RECT, car);
+    draw_meter(ot, 0xee, bottom_y_offset + OFF2_Y, car);
+    draw_wheel_icon((unsigned int *)ot, 16, bottom_y_offset + 72, car);
+}
+#undef SPLIT_HUD_P2_POS_RECT
+#undef SPLIT_HUD_P1_POS_RECT
+#undef SPLIT_HUD_OT_CUR_PRIO2
+#undef OFF_STEP
+#undef X_BASE
+#undef OFF2_Y
+
+static void draw_race_label_by_index(int ot, int y, int color, int index)
+{
+    font_set_face(RACE_FONT_12);
+    font_set_tint(color);
+    font_print_string(ot, g_gtmain_track_banner_labels[index].x, y, (int)g_gtmain_track_banner_labels[index].text);
+}
+
+
+void draw_caption(int ot, int y, int color, int index)
+{
+    font_set_face(RACE_FONT_24);
+    font_set_tint(color);
+    font_print_string(ot, g_gtmain_race_caption_labels[index].x, y, (int)g_gtmain_race_caption_labels[index].text);
+}
+
+void draw_race_times(int ot)
+{
+    draw_total_time(ot, 0x10, 0x30 - GTMAIN_HUD_PAL_Y_SHIFT);
+    draw_lap_time_list(ot, 0x10, 0x46 - GTMAIN_HUD_PAL_Y_SHIFT);
+    draw_total_record(ot, 0xe0, 0x10 - GTMAIN_HUD_PAL_Y_SHIFT);
+    draw_fastest_lap(ot, 0xe0, 0x26 - GTMAIN_HUD_PAL_Y_SHIFT);
+}
+
+
+typedef struct MapMarker {
+    ScreenRect outline;
+    ScreenRect fill;
+} MapMarker;
+
+static void draw_course_map(unsigned int *ot, int x, int y)
+{
+    MapMarker markers[6];
+    int i, active;
+
+    if (*(unsigned char *)&g_gtmain_hud_minimap_hide_flag == 0) {
+        x -= 16;
+        i = 0;
+        active = 0;
+        if (i < g_gtmain_active_car_count) {
+            do {
+                CarSlot *car = (CarSlot *)&g_gtmain_car_slots[i * sizeof(CarSlot)];
+                MapMarker *marker = &markers[i];
+                if (car->flags & 1) {
+                    int dx, dy, sx, sy;
+                    active++;
+                    dx = ((car->pose[0].pos.x >> 16) * 163 >> 12) + 48;
+                    sx = x + dx;
+                    dy = ((car->pose[0].pos.z >> 16) * 163 >> 12) - 48;
+                    sy = y - dy;
+                    marker->outline.x0 = sx - 2;
+                    marker->outline.y0 = sy - 2;
+                    marker->outline.x1 = sx + 1;
+                    marker->outline.y1 = sy + 1;
+                    marker->fill.x0 = sx - 1;
+                    marker->fill.y0 = sy - 1;
+                    marker->fill.x1 = sx;
+                    marker->fill.y1 = sy;
+                }
+            } while (++i < g_gtmain_active_car_count);
+        }
+        draw_rect_poly(ot, (unsigned int *)&markers[0].fill, 0xff);
+        draw_rect_poly(ot, (unsigned int *)&markers[0].outline, 0);
+        for (i = 1; i < active; i++) {
+            draw_rect_poly(ot, (unsigned int *)&markers[i].fill, 0xff00);
+        }
+        for (i = 1; i < active; i++) {
+            draw_rect_poly(ot, (unsigned int *)&markers[i].outline, 0);
+        }
+        add_sprite_prim(ot, (x & 0xffff) | ((y + 16) << 16), 0x181a1080, 0x500060, 0x808080);
+        add_tpage_prim(ot, 0x206);
+    }
+}
+
+int draw_race_hud(int ot)
+{
+    CarSlot *p = (CarSlot *)g_gtmain_car_slots;
+    draw_meter(ot, 238, 150 + GTMAIN_HUD_PAL_Y_SHIFT, p);
+    draw_race_status_banner(ot, 68, p);
+    draw_lap_counter(ot, 16, 16 - GTMAIN_HUD_PAL_Y_SHIFT, p);
+    draw_player_race_position(ot, p, 0);
+    /* Original: arcade_finish.c captures $v0 left by the draw_course_map tail call. */
+    draw_course_map((unsigned int *)ot, 16, 144);
+}
+
+/* Replay start captions: the course caption and the blinking replay label while the countdown runs. */
+
+void draw_replay_start_captions(void)
+{
+    int ot;
+
+    if (start_countdown_frames != 0 && replay_mode == 1) {
+        ot = (int)g_gtmain_ot_cur_prio2_hud;
+        font_set_face(RACE_FONT_24);
+        font_set_tint(0x808080);
+        font_print_string(ot, g_gtmain_race_caption_labels[6].x, 0x44, (int)g_gtmain_race_caption_labels[6].text);
+        if (g_gtmain_replay_blink_counter >= 0) {
+            font_print_string(ot, g_gtmain_race_caption_labels[2].x, 0x60, (int)g_gtmain_race_caption_labels[2].text);
+        }
+    }
+}
+
+/* Race HUD of the current game mode: replay label, transmission choice, the mode's own display. */
+
+static void draw_replay_label(void);
+
+void draw_mode_race_hud(void)
+{
+    int choosing;
+    unsigned char mode;
+
+    draw_replay_label();
+    choosing = g_gtmain_prestart_gear_select;
+    if (choosing != 0) {
+        draw_transmission_choice_boxes();
+    }
+    mode = g_gtmain_active_event_kind;
+    switch (mode) {
+    case GAME_MODE_ARCADE:
+        arcade_draw();
+        break;
+    case GAME_MODE_TIME_TRIAL:
+        time_attack_draw();
+        break;
+    case GAME_MODE_CHAMPIONSHIP:
+        championship_draw();
+        break;
+    case GAME_MODE_LICENSE:
+        draw_license_overlay();
+        break;
+    case GAME_MODE_SPECIAL_EVENT:
+        speed_test_draw();
+        break;
+    case GAME_MODE_2P_BATTLE:
+        draw_race_gap_banner();
+#if GT_LOCALE_WEST
+        draw_start_countdown((int)g_gtmain_ot_cur_prio2_hud, 0x6e);
+#endif
+        break;
+    }
+}
+
+
+static int start_countdown_colours[] = {0x80, 0x8080};
+static int start_countdown_blink = 0;
+
+void draw_start_countdown(int ot, int y)
+{
+    int frames;
+    int seconds;
+    int blink;
+    int colour;
+
+    frames = start_countdown_frames;
+    seconds = start_countdown_seconds;
+    if (frames != 0 && seconds < 4) {
+        font_set_face(RACE_FONT_24);
+        blink = start_countdown_blink;
+        start_countdown_blink = blink + 1;
+        colour = start_countdown_colours[blink & 1];
+        font_set_tint(colour);
+        if (seconds != 0) {
+#if GT_LOCALE_WEST
+            font_printf(ot, 0x97, y, "%d", seconds);
+#else
+            font_printf(ot, 0x97, y, (char *)g_gtmain_decimal_format, seconds);
+#endif
+        } else {
+            font_print_string(ot, g_gtmain_race_caption_labels[0].x, y, (int)g_gtmain_race_caption_labels[0].text);
+        }
+    }
+}
+
+/* Championship stage caption (Qualify, Final, Test Run) above the start countdown. */
+
+void draw_championship_start_caption(int ot, int y, int stage, int second_line)
+{
+    if (start_countdown_seconds != 0) {
+        font_set_face(RACE_FONT_24);
+        font_set_tint(0x808080);
+        if (stage == CHAMP_STAGE_QUALIFY) {
+            font_print_string(ot, g_gtmain_race_caption_labels[4].x, y, (int)g_gtmain_race_caption_labels[4].text);
+            y += 28;
+            if (second_line != 0) {
+                font_print_string(ot, g_gtmain_race_caption_labels[5].x, y, (int)g_gtmain_race_caption_labels[5].text);
+            }
+            y += 28;
+        } else if (stage == CHAMP_STAGE_FINAL) {
+            font_print_string(ot, g_gtmain_race_caption_labels[6].x, y, (int)g_gtmain_race_caption_labels[6].text);
+            y += 28;
+            if (second_line != 0) {
+                font_print_string(ot, g_gtmain_race_caption_labels[7].x, y, (int)g_gtmain_race_caption_labels[7].text);
+            }
+            y += 28;
+        } else {
+            font_print_string(ot, g_gtmain_race_caption_labels[3].x, y, (int)g_gtmain_race_caption_labels[3].text);
+            y += 28;
+            if (second_line != 0) {
+                font_print_string(ot, g_gtmain_race_caption_labels[5].x, y, (int)g_gtmain_race_caption_labels[5].text);
+            }
+            y += 28;
+        }
+        y += 16;
+    } else if (stage == CHAMP_STAGE_QUALIFY) {
+        y += 28;
+    } else {
+        y += 56;
+    }
+    draw_start_countdown(ot, y);
+}
+
+/* Race title caption (time trial, speed test) above the start countdown. */
+
+void draw_race_title_countdown(int ot, int y, int caption)
+{
+    if (caption >= 0 && start_countdown_seconds != 0) {
+        int x;
+        int text;
+
+        font_set_face(RACE_FONT_24);
+        font_set_tint(0x808080);
+        x = g_gtmain_race_caption_labels[caption].x;
+        text = (int)g_gtmain_race_caption_labels[caption].text;
+        font_print_string(ot, x, y, text);
+        y += 44;
+    } else {
+        y += 28;
+    }
+    draw_start_countdown(ot, y);
+}
+
+/* Result screen banner: a caption on a shaded band across the top of the screen. */
+
+static ScreenRect k_gtmain_result_banner_top_rect = { 0, 0, 320, RESULT_BANNER_TOP_H };
+static ScreenRect k_gtmain_result_banner_sub_rect = { 0, RESULT_BANNER_TOP_H, 320, RESULT_BANNER_SUB_H };
+
+void draw_result_banner(int ot, int caption, int shade)
+{
+    draw_caption(ot, RESULT_BANNER_CAPTION_Y, 0x808080, caption);
+    draw_rect_poly((unsigned int *)ot, (unsigned int *)&k_gtmain_result_banner_top_rect, shade);
+    draw_rect_poly((unsigned int *)ot, (unsigned int *)&k_gtmain_result_banner_sub_rect, 0);
+}
+
+/* Fill colour of the selected choice box: red and green rise and fall over 16 frames. */
+
+int choice_box_blink_color(int code)
+{
+    int blink = g_gtmain_footer_choice_blink;
+    int level = blink & 7;
+    if (blink & 8) {
+        level ^= 7;
+    }
+    level <<= 5;
+    return (code << 24) | ((level & 0xff) | ((level & 0xff) << 8));
+}
+
+
+/* box: x0, y0, x1, y1 */
+void draw_choice_box(unsigned int *ot, unsigned int fill, const char *label, short *box, int left)
+{
+    int width;
+
+    font_set_face(RACE_FONT_8);
+    font_set_tint(0x808080);
+    width = font_string_width(FONT_FACE_8, (char *)label);
+    font_print_string((int)ot, left + (box[2] - box[0] - width) / 2, box[1] + 4, (int)label);
+    draw_rect_outline(ot, box, 0x404040);
+    draw_rect_poly(ot, (unsigned int *)box, fill);
+}
+
+/* Draws the two choice boxes with the selected one blinking. */
+
+
+void draw_two_choice_boxes(unsigned int *ot, const char *left_label, const char *right_label)
+{
+    int left = choice_box_blink_color(0);
+    int right = 0;
+    if (g_gtmain_footer_choice_index != 0) {
+        int blink_color = left;
+        left = right;
+        right = blink_color;
+    }
+    draw_choice_box(ot, left, left_label, k_gtmain_footer_choice_left_rect, 64);
+    draw_choice_box(ot, right, right_label, k_gtmain_footer_choice_right_rect, 160);
+}
+
+/* Two-box choice at the foot of the race screens (replay or next, AT or MT): selection, input, backdrop. */
+
+short g_gtmain_footer_choice_index = 0;
+short g_gtmain_footer_choice_blink = 0;
+short k_gtmain_footer_choice_left_rect[4] = { 64, 209, 160, 225 };
+short k_gtmain_footer_choice_right_rect[4] = { 160, 209, 256, 225 };
+static short k_gtmain_footer_backdrop_rect[4] = { 0, 216, 320, 240 };
+short k_gtmain_transmission_left_rect[4] = { 64, 184, 160, 200 };
+short k_gtmain_transmission_right_rect[4] = { 160, 184, 256, 200 };
+
+void draw_choice_footer_bar(int ot)
+{
+    draw_rect_poly((unsigned int *)ot, (unsigned int *)k_gtmain_footer_backdrop_rect, 0);
+}
+
+void choice_box_reset(void)
+{
+    g_gtmain_footer_choice_blink = 0;
+    g_gtmain_footer_choice_index = 0;
+}
+
+int choice_box_update_input(void)
+{
+    unsigned short blink = g_gtmain_footer_choice_blink;
+    int selection = g_gtmain_footer_choice_index;
+    unsigned short buttons = *(unsigned short *)&g_gtmain_p1_pad_pressed;
+    ++blink;
+    g_gtmain_footer_choice_blink = blink;
+    if (buttons & 0x80) {
+        play_race_sfx(0);
+        g_gtmain_footer_choice_blink = 0;
+        if (--selection == -1)
+            selection = 1;
+    }
+    if (buttons & 0x20) {
+        play_race_sfx(0);
+        g_gtmain_footer_choice_blink = 0;
+        if (++selection >= 2)
+            selection = 0;
+    }
+    g_gtmain_footer_choice_index = selection;
+    if (buttons & 0x6000)
+        return (short)selection;
+    if (buttons & 0x9000)
+        return -1;
+    return -2;
+}
+
+int choice_box_confirm_pressed(void)
+{
+    return (unsigned char)((*(unsigned short *)&g_gtmain_p1_pad_pressed & 0x6000) != 0);
+}
+
+void choice_box_init_transmission(void)
+{
+    g_gtmain_footer_choice_index = g_gtmain_car0_trans_mode != 0;
+}

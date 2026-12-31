@@ -1,7 +1,7 @@
 #ifndef GTMENU_NAV_RECT_H
 #define GTMENU_NAV_RECT_H
 
-#include "page_rect.h"
+#include "menu/menu_decls.h"
 
 /* Cursor navigation: a list of 50 8-byte rects the cursor moves between,
  * and the cursor position saved with it (offsets 404 and 406). */

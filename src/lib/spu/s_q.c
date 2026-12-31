@@ -5,7 +5,7 @@
 #endif
 #include <libspu.h>
 
-#include "spu_int.h"
+#include "hw/spu_int.h"
 
 void SpuQuit(void)
 {

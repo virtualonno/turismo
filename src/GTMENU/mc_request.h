@@ -1,7 +1,7 @@
 #ifndef GTMENU_MC_REQUEST_H
 #define GTMENU_MC_REQUEST_H
 
-#include "mc_status.h"
+#include "memcard/memcard_decls.h"
 
 /* The request occupies three halfwords in the screen state. */
 typedef struct {
@@ -29,13 +29,13 @@ enum {
     MC_IO_FULL = 3
 };
 
-void mc_request_init(void *req);
-void mc_request_clear_state(void *req);
-void mc_request_queue_check(void *req, int channel);
-int mc_request_poll(void *req);
-int mc_file_exists(void *req, const char *name);
-int mc_request_read(MemoryCardRequest *mc, const char *name, void *buf, int blocks);
-int mc_request_write(MemoryCardRequest *mc, const char *name, void *buf, int blocks);
-void mc_request_finish(void *req);
+void mc_request_init(MemoryCardRequest *req);
+void mc_request_clear_state(MemoryCardRequest *req);
+void mc_request_queue_check(MemoryCardRequest *req, int channel);
+int mc_request_poll(MemoryCardRequest *req);
+int mc_file_exists(MemoryCardRequest *req, const char *name);
+int mc_request_read(MemoryCardRequest *mc, const char *name, unsigned char *buf, int blocks);
+int mc_request_write(MemoryCardRequest *mc, const char *name, unsigned char *buf, int blocks);
+void mc_request_finish(MemoryCardRequest *req);
 
 #endif

@@ -1,4 +1,4 @@
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 
 void seq_note_on(struct GtosSequence *seq, struct GtosSeqTrack *trk, int note, int vel, int dur)

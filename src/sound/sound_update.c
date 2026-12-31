@@ -1,5 +1,5 @@
 /* Per-tick SPU voice state flush: envelopes, key-offs, dirty params, key-ons, reverb. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 int g_sound_tick_count = 0;
 

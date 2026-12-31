@@ -1,8 +1,8 @@
 #ifndef GTMENU_GARAGE_SAVE_H
 #define GTMENU_GARAGE_SAVE_H
 
-#include "garage_car.h"
-#include "save_records.h"
+#include "shop/garage_car.h"
+#include "memcard/save_records.h"
 
 /* The game data as written to a memory card. On the card each car's code is
  * stored one higher than in memory. */

@@ -2,13 +2,7 @@
 #define GTMENU_CARINF_DB_H
 #include "gt_config.h"
 #include "region.h"
-#include "carinf_db_def.h"
-
-#if GT_LOCALE_WEST
-#define PART_TAIL_VAR int tail[2]
-#else
-#define PART_TAIL_VAR int tail[3]
-#endif
+#include "car/carinf_db_def.h"
 
 typedef struct RacingModPartRow {
     unsigned char pad_0[14];
@@ -45,7 +39,7 @@ typedef struct CompactPartRow {
     unsigned short car_id;
     unsigned char stage;
     int price;
-    PART_TAIL_VAR;
+    int tail[GT_PART_TAIL_COUNT];
 } CompactPartRow;
 
 typedef struct WeightReductionPartRow {
@@ -65,20 +59,20 @@ typedef struct NaTuningPartRow {
     int tail[3];
 } NaTuningPartRow;
 
-typedef struct ClutchPartRow { int before_price[3]; int price; PART_TAIL_VAR; } ClutchPartRow;
-typedef struct EngineAuxPartRow { int before_price[5]; int price; PART_TAIL_VAR; } EngineAuxPartRow;
-typedef struct TransmissionPartRow { int before_price[14]; int price; PART_TAIL_VAR; } TransmissionPartRow;
-typedef struct MufflerPartRow { int before_price[6]; int price; PART_TAIL_VAR; } MufflerPartRow;
-typedef struct TurbinePartRow { int before_price[11]; int price; PART_TAIL_VAR; } TurbinePartRow;
-typedef struct SuspensionPartRow { int before_price[15]; int price; PART_TAIL_VAR; } SuspensionPartRow;
+typedef struct ClutchPartRow { int before_price[3]; int price; int tail[GT_PART_TAIL_COUNT]; } ClutchPartRow;
+typedef struct EngineAuxPartRow { int before_price[5]; int price; int tail[GT_PART_TAIL_COUNT]; } EngineAuxPartRow;
+typedef struct TransmissionPartRow { int before_price[14]; int price; int tail[GT_PART_TAIL_COUNT]; } TransmissionPartRow;
+typedef struct MufflerPartRow { int before_price[6]; int price; int tail[GT_PART_TAIL_COUNT]; } MufflerPartRow;
+typedef struct TurbinePartRow { int before_price[11]; int price; int tail[GT_PART_TAIL_COUNT]; } TurbinePartRow;
+typedef struct SuspensionPartRow { int before_price[15]; int price; int tail[GT_PART_TAIL_COUNT]; } SuspensionPartRow;
 
-typedef struct ClutchPartRecord { unsigned char pad_0[6]; unsigned short car_id; unsigned char stage; unsigned char pad_1[3]; int price; PART_TAIL_VAR; } ClutchPartRecord;
-typedef struct ComputerPartRecord { unsigned char pad_0[16]; unsigned short car_id; unsigned char flag; int price; PART_TAIL_VAR; } ComputerPartRecord;
-typedef struct TransmissionPartRecord { unsigned char pad_0[1]; unsigned char stage; unsigned char pad_1[48]; unsigned short car_id; unsigned char pad_2[4]; int price; PART_TAIL_VAR; } TransmissionPartRecord;
-typedef struct IntercoolerPartRecord { unsigned char pad_0[16]; unsigned short car_id; unsigned char stage; int price; PART_TAIL_VAR; } IntercoolerPartRecord;
-typedef struct Part1A { unsigned char pad_0[16]; unsigned short car_id; unsigned char stage; unsigned char pad_1[5]; int price; PART_TAIL_VAR; } Part1A;
-typedef struct SuspensionPartRecord { unsigned char pad_0[54]; unsigned short car_id; unsigned char stage; unsigned char pad_1[3]; int price; PART_TAIL_VAR; } SuspensionPartRecord;
-typedef struct TurboPartRecord { unsigned char pad_0[26]; unsigned short car_id; unsigned char pad_1[15]; unsigned char stage; int price; PART_TAIL_VAR; } TurboPartRecord;
+typedef struct ClutchPartRecord { unsigned char pad_0[6]; unsigned short car_id; unsigned char stage; unsigned char pad_1[3]; int price; int tail[GT_PART_TAIL_COUNT]; } ClutchPartRecord;
+typedef struct ComputerPartRecord { unsigned char pad_0[16]; unsigned short car_id; unsigned char flag; int price; int tail[GT_PART_TAIL_COUNT]; } ComputerPartRecord;
+typedef struct TransmissionPartRecord { unsigned char pad_0[1]; unsigned char stage; unsigned char pad_1[48]; unsigned short car_id; unsigned char pad_2[4]; int price; int tail[GT_PART_TAIL_COUNT]; } TransmissionPartRecord;
+typedef struct IntercoolerPartRecord { unsigned char pad_0[16]; unsigned short car_id; unsigned char stage; int price; int tail[GT_PART_TAIL_COUNT]; } IntercoolerPartRecord;
+typedef struct Part1A { unsigned char pad_0[16]; unsigned short car_id; unsigned char stage; unsigned char pad_1[5]; int price; int tail[GT_PART_TAIL_COUNT]; } Part1A;
+typedef struct SuspensionPartRecord { unsigned char pad_0[54]; unsigned short car_id; unsigned char stage; unsigned char pad_1[3]; int price; int tail[GT_PART_TAIL_COUNT]; } SuspensionPartRecord;
+typedef struct TurboPartRecord { unsigned char pad_0[26]; unsigned short car_id; unsigned char pad_1[15]; unsigned char stage; int price; int tail[GT_PART_TAIL_COUNT]; } TurboPartRecord;
 
 typedef struct PartNameRowRacingMod {
     unsigned char before_name[0x1c];

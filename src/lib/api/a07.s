@@ -1,8 +1,8 @@
 #include <asm.h>
-#include <kernel_call.h>
+#include <hw/kernel_call.h>
 
 	.set	noreorder
 	.text
 	.globl	DeliverEvent
 DeliverEvent:
-	KERNEL_JUMP(0xb0, 7)
+	KERNEL_JUMP(176, 7)

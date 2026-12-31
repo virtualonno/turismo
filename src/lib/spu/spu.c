@@ -9,7 +9,7 @@
 #include <libapi.h>
 #include <libspu.h>
 
-#include "spu_int.h"
+#include "hw/spu_int.h"
 
 /* gSpuInitBlock's place in SPU RAM in 8-byte units (byte 0x1000), and the transfer block sizes. */
 #define SPU_INIT_BLOCK_TSA      0x0200

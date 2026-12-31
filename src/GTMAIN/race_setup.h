@@ -45,7 +45,8 @@ struct PlayerControls {
     unsigned char handbrake_fall;
     unsigned char tcs;
     unsigned char abs;
-    unsigned char pad_0[3];
+    unsigned char body_yaw_mode;
+    unsigned char pad_0[2];
 };
 
 /* Tire temperature limits: temperatures in units of 10000 (min_temperature below zero),

@@ -88,3 +88,5 @@ These archives identify the Sony Runtime Library releases whose linked modules a
 Exceptions with no matching retail SDK archive:
 - Custom 4-entry `LIBGPU:SYS` (`src/lib/gpu/sys.c`): linked in 14 of 15 executables (all except Japan `GTEND`, which links 3.7 Unix `sys.c` v1.129 with a 64-entry queue in `src/lib/gpu/sys_37.c`, `ext_37.c`, and `prim_37.c`).
 - Pre-4.2 Japanese `LIBPAD` (`src/lib/libpad/padmain.c`, `padcmd.c`, `padif.c`, `padentry.c`, `padportd.c`, `padseqd.c`, `waitrc2.c`): linked in all 5 Japanese executables (stamp `0x1a0c7350` / `0x1041ac0a`).
+
+For the four-toolchain compiler and linker forensics behind these fifteen binaries, see [building.md](building.md) and [findings/compiler-forensics-and-shiftability.md](findings/compiler-forensics-and-shiftability.md); for cross-region code and disc differences, see [history.md](history.md) and [findings/regional-revisions.md](findings/regional-revisions.md).

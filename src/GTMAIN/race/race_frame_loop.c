@@ -1,0 +1,387 @@
+#include "gt_config.h"
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "../camera_setup.h"
+#include "camera/camera_view.h"
+#include "../frame_loop.h"
+#include "race/game_mode.h"
+#include "gt_crt.h"
+#include "../lap_times.h"
+#include "../pause_menu.h"
+#include "../race_camera.h"
+#include "../race_timing.h"
+#include "../split_mode.h"
+#include "../total_time.h"
+#include "../vector_math.h"
+#include "hw/psx_hw.h"
+#include "../gtmain_internal.h"
+#include "hw/gte_inline.h"
+#include "race/race_decls.h"
+#include "render/render_decls.h"
+#include "audio/audio_decls.h"
+#include "graphics/ordering_table.h"
+#include "../gtmain_data_externs.h"
+
+void begin_split_screen_frame(void)
+{
+    int split;
+
+    split = g_gtmain_split_screen_flag;
+    if (split != 0) {
+        ot_clear_pool(0);
+        prim_buf_select(0);
+    }
+}
+
+
+void finish_race_frame(void)
+{
+    int split;
+
+    split = g_gtmain_split_screen_flag;
+    if (split != 0) {
+        ot_draw(1);
+    }
+    if (*(unsigned char *)&g_gtmain_active_event_kind == GAME_MODE_LICENSE) {
+        upload_license_preview_image();
+    }
+}
+
+
+void draw_race_overlay(int player)
+{
+    int f8;
+    int y;
+
+    f8 = g_gtmain_p1_camera_hud_hide[player * 138];
+    if (f8 == 0) {
+        draw_mode_race_hud();
+    } else {
+        draw_replay_start_captions();
+    }
+    draw_pause_menu();
+    y = 0 - (unsigned char)(g_gtmain_back_buffer_idx != 0) & 0xf0;
+    if (player != 0) {
+        y ^= 0xf0;
+    }
+    add_draw_area(g_gtmain_ot_cur_prio2_hud, y << 11, y << 10, (y + 239) << 10 | 319);
+}
+
+/* Draws the rear-view mirror: a 110x32 view looking back from the active camera, with the sky,
+   the course and the cars behind, framed by two outlines. */
+
+/* The first 0xb8 bytes of a camera, as camera_build_frustum, camera_build_view_rotation and
+   set_camera read them. */
+typedef struct MirrorCamera {
+    short viewport[60];
+    Vec3i pos;
+    unsigned char pad_6[8];
+    MATRIX mat;
+    unsigned char pad_7[12];
+} MirrorCamera;
+
+/* The render context set_camera fills; the GTE's screen offset and projection distance. */
+typedef struct MirrorView {
+    char pad_0[0x18];
+    int ofx;
+    int ofy;
+    unsigned short proj_dist;
+    short dqa;
+    int dqb;
+    short pos_shift;
+    short mat_shift;
+    int cam_pos[3];
+    SVECTOR obj_cam;
+    MATRIX cam_mat;
+    int mv_mat[5];
+    int light_mat[5];
+    int color_mat[5];
+    ScratchSubdivHead subdiv_hdr;
+    ScratchSubdivVert *subdiv_stk[25];
+    ScratchSubdivVert subdiv_v[29];
+    unsigned char pad_1[4];
+    unsigned int *ot;
+} MirrorView;
+
+struct SkyMeshScratch;
+struct CourseCtx;
+int draw_course_blocks(struct CourseCtx *work, unsigned int *table, int drawMode);
+
+static int draw_rear_view_mirror(MirrorView *view)
+{
+    MirrorCamera cam;
+    short *vp;
+    RaceCamera *base;
+    Vec3i *pos;
+    int buf_y;
+    unsigned int h;
+    int ofx;
+    int ofy;
+
+    vp = cam.viewport;
+    vp[0] = 0;
+    vp[1] = 0;
+    vp[2] = 0x6e;
+    vp[3] = 0x20;
+    vp[4] = 0x37;
+    vp[5] = 0x10;
+    vp[6] = 0x37;
+    vp[7] = 8;
+    vp[8] = 8;
+    camera_build_frustum((CameraView *)vp);
+    base = (RaceCamera *)g_gtmain_active_camera_ptr;
+    rotation_from_yxz((short *)&cam.mat, 0, -32, 0);
+    matrix_mul(&cam.mat, &cam.mat, k_gtmain_z_flip_matrix);
+    matrix_mul(&cam.mat, &base->mat, &cam.mat);
+    pos = &base->pos;
+    cam.pos.y = 0x3333;
+    cam.pos.x = 0;
+    cam.pos.z = 0x8000;
+    rotate_vector_long(&cam.pos.x, (short *)&base->mat, &cam.pos.x);
+    vector_add(&cam.pos, &cam.pos, pos);
+    camera_build_view_rotation(vp, g_gtmain_camera_view_basis);
+    set_camera(view, vp);
+    h = view->proj_dist;
+    ofx = view->ofx;
+    GTE_CTC2(26, h);
+    ofy = view->ofy;
+    GTE_CTC2(24, ofx);
+    GTE_CTC2(25, ofy);
+    buf_y = -(g_gtmain_front_buffer_idx == 0) & 0xf0;
+    add_draw_area(g_gtmain_ot_cur_prio4_mirror, buf_y << 11, buf_y << 10, (buf_y + 0xef) << 10 | 0x13f);
+    view->ot = &((unsigned int *)g_gtmain_ot_cur_prio4_mirror)[4192];
+    draw_sky_backdrop((struct SkyMeshScratch *)view);
+    draw_course_blocks(view, g_gtmain_ot_cur_prio4_mirror, 1);
+    draw_mirror_cars(view, g_gtmain_ot_cur_prio4_mirror);
+    draw_rect_outline(g_gtmain_ot_cur_prio4_mirror, g_gtmain_mirror_outer_frame_rect, 0);
+    draw_rect_outline(g_gtmain_ot_cur_prio4_mirror, g_gtmain_mirror_inner_frame_rect, 0);
+    return add_draw_area(g_gtmain_ot_cur_prio4_mirror + 0x4184, (buf_y + 14) << 11 | 0x69, (buf_y + 14) << 10 | 0x69, (buf_y + 0x2d) << 10 | 0xd6);
+}
+
+/* Race screen: draws one viewport from the active camera (sky, course, cars, smoke, rear-view
+   mirror); split 1 and 2 are the halves of the split screen, 0 the whole screen. */
+
+struct SkyMeshScratch;
+void draw_sky(struct SkyMeshScratch *ctx, int drawBuf, int view);
+
+void draw_race_viewport(int split)
+{
+    RaceCamera *cam;
+    int track_pos;
+    int view;
+    int h;
+    int ofx;
+    int ofy;
+    int mask;
+    int y;
+    int x;
+
+    cam = (RaceCamera *)g_gtmain_active_camera_ptr;
+    track_pos = cam->track_pos;
+    g_gtmain_active_vis_block_idx = track_pos;
+    set_camera(PSX_SCRATCHPAD_ADDR, cam);
+    set_depth_cue(PSX_SCRATCHPAD_ADDR, 0, 0x100, 0);
+    view = PSX_SCRATCHPAD_ADDR;
+    h = ((MirrorView *)PSX_SCRATCHPAD_ADDR)->proj_dist;
+    ofx = ((MirrorView *)PSX_SCRATCHPAD_ADDR)->ofx;
+    GTE_CTC2(26, h);
+    ofy = ((MirrorView *)PSX_SCRATCHPAD_ADDR)->ofy;
+    GTE_CTC2(24, ofx);
+    GTE_CTC2(25, ofy);
+    draw_sky(PSX_SCRATCHPAD_ADDR, g_gtmain_ot_cur_prio6_bg, split);
+    mask = draw_course_blocks(PSX_SCRATCHPAD_ADDR, g_gtmain_ot_cur_prio5_world, 0);
+    if (g_gtmain_dbg_disable_track_pass == 0) {
+        draw_course_objects(PSX_SCRATCHPAD_ADDR, mask);
+    }
+    draw_race_cars((struct RaceCarRenderPass *)view);
+    draw_smoke_particles();
+    if (split != 0) {
+        if (cam->hide_hud == 0) {
+            draw_split_hud(split - 1, cam->car);
+        }
+        y = 0 - (g_gtmain_back_buffer_idx == split - 1) & 0xf0;
+        x = y << 0xb;
+        if (split == 1) {
+            y += 0x78;
+            x = y << 0xb;
+        }
+        add_draw_area(g_gtmain_ot_cur_prio6_bg + 4, x, y << 0xa, (y + 0x77 & 0x1ff) << 0xa | 0x13f);
+    }
+    if (g_gtmain_mirror_render_enable != 0) {
+        if (camera_is_forward_bumper() != 0) {
+            draw_rear_view_mirror(view);
+        }
+    }
+}
+
+typedef struct ScenarioSetupState {
+    char pad_5[0x26];
+    char ready;
+} ScenarioSetupState;
+
+
+struct RaceCamera *camera_leading_car_preview(void);
+
+void draw_race_frame(void)
+{
+    int ready = 0;
+    RaceCamera *scenario;
+
+    switch (g_gtmain_split_screen_flag) {
+    case SPLIT_NONE:
+        g_gtmain_active_camera_ptr = (int)camera_leading_car_preview();
+        draw_race_viewport(0);
+        draw_race_overlay(0);
+        break;
+    case SPLIT_HALVES:
+        scenario = (RaceCamera *)g_gtmain_p1_camera_state + 1;
+        g_gtmain_active_camera_ptr = (int)scenario;
+        draw_race_viewport(1);
+        draw_race_overlay(1);
+        DrawSync(0);
+        ot_draw(0);
+        ot_clear_pool(1);
+        prim_buf_select(1);
+        scenario--;
+        g_gtmain_active_camera_ptr = (int)scenario;
+        draw_race_viewport(2);
+        ready = 1;
+        break;
+    case SPLIT_SHARED:
+        DrawSync(0);
+        ot_clear_pool(1);
+        prim_buf_select(1);
+#if GT_LOCALE_WEST
+        g_gtmain_active_camera_ptr = (int)camera_leading_car_preview();
+        draw_race_viewport(0);
+        draw_race_overlay(0);
+        ready = 1;
+#else
+        scenario = camera_leading_car_preview();
+        g_gtmain_active_camera_ptr = (int)scenario;
+        draw_race_viewport(0);
+        ready = 1;
+        draw_race_overlay(scenario->car->entry);
+#endif
+        break;
+    }
+    ((ScenarioSetupState *)g_gtmain_scenario_setup_ptr)->ready = ready;
+}
+
+void reset_race_timing_state(void)
+{
+    reset_total_time();
+    reset_lap_times();
+    reset_total_record();
+    reset_fastest_lap();
+    choice_box_reset();
+    reset_race_time_displays();
+}
+
+asm("\t.extern\tg_gtmain_car_param_db_buf, 4192\n");
+
+int run_race_loop(void)
+{
+    FrameLoop frame_loop;
+    int initialized = 0;
+    int result;
+    int selection;
+    unsigned char mode;
+    unsigned char flag;
+
+restart:
+    g_gtmain_scenario_setup_ptr = (int)&frame_loop;
+    crt_memset(&frame_loop, 0, sizeof(frame_loop));
+    flag = *(unsigned char *)&g_gtmain_dbg_race_loop_flag;
+    frame_loop.draw = draw_race_frame;
+    frame_loop.begin = begin_split_screen_frame;
+    frame_loop.update = race_update;
+    frame_loop.is_done = race_is_done;
+    frame_loop.after_flip = finish_race_frame;
+    frame_loop.reset_gpu = flag;
+    init_race_buffers();
+    result = 3;
+    init_race_display();
+    init_replay_header();
+    init_license_screen();
+    load_race_stage_assets();
+    reset_race_timing_state();
+    init_race_state();
+    begin_license_briefing();
+    init_race_music();
+    init_player_pads();
+    init_pause_menu();
+    center_race_labels();
+    load_smoke_textures();
+    switch (*(unsigned char *)&g_gtmain_active_event_kind) {
+    case GAME_MODE_TIME_TRIAL:
+    case GAME_MODE_SPECIAL_EVENT:
+        if (!initialized && !replay_mode && *(unsigned char *)&g_gtmain_session_settings == 2)
+            goto select;
+        break;
+    case GAME_MODE_CHAMPIONSHIP:
+        if (*(unsigned char *)&g_gtmain_active_stage_phase == 2)
+            goto select;
+        break;
+    }
+    for (;;) {
+        start_race_sound();
+        init_race_buffers();
+        init_race_display();
+        video_set_bg_color(0, 0, 0, 0);
+        video_set_vsync_interval(frame_rate_mode);
+        *(char *)&g_gtmain_session_exit_code = 0;
+        blank_display();
+        result = run_frame_loop(&frame_loop);
+        blank_display();
+        stop_race_sound();
+        stop_all_pad_vibration();
+        if (result != 5)
+            break;
+    select:
+        *(char *)&g_gtmain_pause_active = 0;
+        initialized = 1;
+        reset_loaded_course();
+        load_carinf_db((int)g_gtmain_car_param_db_buf);
+        selection = pit_menu(*(char *)&g_gtmain_pit_menu_variant);
+        {
+            enum {
+                PIT_SEL_QUIT = -1,
+                PIT_SEL_RESUME = 0,
+                PIT_SEL_RETRY = 1,
+                PIT_SEL_SETTINGS = 2
+            };
+            switch (selection) {
+            case PIT_SEL_QUIT:
+                result = 7;
+                break;
+            case PIT_SEL_RETRY:
+                result = 3;
+                break;
+            default:
+                result = 4;
+                break;
+            case PIT_SEL_RESUME:
+            case PIT_SEL_SETTINGS:
+                refresh_player_car_spec();
+                load_course(*(unsigned char *)&current_course);
+                load_car_banks();
+                reset_player_car();
+                reset_race_timing_state();
+                load_smoke_textures();
+                mode = *(unsigned char *)&g_gtmain_active_event_kind;
+                if (mode != 1 && mode != 5)
+                    continue;
+                finalize_race_session();
+                goto restart;
+            }
+        }
+        break;
+    }
+    if (result == 7)
+        championship_finish();
+    finalize_race_session();
+    commit_replay_times();
+    return result;
+}

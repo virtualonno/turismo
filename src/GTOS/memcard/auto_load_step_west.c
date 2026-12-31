@@ -1,0 +1,420 @@
+#include "font/font_glyph.h"
+#include "gt_config.h"
+#include "audio/menu_sfx.h"
+#include "ui/ui_decls.h"
+#include "../gtos_internal.h"
+#include <stdio.h>
+#include <string.h>
+#include "memory_card_state.h"
+#include "region.h"
+#include <sys/types.h>
+#include "input/menu_input.h"
+#include "ui/gt_screen_descriptor.h"
+#include "graphics/screen_rect.h"
+#include "../carcade.h"
+#include "cd/cd_decls.h"
+#include "gt_crt.h"
+#include "memcard/mc_screen_state.h"
+#include "../gtos_domain_decls.h"
+#include "../gtos_data_externs.h"
+
+#if GT_LOCALE_WEST
+
+const char k_gtos_lang_screen_empty_title_us[8] = "";
+/* Declare the full 1200-byte size of the external memory-card state block. */
+asm("\t.extern\tg_gtos_mc_op_ctx, 1200\n");
+
+enum {
+    AL_MC_STAT_BUSY = 0,
+    AL_MC_STAT_OK = 1,
+    AL_MC_STAT_ERROR = 2,
+    AL_MC_STAT_NO_CARD = 3,
+    AL_MC_STAT_NEW_CARD = 4,
+    AL_MC_STAT_UNFORMATTED = 5
+};
+
+enum {
+    AL_STAGE_INIT_SLOT = 0,
+    AL_STAGE_FIND_FILE = 1,
+    AL_STAGE_LOAD_FILE = 2,
+    AL_STAGE_FINISH = 3
+};
+
+void auto_load_poll_card(void)
+{
+    int status;
+    struct MemoryCardState *card = &g_gtos_mc_op_ctx;
+
+    mc_step();
+    status = g_mc_port_state;
+    switch (status) {
+    case AL_MC_STAT_BUSY: break;
+    case AL_MC_STAT_OK: card->status = status; break;
+    case AL_MC_STAT_ERROR: card->status = status; break;
+    case AL_MC_STAT_NO_CARD: card->status = status; break;
+    case AL_MC_STAT_NEW_CARD: card->status = status; break;
+    case AL_MC_STAT_UNFORMATTED: card->status = status; break;
+    }
+}
+
+static unsigned char autoload_timer[1];
+static unsigned char autoload_result;
+static unsigned char autoload_step[1];
+static signed char autoload_display_state;
+
+#define MC g_gtos_mc_op_ctx
+
+void auto_load_poll_card(void);
+struct DIRENTRY;
+
+int auto_load_step(void)
+{
+    int ret = 1;
+    struct MemoryCardState *mc = &g_gtos_mc_op_ctx;
+    const char *error;
+    int i;
+
+    if (autoload_timer[0]) {
+        autoload_timer[0]--;
+        return autoload_result;
+    }
+
+    switch (autoload_step[0]) {
+    case AL_STAGE_INIT_SLOT:
+        MC.port = 0;
+        mc_select_port(0);
+        mc_step();
+        autoload_step[0] = AL_STAGE_FIND_FILE;
+        MC.status = AL_MC_STAT_BUSY;
+        printf("AUTO LOAD : set slot 1\n");
+        break;
+    case AL_STAGE_FIND_FILE:
+        auto_load_poll_card();
+        switch (MC.status) {
+        case AL_MC_STAT_ERROR:
+        case AL_MC_STAT_NO_CARD:
+        case AL_MC_STAT_UNFORMATTED:
+            printf("AUTO LOAD : not OK slot 1(check).\n");
+            error = "AUTO LOAD : not OK slot 1.\n";
+            ret = 1;
+            autoload_step[0] = AL_STAGE_FINISH;
+            autoload_result = ret;
+            autoload_timer[0] = 60;
+            break;
+        case AL_MC_STAT_OK:
+            MC.num_files = mc_list_files((struct DIRENTRY *)mc->entries);
+            for (i = 0; i < mc->num_files; i++) {
+                printf("     %d : %-21.21s <%d>\n", i, mc->entries[i].name, mc->entries[i].size);
+                if (strcmp(mc->filename, mc->entries[i].name) == 0) {
+                    printf("  file found.\n");
+                    mc->blocks = (mc->entries[i].size + 8191) / 8192;
+                    autoload_step[0] = AL_STAGE_LOAD_FILE;
+                    autoload_result = 2;
+                    autoload_timer[0] = 2;
+                    ret = 2;
+                    goto done;
+                }
+            }
+            printf("AUTO LOAD : file not found.\n");
+            return 4;
+        default:
+            return ret;
+        }
+        break;
+    case AL_STAGE_LOAD_FILE:
+        auto_load_poll_card();
+        if (MC.status != AL_MC_STAT_OK) {
+            error = "AUTO LOAD : not OK slot 1(after ok).\n";
+        } else {
+            mc_clear_save_buffer();
+            printf("AUTO LOAD : loading game.\n");
+            if (mc_read_blocks(MC.port, MC.filename, mc->buf, MC.blocks) == 0) {
+                error = "AUTO LOAD : game load error.\n";
+            } else {
+                printf("AUTO LOAD : checking data.\n");
+                if (game_data_unpack((int)(mc->buf + 512)) == 0) {
+                    error = "AUTO LOAD : game data error.\n";
+                } else {
+                    printf("AUTO LOAD : ok.\n");
+                    ret = 3;
+                    apply_volume();
+                    autoload_step[0] = AL_STAGE_FINISH;
+                    autoload_result = 3;
+                    autoload_timer[0] = 60;
+                    break;
+                }
+            }
+        }
+        printf(error);
+        ret = 5;
+        autoload_step[0] = AL_STAGE_FINISH;
+        autoload_result = ret;
+        autoload_timer[0] = 60;
+        break;
+    default:
+        ret = 4;
+        break;
+    }
+done:
+    return ret;
+}
+#endif
+
+#if GT_LOCALE_WEST
+
+
+int mc_setup_auto_load(void)
+{
+    struct MemoryCardState *card = &g_gtos_mc_op_ctx;
+
+    card->buf = g_gtos_mc_save_area;
+    card->blocks = 5;
+    card->is_load = 1;
+    card->mode = MC_AUTOLOAD_MODE_GAME;
+    card->filename = SAVE_PRODUCT_CODE;
+    autoload_timer[0] = 0;
+    autoload_step[0] = 0;
+    mc_init_save_header();
+    g_gtos_mc_busy_vsync_cb = 0;
+    return 0;
+}
+#endif
+
+#if GT_LOCALE_WEST
+
+struct MenuContext;
+
+int auto_load_step(void);
+int mc_setup_auto_load(void);
+
+signed char g_gtos_lang_select_state_us[1] = { 1 };
+char g_gtos_lang_select_skip_flag = 0;
+ScreenOffset g_gtos_lang_cursor_offsets_us[6] = {
+    { 0, 0 }, { 0x00b8, 0x0029 }, { 0x00b8, 0x004b }, { 0x00b8, 0x006d }, { 0x00b8, 0x008e }, { 0x00b8, 0x00b0 }
+};
+
+enum {
+    AUTO_LOAD_DONE = 4,
+    AUTOLOAD_DISP_CHECKING = 1,
+    AUTOLOAD_DISP_LOADING = 2,
+    AUTOLOAD_DISP_LOADED = 3,
+    AUTOLOAD_DISP_FAILED = 5
+};
+
+int auto_load_update(void)
+{
+    int ret = 0;
+
+    if (((struct InputState *)g_gtos_active_menu_ctx)->active != 0) {
+        int res = auto_load_step();
+        autoload_display_state = res;
+        if (res == AUTO_LOAD_DONE) {
+            if (g_gtos_lang_select_skip_flag != 0) {
+                ret = 3;
+                menu_stack_push(&g_gtos_exit_screen);
+            } else {
+                ret = 3;
+                menu_stack_push(&g_gtos_lang_select_screen_us);
+                if ((g_gtos_lang_select_state_us[0] = g_gtos_us_selected_language) == 0) {
+                    g_gtos_lang_select_state_us[0] = 1;
+                }
+            }
+        }
+    }
+    return ret;
+}
+
+int auto_load_draw(unsigned int *ot, int x, int y, int draw_state, int fade)
+{
+    char *first;
+    char *second;
+    ScreenRect rect;
+
+    ot -= 8;
+    font_set_tint(menu_palette_color(6, fade >> 1));
+    font_set_face(FONT_FACE_12);
+    font_set_mode(0);
+    first = g_gtos_loc_str_autoload_base_us;
+    switch (autoload_display_state) {
+    case AUTOLOAD_DISP_CHECKING:
+        second = first + 143;
+        break;
+    case AUTOLOAD_DISP_FAILED:
+        second = first + 754;
+        break;
+    case AUTOLOAD_DISP_LOADING:
+        second = first + 910;
+        break;
+    case AUTOLOAD_DISP_LOADED:
+        second = first + 933;
+        break;
+    default:
+        second = k_gtos_lang_screen_empty_title_us;
+        first = second;
+        break;
+    }
+    font_print_string((int)ot, x + 160 - (font_string_width(FONT_FACE_12, first) >> 1), y + 110, (int)first);
+    font_print_string((int)ot, x + 160 - (font_string_width(FONT_FACE_12, second) >> 1), y + 134, (int)second);
+    {
+        short left = x;
+        short top = y;
+        short right = x + 319;
+        short bottom = y + 239;
+        ScreenRect corners = { left, top, right, bottom };
+        rect = corners;
+    }
+    draw_rect_poly(ot, (unsigned int *)&rect, 0);
+    return 0;
+}
+
+int auto_load_enter(void)
+{
+    mc_setup_auto_load();
+    printf("init auto load.\n");
+    return 0;
+}
+#endif
+
+
+struct GTScreenDescriptor;
+
+#if GT_LOCALE_WEST
+#if GT_LOCALE_EU
+#define LANG_SELECT_INPUT g_gtos_eu_active_input_state_ptr
+#else
+#define LANG_SELECT_INPUT g_gtos_us_active_input_state_ptr
+#endif
+
+int language_select_update(void)
+{
+    struct InputState *input = LANG_SELECT_INPUT;
+    int result;
+    unsigned short buttons;
+
+    shell_xa_poll();
+    result = 0;
+    if (input->active) {
+        buttons = input->pressed | input->repeated;
+        if (buttons & 0x6000) {
+            menu_play_sfx(MENU_SFX_SELECT);
+            result = 3;
+            menu_stack_push(&g_gtos_exit_screen);
+        } else {
+            if (buttons & 0x10) {
+                menu_play_sfx(MENU_SFX_CURSOR);
+                if (--g_gtos_lang_select_state_us[0] <= 0) {
+                    g_gtos_lang_select_state_us[0] = 5;
+                }
+            }
+            if (buttons & 0x40) {
+                menu_play_sfx(MENU_SFX_CURSOR);
+                if (++g_gtos_lang_select_state_us[0] >= 6) {
+                    g_gtos_lang_select_state_us[0] = 1;
+                }
+            }
+        }
+    }
+    return result;
+}
+#endif
+
+#if GT_LOCALE_WEST
+extern ScreenOffset g_gtos_lang_cursor_offsets_us[];
+
+int language_select_draw(unsigned int *ot, int x, int y, int fb_y, int fade)
+{
+    unsigned int *layer = ot - 8;
+    ScreenOffset *offset = &g_gtos_lang_cursor_offsets_us[g_gtos_lang_select_state_us[0]];
+    ScreenRect rect;
+    ScreenRect bounds;
+    unsigned int color;
+    int ink;
+
+    bounds.x0 = offset->x + x - 2;
+    bounds.y0 = offset->y + y - 2;
+    bounds.x1 = offset->x + x + 105;
+    color = ((fade >> 3) & 255) | (((unsigned int)fade << 6) & 0xff00) |
+            (((fade >> 3) & 255) << 16) | 0x02000000;
+    ink = fade >> 1;
+    bounds.y1 = offset->y + y + 24;
+
+    rect = bounds;
+    draw_rect_poly(layer, (unsigned int *)&rect, color);
+    add_tpage_prim(ot, 0x220);
+    draw_menu_background((int)layer, x, y, ink, ink, ink);
+    return 0;
+}
+#endif
+
+#if GT_LOCALE_WEST
+
+int language_select_enter(void)
+{
+    shell_xa_play(6);
+    return 0;
+}
+#endif
+
+/* Loads the language screen's picture and the chosen language's text from
+   the arcade archive. */
+#if GT_LOCALE_WEST
+
+struct ArchiveHeader;
+
+void language_select_load(void)
+{
+    char *file;
+    int name;
+    CarcadeIndex *index;
+    int base;
+    int path;
+    char *tim;
+    int size;
+    int entry;
+    int text_path;
+    int align;
+
+    cd_set_mode(0x80);
+    file = "arcade2.file";
+    name = crt_getenv((int)file);
+    index = (CarcadeIndex *)archive_read_header((char *)name, &base, g_gtos_eu_mc_save_area, 0x1000);
+    size = index->entries[22].unpacked_size;
+    path = crt_getenv((int)file);
+    tim = g_gtos_eu_shared_scratch_buf;
+    align = -4;
+    archive_read_entry((char *)path, (struct ArchiveHeader *)index, base, 22, tim, size + 3 & align);
+    load_tim((int *)tim, 0xff0300, -1, 0x300, -1, 1);
+    entry = (g_gtos_eu_selected_language << 1) + 11;
+    size = index->entries[entry].unpacked_size;
+    text_path = crt_getenv((int)file);
+    archive_read_entry((char *)text_path, (struct ArchiveHeader *)index, base, entry, g_gtos_localized_text_buf, size + 3 & align);
+}
+#endif
+
+#if GT_LOCALE_WEST
+struct GTScreenDescriptor g_gtos_auto_load_screen = {
+    0x200, (char *)k_gtos_lang_screen_empty_title_us, auto_load_update, auto_load_draw,
+    auto_load_enter, menu_screen_noop, 0xf
+};
+struct GTScreenDescriptor g_gtos_lang_select_screen_us = {
+    0x200, (char *)k_gtos_lang_screen_empty_title_us, language_select_update, language_select_draw,
+    language_select_enter, menu_screen_noop, 0xf
+};
+struct GTScreenDescriptor;
+struct MenuContext;
+struct GTScreenDescriptor;
+
+int language_select(int skip_language)
+{
+    g_gtos_lang_select_skip_flag = skip_language;
+    root_screen_set_child((int)&g_gtos_auto_load_screen);
+    menu_first_screen((struct MenuContext *)g_gtos_lang_select_menu_ctx_buf, &g_gtos_root_screen);
+    language_select_load();
+    music_file_init();
+    cd_pause(1);
+    menu_run();
+    cd_pause(1);
+    printf("language select : %d\n", g_gtos_lang_select_state_us[0]);
+    return g_gtos_lang_select_state_us[0];
+}
+#endif

@@ -1,5 +1,5 @@
 #include <sys/types.h>
-#include "psx_hw.h"
+#include "hw/psx_hw.h"
 #include "pad_int.h"
 #include <libapi.h>
 

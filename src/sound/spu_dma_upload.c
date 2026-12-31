@@ -1,6 +1,6 @@
 /* Copy a block of main memory into sound RAM by DMA and wait for completion. */
-#include "gt_sound.h"
-#include "spu_set_transfer_mode.h"
+#include "audio/gt_sound.h"
+#include "audio/audio_decls.h"
 
 extern long SpuIsTransferCompleted(long flag);
 extern unsigned long SpuWrite(unsigned char *addr, unsigned long size);

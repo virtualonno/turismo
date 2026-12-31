@@ -5,7 +5,7 @@
 #include <sys/types.h>
 #include <libspu.h>
 
-#include "spu_int.h"
+#include "hw/spu_int.h"
 
 extern unsigned long _spu_Fr(unsigned char *addr, unsigned long size);
 

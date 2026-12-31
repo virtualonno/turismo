@@ -1,4 +1,4 @@
-#include "psx_hw.h"
+#include "hw/psx_hw.h"
 #include <sys/types.h>
 
 #ifndef LIBPAD_PRE42

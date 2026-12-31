@@ -1,0 +1,81 @@
+#include "font/font_glyph.h"
+#include "gt_config.h"
+#include "graphics/screen_rect.h"
+#include "../gtos_internal.h"
+#include "../gtos_data_externs.h"
+
+static __inline__ void set_rect(ScreenRect *dst, short x0, short y0, short x1, short y1)
+{
+    ScreenRect t = { x0, y0, x1, y1 };
+    *dst = t;
+}
+
+static void draw_stat_bar(int ot, int bar_x, int y, int brightness, int val, int limit)
+{
+    ScreenRect r;
+    int i;
+
+    if (limit < val) {
+        val = limit;
+    }
+    for (i = 0; i < 4; i++) {
+        int x = bar_x + (i + 1) * 8;
+        set_rect(&r, x, y, x, y + 6);
+        draw_rect_poly(ot, &r, menu_gray_color((brightness * 40) / 255));
+    }
+    if (val > 0) {
+        int w = (val * 40) / 255;
+        int red = (val * brightness) / 255;
+        int blue = ((255 - val) * brightness) / 255;
+        set_rect(&r, bar_x, y, bar_x + w - 1, y + 6);
+        draw_rect_poly(ot, &r, (red & 0xff) | ((blue & 0xff) << 16));
+    }
+    set_rect(&r, bar_x, y, bar_x + 39, y + 6);
+    draw_rect_poly(ot, &r, menu_gray_color((brightness * 40) / 255));
+}
+
+static void draw_stat_bar(int, int, int, int, int, int);
+
+#if GT_LOCALE_US
+#define STAT_LABELS g_gtos_us_car_stat_labels
+#elif GT_LOCALE_EU
+#define STAT_LABELS g_gtos_eu_car_stat_labels
+#else
+#endif
+
+void draw_car_stat_bars(int ot, int stats_buf, int x, int y, int brightness, int index)
+{
+    unsigned char *stats = (unsigned char *)stats_buf + index * 4;
+    int limit;
+    int barX;
+
+    if (stats[0] < 27) {
+        stats[0]++;
+    }
+    limit = stats[0];
+    limit -= 12;
+    if (limit < 0) {
+        limit = 0;
+    }
+    limit *= 17;
+    barX = x + 75;
+    draw_stat_bar(ot, barX, y, brightness, stats[1], limit);
+    draw_stat_bar(ot, barX, y + 9, brightness, stats[2], limit);
+    draw_stat_bar(ot, barX, y + 18, brightness, stats[3], limit);
+    font_set_tint(menu_gray_color(brightness >> 2));
+    font_set_face(FONT_FACE_8);
+    font_set_mode(0);
+#if GT_LOCALE_WEST
+    {
+        int labelX = x - 2;
+        char *labels = STAT_LABELS;
+        draw_spaced_text(ot, labelX, y - 1, (int)labels, 0);
+        draw_spaced_text(ot, labelX, y + 8, (int)(labels + 14), 0);
+        draw_spaced_text(ot, labelX, y + 17, (int)(labels + 27), 0);
+    }
+#else
+    draw_spaced_text(ot, x, y - 1, (int)k_gtos_jp_car_stat_max_speed_label, 0);
+    draw_spaced_text(ot, x, y + 8, (int)k_gtos_jp_car_stat_accel_label, 0);
+    draw_spaced_text(ot, x, y + 17, (int)k_gtos_jp_car_stat_handling_label, 0);
+#endif
+}

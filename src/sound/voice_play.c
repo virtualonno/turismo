@@ -1,5 +1,5 @@
 /* Allocate a voice by priority and queue its playback parameters. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 void voice_play(signed char *handle, struct VoiceDesc *param)
 {

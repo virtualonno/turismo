@@ -1,0 +1,59 @@
+#include "../vector_math.h"
+#include "hw/gte_inline.h"
+
+int *vector_subtract(int *out, int *a, int *b)
+{
+    int ax;
+    int ay;
+    int az;
+    int bx;
+    int by;
+    int bz;
+
+    ax = a[0];
+    ay = a[1];
+    az = a[2];
+    bx = b[0];
+    by = b[1];
+    bz = b[2];
+    out[0] = ax - bx;
+    out[1] = ay - by;
+    out[2] = az - bz;
+    return out;
+}
+
+/* LZCS/LZCR gives the shift for a 13-bit magnitude. */
+int vector_scale_to_short(SVECTOR *out, const int *in)
+{
+    int x, y, z;
+    int bits, mag;
+    int shift;
+
+    x = in[0];
+    y = in[1];
+    z = in[2];
+    bits = x;
+    if (x < 0) bits = -x;
+    mag = y;
+    if (y < 0) mag = -y;
+    bits |= mag;
+    mag = z;
+    if (z < 0) mag = -z;
+    bits |= mag;
+    GTE_LZC(bits, bits);
+    shift = 19 - bits;
+    if (shift < 0) {
+        bits = -shift;
+        x <<= bits;
+        y <<= bits;
+        z <<= bits;
+    } else {
+        x >>= shift;
+        y >>= shift;
+        z >>= shift;
+    }
+    out->vx = x;
+    out->vy = y;
+    out->vz = z;
+    return shift;
+}

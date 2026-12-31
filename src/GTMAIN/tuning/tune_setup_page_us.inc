@@ -1,0 +1,188 @@
+#include "audio/menu_sfx.h"
+#include "input/player_pad.h"
+#include "../tune_setting.h"
+#include "../race_font.h"
+#include "ui/scroll_menu.h"
+
+#if GT_LOCALE_WEST
+struct SetupPage;
+int tune_setup_page(int index)
+{
+    return (int)tune_setup_pages[index];
+}
+#endif
+
+#if GT_LOCALE_US
+struct TuneSettingSelection;
+struct MenuScreen g_gtmain_us_tune_setting_screen = {
+    0x200,
+    g_gtmain_str_tune_setup_title,
+    tune_setting_input,
+    tune_setting_draw,
+    tune_setting_init,
+    menu_screen_noop,
+    9,
+};
+struct GTScreenDescriptor;
+struct GTScreenDescriptor;
+struct SetupPage;
+
+
+int tune_setup_input_us(void)
+{
+    struct CommandInput *input = (struct CommandInput *)g_gtmain_us_menu_command_input_ptr;
+    int result = 0;
+    int index;
+    int item;
+    int value;
+    unsigned char style;
+
+    struct TuneSetupMenuSelection *menu;
+    struct TuneSetupMenuState *state;
+    char *kind;
+
+    setup_load_all_pages();
+    menu_bgm_poll();
+    menu = (struct TuneSetupMenuSelection *)&tune_setting_selection;
+    if (input->active) {
+        state = (struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active;
+        if (!state->active) {
+            menu_set_fade_speed(0);
+            switch (tune_icon_menu_input((MenuCursor *)&tune_viewport_cursor, (PadState *)input->selection)) {
+            case SCROLL_MENU_CANCEL:
+                menu_play_sfx(MENU_SFX_BACK);
+                result = 1;
+                break;
+            case SCROLL_MENU_NONE:
+                if (input->pressed & 0x800) {
+                    menu_play_sfx(MENU_SFX_SLIDE);
+                    result = 6;
+                    menu_stack_replace(&g_gtmain_change_parts_screen_desc);
+                    state->active = 0;
+                    break;
+                }
+                if (!(input->pressed & 0x20))
+                    break;
+                /* fall through */
+            default:
+                menu_play_sfx(MENU_SFX_CONFIRM);
+                setup_page_reset((struct SetupPage *)tune_setup_page(tune_viewport_cursor.cursor));
+                ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->active = 1;
+                break;
+            }
+        } else {
+            menu_set_fade_speed(1);
+            kind = (char *)&tune_viewport_cursor.cursor;
+            index = setup_page_select((struct SetupPage *)tune_setup_page(*kind), (PadState *)input->selection);
+            switch (index) {
+            case SCROLL_MENU_NONE:
+                if (input->pressed & 0x800) {
+                    menu_play_sfx(MENU_SFX_SLIDE);
+                    result = 6;
+                    menu_stack_replace(&g_gtmain_change_parts_screen_desc);
+                    state->active = 0;
+                    break;
+                }
+                if (!(input->pressed & 0x80))
+                    break;
+                /* fall through */
+            case SCROLL_MENU_CANCEL:
+                menu_play_sfx(MENU_SFX_CANCEL);
+                ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->active = 0;
+                break;
+            default:
+                switch (*kind) {
+                case TUNE_SUSPENSION:
+                    g_gtmain_us_tune_setting_screen.title = k_gtmain_setup_suspension_titles[index];
+                    item = (int)tune_suspension_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = (int)tune_suspension_details[index];
+                    style = k_gtmain_setup_suspension_diagram_styles[index];
+                    value = k_gtmain_setup_suspension_slider_counts[index];
+                    break;
+                case TUNE_ENGINE:
+                    g_gtmain_us_tune_setting_screen.title = k_gtmain_setup_engine_titles[index];
+                    item = (int)tune_engine_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = (int)tune_engine_details[index];
+                    style = k_gtmain_setup_engine_diagram_styles[index];
+                    value = k_gtmain_setup_engine_slider_counts[index];
+                    break;
+                case TUNE_AERO:
+                default:
+                    g_gtmain_us_tune_setting_screen.title = k_gtmain_setup_aero_titles[index];
+                    item = (int)tune_aero_settings[index];
+                    ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->details = (int)tune_aero_details[index];
+                    style = k_gtmain_setup_aero_diagram_styles[index];
+                    value = k_gtmain_setup_aero_slider_counts[index];
+                    break;
+                }
+                ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->style = style;
+                menu->item = item;
+                menu->value = value;
+                if (value > 2)
+                    value = 2;
+                menu->capped = value;
+                ((struct TuneSetupMenuState *)&g_gtmain_us_tune_sub_active)->selection = index;
+                result = 3;
+                tune_setting_read(tune_viewport_cursor.cursor, index);
+                menu_play_sfx(MENU_SFX_SELECT);
+                menu_stack_push((struct GTScreenDescriptor *)&g_gtmain_us_tune_setting_screen);
+                break;
+            }
+        }
+    }
+    return result;
+}
+#endif
+
+/* Tune screen (North America): the setup list, the chosen page and its help line. */
+#if GT_LOCALE_US
+struct SetupPageMenu;
+
+int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)
+{
+    int half;
+    int title_color;
+    int label_id;
+    int list_y;
+    int label;
+    char *entry;
+    int selection;
+    int list_color;
+    char *state;
+    int picking;
+    char *page;
+    int in_page;
+    char page_shown;
+
+    font_set_face(RACE_FONT_8);
+    font_set_mode(0);
+    half = shade >> 1;
+    title_color = menu_palette_color(7, half);
+    font_set_tint(title_color);
+    label_id = g_gtmain_us_player_car_id;
+    list_y = y + 0x38;
+    label = car_name_by_index(label_id);
+    draw_spaced_text(ot, x + 0x18, y + 0x28, label, 0);
+    entry = (char *)&tune_viewport_cursor.cursor;
+    selection = *entry;
+    list_color = menu_gray_color(half);
+    font_set_tint(list_color);
+    font_set_face(RACE_FONT_12);
+    font_set_mode(2);
+    state = g_gtmain_us_tune_sub_active;
+    picking = *state == 0;
+    tune_icon_menu_draw(ot, entry - 13, x + 0x20, list_y, fb_y, shade, picking);
+    page = (char *)tune_setup_page(selection);
+    in_page = *state;
+    setup_page_draw(ot, page, x + 0x40, list_y, fb_y, shade, in_page);
+    page_shown = *state;
+
+    if (page_shown) {
+        tune_help_text_draw(ot, ((int **)setup_help_pages)[selection][(int)page[1]], x, y, shade);
+    } else {
+        tune_help_text_draw(ot, (int)g_gtmain_us_str_tune_setup_help, x, y, shade);
+    }
+    return 0;
+}
+#endif
+

@@ -6,7 +6,7 @@ extern int printf(const char *fmt, ...);
 
 int kanjitrans(unsigned short sjis);
 
-typedef struct {
+typedef struct KanjiRange {
     unsigned short code;
     unsigned short offset;
 } KanjiRange;

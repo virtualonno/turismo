@@ -1,0 +1,16 @@
+#include "gt_config.h"
+#include "gt_crt.h"
+#include "../gtmenu_data_externs.h"
+#if GT_LOCALE_US
+#include "../garage_save.h"
+void save_unpack_car_ids(GarageSave *save);
+
+void apply_loaded_save_us(int save_buf)
+{
+    int payload;
+
+    payload = (int)g_gtmenu_us_save_payload;
+    crt_memcpy(payload, save_buf, 0x6ba8);
+    save_unpack_car_ids((GarageSave *)payload);
+}
+#endif

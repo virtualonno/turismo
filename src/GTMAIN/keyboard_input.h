@@ -1,7 +1,7 @@
 #ifndef GTMAIN_KEYBOARD_INPUT_H
 #define GTMAIN_KEYBOARD_INPUT_H
 
-#include "keyboard.h"
+#include "input/keyboard.h"
 
 enum {
     KEYBOARD_INPUT_DONE = 0,

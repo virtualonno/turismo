@@ -5,7 +5,7 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include <libetc.h>
-#include "etc_int.h"
+#include "hw/etc_int.h"
 
 #define DMA_CALLBACK_SLOTS      8
 

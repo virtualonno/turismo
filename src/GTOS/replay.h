@@ -1,7 +1,7 @@
 #ifndef REPLAY_H
 #define REPLAY_H
 
-#include "replay_record.h"
+#include "replay/replay_decls.h"
 
 extern Replay replays[2];
 extern Replay ghost_replay;     /* replays[1] under its own symbol: a loaded ghost, or player 2's replay */

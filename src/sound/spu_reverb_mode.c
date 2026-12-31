@@ -1,5 +1,5 @@
-#include "spu_reverb.h"
-#include "gt_sound.h"
+#include "audio/spu_reverb.h"
+#include "audio/gt_sound.h"
 
 static unsigned short k_spu_reverb_base_addrs[10] = { 0xfffe, 0xfb28, 0xfc18, 0xf6f8, 0xf204, 0xea44, 0xe128, 0xcff8, 0xcff8, 0xf880 };
 

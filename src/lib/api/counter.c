@@ -6,7 +6,7 @@
 #if SDK_RELEASE >= 410
 #include <libapi.h>
 #endif
-#include "psx_hw.h"
+#include "hw/psx_hw.h"
 
 #define RCNT_MODE_BASE  (RCNT_MODE_RESET_TARGET | RCNT_MODE_REPEAT_IRQ)
 

@@ -1,0 +1,17 @@
+    int bx, by, bz;
+    x <<= 4;
+    y <<= 4;
+    z <<= 4;
+    ctx->wheel.pos[1] = y;
+    ctx->wheel.pos[0] = x;
+    ctx->wheel.pos[2] = z;
+    rotate_vector_long(ctx->wheel.pos, (int *)ctx->body.mat, ctx->wheel.pos);
+    x = ctx->wheel.pos[0];
+    y = ctx->wheel.pos[1];
+    z = ctx->wheel.pos[2];
+    bx = ctx->body.pos[0];
+    by = ctx->body.pos[1];
+    bz = ctx->body.pos[2];
+    ctx->wheel.pos[0] = bx + x;
+    ctx->wheel.pos[1] = by + y;
+    ctx->wheel.pos[2] = bz + z;

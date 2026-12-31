@@ -1,6 +1,6 @@
 ; LIBAPI A51
 	opt	c+,at-,m-
-	include	"kernel.inc"
+	include	"hw/kernel.inc"
 
 	xdef	lseek
 

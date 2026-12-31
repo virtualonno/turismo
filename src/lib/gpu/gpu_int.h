@@ -3,7 +3,7 @@
 #define _GPU_INT_H_
 
 #include <sys/types.h>
-#include "psx_hw.h"
+#include "hw/psx_hw.h"
 
 extern void GPU_cw(u_long addr);
 extern int GetGraphType(void);

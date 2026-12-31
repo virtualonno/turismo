@@ -1,0 +1,44 @@
+/* The entry: sets up the hardware and sound, plays the ending unless the state
+   handed over says otherwise, then loads the front end again. */
+
+#include "../vsync_list.h"
+#include "system/gtos_state.h"
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include <libcd.h>
+#include <libetc.h>
+#include "../gtend_internal.h"
+#include "cd/cd_decls.h"
+#include "system/system_decls.h"
+
+unsigned int g_crt_heap_buf = 0x20000;
+
+static VSyncNode g_gtend_spu_vsync_cb_node;
+
+
+int main(int argc, char **argv)
+{
+    ResetCallback();
+    CdInit();
+    sound_init();
+    pad_init();
+    ResetGraph(3);
+    InitGeom();
+    vsync_list_init(1);
+    g_gtend_spu_vsync_cb_node.fn = sound_update;
+    g_gtend_spu_vsync_cb_node.prio = -1;
+    vsync_list_add(&g_gtend_spu_vsync_cb_node);
+    gtosInit(&g_gtend_gtos_state.state);
+    if (g_gtend_gtos_state.state.ending_mode == 0) {
+        exec_gtos();
+    }
+    system_dat_load("system.dat", g_system_dat_buf, 0x4000);
+    stream_dat_locate();
+    ending_load_inst_bank();
+    music_file_locate();
+    spu_set_cd_enable(1);
+    g_gtend_cd_audio_volume = 0x7fff;
+    ending_run();
+    exec_gtos();
+}

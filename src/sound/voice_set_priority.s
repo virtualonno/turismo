@@ -13,31 +13,34 @@
 	.set	noreorder
 	.set	noat
 	.text
+	.macro	voice_set_priority_body zero=$0,at=$1,v0=$2,v1=$3,a0=$4,a1=$5,a2=$6,a3=$7,t0=$8,t1=$9,t2=$10,t3=$11,t4=$12,t5=$13,t6=$14,t7=$15,s0=$16,s1=$17,s2=$18,s3=$19,s4=$20,s5=$21,s6=$22,s7=$23,t8=$24,t9=$25,k0=$26,k1=$27,gp=$28,sp=$29,fp=$30,ra=$31
+	lb	\v0, 0(\a0)
+	lui	\a3, %hi(g_sound_voice_state)
+	bltz	\v0, .Lret
+	addiu	\a3, \a3, %lo(g_sound_voice_state)
+	sll	\at, \v0, 2
+	addu	\at, \at, \v0
+	addiu	\v1, \a3, 8
+	sll	\v0, \at, 3
+	addu	\v0, \v0, \v1
+	addiu	\t0, \zero, 1
+	lbu	\v1, 4(\v0)
+	sb	\t0, 4(\v0)
+	lw	\t0, 20(\v0)
+	nop
+	bne	\t0, \a0, .Lrestore_state
+	nop
+	sb	\a1, 3(\v0)
+.Lrestore_state:
+	jr	\ra
+	sb	\v1, 4(\v0)
+.Lret:
+	jr	\ra
+	nop
+	nop
+	nop
+	nop
+	.endm
 	.globl	voice_set_priority
 voice_set_priority:
-	lb	$2, 0($4)
-	lui	$7, %hi(g_sound_voice_state)
-	bltz	$2, .Lret
-	addiu	$7, $7, %lo(g_sound_voice_state)
-	sll	$1, $2, 2
-	addu	$1, $1, $2
-	addiu	$3, $7, 8
-	sll	$2, $1, 3
-	addu	$2, $2, $3
-	addiu	$8, $0, 1
-	lbu	$3, 4($2)
-	sb	$8, 4($2)
-	lw	$8, 20($2)
-	nop
-	bne	$8, $4, .Lrestore_state
-	nop
-	sb	$5, 3($2)
-.Lrestore_state:
-	jr	$31
-	sb	$3, 4($2)
-.Lret:
-	jr	$31
-	nop
-	nop
-	nop
-	nop
+	voice_set_priority_body

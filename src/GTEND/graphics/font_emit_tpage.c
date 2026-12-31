@@ -1,0 +1,81 @@
+#include "gt_config.h"
+#include "hw/psx_hw.h"
+#include "../gtend_internal.h"
+#include "font/font_glyph.h"
+#include "graphics/gt_render.h"
+#include "hw/psx_intrinsics.h"
+/* Links a texture page command for the font's page (halfword 5 of its state) after
+   ot, keeping GPUSTAT's dither and draw-to-display bits; returns the packet. */
+
+
+unsigned int *font_emit_tpage(unsigned short *font, unsigned int *ot)
+{
+    unsigned int gpu_stat = *(volatile unsigned int *)GPU_STATUS_ADDR;
+    unsigned int cmd = (font[5] | (gpu_stat & 0x600)) | 0xe1000000;
+    unsigned int *p = g_gtend_prim_buf_cur;
+    p[0] = 0x01000000;
+    p[1] = cmd;
+    PSX_OT_LINK_RAW(cmd, ot, (unsigned int)p << 8, p);
+    g_gtend_prim_buf_cur = p + 2;
+    return p;
+}
+
+void font_render_string(BitmapFontState *fs, unsigned int *ot, int x, int y, char *s)
+{
+    void *cur_ot;
+    GlyphPacket *p;
+    GlyphPair *glyphs;
+    unsigned int **kerns;
+    unsigned int color;
+    unsigned short clut;
+    int c;
+
+    cur_ot = font_emit_tpage(fs, ot);
+    p = (GlyphPacket *)g_gtend_prim_buf_cur;
+    glyphs = fs->glyphs;
+    kerns = fs->kerns;
+    color = fs->color;
+    clut = fs->clut;
+    c = *s;
+    while (c != 0) {
+        unsigned int w0;
+        unsigned int w1;
+        unsigned int gh;
+        int next;
+        unsigned int *row;
+        int idx;
+        int shift;
+        int kern;
+        int x1;
+        FONT_GLYPH_MASK_CODE(c);
+        w0 = glyphs[c].w0;
+        w1 = glyphs[c].w1;
+        gh = w0 >> 24;
+        if (gh != 0) {
+            unsigned int link;
+            unsigned int ot_next;
+            p->y = FONT_GLYPH_STRING_Y(y, w1);
+            p->w = (w0 >> 16) & 0xff;
+            link = (unsigned int)p << 8;
+            p->tag = 0x04000000;
+            p->color = color;
+            p->x = x;
+            p->h = gh;
+            p->uv = w0;
+            p->tpage = clut;
+            LWL_OFF(ot_next, cur_ot, 2);
+            SWL_OFF(link, cur_ot, 2);
+            SWL_OFF(ot_next, p, 2);
+            p++;
+        }
+        row = kerns[c];
+        next = *++s;
+        idx = FONT_KERN_WORD_INDEX(next);
+        shift = next & 7;
+        kern = (row[idx] >> (shift << 2)) & 0xf;
+        x1 = x + 1;
+        x = x1 + ((int)((w1 >> 16) & 0xff) - kern);
+        c = next;
+    }
+    g_gtend_prim_buf_cur = (unsigned int *)p;
+}

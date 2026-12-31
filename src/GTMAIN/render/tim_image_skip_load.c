@@ -1,0 +1,38 @@
+/* Uploads a TIM's image to VRAM at xy (x in the low half, y in the high) and returns the data after
+   it. A TIM is an id word, a flag word whose bit 3 says a CLUT block follows, then its blocks, each
+   led by its length in bytes; the CLUT is skipped. */
+#include "graphics/tim_block.h"
+#include "../gtmain_internal.h"
+#include "cd/cd_decls.h"
+#include "../gtmain_domain_decls.h"
+#include "../gtmain_data_externs.h"
+
+
+
+static unsigned char *load_tim_image_skip(unsigned char *tim, int xy)
+{
+    TimFile *file = (TimFile *)tim;
+    TimBlock *block = &file->first;
+
+    if (file->flags & TIM_HAS_CLUT)
+        block = (TimBlock *)(tim + (8 + file->first.bnum));
+    tim_upload_block(block, xy, -1);
+    return (unsigned char *)block + block->bnum;
+}
+
+
+
+
+void load_smoke_textures(void)
+{
+    unsigned char *tim;
+    int buf[2048];
+
+    gtzip_unpack(buf, (GtZip *)k_gtmain_smoke_textures_lz);
+    tim = load_tim_image_skip((unsigned char *)buf, 0x1a0);
+    tim = load_tim_image_skip(tim, 0x1a4);
+    tim = load_tim_image_skip(tim, 0x1a8);
+    load_tim_image_skip(tim, 0x1ac);
+    tim_upload_block((int)&buf[2], 0x1ff0000, -1);
+    clear_smoke_particles();
+}

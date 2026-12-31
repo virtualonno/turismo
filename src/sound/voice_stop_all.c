@@ -1,5 +1,5 @@
 /* Silence all 24 SPU voices, invalidate handles, and flush pending key-offs. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 void voice_stop_all_if_initialized(void)
 {

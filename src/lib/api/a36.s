@@ -1,5 +1,5 @@
 #include <asm.h>
-#include <kernel_call.h>
+#include <hw/kernel_call.h>
 
 	.set	noreorder
 	.text

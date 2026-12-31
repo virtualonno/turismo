@@ -1,0 +1,160 @@
+#include "gt_config.h"
+#include "../pause_menu.h"
+#include "../arcade_opponents.h"
+#include "../course_indices.h"
+#include "../replay_session_state.h"
+#include "../gtmain_internal.h"
+#include "race/game_mode.h"
+#include "../gtmain_domain_decls.h"
+#include "../gtmain_data_externs.h"
+
+
+#if GT_LOCALE_WEST
+unsigned char g_arcade_tt_pause_menu[] = { 1, PAUSE_ITEM_GHOST, 3, 0 };
+unsigned char g_gtmain_selectable_lap_counts[12] = { 1, 2, 3, 5, 7, 10, 15, 20, 30 };
+#endif
+
+
+/* Dispatches arcade submodes (6-car race, time attack, 2P split battle, hi-fi time attack) and loops through quick-menu retry/replay. */
+void run_arcade_session(void)
+{
+    GameState *session = (GameState *)g_gtmain_session_settings;
+    int menu_arg;
+    int r;
+
+    load_race_sfx_bank(0);
+    session->save.tag = g_gtmain_arcade_replay_tag;
+    current_course = session->car.id;
+    switch (session->sub) {
+    case GAME_MODE_ARCADE:
+        current_course = find_arcade_course_index(current_course);
+        g_gtmain_course_ranking_idx = arcade_course_ranking_index(current_course);
+        g_gtmain_configured_car_count = 6;
+        setup_arcade_opponents();
+        init_race_car_specs(g_gtmain_car_param_db_buf, 1, 0, 3);
+        reset_loaded_course();
+        set_race_result_headings(0);
+    retry_single_race:
+        g_gtmain_player_car_slot_meta[0] = 5;
+        reset_loaded_cars();
+        menu_arg = 1;
+        g_gtmain_race_lap_limit = 2;
+        g_gtmain_configured_car_count = 6;
+        g_gtmain_session_settings[2] = 1;
+        load_arcade_records();
+        if (race_and_replay() != 4) {
+            if (arcade_race_result() != 0) {
+                break;
+            }
+        }
+    single_race_quick_menu:
+        r = quick_menu_single_race(menu_arg);
+        if (r == -1) {
+            break;
+        }
+        if (r != 0) {
+            goto retry_single_race;
+        }
+        replay_mode = 1;
+        run_race_loop();
+        goto single_race_quick_menu;
+
+    case GAME_MODE_TIME_TRIAL:
+        current_course = find_arcade_course_index(current_course);
+        g_gtmain_course_ranking_idx = arcade_course_ranking_index(current_course);
+        g_gtmain_race_lap_limit = 2;
+        g_gtmain_configured_car_count = 1;
+        validate_ghost_replay();
+        clear_opponent_lineup();
+        init_race_car_specs(g_gtmain_car_param_db_buf, 1, 1, 3);
+        reset_loaded_course();
+        set_race_result_headings(0);
+#if GT_LOCALE_WEST
+        set_pause_menu_items(g_arcade_tt_pause_menu);
+#endif
+        load_course(current_course);
+        load_race_car_models();
+        build_car_tinted_palettes(current_course);
+        if (quick_menu_time_attack_start() == -1) {
+            break;
+        }
+    retry_time_attack:
+        init_ghost_car_spec(1);
+        g_gtmain_player_car_slot_meta[0] = 0;
+        load_time_attack_records(0);
+        menu_arg = 1;
+        if (race_and_replay() != 4) {
+            time_attack_result(0);
+        }
+    time_attack_quick_menu:
+        r = quick_menu_time_attack(menu_arg);
+        if (r == -1) {
+            break;
+        }
+        if (r != 0) {
+            goto retry_time_attack;
+        }
+        replay_mode = 1;
+        run_race_loop();
+        goto time_attack_quick_menu;
+
+    case GAME_MODE_2P_BATTLE: {
+        signed char *slots = g_gtmain_player_car_slot_meta;
+        slots[0] = 0;
+        slots[3] = 1;
+        select_2p_course();
+        g_gtmain_configured_car_count = 2;
+        g_gtmain_race_lap_limit = g_gtmain_selectable_lap_counts[g_gtmain_arcade_2p_lap_index];
+        clear_opponent_lineup();
+        init_race_car_specs(g_gtmain_car_param_db_buf, 1, 2, 3);
+        reset_loaded_course();
+        set_race_result_headings(0);
+    retry_2p_battle:
+        clear_battle_times();
+        menu_arg = 1;
+        if (race_and_replay() != 4) {
+            battle_result();
+        }
+    battle_2p_quick_menu:
+        r = quick_menu_2p_battle(menu_arg);
+        if (r == -1) {
+            break;
+        }
+        if (r != 0) {
+            goto retry_2p_battle;
+        }
+        replay_mode = 1;
+        run_race_loop();
+        goto battle_2p_quick_menu;
+    }
+    case GAME_MODE_HIFI:
+        frame_rate_mode = 1;
+        g_gtmain_session_settings[1] = 1;
+        g_gtmain_course_ranking_idx = hifi_course_ranking_index(current_course);
+        g_gtmain_race_lap_limit = 2;
+        validate_ghost_replay();
+        g_gtmain_configured_car_count = 1;
+        clear_opponent_lineup();
+        init_race_car_specs(g_gtmain_car_param_db_buf, 1, 1, 3);
+        reset_loaded_course();
+        set_race_result_headings(0);
+    retry_hifi_time_attack:
+        g_gtmain_player_car_slot_meta[0] = 0;
+        load_time_attack_records(1);
+        menu_arg = 1;
+        if (race_and_replay() != 4) {
+            time_attack_result(1);
+        }
+    hifi_time_attack_quick_menu:
+        r = quick_menu_arcade_hifi(menu_arg);
+        if (r == -1) {
+            break;
+        }
+        if (r != 0) {
+            goto retry_hifi_time_attack;
+        }
+        replay_mode = 1;
+        run_race_loop();
+        goto hifi_time_attack_quick_menu;
+    }
+}

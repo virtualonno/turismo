@@ -1,0 +1,160 @@
+#ifndef CAR_PARTS_CMD_H
+#define CAR_PARTS_CMD_H
+
+/* apply_part_commands: opcode [31:24], size or subtable [23:20],
+ * source byte offset in the part row [19:10], CarSpec byte offset [9:0]. */
+enum {
+    PART_COPY_U8 = 0,
+    PART_COPY_U16 = 1,
+    PART_COPY_U32 = 2,
+    PART_COPY_6B = 3,
+    PART_COPY_NOP = 4,
+    PART_COPY_12B = 5,
+    PART_COPY_13B = 6,
+    PART_COPY_17B = 7,
+    PART_COPY_19B = 8,
+    PART_COPY_TIRE_COMPOUND = 9,
+    PART_COPY_TIRE_LOAD = 10
+};
+
+#define PART_CMD_COPY(sz, s, d)   ((1u << 24) | ((unsigned int)(sz) << 20) | ((unsigned int)(s) << 10) | (unsigned int)(d))
+/* Scale the destination byte or halfword by the source byte's percentage. */
+#define PART_CMD_SCALE_U8(s, d)   ((2u << 24) | ((unsigned int)(s) << 10) | (unsigned int)(d))
+#define PART_CMD_SCALE_U16(s, d)  ((2u << 24) | (1u << 20) | ((unsigned int)(s) << 10) | (unsigned int)(d))
+#define PART_CMD_END              0u
+
+/* The three programs store the same command lists under different symbols. */
+#define PART_CMDS_ADJUSTMENT \
+    PART_CMD_COPY(PART_COPY_U8, 0, 0x057), \
+    PART_CMD_COPY(PART_COPY_U8, 1, 0x088), \
+    PART_CMD_COPY(PART_COPY_U8, 2, 0x089), \
+    PART_CMD_COPY(PART_COPY_12B, 3, 0x045), \
+    PART_CMD_COPY(PART_COPY_U8, 15, 0x118), \
+    PART_CMD_COPY(PART_COPY_U8, 16, 0x07c), \
+    PART_CMD_END
+
+#define PART_CMDS_BRAKES \
+    PART_CMD_COPY(PART_COPY_U8, 0, 0x060), \
+    PART_CMD_COPY(PART_COPY_U8, 1, 0x061), \
+    PART_CMD_COPY(PART_COPY_U8, 2, 0x063), \
+    PART_CMD_END
+
+#define PART_CMDS_CLUTCH \
+    PART_CMD_SCALE_U8(0, 0x02b), \
+    PART_CMD_SCALE_U8(1, 0x02c), \
+    PART_CMD_SCALE_U8(2, 0x064), \
+    PART_CMD_SCALE_U8(3, 0x065), \
+    PART_CMD_COPY(PART_COPY_U8, 4, 0x033), \
+    PART_CMD_COPY(PART_COPY_U8, 5, 0x08b), \
+    PART_CMD_END
+
+#define PART_CMDS_FLYWHEEL \
+    PART_CMD_SCALE_U8(0, 0x02b), \
+    PART_CMD_SCALE_U8(1, 0x02c), \
+    PART_CMD_SCALE_U8(2, 0x064), \
+    PART_CMD_SCALE_U8(3, 0x065), \
+    PART_CMD_END
+
+#define PART_CMDS_GEARBOX \
+    PART_CMD_COPY(PART_COPY_U8, 0, 0x02a), \
+    PART_CMD_END
+
+#define PART_CMDS_LIGHTWEIGHT \
+    PART_CMD_SCALE_U16(0, 0x05a), \
+    PART_CMD_END
+
+#define PART_CMDS_DRIVESHAFT \
+    PART_CMD_SCALE_U8(0, 0x02c), \
+    PART_CMD_SCALE_U8(1, 0x064), \
+    PART_CMD_SCALE_U8(2, 0x065), \
+    PART_CMD_END
+
+#define PART_CMDS_RACING_MOD \
+    PART_CMD_COPY(PART_COPY_U16, 0, 0x014), \
+    PART_CMD_COPY(PART_COPY_U16, 2, 0x016), \
+    PART_CMD_COPY(PART_COPY_U16, 4, 0x00c), \
+    PART_CMD_SCALE_U16(7, 0x05a), \
+    PART_CMD_COPY(PART_COPY_U8, 6, 0x062), \
+    PART_CMD_END
+
+#define PART_CMDS_SUSPENSION \
+    PART_CMD_COPY(PART_COPY_U8, 0, 0x072), \
+    PART_CMD_COPY(PART_COPY_U8, 1, 0x076), \
+    PART_CMD_COPY(PART_COPY_U8, 2, 0x074), \
+    PART_CMD_COPY(PART_COPY_U8, 3, 0x078), \
+    PART_CMD_COPY(PART_COPY_U8, 4, 0x070), \
+    PART_CMD_COPY(PART_COPY_U8, 5, 0x07e), \
+    PART_CMD_COPY(PART_COPY_U8, 6, 0x082), \
+    PART_CMD_COPY(PART_COPY_U8, 7, 0x080), \
+    PART_CMD_COPY(PART_COPY_U8, 8, 0x084), \
+    PART_CMD_COPY(PART_COPY_U8, 9, 0x07c), \
+    PART_CMD_END
+
+#define PART_CMDS_TIRES \
+    PART_CMD_COPY(PART_COPY_TIRE_COMPOUND, 0, 0x086), \
+    PART_CMD_COPY(PART_COPY_TIRE_COMPOUND, 0, 0x087), \
+    PART_CMD_COPY(PART_COPY_TIRE_LOAD, 2, 0x06a), \
+    PART_CMD_COPY(PART_COPY_TIRE_LOAD, 2, 0x06b), \
+    PART_CMD_END
+
+#define PART_CMDS_TIRE_COMPOUND \
+    PART_CMD_COPY(PART_COPY_U8, 0, 0x08c), \
+    PART_CMD_COPY(PART_COPY_U8, 1, 0x086), \
+    PART_CMD_COPY(PART_COPY_NOP, 2, 0x11a), \
+    PART_CMD_COPY(PART_COPY_NOP, 11, 0x12c), \
+    PART_CMD_COPY(PART_COPY_17B, 20, 0x08e), \
+    PART_CMD_COPY(PART_COPY_19B, 37, 0x0b0), \
+    PART_CMD_COPY(PART_COPY_19B, 56, 0x0c3), \
+    PART_CMD_COPY(PART_COPY_13B, 75, 0x0fc), \
+    PART_CMD_COPY(PART_COPY_6B, 88, 0x15e), \
+    PART_CMD_COPY(PART_COPY_6B, 94, 0x164), \
+    PART_CMD_COPY(PART_COPY_U8, 100, 0x08d), \
+    PART_CMD_COPY(PART_COPY_U8, 101, 0x087), \
+    PART_CMD_COPY(PART_COPY_NOP, 102, 0x123), \
+    PART_CMD_COPY(PART_COPY_NOP, 111, 0x135), \
+    PART_CMD_COPY(PART_COPY_17B, 120, 0x09f), \
+    PART_CMD_COPY(PART_COPY_19B, 137, 0x0d6), \
+    PART_CMD_COPY(PART_COPY_19B, 156, 0x0e9), \
+    PART_CMD_COPY(PART_COPY_13B, 175, 0x109), \
+    PART_CMD_COPY(PART_COPY_6B, 188, 0x16a), \
+    PART_CMD_COPY(PART_COPY_6B, 194, 0x170), \
+    PART_CMD_END
+
+#define PART_CMDS_TIRE_LOAD \
+    PART_CMD_COPY(PART_COPY_U8, 0, 0x06a), \
+    PART_CMD_COPY(PART_COPY_U8, 1, 0x066), \
+    PART_CMD_COPY(PART_COPY_U8, 2, 0x068), \
+    PART_CMD_COPY(PART_COPY_U8, 3, 0x06b), \
+    PART_CMD_COPY(PART_COPY_U8, 4, 0x067), \
+    PART_CMD_COPY(PART_COPY_U8, 5, 0x069), \
+    PART_CMD_END
+
+#define PART_CMDS_TURBO_BOOST \
+    PART_CMD_COPY(PART_COPY_U8, 17, 0x178), \
+    PART_CMD_COPY(PART_COPY_U8, 18, 0x179), \
+    PART_CMD_COPY(PART_COPY_U8, 19, 0x17a), \
+    PART_CMD_COPY(PART_COPY_U8, 20, 0x17b), \
+    PART_CMD_COPY(PART_COPY_U8, 21, 0x17c), \
+    PART_CMD_COPY(PART_COPY_U8, 22, 0x17d), \
+    PART_CMD_END
+
+#define PART_CMDS_TORQUE_CURVE \
+    PART_CMD_SCALE_U16(0, 0x13e), \
+    PART_CMD_SCALE_U16(1, 0x140), \
+    PART_CMD_SCALE_U16(2, 0x142), \
+    PART_CMD_SCALE_U16(3, 0x144), \
+    PART_CMD_SCALE_U16(4, 0x146), \
+    PART_CMD_SCALE_U16(5, 0x148), \
+    PART_CMD_SCALE_U16(6, 0x14a), \
+    PART_CMD_SCALE_U16(7, 0x14c), \
+    PART_CMD_SCALE_U16(8, 0x14e), \
+    PART_CMD_SCALE_U16(9, 0x150), \
+    PART_CMD_SCALE_U16(10, 0x152), \
+    PART_CMD_SCALE_U16(11, 0x154), \
+    PART_CMD_SCALE_U16(12, 0x156), \
+    PART_CMD_SCALE_U16(13, 0x158), \
+    PART_CMD_SCALE_U16(14, 0x15a), \
+    PART_CMD_SCALE_U16(15, 0x15c), \
+    PART_CMD_END
+
+#endif

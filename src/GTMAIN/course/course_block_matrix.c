@@ -1,0 +1,208 @@
+#include <sys/types.h>
+#include <libgte.h>
+#include "graphics/gt_render.h"
+
+#define COURSE_CELL_LOW_MASK 0xfffff /* low 20 bits: position within a course cell */
+
+#define GTE_SET_V0_XY_Z(xy, z) { \
+    GTE_MTC2(0, xy); \
+    GTE_MTC2(1, z); \
+}
+
+#define GTE_CTC2_SYNC(reg, val) GTE_CTC2_NR(reg, val)
+
+typedef struct CourseBlockCam {
+    char pad_0[0x28];
+    short scale;
+    short shift;
+    int x, y, z;
+    SVECTOR org;
+    MATRIX m;
+    MATRIX sm;
+    int light_tail[2];
+    int color_mat[5];
+    ScratchSubdivHead subdiv_hdr;
+    ScratchSubdivVert *subdiv_stk[25];
+    ScratchSubdivVert subdiv_v[35];
+    MATRIX lm;
+    long lv[3];
+} CourseBlockCam;
+
+typedef struct CourseBlockTarget {
+    char pad_2[0x2c];
+    int w;
+    int x, y, z;
+} CourseBlockTarget;
+
+void setup_course_block_matrix(CourseBlockCam *c, CourseBlockTarget *t)
+{
+    int tx, ty, tz;
+    int cx, cy, cz;
+    int fz, fy, fx;
+    int dx, dy, dz;
+    unsigned long long d;
+    long long sx, sy, sz, sw;
+    unsigned long long lim;
+    int n, s;
+    MATRIX *lm;
+    volatile long *lt;
+    long *lv;
+    long *tr;
+    SVECTOR *org;
+    MATRIX *m;
+    MATRIX *sm;
+    const volatile int *light;
+    const int *view;
+    int light_mat_even, light_mat_odd;
+    int view_mat_even, view_mat_odd;
+    int b0, b1, b2;
+    int e0, e1, e2;
+    int l0, l1, l2;
+    int q0, q1, q2;
+    int k2, k3, k4, k5, k7, k8;
+    int origin_x, origin_y, origin_z;
+    int u0, u1, u2;
+
+    tx = t->x;
+    n = 0;
+    cx = c->x;
+    lm = &c->lm;
+    lt = c->lm.t;
+    sx = (long long)(tx - cx) * (tx - cx);
+    ty = t->y;
+    cy = c->y;
+    sy = (long long)(ty - cy) * (ty - cy);
+    tz = t->z;
+    cz = c->z;
+    sz = (long long)(tz - cz) * (tz - cz);
+    sw = (long long)t->w * t->w;
+    d = sx + sy + sz + sw;
+    lv = c->lv;
+    tr = c->m.t;
+    org = &c->org;
+    m = &c->m;
+    sm = &c->sm;
+    lim = 0x400000000000ULL;
+    while (d > lim) {
+        d >>= 2;
+        n++;
+    }
+    c->scale = 5 - n;
+    s = n + 8;
+    c->shift = n;
+    /* kept: anchor s = n + 8 ahead of row 0 in gcc-2.7.2 backward sched2 */
+    __asm__ ("" : "=r"(lm) : "0"(lm), "r"(s));
+    q0 = lm->m[0][0] >> n;
+    q1 = lm->m[0][1] >> n;
+    sm->m[0][0] = q0;
+    k2 = lm->m[0][2] >> n;
+    /* kept: gcc-2.7.2 backward sched2 prioritizes aliasing sh->lh->srav (3) over sh (2) */
+    __asm__ ("" : "=r"(q1) : "0"(q1), "r"(k2));
+    sm->m[0][1] = q1;
+    sm->m[0][2] = k2;
+    k4 = lm->m[1][1] >> n;
+    k3 = lm->m[1][0] >> n;
+    sm->m[1][0] = k3;
+    k5 = lm->m[1][2] >> n;
+    /* kept: same backward sched2 priority inversion on row 1 */
+    __asm__ ("" : "=r"(k4) : "0"(k4), "r"(k5));
+    sm->m[1][1] = k4;
+    sm->m[1][2] = k5;
+    q2 = lm->m[2][0] >> n;
+    /* kept: origin mask has priority 1 vs q2 shift priority 6 in backward sched2 */
+    __asm__ volatile ("");
+    /* Split target position into cell-origin offset and in-cell sub-coordinate (>> 8). */
+    origin_x = (cx - (tx & ~COURSE_CELL_LOW_MASK)) >> s;
+    origin_y = (cz - (tz & ~COURSE_CELL_LOW_MASK)) >> s;
+    origin_z = ty & ~COURSE_CELL_LOW_MASK;
+    origin_z = (cy - origin_z) >> s;
+    fx = (tx & COURSE_CELL_LOW_MASK) >> 8;
+    fy = (ty & COURSE_CELL_LOW_MASK) >> 8;
+    fz = (tz & COURSE_CELL_LOW_MASK) >> 8;
+    k7 = lm->m[2][1] >> n;
+    sm->m[2][0] = q2;
+    k8 = lm->m[2][2] >> n;
+    sm->m[2][1] = k7;
+    sm->m[2][2] = k8;
+    org->vx = origin_x;
+    org->vy = origin_y;
+    org->vz = origin_z;
+    {
+        int *rm = (int *)sm;
+        int w0, w1;
+        w0 = rm[0];
+        w1 = rm[1];
+        GTE_CTC2_MEM(0, w0);
+        w0 = rm[2];
+        GTE_CTC2(1, w1);
+        w1 = rm[3];
+        GTE_CTC2(2, w0);
+        w0 = rm[4];
+        GTE_CTC2(3, w1);
+        GTE_CTC2(4, w0);
+    }
+    GTE_SET_V0_XY_Z((fx & 0xffff) | (fz << 16), fy);
+    u0 = lt[0];
+    u1 = lt[1];
+    light = (int *)lm;
+    GTE_RTV0();
+    dx = (tx - u0) >> 20;
+    dy = (ty - u1) >> 20;
+    u2 = lt[2];
+    light_mat_even = light[0];
+    dz = (tz - u2) >> 20;
+    light_mat_odd = light[1];
+    GTE_CTC2(8, light_mat_even);
+    light_mat_even = light[2];
+    GTE_CTC2(9, light_mat_odd);
+    light_mat_odd = light[3];
+    GTE_CTC2(10, light_mat_even);
+    light_mat_even = light[4];
+    GTE_CTC2(11, light_mat_odd);
+    GTE_CTC2_SYNC(12, light_mat_even);
+    GTE_MFC2(25, e0);
+    GTE_MFC2(26, e1);
+    GTE_MFC2(27, e2);
+    view = (const int *)m;
+    l0 = lv[0];
+    l1 = lv[1];
+    GTE_LLV0();
+    view_mat_even = view[0];
+    l2 = lv[2];
+    view_mat_odd = view[1];
+    GTE_CTC2_MEM(16, view_mat_even);
+    view_mat_even = view[2];
+    GTE_CTC2(17, view_mat_odd);
+    view_mat_odd = view[3];
+    GTE_CTC2(18, view_mat_even);
+    view_mat_even = view[4];
+    GTE_CTC2(19, view_mat_odd);
+    GTE_CTC2_SYNC(20, view_mat_even);
+    GTE_MFC2(25, b0);
+    GTE_MFC2(26, b1);
+    GTE_MFC2(27, b2);
+    GTE_SET_V0_XY_Z((dx & 0xffff) | (dy << 16), dz);
+    /* kept: balance local-alloc qty_compare_1 weights for b0/b1/l0/l1/l2/b2 */
+    __asm__ ("" : : "r"(b0), "r"(b1));
+    b0 >>= n;
+    b1 >>= n;
+    GTE_LCV0_SF0();
+    b2 >>= n;
+    fx = b0 - e0;
+    fy = b1 - e1;
+    fz = b2 - e2;
+    GTE_MFC2_3_PLAIN(25, dx, 26, dy, 27, dz);
+    l0 = (dx - l0) >> n;
+    l1 = (dy - l1) >> n;
+    l0 += fx;
+    l1 = fy - l1;
+    l2 = ((dz - l2) >> n) + fz;
+    GTE_CTC2(5, l0);
+    GTE_CTC2(6, l1);
+    GTE_CTC2(7, l2);
+    /* kept: balance local-alloc qty_compare_1 weights for l0/l1 vs l2/b2 */
+    __asm__ ("" : : "r"(l0), "r"(l1), "r"(l1), "r"(l1));
+    tr[0] = l0;
+    tr[1] = l1;
+    tr[2] = l2;
+}

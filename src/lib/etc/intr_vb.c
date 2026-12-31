@@ -3,7 +3,7 @@
  */
 #include <sys/types.h>
 #include <libetc.h>
-#include "etc_int.h"
+#include "hw/etc_int.h"
 
 #define VSYNC_CALLBACK_MAX      8
 #define RCNT1_MODE_HBLANK_VSYNC (RCNT_MODE_EXT_CLOCK | RCNT_MODE_SYNC_WAIT_VBLANK | RCNT_MODE_SYNC_ENABLE)

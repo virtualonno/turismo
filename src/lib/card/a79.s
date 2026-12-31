@@ -1,6 +1,6 @@
 ; LIBCARD A79
 	opt	c+,at-,m-
-	include	"kernel.inc"
+	include	"hw/kernel.inc"
 
 	xdef	_card_read
 

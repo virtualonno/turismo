@@ -1,6 +1,6 @@
 ; LIBC C24
 	opt	c+,at-,m-
-	include	"kernel.inc"
+	include	"hw/kernel.inc"
 
 	xdef	strncmp
 

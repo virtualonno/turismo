@@ -4,9 +4,9 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "camera_view.h"
-#include "gt_render.h"
-#include "gt_mesh_render.h"
+#include "camera/camera_view.h"
+#include "graphics/gt_render.h"
+#include "render/gt_mesh_render.h"
 
 /* Packed PlayStation GPU packet views over <libgpu.h> POLY_* structures
  * for 32-bit GTE/UV word stores and 8-bit DMA tag length writes. */
@@ -123,9 +123,9 @@ typedef struct {
 
 typedef struct {
     SVECTOR *verts;                /* 0 */
-    void *polys;                   /* 4 */
+    char *polys;                   /* 4 */
     unsigned char pad_3[32];  /* 8..39 */
-    void *flares;                  /* 40 */
+    char *flares;                  /* 40 */
     unsigned char pad_4[4];     /* 44 */
     unsigned short n_f3;           /* 48 */
     unsigned short n_f4;           /* 50 */
@@ -217,9 +217,9 @@ typedef struct {
         } h;
     } clip_tex;                      /* 164 */
     unsigned int *clip_ot;           /* 168 */
-    void *clip_pkt;                  /* 172 */
-    void *subdiv_last;               /* 176 */
-    void *clip_pkt_out;              /* 180 */
+    char *clip_pkt;                  /* 172 */
+    char *subdiv_last;               /* 176 */
+    char *clip_pkt_out;              /* 180 */
     union {
         short clip_nverts;
         int subdiv_thresh;
@@ -243,8 +243,8 @@ typedef struct {
     unsigned short *fog_lut;         /* 940 */
     CourseTexEntry *tex_table;       /* 944 */
     unsigned int *ot;                /* 948 */
-    void *pkt;                       /* 952 */
-    void *poly_ptr;                  /* 956 */
+    char *pkt;                       /* 952 */
+    char *poly_ptr;                  /* 956 */
     SVECTOR *save_v0;                /* 960 */
     SVECTOR *save_v1;                /* 964 */
     SVECTOR *save_v2;                /* 968 */
@@ -257,7 +257,7 @@ typedef struct {
 struct CourseBlockCam;
 struct CourseBlockTarget;
 void setup_course_block_matrix(struct CourseBlockCam *c, struct CourseBlockTarget *t);
-int draw_course_light_flares(CourseBlockRenderCtx *ctx, void *poly_ptr, int count);
+int draw_course_light_flares(CourseBlockRenderCtx *ctx, char *poly_ptr, int count);
 void draw_course_block_lod(CourseBlockRenderCtx *ctx, CourseBlock *block);
 
 #define COURSE_LD_G3_RGB_DP(p_rec, c0, dp) __asm__ volatile ( \

@@ -1,0 +1,38 @@
+#include "../race_font.h"
+
+#if GT_LOCALE_EU
+struct TuneViewportCursor;
+
+struct TuneIconScrollMenu;
+struct SetupPageMenu;
+
+int tune_screen_draw(int ot, int x, int y, int fb_y, int shade)
+{
+    int half;
+    int list_y;
+    char *entry;
+    int selection;
+    char *page;
+
+    font_set_face(RACE_FONT_8);
+    font_set_mode(0);
+    half = shade >> 1;
+    font_set_tint(menu_palette_color(7, half));
+    list_y = y + 0x38;
+    draw_spaced_text(ot, x + 0x18, y + 0x28, car_name_by_index(g_gtmain_eu_player_car_id), 0);
+    entry = (char *)&tune_viewport_cursor + 13;
+    selection = *entry;
+    font_set_tint(menu_gray_color(half));
+    font_set_face(RACE_FONT_12);
+    font_set_mode(2);
+    tune_icon_menu_draw(ot, entry - 13, x + 0x20, list_y, fb_y, shade, !g_gtmain_eu_tune_sub_active[0]);
+    page = (char *)tune_setup_page(selection);
+    setup_page_draw(ot, page, x + 0x40, list_y, fb_y, shade, g_gtmain_eu_tune_sub_active[0]);
+    if (g_gtmain_eu_tune_sub_active[0]) {
+        tune_help_text_draw(ot, (int)((char **)setup_help_pages[selection])[(int)page[1]], x, y, shade);
+    } else {
+        tune_help_text_draw(ot, (int)g_gtmain_eu_str_tune_setup_help, x, y, shade);
+    }
+    return 0;
+}
+#endif

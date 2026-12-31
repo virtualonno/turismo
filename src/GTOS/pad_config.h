@@ -1,7 +1,7 @@
 #ifndef GTOS_PAD_CONFIG_H
 #define GTOS_PAD_CONFIG_H
 
-#include "pad_action_rear_view.h"
+#include "input/input_decls.h"
 #include "pad_bind_actions.h"
 
 /* Pad types a configuration holds bindings for. */

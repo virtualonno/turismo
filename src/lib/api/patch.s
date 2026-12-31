@@ -1,8 +1,8 @@
 ; _patch_pad: keeps ChangeClearPAD's B0 entry + $884 and + $894, which EnablePAD and DisablePAD jump to,
 ; and writes zero to the eleven words from its entry + $594.
 	opt	c+
-#include <hilo.h>
-#include <kernel_call.h>
+#include <hw/hilo.h>
+#include <hw/kernel_call.h>
 
 	xref	EnterCriticalSection
 	xref	FlushCache
@@ -56,7 +56,9 @@ _patch_pad:
 	bne	t1,zero,.clear
 	nop
 #else
-	KCALL	$b0,GetB0Table
+	addiu	t2,zero,$b0
+	jalr	ra,t2
+	addiu	t1,zero,GetB0Table
 	lw	v0,B0TBL_CHANGECLEARPAD(v0)
 	opt	m-
 	lui	at,HI(enable_pad)

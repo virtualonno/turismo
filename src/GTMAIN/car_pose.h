@@ -3,7 +3,7 @@
 
 /* A body's pose as the physics keeps it and as the renderer draws it. */
 #include "vector_math.h"
-#include "car_model_render.h"
+#include "car/car_model_render.h"
 
 /* Physics coordinates put height in the third component; v holds three 4.12 axes. */
 typedef struct {

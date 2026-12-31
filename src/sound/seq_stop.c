@@ -1,5 +1,5 @@
 /* Remove a sequence from the active sequencer list and release its voice slots. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 void seq_stop(struct GtosSequence *s)
 {

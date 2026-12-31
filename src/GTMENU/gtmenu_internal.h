@@ -1,6 +1,16 @@
 #ifndef GTMENU_INTERNAL_H
 #define GTMENU_INTERNAL_H
 
+#include "menu_event.h"
+#include "nav_rect.h"
+#include "name_value.h"
+#include "car/wheel_mesh.h"
+#include "font/kanji_glyph_cache.h"
+#include "camera/camera_view.h"
+#include "car_db.h"
+#include "font/font_glyph.h"
+#include "trade_state.h"
+
 typedef struct {
     unsigned short uv[2];
     unsigned short clut[2];
@@ -38,12 +48,6 @@ struct MenuCarRequest {
     char *entry;
 };
 
-#include "menu_event.h"
-#include "nav_rect.h"
-#include "name_value.h"
-#include "wheel_mesh.h"
-#include "kanji_glyph_cache.h"
-#include "camera_view.h"
 
 struct PageLinkRectNode {
     unsigned char pad_2[4];
@@ -88,9 +92,6 @@ typedef struct DepthCueContext {
     int dqb;
 } DepthCueContext;
 
-#include "car_db.h"
-#include "font_glyph.h"
-#include "trade_state.h"
 
 enum {
     DISP_OT_FRONT = 0,
@@ -221,7 +222,7 @@ extern signed char g_gtmenu_part_preview_livery_idx;
 extern signed char g_gtmenu_part_unavailable;
 extern char *g_gpu_pkt_bases[2];
 extern int g_gpu_pkt_pool_size;
-extern void *g_gpu_pkt_ptr;
+extern char *g_gpu_pkt_ptr;
 extern unsigned short g_gtmenu_prev_page_id;
 extern int g_gtmenu_race_info_page_id;
 extern int g_gtmenu_race_info_prev_handler;
@@ -304,8 +305,8 @@ int buy_part(void);
 void camera_build_view_rotation(void *camera, void *basis);
 int car_code_command(char *text);
 int car_db_get_base(void);
-void *car_db_get_entry(int id);
-void *car_file_load_entry(int index, void *dst, int max_size);
+unsigned char *car_db_get_entry(int id);
+unsigned char *car_file_load_entry(int index, unsigned char *dst, int max_size);
 void car_file_open(int buf, int size);
 int car_file_path(void);
 void car_file_set_base(int second_set);
@@ -352,18 +353,18 @@ void carinfo_select_garage_car(void);
 void carwash_close(void);
 int carwash_command(void);
 void carwash_open(void);
-void cd_begin_read_sectors(void *dst, int sector, int size);
+void cd_begin_read_sectors(unsigned char *dst, int sector, int size);
 int cd_check_disc_ready(void);
 int cd_handle_error_boot(int intr, int status);
 void cd_idle_sync_cb(unsigned char intr, int *result);
 int cd_is_idle_gtmenu(void);
-void *cd_load_file(char *path, void *buf, unsigned int size, unsigned int out_len);
-void *cd_load_file_retry(char *path, void *buf, unsigned int size, unsigned int out_len);
+unsigned char *cd_load_file(char *path, unsigned char *buf, unsigned int size, unsigned int out_len);
+unsigned char *cd_load_file_retry(char *path, unsigned char *buf, unsigned int size, unsigned int out_len);
 void cd_load_retry_hook(void);
 void cd_on_lid_open(void);
 void cd_pause_stream(void);
 int cd_read_lz_stream(unsigned char *dst, unsigned int offset, unsigned int src_len, unsigned int out_len);
-int cd_read_sync(void *buf, int lba, unsigned int size);
+int cd_read_sync(unsigned char *buf, int lba, unsigned int size);
 int cd_seek_current_sector(void);
 int cd_set_idle_callbacks(void);
 int cd_set_read_buffer(char *dst_buf, int byte_len);
@@ -385,7 +386,7 @@ void cursor_history_set(int slot, int name, int x, int y);
 void cursor_move_to_rect(int idx);
 int cursor_navigate_dir_gtmenu(int direction);
 void cursor_restore_bg(unsigned int *ot, int x, int y, int field);
-void cursor_save_bg(void *ot, int x, int y, int field);
+void cursor_save_bg(unsigned int *ot, int x, int y, int field);
 int cursor_snap_nearest_rect(int x, int y);
 void cursor_update_glide(void);
 int darken_box(int ot, int box, int level);
@@ -408,7 +409,7 @@ void disp_swap_buffers(int mode);
 void disp_wait_vsync(void);
 int dispatch_menu_command(void);
 int dispatch_race_command(char *cmd);
-void draw_background_sprite(void *ot, int tpage, unsigned int xy, unsigned int wh);
+void draw_background_sprite(unsigned int *ot, int tpage, unsigned int xy, unsigned int wh);
 void draw_background_tiles(int unused, short y_off);
 void draw_choice_pair(int unused, int selected, int ot, int box1, int box2, int label1, int label2, int pulse_tick);
 unsigned char *draw_convex_poly_f(unsigned int *ot, unsigned int *points, int count, unsigned int color);
@@ -417,15 +418,15 @@ void draw_end_screen_strips(unsigned int *ot, int xy, unsigned int uv, int tpage
 void draw_event_trophies(int ot);
 void draw_kanji_text(int ot, short x, short y, unsigned int color, int small, unsigned char *text);
 void draw_menu_icon(int ot, int x, int y, int icon);
-void draw_outlined_glyph(unsigned short code, void *ot, unsigned int size, int blend);
+void draw_outlined_glyph(unsigned short code, unsigned int *ot, unsigned int size, int blend);
 void draw_pulsing_sprite(int ot, int x, int y);
-void *draw_rect_outline(void *ot, const void *rect, unsigned int color);
+unsigned int *draw_rect_outline(unsigned int *ot, const void *rect, unsigned int color);
 void draw_scroll_list_node(int ot, struct PageWidget *widget);
 void draw_shop_part_info(int ot);
 void draw_text_in_box(int ot, struct MenuBounds *box, int color, char *text);
-void *emit_draw_area_prim(unsigned int *ot, unsigned int offset, unsigned int top_left, unsigned int bottom_right);
-void *emit_sprt_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
-void *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
+unsigned int *emit_draw_area_prim(unsigned int *ot, unsigned int offset, unsigned int top_left, unsigned int bottom_right);
+unsigned int *emit_sprt_prim(unsigned int *ot, unsigned int xy0, unsigned int uv0, unsigned int wh, unsigned int rgb0);
+unsigned int *emit_tpage_prim(unsigned int *ot, unsigned short tpage);
 void end_image_wrap(void);
 void end_screen_draw(int ot);
 int end_screen_is_done(void);
@@ -437,7 +438,7 @@ int find_carcode_index(int code);
 int find_link_area_group(int group_name);
 int fixed_asin(short x);
 int fixed_atan2(int x, int y);
-void font_print_amount(void *ot, int x, int y, int align, long long amount);
+void font_print_amount(unsigned int *ot, int x, int y, int align, long long amount);
 void free_link_areas(struct LinkAreaGroup *group);
 void free_page_anchors(void);
 void free_page_node(int node);
@@ -458,7 +459,7 @@ int get_car_color_count_gtmenu(int car_index);
 int get_car_color_table(int car_idx);
 int get_car_preview_ot_us(void);
 int get_carcode_count(void);
-void *get_carcode_entry(int index);
+unsigned char *get_carcode_entry(int index);
 char *carinf_filename(void);
 int carinf_size(void);
 int get_default_cursor_rect_list_eu(void);
@@ -471,13 +472,13 @@ int get_power_after_part(void);
 int get_power_before_part(void);
 void glyph_cache_flush(struct MenuGlyphCache *cache);
 void glyph_cache_set_rect(MenuGlyphCache *cache, GlyphVramRect *rect);
-void gte_set_rot_neg_y(void *m);
+void gte_set_rot_neg_y(unsigned int *m);
 void gtmenu_cleanup(void);
 void gtmenu_hw_init(void);
 void gtmenu_hw_shutdown(void);
 void gtmenu_init(void);
 int gtmenu_main_loop(void);
-void matrix_mul(void *dst, void *lhs, void *rhs);
+void matrix_mul(short *dst, const int *lhs, int *rhs);
 void matrix_scale(short *dst, int *src, int scale);
 void matrix_transpose(short *dst, short *src);
 void gtmenu_ot_draw(int buf_idx);
@@ -515,8 +516,8 @@ void load_archive_image(int archive, int index, int x, int y, int w, int h);
 int load_background_image(const char *name, unsigned int clut_xy, unsigned int img_xy);
 int load_car(struct MenuCarRequest *request, int option, int load_flags);
 void load_menu_fonts(int page);
-void *load_menu_resource_by_name(const char *res_name);
-int load_system_dat(char *path, void *buf, int size);
+unsigned char *load_menu_resource_by_name(const char *res_name);
+int load_system_dat(char *path, unsigned char *buf, int size);
 int lookup_car_db_entry(int name, int data, int group);
 void loop_default_vsync_hook(void);
 int loop_vsync_trampoline(void);
@@ -552,7 +553,7 @@ void menu_font_set_color(int color);
 int menu_img_load(char *name);
 void menu_img_load_tim(int name, int clut_xy, int clut_wh, int pixel_xy, int pixel_wh, int pixels_first);
 void cd_set_mode(unsigned char mode_bits);
-void *model_relocate_wheel_data(char *p);
+char *model_relocate_wheel_data(char *p);
 void mouse_state_init(struct MouseState *state);
 int on_menu_page_enter(char *name);
 int open_and_enable_event(int desc, int spec, int mode, int func);
@@ -695,6 +696,19 @@ void used_car_table_bind(void);
 int used_sell_car(void);
 void used_sell_close(void);
 void used_sell_open(int page);
+void car_db_load(void);
+void car_db_reset_ptrs(void);
+int convert_ps_to_hp(int power);
+int convert_weight_units(int weight);
+int cursor_hit_test_rects(int x, int y);
+void draw_logo(int ot, int spriteX, int spriteY);
+int exec_overlay_image(int image);
+void gte_load_clip_planes(unsigned int *ctx);
+void gtmenu_load_inst_bank(char *name);
+struct GtosSpuState;
+void gtosExit(struct GtosSpuState *state);
+void set_mv_matrix_neg_y(RenderCtx *ctx, unsigned int *m);
+void sound_vsync_install(void);
 void vs_course_open(void);
 void vs_screen_close(void);
 void vs_screen_enter(void);

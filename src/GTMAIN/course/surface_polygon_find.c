@@ -1,0 +1,65 @@
+#include "course_map.h"
+#include "graphics/gt_render.h"
+#include "hw/gte_inline.h"
+
+#define GTE_LDSXYP3(a, b, c) GTE_MTC2_3_SPLIT(15, a, 15, b, 15, c)
+
+unsigned int *find_surface_polygon(CourseMap *map, int *pos)
+{
+    int x, z, cx, cz, n, a, b, c, d, r;
+    unsigned int **list;
+    unsigned int *poly;
+    unsigned int w0, w1;
+    CourseVert *verts;
+    CourseGrid *grid;
+
+    x = (pos[0] - (map->x & ~0xfffff)) >> 8;
+    z = (pos[2] - (map->z & ~0xfffff)) >> 8;
+    grid = map->grid;
+    cx = (x - grid->x0) >> grid->shx;
+    cz = (z - grid->z0) >> grid->shz;
+    if ((unsigned int)cx < 4 && (unsigned int)cz < 4) {
+        x = (x & 0xffff) | (z << 16);
+        n = grid->count[cz * 4 + cx];
+        list = grid->list[cz * 4 + cx];
+        verts = map->verts;
+        while (n != 0) {
+            n--;
+            poly = *list;
+            w0 = poly[0];
+            w1 = poly[1];
+            a = course_vert_xz_at(verts, (w0 & 0x1ff) << 3);
+            b = course_vert_xz_at(verts, (w0 >> 6) & 0xff8);
+            GTE_LDSXYP3(x, a, b);
+            GTE_NCLIP();
+            c = course_vert_xz_at(verts, (w0 >> 15) & 0xff8);
+            GTE_MFC2(24, r);
+            if (r >= 0) {
+                GTE_LDSXYP3(x, b, c);
+                GTE_NCLIP();
+                d = course_vert_xz_at(verts, (w1 & 0x1ff) << 3);
+                GTE_MFC2(24, r);
+                if (r >= 0) {
+                    if (!(w0 & 0x40000000)) {
+                        GTE_LDSXYP3(x, c, a);
+                        GTE_NCLIP();
+                        GTE_MFC2(24, r);
+                    } else {
+                        GTE_LDSXYP3(x, c, d);
+                        GTE_NCLIP();
+                        GTE_MFC2(24, r);
+                        if (r >= 0) {
+                            GTE_LDSXYP3(x, d, a);
+                            GTE_NCLIP();
+                            GTE_MFC2(24, r);
+                        }
+                    }
+                    if (r >= 0)
+                        return poly;
+                }
+            }
+            list++;
+        }
+    }
+    return 0;
+}

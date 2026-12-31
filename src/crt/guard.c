@@ -1,4 +1,4 @@
-#include "ctors.h"
+#include "system/system_decls.h"
 
 /* Empty constructor list: count and terminator, overridden by a linked list. */
 void (*__CTOR_LIST__[2])(void);

@@ -1,4 +1,4 @@
-#include "ctors.h"
+#include "system/system_decls.h"
 typedef void (*Constructor)(void);
 
 void __do_global_ctors(void)

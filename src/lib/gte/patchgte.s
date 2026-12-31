@@ -1,7 +1,7 @@
 ; _patch_gte: patches the kernel's exception handler for GTE instruction handling.
 	opt	c+
-#include <hilo.h>
-#include <kernel_call.h>
+#include <hw/hilo.h>
+#include <hw/kernel_call.h>
 
 	xref	EnterCriticalSection
 	xref	FlushCache
@@ -75,7 +75,9 @@ _patch_gte:
 .Lpatch_end:
 	nop
 #else
-	KCALL	$b0,GetC0Table
+	addiu	t2,zero,$b0
+	jalr	ra,t2
+	addiu	t1,zero,GetC0Table
 	lui	t2,HI(.Lpatch_start)
 	lui	t1,HI(.Lpatch_end)
 	lw	v0,C0TBL_EXCEPTION(v0)

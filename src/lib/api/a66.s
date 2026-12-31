@@ -1,5 +1,5 @@
 #include <asm.h>
-#include <kernel_call.h>
+#include <hw/kernel_call.h>
 
 	.set	noreorder
 	.text
@@ -10,4 +10,4 @@ firstfile2:
 	.globl	firstfile
 firstfile:
 #endif
-	KERNEL_JUMP(0xb0, 66)
+	KERNEL_JUMP(176, 66)

@@ -1,0 +1,657 @@
+#include "../course_data.h"
+#include "../race_camera.h"
+#include "../track_node.h"
+#include "../gtmain_internal.h"
+#include "course/wall_probe.h"
+#include "../gtmain_domain_decls.h"
+#include "hw/gte_inline.h"
+#include "hw/psx_intrinsics.h"
+
+/* The course sector that holds the starting grid's origin. */
+
+int grid_course_sector(void)
+{
+    return find_course_sector(course_grid_origin());
+}
+
+/* The starting grid's slot positions in the course data. */
+
+int *course_grid_pos(int slot)
+{
+    return g_gtmain_course_data_ptr->grid_pos[slot];
+}
+
+/* The starting grid's origin in the course data. */
+
+int *course_grid_origin(void)
+{
+    return g_gtmain_course_data_ptr->grid_origin;
+}
+
+/* The starting grid's heading in the course data. */
+
+int course_grid_angle(void)
+{
+    return g_gtmain_course_data_ptr->grid_angle;
+}
+
+/* A course sector's origin. */
+
+static void course_sector_origin(int sector, int *origin)
+{
+    struct NodeOrigin { int xyz[3]; };
+
+    *(struct NodeOrigin *)origin = *(struct NodeOrigin *)((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[sector]->origin;
+}
+
+/* Course sector search: the sector whose center is nearest pos, refined by update_course_sector. */
+
+int find_course_sector(int *pos)
+{
+    struct TrackNode *node;
+    int best, min, i, dx, dy, dz, d, count;
+
+    best = -1;
+    min = 0x7fffffff;
+    count = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->count;
+    for (i = 0; i < count; i++) {
+        node = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[i];
+        dx = (node->center[0] - pos[0]) >> 16;
+        dy = (node->center[1] - pos[1]) >> 16;
+        dz = (node->center[2] - pos[2]) >> 16;
+        d = dx * dx + dy * dy + dz * dz;
+        if (d < min) {
+            min = d;
+            best = i;
+        }
+    }
+    if (best == -1)
+        return best;
+    return update_course_sector(best, pos);
+}
+
+/* Course sector tracking: from a sector, step back or forward to the one whose span holds pos. */
+
+int update_course_sector(int sector, int *pos)
+{
+    struct TrackNode *node, *next;
+    int delta[3];
+    int next_sector;
+
+    next = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[sector];
+    for (;;) {
+        node = next;
+        delta[0] = pos[0] - node->origin[0];
+        delta[1] = pos[1] - node->origin[1];
+        delta[2] = pos[2] - node->origin[2];
+        if (dot_long_short(delta, node->normal) >= 0)
+            break;
+        next = node->prev;
+        if (!next)
+            return sector;
+        sector = node->prev_index;
+    }
+    for (;;) {
+        next = node->next;
+        if (!next)
+            return sector;
+        next_sector = node->next_index;
+        node = next;
+        delta[0] = pos[0] - node->origin[0];
+        delta[1] = pos[1] - node->origin[1];
+        delta[2] = pos[2] - node->origin[2];
+        if (dot_long_short(delta, node->normal) < 0)
+            return sector;
+        sector = next_sector;
+    }
+}
+
+/* A course sector's plane normal, as x, z and y. */
+
+static void course_sector_normal(int sector, int *x, int *z, int *y)
+{
+    struct TrackNode *node;
+
+    node = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[sector];
+    *x = node->normal[0];
+    *z = node->normal[2];
+    *y = node->normal[1];
+}
+
+struct WallIntersectCourseMap;
+static void intersect_course_walls(struct WallProbe *quads, struct WallIntersectCourseMap *map);
+
+void probe_track_walls(int index, struct WallProbe *probes)
+{
+    struct TrackNode *node;
+
+    probes[0].dist = 4096;
+    probes[1].dist = 4096;
+    probes[2].dist = 4096;
+    probes[3].dist = 4096;
+    node = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[index];
+    intersect_course_walls(probes, (struct WallIntersectCourseMap *)node);
+    intersect_course_walls(probes, (struct WallIntersectCourseMap *)node->next);
+    intersect_course_walls(probes, (struct WallIntersectCourseMap *)node->prev);
+}
+
+/* Distance along the lap of pos: its sector's distance plus the fraction of the way to the next. */
+
+int course_distance(int sector, int *pos)
+{
+    int relative[3];
+    struct TrackNode *node, *next;
+    int from, to, total, fraction;
+    int distance, length, result;
+
+    sector = update_course_sector(sector, pos);
+    node = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->nodes[sector];
+    next = node->next;
+    relative[0] = pos[0] - node->origin[0];
+    relative[1] = pos[1] - node->origin[1];
+    relative[2] = pos[2] - node->origin[2];
+    from = dot_long_short(relative, node->normal);
+    from = ((long long)from * node->scale_here) >> 12;
+    relative[0] = next->origin[0] - pos[0];
+    relative[1] = next->origin[1] - pos[1];
+    relative[2] = next->origin[2] - pos[2];
+    to = dot_long_short(relative, next->normal);
+    to = ((long long)to * node->scale_next) >> 12;
+    total = to + from;
+    if (total != 0)
+        fraction = ((long long)from * 4096) / total;
+    else
+        fraction = 0;
+    distance = node->distance;
+    length = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->length;
+    result = next->distance - distance;
+    if (result > length)
+        result -= length;
+    else if (result < 0)
+        result += length;
+    result = ((long long)result * fraction) >> 12;
+    result += distance;
+    if (result > length)
+        result -= length;
+    else if (result < 0)
+        result += length;
+    return result;
+}
+
+typedef struct CourseWallEdge {
+    unsigned int verts;
+    unsigned int dir;
+} CourseWallEdge;
+
+typedef struct CourseWallEdgeList {
+    int count;
+    CourseWallEdge edges[1];
+} CourseWallEdgeList;
+
+typedef struct CourseWallVertex {
+    unsigned int xz;
+    unsigned char pad_5[4];
+} CourseWallVertex;
+
+typedef struct WallIntersectCourseMap {
+    char pad_0[0x30];
+    int x;
+    int y;
+    int z;
+    char pad_1[0x98 - 0x3c];
+    CourseWallEdgeList *walls;
+    char pad_2[0xa4 - 0x9c];
+    CourseWallVertex *verts;
+} WallIntersectCourseMap;
+
+static void intersect_course_walls(WallProbe *quads, WallIntersectCourseMap *map)
+{
+    CourseWallEdgeList *wl;
+    int count;
+    CourseWallEdge *edge;
+    WallProbe *p;
+    int n;
+    int bx, bz;
+    int x0, z0, x1, z1;
+    int dx, dz;
+    int zero;
+    WallProbe *cur, *next;
+    CourseWallVertex *verts;
+    unsigned int m0, m1;
+    int inner;
+
+    wl = map->walls;
+    count = wl->count;
+    if (count == 0) {
+        return;
+    }
+    edge = wl->edges;
+    bx = map->x & ~0xfffff;
+    bz = map->z & ~0xfffff;
+    p = quads;
+    n = 4;
+    do {
+        x0 = p->x0;
+        z0 = p->z0;
+        x1 = p->x1;
+        z1 = p->z1;
+        x0 = (x0 - bx) >> 8;
+        z0 = (z0 - bz) >> 8;
+        x1 = (x1 - bx) >> 8;
+        z1 = (z1 - bz) >> 8;
+        dx = x1 - x0;
+        dz = z1 - z0;
+        p->lx0 = x0;
+        p->lz0 = z0;
+        p->lz1 = z1;
+        p->lx1 = x1;
+        if (x0 < -32767 || x0 > 32767 ||
+            x1 < -32767 || x1 > 32767 ||
+            z0 < -32767 || z0 > 32767 ||
+            z1 < -32767 || z1 > 32767) {
+            dz = 0;
+            dx = 0;
+        }
+        n--;
+        p->neg_dz = -dz;
+        p->dx = dx;
+        p++;
+    } while (n != 0);
+
+    zero = 0;
+    GTE_MTC2_2_CTC2_2_SAME_PUSH(1, 3, 4, 12, zero);
+
+    cur = quads;
+    verts = map->verts;
+    m0 = *(unsigned int *)&cur->lx0;
+    m1 = *(unsigned int *)&cur->lz1;
+    while (count != 0) {
+        unsigned int w = edge->verts;
+        unsigned int vert1;
+        int mac1, mac2, mac3;
+        count--;
+        mac2 = verts[w & 0xffff].xz;
+        vert1 = verts[w >> 16].xz;
+        GTE_LWC2_RAW(0, edge->dir);
+        GTE_CTC2(3, mac2);
+        GTE_CTC2(8, mac2);
+        GTE_CTC2(11, vert1);
+        inner = 4;
+        do {
+            GTE_CTC2(0, m0);
+            GTE_CTC2(1, m1);
+            GTE_CTC2(2, m1);
+            /* Retail emits trapping addi (plain inner-- emits addiu). */
+            PSX_ADDI_TRAP(inner, inner, -1);
+            GTE_NOP3_CMD(GTE_OP_RTV0_SF0);
+            GTE_CTC2(9, m1);
+            GTE_CTC2(10, m1);
+            GTE_LWC2_RAW(2, *(unsigned int *)&cur->neg_dz);
+            next = quads;
+            if (inner != 0) {
+                next = cur + 1;
+            }
+            m0 = *(unsigned int *)&next->lx0;
+            m1 = *(unsigned int *)&next->lz1;
+            GTE_MFC2(27, mac3);
+            GTE_MFC2(25, mac1);
+            GTE_MFC2(26, mac2);
+            /* Retail emits trapping sub (plain -= emits subu). */
+            PSX_SUB_TRAP_LHS(mac1, mac1, mac3);
+            PSX_SUB_TRAP_LHS(mac2, mac2, mac3);
+            GTE_CMD_NR(GTE_OP_LLV1_SF0);
+            {
+                int cond = mac1 ^ mac2;
+                int denom = mac1 - mac2;
+                if (cond < 0) {
+                    int d2, d3;
+                    GTE_MFC2(26, d2);
+                    GTE_MFC2(25, mac3);
+                    GTE_MFC2(27, d3);
+                    mac3 -= d2;
+                    d3 -= d2;
+                    if ((mac3 ^ d3) < 0) {
+                        int best = cur->dist;
+                        int t = ((long long)mac1 * 4096) / denom;
+                        if (t < best) {
+                            int hx, hz;
+                            cur->dist = t;
+                            GTE_SWC2_RAW(0, *(unsigned int *)&cur->hit_x);
+                            hx = cur->hit_x;
+                            hz = cur->hit_z;
+                            cur->hit_x = hz;
+                            cur->hit_z = -hx;
+                        }
+                    }
+                }
+            }
+            cur = next;
+        } while (inner != 0);
+        edge++;
+    }
+}
+
+struct CameraEventList {
+    unsigned short count;
+    unsigned short mod;
+    CameraEvent *items[1];
+};
+
+CameraEvent *camera_event_find(int lap, int course_dist)
+{
+    struct CameraEventList *list = g_gtmain_course_data_ptr->camera_events;
+    int total = ((struct TrackNodes *)g_gtmain_track_nodes_ptr)->length;
+    int mod = list->mod;
+    int count = list->count;
+    int i;
+    if (mod != 0 && lap > mod) {
+        lap = ((lap - 1) % mod) + 1;
+    }
+    for (i = 0; i < count; i++) {
+        CameraEvent *e = list->items[i];
+        int lmin = e->lap_min;
+        int lmax = e->lap_max;
+        if (lap >= lmin && lap <= lmax) {
+            int start = e->start;
+            int end = e->end;
+            int pos = course_dist;
+            if (end < start) {
+                end += total;
+            }
+            if (lap > lmin) {
+                pos += total;
+            }
+            if (pos >= start && pos < end) {
+                return e;
+            }
+        }
+    }
+    return 0;
+}
+
+typedef struct CourseHeaderLists {
+    CourseData hdr;
+    char data[1];
+} CourseHeaderLists;
+
+char *course_fixup_header_lists(char *hdr_raw)
+{
+    CourseHeaderLists *hdr = (CourseHeaderLists *)hdr_raw;
+    char *p = hdr->data;
+    int i;
+    for (i = 0; i < 33; i++) {
+        hdr->hdr.objects[i] = p;
+        p += (*(int *)p * 28 + 4);
+    }
+    return p;
+}
+
+typedef struct ListLayout {
+    char *first;
+    char *lists[8];
+    char *tailA;
+    char *tailB;
+    int firstCount;
+    unsigned short counts[8];
+    unsigned short tailACount;
+    unsigned short tailBCount;
+} ListLayout;
+
+static unsigned char k_gtmain_course_prim_list_strides[8] = { 12, 12, 20, 24, 12, 12, 20, 24 };
+
+char *course_fixup_block_mesh(char *p)
+{
+    ListLayout *layout = (ListLayout *)p;
+    int i;
+    char *end;
+
+    p += sizeof(*layout);
+    layout->first = p;
+    end = (char *)(layout->firstCount * 8 + (unsigned long)p);
+    p = end;
+    for (i = 0; i < 8; i++) {
+        layout->lists[i] = p;
+        p += layout->counts[i] * k_gtmain_course_prim_list_strides[i];
+    }
+    layout->tailA = p;
+    end = (char *)(layout->tailACount * 16 + (unsigned long)p);
+    p = end;
+    layout->tailB = p;
+    return (char *)(layout->tailBCount * 20 + (unsigned long)p);
+}
+
+char *course_skip_wall_edges(int *edges)
+{
+    return (char *)edges + ((*edges << 3) + 4);
+}
+
+typedef struct ListBlock {
+    unsigned char pad_6[8];
+    unsigned short counts[16];
+    unsigned int *lists[16];
+    unsigned int entries[1];
+} ListBlock;
+
+typedef struct ListOffsets {
+    unsigned char pad_7[168];
+    int offsets[8];
+} ListOffsets;
+
+
+static unsigned int *course_fixup_surface_grid(ListBlock *block, ListOffsets *offsets)
+{
+    unsigned int *entry = block->entries;
+    int i;
+    int j;
+
+    for (i = 0; i < 16; i++) {
+        block->lists[i] = entry;
+        for (j = 0; j < block->counts[i]; j++) {
+            unsigned int word = *entry;
+            int type = (word >> 16) & 7;
+            *entry++ = k_gtmain_course_prim_list_strides[type] * (word & 0xffff) + offsets->offsets[type];
+        }
+    }
+    return entry;
+}
+
+char *course_skip_vis_list(unsigned short *list)
+{
+    return (char *)list + (((*list | 1) << 1) + 2);
+}
+
+typedef struct CourseBlockNode {
+    unsigned short a;
+    unsigned short b;
+    struct CourseBlockNode *pa;
+    struct CourseBlockNode *pb;
+    char pad_4[136];
+    char *lod_mesh;
+    char *wall_edges;
+    char *surface_grid;
+    char *visibility_list;
+} CourseBlockNode;
+
+typedef struct CourseBlockTable {
+    unsigned char pad_8[4];
+    unsigned short count;
+    unsigned short tex_entry_count;
+    char *tail;
+    CourseBlockNode *nodes[1];
+} CourseBlockTable;
+
+static int course_fixup_blocks(CourseBlockTable *m)
+{
+    int i;
+    int n = m->count;
+    char *p = (char *)&m->nodes[n];
+    CourseBlockNode *node;
+    char *end;
+    int k;
+
+    for (i = 0; i < n; i++) {
+        m->nodes[i] = (CourseBlockNode *)p;
+        node = (CourseBlockNode *)p;
+        p = course_fixup_block_mesh(p + sizeof(CourseBlockNode));
+        node->lod_mesh = p;
+        p = course_fixup_block_mesh(p);
+        node->wall_edges = p;
+        p = course_skip_wall_edges((int *)p);
+        node->surface_grid = p;
+        p = (char *)course_fixup_surface_grid((ListBlock *)p, (ListOffsets *)node);
+        node->visibility_list = p;
+        p = course_skip_vis_list((unsigned short *)p);
+    }
+    m->tail = p;
+    end = (char *)(m->tex_entry_count * 32 + (unsigned long)p);
+    p = end;
+    k = *(int *)p;
+    p += 4;
+    p += k * 16;
+    n = m->count;
+    for (i = 0; i < n; i++) {
+        node = m->nodes[i];
+        k = node->a;
+        if (k != -1)
+            node->pa = m->nodes[k];
+        else
+            node->pa = 0;
+        k = node->b;
+        if (k != -1)
+            node->pb = m->nodes[k];
+        else
+            node->pb = 0;
+    }
+    return (int)p;
+}
+
+typedef struct CoursePtrTable {
+    unsigned int count;
+    char *ptrs[1];
+} CoursePtrTable;
+
+char *course_fixup_models(unsigned int *tbl_raw)
+{
+    CoursePtrTable *tbl = (CoursePtrTable *)tbl_raw;
+    unsigned int n = tbl->count;
+    unsigned int i;
+    char *p = (char *)&tbl->ptrs[n];
+    for (i = 0; i < n; i++) {
+        tbl->ptrs[i] = p;
+        p += (*(unsigned short *)p << 3) + 4;
+    }
+    return p;
+}
+
+struct CourseModelLodEntry {
+    unsigned char pad_9[4];
+    int idx;
+};
+struct CourseModelLodTable {
+    unsigned short count;
+    struct CourseModelLodEntry items[1];
+};
+struct CourseModelLodList {
+    unsigned int count;
+    struct CourseModelLodTable *ptrs[1];
+};
+struct RefList {
+    unsigned char pad_10[4];
+    int ptrs[1];
+};
+void course_bind_model_meshes(struct CourseModelLodList *lods, struct RefList *meshes)
+{
+    unsigned int n = lods->count;
+    unsigned int i;
+    for (i = 0; i < n; i++) {
+        struct CourseModelLodTable *obj = lods->ptrs[i];
+        unsigned int m;
+        unsigned int j;
+        model_lod_square_dists((ModelLodTable *)obj);
+        m = obj->count;
+        for (j = 0; j < m; j++) {
+            int idx = obj->items[j].idx;
+            if (idx != -1) {
+                obj->items[j].idx = meshes->ptrs[idx];
+            }
+        }
+    }
+}
+
+
+char *course_fixup_meshes(unsigned int *tbl_raw)
+{
+    CoursePtrTable *tbl = (CoursePtrTable *)tbl_raw;
+    char buf[1024];
+    unsigned int n = tbl->count;
+    unsigned int i;
+    char *p = (char *)&tbl->ptrs[n];
+    for (i = 0; i < n; i++) {
+        tbl->ptrs[i] = p;
+        p = course_mesh_pool_relocate(p);
+        p = course_data_skip_entries((int *)p, buf);
+    }
+    return p;
+}
+
+char *course_skip_camera_path(unsigned short *path)
+{
+    switch (path[0]) {
+    case 0:
+        return (char *)path + ((path[1] << 4) + 4);
+    case 1:
+        return (char *)path + (path[1] * 56 + 4);
+    default:
+        return 0;
+    }
+}
+
+struct CourseCameraEventTable {
+    unsigned short count;
+    unsigned char *ptrs[1];
+};
+unsigned char *course_fixup_camera_events(struct CourseCameraEventTable *tbl)
+{
+    int n = tbl->count;
+    unsigned char *p = (unsigned char *)&tbl->ptrs[n];
+    int i;
+    for (i = 0; i < n; i++) {
+        tbl->ptrs[i] = p;
+        switch (*(unsigned short *)p) {
+        case CAMERA_EVENT_PATH:
+            p = course_skip_camera_path(p + 24);
+            break;
+        case CAMERA_EVENT_FIXED:
+            p += 40;
+            break;
+        case CAMERA_EVENT_PRESET:
+            p += 20;
+            break;
+        case CAMERA_EVENT_ZOOM:
+            p = course_skip_camera_path(p + 28);
+            break;
+        }
+    }
+    return p;
+}
+
+/* Header of the loaded course.file data; course_set_pointers fills in its section pointers. */
+
+
+void course_set_pointers(CourseData *data)
+{
+    int models;
+    char *meshes;
+    char *camera_events;
+
+    g_gtmain_course_data_ptr = data;
+    data->nodes = course_fixup_header_lists(data);
+    g_gtmain_track_nodes_ptr = (int)data->nodes;
+    models = course_fixup_blocks(data->nodes);
+    data->models = (struct ModelTable *)models;
+    meshes = course_fixup_models(models);
+    camera_events = course_fixup_meshes(meshes);
+    data->camera_events = camera_events;
+    course_bind_model_meshes(models, meshes);
+    g_gtmain_course_ai_lines_ptr = (int)course_fixup_camera_events(camera_events);
+}

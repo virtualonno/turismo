@@ -111,6 +111,7 @@ typedef struct {
     signed char page;
     short u;
     short v;
+    unsigned char pad_0[2];
     short w;
     short h;
     int uvclut;
@@ -120,8 +121,18 @@ struct TuneViewportCursor {
     unsigned char count, rows, column, phase;
     unsigned char *order;
     void *tiles;
-    int step;
+    signed char step;
+    signed char cursor;
+    signed char prev_cursor;
+    signed char anim_dir;
     int selection;
+};
+
+struct TuneSettingSelection {
+    unsigned char count;
+    unsigned char selected;
+    SettingItem *items;
+    unsigned char visible;
 };
 
 struct TuneSetupMenuSelection {
@@ -145,7 +156,14 @@ typedef struct {
     signed char mode;
 } TuneDiagramPartRow;
 
+extern SettingItem g_gtmain_slider_downforce[];
+extern SettingItem g_gtmain_slider_spring_rate[];
+extern SettingItem g_gtmain_slider_ride_height[];
+extern SettingItem g_gtmain_slider_damper[];
+extern SettingItem g_gtmain_slider_camber[];
 extern SettingItem g_gtmain_slider_stabilizer[2];
+extern SettingItem g_gtmain_slider_brake_balance[];
+extern SettingItem g_gtmain_slider_turbo_boost;
 extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
 extern struct TuneSpriteEntry g_gtmain_frontend_icon_sprites[];
 extern struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[];

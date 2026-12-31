@@ -1,7 +1,7 @@
 #ifndef GTMAIN_TEXTURE_CACHE_H
 #define GTMAIN_TEXTURE_CACHE_H
 
-#include "texture_cache_def.h"
+#include "graphics/texture_cache_def.h"
 
 extern struct TextureCache g_gtmain_text_glyph_cache;
 

@@ -5,12 +5,12 @@
 #include "pad_int.h"
 
 /* Configuration replies carry the mode or actuator fields after four bytes. */
-typedef struct {
+typedef struct PadModeReply {
     unsigned char header[4];
     unsigned char high, low;
 } PadModeReply;
 
-typedef struct {
+typedef struct PadActuatorReply {
     unsigned char header[4];
     unsigned char function, subfunction, size, current;
 } PadActuatorReply;

@@ -1,8 +1,8 @@
 #include <asm.h>
-#include <kernel_call.h>
+#include <hw/kernel_call.h>
 
 	.set	noreorder
 	.text
 	.globl	ChangeClearPAD
 ChangeClearPAD:
-	KERNEL_JUMP(0xb0, 91)
+	KERNEL_JUMP(176, 91)

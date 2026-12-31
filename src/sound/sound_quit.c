@@ -1,5 +1,5 @@
 /* Shut down the SPU sound driver, silencing all voices and disabling reverb. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 extern void SpuQuit(void);
 

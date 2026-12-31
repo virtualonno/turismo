@@ -2,8 +2,8 @@
 ; words at +$70 and +$74 load. _patch_card2: exchanges the four words at ChangeClearPAD's entry + $9c8
 ; with .Lswap's four, which call .Lswap; a second call exchanges them back.
 	opt	c+
-#include <hilo.h>
-#include <kernel_call.h>
+#include <hw/hilo.h>
+#include <hw/kernel_call.h>
 
 	xref	EnterCriticalSection
 	xref	FlushCache
@@ -179,7 +179,9 @@ _patch_card:
 	sw	ra,store
 	jal	EnterCriticalSection
 	nop
-	KCALL	$b0,GetC0Table
+	addiu	t2,zero,$b0
+	jalr	ra,t2
+	addiu	t1,zero,GetC0Table
 	lw	v0,C0TBL_EXCEPTION(v0)
 	nop
 	lw	v1,$70(v0)
@@ -229,7 +231,9 @@ _patch_card2:
 	sw	ra,store
 	jal	EnterCriticalSection
 	nop
-	KCALL	$b0,GetB0Table
+	addiu	t2,zero,$b0
+	jalr	ra,t2
+	addiu	t1,zero,GetB0Table
 	lw	v0,B0TBL_CHANGECLEARPAD(v0)
 	lui	t2,HI(_patch_wait_start)
 	lui	t1,HI(_patch_wait_end)

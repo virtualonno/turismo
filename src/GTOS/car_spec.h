@@ -11,8 +11,6 @@ typedef struct {
 } ArcadeCarSpec;
 typedef ArcadeCarSpec CarSpec;
 
-#ifndef GTOS_DEFINE_CAR_SPEC_TABLE
 extern ArcadeCarSpec g_gtos_arcade_car_spec_table[10][4];
-#endif
 
 #endif

@@ -7,7 +7,7 @@
 #include <libetc.h>
 #include <libcd.h>
 #include "cd_int.h"
-#include "etc_int.h"
+#include "hw/etc_int.h"
 
 /* Bitmask returned by getintr() to tell callback() which handlers to invoke */
 #define INTR_FLAG_ACK		1	/* Acknowledge received; Complete still pending */

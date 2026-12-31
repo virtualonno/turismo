@@ -1,0 +1,31 @@
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "graphics/disp_state.h"
+#include "../boot_internal.h"
+
+void disp_put_disp_env(int use_back)
+{
+    DispState *v = &g_boot_disp;
+    int idx;
+
+    if (use_back == 0) {
+        idx = v->front;
+    } else {
+        idx = v->back;
+    }
+    PutDispEnv(&v->disp[idx]);
+}
+
+void disp_put_draw_env(int use_back)
+{
+    DispState *v = &g_boot_disp;
+    int idx;
+
+    if (use_back == 0) {
+        idx = v->front;
+    } else {
+        idx = v->back;
+    }
+    PutDrawEnv(&v->draw[idx]);
+}

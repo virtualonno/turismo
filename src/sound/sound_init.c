@@ -1,7 +1,7 @@
 /* Sound driver initialization: SPU setup at full master volume and 60 Hz tick rate. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 #include "gt_crt.h"
-#include "spu_set_transfer_mode.h"
+#include "audio/audio_decls.h"
 
 int g_sound_initialized = 0;
 

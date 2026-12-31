@@ -1,4 +1,4 @@
-#include "psx_hw.h"
+#include "hw/psx_hw.h"
 #include <sys/types.h>
 #include <memory.h>
 #include "pad_int.h"

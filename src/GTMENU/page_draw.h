@@ -1,7 +1,7 @@
 #ifndef GTMENU_PAGE_DRAW_H
 #define GTMENU_PAGE_DRAW_H
 
-#include "page_rect.h"
+#include "menu/menu_decls.h"
 
 /* Menu page document state, page bounds and rectangles, and the page draw entry points. */
 

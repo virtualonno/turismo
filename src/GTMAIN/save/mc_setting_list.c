@@ -1,0 +1,314 @@
+#include "font/font_glyph.h"
+#include "gt_config.h"
+#include "ui/scroll_menu.h"
+#include "../menu_scroll.h"
+/* Car-setting load and save list menus. */
+#include <sys/types.h>
+#include <stdio.h>
+#include "memcard/card_lists.h"
+#include "input/menu_input.h"
+#include "../gtmain_internal.h"
+#include "memcard/mc_screen_state.h"
+#include "ui/ui_decls.h"
+#include "../gtmain_data_externs.h"
+
+struct ScrollMenu g_gtmain_mc_setting_list_menu = { 0, 0, 0, 4, 0, 0, 26, 4, 1, 0, 0, 0 };
+
+
+enum {
+    PARTS_CHECK_OK = 0,
+    PARTS_CHECK_WRONG_CAR = -1
+};
+
+void mc_setting_load_list_build(struct SettingListBuffer *buf)
+{
+    struct SettingEntry *cars;
+    struct ScrollMenuItem *entries;
+    int count;
+    int i;
+
+    g_gtmain_setting_list_flag_a = 0;
+    g_gtmain_setting_list_flag_b = 0;
+    g_gtmain_setting_list_flags_ptr = buf->flags;
+    cars = buf->file.entries;
+    g_gtmain_setting_file_entries_ptr = cars;
+    entries = buf->items;
+    g_gtmain_setting_list_items_ptr = entries;
+
+    printf("\nFILE ALL SIZE = 0x%x\n", 14436);
+    printf("SETTING DATA TOP : 0x%x\n", cars);
+    printf("LIST DATA TOP    : 0x%x (LIST1=%d, all=%d)\n", entries, 8, 120);
+    printf("FLAG DATA TOP    : 0x%x\n\n", g_gtmain_setting_list_flags_ptr);
+
+    count = 0;
+    for (i = 0; i < SETTING_SLOTS; i++) {
+        if (cars[i].used != 0) {
+            int status;
+            printf("LIST %d : car<%-3.3d> setting <%s> --------------\n", i, *(unsigned short *)cars[i].data, &cars[i]);
+            entries[count].flags = 8;
+            g_gtmain_setting_list_items_ptr[count].data = (void *)(long)i;
+            switch (check_car_parts((unsigned short *)cars[i].data)) {
+            case PARTS_CHECK_OK:
+                printf("\t<  oooo ENABLE DATA>\n");
+                status = 0;
+                break;
+            case PARTS_CHECK_WRONG_CAR:
+                printf("\t<  ---- other car data >\n");
+                status = -1;
+                break;
+            default:
+                printf("\t<  ---- need other parts. >\n");
+                status = -2;
+                break;
+            }
+            g_gtmain_setting_list_flags_ptr[count] = status;
+            count++;
+        }
+    }
+
+    entries[count].flags = 8;
+    g_gtmain_setting_list_items_ptr[count].data = (void *)(long)-2;
+    g_gtmain_setting_list_flags_ptr[count] = 2;
+    count++;
+
+    g_gtmain_mc_setting_list_menu.count = count;
+    if (count >= 5) {
+        g_gtmain_mc_setting_list_menu.rows = 4;
+    } else {
+        g_gtmain_mc_setting_list_menu.rows = count;
+    }
+    g_gtmain_mc_setting_list_menu.items = entries;
+    scroll_menu_reset_gtmain(&g_gtmain_mc_setting_list_menu);
+}
+
+int setting_load_list_input(struct MenuInput *input)
+{
+    int index = -1;
+    unsigned int buttons = input->pressed | input->repeated;
+    signed char *p = &g_gtmain_mc_setting_list_menu.selected;
+    int current = *p;
+    int result = -1;
+    int kind;
+
+    if (buttons & 0x100) {
+        menu_play_sfx(MENU_SFX_CURSOR);
+        scroll_menu_set_selected((struct ScrollMenu *)(p - 1), current - 10);
+    } else if (buttons & 0x200) {
+        menu_play_sfx(MENU_SFX_CURSOR);
+        scroll_menu_set_selected((struct ScrollMenu *)(p - 1), current + 10);
+    } else {
+        index = scroll_menu_input((struct ScrollMenu *)(p - 1), (unsigned short *)(input));
+    }
+    if (index == -2) {
+        result = -2;
+    } else if (index != -1) {
+        kind = g_gtmain_setting_list_flags_ptr[index];
+        if (kind == 0) {
+            result = (int)(long)g_gtmain_setting_list_items_ptr[index].data;
+        } else if (kind == 2) {
+            result = SETTING_SLOTS;
+        } else {
+            menu_play_sfx(MENU_SFX_ERROR);
+        }
+        printf("select %d\n", result);
+    }
+    return result;
+}
+
+#if GT_LOCALE_US
+#define SETTING_LOAD_FETCH_IDX(idx, item) ((idx) = *(item))
+#define SETTING_LOAD_CUR_IDX(idx, item)   (idx)
+#else
+#define SETTING_LOAD_FETCH_IDX(idx, item) ((void)(idx))
+#define SETTING_LOAD_CUR_IDX(idx, item)   (*(item))
+#endif
+
+void setting_load_list_draw(int ot, int x, int y, int state, int brightness)
+{
+    ScrollMenuLayout layout;
+    int i;
+    int index;
+    signed char *item;
+
+    scroll_menu_draw((int)ot, &g_gtmain_mc_setting_list_menu, x + 160, y + 59, state, brightness, 1, &layout);
+    font_set_mode(2);
+    i = 0;
+    item = layout.idx;
+    for (;;) {
+        int selected;
+        SETTING_LOAD_FETCH_IDX(index, item);
+        if (SETTING_LOAD_CUR_IDX(index, item) < 0)
+            break;
+        if (SETTING_LOAD_CUR_IDX(index, item) == g_gtmain_mc_setting_list_menu.selected) {
+            selected = 1;
+#if GT_LOCALE_WEST
+            font_set_mode(2);
+            font_set_face(FONT_FACE_12);
+            font_set_tint(menu_gray_color(brightness >> 1));
+#endif
+            setting_list_draw_status(ot, x + 160, y + 192, g_gtmain_setting_list_flags_ptr[*item]);
+        } else {
+            selected = 0;
+        }
+        setting_list_draw_row(ot, layout.x[i], layout.y[i], layout.alpha[i],
+                      (int)(long)g_gtmain_setting_list_items_ptr[*item].data, g_gtmain_setting_list_flags_ptr[*item], selected, 0);
+        i++;
+        item++;
+    }
+}
+
+int setting_save_list_build(struct SettingListBuffer *buf)
+{
+    struct SettingEntry *cars;
+    struct ScrollMenuItem *entries;
+    int count;
+    int i;
+    int freeSlot = -1;
+    int cursor;
+
+    g_gtmain_setting_list_flag_a = 0;
+    g_gtmain_setting_list_flag_b = 0;
+    g_gtmain_setting_list_flags_ptr = buf->flags;
+    cars = buf->file.entries;
+    g_gtmain_setting_file_entries_ptr = cars;
+    entries = buf->items;
+    g_gtmain_setting_list_items_ptr = entries;
+
+    printf("\nFILE ALL SIZE = %x\n", 14436);
+    printf("SETTING DATA TOP : %x\n", cars);
+    printf("LIST DATA TOP    : %x\n", entries);
+    printf("FLAG DATA TOP    : %x\n\n", g_gtmain_setting_list_flags_ptr);
+
+    count = 0;
+    for (i = 0; i < SETTING_SLOTS; i++) {
+        if (cars[i].used != 0) {
+            printf("%d : car<%-3.3d> setting <%s>.\n", i, *(unsigned short *)cars[i].data, &cars[i]);
+            entries[count].flags = 8;
+            g_gtmain_setting_list_items_ptr[count].data = (void *)(long)i;
+            g_gtmain_setting_list_flags_ptr[count] = 1;
+            count++;
+        } else if (freeSlot < 0) {
+            freeSlot = i;
+        }
+    }
+
+    g_gtmain_setting_has_free_slot = 0;
+    cursor = count;
+    if (freeSlot >= 0) {
+        g_gtmain_setting_new_slot_index = count;
+        printf("%d : new setting\n", freeSlot);
+        entries[count].flags = 8;
+        g_gtmain_setting_list_items_ptr[count].data = (void *)(long)freeSlot;
+        g_gtmain_setting_list_flags_ptr[count] = 3;
+        count++;
+        g_gtmain_setting_has_free_slot = 1;
+    } else {
+        g_gtmain_setting_new_slot_index = 0xffff;
+    }
+
+    entries[count].flags = 8;
+    g_gtmain_setting_list_items_ptr[count].data = (void *)(long)-2;
+    g_gtmain_setting_list_flags_ptr[count] = 2;
+    count++;
+    g_gtmain_mc_setting_list_menu.count = count;
+    if (count >= 5) {
+        g_gtmain_mc_setting_list_menu.rows = 4;
+    } else {
+        g_gtmain_mc_setting_list_menu.rows = count;
+    }
+    g_gtmain_mc_setting_list_menu.items = entries;
+    scroll_menu_reset_gtmain(&g_gtmain_mc_setting_list_menu);
+    g_gtmain_mc_setting_list_menu.selected = cursor;
+    return scroll_menu_sync_previous_gtmain(&g_gtmain_mc_setting_list_menu);
+}
+
+#if GT_LOCALE_US
+#define SETTING_LIST_ENTRIES g_gtos_setting_list_entries_us
+#define SETTING_LIST_FLAGS g_gtos_setting_compat_flags_us
+#define SETTING_LIST_UI_STATE g_gtos_setting_list_ops_us
+#define SETTING_DELETE_MODE g_gtos_setting_delete_mode_us
+#define SETTING_DELETE_SLOT mc_setting_delete
+#elif GT_LOCALE_EU
+#define SETTING_LIST_ENTRIES g_gtos_setting_list_entries_eu
+#define SETTING_LIST_FLAGS g_gtos_setting_compat_flags_eu
+#define SETTING_LIST_UI_STATE g_gtos_setting_list_ops_eu
+#define SETTING_DELETE_MODE g_gtos_setting_delete_mode_eu
+#define SETTING_DELETE_SLOT mc_setting_delete
+#else
+#define SETTING_LIST_ENTRIES g_gtos_setting_menu_entries
+#define SETTING_LIST_FLAGS g_gtos_setting_entry_flags
+#define SETTING_LIST_UI_STATE g_gtos_setting_ui_flags
+#define SETTING_DELETE_MODE g_gtos_setting_delete_mode
+#define SETTING_DELETE_SLOT mc_setting_delete
+#endif
+
+extern struct ScrollMenuItem *SETTING_LIST_ENTRIES;
+extern signed char *SETTING_LIST_FLAGS;
+extern char SETTING_LIST_UI_STATE[3];
+void SETTING_DELETE_SLOT(struct SettingData *, int);
+
+int setting_save_list_input(char *buffer, unsigned short *pad)
+{
+    int item = -1;
+    int result = -1;
+    int buttons, cursor, flag;
+
+    if (SETTING_LIST_UI_STATE[2] > 0) {
+        --SETTING_LIST_UI_STATE[2];
+        result = -3;
+        if (SETTING_LIST_UI_STATE[2] == 0) {
+            printf("delete<%d>\n", g_gtmain_mc_setting_list_menu.selected);
+            SETTING_DELETE_SLOT((struct SettingData *)buffer, g_gtmain_mc_setting_list_menu.selected);
+            setting_save_list_build((struct SettingListBuffer *)buffer);
+            SETTING_LIST_UI_STATE[1] = 1;
+        }
+    } else {
+        char *mode = &SETTING_DELETE_MODE;
+        *mode = 0;
+        SETTING_LIST_UI_STATE[2] = 0;
+        if ((pad[1] & 0xc00) == 0xc00) {
+            *mode = 1;
+        }
+        buttons = pad[2] | pad[4];
+        cursor = g_gtmain_mc_setting_list_menu.selected;
+        if (buttons & 0x100) {
+            menu_play_sfx(MENU_SFX_CURSOR);
+            scroll_menu_set_selected(&g_gtmain_mc_setting_list_menu, cursor - 10);
+        } else if (buttons & 0x200) {
+            menu_play_sfx(MENU_SFX_CURSOR);
+            scroll_menu_set_selected(&g_gtmain_mc_setting_list_menu, cursor + 10);
+        } else {
+            item = scroll_menu_input(&g_gtmain_mc_setting_list_menu, pad);
+        }
+        if (SETTING_LIST_UI_STATE[1]) {
+            if (item == -2) {
+                result = -2;
+            } else if (item == -1) {
+                result = -3;
+            } else {
+                flag = SETTING_LIST_FLAGS[item];
+                result = -3;
+                if (flag == 2) {
+                    result = SETTING_SLOTS;
+                } else if (flag == 3) {
+                    menu_play_sfx(MENU_SFX_ERROR);
+                } else {
+                    SETTING_LIST_UI_STATE[2] = 16;
+                    menu_play_sfx(MENU_SFX_SLIDE);
+                }
+            }
+        } else {
+            if (item == -2) {
+                result = -2;
+            } else if (item != -1) {
+                if (SETTING_LIST_FLAGS[item] == 2) {
+                    result = SETTING_SLOTS;
+                } else {
+                    result = (int)(long)SETTING_LIST_ENTRIES[item].data;
+                }
+                printf("select %d\n", result);
+            }
+        }
+    }
+    return result;
+}

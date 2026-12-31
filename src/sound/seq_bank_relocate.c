@@ -1,5 +1,5 @@
 /* Rebase track addresses in a SEQG bank. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 struct SeqBank *seq_bank_relocate(struct SeqBank *b)
 {
@@ -15,8 +15,7 @@ struct SeqBank *seq_bank_relocate(struct SeqBank *b)
     for (i = 0; i < b->count; i++) {
         for (j = 0; j < 16; j++) {
             if (b->entries[i].tracks[j] != 0) {
-                /* kept: prevents GCC 2.7.2 CSE from reusing the != 0 check load (-2 insns). */
-                *(volatile unsigned int *)&b->entries[i].tracks[j] += delta;
+                *(char **)&b->entries[i].tracks[j] += delta;
             }
         }
     }

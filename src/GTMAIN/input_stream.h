@@ -1,7 +1,7 @@
 #ifndef INPUT_STREAM_H
 #define INPUT_STREAM_H
 
-#include "player_pad.h"
+#include "input/player_pad.h"
 
 /* A player pad's input, recorded and played back a frame at a time.  data
  * holds runs: a header byte whose bits 3-6 say which of pad_flags, buttons,

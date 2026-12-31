@@ -1,5 +1,5 @@
 /* Sequencer driver initialization and tick rate configuration. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 #include "gt_crt.h"
 
 int g_seq_initialized = 0;
@@ -25,5 +25,5 @@ void seq_driver_init(void)
 
 void seq_set_rate(int tick_rate)
 {
-    g_seq_tick_rate = tick_rate;
+    g_seq_state.rate = tick_rate;
 }

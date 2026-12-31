@@ -22,4 +22,7 @@ char *crt_env_find(const char *name, int len);
 int crt_getenv(int name);
 void crt_runtime_init(void);
 
+
+extern long long __negdi2(long long);
+
 #endif

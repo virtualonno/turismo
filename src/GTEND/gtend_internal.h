@@ -2,10 +2,10 @@
 #define GTEND_INTERNAL_H
 #include "gt_config.h"
 
-#include "font_glyph.h"
-#include "pad_mgr.h"
-#include "gtos_state.h"
-#include "cd_sector_cb.h"
+#include "font/font_glyph.h"
+#include "input/pad_mgr.h"
+#include "system/gtos_state.h"
+#include "cd/cd_decls.h"
 
 typedef struct {
     int type;
@@ -35,7 +35,9 @@ extern unsigned char g_gtend_cd_error_code;
 extern int g_gtend_cd_last_result;
 extern unsigned char g_gtend_cd_mode_param[];
 extern unsigned char g_gtend_cd_pending_req;
+extern unsigned char g_gtend_cd_probe_mode_arg;
 extern unsigned char g_gtend_cd_probe_phase;
+extern unsigned char g_gtend_cd_toc_track_bcd;
 extern char *g_gtend_cd_read_dst_ptr;
 extern int g_gtend_cd_read_lba;
 extern unsigned int g_gtend_cd_read_remain;
@@ -56,11 +58,13 @@ extern void *g_gtend_movie_ring_bufs[4];
 extern void *g_gtend_movie_rl_buf;
 extern char *g_gtend_movie_slice_buf;
 extern int g_gtend_movie_vsync;
+extern int g_gtend_music_file_lba;
 extern char g_gtend_pad_dma_bufs[];
 extern PadMgr g_gtend_pad_mgr_buf;
 extern unsigned char g_gtend_pad_packets[][64];
 extern unsigned int *g_gtend_prim_buf_cur;
 extern int g_gtend_session_vsync_ticks;
+extern int g_sfx_master_volume;
 extern int g_sound_initialized;
 #if GT_LOCALE_WEST
 extern int g_gtend_stream_dat_lba;
@@ -74,14 +78,19 @@ extern short g_gtend_xa_loop_flag;
 extern int g_gtend_xa_sector_mask;
 extern int g_gtend_xa_start_lba;
 extern char g_system_dat_buf[];
+extern unsigned char k_gtend_bin_to_bcd_table[];
+extern unsigned char k_gtend_cd_probe_loc;
+extern char k_gtend_credits_gfx_blob[];
 extern CreditSourceEntry k_gtend_credits_source_table[];
+extern int k_gtend_exec_stack_addr;
+extern unsigned int k_gtend_mdec_vlc_table[];
 
 /* Shared program routines. */
 struct MdecSlice;
 struct VoiceDesc;
 
-void *add_flat_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
-void add_textured_rect(void *ot, unsigned int xy, unsigned int wh, unsigned short uv0,
+unsigned int *add_flat_rect(unsigned int *ot, unsigned int *rect, unsigned int color);
+void add_textured_rect(unsigned int *ot, unsigned int xy, unsigned int wh, unsigned short uv0,
                        unsigned int duv, unsigned int tpage, unsigned int clut, unsigned int color);
 int bcd_to_int(unsigned int bcd);
 void cd_disk_error(unsigned char intr, int status);
@@ -93,7 +102,7 @@ void cd_issue_cmd(int com, int param);
 int cd_read_lz_stream(unsigned char *dst, unsigned int offset, unsigned int src_len, unsigned int out_len);
 void cd_on_shell_open(void);
 int cd_poll_disc_ready(void);
-void cd_read_async(void *dst, int lba, int size);
+void cd_read_async(unsigned char *dst, int lba, int size);
 int cd_read_can_start(int cmd_state);
 int cd_read_default_sector_cb(void);
 int cd_read_disk_error(int intr, int status);
@@ -103,7 +112,7 @@ CdSectorCb cd_set_sector_cb(CdSectorCb callback);
 void cd_read_start_lba(int lba);
 int cd_read_stop_to_idle(void);
 int cd_read_stop_to_reseek(void);
-int cd_read_sync(void *dst, int lba, unsigned int size);
+int cd_read_sync(unsigned char *dst, int lba, unsigned int size);
 int cd_read_wait(void);
 void cd_ready_callback(unsigned char intr, int *result);
 void cd_retry_hook_noop(void);
@@ -145,13 +154,13 @@ void ending_update(void);
 void event_disable_close(int event_desc);
 int event_open_enable(int desc, int spec, int mode, int func);
 void exec_gtos(void);
-void font_begin_ot(void *ot);
-void font_draw_string(void *ot, int x, int y, char *s);
-void *font_emit_tpage(unsigned short *font, void *ot);
+void font_begin_ot(unsigned int *ot);
+void font_draw_string(unsigned int *ot, int x, int y, char *s);
+unsigned int *font_emit_tpage(unsigned short *font, unsigned int *ot);
 void font_init_alias(int page);
 int font_string_width(int font, char *str);
 int font_putc_mono(int ch);
-void font_render_string(BitmapFontState *fs, void *ot, int x, int y, char *s);
+void font_render_string(BitmapFontState *fs, unsigned int *ot, int x, int y, char *s);
 void font_select(int font);
 void font_set_color(unsigned int rgb);
 void font_set_pos(int x, int y);

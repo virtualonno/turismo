@@ -5,7 +5,7 @@
 #include <sys/types.h>
 #include <libspu.h>
 
-#include "spu_int.h"
+#include "hw/spu_int.h"
 
 #if SDK_RELEASE >= 410
 extern unsigned long _spu_Fw(unsigned char *addr, unsigned long size);

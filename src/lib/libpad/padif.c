@@ -1,4 +1,4 @@
-#include "psx_hw.h"
+#include "hw/psx_hw.h"
 #include "pad_int.h"
 
 static int padIntCase0(PadState *info);

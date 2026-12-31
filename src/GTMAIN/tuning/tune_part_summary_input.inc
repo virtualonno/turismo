@@ -1,0 +1,182 @@
+#include "ui/gt_screen_descriptor.h"
+#include "input/player_pad.h"
+#include "../gtmain_internal.h"
+#include "../tune_setting.h"
+#include "parts/part_table.h"
+#include "ui/scroll_menu.h"
+
+enum {
+    PART_GROUP_SUSPENSION = 0,
+    PART_GROUP_ENGINE = 1,
+    PART_GROUP_DRIVETRAIN = 2
+};
+struct MenuSelection {
+    unsigned char value;
+    unsigned char pad_0[1];
+    unsigned char capped;
+    int item;
+};
+
+
+#if GT_LOCALE_WEST
+#if GT_LOCALE_WEST
+#else
+char g_tune_empty[4] = "";
+#endif
+#else
+#endif
+
+
+extern void tune_part_groups_refresh(void), menu_bgm_poll(void);
+struct SetupPage;
+struct PartSlotState;
+extern void tune_populate_part_slots(struct PartSlotState *state, struct PartLabel *slots, int slotCount, int category);
+
+struct MenuScreen g_gtmain_part_list_screen_desc = {
+    0x200,
+#if GT_LOCALE_WEST
+    g_gtmain_str_tune_change_parts_title,
+#else
+    (char *)k_gtmain_jp_change_parts_title,
+#endif
+    tune_part_list_input,
+    tune_part_list_draw,
+    tune_part_list_init,
+    menu_screen_noop,
+    10,
+};
+#if GT_LOCALE_WEST
+#define DETAILS_TITLE g_gtmain_pitmenu_locale_text_bank
+#else
+#define DETAILS_TITLE k_gtmain_jp_qualify_entry_title
+#endif
+struct GTScreenDescriptor tune_details_screen = {
+    0x200, DETAILS_TITLE, tune_details_input, tune_details_draw, tune_details_init, menu_screen_noop, 23,
+};
+asm("\t.globl g_gtmain_entry_grid_screen_desc\ng_gtmain_entry_grid_screen_desc = tune_details_screen\n");
+#if GT_LOCALE_WEST
+char *k_gtmain_drivetrain_label_table[5] = {
+    g_gtmain_str_skip_qualify_prompt + 0x34, g_gtmain_str_skip_qualify_prompt + 0x3a, g_gtmain_str_skip_qualify_prompt + 0x40,
+    g_gtmain_str_skip_qualify_prompt + 0x44, g_gtmain_str_skip_qualify_prompt + 0x4b,
+};
+#else
+char *k_gtmain_drivetrain_label_table[5] = { k_gtmain_str_drivetrain_fr, k_gtmain_str_drivetrain_ff, k_gtmain_str_drivetrain_4wd, k_gtmain_str_drivetrain_mr, k_gtmain_str_drivetrain_rr };
+#endif
+int tune_part_summary_input(void)
+{
+    struct CommandInput *input = (struct CommandInput *)g_gtmain_menu_runner_ptr;
+    int result = 0;
+    int index;
+    int ret;
+    int item;
+    unsigned char value;
+    unsigned char extra;
+    unsigned char style;
+    struct MenuSelection *menu;
+    char *state;
+    char *kind;
+
+    tune_part_groups_refresh();
+    menu_bgm_poll();
+    menu = (struct MenuSelection *)&g_gtmain_tune_part_list_menu;
+    if (input->active) {
+        state = (char *)&g_gtmain_tune_submenu_state;
+        if (!*state) {
+            menu_set_fade_speed(0);
+            switch (tune_icon_menu_input((MenuCursor *)&g_gtmain_change_parts_group_cursor, (PadState *)input->selection)) {
+            case SCROLL_MENU_CANCEL:
+                menu_play_sfx(MENU_SFX_BACK);
+                result = 1;
+                break;
+            case SCROLL_MENU_NONE:
+                if (input->pressed & 0x400) {
+                    menu_play_sfx(MENU_SFX_SLIDE);
+                    result = 5;
+                    menu_stack_replace(&tune_setup_screen);
+                    *state = 0;
+                    break;
+                }
+                if (!(input->pressed & 0x20))
+                    break;
+                /* fall through */
+            default:
+                menu_play_sfx(MENU_SFX_CONFIRM);
+                setup_page_reset((struct SetupPage *)tune_group_menu(((MenuCursor *)&g_gtmain_change_parts_group_cursor)->cursor));
+                *(char *)&g_gtmain_tune_submenu_state = 1;
+                break;
+            }
+        } else {
+            menu_set_fade_speed(1);
+            kind = (char *)&g_gtmain_change_parts_group_cursor + 13;
+            switch (ret = setup_page_select(
+                        (struct SetupPage *)tune_group_menu(*kind),
+                        (PadState *)input->selection)) {
+            case SCROLL_MENU_NONE:
+                if (input->pressed & 0x400) {
+                    menu_play_sfx(MENU_SFX_SLIDE);
+                    result = 5;
+                    menu_stack_replace(&tune_setup_screen);
+                    *state = 0;
+                    break;
+                }
+                if (!(input->pressed & 0x80))
+                    break;
+                /* fall through */
+            case SCROLL_MENU_CANCEL:
+                menu_play_sfx(MENU_SFX_CANCEL);
+                *(char *)&g_gtmain_tune_submenu_state = 0;
+                break;
+            default:
+                index = ret;
+                switch (*kind) {
+                case PART_GROUP_SUSPENSION:
+                    g_gtmain_part_list_screen_desc.title = k_gtmain_tune_suspension_part_titles[index];
+                    item = ((int *)k_gtmain_tune_suspension_opt_tables)[index];
+                    g_gtmain_tune_part_desc_ptrs = k_gtmain_tune_suspension_desc_tables[index];
+                    style = k_gtmain_tune_suspension_icon_ids[index];
+                    value = k_gtmain_tune_suspension_opt_counts[index];
+                    g_gtmain_tune_part_preview_style[0] = style;
+                    extra = k_gtmain_tune_suspension_cat_ids[index];
+                    break;
+                case PART_GROUP_ENGINE:
+                    g_gtmain_part_list_screen_desc.title = k_gtmain_tune_engine_part_titles[index];
+                    item = ((int *)k_gtmain_tune_engine_opt_tables)[index];
+                    g_gtmain_tune_part_desc_ptrs = k_gtmain_tune_engine_desc_tables[index];
+                    style = k_gtmain_tune_engine_icon_ids[index];
+                    value = k_gtmain_tune_engine_opt_counts[index];
+                    g_gtmain_tune_part_preview_style[0] = style;
+                    extra = k_gtmain_tune_engine_cat_ids[index];
+                    break;
+                case PART_GROUP_DRIVETRAIN:
+                    g_gtmain_part_list_screen_desc.title = k_gtmain_tune_drivetrain_part_titles[index];
+                    item = ((int *)k_gtmain_tune_drivetrain_opt_tables)[index];
+                    g_gtmain_tune_part_desc_ptrs = k_gtmain_tune_drivetrain_desc_tables[index];
+                    style = k_gtmain_tune_drivetrain_icon_ids[index];
+                    value = k_gtmain_tune_drivetrain_opt_counts[index];
+                    g_gtmain_tune_part_preview_style[0] = style;
+                    extra = k_gtmain_tune_drivetrain_cat_ids[index];
+                    break;
+                default:
+                    g_gtmain_part_list_screen_desc.title = k_gtmain_tune_aspiration_part_titles[index];
+                    item = ((int *)k_gtmain_tune_aspiration_opt_tables)[index];
+                    g_gtmain_tune_part_desc_ptrs = k_gtmain_tune_aspiration_desc_tables[index];
+                    style = k_gtmain_tune_aspiration_icon_ids[index];
+                    value = k_gtmain_tune_aspiration_opt_counts[index];
+                    g_gtmain_tune_part_preview_style[0] = style;
+                    extra = k_gtmain_tune_aspiration_cat_ids[index];
+                    break;
+                }
+                tune_populate_part_slots((struct PartSlotState *)item, (struct PartLabel *)g_gtmain_tune_part_rows, value, extra);
+                g_gtmain_tune_part_category_id = extra;
+                menu->item = item;
+                menu->value = value;
+                menu->capped = value;
+                menu_play_sfx(MENU_SFX_SELECT);
+                result = 3;
+                menu_stack_push((struct GTScreenDescriptor *)&g_gtmain_part_list_screen_desc);
+                break;
+            }
+        }
+    }
+    return result;
+}

@@ -6,9 +6,9 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include "camera_path.h"
-#include "camera_view.h"
+#include "camera/camera_view.h"
 #include "car_physics.h"
-#include "player_pad.h"
+#include "input/player_pad.h"
 
 /* RaceCamera.mode */
 enum CameraMode {

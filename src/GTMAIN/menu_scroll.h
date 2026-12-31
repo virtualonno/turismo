@@ -1,7 +1,7 @@
 #ifndef GTMAIN_MENU_SCROLL_H
 #define GTMAIN_MENU_SCROLL_H
 
-#include "scroll_menu.h"
+#include "ui/scroll_menu.h"
 
 struct MenuLabelItem {
     int flags;

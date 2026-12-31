@@ -1,4 +1,4 @@
-#include "inst_bank.h"
+#include "audio/inst_bank.h"
 
 struct InstBank *inst_bank_relocate(struct InstBank *b, unsigned int spu_addr)
 {
@@ -11,10 +11,10 @@ struct InstBank *inst_bank_relocate(struct InstBank *b, unsigned int spu_addr)
     delta = (unsigned int)b - b->base;
     b->base = (unsigned int)b;
     b->spu_data += delta;
-    b->samples = (struct Sample *)((unsigned int)b->samples + delta);
-    b->progs = (struct Prog **)((unsigned int)b->progs + delta);
+    b->samples = (struct Sample *)((char *)b->samples + delta);
+    b->progs = (struct Prog **)((char *)b->progs + delta);
     for (i = 0; i < b->prog_count; i++) {
-        b->progs[i] = (struct Prog *)((unsigned int)b->progs[i] + delta);
+        b->progs[i] = (struct Prog *)((char *)b->progs[i] + delta);
     }
     if (spu_addr != 0) {
         unsigned int sdelta = spu_addr - b->spu_base;

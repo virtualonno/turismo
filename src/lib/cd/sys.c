@@ -5,7 +5,7 @@
 #include <sys/types.h>
 #include <libcd.h>
 #include "cd_int.h"
-#include "etc_int.h"
+#include "hw/etc_int.h"
 
 #if SDK_RELEASE == 370
 /* kept: bios.c defines it int; 3.7's compiler emits lbu only when declared u_char */

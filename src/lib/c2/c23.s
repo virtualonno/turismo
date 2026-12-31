@@ -1,8 +1,8 @@
 #include <asm.h>
-#include <kernel_call.h>
+#include <hw/kernel_call.h>
 
 	.set	noreorder
 	.text
 	.globl	strcmp
 strcmp:
-	KERNEL_JUMP(0xa0, 23)
+	KERNEL_JUMP(160, 23)

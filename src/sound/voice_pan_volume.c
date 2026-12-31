@@ -1,5 +1,5 @@
 /* Compute stereo SPU voice volume pair from master volume and pan (0..127). */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 void voice_pan_volume(struct VolPair *dst, int vol, int pan)
 {

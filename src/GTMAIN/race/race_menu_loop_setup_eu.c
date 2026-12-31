@@ -1,0 +1,25 @@
+#include "gt_config.h"
+#include "input/player_pad.h"
+#include "font/font_glyph.h"
+#include "gt_crt.h"
+#include "ui/ui_decls.h"
+#include "../gtmain_domain_decls.h"
+#include "../gtmain_internal.h"
+#if GT_LOCALE_EU
+#include "../frame_loop.h"
+void race_menu_loop_setup_eu(FrameLoop *loop)
+{
+    menu_setup_ot_buffers();
+    video_set_mode(0x21);
+    g_key_repeat_default.delay = 30;
+    g_key_repeat_default.repeat = 10;
+    video_set_vsync_interval(1);
+    video_set_bg_color(1, 0, 0, 0);
+    load_font_page(5);
+    crt_memset(loop, 0, sizeof(*loop));
+    loop->draw = menu_system_draw;
+    loop->update = (void (*)())menu_system_update;
+    loop->is_done = menu_system_done;
+    loop->after_flip = kanji_cache_flush;
+}
+#endif

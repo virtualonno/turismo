@@ -1,0 +1,65 @@
+#include "gt_config.h"
+#include "font/font_glyph.h"
+#include "../gtos_internal.h"
+#include "graphics/gt_render.h"
+#include "font/font_decls.h"
+
+void font_state_draw_string(BitmapFontState *fs, void *ot, int x, int y, char *s)
+{
+    void *cur_ot;
+    GlyphPacket *p;
+    GlyphPair *glyphs;
+    unsigned int **kerns;
+    unsigned int color;
+    unsigned short clut;
+    int c;
+
+    cur_ot = add_tpage(fs, ot);
+    p = (GlyphPacket *)g_gpu_pkt_ptr;
+    glyphs = fs->glyphs;
+    kerns = fs->kerns;
+    color = fs->color;
+    clut = fs->clut;
+    c = *s;
+    while (c != 0) {
+        unsigned int w0;
+        unsigned int w1;
+        unsigned int gh;
+        int next;
+        unsigned int *row;
+        int idx;
+        int shift;
+        int kern;
+        int x1;
+        FONT_GLYPH_MASK_CODE(c);
+        w0 = glyphs[c].w0;
+        w1 = glyphs[c].w1;
+        gh = w0 >> 24;
+        if (gh != 0) {
+            unsigned int link;
+            unsigned int ot_next;
+            p->y = FONT_GLYPH_STRING_Y(y, w1);
+            p->w = (w0 >> 16) & 0xff;
+            link = (unsigned int)p << 8;
+            p->tag = 0x04000000;
+            p->color = color;
+            p->x = x;
+            p->h = gh;
+            p->uv = w0;
+            p->tpage = clut;
+            LWL_OFF(ot_next, cur_ot, 2);
+            SWL_OFF(link, cur_ot, 2);
+            SWL_OFF(ot_next, p, 2);
+            p++;
+        }
+        row = kerns[c];
+        next = *++s;
+        idx = FONT_KERN_WORD_INDEX(next);
+        shift = next & 7;
+        kern = (row[idx] >> (shift << 2)) & 0xf;
+        x1 = x + 1;
+        x = x1 + ((int)((w1 >> 16) & 0xff) - kern);
+        c = next;
+    }
+    g_gpu_pkt_ptr = (unsigned int *)p;
+}

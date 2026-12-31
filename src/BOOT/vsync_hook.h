@@ -1,7 +1,7 @@
 #ifndef BOOT_VSYNC_HOOK_H
 #define BOOT_VSYNC_HOOK_H
 
-#include "vsync_node.h"
+#include "system/system_decls.h"
 
 extern struct VSyncNode *g_boot_vsync_list_head;
 /* Frames counted by vsync_dispatch since vsync_init. */

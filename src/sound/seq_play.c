@@ -1,5 +1,5 @@
 /* Link a sequence into the active list and reapply master/sequence volumes. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 void seq_link(struct GtosSequence *s)
 {

@@ -1,6 +1,7 @@
 /* 64-bit integer helpers (__negdi2, __udivmoddi4) for MIPS little-endian. */
 
-#include "libgcc2.h"
+#include "system/system_decls.h"
+#include "hw/psx_intrinsics.h"
 #define W_TYPE_SIZE 32
 #define SI_TYPE_SIZE 32
 
@@ -13,7 +14,7 @@ struct DIstruct {
     SItype low, high;
 };
 
-typedef union {
+typedef union DIunion {
     struct DIstruct s;
     DItype ll;
 } DIunion;
@@ -31,11 +32,7 @@ typedef union {
     } while (0)
 
 #define umul_ppmm(w1, w0, u, v) \
-    __asm__("multu %2,%3" \
-            : "=l"((USItype)(w0)), \
-              "=h"((USItype)(w1)) \
-            : "d"((USItype)(u)), \
-              "d"((USItype)(v)))
+    PSX_UMUL_HILO((w1), (w0), (USItype)(u), (USItype)(v))
 
 #define count_leading_zeros(count, x) \
     do { \

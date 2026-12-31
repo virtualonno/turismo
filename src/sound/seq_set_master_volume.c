@@ -1,6 +1,6 @@
 #include "gt_config.h"
 #if GT_LOCALE_WEST
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 void seq_set_master_volume(unsigned short vol)
 {

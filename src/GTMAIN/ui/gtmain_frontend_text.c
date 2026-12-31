@@ -1,0 +1,21 @@
+/* Frontend pointers into the loaded localisation text. */
+#include "../machine_get.h"
+#include "../gtmain_data_externs.h"
+
+char g_tune_empty[4] = "";
+const char *frontend_label_slots[26] = {
+    g_gtmain_str_cup_sunday, g_gtmain_str_cup_clubman, g_gtmain_str_cup_gt, g_gtmain_str_cup_gt_i,
+    g_gtmain_str_cup_normal_car, g_gtmain_str_cup_tuned_car, g_gtmain_str_cup_light_weight, g_gtmain_str_cup_ff,
+    g_gtmain_str_cup_fr, g_gtmain_str_cup_4wd, g_gtmain_str_cup_spot_race, g_gtmain_str_cup_spot_race,
+    g_gtmain_str_cup_spot_race, g_gtmain_str_cup_spot_race, g_gtmain_str_cup_spot_race, g_gtmain_str_cup_mega,
+    g_gtmain_str_cup_jp_vs_us, g_gtmain_str_cup_jp_vs_uk, g_gtmain_str_cup_us_vs_uk, g_gtmain_str_cup_g_valley_300,
+    g_gtmain_str_cup_all_night_1, g_gtmain_str_cup_all_night_2, g_empty_machine_text, g_empty_machine_text,
+    g_empty_machine_text, g_empty_machine_text,
+};
+
+char g_gtmain_kb_measure_char_buf[4] = " ";
+char k_gtmain_machine_get_flash_colors[4] = { 2, 3, 0, 0 };
+asm("\t.globl k_gtmain_empty_text_label\n"
+    "k_gtmain_empty_text_label = g_tune_empty\n"
+    "\t.globl k_gtmain_empty_label_str\n"
+    "k_gtmain_empty_label_str = g_tune_empty\n");

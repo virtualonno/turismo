@@ -1,7 +1,7 @@
 #ifndef GTMAIN_MACHINE_GET_H
 #define GTMAIN_MACHINE_GET_H
 
-#include "gt_screen_descriptor.h"
+#include "ui/gt_screen_descriptor.h"
 
 typedef struct {
     char frames;

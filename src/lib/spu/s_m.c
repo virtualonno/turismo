@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <libspu.h>
 
-#include "spu_int.h"
+#include "hw/spu_int.h"
 
 long _spu_AllocBlockNum = 0;
 long _spu_AllocLastNum = 0;

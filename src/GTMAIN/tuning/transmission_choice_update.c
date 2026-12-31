@@ -1,0 +1,62 @@
+#include "gt_config.h"
+#include "../gtmain_internal.h"
+#include "race/race_decls.h"
+#include "../gtmain_data_externs.h"
+
+void transmission_choice_update(void)
+{
+    int choice;
+    int countdown;
+    int selected_gear;
+
+    choice = choice_box_update_input();
+    if ((unsigned int)(choice < 2) != 0 && choice >= 0) {
+        *(char *)&g_gtmain_prestart_gear_select = 0;
+        play_race_sfx(4);
+    } else {
+        countdown = start_countdown_seconds;
+        if (countdown == 0) {
+            *(char *)&g_gtmain_prestart_gear_select = 0;
+        }
+    }
+    selected_gear = g_gtmain_footer_choice_index;
+    set_player_transmission((unsigned char)(selected_gear != 0));
+}
+
+#if GT_LOCALE_WEST
+#else
+const char k_gtmain_hud_at_label[4] = "AT";
+const char k_gtmain_hud_mt_label[4] = "MT";
+#endif
+
+void draw_transmission_choice_boxes(void)
+{
+    void *ot = g_gtmain_ot_cur_prio2_hud;
+    int at_color = choice_box_blink_color(0);
+    int mt_color = 0;
+    if (g_gtmain_footer_choice_index != 0) {
+        int swap_color = at_color;
+        at_color = mt_color;
+        mt_color = swap_color;
+    }
+    draw_choice_box(ot, at_color, k_gtmain_hud_at_label, k_gtmain_transmission_left_rect, 64);
+    draw_choice_box(ot, mt_color, k_gtmain_hud_mt_label, k_gtmain_transmission_right_rect, 160);
+}
+
+
+void race_hud_overlay_update(void)
+{
+    switch (replay_mode) {
+    case 0:
+        if (g_gtmain_prestart_gear_select != 0) {
+            transmission_choice_update();
+        }
+        break;
+    case 1:
+        g_gtmain_replay_blink_counter++;
+        if (g_gtmain_replay_blink_counter >= 7) {
+            g_gtmain_replay_blink_counter = -3;
+        }
+        break;
+    }
+}

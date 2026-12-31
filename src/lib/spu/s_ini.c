@@ -7,7 +7,7 @@
 #include <libetc.h>
 #include <libspu.h>
 
-#include "spu_int.h"
+#include "hw/spu_int.h"
 
 /* "Ps", a byte that differs by library, then five more; nothing reads them */
 #ifdef LIBSPU_JP_ID

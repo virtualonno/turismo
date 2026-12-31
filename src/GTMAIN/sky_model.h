@@ -3,6 +3,8 @@
 
 #include <sys/types.h>
 #include <libgte.h>
+#include "render/shadow.h"
+#include "camera/camera_view.h"
 
 /* @(#)GT-SKY header. The loader sets the vertex and polygon-list pointers. */
 typedef struct {
@@ -31,14 +33,6 @@ typedef struct Plane2D {
     short d;
 } Plane2D;
 
-typedef struct SkyClipVert {
-    SVECTOR pos;
-    short sx, sy;
-    short u, v;
-    unsigned int rgb;
-    unsigned char pad_9[12];
-} SkyClipVert;
-
 typedef struct SkyMeshScratch {
     short scr_x;
     short scr_y;
@@ -56,9 +50,12 @@ typedef struct SkyMeshScratch {
     unsigned int *clip_pkt_out;
     short clip_nverts;
     unsigned char pad_4[138];
-    SkyClipVert clip_v[4];  /* 0x144, 0x164, 0x184, 0x1a4 */
-    unsigned char pad_14[320];
-    unsigned int *ot;
+    ClipVert clip_v[4];
+    ClipVert extra_clip_v[10];
+    union {
+        unsigned int *ot;
+        int drawBuf;
+    } output;
     SVECTOR *verts;
     unsigned int *pkt;
 } RenderScratch;
@@ -221,7 +218,15 @@ typedef struct SkyBackdropScratch {
     short ny;
     unsigned char pad_3[4];
     short d;
-    unsigned char pad_4[0x2b4];
+    short cam_mat_tail[2];
+    int cam_trans[3];
+    int mv_mat[5];
+    int light_mat[5];
+    int color_mat[5];
+    ScratchSubdivHead subdiv_hdr;
+    ScratchSubdivVert *subdiv_stk[25];
+    ScratchSubdivVert subdiv_v[29];
+    unsigned char pad_4[4];
     unsigned int *ot;
     unsigned char pad_5[8];
     Plane2D plane;

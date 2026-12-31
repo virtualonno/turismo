@@ -13,7 +13,7 @@
 #include <libetc.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "etc_int.h"
+#include "hw/etc_int.h"
 #include "gpu_int.h"
 
 #ifndef setBlockFill

@@ -1,0 +1,26 @@
+#include "gt_config.h"
+#include <sys/types.h>
+#include <stdio.h>
+#include "../gtos_internal.h"
+/* Course-select preview movie: stops it; the Japanese build also holds the course id tables. */
+
+void course_movie_pause(void)
+{
+    g_gtos_preview_movie_active = 0;
+    movie_abort();
+    printf("movie stop\n");
+}
+
+#if GT_LOCALE_JP
+char *k_gtos_course_id_strs_normal[9] = {
+    "testline", "mountain", "short", "shortway", "autumn", "test_in2", "highway", "circuit", 0
+};
+char *k_gtos_course_id_strs_hifi[4] = {
+    "hifi_shortway", "hifi_highway", "hifi_outbahn", 0
+};
+#endif
+
+void course_movie_stop(void)
+{
+    movie_stop();
+}

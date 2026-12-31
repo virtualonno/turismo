@@ -23,6 +23,7 @@
 #define RESULT_BANNER_TOP_H     16
 #define RESULT_BANNER_SUB_H     40
 #define GTOS_MENU_DISP_MODE     0x21
+#define GTOS_STATE_FRAME_RATE   50
 #else
 #define PAL_Y_OFFSET            0
 #define PAL_PACKED_Y_OFFSET     0
@@ -39,6 +40,7 @@
 #define RESULT_BANNER_TOP_H     24
 #define RESULT_BANNER_SUB_H     48
 #define GTOS_MENU_DISP_MODE     1
+#define GTOS_STATE_FRAME_RATE   60
 #endif
 
 #if GT_LOCALE_WEST
@@ -57,6 +59,13 @@
 #define MENU_TROPHY_ICON_BASE       19
 #define MENU_EVENT_BADGE_ICON       0x17
 #define GTOS_STATE_CHECKSUM_SIZE    0xb398
+#define GTOS_STATE_MAGIC            0x47546f73
+#define GTOS_STATE_CHECKSUM_OFFSET  0xb398
+#define GTOS_STATE_PAD_SIZE         0x24
+#define CAR_SETUP_TAIL_PAD_16_20    0x10
+#define CAR_SETUP_TAIL_PAD_14_18    14
+#define CAR_SETUP_TAIL_PAD_28_32    0x1c
+#define CAR_DB_NAME_ENTRY_SIZE      424
 #define MC_REPLAY_USAGE_BAR_Y_OFF   190
 #define MC_SAVE_ICON_FLAG           0x11
 #define IS_SCREEN_Y_16_MODE(m)      ((m) == 7 || (m) == 37)
@@ -77,6 +86,13 @@
 #define MENU_TROPHY_ICON_BASE       17
 #define MENU_EVENT_BADGE_ICON       0x15
 #define GTOS_STATE_CHECKSUM_SIZE    0xb394
+#define GTOS_STATE_MAGIC            0x47544f53
+#define GTOS_STATE_CHECKSUM_OFFSET  0xb394
+#define GTOS_STATE_PAD_SIZE         0x28
+#define CAR_SETUP_TAIL_PAD_16_20    0x14
+#define CAR_SETUP_TAIL_PAD_14_18    18
+#define CAR_SETUP_TAIL_PAD_28_32    0x20
+#define CAR_DB_NAME_ENTRY_SIZE      448
 #define MC_REPLAY_USAGE_BAR_Y_OFF   186
 #define MC_SAVE_ICON_FLAG           0x13
 #define IS_SCREEN_Y_16_MODE(m)      ((m) == 6)

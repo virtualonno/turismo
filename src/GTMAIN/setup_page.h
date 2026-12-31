@@ -1,7 +1,7 @@
 #ifndef GTMAIN_SETUP_PAGE_H
 #define GTMAIN_SETUP_PAGE_H
 
-#include "scroll_menu.h"
+#include "ui/scroll_menu.h"
 
 /* Tuning setup category page descriptor (suspension, engine, aero). */
 struct SetupPage {

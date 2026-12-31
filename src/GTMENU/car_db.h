@@ -1,24 +1,22 @@
 #ifndef GTMENU_CAR_DB_H
 #define GTMENU_CAR_DB_H
 #include "gt_config.h"
+#include "physics/engine_curve.h"
 
 /* The car database (car_db_get_table(13)): a names table and one entry per car. An entry
-   begins with its car code, the maker's letter first; drivetrain is 0..4 for FR, FF, 4WD,
-   MR, RR. A name is a table number in the high half and a string number in the low half.
-   Length is in mm, displacement in cc, power in ps; suspension[0] is the front. The Western
-   builds index their own name tables where Japan keeps names. */
+   begins with its CarSpec record (code at offset 0, mass at 90, drivetrain at 138);
+   drivetrain is 0..4 for FR, FF, 4WD, MR, RR. A name is a table number in the high half
+   and a string number in the low half. Length is in mm, displacement in cc, power in ps;
+   suspension[0] is the front. The Western builds index their own name tables where Japan
+   keeps names. */
 struct CarNames {
     int count;
     unsigned char *tab[1];
 };
 
 struct CarDbEntryWest {
-    char code[16];
-    unsigned char pad_0[74];
-    unsigned short mass;
-    unsigned char pad_1[46];
-    unsigned char drivetrain;
-    unsigned char pad_2[249];
+    CarSpec spec;
+    unsigned char pad_spec[2];
     int price;
     unsigned int model_name;
     unsigned int suffix_name;
@@ -39,12 +37,8 @@ struct CarDbEntryWest {
 };
 
 struct CarDbEntryJp {
-    char code[16];
-    unsigned char pad_4[74];
-    unsigned short mass;
-    unsigned char pad_5[46];
-    unsigned char drivetrain;
-    unsigned char pad_6[249];
+    CarSpec spec;
+    unsigned char pad_spec[2];
     int price;
     unsigned char pad_7[4];
     unsigned int model_name;

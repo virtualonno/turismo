@@ -1,15 +1,17 @@
 /* Per-car physics state and suspension parameters. */
 #ifndef GTMAIN_CAR_PHYSICS_H
 #define GTMAIN_CAR_PHYSICS_H
-#include "gt_config.h"
 
-#include "psx_hw.h"
+#include "gt_config.h"
+#include "hw/psx_hw.h"
 #include "ai_params.h"
 #include "camera_path.h"
 #include "car_pose.h"
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 #include "ctrl_stream.h"
 #include "tachometer.h"
+#include "math/math_decls.h"
+
 
 typedef struct {
     unsigned char grounded;
@@ -69,7 +71,6 @@ typedef struct {
 } SuspSpec;
 
 /* A piecewise-linear curve of count points, read by curve_eval_i32. */
-#include "linear_curve.h"
 
 typedef struct {
     /* the body's footprint: lengths ahead of and behind pos, full width */
@@ -215,6 +216,12 @@ enum {
     CAR_PHYS_PLAYER = 0,
     CAR_PHYS_AI = 2,
     CAR_PHYS_INACTIVE = 4
+};
+
+enum {
+    CAR_AI_RECOVERY_NONE = 0,
+    CAR_BLOWOFF_READY = -1,
+    CAR_CLUTCH_ENGAGED = 1
 };
 
 /* g_gtmain_ai_rubberband_mode: how AI catch-up adjusts speed or pace scale. */
@@ -481,10 +488,11 @@ int solve_wheel_suspension(CarPhys *car, WheelPhys *wheel, int comp,
 void step_car_dynamics(CarSlot *cars, int count);
 
 #if GT_LOCALE_EU
-int car_select_gear(CarPhys *car, signed char *ctrl, int hold_shift);
+#define CAR_SELECT_GEAR_PARAMS CarPhys *car, signed char *ctrl, int hold_shift
 #else
-int car_select_gear(CarPhys *car, signed char *ctrl);
+#define CAR_SELECT_GEAR_PARAMS CarPhys *car, signed char *ctrl
 #endif
+int car_select_gear(CAR_SELECT_GEAR_PARAMS);
 void update_car_physics(CarSlot *cars, int count);
 void car_collision_resolve(CarSlot *cars, int count);
 void car_wall_hit_response(CarPhys *car);

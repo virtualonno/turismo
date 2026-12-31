@@ -2,8 +2,8 @@
  * port's control register on each vertical blank. */
 #include <sys/types.h>
 #include <kernel.h>
-#include "api_int.h"
-#include "psx_hw.h"
+#include "hw/api_int.h"
+#include "hw/psx_hw.h"
 
 #define PAD_RESET_WAIT 10
 

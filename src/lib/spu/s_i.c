@@ -1,7 +1,7 @@
 #include <sys/types.h>
 #include <libspu.h>
 
-#include "spu_int.h"
+#include "hw/spu_int.h"
 
 void SpuInit(void)
 {

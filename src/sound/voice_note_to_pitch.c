@@ -1,5 +1,5 @@
 /* Convert fixed-point note (8 fractional bits per semitone) relative to base note into SPU pitch. */
-#include "gt_sound.h"
+#include "audio/gt_sound.h"
 
 unsigned short voice_note_to_pitch(int note, int base)
 {

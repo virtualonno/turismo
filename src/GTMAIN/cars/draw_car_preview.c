@@ -1,0 +1,13 @@
+/* Menu preview of a car model from the current car table. */
+#include "../car_preview.h"
+#include "../race_entry.h"
+#include "../gtmain_internal.h"
+
+void car_display_render(int ot, int cx, int cy, int yaw, char *model, int tpage, unsigned short clut, int env_tpage, unsigned short env_clut, int dist, int flags);
+
+void draw_car_preview(int ot, int x, int y, int yaw, int projection, int car, int flags, int palette)
+{
+    struct RaceEntryRecord *tbl = (struct RaceEntryRecord *)g_gtmain_race_entries;
+    struct RaceEntryRecord *e = &tbl[car];
+    car_display_render(ot, x, y, yaw, e->model, e->tpage, e->clut + (palette << 8), 6, 32723, projection, flags);
+}

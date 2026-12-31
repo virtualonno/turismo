@@ -1,0 +1,37 @@
+#include "gt_config.h"
+#include "gt_race_manifests.h"
+#include <sys/types.h>
+#include <libapi.h>
+#include <libetc.h>
+#include "audio/gt_sound.h"
+#include "../gtmain_internal.h"
+#include "../gtmain_data_externs.h"
+
+void mc_close_events(void);
+
+void gtmain_shutdown(void)
+{
+    stop_car_sounds();
+    gtosExit((GtosSpuState *)g_gtmain_runtime_lang_cfg);
+    mc_close_events();
+    StopCARD();
+    pad_stop_com();
+    sound_quit();
+    vsync_list_stop();
+    StopCallback();
+}
+
+void gtmain_run_main(void)
+{
+    gtmain_init();
+    run_session();
+    gtmain_exec_next(0);
+}
+
+
+void gtmain_exec_next(int exit_code)
+{
+    cd_load_file_retry((char *)next_exe, g_gtmain_replay_ghost_header_tail + GTMAIN_EXEC_STAGING_OFF, 0, 0);
+    gtmain_shutdown();
+    exec_overlay_from_stack((int)(g_gtmain_replay_ghost_header_tail + GTMAIN_EXEC_STAGING_OFF));
+}
