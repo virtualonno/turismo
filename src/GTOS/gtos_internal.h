@@ -540,16 +540,13 @@ int mc_io_write_start(int filename, int buf, int start_block, int block_count);
 int mc_list_files(struct DIRENTRY *entries);
 int mc_open_file_gtos(int filename, int flags);
 int mc_read_blocks(int slot, const char *name, unsigned char *buf, int blocks);
-int mc_read_dir_frames(McDirFrame *dir);
 int mc_read_frames(int port, char *name, unsigned char *buf, int frame, int count);
-int mc_read_sector(long sector, unsigned char *buf);
 int mc_screen_draw(unsigned int *ot, int x, int y, int state, int bright);
 int mc_screen_enter_us(void);
 int mc_screen_update(void);
 void mc_select_port(int slot);
 int mc_write_blocks(int slot, char *name, unsigned char *buf, int blocks);
 int mc_write_frames(int port, char *name, unsigned char *buf, int frame, int count);
-int mc_write_raw_sector(long sector, unsigned char *buf);
 void mdec_vlc_decode(unsigned short *in_hdr, unsigned short *out);
 void menu_first_screen(struct MenuContext *menu, struct GTScreenDescriptor *screen);
 void menu_list_draw(struct Info *out, int ot, struct MenuList *choice, int x, int y, int alpha, int flags);
@@ -709,9 +706,19 @@ void xa_stream_sync_cb(unsigned char intr, int *result);
 #if GT_LOCALE_WEST
 void xa_set_loop(int loop_enabled);
 #define GTOS_XA_SET_LOOP(loop_enabled) xa_set_loop(loop_enabled)
+extern int g_gtos_stream_dat_base_lba;
 #else
 void xa_set_loop_jp(int loop_enabled);
 #define GTOS_XA_SET_LOOP(loop_enabled) xa_set_loop_jp(loop_enabled)
+extern TextureSprite g_gtos_arcade_jp_class_sprs[3];
 #endif
+
+struct ArcadeDualMenuItem;
+struct ScrollMenuItem;
+extern TextureSprite g_gtos_car_banner_sprites[4];
+extern TextureSprite g_gtos_arcade_car_badge_sprites[];
+extern struct ScrollMenuItem g_gtos_maker_scroll_menu_items[10];
+extern struct ArcadeDualMenuItem g_gtos_course_list_normal_items[8];
+extern struct PlayerPadBindings g_gtos_pad_cfg_profiles[];
 
 #endif

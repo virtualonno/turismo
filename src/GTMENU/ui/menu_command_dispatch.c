@@ -15,9 +15,6 @@
 #include "../gtmenu_domain_decls.h"
 #include <sys/types.h>
 
-
-extern SpecialCarLink g_gtmenu_special_car_link_table[6];
-
 int special_car_command(const char *command)
 {
     int found;

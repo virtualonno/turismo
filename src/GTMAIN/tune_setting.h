@@ -168,5 +168,11 @@ extern struct TuneSpriteEntry g_gtmain_tuning_digit_and_cursor_sprites[];
 extern struct TuneSpriteEntry g_gtmain_frontend_icon_sprites[];
 extern struct TuneSpriteEntry g_gtmain_tune_diagram_sprites[];
 extern PitSprite g_gtos_tune_tab_icon_sprs[];
+extern TuneMenuSpriteInfo g_gtmain_tune_part_preview_sprites[];
+
+struct PartSlotState;
+struct PartLabel;
+extern void tune_part_groups_refresh(void);
+extern void tune_populate_part_slots(struct PartSlotState *state, struct PartLabel *slots, int slotCount, int category);
 
 #endif

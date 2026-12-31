@@ -12,6 +12,10 @@ typedef struct Choice {
 
 extern char g_gtos_mc_op_allow_cancel;
 extern char g_gtmain_mc_choice_allow_cancel;
+extern Choice g_gtmain_mc_dialog_choices_0;
+extern Choice g_gtmain_mc_dialog_choices_1;
+extern Choice g_gtmain_mc_dialog_choices_2;
+extern Choice g_gtmain_mc_choice_yes_no;
 
 void choice_open_first(Choice *choice);
 void choice_open_second(Choice *choice);

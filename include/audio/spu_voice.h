@@ -66,7 +66,10 @@ typedef struct SpuVoiceReg {
     unsigned short rpt;
 } SpuVoiceReg;
 
-/* Memory-mapped PS1 SPU register bank at 0x1F801C00. */
+/* Memory-mapped PS1 SPU register bank at 0x1F801C00 (reverb regs at 0x1F801DC0). */
+#define SPU_REG_BASE        0x1f801c00
+#define SPU_REVERB_REG_BASE 0x1f801dc0
+
 struct SpuRegs {
     struct SpuVoiceReg v[24];
     unsigned short mvol_l;

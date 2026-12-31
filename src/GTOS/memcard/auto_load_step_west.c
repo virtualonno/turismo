@@ -319,7 +319,6 @@ int language_select_update(void)
 #endif
 
 #if GT_LOCALE_WEST
-extern ScreenOffset g_gtos_lang_cursor_offsets_us[];
 
 int language_select_draw(unsigned int *ot, int x, int y, int fb_y, int fade)
 {

@@ -43,8 +43,6 @@ TextureSprite g_gtos_arcade_car_badge_sprites[3] = {
     { 0x1f, 0x7dbf60a0, 40, 24, (24 << 16) | 40 },
     { 0x1f, 0x7dfc60c8, 40, 24, (24 << 16) | 40 },
 };
-#else
-extern TextureSprite g_gtos_arcade_car_badge_sprites[];
 #endif
 
 enum {
@@ -77,9 +75,6 @@ void draw_car_badge(int badge_type, int ot, int right_x, int y, int shade)
 }
 
 /* Arcade car-select spec panel: a car's power, drivetrain icon and class letter. */
-
-
-extern ArcadeCarSpec g_gtos_arcade_car_spec_table[10][4];
 
 static void draw_car_specs(int ot, int maker, int car, int x, int y, int label_x, int label_y, int shade, int small)
 {

@@ -1,6 +1,7 @@
 #ifndef GT_UI_DECLS_H
 #define GT_UI_DECLS_H
 
+#include "gt_config.h"
 #include "graphics/texture_sprite.h"
 
 struct ScrollMenu;
@@ -40,5 +41,10 @@ int menu_screen_noop(void);
 extern int replay_load_list_input(void *input, void *unused_dir);
 extern void setting_list_draw_row(int ot, int x, int y, int brightness, int slot, int dim, int highlight, int alternate);
 extern void setting_list_draw_status(int ot, int x, int y, int status);
+
+#if GT_LOCALE_JP
+extern unsigned short g_gtmain_ui_font_clut_id;
+#endif
+extern int g_gtmain_active_draw_buf_idx;
 
 #endif

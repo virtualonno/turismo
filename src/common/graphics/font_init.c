@@ -2,10 +2,7 @@
 #include "font/font_glyph.h"
 
 #if GT_PROG_GTOS
-extern char k_gtos_credits_font_gfx_blob[];
 void font_upload_atlas(BitmapFontAtlas *font, unsigned int page, void *src);
-#else
-extern char k_gtmain_font_atlas_blob_jp[];
 #endif
 
 

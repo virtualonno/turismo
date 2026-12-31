@@ -12,12 +12,11 @@ static TexturedFace *bind_sky_flat_textures(int *textures, TexturedFace *face, i
 {
     int i;
     for (i = 0; i < count; i++) {
-        unsigned int offset = face->tri.clut * sizeof(*textures);
-        int *texture = (int *)(offset + (unsigned int)textures);
-        unsigned short *clut = (unsigned short *)tex_slot_clut_ptr(*texture);
-        unsigned short *page = (unsigned short *)tex_slot_tpage_ptr(*texture);
-        int u = tex_slot_u(*texture);
-        int v = tex_slot_v(*texture);
+        int idx = face->tri.clut;
+        unsigned short *clut = (unsigned short *)tex_slot_clut_ptr(textures[idx]);
+        unsigned short *page = (unsigned short *)tex_slot_tpage_ptr(textures[idx]);
+        int u = tex_slot_u(textures[idx]);
+        int v = tex_slot_v(textures[idx]);
 
         face->tri.clut = *clut;
         face->tri.uv1.bits.pageBase = *page;
@@ -44,12 +43,11 @@ static ShadedFace *bind_sky_shaded_textures(int *textures, ShadedFace *face, int
 {
     int i;
     for (i = 0; i < count; i++) {
-        unsigned int offset = face->clut * sizeof(*textures);
-        int *texture = (int *)(offset + (unsigned int)textures);
-        unsigned short *clut = (unsigned short *)tex_slot_clut_ptr(*texture);
-        unsigned short *page = (unsigned short *)tex_slot_tpage_ptr(*texture);
-        int u = tex_slot_u(*texture);
-        int v = tex_slot_v(*texture);
+        int idx = face->clut;
+        unsigned short *clut = (unsigned short *)tex_slot_clut_ptr(textures[idx]);
+        unsigned short *page = (unsigned short *)tex_slot_tpage_ptr(textures[idx]);
+        int u = tex_slot_u(textures[idx]);
+        int v = tex_slot_v(textures[idx]);
 
         face->clut = *clut;
         face->uv1.bits.pageBase = *page;

@@ -1,7 +1,6 @@
 #include <sys/types.h>
 #include <libetc.h>
-
-extern int g_vsync_list_initialized;
+#include "input/input_decls.h"
 
 int vsync_list_stop(void)
 {

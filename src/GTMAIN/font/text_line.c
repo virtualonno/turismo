@@ -4,11 +4,10 @@
 #include "../race_font.h"
 #include "font/font_decls.h"
 #include "font/font_glyph.h"
+#include "../texture_cache.h"
 #include "../gtmain_domain_decls.h"
 
-struct TextureCache;
 struct MenuGlyphCache;
-extern struct TextureCache g_gtmain_text_glyph_cache;
 
 void draw_text_line(int ot, int x, int y, unsigned char *str)
 {

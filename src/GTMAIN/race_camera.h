@@ -69,6 +69,7 @@ typedef struct CameraEvent {
 } CameraEvent;
 
 extern CameraEvent *camera_event;
+extern Vec3i g_gtmain_chase_view_offsets[];
 
 RaceCamera *camera_leading_car_preview(void);
 void camera_update_start_intro(RaceCamera *cam);

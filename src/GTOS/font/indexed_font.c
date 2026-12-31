@@ -2,7 +2,6 @@
 #include "font/font_glyph.h"
 #include "graphics/ordering_table.h"
 #if GT_LOCALE_JP
-extern struct FontGlyph k_gtos_prop_font_glyph_table[];
 
 int indexed_font_draw(int ot, int glyph_str, int x, int y, unsigned short clut, int shade)
 {

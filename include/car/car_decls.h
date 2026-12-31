@@ -32,6 +32,7 @@ extern unsigned int k_gtmain_part_cmd_racing_mod[6];
 extern unsigned int k_gtmain_part_cmd_suspension[11];
 extern unsigned int k_gtmain_part_cmd_tires[5];
 extern int car_file_base;
+extern int car_assign_asset_slots(CarModelLoadEntry *slots, int count, int *ids, int *tags, int *id_count, int *tag_count);
 extern int load_car_slots(CarModelLoadEntry *slots, int count, void **bufs, void *tex_buf);
 extern int car_matches_race_filter(const unsigned short *car, int field, int value);
 extern const unsigned short k_gtmain_car_vram_clut_coords[14];

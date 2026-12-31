@@ -55,4 +55,35 @@ extern char k_gtos_mc_title_load_ghost_jp[];
 extern char k_gtos_mc_title_load_replay_jp[];
 extern char k_gtos_mc_title_save_replay_jp[];
 
+struct SettingEntry;
+struct ScrollMenuItem;
+extern int g_gtmain_mc_prompt_active_flag;
+extern char g_gtmain_mc_screen_state[] __attribute__((aligned(4)));
+extern char k_gtmain_mc_other_car_file_txt[];
+extern char k_gtmain_mc_missing_parts_txt[];
+extern char k_gtmain_mc_can_load_txt[];
+extern char k_gtmain_mc_delete_txt[];
+extern signed char g_gtos_setting_delete_anim;
+extern struct SettingEntry *g_gtos_setting_records_ptr;
+extern char k_gtmain_empty_text_label[];
+extern char k_gtmain_mc_slot_number_fmt[];
+extern struct ScrollMenuItem *g_gtos_setting_menu_entries;
+extern struct ScrollMenuItem *g_gtos_setting_list_entries_us;
+extern struct ScrollMenuItem *g_gtos_setting_list_entries_eu;
+extern signed char *g_gtos_setting_entry_flags;
+extern signed char *g_gtos_setting_compat_flags_us;
+extern signed char *g_gtos_setting_compat_flags_eu;
+extern char g_gtos_setting_ui_flags[3];
+extern char g_gtos_setting_list_ops_us[3];
+extern char g_gtos_setting_list_ops_eu[3];
+extern unsigned short g_gtos_setting_new_slot_idx;
+extern unsigned short g_gtos_setting_new_slot_idx_us;
+extern unsigned short g_gtos_setting_new_slot_idx_eu;
+extern struct SettingEntry *g_gtos_setting_data_ptr_us;
+extern struct SettingEntry *g_gtos_setting_data_ptr_eu;
+extern signed char g_gtos_setting_pending_flag_us;
+extern signed char g_gtos_setting_pending_flag_eu;
+extern char k_gtmain_mc_delete_setting_title[];
+extern char k_gtmain_mc_save_setting_title[];
+
 #endif

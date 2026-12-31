@@ -48,13 +48,6 @@ enum {
 /* Shared Western (US/EU) setting list builder, input, and drawer included by
  * setting_list_us.c and setting_list_eu.c with regional symbol macros. */
 struct ScrollMenu SL_MENU = { 0, 0, 0, 4, 0, 0, 26, 4, 1, 0, 0, 0 };
-extern unsigned short SL_NEW_SLOT_IDX;
-extern struct SettingEntry *SL_DATA_PTR;
-extern struct ScrollMenuItem *SL_ENTRIES;
-extern signed char *SL_COMPAT_FLAGS;
-extern char SL_OPS[3];
-extern char SL_DELETE_MODE;
-extern signed char SL_PENDING_FLAG;
 
 int scroll_menu_input(struct ScrollMenu *menu, unsigned short *pad);
 void scroll_menu_draw(int ot, struct ScrollMenu *m, int x, int y, int state, int bright, int record_layout, ScrollMenuLayout *layout);

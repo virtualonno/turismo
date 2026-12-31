@@ -4,7 +4,7 @@
 #include "hw/gte_inline.h"
 #include "render/render_decls.h"
 #include "hw/psx_intrinsics.h"
-#include "hw/gte_matrix_scale.h"
+#include "math/matrix_helpers.h"
 
 typedef struct MatrixWords {
     int w[5];

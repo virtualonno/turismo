@@ -721,4 +721,23 @@ struct WheelTransformCtx;
 void wheel_build_matrix(struct WheelTransformCtx *ctx, int aspect);
 void wheel_transform_pos(struct WheelTransformCtx *ctx, int x, int y, int z);
 
+struct Toc;
+extern struct Toc g_gtmenu_cd_toc_entries[104];
+
+typedef struct KanjiVramCacheConfig {
+    unsigned short x;
+    unsigned short y;
+    unsigned short u;
+    unsigned short v;
+} KanjiVramCacheConfig;
+extern KanjiVramCacheConfig g_gtmenu_glyph_cache_vram_cfg;
+
+extern MenuVideoMode k_gtmenu_video_modes[];
+
+typedef struct MenuGfxPoolConfig {
+    unsigned short ot_len;
+    int prim_buf_size;
+} MenuGfxPoolConfig;
+extern MenuGfxPoolConfig g_gtmenu_gfx_pool_config;
+
 #endif

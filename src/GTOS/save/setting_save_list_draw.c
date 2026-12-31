@@ -30,11 +30,6 @@
 #define SETTING_DELETE_MODE g_gtos_setting_delete_mode
 #endif
 
-extern unsigned short SETTING_NEW_SLOT_IDX;
-extern struct ScrollMenuItem *SETTING_MENU_ENTRIES;
-extern signed char *SETTING_ENTRY_FLAGS;
-extern char SETTING_UI_FLAGS[3];
-
 
 #if GT_LOCALE_WEST
 #define SETTING_SAVE_NEGCON_PROMPT(p_var) ((p_var) += 31)

@@ -2,8 +2,6 @@
    results are set. */
 #include "race/race_decls.h"
 
-extern unsigned char g_gtmain_arcade_records_bss[];
-
 int arcade_entry_unlocked(int idx)
 {
     int base;

@@ -52,4 +52,9 @@ void cd_reset_disc_state(void);
 extern unsigned char *gtzip_decompress(unsigned char *dst_base, unsigned char *src, int rem);
 char *path_resolve(char *dst, const char *src);
 
+extern unsigned char g_cd_lz_abort;
+extern unsigned char g_cd_last_cmd_code;
+extern unsigned char *g_cd_last_cmd_param;
+extern unsigned char g_iso_sector_buf[];
+
 #endif

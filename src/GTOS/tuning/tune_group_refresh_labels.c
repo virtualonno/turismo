@@ -136,7 +136,6 @@ static unsigned char *k_gtos_tune_group_types[4] = {
     k_gtmain_tune_suspension_cat_ids, k_gtmain_tune_engine_cat_ids, k_gtmain_tune_drivetrain_cat_ids, k_gtmain_tune_aspiration_cat_ids,
 };
 static unsigned char k_gtos_tune_group_counts[4] = { 0x06, 0x03, 0x04, 0x02 };
-extern unsigned char DEFAULT_PARTS;
 
 void tune_group_refresh_labels(int group)
 {

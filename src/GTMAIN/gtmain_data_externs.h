@@ -1,12 +1,15 @@
 #ifndef GT_GTMAIN_DATA_EXTERNS_H
 #define GT_GTMAIN_DATA_EXTERNS_H
 
+#include "gt_config.h"
+
 struct CarPose;
 struct EngineSampleBank;
 struct GTScreenDescriptor;
 struct Garage;
 struct ImageEntry;
 struct InputStream;
+struct KbState;
 struct LicenseProgress;
 struct LicenseTestInfo;
 struct MenuChoice;
@@ -170,6 +173,7 @@ extern char g_gtmain_license_result_assets_loaded[];
 extern char g_gtmain_license_result_tim_buf[];
 extern short g_gtmain_license_subhdr_rect[4];
 extern signed char g_gtmain_license_unlocked_count;
+extern int g_gtmain_loaded_course_idx;
 extern struct VSyncHandler g_gtmain_main_vsync_node;
 extern char g_gtmain_max_speed_challenge_str[];
 extern int g_gtmain_mc_open_fd;
@@ -629,6 +633,23 @@ extern void *tune_group_menus[];
 extern char tune_part_summary_screen[];
 extern struct GTScreenDescriptor tune_setup_screen;
 extern struct GTScreenDescriptor vs_result_screen;
+
+#if GT_LOCALE_WEST
+extern char **g_gtmain_license_title_ptrs[3];
+extern char total_time_label[];
+extern char k_gtmain_hud_lap_label[];
+#else
+extern const char **g_gtmain_license_title_ptrs[3];
+extern char *g_gtmain_special_demo_car_codes[3];
+extern char g_gtmain_us_memcard_prompt_mismatch[];
+#endif
+extern char g_gtmain_us_session_settings[];
+extern struct ScrollMenuItem setup_aero_items[1];
+extern const char TRACK_COURSE_LICENSE[12];
+extern char g_gtmain_us_race_bgm_track;
+extern char g_gtmain_eu_race_bgm_track;
+extern char g_gtmain_str_hud_lap_time[];
+extern struct KbState name_entry_keyboard;
 
 #if GT_LOCALE_WEST
 #define GTMAIN_RECORD_TIME_COLORS_INIT { 22, 0, 22, 0 }

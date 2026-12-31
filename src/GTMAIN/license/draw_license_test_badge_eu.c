@@ -6,9 +6,7 @@
 #if GT_LOCALE_EU
 #include "graphics/screen_rect.h"
 #include "../race_font.h"
-extern unsigned char *license_group_ranks(void);
-struct TextureSprite;
-extern void draw_sprite(struct TextureSprite *, unsigned int *, int, int, int);
+#include "../gtmain_internal.h"
 
 void draw_license_test_badge_eu(void *draw, int x, int y, int style, int index)
 {

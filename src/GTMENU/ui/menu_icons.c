@@ -86,11 +86,6 @@ void load_menu_icons(void)
     heap_free(buf);
 }
 
-extern int g_gtmenu_sys_icon_brightness;
-extern MenuIconCoord g_gtmenu_sys_icon_clut_coords[];
-extern MenuIconCoord g_gtmenu_sys_icon_tex_coords[];
-extern MenuIconCoord k_gtmenu_sys_icon_sizes[];
-
 void draw_menu_icon(int ot, int x, int y, int icon)
 {
     int xy, mode, shade, clut, wh, uv, brightness, u, v;

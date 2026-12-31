@@ -317,17 +317,6 @@ PageCursorPoint load_page_tim_tex(ImgNode *node, int clut_xy, int img_xy)
     return dim;
 }
 
-typedef struct VramAlloc {
-    unsigned short img_x;
-    unsigned short img_y;
-    unsigned short clut_x;
-    unsigned short clut_y;
-    int max_h;
-} VramAlloc;
-
-extern VramAlloc g_gtmenu_inline_img_vram_alloc;
-
-
 static PageCursorPoint draw_page_tim_image(u_long *ot, ImgNode *node)
 {
     int avail_w = g_gtmenu_page_layout.font.right - g_gtmenu_page_layout.font.left;

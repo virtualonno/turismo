@@ -25,4 +25,9 @@ void crt_runtime_init(void);
 
 extern long long __negdi2(long long);
 
+typedef void (*Destructor)(void);
+extern Destructor __DTOR_LIST__[];
+extern char _ftext[], etext[], _fdata[], edata[], _fbss[];
+extern int main(int, char **);
+
 #endif

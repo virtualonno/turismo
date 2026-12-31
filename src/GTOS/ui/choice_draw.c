@@ -1,7 +1,6 @@
 #include "font/font_glyph.h"
 #include "screens/choice.h"
 #include "graphics/screen_rect.h"
-#include "screens/choice_rect.h"
 #include "ui/ui_decls.h"
 #include "graphics/ordering_table.h"
 
@@ -48,15 +47,15 @@ void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade,
     font_print_string((int)ot, center + ((96 - width) >> 1), option_y, (int)text);
 
     title_y = (level * 51) >> 7;
-    set_rect(&rect, center - 96, yy, center - 1, yy + 15);
+    screen_rect_set(&rect, center - 96, yy, center - 1, yy + 15);
     draw_rect_outline(ot, &rect, menu_gray_color(title_y));
-    set_rect(&rect, center, yy, center + 95, yy + 15);
+    screen_rect_set(&rect, center, yy, center + 95, yy + 15);
     draw_rect_outline(ot, &rect, menu_gray_color(title_y));
     if (choice->countdown == 0) {
         if (choice->selected == 0) {
-            set_rect(&rect, center - 96, yy, center - 1, yy + 15);
+            screen_rect_set(&rect, center - 96, yy, center - 1, yy + 15);
         } else {
-            set_rect(&rect, center, yy, center + 95, yy + 15);
+            screen_rect_set(&rect, center, yy, center + 95, yy + 15);
         }
         if (highlight == 1) {
             draw_rect_poly(ot, (unsigned int *)&rect, (menu_pulse_channel(PULSE_CH_B, fade) & 255) << 16);
@@ -64,7 +63,7 @@ void choice_draw(unsigned int *ot, Choice *choice, int x, int y, int fade,
             draw_rect_poly(ot, (unsigned int *)&rect, menu_pulse_channel(PULSE_CH_B, fade) & 255);
         }
     }
-    set_rect(&rect, center - 96, yy, center + 95, yy + 15);
+    screen_rect_set(&rect, center - 96, yy, center + 95, yy + 15);
     draw_rect_poly(ot, (unsigned int *)&rect, 0x02000000);
     add_tpage_prim(ot, 512);
 }

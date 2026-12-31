@@ -142,18 +142,6 @@ void draw_page_box(u_long *ot, PageBox *box)
     p->h = r.h;
 }
 
-typedef struct PageFontDimensions {
-    unsigned short w;
-    unsigned short h;
-} PageFontDimensions;
-
-extern PageFontDimensions g_gtmenu_page_saved_font_size;
-extern PageFontDimensions g_gtmenu_page_h1_font_size;
-extern PageFontDimensions g_gtmenu_page_h2_font_size;
-extern PageFontDimensions g_gtmenu_page_h3_font_size;
-extern PageFontDimensions g_gtmenu_page_h4_font_size;
-extern PageFontDimensions g_gtmenu_page_h5_font_size;
-
 #define SET_FONT(src)                      \
     do {                                   \
         g_gtmenu_page_saved_font_size.w = g_gtmenu_page_cursor_state.font.w; \

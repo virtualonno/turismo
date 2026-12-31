@@ -2,8 +2,8 @@
 #define GT_SOUND_H
 
 #include "audio/spu_voice.h"
+#include "audio/spu_reverb.h"
 #include "audio/sequencer.h"
-#include "hw/spu_reg_base.h"
 
 /* Engine audio bank header, per-sample zone entry, voice channel, and state (0x28 B). */
 struct EngineSampleEntry {
@@ -57,7 +57,6 @@ extern int g_sound_initialized;
 extern int g_sound_tick_count;
 extern int g_seq_initialized;
 extern struct SpuVoiceState g_sound_voice_state;
-extern unsigned char g_sound_reverb_dirty;
 extern struct GtosSequencer g_seq_state;
 
 /* Shared lookup tables (.rdata). */
@@ -72,9 +71,6 @@ void sound_update(void);
 void sound_flush_voices(void);
 void sound_quit(void);
 
-int spu_set_reverb_mode(int mode, ...);
-void spu_set_reverb_enable(int on);
-void spu_set_reverb_volume(int left, int right);
 void spu_dma_upload(int spu_addr, unsigned char *data, unsigned long size);
 struct InstBank *inst_bank_relocate(struct InstBank *b, unsigned int spu_addr);
 
@@ -112,5 +108,10 @@ int seq_fade_tick(struct GtosSeqFade *f);
 void seq_set_volume_fade(struct GtosSequence *seq, unsigned short to, int time);
 void seq_set_master_fade(unsigned short to, int time);
 void seq_set_master_volume(unsigned short vol);
+
+/* Sony LIBSPU primitives called by IDO-compiled sound driver units. */
+extern void SpuQuit(void);
+extern long SpuIsTransferCompleted(long flag);
+extern unsigned long SpuWrite(unsigned char *addr, unsigned long size);
 
 #endif

@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include "cd/cd_decls.h"
 #include "gt_crt.h"
+#include "../memcard/memory_card_state.h"
 #include "../gtos_domain_decls.h"
 
 #if GT_LOCALE_WEST
@@ -20,7 +21,6 @@ int language_select_enter(void)
    the arcade archive. */
 #if GT_LOCALE_WEST
 
-extern char g_gtos_eu_mc_save_area[];
 struct ArchiveHeader;
 
 void language_select_load(void)

@@ -6,8 +6,6 @@
 #include "../gtmenu_internal.h"
 #include "region.h"
 
-extern MenuVideoMode k_gtmenu_video_modes[];
-
 void disp_set_video_mode(int flags)
 {
     DispState *video;

@@ -13,4 +13,13 @@ static inline int gt_in_sym_limit(int v, int lim)
     return ((-lim - v) ^ ((lim - 1) - v)) <= 0;
 }
 
+static __inline__ int mul_q12(int a, int b)
+{
+    long long p = (long long)a * b;
+    if (p < 0) {
+        p += 4095;
+    }
+    return (int)(p >> 12);
+}
+
 #endif

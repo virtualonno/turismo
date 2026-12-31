@@ -80,7 +80,6 @@ void draw_unfitted_power(int ot, int item, short *x, short *y)
 #define SHOP_LOAD_POWER_UNIT(u) ((void)(u))
 #define SHOP_SET_PREVIEW_CAR_VISIBLE(v) ((void)(v))
 #else
-extern char dash_text[];
 #define SHOP_PREVIEW_VISIBLE g_gtmenu_tune_preview_visible
 #define SHOP_PREVIEW_SPIN g_gtmenu_tune_preview_rot_step
 #define SHOP_LOAD_POWER_UNIT(u) ((u) = g_gtmenu_loc_power_unit_label)
@@ -447,7 +446,6 @@ char *k_gtmenu_part_tire_names[8] = {
 short g_gtmenu_part_preview_car_spin = 5;
 signed char g_gtmenu_part_preview_livery_idx = 0;
 #endif
-extern CarListItem g_gtmenu_tune_part_preview;
 
 struct DbHdr;
 

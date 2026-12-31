@@ -1,5 +1,6 @@
 #include "font/font_glyph.h"
 #include "ui/menu_context.h"
+#include "ui/ui_decls.h"
 #include "graphics/texture_sprite.h"
 
 enum {
@@ -26,11 +27,6 @@ typedef union {
     } edge;
     unsigned int words[2];
 } MenuDrawRect;
-
-#if GT_LOCALE_JP
-extern unsigned short g_gtmain_ui_font_clut_id;
-#endif
-extern int g_gtmain_active_draw_buf_idx;
 
 #if GT_LOCALE_WEST
 #else

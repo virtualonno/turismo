@@ -11,8 +11,6 @@
 #include "audio/audio_decls.h"
 #include "../gtmain_data_externs.h"
 
-extern ReplayModeTag g_gtmain_sim_replay_tag;
-
 void init_replay_header(void)
 {
     SaveHead *p;
@@ -69,8 +67,6 @@ static void race_finish_update(void);
 #define START_COUNTDOWN_SECONDS start_countdown_seconds
 #define RACE_BGM_TRACK_ID g_gtmain_race_bgm_track_id
 #endif
-
-extern char RACE_BGM_TRACK_ID;
 
 void tick_start_countdown(void)
 {

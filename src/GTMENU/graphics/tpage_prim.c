@@ -33,13 +33,11 @@ int measure_kerned_string(MenuFont *font, char *str)
         c = next;
 #else
         unsigned int *row = kerning[c];
-        /* explicit shift-add preserves glyph pointer arithmetic under o1_sched_no_rerun */
-        MenuFontGlyph *glyph = (MenuFontGlyph *)((c << 3) + (int)glyphs);
         int next = *++str;
         int word = next >> 3;
-        int shift = (next & 7) << 2;
+        int nibble = next & 7;
+        total += glyphs[c].advance - ((row[word] >> (nibble << 2)) & 0xf);
         c = next;
-        total += glyph->advance - ((row[word] >> shift) & 0xf);
 #endif
     }
     return total;

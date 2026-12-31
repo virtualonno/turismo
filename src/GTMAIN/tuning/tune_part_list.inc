@@ -145,9 +145,6 @@ struct MenuRowLayout {
     char pad_2[36];
 };
 
-extern TuneMenuSpriteInfo g_gtmain_tune_part_preview_sprites[];
-
-
 #if GT_LOCALE_WEST
 #define LIST_X      160
 #define LIST_X_DYNO 120

@@ -1,6 +1,8 @@
 #ifndef GTMAIN_LICENSE_RESULT_STATE_H
 #define GTMAIN_LICENSE_RESULT_STATE_H
 
+#include "gt_race_manifests.h"
+#include "race/record_entry.h"
 #include "../machine_get.h"
 #include "car/car_decls.h"
 
@@ -32,5 +34,7 @@ struct LicenseResultState {
         } view;
     } body;
 };
+
+extern RecordEntry (*g_gtmain_license_records_group_ptr)[LICENSE_TEST_RANKS];
 
 #endif

@@ -1,11 +1,9 @@
 #include "gt_config.h"
 #include "../pause_menu.h"
 #include "../gtmain_internal.h"
+#include "screens/screens_decls.h"
 #include "gt_crt.h"
 #if GT_LOCALE_EU
-extern void *g_gtmain_pause_active_list_ptr;
-
-extern RECT g_gtmain_eu_pause_menu_box;
 
 void init_pause_menu(void)
 {

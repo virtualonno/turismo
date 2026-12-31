@@ -28,7 +28,6 @@
 /* Entry point: starts the libraries, restores the state block from SPU RAM, loads system.dat and enters the main loop. */
 
 #if GT_LOCALE_WEST
-extern HeapBlock *g_crt_heap_end;
 static const char s_system_dat[] = "system.dat";
 #else
 const char s_system_dat[] = "system.dat";

@@ -1,7 +1,6 @@
 ; _patch_pad: keeps ChangeClearPAD's B0 entry + $884 and + $894, which EnablePAD and DisablePAD jump to,
 ; and writes zero to the eleven words from its entry + $594.
 	opt	c+
-#include <hw/hilo.h>
 #include <hw/kernel_call.h>
 
 	xref	EnterCriticalSection

@@ -61,11 +61,6 @@ typedef struct PendingBgSlot {
     PageNode *node;
 } PendingBgSlot;
 
-extern struct BgImgVramPos {
-    int img_pos;
-    int clut_pos;
-} g_gtmenu_bg_img_vram_pos;
-
 void set_page_background_image(PageNode **list, char *name)
 {
     PageNode *node;

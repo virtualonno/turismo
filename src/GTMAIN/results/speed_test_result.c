@@ -311,11 +311,6 @@ int name_entry_update(void)
 }
 
 /* Name entry: draws the on-screen keyboard for the player's name. */
-#if GT_LOCALE_WEST
-struct KbState;
-extern struct KbState name_entry_keyboard;
-#endif
-
 static int name_entry_draw(int ot, int x, int y, int fb_y, int shade)
 {
     keyboard_draw(ot, &name_entry_keyboard, x + 0x20, y + 0x38, shade);

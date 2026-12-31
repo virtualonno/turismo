@@ -3,6 +3,7 @@
 #include "gt_config.h"
 
 #include "font/font_glyph.h"
+#include "graphics/graphics_decls.h"
 #include "input/pad_mgr.h"
 #include "system/gtos_state.h"
 #include "cd/cd_decls.h"
@@ -227,5 +228,7 @@ void xa_set_filter(int file, int chan);
 void xa_set_loop(int enable);
 void xa_set_sector_range(int start, int end, int mask);
 int xa_send_filter(void);
+
+extern VideoModeInfo k_gtend_display_mode_table[];
 
 #endif

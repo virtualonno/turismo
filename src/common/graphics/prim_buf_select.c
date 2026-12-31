@@ -1,7 +1,5 @@
 /* GPU packet buffers: start filling buffer idx, from its base up to base + size. */
 #include "graphics/ordering_table.h"
-extern char *g_gpu_pkt_end;
-extern int g_gpu_pkt_buf_idx;
 
 void prim_buf_select(int idx)
 {

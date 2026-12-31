@@ -6,12 +6,6 @@
 #include "../gtmenu_internal.h"
 #include "../gtmenu_data_externs.h"
 
-typedef struct MenuGfxPoolConfig {
-    unsigned short ot_len;
-    int prim_buf_size;
-} MenuGfxPoolConfig;
-
-extern MenuGfxPoolConfig g_gtmenu_gfx_pool_config;
 #if GT_LOCALE_WEST
 void pulse_box_reset_west(void);
 #else

@@ -1,7 +1,6 @@
 #include "cd/iso9660.h"
+#include "cd/cd_decls.h"
 #include <strings.h>
-
-extern unsigned char g_iso_sector_buf[];
 
 unsigned char *iso_find_dir_entry(char *name, int is_dir, unsigned char *buf)
 {

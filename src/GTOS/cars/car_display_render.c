@@ -5,6 +5,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "graphics/gt_render.h"
+#include "../graphics/display.h"
 #include "hw/psx_hw.h"
 #include "../gtos_internal.h"
 #include "camera/camera_view.h"
@@ -39,10 +40,7 @@ char *g_gtos_opt_2p_laps_labels[10] = {
 };
 
 #endif
-#else
-extern RECT car_display_bg_rect;
 #endif
-
 
 struct ShadowRenderCtx;
 

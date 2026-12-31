@@ -4,16 +4,6 @@
 #include "../gtmenu_internal.h"
 #include "font/font_decls.h"
 
-typedef struct KanjiVramCacheConfig {
-    unsigned short x;
-    unsigned short y;
-    unsigned short u;
-    unsigned short v;
-} KanjiVramCacheConfig;
-
-extern KanjiVramCacheConfig g_gtmenu_glyph_cache_vram_cfg;
-
-
 void upload_kanji_vram(void)
 {
     RECT r;

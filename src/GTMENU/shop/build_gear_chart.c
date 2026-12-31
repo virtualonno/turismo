@@ -4,7 +4,7 @@
 #include "graphics/gt_render.h"
 
 #include "physics/engine_curve.h"
-#include "parts/gear_chart_math.h"
+#include "math/gt_phys_math.h"
 
 #if GT_LOCALE_US
 #define GEAR_CHART_STORE_SPEED(dst_slot, spd_val) ((dst_slot) = mul_q12((spd_val), 9164) >> 12)

@@ -268,7 +268,6 @@ void mc_update_status(void)
 
 /* Memory-card state for loading a replay file as a ghost, with the target exec mode, run mode and course. */
 
-extern char mc_game_data_title[];
 enum {
     MC_GAME_SETUP_MODE_GAME = 0
 };
@@ -288,8 +287,6 @@ void mc_setup_game_data(int is_load, void (*vsync_func)(void), void (*draw_func)
 }
 
 #if GT_LOCALE_JP
-
-extern char mc_setting_title[];
 
 enum {
     MC_SETTING_SETUP_MODE_SETTING = 2
@@ -311,7 +308,6 @@ void mc_setup_setting(void (*vsync_func)(void), int is_load)
 #endif
 
 const char mc_replay_filename[] = "BISCPS-10045RT";
-extern char mc_replay_title[];
 
 static void mc_setup_ghost_load(void (*vsync_func)(void), void (*draw_func)(int, int, int, int), int exec_mode,
                    int course, int run_mode)

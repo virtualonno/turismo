@@ -1,6 +1,5 @@
 ; _ExitCard: writes three nops over the kernel exception handler's words at +$70..+$7b.
 	opt	c+
-#include <hw/hilo.h>
 #include <hw/kernel_call.h>
 
 	xref	EnterCriticalSection

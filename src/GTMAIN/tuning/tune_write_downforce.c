@@ -35,7 +35,6 @@ char *tune_suspension_details[6] = {
 char *tune_engine_details[2] = { k_gt_tune_cur_intercooler + 0x10e, k_gt_tune_cur_intercooler + 0x133 };
 char *tune_aero_details[1] = { k_gt_tune_cur_intercooler + 0x153 };
 #else
-extern char g_gtmain_us_memcard_prompt_mismatch[];
 char *k_gtmain_setup_suspension_titles[6] = { k_gtmain_jp_tune_spring_rate_title, k_gtmain_jp_tune_ride_height_title, k_gtmain_jp_tune_damper_title, k_gtmain_jp_tune_camber_title, k_gt_tune_title_stabilizer, k_gt_tune_title_brake_balance };
 char *k_gtmain_setup_engine_titles[2] = { g_gtmain_us_memcard_prompt_mismatch, k_gtmain_jp_tune_gear_ratio_title };
 char *k_gtmain_setup_aero_titles[1] = { k_gtmain_jp_tune_downforce_title };

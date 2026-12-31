@@ -54,7 +54,6 @@ void tune_icon_menu_draw(int ot, TuneIconScrollMenu *menu, int center_x, int top
     int timer;
     int i;
     TuneIconMenuItem *item;
-    TuneMenuSpriteInfo *sp;
     int shade;
     int spr_idx;
 
@@ -136,10 +135,9 @@ void tune_icon_menu_draw(int ot, TuneIconScrollMenu *menu, int center_x, int top
             spr_idx = item->unsel_spr;
             col = (shade & 0xff) | ((shade & 0xff) << 8) | ((shade & 0xff) << 16) | 0x01000000;
         }
-        sp = (TuneMenuSpriteInfo *)((spr_idx * (int)sizeof(TuneMenuSpriteInfo)) + (int)sprites);
         add_sprite_prim((unsigned int *)ot, ((center_x - (item->width >> 1)) & 0xffff) | ((unsigned int)y << 16),
-                      sp->wc, sp->w8, col);
-        add_tpage_prim((unsigned int *)ot, (signed char)(sp->page | 0x20) | 0x200);
+                      sprites[spr_idx].wc, sprites[spr_idx].w8, col);
+        add_tpage_prim((unsigned int *)ot, (signed char)(sprites[spr_idx].page | 0x20) | 0x200);
         y += step_y;
     }
 }

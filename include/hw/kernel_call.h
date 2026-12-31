@@ -12,4 +12,8 @@
 #define C0TBL_EXCEPTION		(6*4)
 #define B0TBL_CHANGECLEARPAD	(91*4)
 
+/* An address's halves: HI for a lui, LO the signed low half the next instruction adds to it. */
+#define HI(a)	(((a)+32768)>>16)
+#define LO(a)	((a)-(HI(a)<<16))
+
 #endif /* _KERNEL_CALL_H */

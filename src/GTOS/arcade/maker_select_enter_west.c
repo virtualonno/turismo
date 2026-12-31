@@ -6,7 +6,6 @@
 #include "ui/scroll_menu.h"
 
 #if GT_LOCALE_WEST
-extern struct ScrollMenuItem g_gtos_maker_scroll_menu_items[10];
 
 int maker_select_enter(void)
 {

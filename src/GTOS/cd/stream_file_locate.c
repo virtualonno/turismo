@@ -5,9 +5,7 @@
 #include "../gtos_internal.h"
 #include "cd/cd_decls.h"
 
-#if GT_LOCALE_WEST
-extern int g_gtos_stream_dat_base_lba;
-#else
+#if !GT_LOCALE_WEST
 static int g_gtos_stream_dat_base_lba;
 #endif
 

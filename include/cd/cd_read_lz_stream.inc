@@ -2,16 +2,7 @@
 #include "gt_crt.h"
 #include "cd/cd_decls.h"
 
-
-extern unsigned char g_cd_lz_abort;
 #ifndef CD_RING_STATIC_STORAGE
-extern unsigned char **g_cd_ring_ptrs;
-extern unsigned char *g_cd_ring_cur_dst;
-extern int g_cd_ring_write_idx;
-extern int g_cd_ring_queued_cnt;
-extern int g_cd_ring_rem_sectors;
-
-
 CdSectorCb cd_set_sector_cb(CdSectorCb cb);
 void cd_read_start_lba(int lba);
 int cd_lz_wait_sector(void);

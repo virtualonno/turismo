@@ -9,8 +9,6 @@ struct BannerSlot {
     unsigned char pad_1[4];
 };
 
-extern TextureSprite g_gtos_car_banner_sprites[4];
-
 void machine_bind_banner_slot(struct BannerSlot *slots, char *flags, int slot, int banner)
 {
     char (*banners)[16];

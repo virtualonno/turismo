@@ -1,7 +1,7 @@
 #include "gt_config.h"
 #include "../gtmain_internal.h"
 #include "../gtmain_domain_decls.h"
-#include "course/loaded_course_reset.h"
+#include "../gtmain_data_externs.h"
 #include <sys/types.h>
 #include <stdio.h>
 #include "cd/cd_decls.h"

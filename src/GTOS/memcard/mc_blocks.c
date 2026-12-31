@@ -62,8 +62,6 @@ int mc_write_blocks(int slot, char *name, unsigned char *buf, int blocks)
 
 /* Memory card sector of a file's sector: follows the file's block links through a directory copy. */
 
-int mc_find_dir_entry(McDirFrame *entries, const char *name);
-
 int mc_resolve_sector(McDirFrame *dir, char *name, int sector)
 {
     int block;

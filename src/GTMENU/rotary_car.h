@@ -7,6 +7,8 @@ typedef struct {
     int rotors;
 } RotaryCar;
 
+extern RotaryCar g_gtmenu_rotary_car_table[12];
+
 struct CarPreviewViewportRect {
     unsigned short x;
     unsigned short y;

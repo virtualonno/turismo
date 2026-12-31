@@ -7,4 +7,6 @@ typedef struct {
     char *car;
 } SpecialCarLink;
 
+extern SpecialCarLink g_gtmenu_special_car_link_table[6];
+
 #endif

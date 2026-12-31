@@ -140,4 +140,15 @@ unsigned short jis_to_sjis(unsigned short jis);
 extern struct FontGlyph k_gtmain_ui_font_glyphs[];
 extern void kanji_cache_flush(void);
 
+extern unsigned int *font0_kerns[];
+extern unsigned int *font1_kerns[];
+extern unsigned int *font2_kerns[];
+extern unsigned int *font3_kerns[];
+extern short g_font_origin_x;
+extern short g_font_origin_y;
+extern short g_font_cursor_x;
+extern char k_gtos_credits_font_gfx_blob[];
+extern char k_gtmain_font_atlas_blob_jp[];
+extern struct FontGlyph k_gtos_prop_font_glyph_table[];
+
 #endif

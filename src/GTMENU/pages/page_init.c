@@ -188,8 +188,6 @@ const char g_menu_key_2[12] = "CAR_SELECT";
 const char g_menu_key_1[8] = "CAR_NOW";
 const char g_menu_key_0[12] = "LIST_GARAGE";
 
-extern struct NameValue g_gtmenu_special_link_table[29];
-
 int page_widget_type_from_name(char *name)
 {
     int i;

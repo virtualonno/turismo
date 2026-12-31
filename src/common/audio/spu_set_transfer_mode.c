@@ -1,7 +1,6 @@
 /* Sets the SPU transfer mode and updates both SDK transfer-mode globals. */
 #include "audio/audio_decls.h"
-extern long _spu_transMode;
-extern long _spu_trans_mode;
+#include "hw/spu_int.h"
 
 void spu_set_transfer_mode(int mode)
 {

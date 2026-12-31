@@ -3,7 +3,6 @@
 #include "gt_crt.h"
 #include "system/heap.h"
 #include "../gtmenu_internal.h"
-#include "car/car_assign_asset_slots.h"
 #include "car/car_decls.h"
 #include "cd/cd_decls.h"
 #include "../gtmenu_data_externs.h"

@@ -77,5 +77,7 @@ extern int save_load_draw_checking(int ot);
 extern void save_load_draw_choice(int, int);
 extern int save_load_hide_other(int, int, int);
 extern void set_part_settings(TuneCar *settings, int table, void *data);
+extern TextExtent measure_text_span(TextExtent, char *);
+extern void apply_loaded_save_us(int save_buf);
 
 #endif

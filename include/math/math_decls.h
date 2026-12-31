@@ -32,4 +32,10 @@ extern int vec3_lerp_q12(int *dst, int *a, int *b, int t);
 int fixed_sqrt(unsigned int value, int fraction);
 void gte_load_clip_planes(unsigned int *ctx);
 
+extern short k_asin_q12_table[];
+extern short k_atan_q12_table[];
+extern signed char k_atan2_octant_xor[];
+extern short k_atan2_octant_offset[];
+extern short k_cos_from_sin_q12_table[];
+
 #endif

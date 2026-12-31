@@ -1,10 +1,8 @@
 #include "gt_crt.h"
 #include "car/car_model_load.h"
+#include "car/car_decls.h"
 #include "../race_entry.h"
 #include "../gtmain_internal.h"
-
-extern const unsigned short k_gtmain_car_vram_tex_slots[];
-extern const unsigned short k_gtmain_car_vram_clut_coords[];
 
 
 #if GT_LOCALE_WEST

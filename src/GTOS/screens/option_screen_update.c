@@ -19,19 +19,11 @@
 #include <stdio.h>
 #include "../gtos_data_externs.h"
 
-
-
-extern PlayerPadBindings g_gtos_pad_cfg_profiles[];
-
 struct OptionItem {
     int type;
     char *ptr;
 };
 
-extern OptionLabel g_gtos_opt_cfg1_items[6];
-#if GT_LOCALE_EU
-extern OptionLabel g_gtos_opt_bgm_items_eu[];
-#endif
 static signed char g_gtos_option_subpage_active;
 
 #if GT_LOCALE_WEST

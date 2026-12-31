@@ -53,6 +53,7 @@ void font_add_tpage(MenuFont *font, unsigned int *ot);
 extern MenuFontGlyph k_gtmenu_font0_glyphs[];
 extern MenuFontGlyph k_gtmenu_font2_glyphs[];
 extern MenuFontGlyph k_gtmenu_font3_glyphs[];
+extern MenuFontGlyph k_gtmenu_us_font0_glyphs[], k_gtmenu_us_font1_glyphs[], k_gtmenu_us_font3_glyphs[];
 extern MenuFontGlyph menuFont24Data[];
 extern unsigned int *k_gtmenu_font0_kern_rows[];
 extern unsigned int *k_gtmenu_font1_kern_rows[];

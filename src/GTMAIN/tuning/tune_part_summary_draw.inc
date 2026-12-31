@@ -1,8 +1,8 @@
 #include "../race_font.h"
+#include "../gtmain_internal.h"
 
 #if GT_LOCALE_US
 struct TuneCursorHeader;
-extern char **k_gtmain_tune_group_help_tables[];
 
 struct TuneIconScrollMenu;
 struct SetupPageMenu;
@@ -41,7 +41,6 @@ int tune_part_summary_draw(int ot, int x, int y, int state, int shade)
 /* Change parts screen: the part group list, the chosen group and its help line. */
 #if GT_LOCALE_EU
 struct TuneCursorHeader;
-extern char **k_gtmain_tune_group_help_tables[];
 struct TuneIconScrollMenu;
 struct SetupPageMenu;
 

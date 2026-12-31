@@ -242,9 +242,6 @@ int setting_save_list_build(struct SettingListBuffer *buf)
 #define SETTING_DELETE_SLOT mc_setting_delete
 #endif
 
-extern struct ScrollMenuItem *SETTING_LIST_ENTRIES;
-extern signed char *SETTING_LIST_FLAGS;
-extern char SETTING_LIST_UI_STATE[3];
 void SETTING_DELETE_SLOT(struct SettingData *, int);
 
 int setting_save_list_input(char *buffer, unsigned short *pad)

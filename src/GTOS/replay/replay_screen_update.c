@@ -139,12 +139,10 @@ int replay_screen_draw(int ot, int x, int y, int state, int shade)
 }
 
 #if GT_LOCALE_WEST
-extern struct ScrollMenuItem g_gtos_replay_menu_items_west[];
 #define REPLAY_MENU_ITEMS       g_gtos_replay_menu_items_west
 #define REPLAY_THEATER_TITLE    (g_gtos_loc_strings_buf + 0x1bad)
 #define REPLAY_THEATER_XA_TRACK 6
 #else
-extern struct ScrollMenuItem g_gtos_replay_menu_items_jp[];
 #define REPLAY_MENU_ITEMS       g_gtos_replay_menu_items_jp
 #define REPLAY_THEATER_TITLE    (g_gtos_strings_jp + 0x13f8)
 #define REPLAY_THEATER_XA_TRACK 5

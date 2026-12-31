@@ -1,10 +1,6 @@
 /* Fixed-point Q12 arcsine and atan2 lookup routines. */
 #include "hw/psx_intrinsics.h"
-
-extern short k_asin_q12_table[];
-extern short k_atan_q12_table[];
-extern signed char k_atan2_octant_xor[];
-extern short k_atan2_octant_offset[];
+#include "math/math_decls.h"
 
 int fixed_asin(short x)
 {

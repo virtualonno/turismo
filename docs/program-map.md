@@ -128,7 +128,7 @@ Every subsystem chapter uses the following shared numeric, spatial, and naming c
 
 ## Systems
 
-Every subsystem guide under `docs/systems/` (22 chapters) and deep investigative dossier under `docs/findings/` (3 dossiers) is indexed here by architectural layer.
+Every subsystem guide under `docs/systems/` (22 chapters) and deep investigative dossier under `docs/findings/` (9 dossiers) is indexed here by architectural layer.
 
 ### Core runtime, memory, I/O, compression, and audio
 
@@ -166,6 +166,12 @@ Every subsystem guide under `docs/systems/` (22 chapters) and deep investigative
 - [Regional revision deltas (JP, US, EU)](findings/regional-revisions.md): full capability matrix and source-verified code, timing, physics, audio, camera, and localization splits across `SCPS-10045`, `SCUS-94194`, and `SCES-00984`.
 - [RNG, prize cars, and progression draws](findings/rng-and-prize-cars.md): `17s + 17` LCG, hardware timer seeding, 22-event prize-car table, Endurance/max-credit screen skips, self-tightening license medals, and 108-byte `garage_add_car_entry()` spill.
 - [Compiler forensics, linker alignment, and shiftability](findings/compiler-forensics-and-shiftability.md): four-toolchain fingerprints, `-mhard-float` integer register budget, `12 mod 16` ECOFF alignment proof, relocation shiftability, and latent UB inventory.
+- [GT Hi-Fi 60/50 Hz architecture and budget cuts](findings/gt-hifi-60fps-architecture.md): unchanged 320×240p resolution, independent unlock paths, six budget cuts (with 33,552 B unused mirror OT RAM), PAL Q16 drift, and Western Arcade Hi-Fi `1.25×` speed anomaly.
+- [AI catch-up mechanics, slipstream wakes, and vehicle dynamics defects](findings/ai-catchup-and-vehicle-dynamics.md): 3-mode AI catch-up across 88 events, Mode 0 collision-mass distortion, 8-zone proximity radar, spin-recovery FSM, `-75%` slipstream wake, 8-surface table, and nine vehicle dynamics bugs.
+- [Used-car economy, parts bytecode, and license test rules](findings/used-car-economy-and-license-rules.md): 600-day used-car calendar, 50%/60% resale bonus, 32-bit `apply_part_commands()` bytecode forensics, license test rules, `5.7%` octant wall-impact anisotropy, and A-7's invisible dummy car.
+- [Save EDC flaws, replay RLE limits, and hidden developer hooks](findings/saves-replay-compression-and-hidden-hooks.md): `calc_edc()` non-linear OR collision, destructive `replay_header_verify_edc()`, 11-state `LIBCARD` FSM, delta-masked RLE replay limits, stripped `force = 0` bypass, EU BGM bug, and uncalled-function inventory.
+- [GTE hardware repurposing, adaptive subdivision, and lens flares](findings/gte-hardware-repurposing-subdivision-and-flares.md): five non-standard COP2/GTE passes — 4-plane frustum culling, 2D wall raycasting, reflection mapping and adaptive scratchpad subdivision, 392 B 13-packet hexagonal flares, and telephoto replay LOD promotion plus culling HUD.
+- [Binary-HTML UI engine, directional navigation, and menu archives](findings/binary-html-ui-engine-and-menu-archives.md): 23-opcode binary-HTML VM, 651-row dispatch table defects, Q12 directional `<AREA>` cone navigation and stall-snap glide, 17-packet interlaced `MoveImage` cursor backing store, nested 6-language `MENU_IMG.ARC`, and 11 KiB RAM-end wraparound bug.
 
 ## Where to find things
 
@@ -191,14 +197,14 @@ Every subsystem guide under `docs/systems/` (22 chapters) and deep investigative
 
 ## Source tree overview
 
-The tree holds 1,146 C translation units (1,100 non-library plus 46 in `src/lib/`, alongside 40 per-program `.inc` fragments included into multi-function translation units), 90 assembly files (19 non-library code units, 11 `.data`-only asset wrappers, and 60 Sony Runtime Library `.s` units), 129 shared `.h` headers (8 root headers plus 121 headers across 25 domain subdirectories) and 57 shared `.inc` fragments under `include/`, and 161 local/subsystem/library `.h` headers under `src/` (including the five per-program internal headers `src/BOOT/boot_internal.h`, `src/GTOS/gtos_internal.h`, `src/GTMENU/gtmenu_internal.h`, `src/GTMAIN/gtmain_internal.h`, and `src/GTEND/gtend_internal.h`).
+The tree holds 1,146 C translation units (1,100 non-library plus 46 in `src/lib/`, alongside 40 per-program `.inc` fragments included into multi-function translation units), 90 assembly files (19 non-library code units, 11 `.data`-only asset wrappers, and 60 Sony Runtime Library `.s` units), 119 shared `.h` headers (8 root headers plus 111 headers across 24 domain subdirectories, alongside `include/arcade/` holding 1 `.inc`) and 57 shared `.inc` fragments under `include/`, and 161 local/subsystem/library `.h` headers under `src/` (including the five per-program internal headers `src/BOOT/boot_internal.h`, `src/GTOS/gtos_internal.h`, `src/GTMENU/gtmenu_internal.h`, `src/GTMAIN/gtmain_internal.h`, and `src/GTEND/gtend_internal.h`).
 
 | Directory | Contents |
 | --- | --- |
 | `src/start.s`, `src/crt_start.c` | Startup assembly (`0x80010000`–`0x8001008C`) and C init (`0x8001008C`, 1 `.c` + 1 `.s`) shared by all 15 executables. |
 | `src/common/` | 73 shared `.c` units (plus 2 local `.h`) organized into 6 domain subfolders (`audio`, `cd`, `graphics`, `input`, `math`, `memory`), compiled once per target build and linked across executables: the 5 `src/common/memory/heap_*.c` allocator units (`heap_alloc.c`, `heap_free.c`, `heap_init_region.c`, `heap_merge_next.c`, `heap_split_block.c`), `matrix_ops.c`, `gte_matrix.c`, `exec_image.c`, `gtzip_unpack.c`, `gtzip_decompress.c`, `clip_poly_flat.c`, `gt_trig_tables.c`, `spu_set_transfer_mode.c`, `spu_set_transfer_addr.c`, `table_row.c`, and shared TIM, display, font, math, pad, memory-card, camera, and XA helpers. |
 | `src/sound/` | 23 shared `.c` units (20 SGI IDO C 7.1 code modules plus 3 lookup-table units) and 8 hand-written CPU-side MIPS assembly voice-driver units (31 units total) forming the deduplicated 24-voice sound driver linked by `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND`. |
-| `include/` | 129 shared `.h` headers (8 root headers: `bss_layout.h`, `gt_config.h`, `gt_crt.h`, `gt_errno.h`, `gt_offsetof.h`, `gt_race_manifests.h`, `gt_ui_manifests.h`, `region.h`; plus 121 headers across 25 domain subdirectories) and 57 shared `.inc` source fragments included into cross-program translation units. |
+| `include/` | 119 shared `.h` headers (8 root headers: `bss_layout.h`, `gt_config.h`, `gt_crt.h`, `gt_errno.h`, `gt_offsetof.h`, `gt_race_manifests.h`, `gt_ui_manifests.h`, `region.h`; plus 111 headers across 24 domain subdirectories, alongside `include/arcade/` holding 1 `.inc`) and 57 shared `.inc` source fragments included into cross-program translation units. |
 | `src/BOOT/` | 33 `.c` + 1 `.s` asset wrapper (34 units, 7 local `.h` including `src/BOOT/boot_internal.h`) across 5 domain subfolders (`cd`, `graphics`, `input`, `splash`, `system`): bootloader, splash display (`src/BOOT/splash/splash.c`), CD/ISO loader (`cd_io.c`, `iso_dir.c`), SPU state writer, and `start_program()`. |
 | `src/GTOS/` | 271 `.c` + 6 `.s` units (277 units: 5 asset wrappers plus `src/GTOS/math/matrix_shift_left.s`; 9 `.inc`, 20 local `.h` including `src/GTOS/gtos_internal.h`) across 16 domain subfolders (`arcade`, `audio`, `cars`, `cd`, `course`, `font`, `graphics`, `input`, `math`, `memcard`, `replay`, `save`, `screens`, `system`, `tuning`, `ui`): system shell, Arcade/Sim hub, memory-card, and replay screens. |
 | `src/GTMENU/` | 203 `.c` + 3 `.s` units (206 units: 2 asset wrappers plus `src/GTMENU/math/matrix_shift_left.s`; 46 local `.h` including `src/GTMENU/gtmenu_internal.h`) across 13 domain subfolders (`audio`, `cars`, `cd`, `font`, `graphics`, `input`, `math`, `pages`, `save`, `shop`, `system`, `ui`, `widgets`): binary HTML menu engine, dealerships, garage, tuning shops, and ordering-table pool. |
@@ -209,21 +215,21 @@ The tree holds 1,146 C translation units (1,100 non-library plus 46 in `src/lib/
 
 ### Shared header domain layout (`include/`)
 
-Shared headers in `include/` are partitioned into 8 root headers (`bss_layout.h`, `gt_config.h`, `gt_crt.h`, `gt_errno.h`, `gt_offsetof.h`, `gt_race_manifests.h`, `gt_ui_manifests.h`, `region.h`) and 25 domain subdirectories totaling 129 `.h` headers and 57 `.inc` source fragments:
+Shared headers in `include/` are partitioned into 8 root headers (`bss_layout.h`, `gt_config.h`, `gt_crt.h`, `gt_errno.h`, `gt_offsetof.h`, `gt_race_manifests.h`, `gt_ui_manifests.h`, `region.h`) and 25 domain subdirectories (24 containing `.h` headers plus `include/arcade/` containing 1 `.inc`) totaling 119 `.h` headers and 57 `.inc` source fragments:
 
 | Domain folder | `.h` | `.inc` | Scope |
 | --- | ---: | ---: | --- |
-| `include/hw/` | 11 | 2 | COP2/GTE macros (`include/hw/gte_inline.h`), MIPS/BIOS/OT intrinsics (`include/hw/psx_intrinsics.h`), pure-MMIO registers (`include/hw/psx_hw.h`) |
+| `include/hw/` | 7 | 2 | COP2/GTE macros (`include/hw/gte_inline.h`), MIPS/BIOS/OT intrinsics (`include/hw/psx_intrinsics.h`), pure-MMIO registers (`include/hw/psx_hw.h`) |
 | `include/audio/` | 10 | 1 | 24-voice SPU driver (`include/audio/spu_voice.h`), engine sound, sequence/bank descriptors |
 | `include/graphics/` | 10 | 2 | Ordering-table helpers (`include/graphics/gt_render.h`), TIM/sprite types (`include/graphics/texture_sprite.h`), display setup |
-| `include/render/` | 9 | 0 | Mesh/shadow rendering contexts (`include/render/gt_mesh_render.h`, `include/render/shadow_render_ctx.h`) |
+| `include/render/` | 8 | 0 | Mesh/shadow rendering contexts (`include/render/gt_mesh_render.h`, `include/render/shadow_render_ctx.h`) |
 | `include/memcard/` | 8 | 4 | Memory Card FSM (`include/memcard/memory_card_state.h`), save records, icon/EDC helpers |
-| `include/car/` | 7 | 4 | Car database entries, visual/spec descriptors, garage records |
-| `include/input/`, `parts/`, `race/`, `screens/` | 24 | 1 | Controller state (`include/input/` 6 `.h`), tuning tables (`include/parts/` 6 `.h`, 1 `.inc`), race control (`include/race/` 6 `.h`), shared screen descriptors (`include/screens/` 6 `.h`) |
+| `include/car/` | 6 | 4 | Car database entries, visual/spec descriptors, garage records |
+| `include/input/`, `parts/`, `race/`, `screens/` | 22 | 1 | Controller state (`include/input/` 6 `.h`), tuning tables (`include/parts/` 5 `.h`, 1 `.inc`), race control (`include/race/` 6 `.h`), shared screen descriptors (`include/screens/` 5 `.h`) |
 | `include/math/` | 5 | 12 | Fixed-point physics math (`include/math/gt_phys_math.h`), GTE matrix/vector and trig fragments |
 | `include/cd/`, `font/`, `physics/`, `system/`, `tuning/`, `ui/` | 24 | 28 | CD/archive I/O (`include/cd/` 4 `.h`, 2 `.inc`), fonts (`include/font/` 4 `.h`, 4 `.inc`), physics (`include/physics/` 4 `.h`, 2 `.inc`), core runtime/SPU state (`include/system/` 4 `.h`: `include/system/gtos_state.h`, `include/system/heap.h`), tuning (`include/tuning/` 4 `.h`, 10 `.inc`), UI widgets (`include/ui/` 4 `.h`, 10 `.inc`) |
-| `include/movie/`, `replay/` | 6 | 2 | MDEC video streaming (`include/movie/` 3 `.h`, 1 `.inc`), replay framing (`include/replay/` 3 `.h`, 1 `.inc`) |
-| `include/course/`, `menu/`, `camera/`, `ending/`, `shop/`, `arcade/` | 7 | 1 | Track geometry (`include/course/` 2 `.h`), menu types (`include/menu/` 2 `.h`), camera (`include/camera/` 1 `.h`), ending (`include/ending/` 1 `.h`), shop (`include/shop/` 1 `.h`), arcade fragment (`include/arcade/` 1 `.inc`) |
+| `include/movie/`, `replay/` | 5 | 2 | MDEC video streaming (`include/movie/` 3 `.h`, 1 `.inc`), replay framing (`include/replay/` 2 `.h`, 1 `.inc`) |
+| `include/course/`, `menu/`, `camera/`, `ending/`, `shop/`, `arcade/` | 6 | 1 | Track geometry (`include/course/` 1 `.h`), menu types (`include/menu/` 2 `.h`), camera (`include/camera/` 1 `.h`), ending (`include/ending/` 1 `.h`), shop (`include/shop/` 1 `.h`), arcade fragment (`include/arcade/` 1 `.inc`) |
 
 ### Translation-unit boundary classes
 

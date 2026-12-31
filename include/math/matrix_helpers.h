@@ -1,6 +1,11 @@
 #ifndef MATRIX_HELPERS_H
 #define MATRIX_HELPERS_H
 
+#include <sys/types.h>
+#include <libgte.h>
+
+extern void matrix_scale_vec(MATRIX *dst, MATRIX *src, SVECTOR *scale);
+
 static inline void gt_matrix_neg_y_inline(unsigned int *dst, unsigned int *src)
 {
     unsigned int mask = 0xffff0000;

@@ -11,8 +11,6 @@
 #include "../gtos_internal.h"
 #include "region.h"
 
-extern VideoModeInfo k_gtos_video_mode_presets[];
-
 void disp_init_mode(int flags)
 {
     int mode = flags & 7;
@@ -153,7 +151,6 @@ int frame_loop_vsync_cb(void)
 /* The frame loop: runs a FrameLoop's callbacks once per frame, paced by the vertical blank,
    until its is_done returns nonzero. */
 
-extern FrameLoop *g_gtos_frame_loop_desc;
 #if GT_LOCALE_WEST
 void frame_loop_nop_cb(void);
 #endif

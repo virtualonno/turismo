@@ -5,6 +5,7 @@
 #include "../gtmain_domain_decls.h"
 #include "physics/car_speed_limit.h"
 #include "physics/car_update_time_step.h"
+#include "../gtmain_data_externs.h"
 
 /* Sets up a car for a race: its spec, its place on the course and its race state. */
 
@@ -95,8 +96,6 @@ void car_init(CarPhys *car, const void *spec, int sector, int x, int z,
 #else
 #define SESSION_SETTINGS g_gtmain_session_settings
 #endif
-
-extern char SESSION_SETTINGS[];
 
 void apply_game_mode_settings(void)
 {

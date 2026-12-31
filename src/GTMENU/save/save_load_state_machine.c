@@ -239,7 +239,6 @@ int sound_apply_volume_options(void);
 static void save_load_apply_loaded_data(void)
 {
 #if GT_LOCALE_US
-    extern void apply_loaded_save_us(int save_buf);
     apply_loaded_save_us(g_gtmenu_saveload_buf_ptr + 0x200);
 #else
     save_load_buffer(g_gtmenu_saveload_buf_ptr + 0x200);

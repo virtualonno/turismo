@@ -196,12 +196,6 @@ int license_earlier_tests_passed(void)
     return 1;
 }
 
-#if GT_LOCALE_WEST
-extern char **g_gtmain_license_title_ptrs[3];
-#else
-extern const char **g_gtmain_license_title_ptrs[3];
-#endif
-
 int license_test_names(void)
 {
     return (int)g_gtmain_license_title_ptrs[g_gtmain_active_series_or_license_class];

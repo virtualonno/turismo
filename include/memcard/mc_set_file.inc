@@ -1,8 +1,6 @@
 #include "memcard/mcfile.h"
+#include "memcard/mc_screen_state.h"
 #include "gt_crt.h"
-
-extern int g_gtmain_mc_prompt_active_flag;
-extern char g_gtmain_mc_screen_state[];
 
 void mc_set_file(int is_load, char *buf, char *filename, int mode, int blocks, char *title)
 {

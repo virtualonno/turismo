@@ -44,8 +44,6 @@ void prim_buf_init(char *pool0, char *pool1, int size)
 /* Sets up both display buffers for a video mode: flags & 7 picks the row,
    0x08 interlace, 0x10 24-bit colour, 0x20 PAL, 0x40 keeps front and back. */
 
-extern VideoModeInfo k_gtend_display_mode_table[];
-
 void disp_set_mode(int flags)
 {
     int mode = flags & 7;

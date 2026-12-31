@@ -7,7 +7,10 @@ struct InputState;
 struct MenuHdr;
 struct MenuList;
 struct PartLabelLink;
+struct ReplayDir;
+struct ScreenOffset;
 struct ScrollMenu;
+struct ScrollMenuItem;
 struct Toc;
 struct mc_file;
 
@@ -498,5 +501,12 @@ extern unsigned short k_kanji_nibble_aa_lut[16];
 extern void *k_wheel_lod_mesh_table[5];
 extern short s_g_gtmain_mc_replay_size_field_work;
 extern int sample_volume;
+
+extern struct ReplayDir g_gtos_demo_replay_dir;
+extern struct ScreenOffset g_gtos_lang_cursor_offsets_us[];
+extern struct ScrollMenuItem g_gtos_replay_menu_items_west[];
+extern struct ScrollMenuItem g_gtos_replay_menu_items_jp[];
+extern unsigned char g_gtmain_us_default_parts_buf;
+extern unsigned char g_gtmain_eu_default_parts_buf;
 
 #endif

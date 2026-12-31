@@ -41,6 +41,7 @@ extern void reset_pad_state(PadState *pad);
 extern void pad_set_actuator(int port, int small_motor, int large_motor);
 extern KeyRepeat g_gtend_pad_repeat_cfg;
 extern int g_gtend_vsync_cb_initialized;
+extern int g_vsync_list_initialized;
 extern unsigned char k_gtend_pad_act_align[8];
 
 

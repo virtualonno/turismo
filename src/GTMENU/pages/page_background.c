@@ -17,13 +17,6 @@
 
 /* Draws a page's node list into the ordering table, each node by its type. */
 
-typedef struct PagePrevDrawnNode {
-    int *prev;
-} PagePrevDrawnNode;
-
-extern PagePrevDrawnNode g_gtmenu_page_prev_drawn_node;
-
-
 void draw_page_nodes(void *ot, PageNode **head)
 {
     PageNode *cur;
@@ -182,17 +175,6 @@ void load_archive_image(int archive, int index, int x, int y, int w, int h)
 }
 
 /* Loads a page background: an archive's CLUT and six tiles into VRAM, then sets the background texture. */
-
-typedef struct BgTileField {
-    short value;
-    short stride_pair;
-} BgTileField;
-
-extern BgTileField k_gtmenu_bg_tile_x_offsets[6];
-extern BgTileField k_gtmenu_bg_tile_y_offsets[6];
-extern BgTileField k_gtmenu_bg_tile_widths[6];
-extern BgTileField k_gtmenu_bg_tile_heights[6];
-extern BgTexRect g_gtmenu_bg_tex_rect;
 
 int load_background_image(const char *name, unsigned int clut_xy, unsigned int img_xy)
 {

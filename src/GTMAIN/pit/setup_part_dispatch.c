@@ -114,7 +114,6 @@ int setup_load_gear_ratios(void)
 }
 
 asm("\t.extern\tk_gtmain_car_part_slot_offsets, 24\n");
-extern struct ScrollMenuItem setup_aero_items[1];
 struct CarParts;
 
 static short g_gtmain_setup_downforce_front = 0;
@@ -431,13 +430,11 @@ struct SetupPartSyncEntry {
 };
 
 #if GT_LOCALE_WEST
-extern int setup_load_front_stabilizer_west(void);
 #define SETUP_LOAD_FRONT_STABILIZER setup_load_front_stabilizer_west
 #define SETUP_LABEL_FRONT g_gtmain_str_setup_front
 #define SETUP_LABEL_REAR  g_gtmain_str_setup_rear
 #define SETUP_LABEL_BOOST g_gtmain_str_setup_boost
 #else
-extern int setup_load_front_stabilizer(void);
 #define SETUP_LOAD_FRONT_STABILIZER setup_load_front_stabilizer
 #define SETUP_LABEL_FRONT k_gtmain_tune_str_front
 #define SETUP_LABEL_REAR  k_gtmain_tune_str_rear
@@ -897,11 +894,9 @@ void setting_save_ride_height(void)
 void setting_save_damper(void)
 {
     SuspensionPart *parts;
-    SuspensionPart *part;
     TuneCar **car;
     unsigned int offset;
     int partId;
-    int partOffset;
     int setting;
     int steps;
 
@@ -909,22 +904,20 @@ void setting_save_damper(void)
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
     offset = k_gtmain_car_part_slot_offsets[18];
     setting = g_gtmain_slider_damper[0].value - 1;
-    partId = tune_car_part_at_offset(*car, offset);
+    partId = tune_car_part_at_offset(*car, offset) - 1;
     (*car)->damper_f_level = setting;
-    partOffset = (partId - 1) * (int)sizeof(*part);
-    part = (SuspensionPart *)(partOffset + (int)parts);
-    steps = part->damper_f_levels;
-    (*car)->damper_f.f1_bump = setup_level_to_value(part->damper_f_range[0].min, part->damper_f_range[0].max, setting, steps);
-    (*car)->damper_f.f2_bump = setup_level_to_value(part->damper_f_range[2].min, part->damper_f_range[2].max, setting, steps);
-    (*car)->damper_f.f1_rev = setup_level_to_value(part->damper_f_range[1].min, part->damper_f_range[1].max, setting, steps);
-    (*car)->damper_f.f2_rev = setup_level_to_value(part->damper_f_range[3].min, part->damper_f_range[3].max, setting, steps);
+    steps = parts[partId].damper_f_levels;
+    (*car)->damper_f.f1_bump = setup_level_to_value(parts[partId].damper_f_range[0].min, parts[partId].damper_f_range[0].max, setting, steps);
+    (*car)->damper_f.f2_bump = setup_level_to_value(parts[partId].damper_f_range[2].min, parts[partId].damper_f_range[2].max, setting, steps);
+    (*car)->damper_f.f1_rev = setup_level_to_value(parts[partId].damper_f_range[1].min, parts[partId].damper_f_range[1].max, setting, steps);
+    (*car)->damper_f.f2_rev = setup_level_to_value(parts[partId].damper_f_range[3].min, parts[partId].damper_f_range[3].max, setting, steps);
     setting = g_gtmain_slider_damper[1].value - 1;
     (*car)->damper_r_level = setting;
-    steps = part->damper_r_levels;
-    (*car)->damper_r.f1_bump = setup_level_to_value(part->damper_r_range[0].min, part->damper_r_range[0].max, setting, steps);
-    (*car)->damper_r.f2_bump = setup_level_to_value(part->damper_r_range[2].min, part->damper_r_range[2].max, setting, steps);
-    (*car)->damper_r.f1_rev = setup_level_to_value(part->damper_r_range[1].min, part->damper_r_range[1].max, setting, steps);
-    (*car)->damper_r.f2_rev = setup_level_to_value(part->damper_r_range[3].min, part->damper_r_range[3].max, setting, steps);
+    steps = parts[partId].damper_r_levels;
+    (*car)->damper_r.f1_bump = setup_level_to_value(parts[partId].damper_r_range[0].min, parts[partId].damper_r_range[0].max, setting, steps);
+    (*car)->damper_r.f2_bump = setup_level_to_value(parts[partId].damper_r_range[2].min, parts[partId].damper_r_range[2].max, setting, steps);
+    (*car)->damper_r.f1_rev = setup_level_to_value(parts[partId].damper_r_range[1].min, parts[partId].damper_r_range[1].max, setting, steps);
+    (*car)->damper_r.f2_rev = setup_level_to_value(parts[partId].damper_r_range[3].min, parts[partId].damper_r_range[3].max, setting, steps);
 }
 
 /* Tuning screen: the camber sliders' values stored into the tuned car's setup. */
@@ -961,12 +954,10 @@ void setting_save_stabilizer(void)
 void setting_save_brake_balance(void)
 {
     BrakePart *parts;
-    BrakePart *part;
     TuneCar **car;
     unsigned int offset;
     int partIndex;
     int setting;
-    int partOffset;
 
     parts = (BrakePart *)car_db_section_ptr(PART_TABLE_BRAKE_CTRL);
     car = (TuneCar **)&g_gtmain_tune_car_record_ptr;
@@ -974,12 +965,10 @@ void setting_save_brake_balance(void)
     partIndex = tune_car_part_at_offset(*car, offset) - 1;
     setting = g_gtmain_slider_brake_balance[0].value - 1;
     (*car)->brake_f_level = setting;
-    partOffset = partIndex * (int)sizeof(*part);
-    part = (BrakePart *)(partOffset + (int)parts);
-    (*car)->brake_f = setup_level_to_value(part->brake_f_range.min, part->brake_f_range.max, setting, part->brake_f_levels);
+    (*car)->brake_f = setup_level_to_value(parts[partIndex].brake_f_range.min, parts[partIndex].brake_f_range.max, setting, parts[partIndex].brake_f_levels);
     setting = g_gtmain_slider_brake_balance[1].value - 1;
     (*car)->brake_r_level = setting;
-    (*car)->brake_r = setup_level_to_value(part->brake_r_range.min, part->brake_r_range.max, setting, part->brake_r_levels);
+    (*car)->brake_r = setup_level_to_value(parts[partIndex].brake_r_range.min, parts[partIndex].brake_r_range.max, setting, parts[partIndex].brake_r_levels);
 }
 
 /* Tuning screen: the turbo boost slider's value stored as the tuned car's wastegate setting. */

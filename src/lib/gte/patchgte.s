@@ -1,6 +1,5 @@
 ; _patch_gte: patches the kernel's exception handler for GTE instruction handling.
 	opt	c+
-#include <hw/hilo.h>
 #include <hw/kernel_call.h>
 
 	xref	EnterCriticalSection

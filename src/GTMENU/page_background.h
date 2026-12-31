@@ -52,6 +52,27 @@ typedef struct {
 
 extern BackgroundTexture g_gtmenu_bg_tex_state;
 
+typedef struct PagePrevDrawnNode {
+    int *prev;
+} PagePrevDrawnNode;
+extern PagePrevDrawnNode g_gtmenu_page_prev_drawn_node;
+
+typedef struct BgTileField {
+    short value;
+    short stride_pair;
+} BgTileField;
+extern BgTileField k_gtmenu_bg_tile_x_offsets[6];
+extern BgTileField k_gtmenu_bg_tile_y_offsets[6];
+extern BgTileField k_gtmenu_bg_tile_widths[6];
+extern BgTileField k_gtmenu_bg_tile_heights[6];
+extern BgTexRect g_gtmenu_bg_tex_rect;
+
+struct BgImgVramPos {
+    int img_pos;
+    int clut_pos;
+};
+extern struct BgImgVramPos g_gtmenu_bg_img_vram_pos;
+
 extern void draw_page_nodes(void *ot, PageNode **head);
 
 #endif

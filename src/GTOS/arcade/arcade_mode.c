@@ -225,10 +225,6 @@ unsigned char g_gtos_lang_badge_uv_table_eu[32] = {
 #define CFG_BASE g_gtos_eu_session_state_base
 #endif
 
-#if GT_LOCALE_JP
-extern TextureSprite g_gtos_arcade_jp_class_sprs[3];
-#endif
-
 #if GT_LOCALE_WEST
 #define ARCADE_LOAD_INITIAL_TIMS(fd, file) \
     arc_unpack_entry((fd), 0x48, g_gtos_p1_car_model_buf, 0); \

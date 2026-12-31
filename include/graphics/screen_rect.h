@@ -77,4 +77,14 @@ static __inline__ PackedScreenRect packed_screen_rect_make(short x0, short y0, s
     return r;
 }
 
+static __inline__ void screen_rect_set(ScreenRect *dst, short x0, short y0, short x1, short y1)
+{
+    ScreenRect rect;
+    rect.x0 = x0;
+    rect.y0 = y0;
+    rect.x1 = x1;
+    rect.y1 = y1;
+    *dst = rect;
+}
+
 #endif

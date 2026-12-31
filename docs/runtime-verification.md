@@ -1,16 +1,16 @@
 # Runtime verification and relocation shiftability
 
-Byte-exact reproduction against the pinned period toolchains establishes that this source tree compiles and links into the exact bytes of all fifteen unpacked retail executables (`BOOT`, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND` across Japan `SCPS-10045`, North America `SCUS-94194`, and Europe `SCES-00984`). Two independent verification layers extend that proof beyond fixed-address linking: **uniform-origin relocation shiftability** across all fifteen binaries, and **21 deterministic lockstep execution scenarios** (`22,457` compared frames across `19/19` retail disc files) comparing rebuilt executables side by side against the retail executables inside a deterministic PlayStation emulator.
+Byte-exact reproduction against the pinned period toolchains establishes that this source tree compiles and links into the exact bytes of all fifteen unpacked retail executables (`BOOT`, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND` across Japan `SCPS-10045`, North America `SCUS-94194`, and Europe `SCES-00984`). Two independent verification layers extend that proof beyond fixed-address linking: **uniform-origin relocation shiftability** across all fifteen binaries, and **22 deterministic lockstep execution scenarios** (`24,792` compared frames across `19/19` retail disc files) comparing rebuilt executables side by side against the retail executables inside a deterministic PlayStation emulator.
 
 ```mermaid
 flowchart TD
     L1["Layer 1: Byte-exact period reproduction (15 / 15 unpacked EXEs + 15 / 15 PSLZ disc files, 14,882 / 14,882 exact routines)"]
     L2["Layer 2: Uniform-origin relocation shiftability (15 / 15 EXEs rebased at +0x100 and +0x1000 under GNU ld 2.9.1 ecoff-align4)"]
-    L3["Layer 3: Deterministic lockstep execution (21 / 21 scenarios equal, 22,457 compared frames, 19 / 19 disc files, 0 unimplemented calls)"]
+    L3["Layer 3: Deterministic lockstep execution (22 / 22 scenarios equal, 24,792 compared frames, 19 / 19 disc files, 0 unimplemented calls)"]
     L1 --> L2 --> L3
 ```
 
-## Deterministic lockstep execution suite (21 scenarios, 22,457 steps)
+## Deterministic lockstep execution suite (22 scenarios, 24,792 steps)
 
 Each scenario executes two instances of a deterministic PlayStation emulator side by side on the same retail CD-ROM image and input script: one running the retail executable(s) and one running rebuilt executable(s), with child executables (`GTOS.EXE`, `GTMENU.EXE`, `GTMAIN.EXE`) packed via the matched `PSLZ` encoder and mounted as disc-file overrides so full multi-executable chains run rebuilt code end to end.
 
@@ -20,7 +20,7 @@ Every frame compares:
 - **Storage and audio I/O:** CD-ROM sector read stream digest (`cd_read_digest`), SPU register-write digest (`spu_write_digest`), SPU RAM snapshot (`spu_ram_sha256`), and Memory Card slot 0 state (`memcard0_sha256`).
 - **Control flow and gameplay state:** executable `Exec` handoff epochs (`entry_pc` and handoff frame), console output markers, and typed RAM state watches (checksums, title cursor, Simulation HTML page IDs, race countdown, race clock, RPM, speedometer, forward/lateral velocity, course distance, movie frame counter, and credits scroll).
 
-All **21 / 21** scenarios judge equal with **0** unimplemented hardware or BIOS calls across **22,457** compared frames (**22,364** declared schedule frames; the interactive driving scenario runs predicate-gated steps that finish at frame 2,493 vs its 2,400-frame nominal schedule).
+All **22 / 22** scenarios judge equal with **0** unimplemented hardware or BIOS calls across **24,792** compared frames (**24,699** declared schedule frames; `gtmain_race_jp_interactive` runs predicate-gated steps that finish at frame 2,493 vs its 2,400-frame nominal schedule).
 
 ### Cold-boot and multi-executable fixed-frame scenarios (14 scenarios)
 
@@ -41,11 +41,12 @@ All **21 / 21** scenarios judge equal with **0** unimplemented hardware or BIOS 
 | `gtmain_race_us` | `BOOT_US` -> `GTOS_US` -> `GTMAIN_US` | US NTSC 60 Hz | 2,300 / 2,300 | `Exec` at frame 1,428 (`0x80063CE4`), `COURSE.DAT`/`CAR.DAT` reads, countdown `1 -> 0`, NTSC race clock `0 -> 100 -> 200`, `513,555` GP0 polygons (`686` distinct frames), driven throttle + right steering: RPM `600 -> 793`, `vel_y` `0 -> 335`, `fwd_speed` `0 -> 1064`, `speedo` `0 -> 1`, `course_dist` `198,448,040 -> 198,448,670` |
 | `gtmain_race_eu` | `BOOT_EU` -> `GTOS_EU` -> `GTMAIN_EU` | EU PAL 50 Hz | 2,450 / 2,450 | `Exec` at frame 1,645 (`0x80063BE4`), `COURSE.DAT`/`CAR.DAT` reads, countdown `1 -> 0`, PAL race clock `0 -> 40 -> 80`, `536,521` GP0 polygons (`755` distinct frames), driven throttle + right steering: RPM `600 -> 870`, `vel_y` `0 -> 1599`, `fwd_speed` `0 -> 1287`, `speedo` `0 -> 1`, `course_dist` `198,448,040 -> 198,448,670` |
 
-### Interactive predicate-driven driving scenario (1 scenario)
+### Interactive predicate-driven driving scenarios (2 scenarios)
 
 | Scenario | Rebuilt chain | Region & video | Steps (declared / compared) | Verified path, inputs, and watched state transitions |
 | --- | --- | --- | ---: | --- |
 | `gtmain_race_jp_interactive` | `BOOT` -> `GTOS` -> `GTMAIN` | JP NTSC 60 Hz | 2,400 / 2,493 | Predicate-gated `wait_until` transitions across `GTOS.EXE` (frame 215), `GTMAIN.EXE` (frame 1,052), and countdown `1 -> 0`; holds throttle 180 frames (asserts `race_clock > 1000`, `speedo > 20`, `rpm > 1500`), ramps right analog steering (`+14000`, 90 frames) and left analog steering (`-12000`, 90 frames) under throttle, brakes 45 frames (`Square`), re-accelerates 180 frames, triggers and closes the pause menu (`Start` twice), and holds throttle 90 frames (asserts `race_clock > 5000`, `speedo > 20`, `rpm > 1500`). Reaches `109 km/h`, `6,656 RPM`, `fwd_speed = 124,647`, `race_clock = 35,300` (`11.77 s`), `1,098,299` GP0 polygons, and `970` distinct frames. |
+| `gt1_arcade_race_3d` | `BOOT` -> `GTOS` -> `GTMAIN` | JP NTSC 60 Hz | 2,335 / 2,335 | Seven staged reactive assertions across 13 `GTMAIN` RAM watches: `GTMAIN` unpack, green flag with player 1 active, full-throttle launch (`race_clock > 10000`, `speedo > 45`, `rpm > 4000`, `throttle == 4096`, `gear >= 1`, `fwd_speed > 50000`), signed right/left analog+digital steering sweeps (`steer < 0` then `> 0`), braking deceleration (`brake > 0`), and sustained 3D Lap 1 racing (`81 km/h`, `6,923 RPM`, 2nd gear, `>= 500` GP0 polygons/frame, non-black display luma). |
 
 ### Cold-boot and SPU-seeded `GTEND` scenarios (6 scenarios)
 
@@ -60,7 +61,7 @@ Because `GTEND.EXE` checks `GtosSpuState[+0x6BF4]` immediately after reading SPU
 | `gtend_warm_us` | `GTEND_US` | US NTSC 60 Hz | Seeded `0xB3C0` B West ending state | 600 / 600 | `STREAM.DAT` read, `movie_frame` `1 -> 2 -> 3`, `credits_scroll` `0 -> 2`, `Start` fade-out and `Exec` return to `GTOS.EXE` at frame 457 (`0x80045E80`) |
 | `gtend_warm_eu` | `GTEND_EU` | EU PAL 50 Hz | Seeded `0xB3C0` B West ending state | 410 / 410 | PAL `STREAM.DAT` read, `movie_frame` `1 -> 2 -> 3`, `credits_scroll` `0 -> 2`, `Start` fade-out and `Exec` return to `GTOS.EXE` at frame 390 (`0x800461C8`) |
 
-Across the union of all 21 scenarios, **19 / 19** exerciseable retail disc files are read and verified (`ARCADE.DAT`, `ARCADE2.DAT`, `BG.DAT`, `CAR.DAT`, `CARCADE.DAT`, `CARINF.DAT`, `COURSE.DAT`, `GAMEFONT.DAT`, `GTMAIN.EXE`, `GTMENU.EXE`, `GTOS.EXE`, `MENU_IMG.ARC`, `MENU_RAW.ARC`, `MESSAGES.DAT`, `MUSIC.DAT`, `SOUND.DAT`, `STREAM.DAT`, `SYSTEM.DAT`, and `TITLE.DAT`).
+Across the union of all 22 scenarios, **19 / 19** exerciseable retail disc files are read and verified (`ARCADE.DAT`, `ARCADE2.DAT`, `BG.DAT`, `CAR.DAT`, `CARCADE.DAT`, `CARINF.DAT`, `COURSE.DAT`, `GAMEFONT.DAT`, `GTMAIN.EXE`, `GTMENU.EXE`, `GTOS.EXE`, `MENU_IMG.ARC`, `MENU_RAW.ARC`, `MESSAGES.DAT`, `MUSIC.DAT`, `SOUND.DAT`, `STREAM.DAT`, `SYSTEM.DAT`, and `TITLE.DAT`).
 
 ## Relocation shiftability (`15/15` executables at `+0x100` and `+0x1000`)
 
@@ -80,7 +81,7 @@ The deterministic PlayStation emulator models hardware video, CD-ROM, timer, and
 
 **Explicit boundaries of what this suite does NOT verify:**
 
-- **Not full-game path coverage:** The 21 scenarios cover boot, shell auto-load and language selection, Simulation HTML browsing, Arcade race start and interactive driving (throttle, steering ramps, braking, pause/resume), and cold/warm ending playback. They do not traverse every championship event, license exam, pit-stop cycle, tuning-shop purchase, 2P split-screen battle, Memory Card save/format/corrupt-card recovery, or replay save/load path (and disc files outside the 19-file union — `REPLAY.DAT`, `GAMEMENU.DAT`, `PITMENU.DAT`, and Western `MEASURE.QA` — are not read by these 21 scripts).
+- **Not full-game path coverage:** The 22 scenarios cover boot, shell auto-load and language selection, Simulation HTML browsing, Arcade race start and interactive driving (throttle, steering ramps, braking, pause/resume), and cold/warm ending playback. They do not traverse every championship event, license exam, pit-stop cycle, tuning-shop purchase, 2P split-screen battle, Memory Card save/format/corrupt-card recovery, or replay save/load path (and disc files outside the 19-file union — `REPLAY.DAT`, `GAMEMENU.DAT`, `PITMENU.DAT`, and Western `MEASURE.QA` — are not read by these 22 scripts).
 - **Not hardware-silicon audio waveform testing:** SPU verification compares register-write streams and SPU RAM contents rather than analog DAC waveforms.
 - **Not arbitrary intra-section reordering:** Uniform-origin `+0x100`/`+0x1000` shiftability does not claim that arbitrary per-object shuffling inside a section preserves the 12 `.bss` layout container units or the 3 `matrix_shift_left` fallthrough stubs.
 

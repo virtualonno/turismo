@@ -8,14 +8,7 @@
 #include "options.h"
 #include "font/gtos_strings_jp.h"
 #include "ui/ui_decls.h"
-
-extern int root_screen_update(void);
-extern int exit_screen_update(void);
-extern int root_screen_draw(void);
-extern int root_screen_enter(void);
-extern int root_screen_return(void);
-extern int exit_screen_draw(void);
-extern int exit_screen_enter(void);
+#include "../gtos_internal.h"
 
 static const char k_gtos_jp_opt_laps_free[8] = "FREE";
 static const char k_gtos_jp_opt_laps_30[8] = "30 LAPS";

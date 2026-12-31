@@ -2,8 +2,8 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include "math/vec.h"
+#include "math/math_decls.h"
 
-extern short k_cos_from_sin_q12_table[];
 int fixed_asin(short x);
 int fixed_atan2(int x, int y);
 

@@ -1,21 +1,7 @@
 #include "font/font_glyph.h"
+#include "memcard/mc_screen_state.h"
 #include "tuning/setting.h"
 #include "gt_crt.h"
-
-extern char k_gtmain_mc_other_car_file_txt[];
-extern char k_gtmain_mc_missing_parts_txt[];
-extern char k_gtmain_mc_can_load_txt[];
-extern char k_gtmain_eu_mc_overwrite_txt[];
-extern char k_gtmain_eu_mc_cancel_txt[];
-extern char k_gtmain_eu_mc_new_file_txt[];
-extern char k_gtmain_mc_delete_txt[];
-#ifndef GTMAIN_INTERNAL_H
-#else
-extern signed char g_gtos_setting_delete_anim;
-extern char g_gtos_setting_delete_mode;
-extern struct SettingEntry *g_gtos_setting_records_ptr;
-extern char k_gtmain_empty_text_label[];
-#endif
 
 #ifndef SETTING_DELETE_ANIM
 #define SETTING_DELETE_ANIM g_gtos_setting_delete_anim
@@ -84,7 +70,6 @@ typedef union {
     int words[2];
 } RecordLine;
 
-extern char k_gtmain_mc_slot_number_fmt[];
 int get_car_name_by_code(int id);
 
 void setting_list_draw_row(int ot, int x, int y, int brightness, int slot,

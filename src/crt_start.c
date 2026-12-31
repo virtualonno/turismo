@@ -5,18 +5,13 @@
 #include "system/system_decls.h"
 #include "system/heap.h"
 
-/* The linker supplies the bounds of .text, .data and .bss. */
-extern char _ftext[], etext[], _fdata[], edata[];
-extern char _fbss[];
-
+/* The linker supplies the bounds of .text, .data and .bss (declared in gt_crt.h). */
 static char *programTextStart = _ftext;
 static int programTextSize = 0;
 static char *programDataStart = _fdata;
 static int programDataSize = 0;
 static char *programBssStart = _fbss;
 static int programBssSize = 0;
-
-extern int main(int, char **);
 
 #if GT_LOCALE_WEST
 int g_crt_main_argc = 0;

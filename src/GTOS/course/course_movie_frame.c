@@ -21,8 +21,6 @@ void course_movie_frame_done(void)
     *(int *)g_gtos_preview_movie_frames = frame_count + 1;
 }
 
-extern Movie g_gtos_preview_movie_ctx;
-
 void course_movie_init(void)
 {
     g_gtos_preview_movie_active = 0;

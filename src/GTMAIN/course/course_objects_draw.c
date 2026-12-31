@@ -6,7 +6,7 @@
 #include "../gtmain_internal.h"
 #include "render/render_decls.h"
 #include "render/scene_mesh_draw.h"
-#include "hw/gte_matrix_scale.h"
+#include "math/matrix_helpers.h"
 #include "math/math_decls.h"
 #include "math/set_mv_matrix_neg_y.h"
 #include "math/vec.h"

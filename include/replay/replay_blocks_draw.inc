@@ -1,14 +1,12 @@
 #include "font/font_glyph.h"
+#include "replay/replay_decls.h"
 #if GT_LOCALE_WEST
 #ifndef REPLAY_ALLOC_BLOCKS_BYTE
-extern char g_gtos_replay_selected_blocks_eu[];
 #define REPLAY_ALLOC_BLOCKS_BYTE (g_gtos_replay_selected_blocks_eu[0])
 #endif
 #ifndef REPLAY_MAX_BLOCKS
-extern signed char g_gtmain_eu_mc_replay_max_blocks;
 #define REPLAY_MAX_BLOCKS g_gtmain_eu_mc_replay_max_blocks
 #endif
-extern char g_gtmain_eu_mc_replay_blocks_hdr[];
 void draw_arrow_right(int ot, int x, int y, int color);
 void draw_arrow_left(int ot, int x, int y, int color);
 

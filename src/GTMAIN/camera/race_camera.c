@@ -156,9 +156,6 @@ void camera_update_start_intro(RaceCamera *cam)
     pos[2] = car->pose[0].pos.z + ofs.z;
 }
 
-extern Vec3i g_gtmain_chase_view_offsets[];
-
-
 static inline int lerp_angle_delta(int a, int b, int frac)
 {
     return ((((short)b - (short)a) << 20) >> 20) * frac >> 12;

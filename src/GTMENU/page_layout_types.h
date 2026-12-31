@@ -206,4 +206,34 @@ typedef struct {
 extern PageLayout g_gtmenu_page_layout;
 extern MenuPageCursorState g_gtmenu_page_cursor_state;
 
+typedef struct PageFontDimensions {
+    unsigned short w;
+    unsigned short h;
+} PageFontDimensions;
+extern PageFontDimensions g_gtmenu_page_saved_font_size;
+extern PageFontDimensions g_gtmenu_page_h1_font_size;
+extern PageFontDimensions g_gtmenu_page_h2_font_size;
+extern PageFontDimensions g_gtmenu_page_h3_font_size;
+extern PageFontDimensions g_gtmenu_page_h4_font_size;
+extern PageFontDimensions g_gtmenu_page_h5_font_size;
+
+typedef struct PadEvent {
+    int type;
+    int port;
+    unsigned char pad_1[4];
+    int buttons;
+    short x;
+    short y;
+} PadEvent;
+extern PadEvent g_gtmenu_pad_input_event;
+
+typedef struct VramAlloc {
+    unsigned short img_x;
+    unsigned short img_y;
+    unsigned short clut_x;
+    unsigned short clut_y;
+    int max_h;
+} VramAlloc;
+extern VramAlloc g_gtmenu_inline_img_vram_alloc;
+
 #endif

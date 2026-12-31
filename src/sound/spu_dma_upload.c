@@ -2,9 +2,6 @@
 #include "audio/gt_sound.h"
 #include "audio/audio_decls.h"
 
-extern long SpuIsTransferCompleted(long flag);
-extern unsigned long SpuWrite(unsigned char *addr, unsigned long size);
-
 int spu_set_transfer_addr(int addr);
 
 void spu_dma_upload(int spu_addr, unsigned char *data, unsigned long size)

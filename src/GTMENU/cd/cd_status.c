@@ -39,7 +39,6 @@ static unsigned char g_gtmenu_cd_toc_cur_track_bcd = 0;
 static int g_gtmenu_cd_setmode_arg = 0;
 static int g_gtmenu_cd_seek_loc_arg = 0x200;
 char k_gtmenu_carinf_filename[12] = "carinf.file";
-extern struct Toc g_gtmenu_cd_toc_entries[104];
 
 enum {
     CD_PROBE_OP_NONE = 0,

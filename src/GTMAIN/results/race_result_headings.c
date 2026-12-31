@@ -197,9 +197,7 @@ static void draw_player_race_position(int ot, CarSlot *car, int unused)
     }
 }
 
-#if GT_LOCALE_WEST
-extern char k_gtmain_hud_lap_label[];
-#else
+#if !GT_LOCALE_WEST
 const char k_gtmain_hud_lap_label[4] = "LAP";
 #endif
 

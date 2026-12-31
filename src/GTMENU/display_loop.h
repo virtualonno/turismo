@@ -18,6 +18,8 @@ typedef struct {
     unsigned char no_ot;        /* nonzero: no ordering table begun or drawn */
 } LoopHooks;
 
+extern LoopHooks *g_gtmenu_loop_hooks_ptr;
+
 int run_display_loop(LoopHooks *hooks);
 
 #endif

@@ -49,5 +49,6 @@ typedef struct {
 } GameState;
 
 extern ReplayModeTag g_gtmain_arcade_replay_tag;
+extern ReplayModeTag g_gtmain_sim_replay_tag;
 
 #endif /* GTMAIN_REPLAY_SESSION_STATE_H */

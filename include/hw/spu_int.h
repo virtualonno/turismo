@@ -7,8 +7,20 @@
 #include <sys/types.h>
 #include <libspu.h>
 #include "hw/psx_hw.h"
-#include "hw/spu_malloc.h"
 #include "audio/spu_reverb.h"
+
+/* One record of the SPU RAM allocator's table (SPU_MALLOC_RECSIZ bytes); addr's top bits tag the
+ * record, SPU_MALLOC_START_ADDR is where SpuInitMalloc's first block starts. */
+#define SPU_MALLOC_FREE         0x80000000
+#define SPU_MALLOC_END          0x40000000
+#define SPU_MALLOC_EMPTY        0x2fffffff
+#define SPU_MALLOC_ADDR         0x0fffffff
+#define SPU_MALLOC_START_ADDR   0x1010
+
+typedef struct {
+    unsigned long addr;
+    unsigned long size;
+} SpuMemBlock;
 
 /* _SpuInit() / _spu_init() mode: cold init resets voices and centerNote. */
 #define SPU_INIT_COLD           0

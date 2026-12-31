@@ -21,7 +21,6 @@ int car_has_more_info(const char *code)
 short g_gtmenu_carinfo_more_ret_page = 0;
 static char g_gtmenu_carinfo_more_opt = 0;
 static const unsigned short *g_gtmenu_carinfo_more_car_ptr = 0;
-extern void (*g_gtmenu_us_more_info_prev_handler)();
 
 
 void carinfo_more_open(const unsigned short *car, int page, char option)

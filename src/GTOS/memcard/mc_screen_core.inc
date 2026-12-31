@@ -27,8 +27,6 @@ typedef struct {
     unsigned char save_blocks;
 } McGpuPool1WithSave;
 
-extern char k_gtmain_mc_delete_setting_title[];
-extern char k_gtmain_mc_save_setting_title[];
 #if GT_LOCALE_WEST
 #define MC_DRAW_27 setting_save_list_draw_us
 #define MC_DRAW_28 setting_name_draw
@@ -62,10 +60,6 @@ void setting_save_list_draw_us(struct SettingData *file, int ot, int x, int y, i
 void mc_replay_blocks_draw(int ot, int x, int y, int screen_state, int fade);
 void replay_name_draw(int ot, int x, int y, int state, int shade);
 #endif
-extern Choice g_gtmain_mc_dialog_choices_0;
-extern Choice g_gtmain_mc_dialog_choices_1;
-extern Choice g_gtmain_mc_dialog_choices_2;
-extern Choice g_gtmain_mc_choice_yes_no;
 
 int game_data_unpack(int);
 void replay_header_set_edc(ReplayFileHeader *header);
@@ -99,12 +93,8 @@ int mc_step(void);
 int mc_list_files(struct DIRENTRY *entries);
 int mc_read_frames(int port, char *name, unsigned char *buf, int frame, int count);
 int mc_delete_file(int port, char *name);
-int mc_read_dir_frames(McDirFrame *dir);
 int mc_write_blocks(int, char *, unsigned char *, int);
-int mc_resolve_sector(McDirFrame *dir, char *name, int sector);
-int mc_write_raw_sector(long sector, unsigned char *buf);
 int mc_write_frames(int port, char *name, unsigned char *buf, int frame, int count);
-int mc_read_sector(long sector, unsigned char *buf);
 int mc_read_blocks(int, const char *, unsigned char *, int);
 int mc_format_card(int);
 

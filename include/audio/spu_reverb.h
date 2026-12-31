@@ -11,4 +11,10 @@ typedef struct {
     unsigned short dLDIFF, dRDIFF, mLAPF1, mRAPF1, mLAPF2, mRAPF2, vLIN, vRIN;
 } SpuReverbPreset;
 
+extern unsigned char g_sound_reverb_dirty;
+
+int spu_set_reverb_mode(int mode, ...);
+void spu_set_reverb_enable(int on);
+void spu_set_reverb_volume(int left, int right);
+
 #endif

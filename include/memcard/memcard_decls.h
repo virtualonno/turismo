@@ -16,7 +16,6 @@ enum {
 extern char mc_game_data_title[20];
 extern char mc_setting_title[24];
 extern char mc_replay_title[20];
-extern int heap_largest_free(McDirFrame *dir, char *name);
 extern int mc_decode_event_status(int ev_bits);
 extern int mc_poll_state_gtmenu(void);
 extern unsigned short g_gtmain_mc_last_status;

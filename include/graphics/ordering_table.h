@@ -21,8 +21,11 @@ struct OtPool {
     unsigned int limit;
 };
 
+extern struct OtPool g_ot_pool_state;
 extern char *g_gpu_pkt_ptr;
+extern char *g_gpu_pkt_end;
 extern char *g_gpu_pkt_bases[2];
+extern int g_gpu_pkt_buf_idx;
 extern int g_gpu_pkt_pool_size;
 
 unsigned int *add_tpage_prim(unsigned int *ot, unsigned short tpage);

@@ -25,8 +25,6 @@
 #define GTE_SAVE_V012(v2, v1, v0) \
     GTE_SWC2_MEM6_PLAIN(0, (v2).w.xy, 1, (v2).w.zp, 2, (v1).w.xy, 3, (v1).w.zp, 4, (v0).w.xy, 5, (v0).w.zp)
 
-#include "render/model_ot_link.h"
-
 typedef struct SubVert {
     unsigned char pad_0[2];
     union {

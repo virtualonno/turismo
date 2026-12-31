@@ -21,6 +21,7 @@ typedef struct CarListItem {
 } CarListItem;
 
 extern CarListItem *g_gtmenu_tune_selected_part_ptr;
+extern CarListItem g_gtmenu_tune_part_preview;
 
 enum {
     CAR_LIST_DEALER = 1,

@@ -130,19 +130,19 @@ void build_transmission_spec(TransmissionCarSpec *car, Transmission *trans, Engi
     }
 
     for (k = 0; k < 2; k++) {
-        Transmission *tp = (Transmission *)((k << 1) + (int)trans);
-        long long w = tp->wheel_inertia[0];
-        long long sq = (long long)tp->inv_tire_radius[0] * tp->inv_tire_radius[0];
-        short *dst = &tp->wheel_eff_mass[0];
-        long long p;
-        if (sq < 0) {
-            sq += 4095;
-        }
-        p = w * (int)(sq >> 12);
-        if (p < 0) {
-            p += 4095;
-        }
-        *dst = (short)(p >> 12);
+        long long w = trans->wheel_inertia[k];
+        long long sq = (long long)trans->inv_tire_radius[k] * trans->inv_tire_radius[k];
+        trans->wheel_eff_mass[k] = ({
+            long long p;
+            if (sq < 0) {
+                sq += 4095;
+            }
+            p = w * (int)(sq >> 12);
+            if (p < 0) {
+                p += 4095;
+            }
+            (short)(p >> 12);
+        });
     }
 
     trans->shift_down_base = car->shift_rpm_lo * 10;

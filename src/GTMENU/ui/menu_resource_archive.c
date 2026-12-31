@@ -75,8 +75,6 @@ void init_menu_config(void)
     crt_strcpy(g_gtmenu_browser_config.strs[15], "BACK.htm");
 }
 
-extern ResourceNameIndex g_gtmenu_html_name_index;
-
 unsigned char *load_menu_resource_by_name(const char *res_name)
 {
     int v = find_resource_name(&g_gtmenu_html_name_index, (char *)res_name);

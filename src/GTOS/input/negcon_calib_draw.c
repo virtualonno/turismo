@@ -219,10 +219,6 @@ void negcon_calib_draw(int screen, int x, int y, int brightness, int choice, Pad
 /* Demo replay screen: picks a replay from the card's replay file, gathers its
    blocks into the save area, checks its EDC and starts it. */
 
-
-extern ReplayDir g_gtos_demo_replay_dir;
-
-
 static int demo_replay_update(void)
 {
     char *menu = g_gtos_active_menu_ctx;

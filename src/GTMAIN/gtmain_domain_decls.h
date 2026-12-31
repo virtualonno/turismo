@@ -158,5 +158,7 @@ extern char g_gtmain_str_menu_records[];
 extern char g_gtmain_str_menu_start[];
 extern char k_gtmain_empty_label_str[];
 extern char g_gtmain_pitmenu_locale_text_bank[];
+extern int setup_load_front_stabilizer_west(void);
+extern int setup_load_front_stabilizer(void);
 
 #endif

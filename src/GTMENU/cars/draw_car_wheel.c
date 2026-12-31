@@ -8,12 +8,7 @@
 #include "hw/gte_inline.h"
 #include "car/car_decls.h"
 #include "math/vec.h"
-
-extern WheelMeshFinest k_gtmenu_wheel_mesh_lod0;
-extern WheelMeshFine k_gtmenu_wheel_mesh_lod1;
-extern WheelMeshMedium k_gtmenu_wheel_mesh_lod2;
-extern WheelMeshCoarse k_gtmenu_wheel_mesh_lod3;
-extern WheelMeshBillboard k_gtmenu_wheel_mesh_lod4;
+#include "../gtmenu_data_externs.h"
 
 static WheelMesh *k_gtmenu_wheel_mesh_lods[5] = {
     (WheelMesh *)&k_gtmenu_wheel_mesh_lod0, (WheelMesh *)&k_gtmenu_wheel_mesh_lod1, (WheelMesh *)&k_gtmenu_wheel_mesh_lod2, (WheelMesh *)&k_gtmenu_wheel_mesh_lod3,

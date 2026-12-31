@@ -18,6 +18,7 @@ struct MenuList;
 struct BannerSlot;
 
 extern int g_gtmain_ai_trail_boost_peak_gap;
+extern unsigned char g_gtmain_arcade_records_bss[];
 extern int g_gtmain_catchup_boost_peak_gap;
 extern const char *speed_test_titles[3];
 extern char **g_gtmain_arcade_class_pools_ptrs[4];

@@ -12,9 +12,9 @@
 
 #include "../cd_directory.h"
 #include "../gtmenu_internal.h"
+#include "../system_dat.h"
 #include "system/system_decls.h"
 static char g_gtmenu_jp_cd_root_buf[0x800];
-extern char g_system_dat_buf[16384];
 
 void gtmenu_hw_init(void)
 {

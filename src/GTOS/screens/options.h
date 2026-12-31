@@ -48,4 +48,9 @@ struct OptViewVolCfgJp {
     unsigned char limits[4];
 };
 
+extern OptionLabel g_gtos_opt_cfg1_items[6];
+#if GT_LOCALE_EU
+extern OptionLabel g_gtos_opt_bgm_items_eu[];
+#endif
+
 #endif

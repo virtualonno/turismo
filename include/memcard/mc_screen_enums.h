@@ -2,7 +2,6 @@
 #define GTOS_MC_SCREEN_ENUMS_H
 
 #include "memcard/memcard_decls.h"
-#include "replay/replay_row.h"
 
 /* Memory-card screen state machine (MemoryCardState.state). */
 enum {

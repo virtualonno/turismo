@@ -38,8 +38,6 @@ void car_spec_restore_default_event(void)
 
 /* Rotor count of a car from the first four letters of its code; 0 for a piston engine. */
 
-extern RotaryCar g_gtmenu_rotary_car_table[12];
-
 int rotor_count(char *car_code)
 {
     char buf[8];

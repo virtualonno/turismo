@@ -3,7 +3,7 @@
 #define _PSX_HW_H_
 
 #include <sys/types.h>
-#include "hw/spu_reg_base.h"
+#include "audio/spu_voice.h"
 
 /* PlayStation 1 KiB fast scratchpad RAM (D-cache mapped). */
 #define PSX_SCRATCHPAD_ADDR     0x1f800000

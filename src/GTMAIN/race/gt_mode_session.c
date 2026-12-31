@@ -29,7 +29,6 @@ asm("\t.extern\tg_gtmain_jp_pause_race_items, 16\n");
 asm("\t.extern\tg_gtmain_eu_pause_race_ids, 4\n"
     "\t.extern\tg_gtmain_eu_pause_ghost_ids, 5\n");
 /* Course keys precede the dispatch jump table in Western builds. */
-extern const char TRACK_COURSE_LICENSE[12];
 static const char TRACK_MAX_SPEED[12] = "maxspeed";
 static const char course_speed[8] = "speed";
 static const char course_rev_outbahn[12] = "rev_outbahn";
@@ -77,8 +76,6 @@ const char *k_gtmain_arcade_course_name_table[10] = {
 };
 
 #else
-extern char *g_gtmain_special_demo_car_codes[3];
-extern const char TRACK_COURSE_LICENSE[12];
 static const char TRACK_MAX_SPEED[12] = "maxspeed";
 char *k_gtmain_course_name_table[22] = {
     "testline", "mini", "short", "shortway", "mountain", "autumn",

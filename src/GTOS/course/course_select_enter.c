@@ -6,8 +6,6 @@
 #include "movie/movie.h"
 #include "../carcade.h"
 
-extern struct ArcadeDualMenuItem g_gtos_course_list_normal_items[8];
-
 int course_select_enter(void)
 {
     int idx;

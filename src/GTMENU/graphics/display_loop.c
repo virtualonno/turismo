@@ -49,9 +49,6 @@ int loop_vsync_trampoline(void)
 /* The menu's frame loop: calls a LoopHooks table's routines around each
    frame's draw and flip until its is_done hook returns nonzero. */
 
-extern LoopHooks *g_gtmenu_loop_hooks_ptr;
-
-
 int run_display_loop(LoopHooks *hooks)
 {
     volatile int *ticks;

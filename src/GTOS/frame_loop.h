@@ -19,6 +19,8 @@ typedef struct GtosFrameLoop {
 } GtosFrameLoop;
 typedef GtosFrameLoop FrameLoop;
 
+extern FrameLoop *g_gtos_frame_loop_desc;
+
 int frame_loop_exec(FrameLoop *loop);
 
 #endif

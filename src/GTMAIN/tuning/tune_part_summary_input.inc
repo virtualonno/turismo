@@ -27,10 +27,7 @@ char g_tune_empty[4] = "";
 #endif
 
 
-extern void tune_part_groups_refresh(void), menu_bgm_poll(void);
 struct SetupPage;
-struct PartSlotState;
-extern void tune_populate_part_slots(struct PartSlotState *state, struct PartLabel *slots, int slotCount, int category);
 
 struct MenuScreen g_gtmain_part_list_screen_desc = {
     0x200,

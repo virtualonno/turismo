@@ -2,7 +2,6 @@
 ; words at +$70 and +$74 load. _patch_card2: exchanges the four words at ChangeClearPAD's entry + $9c8
 ; with .Lswap's four, which call .Lswap; a second call exchanges them back.
 	opt	c+
-#include <hw/hilo.h>
 #include <hw/kernel_call.h>
 
 	xref	EnterCriticalSection

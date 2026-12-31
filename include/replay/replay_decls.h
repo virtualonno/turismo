@@ -18,5 +18,8 @@ struct GTScreenDescriptor;
 extern void gtmain_replay_usage_bar_draw(unsigned int *ot, int x, int y, int alpha, int index, int saving);
 extern void replay_dir_delete(ReplayFileHeader *file, int slot);
 extern struct GTScreenDescriptor g_gtos_replay_theater_screen;
+extern char g_gtos_replay_selected_blocks_eu[];
+extern signed char g_gtmain_eu_mc_replay_max_blocks;
+extern char g_gtmain_eu_mc_replay_blocks_hdr[];
 
 #endif

@@ -12,7 +12,6 @@ enum {
 #if GT_LOCALE_WEST
 /* Advance of a menu-font character less its kerning step before the next one. */
 #if GT_LOCALE_US
-extern MenuFontGlyph k_gtmenu_us_font0_glyphs[], k_gtmenu_us_font1_glyphs[], k_gtmenu_us_font3_glyphs[];
 #define MF_FONT0_GLYPHS k_gtmenu_us_font0_glyphs
 #define MF_FONT1_GLYPHS k_gtmenu_us_font1_glyphs
 #define MF_FONT3_GLYPHS k_gtmenu_us_font3_glyphs

@@ -2,7 +2,6 @@
 #include "cd/cd_decls.h"
 #include "car/car_model_load.h"
 #include "../gtmain_internal.h"
-#include "car/car_assign_asset_slots.h"
 #include "car/car_decls.h"
 
 

@@ -14,6 +14,8 @@ typedef union {
     struct { int count, unused; char *lines[1200]; } storage;
 } MenuResourceNames;
 
+extern ResourceNameIndex g_gtmenu_html_name_index;
+
 void build_resource_name_index(ResourceNameIndex *index, char *buf);
 int find_resource_name(ResourceNameIndex *index, char *name);
 

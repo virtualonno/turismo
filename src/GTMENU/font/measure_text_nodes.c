@@ -14,8 +14,6 @@ typedef struct TextNode {
     struct TextNode *next;
 } TextNode;
 
-extern TextExtent measure_text_span(TextExtent, char *);
-
 TextExtent measure_text_nodes(TextNode *list)
 {
     TextExtent bounds;

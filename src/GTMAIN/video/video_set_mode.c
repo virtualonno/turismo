@@ -8,8 +8,6 @@
 #include "region.h"
 #include "../gtmain_data_externs.h"
 
-extern VideoModeInfo k_gtmain_video_mode_table[];
-
 void video_set_mode(int video_flags)
 {
     int mode = video_flags & 7;

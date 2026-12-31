@@ -34,9 +34,7 @@ void set_total_time(int time_ms)
 /* Total time on the race HUD. */
 
 
-#if GT_LOCALE_WEST
-extern char total_time_label[];
-#else
+#if !GT_LOCALE_WEST
 const char total_time_label[12] = "Total Time";
 #endif
 
@@ -87,10 +85,6 @@ void set_current_lap_time(int time_ms)
 }
 
 /* Lap time list on the race HUD. */
-
-#if GT_LOCALE_WEST
-extern char g_gtmain_str_hud_lap_time[];
-#endif
 
 void draw_lap_time_list(int ot, int x, int y)
 {

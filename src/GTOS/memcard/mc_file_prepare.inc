@@ -1,5 +1,6 @@
 /* Memory-card file parameters for the setting file and for replay and ghost loads and saves. */
 #include "memcard/memcard_decls.h"
+#include "memcard/mc_screen_state.h"
 #include "race/game_mode.h"
 #include "gt_crt.h"
 #include "memcard/mcfile.h"
@@ -10,7 +11,6 @@
 
 int replay_total_byte_size(void);
 
-extern char g_gtmain_mc_screen_state[] __attribute__((aligned(4)));
 asm("\t.extern\tg_gtmain_mc_screen_draw_cb, 4\n\t.extern\ts_g_gtmain_mc_replay_size_field_work, 2\n\t.extern\tgt_g_gtmain_mc_replay_total_time, 4\n");
 
 void mc_prepare_setting_file(int vsync_func, int is_load)

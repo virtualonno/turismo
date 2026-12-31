@@ -6,4 +6,6 @@ struct NameValue {
     int value;
 };
 
+extern struct NameValue g_gtmenu_special_link_table[29];
+
 #endif

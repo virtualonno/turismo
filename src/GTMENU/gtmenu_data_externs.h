@@ -1,6 +1,8 @@
 #ifndef GT_GTMENU_DATA_EXTERNS_H
 #define GT_GTMENU_DATA_EXTERNS_H
 
+#include "car/wheel_mesh.h"
+
 struct CursorPos;
 struct CursorState;
 struct FrameEv;
@@ -279,5 +281,14 @@ extern const char save_htm[12];
 extern const char save_nocard_htm[16];
 extern const char save_overwrite_htm[20];
 extern const char save_saving_htm[16];
+
+extern WheelMeshFinest k_gtmenu_wheel_mesh_lod0;
+extern WheelMeshFine k_gtmenu_wheel_mesh_lod1;
+extern WheelMeshMedium k_gtmenu_wheel_mesh_lod2;
+extern WheelMeshCoarse k_gtmenu_wheel_mesh_lod3;
+extern WheelMeshBillboard k_gtmenu_wheel_mesh_lod4;
+extern unsigned char *g_gtmenu_cd_last_cmd_param;
+extern unsigned char g_gtmenu_cd_last_cmd_code;
+extern void (*g_gtmenu_us_more_info_prev_handler)();
 
 #endif

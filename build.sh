@@ -77,6 +77,8 @@ ensure_host_tool() {
     [ "$IS_WINDOWS" = "1" ] && _ht_tmp="${_ht_base}.tmp$$.exe"
     _ht_ttmp=$(tool_path "$_ht_tmp")
     _ht_ok=0
+    _ht_pflag=""
+    [ "$IS_WINDOWS" != "1" ] && _ht_pflag="-pthread"
     if [ -n "${HOST_CC:-}" ]; then
         # shellcheck disable=SC2086
         case "$HOST_CC" in
@@ -87,20 +89,27 @@ ensure_host_tool() {
                 rm -rf "$_ht_cdir"
                 ;;
             *)
-                $HOST_CC -std=c99 -O2 -Wall -Wextra "$_ht_tsrc" -o "$_ht_ttmp" >&2 && _ht_ok=1
+                _ht_hm=$($HOST_CC -dumpmachine 2>/dev/null || true)
+                case "$_ht_hm" in *mingw*|*windows*) _ht_hp="" ;; *) _ht_hp="-pthread" ;; esac
+                $HOST_CC -std=c99 -O2 -Wall -Wextra $_ht_hp "$_ht_tsrc" -o "$_ht_ttmp" >&2 && _ht_ok=1
                 ;;
         esac
     else
+        # On Windows prefer a native compiler (MinGW/Clang/Zig/cl) over
+        # Cygwin/MSYS so the helper uses CreateProcess rather than emulated fork.
         for _ht_cand in cc gcc clang; do
             if command -v "$_ht_cand" >/dev/null 2>&1; then
-                if "$_ht_cand" -std=c99 -O2 -Wall -Wextra "$_ht_tsrc" -o "$_ht_ttmp" >&2; then
+                if [ "$IS_WINDOWS" = "1" ]; then
+                    case "$("$_ht_cand" -dumpmachine 2>/dev/null || true)" in *cygwin*|*msys*) continue ;; esac
+                fi
+                if "$_ht_cand" -std=c99 -O2 -Wall -Wextra $_ht_pflag "$_ht_tsrc" -o "$_ht_ttmp" >&2; then
                     _ht_ok=1
                     break
                 fi
             fi
         done
         if [ "$_ht_ok" = "0" ] && command -v zig >/dev/null 2>&1; then
-            if zig cc -std=c99 -O2 -Wall -Wextra "$_ht_tsrc" -o "$_ht_ttmp" >&2; then
+            if zig cc -std=c99 -O2 -Wall -Wextra $_ht_pflag "$_ht_tsrc" -o "$_ht_ttmp" >&2; then
                 _ht_ok=1
             fi
         fi
@@ -111,6 +120,16 @@ ensure_host_tool() {
                 _ht_ok=1
             fi
             rm -rf "$_ht_cdir"
+        fi
+        if [ "$_ht_ok" = "0" ] && [ "$IS_WINDOWS" = "1" ]; then
+            for _ht_cand in cc gcc; do
+                if command -v "$_ht_cand" >/dev/null 2>&1; then
+                    if "$_ht_cand" -std=c99 -O2 -Wall -Wextra -pthread "$_ht_tsrc" -o "$_ht_ttmp" >&2; then
+                        _ht_ok=1
+                        break
+                    fi
+                fi
+            done
         fi
     fi
     if [ "$_ht_ok" != "1" ] || [ ! -f "$_ht_tmp" ]; then
@@ -181,9 +200,19 @@ TAB=$(printf '\t'); CR=$(printf '\r')
 run_win32() { if [ -n "${WIN32_RUNNER:-}" ]; then $WIN32_RUNNER "$@"; elif [ "$IS_WINDOWS" = "1" ]; then "$@"; else echo "error: Win32 tool requires WIN32_RUNNER on this host" >&2; exit 1; fi; }
 run_dos() {
     _dp="$(host_path "$1")" || return; shift
-    if [ -n "${DOS_RUNNER_BIN:-}" ]; then "$DOS_RUNNER_BIN" ${DOS_RUNNER_ARGS:-} "$_dp" "$@"
-    elif [ -n "${DOS_RUNNER:-}" ]; then $DOS_RUNNER "$_dp" "$@"
-    else echo "error: DOS tool requires DOS_RUNNER or DOS_RUNNER_BIN" >&2; exit 1; fi
+    _dos_lock="$BUILD_DIR/tmp/dos.lock"
+    while ! mkdir "$_dos_lock" 2>/dev/null; do sleep 0.05 2>/dev/null || sleep 1; done
+    _dos_rc=0
+    if [ -n "${DOS_RUNNER_BIN:-}" ]; then
+        if "$DOS_RUNNER_BIN" ${DOS_RUNNER_ARGS:-} "$_dp" "$@"; then _dos_rc=0; else _dos_rc=$?; fi
+    elif [ -n "${DOS_RUNNER:-}" ]; then
+        if $DOS_RUNNER "$_dp" "$@"; then _dos_rc=0; else _dos_rc=$?; fi
+    else
+        rmdir "$_dos_lock" 2>/dev/null || true
+        echo "error: DOS tool requires DOS_RUNNER or DOS_RUNNER_BIN" >&2; exit 1
+    fi
+    rmdir "$_dos_lock" 2>/dev/null || true
+    return "$_dos_rc"
 }
 run_tool() { _os="$1"; shift; if [ "$_os" = "dos" ]; then run_dos "$@"; else run_win32 "$@"; fi; }
 run_direct_cc() { if [ -n "${CC_RUNNER:-}" ]; then $CC_RUNNER "$@"; else "$@"; fi; }
@@ -191,6 +220,28 @@ run_external_tool() {
     _et_var="$1" _et_pers="$2"; shift 2; eval "_et_cmd=\${${_et_var}:-}"
     [ -n "$_et_cmd" ] || { echo "error: tool for $_et_pers requires $_et_var" >&2; exit 1; }
     $_et_cmd "$@"
+}
+str_sha256() {
+    if command -v sha256sum >/dev/null 2>&1; then _sh_h=$(sha256sum)
+    elif command -v shasum >/dev/null 2>&1; then _sh_h=$(shasum -a 256)
+    else echo "error: sha256sum or shasum is required" >&2; exit 1; fi
+    printf '%s\n' "${_sh_h%% *}"
+}
+cache_get() {
+    [ -f "${1}.obj" ] && [ -f "${1}.meta" ] || return 1
+    cp "${1}.obj" "$2" 2>/dev/null && cp "${1}.meta" "${2}.meta" 2>/dev/null
+}
+cache_put() {
+    _cp_base="$1" _cp_wid="$2" _cp_obj="$3" _cp_meta="$4"
+    [ -f "${_cp_base}.obj" ] && [ -f "${_cp_base}.meta" ] && return 0
+    if cp "$_cp_obj" "${_cp_base}.obj.tmp.$$.${_cp_wid}" 2>/dev/null && \
+       cp "$_cp_meta" "${_cp_base}.meta.tmp.$$.${_cp_wid}" 2>/dev/null && \
+       mv -f "${_cp_base}.meta.tmp.$$.${_cp_wid}" "${_cp_base}.meta" 2>/dev/null && \
+       mv -f "${_cp_base}.obj.tmp.$$.${_cp_wid}" "${_cp_base}.obj" 2>/dev/null; then
+        return 0
+    fi
+    rm -f "${_cp_base}.obj.tmp.$$.${_cp_wid}" "${_cp_base}.meta.tmp.$$.${_cp_wid}" 2>/dev/null || true
+    return 0
 }
 BUILD_DIR="${BUILD_DIR:-}" REPORT_DIR="" WANT_BUILDS=""
 while [ "$#" -gt 0 ]; do
@@ -205,10 +256,13 @@ while [ "$#" -gt 0 ]; do
 done
 ROOT="$(resolve_physical_dir .)"; [ -n "$BUILD_DIR" ] || BUILD_DIR="$ROOT/build-verify"
 case "$BUILD_DIR" in -*) BUILD_DIR="./$BUILD_DIR" ;; esac
-mkdir -p "$BUILD_DIR/tmp" "$BUILD_DIR/gen" "$BUILD_DIR/work" "$BUILD_DIR/out" "$BUILD_DIR/libobjs" "$BUILD_DIR/tool"
-JOBS="$(detect_jobs)"; if [ "$NEEDS_DOS" = "1" ]; then JOBS=1; fi
+mkdir -p "$BUILD_DIR/tmp" "$BUILD_DIR/gen" "$BUILD_DIR/work" "$BUILD_DIR/out" "$BUILD_DIR/libobjs" "$BUILD_DIR/tool" "$BUILD_DIR/objcache"
+JOBS="$(detect_jobs)"
 BUILD_DIR="$(resolve_physical_dir "$BUILD_DIR")"; export TMPDIR="$(host_path "$BUILD_DIR/tmp")"
+RUN_CACHE="$BUILD_DIR/tmp/run_$$"; rm -rf "$RUN_CACHE"; mkdir -p "$RUN_CACHE"; trap 'rm -rf "$RUN_CACHE"' EXIT
+GEN_EPOCH=0; GEN_SIG=""
 [ -n "${DOS_RUNNER_BIN:-}" ] || [ -n "${DOS_RUNNER:-}" ] || { echo "error: DOS period tools require DOS_RUNNER or DOS_RUNNER_BIN" >&2; exit 1; }
+rm -rf "$BUILD_DIR/tmp/dos.lock"
 kit_root_lines() {
     _last="$1"; shift; if [ "$#" -gt 0 ]; then printf '%s\n' "$@"; fi
     if [ -n "${PSYQ_ROOTS_LINES:-}" ]; then printf '%s\n' "$PSYQ_ROOTS_LINES"; else for _extra in ${PSYQ_ROOTS:-}; do printf '%s\n' "$_extra"; done; fi
@@ -238,7 +292,7 @@ TOOL_CC1_4=$(find_tool 'CC1PSX.EXE' '17b0d9dc6a80b2aaec90f912bb442321ec8bc5cecaf
 TOOL_CC_5=$(find_tool 'cc' 'b4e1567a86ef8bf909ba5cc46052525255c22756fba187d30a6ac04daa12ec4c' IDO "${IDO:-}") || TOOL_ERR=1
 TOOLOS_CPP_0=win32; TOOLOS_ASMPSX_1=win32; TOOLOS_DMPSX_2=dos; TOOLOS_LINK_3=win32; TOOLOS_CC1_4=win32; TOOLOS_CC_5=win32
 [ "$TOOL_ERR" = "0" ] || { echo "error: one or more required period tools are missing or mismatched" >&2; exit 1; }
-T_CPP="$TOOL_CPP_0"; T_DMPSX="$TOOL_DMPSX_2"; T_LINK="$TOOL_LINK_3"; T_LINK_OS="$TOOLOS_LINK_3"
+T_CPP="$TOOL_CPP_0"; T_DMPSX="$TOOL_DMPSX_2"; T_DMPSX_OS="$TOOLOS_DMPSX_2"; T_LINK="$TOOL_LINK_3"; T_LINK_OS="$TOOLOS_LINK_3"
 T_ASMPSX="$TOOL_ASMPSX_1"
 eval "PRIMARY_KIT=\${PSYQ_4_1:-}"; INCLUDE_KIT=''
 find_sdk_subdir() {
@@ -277,6 +331,7 @@ KIT_ROOT_LINES
     return 1
 }
 BUILD_TOOL=$(ensure_host_tool "$ROOT/$CONFIG_DIR/build_tool.c" "$BUILD_DIR/tool/build_tool")
+OBJCACHE_VER="v1:$(cat "${BUILD_TOOL}.sha256")"
 inspect_sn_obj() { "$BUILD_TOOL" inspect-sn-obj "$(tool_path "$1")"; }
 ecoff_to_exe() { "$BUILD_TOOL" ecoff-to-exe "$(tool_path "$1")" "$(tool_path "$2")" "$3" "${4:-psx-exe}"; }
 gnu_stage_group_archive() { "$BUILD_TOOL" stage-group-archive "$(tool_path "$1")" "$(tool_path "$2")" "$3"; }
@@ -288,6 +343,8 @@ materialize_assets() {
         [ -n "$_inc" ] || continue; mkdir -p "$BUILD_DIR/gen/$(dirname "$_inc")"
         "$BUILD_TOOL" extract-ps1-asset "$(tool_path "$_exe")" "$_fmt" "${_load:-0}" "$_addr" "$_sz" "$_asha" "$_layout" "$(tool_path "$BUILD_DIR/gen/$_inc")"
     done < "$BUILD_DIR/tmp/assets.list"
+    _ma_sig=$(file_sha256 "$BUILD_DIR/tmp/assets.list")
+    if [ "$_ma_sig" != "$GEN_SIG" ]; then GEN_EPOCH=$((GEN_EPOCH + 1)); GEN_SIG="$_ma_sig"; fi
 }
 PSLZ_WORDS=
 prepare_pslz_words() {
@@ -528,11 +585,16 @@ gnu_link() {
 H_GEN="$(host_path "$BUILD_DIR/gen")"; H_SDK="$(host_path "$SDK_INC")"
 compile_c() {
     _src="$1" _out="$2" _cc1="$3" _cc1os="$4" _cflags="$5" _as="$6" _asos="$7" _div="$8" _pflag="$9"
-    shift 9; _def="$1" _hinc="$2" _w="$3"
+    shift 9; _def="$1" _hinc="$2" _w="$3"; _wid="${_w##*/}"
     _lang="-lang-c" _input="in.i" _pp="-D__GNUC__=2 -Dmips -D__mips__ -D__mips -Dpsx -D__psx__ -D__psx -D_PSYQ -D__EXTENSIONS__ -D_MIPSEL -D__CHAR_UNSIGNED__ -D_LANGUAGE_C -DLANGUAGE_C"
     if [ "${4:-c}" = "cxx" ]; then _lang="-lang-c++"; _input="unit.ii"; _pp="$R_CXX_PP"; fi
+    _cc1_k="$_cc1" _as_k="$_as"
+    case "$_cc1os" in external:*|external-cc:*) eval "_cc1_k=\"\$_cc1:\${${_cc1}:-}\"" ;; esac
+    case "$_asos" in external:*) eval "_as_k=\"\$_as:\${${_as}:-}\"" ;; esac
+    _rkey=$(printf '%s\n' "c" "$_src" "$_cc1_k" "$_cc1os" "$_cflags" "$_as_k" "$_asos" "$_div" "$_pflag" "$_def" "$_hinc" "$_lang" "$_pp" "${T_DMPSX:-}" "${T_DMPSX_OS:-}" "${R_ASFLAGS:-}" "${GNU_AS:-}" "${GEN_EPOCH:-0}" | str_sha256)
+    if cache_get "$RUN_CACHE/r_${_rkey}" "$_out"; then return 0; fi
     rm -rf "$_w" && mkdir -p "$_w"; _sdir="$(host_path "$(dirname "$_src")")"
-    _gflag=$(printf '%s\n' "$_cflags" | awk '{for(i=1;i<=NF;i++) if($i~/^-G[0-9]+$/) print $i}')
+    _gflag=""; for _cf in $_cflags; do case "$_cf" in -G[0-9]*) case "${_cf#-G}" in *[!0-9]*) ;; *) _gflag="$_cf" ;; esac ;; esac; done
     _opt_def=""; case " $_cflags " in *" -O0 "*) ;; *) _opt_def="-D__OPTIMIZE__" ;; esac
     [ "${4:-c}" != "cxx" ] || _opt_def=""
     _dflag=""; [ "$_def" = "-" ] || for _d in $_def; do _dflag="$_dflag -D$_d"; done
@@ -540,23 +602,36 @@ compile_c() {
     (
         cd "$_w"; _hw="$(host_path "$_w")"; export TMPDIR="$_hw" TMP="$_hw" TEMP="$_hw"
         if [ "$_cc1os" = "direct" ]; then
-            run_direct_cc "$_cc1" -c $_cflags $_dflag "-I${_sdir}" "-I${_hinc}" "-I${H_GEN}" "-I${H_SDK}" "$_src" -o "out.obj"; cp "out.obj" "$_out"; : > "${_out}.meta"; exit 0
+            run_direct_cc "$_cc1" -c $_cflags $_dflag "-I${_sdir}" "-I${_hinc}" "-I${H_GEN}" "-I${H_SDK}" "$_src" -o "out.obj"
+            : > "out.meta"; cache_put "$RUN_CACHE/r_${_rkey}" "$_wid" "out.obj" "out.meta"
+            cp "out.obj" "$_out"; cp "out.meta" "${_out}.meta"; exit 0
         fi
-        case "$_cc1os" in external-cc:*) run_external_tool "$_cc1" "${_cc1os#external-cc:}" -c $_cflags $_dflag "-I${_sdir}" "-I${_hinc}" "-I${H_GEN}" "-I${H_SDK}" "$_src" -o "out.obj"; cp "out.obj" "$_out"; : > "${_out}.meta"; exit 0 ;; esac
+        case "$_cc1os" in external-cc:*) run_external_tool "$_cc1" "${_cc1os#external-cc:}" -c $_cflags $_dflag "-I${_sdir}" "-I${_hinc}" "-I${H_GEN}" "-I${H_SDK}" "$_src" -o "out.obj"; : > "out.meta"; cache_put "$RUN_CACHE/r_${_rkey}" "$_wid" "out.obj" "out.meta"; cp "out.obj" "$_out"; cp "out.meta" "${_out}.meta"; exit 0 ;; esac
         run_win32 "$T_CPP" -undef "$_lang" $_pp $_opt_def $_dflag "-I${_sdir}/" "-I${_hinc}/" "-I${H_GEN}/" "-I${H_SDK}/" "$(host_path "$_src")" "$_input"
+        _isha=$(file_sha256 "$_input")
+        _pkey=$(printf '%s\n' "c" "${OBJCACHE_VER:-v1}" "$_isha" "$_cc1_k" "$_cc1os" "$_cflags" "$_as_k" "$_asos" "$_div" "$_pflag" "$_lang" "${T_DMPSX:-}" "${T_DMPSX_OS:-}" "${R_ASFLAGS:-}" "${GNU_AS:-}" | str_sha256)
+        _pbase="$BUILD_DIR/objcache/p_${_pkey}"
+        if cache_get "$_pbase" "$_out"; then
+            cache_put "$RUN_CACHE/r_${_rkey}" "$_wid" "$_out" "${_out}.meta"
+            exit 0
+        fi
         case "$_cc1os" in
             external:*) run_external_tool "$_cc1" "${_cc1os#external:}" -quiet $_cflags "$_input" -o "in.s" ;;
             *) run_tool "$_cc1os" "$_cc1" -quiet $_cflags "$_input" -o "in.s" ;;
         esac
-        if [ "$_asos" = "gnu-as" ]; then "${GNU_AS:-mipsel-unknown-elf-as}" -EL -mips1 $_gflag ${R_ASFLAGS:-} "in.s" -o "out.obj"; cp "out.obj" "$_out"; : > "${_out}.meta"; exit 0; fi
-        case "$_asos" in external:*) run_external_tool "$_as" "${_asos#external:}" -EL -mips1 $_gflag "in.s" -o "out.obj"; cp "out.obj" "$_out"; : > "${_out}.meta"; exit 0 ;; esac
+        if [ "$_asos" = "gnu-as" ]; then "${GNU_AS:-mipsel-unknown-elf-as}" -EL -mips1 $_gflag ${R_ASFLAGS:-} "in.s" -o "out.obj"; : > "out.meta"; cache_put "$_pbase" "$_wid" "out.obj" "out.meta"; cache_put "$RUN_CACHE/r_${_rkey}" "$_wid" "out.obj" "out.meta"; cp "out.obj" "$_out"; cp "out.meta" "${_out}.meta"; exit 0; fi
+        case "$_asos" in external:*) run_external_tool "$_as" "${_asos#external:}" -EL -mips1 $_gflag "in.s" -o "out.obj"; : > "out.meta"; cache_put "$_pbase" "$_wid" "out.obj" "out.meta"; cache_put "$RUN_CACHE/r_${_rkey}" "$_wid" "out.obj" "out.meta"; cp "out.obj" "$_out"; cp "out.meta" "${_out}.meta"; exit 0 ;; esac
         echo "error: unsupported assembler $_asos" >&2; exit 1
     )
 }
 assemble_s() {
-    _src="$1" _out="$2" _as="$3" _asos="$4" _cflags="$5" _div="$6" _pflag="$7" _def="$8" _hinc="$9"; shift 9; _w="$1"
+    _src="$1" _out="$2" _as="$3" _asos="$4" _cflags="$5" _div="$6" _pflag="$7" _def="$8" _hinc="$9"; shift 9; _w="$1"; _wid="${_w##*/}"
+    _as_k="$_as"
+    case "$_asos" in external:*) eval "_as_k=\"\$_as:\${${_as}:-}\"" ;; esac
+    _rkey=$(printf '%s\n' "s" "$_src" "$_as_k" "$_asos" "$_cflags" "$_div" "$_pflag" "$_def" "$_hinc" "${T_ASMPSX:-}" "${T_DMPSX:-}" "${T_DMPSX_OS:-}" "${R_ASFLAGS:-}" "${GNU_AS:-}" "${GEN_EPOCH:-0}" | str_sha256)
+    if cache_get "$RUN_CACHE/r_${_rkey}" "$_out"; then return 0; fi
     rm -rf "$_w" && mkdir -p "$_w"; _sdir="$(host_path "$(dirname "$_src")")"
-    _gflag=$(printf '%s\n' "$_cflags" | awk '{for(i=1;i<=NF;i++) if($i~/^-G[0-9]+$/) print $i}')
+    _gflag=""; for _cf in $_cflags; do case "$_cf" in -G[0-9]*) case "${_cf#-G}" in *[!0-9]*) ;; *) _gflag="$_cf" ;; esac ;; esac; done
     _opt_def=""; case " $_cflags " in *" -O0 "*) ;; *) _opt_def="-D__OPTIMIZE__" ;; esac
     _divflag=""; [ "$_div" = "no" ] && _divflag="-0"; _as_p=""; [ "$_pflag" = "yes" ] && _as_p="-P"
     (
@@ -567,19 +642,37 @@ assemble_s() {
             run_win32 "$T_CPP" -undef -lang-asm -traditional -P -D__GNUC__=2 -Dmips -D__mips__ -D__mips -Dpsx -D__psx__ -D__psx -D_PSYQ -D__EXTENSIONS__ -D_MIPSEL -D__CHAR_UNSIGNED__ -D_LANGUAGE_ASSEMBLY -DLANGUAGE_ASSEMBLY $_opt_def $_dflag "-I${_sdir}/" "-I${_hinc}/" "-I${H_GEN}/" "-I${H_SDK}/" "raw.s" "pp.s"
             _in="pp.s"
         fi
-        if [ -z "$T_ASMPSX" ] || grep -Eiq '^[[:space:]]*\.globl\b' "$_in"; then
-            if [ "$_asos" = "gnu-as" ]; then "${GNU_AS:-mipsel-unknown-elf-as}" -EL -mips1 $_gflag ${R_ASFLAGS:-} "$_in" -o "out.obj"; cp "out.obj" "$_out"; : > "${_out}.meta"; exit 0; fi
-            case "$_asos" in external:*) run_external_tool "$_as" "${_asos#external:}" -EL -mips1 $_gflag "$_in" -o "out.obj"; cp "out.obj" "$_out"; : > "${_out}.meta"; exit 0 ;; esac
+        _use_asmpsx=0; _eflag=""; _raw_inc=0; _inc_ctx=""; _pdir="$BUILD_DIR/objcache"
+        if [ -n "$T_ASMPSX" ] && ! grep -Eiq '^[[:space:]]*\.globl\b' "$_in"; then
+            _use_asmpsx=1
+            [ "$_def" = "-" ] || for _d in $_def; do case "$_d" in *=*) _eflag="${_eflag:+$_eflag }/e $_d" ;; *) _eflag="${_eflag:+$_eflag }/e ${_d}=1" ;; esac; done
+            if grep -Eiq '^[[:space:]]*#?[[:space:]]*include\b' "raw.s"; then _raw_inc=1; _inc_ctx="$_sdir|$_hinc|$_def"; fi
         fi
-        if [ -z "$T_ASMPSX" ] || grep -Eiq '^[[:space:]]*\.globl\b' "$_in"; then
+        if grep -Eiq '(^|[[:space:]:])\.?(include|incbin)([^[:alnum:]_]|$)' "$_in"; then
+            _inc_ctx="$_sdir|$_hinc|$_def|${GEN_EPOCH:-0}"
+            _pdir="$RUN_CACHE"
+        fi
+        _isha=$(file_sha256 "$_in")
+        _pkey=$(printf '%s\n' "s" "${OBJCACHE_VER:-v1}" "$_isha" "$_as_k" "$_asos" "$_gflag" "$_div" "$_pflag" "$_use_asmpsx" "$_eflag" "$_raw_inc" "$_inc_ctx" "${T_ASMPSX:-}" "${T_DMPSX:-}" "${T_DMPSX_OS:-}" "${R_ASFLAGS:-}" "${GNU_AS:-}" | str_sha256)
+        _pbase="$_pdir/p_${_pkey}"
+        if cache_get "$_pbase" "$_out"; then
+            cache_put "$RUN_CACHE/r_${_rkey}" "$_wid" "$_out" "${_out}.meta"
+            exit 0
+        fi
+        if [ "$_use_asmpsx" = "0" ]; then
+            if [ "$_asos" = "gnu-as" ]; then "${GNU_AS:-mipsel-unknown-elf-as}" -EL -mips1 $_gflag ${R_ASFLAGS:-} "$_in" -o "out.obj"; : > "out.meta"; cache_put "$_pbase" "$_wid" "out.obj" "out.meta"; cache_put "$RUN_CACHE/r_${_rkey}" "$_wid" "out.obj" "out.meta"; cp "out.obj" "$_out"; cp "out.meta" "${_out}.meta"; exit 0; fi
+            case "$_asos" in external:*) run_external_tool "$_as" "${_asos#external:}" -EL -mips1 $_gflag "$_in" -o "out.obj"; : > "out.meta"; cache_put "$_pbase" "$_wid" "out.obj" "out.meta"; cache_put "$RUN_CACHE/r_${_rkey}" "$_wid" "out.obj" "out.meta"; cp "out.obj" "$_out"; cp "out.meta" "${_out}.meta"; exit 0 ;; esac
+        fi
+        if [ "$_use_asmpsx" = "0" ]; then
             run_tool "$_asos" "$_as" -q $_as_p $_gflag $_divflag "$_in" -o "out.obj"; inspect_sn_obj "out.obj" > "out.meta"
-            if [ -n "$T_DMPSX" ] && grep -q '^PLACEHOLDER' "out.meta"; then run_win32 "$T_DMPSX" "out.obj" -b >/dev/null; inspect_sn_obj "out.obj" > "out.meta"; fi
+            if [ -n "$T_DMPSX" ] && grep -q '^PLACEHOLDER' "out.meta"; then run_tool "$T_DMPSX_OS" "$T_DMPSX" "out.obj" -b >/dev/null; inspect_sn_obj "out.obj" > "out.meta"; fi
         else
-            _eflag=""; [ "$_def" = "-" ] || for _d in $_def; do case "$_d" in *=*) _eflag="${_eflag:+$_eflag }/e $_d" ;; *) _eflag="${_eflag:+$_eflag }/e ${_d}=1" ;; esac; done
             printf '/l /q %s /j %s /j %s /j %s /j %s %s,out.obj\r\n' "$_eflag" "$_sdir" "$_hinc" "$H_GEN" "$H_SDK" "$_in" > "asmpsx.rsp"
             run_win32 "$T_ASMPSX" "@asmpsx.rsp"; inspect_sn_obj "out.obj" > "out.meta"
-            if [ -n "$T_DMPSX" ] && grep -Eiq '^[[:space:]]*#?[[:space:]]*include\b' "raw.s" && grep -q '^PLACEHOLDER' "out.meta"; then run_win32 "$T_DMPSX" "out.obj" -b >/dev/null; inspect_sn_obj "out.obj" > "out.meta"; fi
+            if [ -n "$T_DMPSX" ] && [ "$_raw_inc" = "1" ] && grep -q '^PLACEHOLDER' "out.meta"; then run_tool "$T_DMPSX_OS" "$T_DMPSX" "out.obj" -b >/dev/null; inspect_sn_obj "out.obj" > "out.meta"; fi
         fi
+        cache_put "$_pbase" "$_wid" "out.obj" "out.meta"
+        cache_put "$RUN_CACHE/r_${_rkey}" "$_wid" "out.obj" "out.meta"
         cp "out.obj" "$_out"; cp "out.meta" "${_out}.meta"
     )
 }

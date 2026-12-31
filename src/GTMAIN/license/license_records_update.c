@@ -127,7 +127,6 @@ static void draw_license_test_records(void *ot, int x, int y, int shade, int ind
 
 #define HEADER_Y_OFFSET LICENSE_RECORDS_HEADER_Y_OFF
 
-extern RecordEntry (*g_gtmain_license_records_group_ptr)[LICENSE_TEST_RANKS];
 struct MenuList;
 
 int license_records_draw(int ot, int x, int y, int state, int alpha)

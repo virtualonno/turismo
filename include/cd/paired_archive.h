@@ -10,13 +10,8 @@ typedef struct {
 } ArchivePrefix;
 
 typedef struct {
-    ArchiveEntry first;
-    ArchiveEntry second;
-} ArchivePair;
-
-typedef struct {
     ArchivePrefix header;
-    ArchivePair entries[1];
+    ArchiveEntry entries[1];
 } PairedArchive;
 
 typedef struct {
@@ -28,11 +23,8 @@ typedef struct {
 static inline void archive_select_pair(ArchivePairLoad *desc, const PairedArchive *table, int index)
 {
     desc->header = table->header;
-    desc->second = *(const ArchiveEntry *)((unsigned long)table
-        + (((index << 2) + (index << 1)) << 2)
-        + sizeof(ArchivePrefix) + sizeof(ArchiveEntry));
-    desc->first = *(const ArchiveEntry *)((((index << 1) + index) << 3)
-        + (unsigned long)table + sizeof(ArchivePrefix));
+    desc->second = table->entries[index * 2 + 1];
+    desc->first = table->entries[index * 2];
 }
 
 #endif

@@ -33,16 +33,6 @@ void free_page_node(int node)
     heap_free((void *)node);
 }
 
-typedef struct PadEvent {
-    int type;
-    int port;
-    unsigned char pad_1[4];
-    int buttons;
-    short x;
-    short y;
-} PadEvent;
-
-extern PadEvent g_gtmenu_pad_input_event;
 asm("\t.extern\tg_gtmenu_pad_input_event, 20\n");
 static signed char g_gtmenu_pad_init_guard_frames = 3;
 

@@ -27,7 +27,7 @@ void setup_arcade_opponents(void)
     class_offset = class_idx * sizeof(*g_gtmain_arcade_class_pools_ptrs);
     course_idx = g_gtmain_course_ranking_idx;
     times = g_gtmain_arcade_class_times_ptrs[class_idx];
-    pool = *(char ***)((unsigned long)g_gtmain_arcade_class_pools_ptrs + class_offset);
+    pool = ((char ***)((char *)g_gtmain_arcade_class_pools_ptrs + class_offset))[0];
     g_gtmain_arcade_target_time = times[course_idx];
     generate_opponent_lineup((int)pool, count, (unsigned short)g_gtmain_player_car_entry, g_gtmain_player_car_color);
 }
