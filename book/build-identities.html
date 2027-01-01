@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build identities | Gran Turismo Technical Reference</title>
+<meta name="description" content="Gran Turismo&#39;s three retail builds targeted by this repository are Japan (SCPS-10045), North America (SCUS-94194), and Europe (SCES-00984), each carrying...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo/book/build-identities.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo/book/build-identities.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build identities | Gran Turismo Technical Reference">
+<meta property="og:description" content="Gran Turismo&#39;s three retail builds targeted by this repository are Japan (SCPS-10045), North America (SCUS-94194), and Europe (SCES-00984), each carrying...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build identities | Gran Turismo Technical Reference">
+<meta name="twitter:description" content="Gran Turismo&#39;s three retail builds targeted by this repository are Japan (SCPS-10045), North America (SCUS-94194), and Europe (SCES-00984), each carrying...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Build identities","description":"Gran Turismo's three retail builds targeted by this repository are Japan (SCPS-10045), North America (SCUS-94194), and Europe (SCES-00984), each carrying...","url":"https://virtualonno.github.io/turismo/book/build-identities.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo","url":"https://virtualonno.github.io/turismo/"},"image":"https://virtualonno.github.io/turismo/assets/social-preview.png","dateModified":"2027-01-01T20:02:09Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo","item":"https://virtualonno.github.io/turismo/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Build identities","item":"https://virtualonno.github.io/turismo/book/build-identities.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix B. Build identities</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix B</p>
+<h1 id="build-identities">Build identities</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;B.&quot;;">
+<p>Gran Turismo&#39;s three retail builds targeted by this repository are Japan (<code>SCPS-10045</code>), North America (<code>SCUS-94194</code>), and Europe (<code>SCES-00984</code>), each carrying five executables (<code>BOOT</code>, <code>GTOS</code>, <code>GTMENU</code>, <code>GTMAIN</code>, <code>GTEND</code>) on a single MODE2/2352 CD-ROM data track with ISO 9660 volume ID <code>GRAN_TURISMO</code>.</p>
+<p>Every executable on disc is wrapped in the self-extracting <code>PSLZ</code> backward LZ77 packer (<a href="formats.html#self-extracting-executable-wrapper-pslz">formats.md</a>) and matched in its unpacked PS-X EXE form at load address <code>0x80010000</code>. All checksums below are SHA-256.</p>
+<p>Identity boundary: the Japanese serial (<code>SCPS-10045</code>) and November 1997 ISO timestamps identify the pinned retail input only together with the disc SHA-256 below; no second Japanese retail revision is staged or matched here. Gameplay or data differences between retail pressings (<code>v1.0</code> vs <code>v1.1</code>) are never assigned from serials, filenames, or pre-release demo discs.</p>
+<h2 id="retail-disc-images-mode22352">Retail disc images (MODE2/2352)</h2>
+<p>The <code>.cue</code> SHA-256 column hashes the exact bytes of each staged cue sheet file; it is not a necessary condition on semantically equivalent cue-sheet text.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Build</th><th>Region</th><th>Serial</th><th>Display</th><th class="align-right">ISO files</th><th class="align-right"><code>.bin</code> size</th><th><code>.bin</code> SHA-256</th><th>Staged <code>.cue</code> SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>japan</code></td><td>NTSC-J</td><td><code>SCPS-10045</code></td><td>NTSC 60 Hz</td><td class="align-right">22</td><td class="align-right">544,495,056 B</td><td class="cell-hash"><code>65aad165c52762d12e7747dfb0905d8005a85ac67fb468847d6ca6d8b4ee3f1c</code></td><td class="cell-hash"><code>cf64c6297b330cbb628890d60e8bbd13e8f87affc022a16cd8b157b7726de7d4</code></td></tr>
+<tr><td><code>usa</code></td><td>NTSC-U/C</td><td><code>SCUS-94194</code></td><td>NTSC 60 Hz</td><td class="align-right">26</td><td class="align-right">693,668,304 B</td><td class="cell-hash"><code>816beabc9e8f694510fb3bbb6ea80a68546dc1273fc5d9f3da6f7600d66c2206</code></td><td class="cell-hash"><code>5819dc053bd61fa3b6e79026955ff91e58509599cab0197515de55f2c71dc63b</code></td></tr>
+<tr><td><code>europe</code></td><td>PAL (En/Fr/De/Es/It)</td><td><code>SCES-00984</code></td><td>PAL 50 Hz</td><td class="align-right">26</td><td class="align-right">690,241,440 B</td><td class="cell-hash"><code>b742901316226f059543589747668616a9279ab408f515c382e934c7f8c540fc</code></td><td class="cell-hash"><code>156e9232dd4256728e1f1d901a524d4598d81783ced5d01bb8c5db85fa74e566</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="unpacked-executables-matched-and-relinked-images">Unpacked executables (matched and relinked images)</h2>
+<p>Unpacked file sizes include the 2,048-byte (<code>0x800</code>) PS-X EXE header. Every unpacked executable loads at and enters <code>0x80010000</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/start.s"><code>src/start.s</code></a>, jumping to <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/crt_start.c#L24"><code>_crt_start</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/crt_start.c"><code>src/crt_start.c</code></a>), with zero stack fields in the unpacked header itself (initial <code>$sp = 0x801FFF00</code> is supplied by <code>SYSTEM.CNF</code> or the outgoing program&#39;s launcher).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Build</th><th>Program</th><th>Disc file</th><th class="align-right">Unpacked size</th><th>Unpacked SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>japan</code></td><td><code>BOOT</code></td><td><code>SCPS_100.45</code></td><td class="align-right">145,408 B</td><td class="cell-hash"><code>f55df9ca94c8d1e14fe1e32d6c0cb2cc3f7c71309992a66e682a717489c57ea5</code></td></tr>
+<tr><td><code>japan</code></td><td><code>GTOS</code></td><td><code>GTOS.EXE</code></td><td class="align-right">522,240 B</td><td class="cell-hash"><code>c1ce5959a3538910addaf49fd1ab283c4e1b5b6489021ac12f0d4c2463a904fb</code></td></tr>
+<tr><td><code>japan</code></td><td><code>GTMENU</code></td><td><code>GTMENU.EXE</code></td><td class="align-right">393,216 B</td><td class="cell-hash"><code>95845a088cfdee00691b4b311a3ba6ad4a2b4cca7139293c9af4e32ef7f9c505</code></td></tr>
+<tr><td><code>japan</code></td><td><code>GTMAIN</code></td><td><code>GTMAIN.EXE</code></td><td class="align-right">636,928 B</td><td class="cell-hash"><code>8a7f3a90fa13d1afb4a040d5fdb3c2e49dfb54a507189e17b2f0f6e0d4800c8c</code></td></tr>
+<tr><td><code>japan</code></td><td><code>GTEND</code></td><td><code>GTEND.EXE</code></td><td class="align-right">139,264 B</td><td class="cell-hash"><code>50a50f66f0e0759cfb20d9b08c05af3463013117b70bca225d8655e9467aa6be</code></td></tr>
+<tr><td><code>usa</code></td><td><code>BOOT_US</code></td><td><code>SCUS_941.94</code></td><td class="align-right">165,888 B</td><td class="cell-hash"><code>8e6da08572a4d24eb9b030bf5e086c54d38a0ec2bf7fad0e5dbf1b3eeaf2a416</code></td></tr>
+<tr><td><code>usa</code></td><td><code>GTOS_US</code></td><td><code>GTOS.EXE</code></td><td class="align-right">417,792 B</td><td class="cell-hash"><code>0dad20d8091002d532b3ea645dfcad4f6da5cd6105cc49cca1fba17a923bcbe1</code></td></tr>
+<tr><td><code>usa</code></td><td><code>GTMENU_US</code></td><td><code>GTMENU.EXE</code></td><td class="align-right">450,560 B</td><td class="cell-hash"><code>f6be1c68f1d59b93d2f8e53e067585e857c8d3a2a2d03fe604ebad270c5be2ee</code></td></tr>
+<tr><td><code>usa</code></td><td><code>GTMAIN_US</code></td><td><code>GTMAIN.EXE</code></td><td class="align-right">673,792 B</td><td class="cell-hash"><code>ee33d00e13422ef3daed201d2e17e9e635e71b3181827932841b696da4b3e535</code></td></tr>
+<tr><td><code>usa</code></td><td><code>GTEND_US</code></td><td><code>GTEND.EXE</code></td><td class="align-right">208,896 B</td><td class="cell-hash"><code>8f92fb7c17ace4e3024f9abdd5a1b72dd7da22a47f98206c18a777494351e3df</code></td></tr>
+<tr><td><code>europe</code></td><td><code>BOOT_EU</code></td><td><code>SCES_009.84</code></td><td class="align-right">167,936 B</td><td class="cell-hash"><code>1a901301c1fdd136834d2844d978c363f14f17d6f3e090c1b1595c76c666f1ed</code></td></tr>
+<tr><td><code>europe</code></td><td><code>GTOS_EU</code></td><td><code>GTOS.EXE</code></td><td class="align-right">419,840 B</td><td class="cell-hash"><code>47b1424db54e552dc0a669b8b2f58825c2ce2c13cef537e6ae88a84d25cec085</code></td></tr>
+<tr><td><code>europe</code></td><td><code>GTMENU_EU</code></td><td><code>GTMENU.EXE</code></td><td class="align-right">450,560 B</td><td class="cell-hash"><code>6d3e773655eb5912098ef18b5aa0622f33a025ebd0e5a654fd31d011c1cf9406</code></td></tr>
+<tr><td><code>europe</code></td><td><code>GTMAIN_EU</code></td><td><code>GTMAIN.EXE</code></td><td class="align-right">671,744 B</td><td class="cell-hash"><code>ca964e95a1dda8e4f8826919b572da28c0d76078a333d378d3c5a646ab29267e</code></td></tr>
+<tr><td><code>europe</code></td><td><code>GTEND_EU</code></td><td><code>GTEND.EXE</code></td><td class="align-right">208,896 B</td><td class="cell-hash"><code>e53b289eb1e413bcb886f9eaafc40ab8b3a939dca1bc0d9c0db8a4c2e80506f6</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="packed-executables-on-disc-pslz">Packed executables on disc (<code>PSLZ</code>)</h2>
+<p>Each packed file below decodes to the matching unpacked image above, and the encoder configuration documented in <a href="findings.html#self-extracting-pslz-executable-packer">findings.md</a> reproduces all fifteen packed disc SHA-256 digests byte for byte.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Build</th><th>Program</th><th>Disc file</th><th class="align-right">Packed size</th><th>Packed SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>japan</code></td><td><code>BOOT</code></td><td><code>SCPS_100.45</code></td><td class="align-right">120,832 B</td><td class="cell-hash"><code>ed71e02b4841c06d7c72c9bb873bbb3e2b3d175cf5a59aece3cdd75423c7e981</code></td></tr>
+<tr><td><code>japan</code></td><td><code>GTOS</code></td><td><code>GTOS.EXE</code></td><td class="align-right">389,120 B</td><td class="cell-hash"><code>309a1e4d2675923bac99779632f03d3e12fa19d2447cc353dca5b6d1ba3f767e</code></td></tr>
+<tr><td><code>japan</code></td><td><code>GTMENU</code></td><td><code>GTMENU.EXE</code></td><td class="align-right">221,184 B</td><td class="cell-hash"><code>55250f8554d1011f1fb6d40f98133546aba6abad0670a8db34a9c8240a097056</code></td></tr>
+<tr><td><code>japan</code></td><td><code>GTMAIN</code></td><td><code>GTMAIN.EXE</code></td><td class="align-right">348,160 B</td><td class="cell-hash"><code>dc6bb7e1a329c599164134511c6e7c15dcef9f7deed113c3d08226b6feac0fe9</code></td></tr>
+<tr><td><code>japan</code></td><td><code>GTEND</code></td><td><code>GTEND.EXE</code></td><td class="align-right">81,920 B</td><td class="cell-hash"><code>3faaacd52d6b0a5a18fa68aca21fecb8d6215e393931030bec687cfe54857aab</code></td></tr>
+<tr><td><code>usa</code></td><td><code>BOOT_US</code></td><td><code>SCUS_941.94</code></td><td class="align-right">141,312 B</td><td class="cell-hash"><code>1d92d1c0e8e2984623f87c17d320da472cb6ef208777ecb54f4e56622717f708</code></td></tr>
+<tr><td><code>usa</code></td><td><code>GTOS_US</code></td><td><code>GTOS.EXE</code></td><td class="align-right">223,232 B</td><td class="cell-hash"><code>99f253a196a96e66ae3173f5163ed2c94950e71637d75d96b0054116cd396a78</code></td></tr>
+<tr><td><code>usa</code></td><td><code>GTMENU_US</code></td><td><code>GTMENU.EXE</code></td><td class="align-right">253,952 B</td><td class="cell-hash"><code>e4fb4fe9d7a2a82d98b23bd3d94217f11534505e515a3ba48c45216139473bfd</code></td></tr>
+<tr><td><code>usa</code></td><td><code>GTMAIN_US</code></td><td><code>GTMAIN.EXE</code></td><td class="align-right">346,112 B</td><td class="cell-hash"><code>feaf9f526376802ef80261b6ee2f2ba101bab47f432eefa80a78978758539e49</code></td></tr>
+<tr><td><code>usa</code></td><td><code>GTEND_US</code></td><td><code>GTEND.EXE</code></td><td class="align-right">108,544 B</td><td class="cell-hash"><code>c72e5e48c65a2927443b243e2992720d4506d6c3cb63a2aa70753cfd239c0b1d</code></td></tr>
+<tr><td><code>europe</code></td><td><code>BOOT_EU</code></td><td><code>SCES_009.84</code></td><td class="align-right">143,360 B</td><td class="cell-hash"><code>03cc00923855b3c7b3bf0d83cb13b413a2d2560d26ebf06cf358df49a1fc5412</code></td></tr>
+<tr><td><code>europe</code></td><td><code>GTOS_EU</code></td><td><code>GTOS.EXE</code></td><td class="align-right">225,280 B</td><td class="cell-hash"><code>200991e0e9e40d1951280aace74c07e842fc9f9c63cb2b596d677954ebeadb0e</code></td></tr>
+<tr><td><code>europe</code></td><td><code>GTMENU_EU</code></td><td><code>GTMENU.EXE</code></td><td class="align-right">253,952 B</td><td class="cell-hash"><code>0e46b50def733eaa813c4a9c608747f39583e5d6f0f69deb08e36defc120294e</code></td></tr>
+<tr><td><code>europe</code></td><td><code>GTMAIN_EU</code></td><td><code>GTMAIN.EXE</code></td><td class="align-right">346,112 B</td><td class="cell-hash"><code>13bb7a7313b2b9e97969944bef1c08dc3044505743685e7b3204dc5dbf31a1ad</code></td></tr>
+<tr><td><code>europe</code></td><td><code>GTEND_EU</code></td><td><code>GTEND.EXE</code></td><td class="align-right">108,544 B</td><td class="cell-hash"><code>ffae02a66a2675cdf019795ce70164329bb91f6e6dc5ed8170c27dd50d21df11</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="runtime-library-archives-linked-module-baselines">Runtime Library archives (linked-module baselines)</h2>
+<p>These archives identify the Sony Runtime Library releases whose linked modules are reconstructed in <code>src/lib/</code> (other reference or candidate archives declared in build configuration, such as stock 4.2 <code>LIBPAD</code>, are not linked into these executables and need not ship).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Archive</th><th>Release / embedded stamp</th><th>Used by</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>LIBAPI.LIB</code></td><td>4.1</td><td><code>japan</code></td><td class="cell-hash"><code>1b4bd32150318374aac66b3e4f91b86e446d80d1e96faa2314c2a8740da8b177</code></td></tr>
+<tr><td><code>LIBAPI.LIB</code></td><td>4.2</td><td><code>usa</code>, <code>europe</code></td><td class="cell-hash"><code>88294cd8eb6f0b623e8847628e375250411da5b36d67bca178b0d274d76928c5</code></td></tr>
+<tr><td><code>LIBC.LIB</code></td><td>3.7</td><td><code>japan</code></td><td class="cell-hash"><code>e6d55abe3c18e9d8ff370de441c84f33ecf5561d0295c80cab2f9b35a69e50b6</code></td></tr>
+<tr><td><code>LIBC.LIB</code></td><td>4.2</td><td><code>usa</code>, <code>europe</code></td><td class="cell-hash"><code>3bd3df2540c680f3d77c60d0776be4823b6cc5900b86f738cac3356db76d99ee</code></td></tr>
+<tr><td><code>LIBCARD.A</code></td><td><code>3.7-unix</code> (NEWS-OS ECOFF)</td><td><code>japan</code></td><td class="cell-hash"><code>346ab99e8ee3d8edfed1fc87f23723419fdf5f97f9b07a651ba8ac49b182e033</code></td></tr>
+<tr><td><code>LIBCARD.LIB</code></td><td>4.2</td><td><code>usa</code>, <code>europe</code></td><td class="cell-hash"><code>586bfe57469f7ee4c6e797e5354f7476c5b8064ad4c55d06efeb94b3d9b917a8</code></td></tr>
+<tr><td><code>LIBCD.A</code></td><td><code>3.7-unix</code> (NEWS-OS ECOFF; <code>bios.c,v 1.81</code>, <code>0x0c047350 / 0x003799da</code>)</td><td><code>japan</code></td><td class="cell-hash"><code>bf610269cc0492230d596815a312d6d4f3583cf19909816610ea2c01515a2490</code></td></tr>
+<tr><td><code>LIBCD.LIB</code></td><td>4.2 (<code>bios.c,v 1.86</code>, <code>0x21047350 / 0x004237ad</code>)</td><td><code>usa</code>, <code>europe</code></td><td class="cell-hash"><code>0d0c3383803020424fc3e93117dca78394f2ec7e64df9612dc0c98e681cfe19c</code></td></tr>
+<tr><td><code>LIBETC.A</code></td><td><code>3.7-unix</code> (NEWS-OS ECOFF; <code>intr.c,v 1.74</code>)</td><td><code>japan</code></td><td class="cell-hash"><code>dd7cee27a9482003c7349a5fd2fdf43521878711b358c950ba6175621434521e</code></td></tr>
+<tr><td><code>LIBETC.LIB</code></td><td>4.2 (<code>intr.c,v 1.76</code>)</td><td><code>usa</code>, <code>europe</code></td><td class="cell-hash"><code>20831ac772600989a7b8449529743bfb96dcffc0d15a7c43ce4071b97c8670b1</code></td></tr>
+<tr><td><code>LIBGPU.LIB</code></td><td>4.2 (<code>P00</code>/<code>P01</code>)</td><td><code>japan</code> (except <code>GTEND</code>), <code>usa</code>, <code>europe</code></td><td class="cell-hash"><code>fa3bcaa78424be2b736be440f9ac26f5aa7dfc5344e7c0087ae5f5ff5c6a6eff</code></td></tr>
+<tr><td><code>LIBGTE.LIB</code></td><td>3.7</td><td><code>japan</code></td><td class="cell-hash"><code>9b7f5910c475a5af1ef03e4a2cd2daa4f241955f0c8ad961841530c9f518e461</code></td></tr>
+<tr><td><code>LIBGTE.LIB</code></td><td>4.2</td><td><code>usa</code>, <code>europe</code></td><td class="cell-hash"><code>b5e381e3eb8c5367ae527783e1cdb277eed39fc3bde8ee0a6f7fbcdd0500e53b</code></td></tr>
+<tr><td><code>LIBPAD.LIB</code></td><td><code>4.2-patches</code></td><td><code>usa</code>, <code>europe</code></td><td class="cell-hash"><code>eb41454b3678fdeee1065ff2c892882cdeadd1d04c9d8ad0c7a7c8ba41012fc4</code></td></tr>
+<tr><td><code>LIBPRESS.A</code></td><td><code>3.7-unix</code> (NEWS-OS ECOFF)</td><td><code>japan</code></td><td class="cell-hash"><code>cf06c00d2d3ac4819de7bdf799489da940b56e8bdcfbad273b41aa559be54ff8</code></td></tr>
+<tr><td><code>LIBPRESS.LIB</code></td><td>4.2</td><td><code>usa</code>, <code>europe</code></td><td class="cell-hash"><code>318ecc3ce69cebdc934434335f7ad77f1763999b00270b8c1ea9f1f7dec792b4</code></td></tr>
+<tr><td><code>LIBSND.LIB</code></td><td>3.7 (<code>VM_VIB</code> only)</td><td><code>GTEND</code> (all 3 builds)</td><td class="cell-hash"><code>b3d8794a9bdad6af423032bbaeded4d32a919b9141cae264ed4506af60ea521b</code></td></tr>
+<tr><td><code>LIBSPU.LIB</code></td><td>4.2</td><td><code>japan</code>, <code>usa</code>, <code>europe</code></td><td class="cell-hash"><code>e5d0cbaf1de8b21850a1952ec5f8506617c64ff9552a09deee48567981fd9dbb</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Exceptions with no matching retail SDK archive:</p>
+<ul>
+<li>Custom 4-entry <code>LIBGPU:SYS</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/gpu/sys.c"><code>src/lib/gpu/sys.c</code></a>): linked in 14 of 15 executables (all except Japan <code>GTEND</code>, which links 3.7 Unix <code>sys.c</code> v1.129 with a 64-entry queue in <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/gpu/sys_37.c"><code>src/lib/gpu/sys_37.c</code></a>, <code>ext_37.c</code>, and <code>prim_37.c</code>).</li>
+<li>Pre-4.2 Japanese <code>LIBPAD</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/libpad/padmain.c"><code>src/lib/libpad/padmain.c</code></a>, <code>padcmd.c</code>, <code>padif.c</code>, <code>padentry.c</code>, <code>padportd.c</code>, <code>padseqd.c</code>, <code>waitrc2.c</code>): linked in all 5 Japanese executables (stamp <code>0x1a0c7350</code> / <code>0x1041ac0a</code>).</li>
+</ul>
+<p>For the four-toolchain compiler and linker forensics behind these fifteen binaries, see <a href="building.html">building.md</a> and <a href="findings--compiler-forensics-and-shiftability.html">findings/compiler-forensics-and-shiftability.md</a>; for cross-region code and disc differences, see <a href="history.html">history.md</a> and <a href="findings--regional-revisions.html">findings/regional-revisions.md</a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="building.html">&larr; A. Building and verification</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="runtime-verification.html">C. Runtime verification and relocation shiftability &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

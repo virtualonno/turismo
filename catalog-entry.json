@@ -1,0 +1,409 @@
+{
+  "schema": "monograph.catalog_entry.v1",
+  "public_repo": "virtualonno/turismo",
+  "title": "Gran Turismo",
+  "product": "Gran Turismo",
+  "platform": "PlayStation (PS1/PSX)",
+  "kind": "matching decompilation and disassembly",
+  "description": "Gran Turismo (PS1/PSX) 100% matching decompilation and disassembly: Japan, US, and Europe retail releases",
+  "homepage": "https://virtualonno.github.io/turismo/",
+  "repo_url": "https://github.com/virtualonno/turismo",
+  "social_image": "https://virtualonno.github.io/turismo/assets/social-preview.png",
+  "sitemap_url": "https://virtualonno.github.io/turismo/sitemap.xml",
+  "topics": [
+    "c",
+    "decomp",
+    "decompilation",
+    "disassembly",
+    "game-preservation",
+    "gran-turismo",
+    "gt1",
+    "matching-decompilation",
+    "matching-disassembly",
+    "mips",
+    "playstation",
+    "ps1",
+    "psx",
+    "psyq",
+    "reverse-engineering"
+  ],
+  "published_at": "2027-01-01T20:02:09Z",
+  "chapter_count": 41,
+  "findings_count": 86,
+  "dossiers": [
+    {
+      "slug": "regional-revisions",
+      "title": "Regional revision deltas (Japan SCPS-10045, North America SCUS-94194, Europe SCES-00984)",
+      "kind": "regional-delta",
+      "status": "evidenced",
+      "url": "https://virtualonno.github.io/turismo/book/findings--regional-revisions.html"
+    },
+    {
+      "slug": "rng-and-prize-cars",
+      "title": "RNG, prize cars, and progression draws",
+      "kind": "mechanics",
+      "status": "evidenced",
+      "url": "https://virtualonno.github.io/turismo/book/findings--rng-and-prize-cars.html"
+    },
+    {
+      "slug": "compiler-forensics-and-shiftability",
+      "title": "Compiler forensics, linker alignment, and shiftability",
+      "kind": "toolchain",
+      "status": "evidenced",
+      "url": "https://virtualonno.github.io/turismo/book/findings--compiler-forensics-and-shiftability.html"
+    },
+    {
+      "slug": "gt-hifi-60fps-architecture",
+      "title": "GT Hi-Fi 60/50 Hz architecture and budget cuts",
+      "kind": "mechanics",
+      "status": "evidenced",
+      "url": "https://virtualonno.github.io/turismo/book/findings--gt-hifi-60fps-architecture.html"
+    },
+    {
+      "slug": "ai-catchup-and-vehicle-dynamics",
+      "title": "AI catch-up mechanics, slipstream wakes, and vehicle dynamics defects",
+      "kind": "mechanics",
+      "status": "evidenced",
+      "url": "https://virtualonno.github.io/turismo/book/findings--ai-catchup-and-vehicle-dynamics.html"
+    },
+    {
+      "slug": "used-car-economy-and-license-rules",
+      "title": "Used-car economy, parts bytecode, and license test rules",
+      "kind": "mechanics",
+      "status": "evidenced",
+      "url": "https://virtualonno.github.io/turismo/book/findings--used-car-economy-and-license-rules.html"
+    },
+    {
+      "slug": "saves-replay-compression-and-hidden-hooks",
+      "title": "Save EDC flaws, replay RLE limits, and hidden developer hooks",
+      "kind": "mechanics",
+      "status": "evidenced",
+      "url": "https://virtualonno.github.io/turismo/book/findings--saves-replay-compression-and-hidden-hooks.html"
+    },
+    {
+      "slug": "gte-hardware-repurposing-subdivision-and-flares",
+      "title": "GTE hardware repurposing, adaptive subdivision, and lens flares",
+      "kind": "mechanics",
+      "status": "evidenced",
+      "url": "https://virtualonno.github.io/turismo/book/findings--gte-hardware-repurposing-subdivision-and-flares.html"
+    },
+    {
+      "slug": "binary-html-ui-engine-and-menu-archives",
+      "title": "Binary-HTML UI engine, directional navigation, and menu archives",
+      "kind": "mechanics",
+      "status": "evidenced",
+      "url": "https://virtualonno.github.io/turismo/book/findings--binary-html-ui-engine-and-menu-archives.html"
+    }
+  ],
+  "chapters": [
+    {
+      "part": "Reference",
+      "number": "1",
+      "title": "Program map",
+      "slug": "program-map",
+      "url": "https://virtualonno.github.io/turismo/book/program-map.html"
+    },
+    {
+      "part": "Reference",
+      "number": "2",
+      "title": "Formats",
+      "slug": "formats",
+      "url": "https://virtualonno.github.io/turismo/book/formats.html"
+    },
+    {
+      "part": "Reference",
+      "number": "3",
+      "title": "Build history and regional releases",
+      "slug": "history",
+      "url": "https://virtualonno.github.io/turismo/book/history.html"
+    },
+    {
+      "part": "Systems",
+      "number": "4",
+      "title": "Boot and chain-loading",
+      "slug": "systems--boot-and-chainload",
+      "url": "https://virtualonno.github.io/turismo/book/systems--boot-and-chainload.html"
+    },
+    {
+      "part": "Systems",
+      "number": "5",
+      "title": "Memory layout and the Polyphony mini-CRT",
+      "slug": "systems--memory-and-mini-crt",
+      "url": "https://virtualonno.github.io/turismo/book/systems--memory-and-mini-crt.html"
+    },
+    {
+      "part": "Systems",
+      "number": "6",
+      "title": "Disc I/O, archives, and streaming",
+      "slug": "systems--disc-and-streaming",
+      "url": "https://virtualonno.github.io/turismo/book/systems--disc-and-streaming.html"
+    },
+    {
+      "part": "Systems",
+      "number": "7",
+      "title": "Compression codecs and retail disc layout",
+      "slug": "systems--compression-and-volume-layout",
+      "url": "https://virtualonno.github.io/turismo/book/systems--compression-and-volume-layout.html"
+    },
+    {
+      "part": "Systems",
+      "number": "8",
+      "title": "Regional capability predicates and PAL timing",
+      "slug": "systems--regional-and-pal-timing",
+      "url": "https://virtualonno.github.io/turismo/book/systems--regional-and-pal-timing.html"
+    },
+    {
+      "part": "Systems",
+      "number": "9",
+      "title": "Sound driver",
+      "slug": "systems--sound-driver",
+      "url": "https://virtualonno.github.io/turismo/book/systems--sound-driver.html"
+    },
+    {
+      "part": "Systems",
+      "number": "10",
+      "title": "Engine sound playback and race audio mixing",
+      "slug": "systems--engine-sound",
+      "url": "https://virtualonno.github.io/turismo/book/systems--engine-sound.html"
+    },
+    {
+      "part": "Systems",
+      "number": "11",
+      "title": "Input and controller",
+      "slug": "systems--input-and-controller",
+      "url": "https://virtualonno.github.io/turismo/book/systems--input-and-controller.html"
+    },
+    {
+      "part": "Systems",
+      "number": "12",
+      "title": "GTE coprocessor pipeline and GPU ordering tables",
+      "slug": "systems--gte-and-gpu-pipeline",
+      "url": "https://virtualonno.github.io/turismo/book/systems--gte-and-gpu-pipeline.html"
+    },
+    {
+      "part": "Systems",
+      "number": "13",
+      "title": "3D mesh rendering and environment mapping",
+      "slug": "systems--mesh-rendering",
+      "url": "https://virtualonno.github.io/turismo/book/systems--mesh-rendering.html"
+    },
+    {
+      "part": "Systems",
+      "number": "14",
+      "title": "Race cameras, rear-view mirror, and HUD rendering",
+      "slug": "systems--camera-and-hud",
+      "url": "https://virtualonno.github.io/turismo/book/systems--camera-and-hud.html"
+    },
+    {
+      "part": "Systems",
+      "number": "15",
+      "title": "Vehicle dynamics, suspension, tires, and collision",
+      "slug": "systems--vehicle-dynamics",
+      "url": "https://virtualonno.github.io/turismo/book/systems--vehicle-dynamics.html"
+    },
+    {
+      "part": "Systems",
+      "number": "16",
+      "title": "Drivetrain, engine, turbo, gears, and wheels",
+      "slug": "systems--drivetrain-and-wheels",
+      "url": "https://virtualonno.github.io/turismo/book/systems--drivetrain-and-wheels.html"
+    },
+    {
+      "part": "Systems",
+      "number": "17",
+      "title": "GTE wall raycasting, surface contacts, and vehicle collisions",
+      "slug": "systems--collision-and-surfaces",
+      "url": "https://virtualonno.github.io/turismo/book/systems--collision-and-surfaces.html"
+    },
+    {
+      "part": "Systems",
+      "number": "18",
+      "title": "Course geometry, racing lines, wall probing, and pit stops",
+      "slug": "systems--course-and-pits",
+      "url": "https://virtualonno.github.io/turismo/book/systems--course-and-pits.html"
+    },
+    {
+      "part": "Systems",
+      "number": "19",
+      "title": "AI racing lines, proximity radar, and catch-up scaling",
+      "slug": "systems--ai-and-racing-lines",
+      "url": "https://virtualonno.github.io/turismo/book/systems--ai-and-racing-lines.html"
+    },
+    {
+      "part": "Systems",
+      "number": "20",
+      "title": "Race flow, AI, rubber-banding, timing, and replay compression",
+      "slug": "systems--race-flow-and-replay",
+      "url": "https://virtualonno.github.io/turismo/book/systems--race-flow-and-replay.html"
+    },
+    {
+      "part": "Systems",
+      "number": "21",
+      "title": "Shell menus, dealerships, and the binary HTML UI engine",
+      "slug": "systems--menus-and-garage",
+      "url": "https://virtualonno.github.io/turismo/book/systems--menus-and-garage.html"
+    },
+    {
+      "part": "Systems",
+      "number": "22",
+      "title": "Dealership purchases, tuning parts, settings, and Memory Card",
+      "slug": "systems--purchases-and-parts",
+      "url": "https://virtualonno.github.io/turismo/book/systems--purchases-and-parts.html"
+    },
+    {
+      "part": "Systems",
+      "number": "23",
+      "title": "Memory Card state machine and save integrity",
+      "slug": "systems--memory-card-and-saves",
+      "url": "https://virtualonno.github.io/turismo/book/systems--memory-card-and-saves.html"
+    },
+    {
+      "part": "Systems",
+      "number": "24",
+      "title": "Arcade unlocks, license progression, and championship events",
+      "slug": "systems--arcade-and-simulation-progression",
+      "url": "https://virtualonno.github.io/turismo/book/systems--arcade-and-simulation-progression.html"
+    },
+    {
+      "part": "Systems",
+      "number": "25",
+      "title": "Ending sequence, credits, and MDEC video streaming",
+      "slug": "systems--ending-and-video",
+      "url": "https://virtualonno.github.io/turismo/book/systems--ending-and-video.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "26",
+      "title": "Findings",
+      "slug": "findings",
+      "url": "https://virtualonno.github.io/turismo/book/findings.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "27",
+      "title": "Regional revision deltas (Japan SCPS-10045, North America SCUS-94194, Europe SCES-00984)",
+      "slug": "findings--regional-revisions",
+      "url": "https://virtualonno.github.io/turismo/book/findings--regional-revisions.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "28",
+      "title": "RNG, prize cars, and progression draws",
+      "slug": "findings--rng-and-prize-cars",
+      "url": "https://virtualonno.github.io/turismo/book/findings--rng-and-prize-cars.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "29",
+      "title": "Compiler forensics, linker alignment, and shiftability",
+      "slug": "findings--compiler-forensics-and-shiftability",
+      "url": "https://virtualonno.github.io/turismo/book/findings--compiler-forensics-and-shiftability.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "30",
+      "title": "GT Hi-Fi 60/50 Hz architecture and budget cuts",
+      "slug": "findings--gt-hifi-60fps-architecture",
+      "url": "https://virtualonno.github.io/turismo/book/findings--gt-hifi-60fps-architecture.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "31",
+      "title": "AI catch-up mechanics, slipstream wakes, and vehicle dynamics defects",
+      "slug": "findings--ai-catchup-and-vehicle-dynamics",
+      "url": "https://virtualonno.github.io/turismo/book/findings--ai-catchup-and-vehicle-dynamics.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "32",
+      "title": "Used-car economy, parts bytecode, and license test rules",
+      "slug": "findings--used-car-economy-and-license-rules",
+      "url": "https://virtualonno.github.io/turismo/book/findings--used-car-economy-and-license-rules.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "33",
+      "title": "Save EDC flaws, replay RLE limits, and hidden developer hooks",
+      "slug": "findings--saves-replay-compression-and-hidden-hooks",
+      "url": "https://virtualonno.github.io/turismo/book/findings--saves-replay-compression-and-hidden-hooks.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "34",
+      "title": "GTE hardware repurposing, adaptive subdivision, and lens flares",
+      "slug": "findings--gte-hardware-repurposing-subdivision-and-flares",
+      "url": "https://virtualonno.github.io/turismo/book/findings--gte-hardware-repurposing-subdivision-and-flares.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "35",
+      "title": "Binary-HTML UI engine, directional navigation, and menu archives",
+      "slug": "findings--binary-html-ui-engine-and-menu-archives",
+      "url": "https://virtualonno.github.io/turismo/book/findings--binary-html-ui-engine-and-menu-archives.html"
+    },
+    {
+      "part": "Appendices",
+      "number": "A",
+      "title": "Building and verification",
+      "slug": "building",
+      "url": "https://virtualonno.github.io/turismo/book/building.html"
+    },
+    {
+      "part": "Appendices",
+      "number": "B",
+      "title": "Build identities",
+      "slug": "build-identities",
+      "url": "https://virtualonno.github.io/turismo/book/build-identities.html"
+    },
+    {
+      "part": "Appendices",
+      "number": "C",
+      "title": "Runtime verification and relocation shiftability",
+      "slug": "runtime-verification",
+      "url": "https://virtualonno.github.io/turismo/book/runtime-verification.html"
+    },
+    {
+      "part": "Appendices",
+      "number": "D",
+      "title": "Names",
+      "slug": "names",
+      "url": "https://virtualonno.github.io/turismo/book/names.html"
+    },
+    {
+      "part": "Appendices",
+      "number": "E",
+      "title": "Assembly units and hardware operations",
+      "slug": "assembly",
+      "url": "https://virtualonno.github.io/turismo/book/assembly.html"
+    },
+    {
+      "part": "Appendices",
+      "number": "F",
+      "title": "Kept compiler constructs",
+      "slug": "kept-constructs",
+      "url": "https://virtualonno.github.io/turismo/book/kept-constructs.html"
+    }
+  ],
+  "verification_ledger": [
+    {
+      "axis": "Source matching",
+      "status": "verified",
+      "detail": "14,882 / 14,882 routines; 3,412,672 / 3,412,672 code bytes exact"
+    },
+    {
+      "axis": "Linked-image parity",
+      "status": "verified",
+      "detail": "15 / 15 executables; 5,672,960 / 5,672,960 bytes identical"
+    },
+    {
+      "axis": "Runtime parity",
+      "status": "verified",
+      "detail": "22 / 22 declared scenarios match retail in lockstep (24,812 steps compared)"
+    },
+    {
+      "axis": "Symbol naming",
+      "status": "complete",
+      "detail": "14,882 / 14,882 routines; 6,896 / 6,896 data; 1,008 / 1,008 types named"
+    }
+  ]
+}

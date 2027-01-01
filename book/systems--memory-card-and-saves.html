@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Card state machine and save integrity | Gran Turismo Technical Reference</title>
+<meta name="description" content="Gran Turismo implements an asynchronous, event-driven PlayStation Memory Card driver duplicated across GTOS, GTMENU, and GTMAIN...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo/book/systems--memory-card-and-saves.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo/book/systems--memory-card-and-saves.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Memory Card state machine and save integrity | Gran Turismo Technical Reference">
+<meta property="og:description" content="Gran Turismo implements an asynchronous, event-driven PlayStation Memory Card driver duplicated across GTOS, GTMENU, and GTMAIN...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Memory Card state machine and save integrity | Gran Turismo Technical Reference">
+<meta name="twitter:description" content="Gran Turismo implements an asynchronous, event-driven PlayStation Memory Card driver duplicated across GTOS, GTMENU, and GTMAIN...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Memory Card state machine and save integrity","description":"Gran Turismo implements an asynchronous, event-driven PlayStation Memory Card driver duplicated across GTOS, GTMENU, and GTMAIN...","url":"https://virtualonno.github.io/turismo/book/systems--memory-card-and-saves.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo","url":"https://virtualonno.github.io/turismo/"},"image":"https://virtualonno.github.io/turismo/assets/social-preview.png","dateModified":"2027-01-01T20:02:09Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo","item":"https://virtualonno.github.io/turismo/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Memory Card state machine and save integrity","item":"https://virtualonno.github.io/turismo/book/systems--memory-card-and-saves.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 23. Memory Card state machine and save integrity</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 23</p>
+<h1 id="memory-card-state-machine-and-save-integrity">Memory Card state machine and save integrity</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;23.&quot;;">
+<p>Gran Turismo implements an asynchronous, event-driven PlayStation Memory Card driver duplicated across <code>GTOS</code>, <code>GTMENU</code>, and <code>GTMAIN</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/memcard/mc_screen_gtos.c"><code>src/GTOS/memcard/mc_screen_gtos.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/save/mc_driver.c"><code>src/GTMENU/save/mc_driver.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/save/mc_driver_core.c"><code>src/GTMAIN/save/mc_driver_core.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/save/mc_state_machine.c"><code>src/GTMAIN/save/mc_state_machine.c</code></a>). Every Memory Card file (<code>*GT</code> game save, <code>*CS</code> car settings, and <code>*RT</code> replay/ghost) is completely distinct from the <code>0xB3C0</code>-byte SPU RAM <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/gtos_state.h#L15"><code>GtosSpuState</code></a> handoff block and carries an unkeyed 32-bit EDC corruption check computed by the exact same custom CRC-16 + add/XOR recurrence.</p>
+<h2 id="addressing-product-codes-and-bios-block-allocation">Addressing, product codes, and BIOS block allocation</h2>
+<p>The driver formats PlayStation BIOS Memory Card paths via <code>mc_format_path_gtmenu()</code> as <code>&quot;bu%d%d:%s&quot;</code>, extracting physical port <code>(chan &gt;&gt; 4) &amp; 1</code> (<code>0</code> or <code>1</code>) and multitap slot <code>chan &amp; 3</code> (<code>0..3</code>) from the channel returned by <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/input/mc_port_to_channel.c#L3"><code>mc_port_to_channel()</code></a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Save category</th><th class="align-right">Mode</th><th>BIOS blocks</th><th>Japan (<code>SCPS-10045</code>)</th><th>USA (<code>SCUS-94194</code>)</th><th>Europe (<code>SCES-00984</code>)</th><th>Payload EDC coverage</th></tr>
+</thead>
+<tbody>
+<tr><td>Game data (garage, credits, records)</td><td class="align-right"><code>0</code></td><td>Fixed 5 blocks (40 KiB)</td><td><code>BISCPS-10045GT</code></td><td><code>BASCUS-94194GT</code></td><td><code>BESCES-00984GT</code></td><td>Word at <code>+0x6BA4</code> over <code>[0, 0x6BA4)</code> (<code>save_pack_buf.c</code>, <code>game_data_pack.c</code>)</td></tr>
+<tr><td>Car settings (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/tuning/setting.h#L14"><code>SettingData</code></a>)</td><td class="align-right"><code>2</code></td><td>Fixed 2 blocks (16 KiB)</td><td><code>BISCPS-10045CS</code></td><td><code>BASCUS-94194CS</code></td><td><code>BESCES-00984CS</code></td><td>Word at <code>+0x3860</code> over <code>[0, 0x3860)</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/tuning/setting.h"><code>include/tuning/setting.h</code></a>, <code>setting_update_edc()</code>)</td></tr>
+<tr><td>Replay / ghost (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/input_stream.h#L18"><code>InputStream</code></a>)</td><td class="align-right"><code>1</code></td><td>Variable <code>2..max_blocks</code></td><td><code>BISCPS-10045RT</code></td><td><code>BASCUS-94194RT</code></td><td><code>BESCES-00984RT</code></td><td>Word at <code>+0x1708</code> zeroed while hashing <code>0x1780</code>-byte header (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/replay/replay_edc.c"><code>src/GTMAIN/replay/replay_edc.c</code></a>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Even in North America and Europe, PlayStation BIOS save titles are stored as EUC-JP full-width ASCII (<code>ＧＴ　ｇａｍｅ　ｄａｔａ</code>, <code>ＧＴ　ｓｅｔｔｉｎｇ　ｄａｔａ</code>, <code>ＧＴ　ｒｅｐｌａｙ　ｄａｔａ</code> in <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/memcard/mc_screen_gtos.c"><code>src/GTOS/memcard/mc_screen_gtos.c</code></a>) and converted on save into Shift-JIS via <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/memory/jis_to_sjis.c#L1"><code>jis_to_sjis()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/memory/jis_to_sjis.c"><code>src/common/memory/jis_to_sjis.c</code></a>) for the <code>0x200</code>-byte <code>SC</code> file header/icon block (<code>MC_SAVE_ICON_FLAG = 0x13</code> in Japan vs <code>0x11</code> in the West in <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/region.h"><code>include/region.h</code></a>).</p>
+<h2 id="eleven-state-asynchronous-bios--libcard-state-machine">Eleven-state asynchronous BIOS / <code>LIBCARD</code> state machine</h2>
+<p>Rather than blocking VBlank during slow 128-byte Memory Card sector transfers, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/save/mc_driver.c#L94"><code>mc_step_state()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/save/mc_driver.c"><code>src/GTMENU/save/mc_driver.c</code></a>) and <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/save/mc_driver_core.c#L105"><code>mc_poll_state_gtmain()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/save/mc_driver_core.c"><code>src/GTMAIN/save/mc_driver_core.c</code></a>) poll both hardware (<code>0x0F</code>) and software (<code>0xF0</code>) BIOS event descriptors (<code>EvSpIOE</code>, <code>EvSpERROR</code>, <code>EvSpTIMOUT</code>, <code>EvSpNEW</code>) once per frame across eleven finite-state-machine states:</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 861.2 495.5" width="861.2" height="495.5" role="img" aria-label="State diagram">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 360.6 135.5 L 360.6 179.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 343.3 209.5 C 343.3 231.5 29.9 231.5 29.9 253.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 58.2 283.5 C 58.2 330.5 360.6 330.5 360.6 377.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 86.4 253.5 C 86.4 231.5 346.4 231.5 346.4 209.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 360.6 407.5 L 360.6 451.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 406.6 466.5 C 743.2 466.5 743.2 194.5 387.6 194.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 349.6 209.5 C 349.6 231.5 135.3 231.5 135.3 253.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 355.9 209.5 C 355.9 231.5 243.1 231.5 243.1 253.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 359 209.5 C 359 231.5 344.9 231.5 344.9 253.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 365.3 209.5 C 365.3 231.5 446.7 231.5 446.7 253.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 368.4 209.5 C 368.4 231.5 521.5 231.5 521.5 253.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 374.7 209.5 C 374.7 231.5 636.7 231.5 636.7 253.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 362.2 209.5 C 362.2 231.5 729.2 231.5 729.2 253.5 L 729.2 283.5 C 729.2 293.5 360.6 293.5 360.6 303.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 174.4 253.5 C 174.4 231.5 352.7 231.5 352.7 209.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 278.7 268.5 C 769.2 268.5 769.2 194.5 387.6 194.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 389.1 268.5 C 795.2 268.5 795.2 194.5 387.6 194.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 482.4 268.5 C 821.2 268.5 821.2 194.5 387.6 194.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 582.2 253.5 C 582.2 231.5 371.6 231.5 371.6 209.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 691.7 253.5 C 691.7 231.5 377.9 231.5 377.9 209.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 406.8 318.5 C 847.2 318.5 847.2 194.5 387.6 194.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<circle cx="360.6" cy="128.5" r="6" fill="#000000"/>
+<rect x="333.6" y="179.5" width="54" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="360.6" y="198.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="360.6">IDLE</tspan></text>
+<rect x="14" y="253.5" width="88.3" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="58.2" y="272.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="58.2">CARD_INFO</tspan></text>
+<rect x="310.4" y="377.5" width="100.3" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="360.6" y="396.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="360.6">CARD_CLEAR</tspan></text>
+<rect x="314.5" y="451.5" width="92.1" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="360.6" y="470.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="360.6">CARD_LOAD</tspan></text>
+<rect x="124.3" y="253.5" width="61.1" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="154.9" y="272.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="154.9">ERASE</tspan></text>
+<rect x="207.4" y="253.5" width="71.3" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="243.1" y="272.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="243.1">FORMAT</tspan></text>
+<rect x="300.7" y="253.5" width="88.3" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="344.9" y="272.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="344.9">FILE_READ</tspan></text>
+<rect x="411.1" y="253.5" width="71.3" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="446.7" y="272.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="446.7">RENAME</tspan></text>
+<rect x="504.4" y="253.5" width="94.9" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="551.8" y="272.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="551.8">FILE_WRITE</tspan></text>
+<rect x="621.2" y="253.5" width="85.9" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="664.2" y="272.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="664.2">RAW_READ</tspan></text>
+<rect x="314.4" y="303.5" width="92.5" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="360.6" y="322.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="360.6">RAW_WRITE</tspan></text>
+<rect x="337.8" y="149" width="45.6" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="360.6" y="160.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="360.6">state 0</tspan></text>
+<rect x="115.5" y="223" width="142.2" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="186.6" y="234.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="186.6">_card_info(chan) [state 1]</tspan></text>
+<rect x="158" y="315.5" width="102.8" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="209.4" y="327.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="209.4">EvSpNEW / card</tspan><tspan x="209.4" dy="13">swapped [state 2]</tspan></text>
+<rect x="165.1" y="182.5" width="102.8" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="216.4" y="194.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="216.4">EvSpIOE (already</tspan><tspan x="216.4" dy="13">loaded) / error</tspan></text>
+<rect x="287.6" y="421" width="146" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="360.6" y="432.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="360.6">_card_load(chan) [state 3]</tspan></text>
+<rect x="660.7" y="322" width="159.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="740.6" y="333.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="740.6">EvSpIOE (card ready, flag=1)</tspan></text>
+<rect x="184.5" y="160" width="115.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="242.5" y="171.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="242.5">erase(path) [state 4]</tspan></text>
+<rect x="270.1" y="216.7" width="117.7" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="329" y="228.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="329">format(dev) [state 5]</tspan></text>
+<rect x="285.7" y="69" width="132.6" height="43" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="352" y="80.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="352">read(fd, buf, n&lt;&lt;7)</tspan><tspan x="352" dy="13">O_NOWAIT|O_RDONLY</tspan><tspan x="352" dy="13">(0x8001) [state 6]</tspan></text>
+<rect x="354.3" y="349" width="103.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="406" y="360.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="406">rename() [state 7]</tspan></text>
+<rect x="377.7" y="22" width="134.5" height="43" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="444.9" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="444.9">write(fd, buf, n&lt;&lt;7)</tspan><tspan x="444.9" dy="13">O_NOWAIT|O_WRONLY</tspan><tspan x="444.9" dy="13">(0x8002) [state 8]</tspan></text>
+<rect x="447.5" y="216.5" width="116.4" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="505.7" y="228.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="505.7">_card_read() sectors</tspan><tspan x="505.7" dy="13">1..15 [state 9]</tspan></text>
+<rect x="617.3" y="233.3" width="132.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="683.4" y="245.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="683.4">_card_write() [state 10]</tspan></text>
+<rect x="652.7" y="202.9" width="79.7" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="692.6" y="214.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="692.6">auto-close fd</tspan></text>
+<rect x="437" y="181" width="79.7" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="476.9" y="192.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="476.9">auto-close fd</tspan></text>
+</svg>
+</div>
+</figure>
+<ul>
+<li><strong>Raw directory scans (State 9):</strong> Reading card sectors 1–15 via <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/card/a79.s#L9"><code>_card_read()</code></a> populates <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/memcard/mc_dir_frame.h#L5"><code>McDirFrame</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/memcard/mc_dir_frame.h"><code>include/memcard/mc_dir_frame.h</code></a>: <code>state = 0x51</code> marking a file&#39;s initial block, <code>int size</code>, linked <code>short next</code> chain terminated by <code>-1</code>, and <code>char name[22]</code>), allowing the game to count free blocks and enumerate <code>*GT</code>, <code>*CS</code>, and <code>*RT</code> files without opening each file descriptor.</li>
+</ul>
+<figure class="diagram-figure dsl-bytefield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 126" width="710" height="126" role="img" aria-label="McDirFrame head layout (include/memcard/mc_dir_frame.h, card sectors 1..15)">
+<defs>
+<pattern id="byf-hatch-1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">McDirFrame head layout (include/memcard/mc_dir_frame.h, card sectors 1..15) (32 B, little-endian)</text>
+<rect x="18" y="54" width="144.7" height="54" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x00</text>
+<text x="90.3" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">state (0x51 = head)</text>
+<text x="90.3" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">0x51 (4 B)</text>
+<rect x="162.7" y="54" width="108.8" height="54" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="164.7" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x04</text>
+<text x="217.1" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">size (bytes)</text>
+<text x="217.1" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">u32 (4 B)</text>
+<rect x="271.5" y="54" width="108.1" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="273.5" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x08</text>
+<text x="325.6" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">next (-1 = end)</text>
+<text x="325.6" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">2 B</text>
+<rect x="379.6" y="54" width="312.4" height="54" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="381.6" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x0A</text>
+<text x="535.8" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">name[22] (BIOS product code, e.g. BISCPS-10045GT)</text>
+<text x="535.8" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">22 B</text>
+<text x="692" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x20</text>
+</svg>
+</div>
+<figcaption><strong>Figure 23.1:</strong> McDirFrame head layout (include/memcard/mc_dir_frame.h, card sectors 1..15)</figcaption>
+</figure>
+<ul>
+<li><strong>Asynchronous file I/O (States 6 and 8):</strong> <code>mc_open_file_gtmenu()</code> opens the formatted <code>&quot;bu%d%d:%s&quot;</code> path with <code>O_NOWAIT | O_RDONLY</code> (<code>0x8001</code>) or <code>O_NOWAIT | O_WRONLY</code> (<code>0x8002</code>), transfers multiples of 128-byte Memory Card frames (<code>count &lt;&lt; 7</code>), and automatically calls <code>mc_close_file()</code> (<code>close(fd)</code>) upon <code>EvSpIOE</code> completion or error.</li>
+<li><strong>Replay block sizing (<code>mc_select_replay_blocks()</code>):</strong> Lets the player allocate between <code>2</code> and <code>max_blocks</code> (up to 15) blocks on card, yielding <code>(blocks &lt;&lt; 6) - 47</code> 128-byte payload frames after the <code>0x1780</code>-byte (47-frame) replay header.</li>
+</ul>
+<h3 id="bios-event-mask-decoding-mc_decode_event_status">BIOS event-mask decoding (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/input/mc_decode_event_status.c#L3"><code>mc_decode_event_status()</code></a>)</h3>
+<p>Each poll cycle samples four hardware (<code>0x0F</code>) and four software (<code>0xF0</code>) PlayStation BIOS event slots, translating them into unified driver return codes:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>BIOS event</th><th>Hardware / software role</th><th>Driver transition</th></tr>
+</thead>
+<tbody>
+<tr><td><code>EvSpIOE</code></td><td>I/O operation completed cleanly</td><td>Advance FSM (<code>CARD_INFO</code> -&gt; <code>IDLE</code>, <code>CARD_LOAD</code> -&gt; <code>loaded = 1</code>, <code>FILE_READ</code>/<code>FILE_WRITE</code> -&gt; auto-close <code>fd</code>)</td></tr>
+<tr><td><code>EvSpNEW</code></td><td>Newly inserted or swapped Memory Card</td><td>Enter <code>MC_STATE_CARD_CLEAR</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/card/card.c#L8"><code>_card_clear()</code></a>) -&gt; <code>MC_STATE_CARD_LOAD</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/card/c172.s#L7"><code>_card_load()</code></a>) before reading directories</td></tr>
+<tr><td><code>EvSpTIMOUT</code></td><td>No card seated in selected port/slot</td><td>Clear <code>loaded</code> flag and report empty slot to UI prompts (<code>MC_MSG_0</code>..<code>MC_MSG_8</code>)</td></tr>
+<tr><td><code>EvSpERROR</code></td><td>Unformatted card or transfer fault</td><td>Abort active transfer, close <code>fd</code> if open, and surface format/retry dialog</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="garage-id-packing-round-trip-and-custom-32-bit-edc">Garage ID packing round-trip and custom 32-bit EDC</h2>
+<p>Inside <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/gtos_state.h#L15"><code>GtosSpuState</code></a> and Memory Card <code>*GT</code> saves, owned garage slots store <strong>1-based</strong> car IDs (reserving <code>0</code> for empty slots). While <code>GTMENU</code> is running (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/system/main.c"><code>src/GTMENU/system/main.c</code></a>), <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/shop/garage_unpack_ids.c#L5"><code>garage_unpack_car_ids()</code></a> decrements every owned car&#39;s leading <code>unsigned short</code> ID so <code>GTMENU</code> indexes 0-based <code>CARINF.DAT</code> arrays directly (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/shop/garage_unpack_ids.c#L14"><code>garage_pack_car_ids()</code></a> restores 1-based IDs on exit).</p>
+<p>Therefore, saving from <code>GTMENU</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/save/save_pack_buf.c"><code>src/GTMENU/save/save_pack_buf.c</code></a>, <code>save_checksum_ok.c</code>) never writes live RAM directly:</p>
+<ol>
+<li>Copies the active <code>0x6BA8</code>-byte garage/records payload into a staging buffer.</li>
+<li>Re-increments every owned car&#39;s leading ID back to 1-based storage format inside the copy.</li>
+<li>Computes the 32-bit EDC (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/save/mc_driver.c#L13"><code>compute_state_checksum()</code></a> / <code>calc_edc()</code> / <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/input/pad_vsync.c#L154"><code>state_checksum()</code></a>) over <code>[0, 0x6BA4)</code> and stores it at <code>+0x6BA4</code>.</li>
+</ol>
+<pre class="listing"><code class="language-c">sum += b;
+sum ^= b &lt;&lt; 8;
+for (j = 0; j &lt; 8; j++) {
+    crc &lt;&lt;= 1;
+    if (crc &amp; 0x10000)
+        crc ^= 0x11021;
+    crc |= (b &gt;&gt; 7) &amp; 1;
+    b &lt;&lt;= 1;
+}
+edc = (crc &amp; 0xffff) | (sum &lt;&lt; 16);
+</code></pre>
+<p>Seeded with <code>sum = 0xAAAA</code> and <code>crc = 0x3770</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/input/pad_vsync.c"><code>src/BOOT/input/pad_vsync.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/save/mc_driver.c"><code>src/GTMENU/save/mc_driver.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/save/mc_driver_core.c"><code>src/GTMAIN/save/mc_driver_core.c</code></a>), each byte updates <code>sum</code> in the upper 16 bits and runs 8 bit steps of polynomial <code>0x11021</code> (ORing each data bit into bit 0 <em>after</em> the shift and XOR) in the lower 16 bits. On load (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/cd/game_data_pack.c"><code>src/GTOS/cd/game_data_pack.c</code></a>), <code>game_data_unpack()</code> recomputes the EDC over <code>[0, 0x6BA4)</code> and copies all <code>0x6BA8</code> bytes into live state only on an exact match.</p>
+<h2 id="western-auto-load-flow-and-settingdata-slot-compaction">Western auto-load flow and <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/tuning/setting.h#L14"><code>SettingData</code></a> slot compaction</h2>
+<ul>
+<li><strong>Startup auto-load (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/memcard/auto_load_step_west.c"><code>src/GTOS/memcard/auto_load_step_west.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/screens/title_screen.c"><code>src/GTOS/screens/title_screen.c</code></a>):</strong> On cold boot in North America and Europe (<code>selected_language == 6</code>), <code>GTOS</code> enters <code>language_select(skip_language)</code> (<code>skip_language = 1</code> in US, <code>0</code> in EU), running <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/memcard/auto_load_step_west.c#L204"><code>auto_load_update()</code></a> / <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/memcard/auto_load_step_west.c#L227"><code>auto_load_draw()</code></a> to scan Memory Card Slot 1 for an existing <code>*GT</code> save before entering the main shell.</li>
+<li><strong>Car settings layout and compaction (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/tuning/setting.h"><code>include/tuning/setting.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/save/setting_delete_slot.c"><code>src/GTOS/save/setting_delete_slot.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/save/mc_setting_load.c"><code>src/GTMAIN/save/mc_setting_load.c</code></a>):</strong> <code>struct SettingData</code> (<code>0x3864</code> = 14,436 B) stores a <code>0x200</code>-byte PlayStation <code>SC</code> header, <code>120 × 116</code>-byte <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/tuning/setting.h#L8"><code>SettingEntry</code></a> records (<code>char name[18]</code>, <code>char data[96]</code>, <code>short used</code>) from <code>+0x0200</code> to <code>+0x3860</code>, and <code>int edc</code> at <code>+0x3860</code>.</li>
+</ul>
+<figure class="diagram-figure dsl-bytefield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 147.5" width="710" height="147.5" role="img" aria-label="SettingData 2-block Memory Card file layout (include/tuning/setting.h, 0x3864 B total)">
+<defs>
+<pattern id="byf-hatch-2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">SettingData 2-block Memory Card file layout</text>
+<text x="355" y="36" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">(include/tuning/setting.h, 0x3864 B total) (16 B, little-endian)</text>
+<rect x="18" y="70" width="207.8" height="59.5" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x00</text>
+<text x="121.9" y="96" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">SC header + icon (0x200 B)</text>
+<text x="121.9" y="110.5" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">4 B</text>
+<rect x="225.8" y="70" width="255.5" height="59.5" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="227.8" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x04</text>
+<text x="353.5" y="89.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">entries[0..119]: 120 x 116 B SettingEntry</text>
+<text x="353.5" y="102.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">(name[18], data[96], used)</text>
+<text x="353.5" y="117" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">8 B</text>
+<rect x="481.3" y="70" width="210.7" height="59.5" fill="url(#byf-hatch-2)" stroke="#000000" stroke-width="1.0"/>
+<text x="483.3" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x0C</text>
+<rect x="499.1" y="84" width="175.1" height="31.5" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="586.6" y="96" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">edc (+0x3860, over [0, 0x3860))</text>
+<text x="586.6" y="110.5" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">32-bit EDC (4 B)</text>
+<text x="692" y="66" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x10</text>
+</svg>
+</div>
+<figcaption><strong>Figure 23.2:</strong> SettingData 2-block Memory Card file layout (include/tuning/setting.h, 0x3864 B total)</figcaption>
+</figure>
+<p><code>setting_store_slot()</code> copies the 96-byte live setup and name string into <code>entries[slot]</code> and sets <code>used = 1</code>; <code>setting_load_slot()</code> restores it (logging <code>&quot;====================== setting %d loaded =========================\n&quot;</code>). Deleting a slot via <code>mc_setting_delete()</code> shifts all subsequent entries (<code>i &gt; slot</code>) down by one index to keep the table packed, clears the trailing <code>used</code> flag, and refreshes <code>edc</code> with <code>setting_update_edc()</code>. Load-list rows classify each entry through <code>SETTING_ROW_ENABLE</code> (<code>0</code>), <code>SETTING_ROW_OTHER_CAR</code> (<code>-1</code>), and <code>SETTING_ROW_NEED_PARTS</code> (<code>-2</code>).</p>
+<p>For on-screen keyboard naming (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/input/keyboard.h#L16"><code>KbState</code></a>), tuning part ownership bitmaps, and dealership economy, see <a href="systems--purchases-and-parts.html">purchases-and-parts.md</a>; for <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/gtos_state.h#L15"><code>GtosSpuState</code></a> SPU-RAM transfer across <code>Exec</code>, see <a href="systems--boot-and-chainload.html">boot-and-chainload.md</a>.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/memcard/mc_screen_gtos.c"><code>src/GTOS/memcard/mc_screen_gtos.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/save/mc_driver.c"><code>src/GTMENU/save/mc_driver.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/save/mc_driver_core.c"><code>src/GTMAIN/save/mc_driver_core.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/save/mc_state_machine.c"><code>src/GTMAIN/save/mc_state_machine.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/memcard/mc_dir_frame.h"><code>include/memcard/mc_dir_frame.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/input/pad_vsync.c"><code>src/BOOT/input/pad_vsync.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/save/save_pack_buf.c"><code>src/GTMENU/save/save_pack_buf.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/cd/game_data_pack.c"><code>src/GTOS/cd/game_data_pack.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/tuning/setting.h"><code>include/tuning/setting.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/save/setting_delete_slot.c"><code>src/GTOS/save/setting_delete_slot.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/save/mc_setting_load.c"><code>src/GTMAIN/save/mc_setting_load.c</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--purchases-and-parts.html">&larr; 22. Dealership purchases, tuning parts, settings, and Memory Card</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--arcade-and-simulation-progression.html">24. Arcade unlocks, license progression, and championship events &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

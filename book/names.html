@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Names | Gran Turismo Technical Reference</title>
+<meta name="description" content="Gran Turismo&#39;s fifteen retail executables are stripped PlayStation binaries that carry no symbol table for the game&#39;s own code or data.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo/book/names.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo/book/names.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Names | Gran Turismo Technical Reference">
+<meta property="og:description" content="Gran Turismo&#39;s fifteen retail executables are stripped PlayStation binaries that carry no symbol table for the game&#39;s own code or data.">
+<meta property="og:image" content="https://virtualonno.github.io/turismo/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Names | Gran Turismo Technical Reference">
+<meta name="twitter:description" content="Gran Turismo&#39;s fifteen retail executables are stripped PlayStation binaries that carry no symbol table for the game&#39;s own code or data.">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Names","description":"Gran Turismo's fifteen retail executables are stripped PlayStation binaries that carry no symbol table for the game's own code or data.","url":"https://virtualonno.github.io/turismo/book/names.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo","url":"https://virtualonno.github.io/turismo/"},"image":"https://virtualonno.github.io/turismo/assets/social-preview.png","dateModified":"2027-01-01T20:02:09Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo","item":"https://virtualonno.github.io/turismo/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Names","item":"https://virtualonno.github.io/turismo/book/names.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix D. Names</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix D</p>
+<h1 id="names">Names</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;D.&quot;;">
+<p>Gran Turismo&#39;s fifteen retail executables are stripped PlayStation binaries that carry no symbol table for the game&#39;s own code or data. Every identifier in this repository falls into one of three evidence tiers, illustrated side by side by an archive export (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/libpad/padportd.c#L23"><code>PadInitDirect</code></a>), a comparative developer diagnostic string (<code>&quot;gtosExit ... EDC&quot;</code>), and a descriptive behavioral name (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/cd/cd_load_store.c#L81"><code>store_gtos_state</code></a>):</p>
+<p><img src="https://github.com/virtualonno/turismo/blob/pages/assets/naming.png?raw=true" alt="Naming progress"></p>
+<ol>
+<li><strong>Sony Runtime Library names</strong>, preserved directly from Sony&#39;s linked-module baseline archives (3.7, <code>3.7-unix</code> NEWS-OS ECOFF, 4.1, 4.2, and <code>4.2-patches</code>) and official kit headers (<code>DRAWENV</code>, <code>POLY_FT4</code>, <code>CdlModeStream</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/spu/s_w.c#L14"><code>SpuWrite</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/libpad/padportd.c#L23"><code>PadInitDirect</code></a>, and static library symbols such as <code>Result</code>, <code>Com</code>, and <code>dma_callbacks</code>).</li>
+<li><strong>Evidence-backed strings and comparative developer vocabulary:</strong>
+<ul>
+<li>Embedded in the retail executables: literal ASCII tags (<code>&quot;@(#)GT-ZIP&quot;</code>, <code>&quot;@(#)GTENV&quot;</code>, <code>&quot;PSLZ&quot;</code>), integer state mnemonics (<code>0x47544F53</code> <code>&quot;GTOS&quot;</code> and <code>0x47546F73</code> <code>&quot;GTos&quot;</code>, little-endian bytes <code>53 4F 54 47</code> and <code>73 6F 54 47</code>), file names (<code>&quot;gtos.exe&quot;</code>, <code>&quot;gtmenu.exe&quot;</code>, <code>&quot;gtmain.exe&quot;</code>, <code>&quot;gtend.exe&quot;</code>, <code>&quot;system.dat&quot;</code>), expanded <code>CARINF.DAT</code> <code>@(#)</code> table tags (<code>SPEC</code>, <code>ADJUST</code>, <code>BALANCE</code>, and the remaining 36 tags in <a href="formats.html#car-and-parts-database-carinfdat">formats.md</a>), and Sony library <code>$Id:</code> strings (<code>sys.c,v 1.135</code>, <code>bios.c,v 1.81</code> in JP / <code>bios.c,v 1.86</code> in US and EU, <code>intr.c,v 1.74</code> / <code>1.76</code>).</li>
+<li>Comparative pre-release demo diagnostics (comparison specimens, not matched builds): cited as <em>(build, executable, address, literal, retail counterpart)</em>. A diagnostic <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/c2/c63.s#L7"><code>printf</code></a> establishes developer domain vocabulary without proving an exact retail linker symbol:
+<ul>
+<li>Taikenban <code>GTMENU</code> (<code>0x8004F90C</code>) prints <code>&quot;HeapBlock %08X: prev = %08X, next = %08X, size = %08X, flag = %08X\n&quot;</code>; retail <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/heap.h"><code>include/system/heap.h</code></a> defines the identical four-word allocator header <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/heap.h#L8"><code>HeapBlock</code></a> (<code>prev</code>, <code>next</code>, <code>size</code>, <code>flag</code>, bit 0 marking in-use).</li>
+<li>The August 1997 Test Drive demo prints <code>&quot;gtosInit&quot;</code> and <code>&quot;gtosExit ... EDC&quot;</code>, matching retail <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/gtos_state.h#L15"><code>GtosSpuState</code></a> SPU-RAM handoff and 32-bit EDC checks (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/cd/cd_load_store.c"><code>src/BOOT/cd/cd_load_store.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTEND/ending/credits_layout_build.c"><code>src/GTEND/ending/credits_layout_build.c</code></a>).</li>
+<li>The Taikenban demo prints <code>&quot;LOAD-SECURE&quot;</code>, matching retail unkeyed EDC integrity checks on save and state records (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/cd/game_data_pack.c"><code>src/GTOS/cd/game_data_pack.c</code></a>).</li>
+<li>Conversely, diagnostic strings like <code>&quot;CarPickupRandom&quot;</code> or an unreferenced completion message naming <code>__load</code> in a demo do not establish which retail linker symbol or caller carried that spelling.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Descriptive names chosen here.</strong> Routines, globals, and structures understood from their implementation carry descriptive behavioral names (such as <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/cd/cd_load_store.c#L81"><code>store_gtos_state</code></a>) without claiming to be Polyphony Digital&#39;s original spelling. The naming progress page tracks every counted game routine and data symbol across the fifteen executables (using program suffixes where executables share a link namespace); that metric does not imply that every alias, translation-unit-local view struct, or metadata record is individually named or domain-proven, and existing matching objects (especially hashed <code>COMMON</code> symbols) are never renamed purely for aesthetics.</li>
+</ol>
+<h2 id="linker-order-and-common-symbols">Linker order and <code>COMMON</code> symbols</h2>
+<p>Unlike SN Systems&#39; <code>PSYLINK</code> (whose 512-bucket additive hash directly constrains global names), Gran Turismo&#39;s binaries follow GNU <code>ld</code>&#39;s MIPS ECOFF layout. Each uninitialized global (<code>COMMON</code>) sits in the 16-byte-aligned <code>COMMON</code> block of the first object file that declares it, and within that block symbols are emitted in the walk order of BFD&#39;s 32-bit <code>unsigned long</code> hash table (4,051 buckets).</p>
+<p>Across all fifteen relinked executables, every <code>COMMON</code> symbol lies at its exact original address (<code>BOOT</code>: 51 / 40 / 40 exact; <code>GTEND</code>: 75 / 64 / 64 exact). Where a common&#39;s placement depends on its BFD hash bucket rather than source declaration order alone, no original author spelling is invented to explain it; any retained placeholder or ordering constraint is recorded explicitly.</p>
+<h2 id="runtime-library-provenance">Runtime library provenance</h2>
+<p>Modules under <code>src/lib/</code> take their exported and static symbol names from the exact Sony archive release each build links (<a href="build-identities.html#runtime-library-archives-linked-module-baselines">build-identities.md</a>):</p>
+<ul>
+<li>North America and Europe: Runtime Library 4.2 (<code>LIBCD</code> <code>bios.c,v 1.86</code>) plus <code>4.2-patches</code> <code>LIBPAD.LIB</code> (and 3.7 <code>LIBSND:VM_VIB</code> in <code>GTEND</code>).</li>
+<li>Japan: Runtime Library 3.7 (<code>LIBC</code>, <code>LIBGTE</code>, <code>GTEND</code> <code>LIBSND:VM_VIB</code>), <code>3.7-unix</code> NEWS-OS ECOFF (<code>LIBCARD</code>, <code>LIBCD</code> <code>bios.c,v 1.81</code>, <code>LIBETC</code>, <code>LIBPRESS</code>), 4.1 (<code>LIBAPI</code>), and 4.2 (<code>LIBSPU</code>, <code>LIBGPU:P00</code>/<code>P01</code>).</li>
+<li>Unarchived library exceptions: Japan&#39;s pre-4.2 <code>LIBPAD</code> (<code>src/lib/libpad/</code>) and the custom 4-entry-queue <code>LIBGPU:SYS</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/gpu/sys.c"><code>src/lib/gpu/sys.c</code></a>, <code>$Id: sys.c,v 1.135 1997/09/02 13:37:26 noda Exp $</code>) keep Sony&#39;s public API spellings and static names from the adjacent 4.1 and 4.2 library objects; internal helper names and types absent from kit headers are descriptive.</li>
+</ul>
+<h2 id="naming-conventions">Naming conventions</h2>
+<p>Descriptive names across the tree follow four rules:</p>
+<ul>
+<li>Records and headers use <code>PascalCase</code> structs reflecting the game&#39;s domain (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/gtos_state.h#L15"><code>GtosSpuState</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/race_ctrl.h#L12"><code>RaceCtrl</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/course_line.h#L31"><code>CourseLineTbl</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/menu_list.h#L6"><code>MenuList</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/menu_command.h#L5"><code>MenuCommand</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/graphics/ordering_table.h#L17"><code>OtPool</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/memcard/memory_card_state.h#L14"><code>MemoryCardState</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/graphics/texture_sprite.h#L5"><code>TextureSprite</code></a>); shared headers live in <code>include/</code> and program-local headers sit beside their units under <code>src/&lt;PROGRAM&gt;/</code>.</li>
+<li>Constants and macros use <code>UPPER_SNAKE_CASE</code> (<code>GTOS_STATE_MAGIC</code>, <code>GTOS_STATE_FRAME_RATE</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/hw/gte_inline.h#L46"><code>GTE_RTPT</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/graphics/gt_render.h#L14"><code>ADD_PRIM</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/math/gt_phys_math.h#L5"><code>FMUL</code></a>, plus the <code>PSX_*</code> and <code>MIPS_*</code> hardware-operation macros in <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/hw/psx_intrinsics.h"><code>include/hw/psx_intrinsics.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/hw/psx_hw.h"><code>include/hw/psx_hw.h</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/hw/gte_inline.h"><code>include/hw/gte_inline.h</code></a>, which are reconstruction macro names rather than claims to original spellings).</li>
+<li>Unknown struct fields keep offset names (<code>_unk_0xNN</code>, <code>pad_0</code>) until callers prove their meaning. External archive containers whose interior schemas are not yet documented field by field remain identified by their ISO 9660 filenames and verified magic tags.</li>
+<li>A routine present across Japan, North America, and Europe keeps one name across all three builds even when its virtual address shifts between regions.</li>
+</ul>
+<p>See also <a href="program-map.html">program-map.md</a> for the complete source tree inventory, <a href="kept-constructs.html">kept-constructs.md</a> for compiler constraints, and <a href="findings--compiler-forensics-and-shiftability.html">findings/compiler-forensics-and-shiftability.md</a> for BFD 4,051-bucket <code>COMMON</code> hashing and shiftability forensics.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="runtime-verification.html">&larr; C. Runtime verification and relocation shiftability</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="assembly.html">E. Assembly units and hardware operations &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

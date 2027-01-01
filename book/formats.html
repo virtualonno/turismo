@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formats | Gran Turismo Technical Reference</title>
+<meta name="description" content="Gran Turismo&#39;s disc containers, compression streams, persistent SPU state, and Memory Card records are documented below directly from the matched source...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo/book/formats.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo/book/formats.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Formats | Gran Turismo Technical Reference">
+<meta property="og:description" content="Gran Turismo&#39;s disc containers, compression streams, persistent SPU state, and Memory Card records are documented below directly from the matched source...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Formats | Gran Turismo Technical Reference">
+<meta name="twitter:description" content="Gran Turismo&#39;s disc containers, compression streams, persistent SPU state, and Memory Card records are documented below directly from the matched source...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Formats","description":"Gran Turismo's disc containers, compression streams, persistent SPU state, and Memory Card records are documented below directly from the matched source...","url":"https://virtualonno.github.io/turismo/book/formats.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo","url":"https://virtualonno.github.io/turismo/"},"image":"https://virtualonno.github.io/turismo/assets/social-preview.png","dateModified":"2027-01-01T20:02:09Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo","item":"https://virtualonno.github.io/turismo/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Formats","item":"https://virtualonno.github.io/turismo/book/formats.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 2. Formats</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 2</p>
+<h1 id="formats">Formats</h1>
+</header>
+<section class="chapter-lead">
+<p>Gran Turismo&#39;s disc containers, compression streams, persistent SPU state, and Memory Card records are documented below directly from the matched source across all fifteen executables and the three retail disc images (<code>SCPS-10045</code>, <code>SCUS-94194</code>, and <code>SCES-00984</code>). None of the three discs carries a <code>GT.VOL</code> container; all files sit directly in the ISO 9660 root directory.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#self-extracting-executable-wrapper-pslz">Self-extracting executable wrapper (PSLZ)</a></li>
+<li><a href="#compressed-asset-header-gt-zip">Compressed asset header (@(#)GT-ZIP)</a></li>
+<li><a href="#persistent-cross-executable-state-gtosspustate">Persistent cross-executable state (GtosSpuState)</a></li>
+<li><a href="#custom-mdec-bitstream-frame-srcgtendmoviemdec_decode_bitstreamc">Custom MDEC bitstream frame (src/GTEND/movie/mdec_decode_bitstream.c)</a></li>
+<li><a href="#the-files">The files</a></li>
+<li><a href="#universal-archive-container-gt-arc">Universal archive container (@(#)GT-ARC)</a></li>
+<li><a href="#system-environment-file-systemdat--gtenv">System environment file (SYSTEM.DAT / @(#)GTENV)</a></li>
+<li><a href="#car-and-parts-database-carinfdat">Car and parts database (CARINF.DAT)</a></li>
+<li><a href="#pre-tokenized-binary-html-pages-htm-in-menu_rawarc-entry-5">Pre-tokenized binary HTML pages (*.HTM in MENU_RAW.ARC entry 5)</a></li>
+<li><a href="#car-assets-cardat-course-header-coursedat-and-movie-sectors-streamdat">Car assets (CAR.DAT), course header (COURSE.DAT), and movie sectors (STREAM.DAT)</a></li>
+<li><a href="#memory-card-save-setting-and-replay-formats">Memory Card save, setting, and replay formats</a></li>
+<li><a href="#verification-boundary">Verification boundary</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;2.&quot;;">
+<h2 id="self-extracting-executable-wrapper-pslz">Self-extracting executable wrapper (<code>PSLZ</code>)</h2>
+<p>All 15 retail executables on disc are PS-X EXEs (<code>0x800</code>-byte header plus body) wrapped in an in-place backward LZ77 self-extractor. Decoding all fifteen disc files reproduces the fifteen matched unpacked executables byte for byte (retaining the untouched prefix where the backward source and destination pointers meet), and the matched encoder configuration repacks all fifteen to their retail disc SHA-256 digests (<a href="findings.html#self-extracting-pslz-executable-packer">findings.md</a>).</p>
+<h3 id="layout-in-the-packed-executable">Layout in the packed executable</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Region</th><th>Offset / location</th><th>Size</th><th>Contents</th></tr>
+</thead>
+<tbody>
+<tr><td>PS-X EXE header</td><td>File <code>0x000</code>–<code>0x7FF</code></td><td><code>0x800</code> B</td><td><code>pc0</code> points to the decompression stub; <code>t_addr = 0x80010000</code>; <code>t_size</code> covers compressed body + descriptor + stub including 2,048-byte sector rounding; <code>d_addr</code> names the end of that rounded loaded body and <code>d_size</code> gives the trailing zero-padding byte count (for JP <code>BOOT</code>: <code>t_addr = 0x80010000</code>, <code>t_size = 0x1D000</code>, <code>d_addr = 0x8002D000</code>, <code>d_size = 0x3B8</code>, with the stub ending at <code>0x8002CAD8 + 0x170 = 0x8002CC48</code> exclusive and <code>0x3B8</code> bytes of padding to <code>0x8002D000</code>).</td></tr>
+<tr><td>Compressed body</td><td><code>0x80010000</code>..<code>packed_last</code></td><td>Variable</td><td>Backward LZ77 stream (descriptor word 3 points at the last actual stream byte before 4-byte word padding).</td></tr>
+<tr><td><code>PSLZ</code> descriptor</td><td><code>pc0 - 0x1C</code></td><td><code>0x1C</code> B (7 words)</td><td>Header read by the stub (table below).</td></tr>
+<tr><td>Unpacker stub</td><td><code>pc0</code></td><td><code>0x170</code> B (92 words)</td><td>2 words loading the descriptor pointer (<code>lui $a0</code> / <code>ori $a0</code>) plus 90 fixed MIPS I words.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="seven-word-pslz-descriptor-little-endian">Seven-word <code>PSLZ</code> descriptor (little-endian)</h3>
+<figure class="diagram-figure dsl-bytefield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 210" width="710" height="210" role="img" aria-label="PSLZ 7-word self-extractor descriptor at pc0 - 0x1C (SCPS_100.45 example)">
+<defs>
+<pattern id="byf-hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">PSLZ 7-word self-extractor descriptor at pc0 - 0x1C (SCPS_100.45 example) (28 B, little-endian)</text>
+<rect x="18" y="54" width="112.3" height="54" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x00</text>
+<text x="74.2" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">magic &#39;PSLZ&#39;</text>
+<text x="74.2" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">0x5A4C5350 (4 B)</text>
+<rect x="130.3" y="54" width="112.3" height="54" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="132.3" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x04</text>
+<text x="186.5" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">unpacked_last</text>
+<text x="186.5" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">0x80032FFF (4 B)</text>
+<rect x="242.7" y="54" width="112.3" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="244.7" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x08</text>
+<text x="298.8" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">unpacked_size</text>
+<text x="298.8" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">0x00023000 (4 B)</text>
+<rect x="355" y="54" width="112.3" height="54" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="357" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x0C</text>
+<text x="411.2" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">packed_last</text>
+<text x="411.2" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">0x8002CAB9 (4 B)</text>
+<rect x="467.3" y="54" width="112.3" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="469.3" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x10</text>
+<text x="523.5" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">reloc_dst</text>
+<text x="523.5" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">0x80033000 (4 B)</text>
+<rect x="579.7" y="54" width="112.3" height="54" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="581.7" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x14</text>
+<text x="635.8" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">copy_bytes</text>
+<text x="635.8" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">0x0000018C (4 B)</text>
+<text x="692" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x18</text>
+<rect x="18" y="138" width="674" height="54" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x18</text>
+<text x="355" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">entry_pc0</text>
+<text x="355" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">0x80010000 (4 B)</text>
+<text x="692" y="134" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x1C</text>
+</svg>
+</div>
+<figcaption><strong>Figure 2.1:</strong> PSLZ 7-word self-extractor descriptor at pc0 - 0x1C (SCPS_100.45 example)</figcaption>
+</figure>
+<p>Verified from retail <code>SCPS_100.45</code> (<code>pc0 = 0x8002CAD8</code>, descriptor at <code>0x8002CABC</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Word</th><th class="align-right">Offset</th><th>Field</th><th>Example (<code>SCPS_100.45</code>)</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td class="align-right"><code>+0x00</code></td><td>Literal ASCII <code>&quot;PSLZ&quot;</code> (<code>50 53 4C 5A</code>)</td><td><code>0x5A4C5350</code></td></tr>
+<tr><td class="align-right">1</td><td class="align-right"><code>+0x04</code></td><td>Unpacked last byte address</td><td><code>0x80032FFF</code></td></tr>
+<tr><td class="align-right">2</td><td class="align-right"><code>+0x08</code></td><td>Unpacked body size (<code>t_size</code>)</td><td><code>0x00023000</code></td></tr>
+<tr><td class="align-right">3</td><td class="align-right"><code>+0x0C</code></td><td>Packed stream last actual byte address (before word padding)</td><td><code>0x8002CAB9</code></td></tr>
+<tr><td class="align-right">4</td><td class="align-right"><code>+0x10</code></td><td>Relocation target for descriptor + stub (unpacked end)</td><td><code>0x80033000</code></td></tr>
+<tr><td class="align-right">5</td><td class="align-right"><code>+0x14</code></td><td>Bytes copied for descriptor + stub</td><td><code>0x0000018C</code></td></tr>
+<tr><td class="align-right">6</td><td class="align-right"><code>+0x18</code></td><td>Unpacked entry point (<code>pc0</code>)</td><td><code>0x80010000</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="stream-encoding-backward-lz77">Stream encoding (backward LZ77)</h3>
+<p>The stub copies itself (<code>0x18C</code> bytes) to the unpacked end (word 4), then reads backward from word 3 while writing backward from word 1 until <code>src &gt;= dst</code>, leaving the already-in-place prefix below <code>dst</code> untouched. Each flag byte governs up to 8 tokens, LSB first: a <code>0</code> bit copies one literal byte downward, and a <code>1</code> bit reads a match with <code>length = byte0 + 3</code> (3–258 bytes) and distance <code>(byte1 &amp; 0x7F) + 1</code> (1–128) when <code>(byte1 &amp; 0x80) == 0</code>, or <code>(((byte1 &amp; 0x7F) &lt;&lt; 8) | byte2) + 1</code> (1–32,768) when bit 7 is set, copying <code>length</code> bytes downward from <code>dst + distance</code> into <code>dst</code>. When expansion ends, the stub calls BIOS <code>A(0x44)</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/lib/api/c68.s#L7"><code>FlushCache</code></a>) and jumps to word 6 (<code>0x80010000</code>).</p>
+<h2 id="compressed-asset-header-gt-zip">Compressed asset header (<code>@(#)GT-ZIP</code>)</h2>
+<p>Embedded boot splash images (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/splash/splash_data.s"><code>src/BOOT/splash/splash_data.s</code></a>) and in-memory compressed assets use Polyphony&#39;s forward LZ77 container, read by <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/cd/gtzip_unpack.c"><code>src/common/cd/gtzip_unpack.c</code></a> and decompressed by <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/cd/gtzip_decompress.c"><code>src/common/cd/gtzip_decompress.c</code></a> using unaligned word accessors from <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/hw/psx_intrinsics.h"><code>include/hw/psx_intrinsics.h</code></a>.</p>
+<h3 id="header-16-bytes">Header (16 bytes)</h3>
+<p>Verified from extracted asset <code>boot_splash_main</code> (linked at <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/splash/splash_data.s#L20"><code>k_boot_splash_main_gtzip</code></a>, <code>0x8001DD98</code> in Japan <code>SCPS_100.45</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Offset</th><th class="align-right">Size</th><th>Field</th><th>Example (<code>boot_splash_main</code>)</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right"><code>+0x00</code></td><td class="align-right">12 B</td><td>Magic string (NUL-padded)</td><td><code>&quot;@(#)GT-ZIP\0\0&quot;</code></td></tr>
+<tr><td class="align-right"><code>+0x0C</code></td><td class="align-right">4 B</td><td>Uncompressed byte length (little-endian <code>u32</code>)</td><td><code>0x00025840</code> (153,664 B)</td></tr>
+<tr><td class="align-right"><code>+0x10</code></td><td class="align-right">Variable</td><td>Forward LZ77 bitstream</td><td>Payload passed to <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/cd/gtzip_decompress.c"><code>src/common/cd/gtzip_decompress.c</code></a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="forward-lz77-stream-srccommoncdgtzip_decompressc">Forward LZ77 stream (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/cd/gtzip_decompress.c"><code>src/common/cd/gtzip_decompress.c</code></a>)</h3>
+<p>The forward stream mirrors <code>PSLZ</code>&#39;s token encoding: each flag byte carries 8 tokens LSB first (<code>0</code> = literal, <code>1</code> = match), with <code>len = byte0 + 3</code> and <code>dist = (byte1 &amp; 0x7F) + 1</code> when bit 7 of <code>byte1</code> is clear or <code>(((byte1 &amp; 0x7F) &lt;&lt; 8) | byte2) + 1</code> otherwise. Copies run forward from <code>dst - dist</code>, using an unaligned 4-byte <code>lwr</code>/<code>lwl</code> + <code>swr</code>/<code>swl</code> fast loop when <code>dist &gt;= 4</code> and <code>len &gt;= 4</code> and falling back to a byte loop for short distances or tails. The decoder bounds output to the caller&#39;s length and expects well-formed input with in-range backward distances; it is not a defensive parser for untrusted streams.</p>
+<h3 id="streaming-ring-buffer-lzss-srccommoncdcd_read_lz_streamc">Streaming ring-buffer LZSS (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/cd/cd_read_lz_stream.c"><code>src/common/cd/cd_read_lz_stream.c</code></a>)</h3>
+<p>Compressed <code>@(#)GT-ARC</code> entries use the same forward LZ77 token format without a <code>@(#)GT-ZIP</code> header (lengths come from the archive directory). <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/cd/cd_read_lz_stream.inc#L27"><code>cd_read_lz_stream()</code></a> buffers 16 × 2,048 bytes (32 KiB) of compressed input in a stack ring (<code>unsigned char ring[16][2048]</code>), starting at sector <code>offset &gt;&gt; 11</code> and intra-sector byte <code>offset &amp; 0x7FF</code>, while previously written bytes in destination RAM supply the match history.</p>
+<h2 id="persistent-cross-executable-state-gtosspustate">Persistent cross-executable state (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/gtos_state.h#L15"><code>GtosSpuState</code></a>)</h2>
+<p>Declared in <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/gtos_state.h"><code>include/system/gtos_state.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/gtos_state.h#L15"><code>GtosSpuState</code></a> crosses every executable transition through PlayStation SPU RAM across <code>[0x2000, 0xD3BF]</code> inclusive (<code>0xB3C0</code> = 46,016 bytes on all three builds; <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/cd/cd_load_store.c"><code>src/BOOT/cd/cd_load_store.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTEND/ending/credits_layout_build.c"><code>src/GTEND/ending/credits_layout_build.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTEND/ending/gtos_state_save.c"><code>src/GTEND/ending/gtos_state_save.c</code></a>). All offsets below are measured from the base of <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/gtos_state.h#L15"><code>GtosSpuState</code></a>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Offset (JP)</th><th>Offset (US / EU)</th><th class="align-right">Size</th><th>Field</th></tr>
+</thead>
+<tbody>
+<tr><td><code>+0x0000</code></td><td><code>+0x0000</code></td><td class="align-right">4 B</td><td><code>magic</code> (little-endian <code>u32</code> integer mnemonic): <code>0x47544F53</code> (<code>&quot;GTOS&quot;</code>, LE bytes <code>53 4F 54 47</code>) in Japan; <code>0x47546F73</code> (<code>&quot;GTos&quot;</code>, LE bytes <code>73 6F 54 47</code>) in North America and Europe. Stored as an integer constant, unlike literal on-disc ASCII <code>&quot;PSLZ&quot;</code>.</td></tr>
+<tr><td><code>+0x0004</code></td><td><code>+0x0004</code></td><td class="align-right"><code>0xB390</code> B (JP) / <code>0xB394</code> B (US/EU)</td><td><code>data</code>: game progress, garage, records, options, and handoff state (elapsed seconds at record <code>+0x0040</code> = payload <code>+0x3C</code>, ending trigger byte at record <code>+0x6BF4</code>, controller blocks <code>bindings[0]</code>/<code>bindings[1]</code> initialized in <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/system/main.c"><code>src/BOOT/system/main.c</code></a>).</td></tr>
+<tr><td><code>+0xB394</code></td><td><code>+0xB398</code></td><td class="align-right">4 B</td><td><code>checksum</code>: 32-bit EDC computed over half-open <code>[0, offsetof(checksum))</code> (<code>0xB394</code> B JP / <code>0xB398</code> B US and EU; <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/input/pad_vsync.c"><code>src/BOOT/input/pad_vsync.c</code></a>).</td></tr>
+<tr><td><code>+0xB398</code></td><td><code>+0xB39C</code></td><td class="align-right"><code>0x28</code> B (JP) / <code>0x24</code> B (US/EU)</td><td><code>pad</code>: trailing bytes rounding the SPU DMA to <code>0xB3C0</code> bytes; not covered by the EDC and not required to be zero.</td></tr>
+</tbody>
+</table>
+</div>
+<p>On load (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTEND/ending/credits_layout_build.c"><code>src/GTEND/ending/credits_layout_build.c</code></a>), if either <code>state-&gt;magic != GTOS_STATE_MAGIC</code> or <code>state-&gt;checksum != expected</code>, the loader zeroes all <code>0xB3C0</code> bytes and immediately reinstates <code>state-&gt;magic = GTOS_STATE_MAGIC</code>.</p>
+<h3 id="shared-32-bit-edc-recurrence-srcbootinputpad_vsyncc">Shared 32-bit EDC recurrence (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/input/pad_vsync.c"><code>src/BOOT/input/pad_vsync.c</code></a>)</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/gtos_state.h#L15"><code>GtosSpuState</code></a>, Memory Card game saves, car settings (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/tuning/setting.h#L14"><code>SettingData</code></a>), and replay headers share one deterministic 32-bit corruption check (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/BOOT/input/pad_vsync.c#L154"><code>state_checksum()</code></a> / <code>calc_edc()</code>), seeded with <code>sum = 0xAAAA</code> and <code>crc = 0x3770</code>:</p>
+<pre class="listing"><code class="language-c">for (i = 0; i &lt; size; i++) {
+    unsigned int b = data[i];
+    sum += b;
+    sum ^= b &lt;&lt; 8;
+    for (j = 0; j &lt; 8; j++) {
+        crc &lt;&lt;= 1;
+        if (crc &amp; 0x10000)
+            crc ^= 0x11021;
+        crc |= (b &gt;&gt; 7) &amp; 1;
+        b &lt;&lt;= 1;
+    }
+}
+return (crc &amp; 0xffff) | (sum &lt;&lt; 16);
+</code></pre>
+<p>Each bit step shifts <code>crc</code> left, XORs polynomial <code>0x11021</code> on carry out of bit 16, and then ORs the next data bit into bit 0, so standard library CRC-CCITT presets do not match without reproducing this exact recurrence.</p>
+<h2 id="custom-mdec-bitstream-frame-srcgtendmoviemdec_decode_bitstreamc">Custom MDEC bitstream frame (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTEND/movie/mdec_decode_bitstream.c"><code>src/GTEND/movie/mdec_decode_bitstream.c</code></a>)</h2>
+<p><code>GTEND</code> decodes custom video frames into PlayStation MDEC RLE blocks using the GTE&#39;s <code>LZCS</code>/<code>LZCR</code> leading-zero count hardware registers (<code>mtc2 $30</code>, <code>mfc2 $31</code>).</p>
+<p>Each frame opens with a 10-byte header of five 16-bit unsigned words: <code>in_hdr[0..1]</code> copy verbatim to <code>out[0..1]</code> (<code>out[0] &lt;&lt; 2</code> sets the output byte budget padded with <code>0xFE00</code> end-of-block words); <code>in_hdr[2..3]</code> give pixel width and height (<code>blocks = ((w + 15) &gt;&gt; 4) * ((h + 15) &gt;&gt; 4) * 6</code>, six 8×8 blocks per 16×16 macroblock); and <code>in_hdr[4]</code> gives the compressed byte length of the split DC coefficient payload starting at <code>in_hdr + 5</code>. The DC stream expands via forward LZ77 (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/cd/gtzip_decompress.c"><code>src/common/cd/gtzip_decompress.c</code></a>) into a stack buffer of <code>blocks * 2</code> bytes stored planar (<code>blocks</code> high bytes followed by <code>blocks</code> low bytes). Immediately following the DC payload, the AC stream holds variable-length codes indexed through GTE <code>LZCS</code> into a 64-word-per-leading-zero table, emitting <code>0xFE00</code> EOB markers and 16-bit escaped coefficients when <code>lz == 5</code>.</p>
+<h2 id="the-files">The files</h2>
+<p>All three retail discs are single-track MODE2/2352 CD-ROMs with volume ID <code>GRAN_TURISMO</code> and every file in the root directory (22 JP / 26 US / 26 EU files). In Mode 2 XA tracks, each physical sector is 2,352 bytes: 16 bytes of sync/address/mode header leave a 2,336-byte sector body, an 8-byte duplicated XA subheader follows, and user data is 2,048 bytes in Form 1 (video and data sectors, submode bit <code>0x20</code> clear) or 2,324 bytes in Form 2 (XA audio sectors, submode bit <code>0x20</code> set).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>File</th><th class="align-right">Japan size</th><th class="align-right">USA size</th><th class="align-right">Europe size</th><th>Role / format notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SYSTEM.CNF</code></td><td class="align-right">68 B</td><td class="align-right">68 B</td><td class="align-right">68 B</td><td>PlayStation boot descriptor (<code>BOOT</code>, <code>TCB=4</code>, <code>EVENT=10</code>, <code>STACK=801fff00</code>).</td></tr>
+<tr><td><code>SCPS_100.45</code> / <code>SCUS_941.94</code> / <code>SCES_009.84</code></td><td class="align-right">120,832 B</td><td class="align-right">141,312 B</td><td class="align-right">143,360 B</td><td>Packed <code>PSLZ</code> boot executable (<code>BOOT</code>).</td></tr>
+<tr><td><code>GTOS.EXE</code></td><td class="align-right">389,120 B</td><td class="align-right">223,232 B</td><td class="align-right">225,280 B</td><td>Packed <code>PSLZ</code> system shell (<code>GTOS</code>).</td></tr>
+<tr><td><code>GTMENU.EXE</code></td><td class="align-right">221,184 B</td><td class="align-right">253,952 B</td><td class="align-right">253,952 B</td><td>Packed <code>PSLZ</code> menus and dealerships (<code>GTMENU</code>).</td></tr>
+<tr><td><code>GTMAIN.EXE</code></td><td class="align-right">348,160 B</td><td class="align-right">346,112 B</td><td class="align-right">346,112 B</td><td>Packed <code>PSLZ</code> race engine (<code>GTMAIN</code>).</td></tr>
+<tr><td><code>GTEND.EXE</code></td><td class="align-right">81,920 B</td><td class="align-right">108,544 B</td><td class="align-right">108,544 B</td><td>Packed <code>PSLZ</code> ending and credits (<code>GTEND</code>).</td></tr>
+<tr><td><code>SYSTEM.DAT</code></td><td class="align-right">14,568 B</td><td class="align-right">14,768 B</td><td class="align-right">14,832 B</td><td><code>@(#)GTENV</code> system configuration and directory table.</td></tr>
+<tr><td><code>REPLAY.DAT</code></td><td class="align-right">122,880 B</td><td class="align-right">122,880 B</td><td class="align-right">120,848 B</td><td>Built-in attract/demo replay data.</td></tr>
+<tr><td><code>CAR.DAT</code></td><td class="align-right">16,046,080 B</td><td class="align-right">16,379,904 B</td><td class="align-right">16,379,904 B</td><td>Simulation car models, textures, and parameters.</td></tr>
+<tr><td><code>CARCADE.DAT</code></td><td class="align-right">911,360 B</td><td class="align-right">919,552 B</td><td class="align-right">919,552 B</td><td>Arcade mode car data (identical SHA-256 on USA and Europe).</td></tr>
+<tr><td><code>CARINF.DAT</code></td><td class="align-right">136,839 B</td><td class="align-right">135,319 B</td><td class="align-right">135,382 B</td><td>Bare forward-LZ77 compressed car and tuning database (39 tables expanded).</td></tr>
+<tr><td><code>COURSE.DAT</code></td><td class="align-right">23,998,464 B</td><td class="align-right">23,969,792 B</td><td class="align-right">23,969,792 B</td><td>Race course geometry, textures, and track tables (identical SHA-256 on USA and Europe).</td></tr>
+<tr><td><code>BG.DAT</code></td><td class="align-right">204,800 B</td><td class="align-right">204,800 B</td><td class="align-right">204,800 B</td><td>Sky/background assets (byte-identical across all 3 regions).</td></tr>
+<tr><td><code>GAMEMENU.DAT</code></td><td class="align-right">281,247 B</td><td class="align-right">281,247 B</td><td class="align-right">281,247 B</td><td>In-game menu assets (byte-identical across all 3 regions).</td></tr>
+<tr><td><code>PITMENU.DAT</code></td><td class="align-right">52,304 B</td><td class="align-right">42,165 B</td><td class="align-right">42,165 B</td><td>Pit-stop menu graphics (identical SHA-256 on USA and Europe).</td></tr>
+<tr><td><code>ARCADE.DAT</code></td><td class="align-right">183,906 B</td><td class="align-right">241,272 B</td><td class="align-right">241,136 B</td><td>Arcade mode UI assets.</td></tr>
+<tr><td><code>ARCADE2.DAT</code></td><td class="align-right">132,080 B</td><td class="align-right">197,658 B</td><td class="align-right">197,655 B</td><td>Secondary arcade UI assets.</td></tr>
+<tr><td><code>MENU_IMG.ARC</code></td><td class="align-right">25,069,888 B</td><td class="align-right">121,237,504 B</td><td class="align-right">121,239,552 B</td><td>Menu image archive: flat 1,148-member <code>@(#)GT-ARC</code> in JP; 6 nested <code>@(#)GT-ARC</code> sub-archives (1,043 members each) in US and EU.</td></tr>
+<tr><td><code>MENU_RAW.ARC</code></td><td class="align-right">521,584 B</td><td class="align-right">294,076 B</td><td class="align-right">294,076 B</td><td>Menu directory container holding name lists (entries 0 and 1) and the compressed binary HTML page archive (entry 5); identical SHA-256 on US and EU.</td></tr>
+<tr><td><code>SOUND.DAT</code></td><td class="align-right">13,469,696 B</td><td class="align-right">13,426,688 B</td><td class="align-right">13,426,688 B</td><td>SPU sound effect and engine sample banks (identical SHA-256 on USA and Europe).</td></tr>
+<tr><td><code>MUSIC.DAT</code></td><td class="align-right">176,498,816 B</td><td class="align-right">182,787,328 B</td><td class="align-right">179,376,768 B</td><td>Interleaved CD-XA Form 2 audio streams (submode <code>0x64</code>, 2,324-byte Form 2 user data inside 2,336-byte Mode 2 bodies: 75,556 JP / 78,248 US / 76,788 EU sectors).</td></tr>
+<tr><td><code>STREAM.DAT</code></td><td class="align-right">269,994,880 B</td><td class="align-right">270,006,560 B</td><td class="align-right">270,006,560 B</td><td>Interleaved FMV streams: Form 1 video sectors (2,048 B = 32 B header + 2,016 B MDEC data, submode <code>0x48</code>) interleaved with Form 2 XA audio sectors (115,580 JP / 115,585 US and EU sectors; US and EU byte-identical).</td></tr>
+<tr><td><code>GAMEFONT.DAT</code></td><td class="align-right">—</td><td class="align-right">23,077 B</td><td class="align-right">23,077 B</td><td>Western externalized font glyphs (identical SHA-256 on USA and Europe).</td></tr>
+<tr><td><code>MESSAGES.DAT</code></td><td class="align-right">—</td><td class="align-right">135,168 B</td><td class="align-right">135,168 B</td><td>Western localized text strings (identical SHA-256 on USA and Europe).</td></tr>
+<tr><td><code>TITLE.DAT</code></td><td class="align-right">—</td><td class="align-right">326,984 B</td><td class="align-right">326,984 B</td><td>Western title screen assets (identical SHA-256 on USA and Europe).</td></tr>
+<tr><td><code>MEASURE.QA</code></td><td class="align-right">—</td><td class="align-right">27,648,000 B</td><td class="align-right">27,648,000 B</td><td>Outer-edge QA/padding file on Western discs (identical SHA-256 on USA and Europe).</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="universal-archive-container-gt-arc">Universal archive container (<code>@(#)GT-ARC</code>)</h2>
+<p><code>CAR.DAT</code>, <code>CARCADE.DAT</code>, <code>COURSE.DAT</code>, <code>MENU_IMG.ARC</code>, <code>MENU_RAW.ARC</code>, <code>ARCADE.DAT</code>, and <code>ARCADE2.DAT</code> use the <code>@(#)GT-ARC</code> container (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/cd/archive_read_header.c"><code>src/common/cd/archive_read_header.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/cd/archive_read_entry.c"><code>src/common/cd/archive_read_entry.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/ui/menu_img_open.c"><code>src/GTMENU/ui/menu_img_open.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/carcade.h"><code>src/GTOS/carcade.h</code></a>):</p>
+<h3 id="header-16-bytes-and-entry-table">Header (16 bytes) and entry table</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Offset</th><th class="align-right">Size</th><th>Field</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right"><code>+0x00</code></td><td class="align-right">12 B</td><td><code>tag</code></td><td>Observed ASCII tag <code>&quot;@(#)GT-ARC\0\0&quot;</code> (not checked at runtime by every reader; see <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/cd/archive.h"><code>include/cd/archive.h</code></a>).</td></tr>
+<tr><td class="align-right"><code>+0x0C</code></td><td class="align-right">2 B</td><td><code>flags</code></td><td>Bit 15 (<code>0x8000</code>, <code>ARCHIVE_COMPRESSED</code>): set means forward-LZ77 entries read via <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/cd/cd_read_lz_stream.inc#L27"><code>cd_read_lz_stream()</code></a>; clear means sector-aligned entries read via <code>cd_read_sync()</code> (Western outer <code>MENU_IMG.ARC</code> carries <code>flags = 0x0001</code>).</td></tr>
+<tr><td class="align-right"><code>+0x0E</code></td><td class="align-right">2 B</td><td><code>count</code></td><td>Number of <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/cd/archive.h#L9"><code>ArchiveEntry</code></a> records (<code>header_bytes = count * 12 + 16</code>).</td></tr>
+<tr><td class="align-right"><code>+0x10</code></td><td class="align-right"><code>12 × count</code></td><td><code>entries[]</code></td><td>Array of <code>{ u32 offset, u32 comp_size, u32 size }</code>. <code>offset</code> is relative to the archive base LBA (<code>base_lba + offset / 2048</code> for uncompressed entries; <code>base_lba * 2048 + offset</code> byte offset for LZ entries).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="two-separate-lookups-and-usedcarlot-menu_rawarc-and-menu_imgarc">Two separate lookups and <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/cars/used_car_lot.h#L6"><code>UsedCarLot</code></a>: <code>MENU_RAW.ARC</code> and <code>MENU_IMG.ARC</code></h3>
+<p><code>GTMENU</code> maintains two distinct name-to-index catalogs plus the deterministic 600-day used-car database inside <code>MENU_RAW.ARC</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/ui/menu_resource_archive.c"><code>src/GTMENU/ui/menu_resource_archive.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/ui/menu_img_open.c"><code>src/GTMENU/ui/menu_img_open.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/widgets/item_list.c"><code>src/GTMENU/widgets/item_list.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/cars/used_car_lot.h"><code>src/GTMENU/cars/used_car_lot.h</code></a>):</p>
+<figure class="diagram-figure dsl-bytefield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 237" width="710" height="237" role="img" aria-label="MENU_RAW.ARC header &amp; directory entries 0..5 in RAM (g_gtmenu_raw_arc_base, 12 B per ArchiveEntry)">
+<defs>
+<pattern id="byf-hatch-1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">MENU_RAW.ARC header &amp; directory entries 0..5 in RAM</text>
+<text x="355" y="36" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">(g_gtmenu_raw_arc_base, 12 B per ArchiveEntry) (88 B, little-endian)</text>
+<rect x="18" y="70" width="128.6" height="59.5" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x00</text>
+<text x="82.3" y="96" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">tag &#39;@(#)GT-ARC&#39;</text>
+<text x="82.3" y="110.5" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">12 B</text>
+<rect x="146.6" y="70" width="93.3" height="59.5" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="148.6" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x0C</text>
+<text x="193.3" y="96" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">flags</text>
+<text x="193.3" y="110.5" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">u16 flag (2 B)</text>
+<rect x="239.9" y="70" width="98.5" height="59.5" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="241.9" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x0E</text>
+<text x="289.2" y="96" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">count</text>
+<text x="289.2" y="110.5" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">u16 count (2 B)</text>
+<rect x="338.4" y="70" width="176.8" height="59.5" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="340.4" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x10</text>
+<text x="426.8" y="89.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">entry[0]: HTML page names</text>
+<text x="426.8" y="102.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">(1,045 JP / 1,043 West)</text>
+<text x="426.8" y="117" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">12 B</text>
+<rect x="515.2" y="70" width="176.8" height="59.5" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="517.2" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x1C</text>
+<text x="603.6" y="89.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">entry[1]: MENU_IMG.ARC</text>
+<text x="603.6" y="102.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">names (&#39;gt.ins&#39;...)</text>
+<text x="603.6" y="117" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">12 B</text>
+<text x="692" y="66" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x28</text>
+<rect x="18" y="159.5" width="254" height="59.5" fill="url(#byf-hatch-1)" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="155.5" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x28</text>
+<rect x="63.6" y="173.5" width="162.8" height="31.5" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="145" y="185.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">entry[2..3]: menu data tables</text>
+<text x="145" y="200" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">24 B</text>
+<rect x="272" y="159.5" width="210" height="59.5" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="274" y="155.5" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x40</text>
+<text x="377" y="179" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">entry[4]: UsedCarLot (60</text>
+<text x="377" y="192" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">cycles x 6 JP makers)</text>
+<text x="377" y="206.5" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">12 B</text>
+<rect x="482" y="159.5" width="210" height="59.5" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="484" y="155.5" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x4C</text>
+<text x="587" y="179" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">entry[5]: compressed</text>
+<text x="587" y="192" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">binary HTML pages</text>
+<text x="587" y="206.5" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">12 B</text>
+<text x="692" y="155.5" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x58</text>
+</svg>
+</div>
+<figcaption><strong>Figure 2.2:</strong> MENU_RAW.ARC header &amp; directory entries 0..5 in RAM (g_gtmenu_raw_arc_base, 12 B per ArchiveEntry)</figcaption>
+</figure>
+<p>HTML pages (such as <code>LOADSAVE.HTM</code>) resolve through <code>MENU_RAW.ARC</code> entry 0 (<code>+0x10</code>) and decompress from <code>MENU_RAW.ARC</code> entry 5 (<code>+0x4C</code>), never from <code>MENU_IMG.ARC</code>. Menu images and resources (such as <code>gt.ins</code> or <code>system.tim</code>) resolve through entry 1 (<code>+0x1C</code>) into <code>MENU_IMG.ARC</code>. Used cars index entry 4 deterministically via <code>used_car_cycle_index() = (game_day_get() % 600) / 10</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/widgets/item_list.c"><code>src/GTMENU/widgets/item_list.c</code></a>). In Japan (25,069,888 B), <code>MENU_IMG.ARC</code> is a flat <code>@(#)GT-ARC</code> (<code>01 80 7c 04</code> at <code>+0x0C</code>: <code>flags = 0x8001</code>, 1,148 members). In North America (121,237,504 B) and Europe (121,239,552 B), the outer header (<code>01 00 06 00</code> at <code>+0x0C</code>: <code>flags = 0x0001</code>, <code>count = 6</code>) holds six inner <code>@(#)GT-ARC</code> archives of 1,043 members each (index 0 for North America and indices 1–5 for Europe&#39;s five languages); <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/ui/menu_img_open.c#L26"><code>menu_img_open()</code></a> seeks to <code>(arc-&gt;entries[index].offset &gt;&gt; 11) + base_lba</code> and reads the selected inner header.</p>
+<h2 id="system-environment-file-systemdat--gtenv">System environment file (<code>SYSTEM.DAT</code> / <code>@(#)GTENV</code>)</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/cd/load_system_dat.c#L9"><code>load_system_dat()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTEND/movie/stream_dat_locate.c#L34"><code>system_dat_load()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/cd/load_system_dat.c"><code>src/common/cd/load_system_dat.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTEND/ending/credits_layout_build.c"><code>src/GTEND/ending/credits_layout_build.c</code></a>) load <code>SYSTEM.DAT</code> (14,568 B JP, 14,768 B US, 14,832 B EU) into a 16 KiB buffer (<code>g_system_dat_buf</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Offset</th><th class="align-right">Size</th><th>Field (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/system/system_dat_def.h#L13"><code>SystemDat</code></a>)</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right"><code>+0x00</code></td><td class="align-right">12 B</td><td><code>id[12]</code></td><td><code>&quot;@(#)GTENV\0&quot;</code> + 16-bit version <code>0x0001</code>.</td></tr>
+<tr><td class="align-right"><code>+0x0C</code></td><td class="align-right">10 B</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/course/course_count.c#L5"><code>course_count</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/cars/car_count.c#L5"><code>car_count</code></a>, <code>extra_u16_count</code>, <code>music_count</code>, <code>movie_count</code> (<code>5 × s16</code>)</td><td>Sub-table record counts (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/cars/car_count.c#L5"><code>car_count</code></a> = 338 JP / 344 US and EU).</td></tr>
+<tr><td class="align-right"><code>+0x16</code></td><td class="align-right">2 B</td><td><code>after_movie_count_padding</code></td><td>Alignment padding.</td></tr>
+<tr><td class="align-right"><code>+0x18</code></td><td class="align-right">48 B</td><td>12 runtime pointer slots</td><td>Fixed up sequentially in place starting at 4-byte-aligned offset <code>0x48</code> (each sub-table aligns up to 4 bytes; on-disc bytes in these slots are overwritten at load time): <code>course_codes</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/course/course_count.c#L5"><code>course_count</code></a> length-prefixed strings), <code>course_info</code> (<code>course_count × 16</code> B), <code>course_names</code>, <code>car_codes</code> (<code>car_count × 6 + 32</code> B), <code>car_colors</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/cars/car_count.c#L5"><code>car_count</code></a> pair records), <code>car_names</code>, <code>extra_u16_table</code> (<code>extra_u16_count × 2</code> B; comparative pre-release demo <code>SYSTEM.ENV</code> links this 40-entry table to <code>arcade.car.list</code>), <code>music_codes</code>, <code>music_tracks</code> (<code>music_count × 8</code> B), <code>music_titles</code>, <code>movie_clips</code> (<code>movie_count × 8</code> B, <code>(offset, sectors)</code> pairs in <code>STREAM.DAT</code>), and <code>env_strings</code> (NUL-terminated <code>KEY=VALUE</code> strings queried by <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/crt/crt_getenv.c#L3"><code>crt_getenv()</code></a>).</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="car-and-parts-database-carinfdat">Car and parts database (<code>CARINF.DAT</code>)</h2>
+<p>On disc, <code>CARINF.DAT</code> starts directly with a bare forward-LZ77 compressed stream (no <code>@(#)GT-ARC</code> or <code>@(#)GT-ZIP</code> header at offset 0). Decompressing the retail files yields 515,508 B (JP), 483,804 B (US), and 483,828 B (EU).</p>
+<p>The expanded buffer begins with a 16-byte <code>struct DbHdr</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/parts/part_table.h"><code>include/parts/part_table.h</code></a>) followed by a directory of 39 active 12-byte <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/parts/part_table.h#L7"><code>DbEnt</code></a> slots (<code>0..38</code>, with room for 40 slots; table byte offset at <code>+0x00</code>). Each sub-table opens with a <code>0x18</code>-byte <code>struct Tab</code> (<code>+0x0E</code> = <code>u16 count</code>, <code>+0x10</code> = target pointer to <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/parts/part_table.h#L14"><code>PackedText</code></a>, <code>+0x14</code> = <code>int stride</code>) followed at <code>+0x18</code> by 1-based fixed-stride rows. <code>table_row()</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/common/memory/table_row.c"><code>src/common/memory/table_row.c</code></a>) computes <code>db + directory[table].off + 0x18 + (id - 1) * stride</code>.</p>
+<p>Direct inspection of the expanded retail archives yields all 39 <code>@(#)</code> table tags (omitting the <code>&quot;@(#)&quot;</code> prefix) and exact row strides:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Retail directory index</th><th>Disc <code>@(#)</code> tags in index order</th><th>Row strides in bytes (JP → West where different)</th></tr>
+</thead>
+<tbody>
+<tr><td>0–12</td><td><code>EQUIP</code> presets (13 tables)</td><td>108</td></tr>
+<tr><td>13, 14</td><td><code>SPEC</code>, <code>ADJUST</code></td><td>448 → 424; 20</td></tr>
+<tr><td>15–19</td><td><code>BALANCE</code>, <code>BRAKE</code>, <code>BRKCTRL</code>, <code>CLUTCH</code>, <code>COMPRES</code></td><td>32, 24, 28, 28 → 24, 24</td></tr>
+<tr><td>20–25</td><td><code>COMPUTE</code>, <code>DISPLAC</code>, <code>FLYWHEL</code>, <code>GEAR</code>, <code>INCOOL</code>, <code>LWEIGHT</code></td><td>36 → 32, 32, 24 → 20, 72 → 68, 36 → 32, 20</td></tr>
+<tr><td>26–30</td><td><code>MUFFLER</code>, <code>NATUNE</code>, <code>POLISH</code>, <code>PRPSHFT</code>, <code>RACING</code></td><td>40 → 36, 36, 32, 24 → 20, 32</td></tr>
+<tr><td>31–35</td><td><code>STABILZ</code>, <code>STABILZ</code>, <code>SUSPENS</code>, <code>TIRE</code>, <code>TURBINE</code></td><td>24 → 20, 24 → 20, 76 → 72, 24 → 20, 60 → 56</td></tr>
+<tr><td>36–38</td><td><code>TIRECMP</code>, <code>TIRESIZ</code>, <code>COLOR</code></td><td>200, 8, 84</td></tr>
+</tbody>
+</table>
+</div>
+<p>Three structural details separate retail <code>CARINF.DAT</code> from naïve assumptions:</p>
+<ul>
+<li><code>SPEC</code> (index 13) holds 175 rows in Japan and 178 rows in North America and Europe, distinct from <code>SYSTEM.DAT</code>&#39;s <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/cars/car_count.c#L5"><code>car_count</code></a> (338 JP / 344 US and EU).</li>
+<li>Index 19 (<code>0x13</code>, <code>COMPRES</code>) exists in the directory with stride 24 but holds 0 rows on all three retail discs. In unmatched comparison demo specimens, an earlier <code>COMPRES</code> table held 113 rows at stride 36 linked to saved-car offset <code>+0x0C</code> (and <code>ADJUST</code> to <code>+0x02</code>), so table indices should be matched by <code>@(#)</code> tag rather than transferred from demos by index alone.</li>
+<li>Twelve tuning categories (indices 18, 20, 22, 23, 24, 26, 29, 31, 32, 33, 34, and 35) drop one trailing 4-byte word in the West (<code>int tail[2]</code> vs Japan&#39;s <code>int tail[3]</code>). Unmatched March 1998 demos still carry Japan&#39;s 448-byte <code>SPEC</code> stride.</li>
+</ul>
+<h2 id="pre-tokenized-binary-html-pages-htm-in-menu_rawarc-entry-5">Pre-tokenized binary HTML pages (<code>*.HTM</code> in <code>MENU_RAW.ARC</code> entry 5)</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/graphics/flush_menu_frames.c#L29"><code>load_menu_page()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/graphics/flush_menu_frames.c"><code>src/GTMENU/graphics/flush_menu_frames.c</code></a>) and <code>parse_tag_*</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/pages/page_tag_parse.c"><code>src/GTMENU/pages/page_tag_parse.c</code></a>..<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/pages/page_tag_table_parse.c"><code>src/GTMENU/pages/page_tag_table_parse.c</code></a>) skip a <code>0x10</code>-byte header and walk tokens until <code>0x00</code>. Each opcode byte encodes <code>closing = (byte &amp; 0x80) != 0</code> and <code>tag_id = byte &amp; 0x7F</code>, dispatching 23 explicit non-text opcode cases (<code>0x01</code> <code>&lt;A&gt;</code>, <code>0x05</code> <code>&lt;AREA&gt;</code>, <code>0x09</code> <code>&lt;BASEFONT&gt;</code>, <code>0x0D</code> <code>&lt;BODY&gt;</code>, <code>0x0E</code> <code>&lt;BR&gt;</code>, <code>0x0F</code> <code>&lt;CAPTION&gt;</code>, <code>0x17</code> <code>&lt;DIV&gt;</code>, <code>0x18</code> <code>&lt;DL&gt;</code>, <code>0x1B</code> <code>&lt;FONT&gt;</code>, <code>0x1C</code> <code>&lt;H*&gt;</code>, <code>0x1E</code> <code>&lt;FRAMESET&gt;</code>, <code>0x27</code> <code>&lt;HR&gt;</code>, <code>0x29</code> <code>&lt;IMG&gt;</code>, <code>0x2F</code> <code>&lt;MAP&gt;</code>, <code>0x33</code> <code>&lt;OL&gt;</code>, <code>0x34</code> skip-byte, <code>0x35</code> <code>&lt;P&gt;</code>, <code>0x3A</code> <code>&lt;LI&gt;</code>, <code>0x40</code> <code>&lt;TABLE&gt;</code>, <code>0x41</code> <code>&lt;TD&gt;</code>, <code>0x44</code> <code>&lt;TH&gt;</code>, <code>0x46</code> <code>&lt;TR&gt;</code>, <code>0x49</code> <code>&lt;UL&gt;</code>), inline text opcode <code>0x42</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/pages/page_tag_table_parse.c#L125"><code>read_page_string()</code></a>), and a default 1-byte node path for any other tag byte.</p>
+<p>Tag payloads are tag-specific rather than uniform. Most opening tags carry an 8-bit or 16-bit attribute presence bitmask followed by only present attributes (little-endian <code>s16</code>, 24-bit RGB <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/pages/page_nodes.c#L44"><code>read_u24_le()</code></a>, or length-prefixed strings), but <code>&lt;AREA&gt;</code> (<code>0x05</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/pages/page_tag_parse.c"><code>src/GTMENU/pages/page_tag_parse.c</code></a>) uses no attribute mask and reads five fields in fixed order:</p>
+<ol>
+<li>8-bit opcode (<code>0x05</code>),</li>
+<li>8-bit <code>shape</code> (<code>1</code> = <code>AREA_RECT</code>, <code>2</code> = <code>AREA_CIRCLE</code>),</li>
+<li>dummy <code>s16</code> (read and discarded),</li>
+<li>geometry: four <code>s16</code>s <code>(left, top, right, bottom)</code> in <code>coords.s[0..3]</code> for <code>AREA_RECT</code>, or three <code>s16</code>s <code>(cx, cy, radius)</code> in <code>coords.s[2]</code>, <code>coords.s[3]</code>, <code>coords.s[0]</code> for <code>AREA_CIRCLE</code>,</li>
+<li>length-prefixed <code>href</code> string (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/pages/page_tag_table_parse.c#L125"><code>read_page_string()</code></a>).</li>
+</ol>
+<h2 id="car-assets-cardat-course-header-coursedat-and-movie-sectors-streamdat">Car assets (<code>CAR.DAT</code>), course header (<code>COURSE.DAT</code>), and movie sectors (<code>STREAM.DAT</code>)</h2>
+<ul>
+<li><code>CAR.DAT</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/cars/car_file_slots.c"><code>src/GTMENU/cars/car_file_slots.c</code></a>, <code>car_file_set_base.c</code>): inside its <code>@(#)GT-ARC</code> container, each car occupies two consecutive entries. <code>2 * (id + car_file_base)</code> holds <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/car/car_model_load.h#L20"><code>CarTexFile</code></a> (32-byte header, two 32-byte metadata blocks <code>blk0</code>/<code>blk1</code>, raw pixel data at <code>+0x60</code>, and consecutive <code>0x200</code>-byte CLUT palettes starting at <code>+0x8060</code>, one per paint color), and <code>2 * (id + car_file_base) + 1</code> holds the 3D body, wheel, and shadow geometry. <code>car_file_base</code> is <code>0</code> for stock cars and <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/cars/car_count.c#L5"><code>car_count</code></a> for Racing Modification bodies.</li>
+<li><code>COURSE.DAT</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/course_data.h#L6"><code>CourseData</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/course_data.h"><code>src/GTMAIN/course_data.h</code></a>, fixed up in place by <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/course/course_sectors.c#L646"><code>course_set_pointers()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/course/course_sectors.c"><code>src/GTMAIN/course/course_sectors.c</code></a>): <code>+0x10</code> <code>nodes</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/track_node.h#L17"><code>TrackNodes</code></a>), <code>+0x14</code> <code>models</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/course/course_objects_draw.c#L38"><code>ModelTable</code></a>), <code>+0x18</code> <code>camera_events</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/course/course_sectors.c#L334"><code>CameraEventList</code></a>), <code>+0x1C</code> <code>gap_point_count</code>, <code>+0x20</code> <code>gap_points[8]</code>, <code>+0x40</code> <code>grid_origin[3]</code>, <code>+0x4C</code> <code>grid_angle</code> (4096 = 360°), <code>+0x50</code> <code>grid_pos[16][3]</code>, and <code>+0x110</code> <code>objects[33]</code> (first 32 visibility-masked, index 32 always drawn).</li>
+<li><code>STREAM.DAT</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/graphics/movie_ring.c#L43"><code>MovieSectorHeader</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/graphics/movie_ring.c"><code>src/GTOS/graphics/movie_ring.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTEND/movie/movie_ring.c"><code>src/GTEND/movie/movie_ring.c</code></a>): video chunks sit in Mode 2 Form 1 sectors (submode <code>0x48</code>, Form 2 bit <code>0x20</code> clear) interleaved with Form 2 XA audio sectors. Each Form 1 sector carries an 8-byte XA subheader followed by 2,048 bytes of user data: a 32-byte <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/graphics/movie_ring.c#L43"><code>MovieSectorHeader</code></a> (<code>u16 magic = 0x0160</code>, <code>u16 type = 0x5349</code> <code>&quot;IS&quot;</code>, <code>u16 sector</code>, <code>u16 sectors</code>, <code>u32 frame</code>, <code>unsigned char pad_0[4]</code>, <code>u32 last_frame</code> masked with <code>0x3FFFFFFF</code>, <code>unsigned char pad_1[12]</code>; mirrored by <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTEND/movie/movie_ring.c#L35"><code>StrHdr</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTEND/movie/movie_ring.c"><code>src/GTEND/movie/movie_ring.c</code></a>) and 504 words (2,016 B) of custom MDEC frame data (the CD reader pulls 10 words covering subheader + header, then 504 words of video).</li>
+</ul>
+<figure class="diagram-figure dsl-bitfield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 138" width="710" height="138" role="img" aria-label="CARINF.DAT 32-bit part application bytecode (include/parts/apply_part_commands.inc)">
+<defs>
+<pattern id="bf-hatch-2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">CARINF.DAT 32-bit part application bytecode</text>
+<text x="355" y="36" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">(include/parts/apply_part_commands.inc) (32-bit, little-endian)</text>
+<rect x="481.4" y="70" width="210.6" height="50" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="483.4" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">9</text>
+<text x="690" y="66" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">0</text>
+<text x="586.7" y="92.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">dst_offset (CarSpec, 10-bit)</text>
+<text x="586.7" y="104.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-style="italic" fill="#333333">addr</text>
+<rect x="270.8" y="70" width="210.6" height="50" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="272.8" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">19</text>
+<text x="479.4" y="66" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">10</text>
+<text x="376.1" y="92.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">src_offset (part row, 10-bit)</text>
+<text x="376.1" y="104.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-style="italic" fill="#333333">addr</text>
+<rect x="186.5" y="70" width="84.3" height="50" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="188.5" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">23</text>
+<text x="268.8" y="66" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">20</text>
+<text x="228.6" y="86.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" font-weight="700" fill="#000000">width /</text>
+<text x="228.6" y="99" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" font-weight="700" fill="#000000">subtable code</text>
+<text x="228.6" y="110.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-style="italic" fill="#333333">count</text>
+<rect x="18" y="70" width="168.5" height="50" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="66" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">31</text>
+<text x="184.5" y="66" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">24</text>
+<text x="102.3" y="86.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" font-weight="700" fill="#000000">opcode (0=END,</text>
+<text x="102.3" y="99" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" font-weight="700" fill="#000000">1=COPY, 2=SCALE)</text>
+<text x="102.3" y="110.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-style="italic" fill="#333333">flag</text>
+</svg>
+</div>
+<figcaption><strong>Figure 2.3:</strong> CARINF.DAT 32-bit part application bytecode (include/parts/apply_part_commands.inc)</figcaption>
+</figure>
+<h2 id="memory-card-save-setting-and-replay-formats">Memory Card save, setting, and replay formats</h2>
+<p>The Memory Card file is not a raw dump of SPU RAM, and every EDC below is a deterministic corruption check rather than encryption or authentication:</p>
+<ul>
+<li>Directory frame (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/memcard/mc_dir_frame.h#L5"><code>McDirFrame</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/memcard/mc_dir_frame.h"><code>include/memcard/mc_dir_frame.h</code></a>): card sectors 1–15 describe blocks 1–15 (<code>state = 0x51</code> for a file&#39;s initial block, <code>int size</code>, <code>short next</code> chain ending at <code>-1</code>, <code>char name[22]</code>).</li>
+<li>Garage save (<code>*GT</code>, 5 blocks: <code>BISCPS-10045GT</code>, <code>BASCUS-94194GT</code>, <code>BESCES-00984GT</code>): on save (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMENU/garage_save.h"><code>src/GTMENU/garage_save.h</code></a>, <code>save_pack_buf.c</code>, <code>save_checksum_ok.c</code>), <code>GTMENU</code> copies the live payload, increments each owned car code back to 1-based storage in the copy, and computes the 32-bit EDC. On load (<a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTOS/cd/game_data_pack.c"><code>src/GTOS/cd/game_data_pack.c</code></a>), <code>GTOS</code> accepts the record only if the word at <code>+0x6BA4</code> matches the EDC over <code>[0, 0x6BA4)</code> and only then copies <code>0x6BA8</code> bytes into RAM.</li>
+<li>Car settings (<code>*CS</code>, 2 blocks, <code>struct SettingData</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/tuning/setting.h"><code>include/tuning/setting.h</code></a>): <code>0x3864</code> (14,436) bytes total: <code>0x200</code>-byte PlayStation <code>SC</code> header/icon, 120 × 116-byte <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/include/tuning/setting.h#L8"><code>SettingEntry</code></a> slots at <code>+0x0200</code> (<code>char name[18]</code>, <code>char data[96]</code>, <code>short used</code>), and the 4-byte <code>edc</code> at <code>+0x3860</code> covering <code>[0, 0x3860)</code> (<code>setting_update_edc()</code>, <code>setting_verify_edc()</code>).</li>
+<li>Replay / ghost (<code>*RT</code>, variable blocks, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/replay/replay_edc.c"><code>src/GTMAIN/replay/replay_edc.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo/blob/master/src/GTMAIN/input_stream.h"><code>src/GTMAIN/input_stream.h</code></a>): the <code>0x1780</code>-byte replay header zeroes its EDC field at <code>+0x1708</code> while computing the EDC over <code>0x1780</code> bytes (verifying header integrity, not necessarily trailing input-stream payload frames). Following the header, <code>struct InputStream</code> stores delta-masked RLE controller frames (header bits 3–6 flag <code>{ pad_flags, buttons, steer, pedals }</code> with 4-bit throttle/brake nibbles; bits 0–2 plus an optional bit-7 1-to-4-byte prefix code encode repeat count; see <a href="systems--race-flow-and-replay.html">systems/race-flow-and-replay.md</a>).</li>
+</ul>
+<h2 id="verification-boundary">Verification boundary</h2>
+<p>Header offsets, pointer fixups, decompression bitstreams, EDC ranges, and parser dispatch rules are verified directly from matched C and assembly across all fifteen executables. File sizes, cross-region file identities, <code>PSLZ</code> unpacking, <code>MENU_IMG.ARC</code> outer/inner counts, <code>STREAM.DAT</code> / <code>MUSIC.DAT</code> XA submodes, and the expanded 39-entry <code>CARINF.DAT</code> tag and stride tables are verified directly against the three retail disc images. Sub-record schemas inside <code>SOUND.DAT</code>, <code>BG.DAT</code>, <code>GAMEMENU.DAT</code>, <code>PITMENU.DAT</code>, <code>TITLE.DAT</code>, <code>GAMEFONT.DAT</code>, and <code>MESSAGES.DAT</code> remain documented at the container level above.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="program-map.html">&larr; 1. Program map</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="history.html">3. Build history and regional releases &rarr;</a>
+</footer>
+</main>
+</body>
+</html>
