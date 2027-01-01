@@ -1,6 +1,6 @@
 # Sound driver
 
-Gran Turismo does not use Sony's `LIBSND` voice or sequence manager for runtime audio. Instead, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND` link an in-house 24-voice PlayStation SPU driver (`src/sound/`) compiled with SGI IDO C 7.1 (`-non_shared -G 0 -O2 -mips1 -EL`) alongside 8 hand-written CPU-side MIPS assembly voice routines. Only `BOOT` omits this driver, using `LIBSPU` solely to transfer `GtosSpuState` to SPU RAM before `Exec`.
+Gran Turismo does not use Sony's `LIBSND` voice or sequence manager for runtime audio. Instead, `GTOS`, `GTMENU`, `GTMAIN`, and `GTEND` link an in-house 24-voice PlayStation SPU driver (`src/sound/`) reconstructed with SGI IDO C 7.1 (`-non_shared -G 0 -O2 -mips1 -EL`) alongside 8 hand-written CPU-side MIPS assembly voice routines. Only `BOOT` omits this driver, using `LIBSPU` solely to transfer `GtosSpuState` to SPU RAM before `Exec`.
 
 ## 24-voice allocator and priority-8 stealing walkthrough (`voice_alloc`)
 
@@ -100,7 +100,7 @@ SPU RAM is time-multiplexed between program transitions and live gameplay: the h
 
 ### Feature matrix and SGI IDO C 7.1 archive composition
 
-Across the four audio-capable executables, `src/sound/` holds 23 shared C units (20 strict ANSI C89 code modules compiled with SGI IDO C 7.1 plus 3 lookup-table units: `voice_pitch_table.c`, `voice_pan_table.c`, and `seq_velocity_table.c`) and 8 hand-written CPU-side MIPS assembly voice-driver units (`voice_alloc.s`, `voice_start.s`, `voice_key_off.s`, `voice_release.s`, `voice_set_pitch.s`, `voice_set_priority.s`, `voice_set_reverb.s`, `voice_set_volume.s`; [../assembly.md](../assembly.md#cpu-side-mips-spu-voice-driver-units)). Patched GNU `ld` 2.9.1 links the raw ELF32 IDO 7.1 objects directly alongside the game's ECOFF objects on 4-byte boundaries (even though IDO pads each object's `.text` to 16 bytes, `GTMAIN`'s sound region begins at `8 mod 16` in Japan and North America and `12 mod 16` in Europe).
+Across the four audio-capable executables, `src/sound/` holds 23 shared C units (20 strict ANSI C89 code modules reconstructed with SGI IDO C 7.1 plus 3 lookup-table units: `voice_pitch_table.c`, `voice_pan_table.c`, and `seq_velocity_table.c`) and 8 hand-written CPU-side MIPS assembly voice-driver units (`voice_alloc.s`, `voice_start.s`, `voice_key_off.s`, `voice_release.s`, `voice_set_pitch.s`, `voice_set_priority.s`, `voice_set_reverb.s`, `voice_set_volume.s`; [../assembly.md](../assembly.md#cpu-side-mips-spu-voice-driver-units)). Patched GNU `ld` 2.9.1 links the raw ELF32 IDO 7.1 objects directly alongside the game's ECOFF objects on 4-byte boundaries (even though IDO pads each object's `.text` to 16 bytes, `GTMAIN`'s sound region begins at `8 mod 16` in Japan and North America and `12 mod 16` in Europe).
 
 | Program | 24-voice SPU core and `"INST"` relocator | 16-track `"SEQG"` sequencer (25 software slots) | Two-layer `"ENGN"` RPM crossfader | Linked `src/sound/` units (C / `.s`) |
 | --- | :---: | :---: | :---: | --- |

@@ -24,5 +24,5 @@ void movie_decode_start(MdecSlice *slice, int x, int y, u_long *bs)
     DecDCTReset(1);
     DecDCTin(bs, is24 & 1);
     last = count - 1;
-    DecDCTout((u_long *)(last * 0x1400 + (int)g_gtend_movie_slice_buf), slice->slice_words);
+    DecDCTout(movie_slice_buf_ptr(&((u_long (*)[0x1400 / 4])g_gtend_movie_slice_buf)[last]), slice->slice_words);
 }

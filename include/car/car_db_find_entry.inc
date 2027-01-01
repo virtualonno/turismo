@@ -1,3 +1,8 @@
+static __inline__ struct CarDbGroupEntry *car_db_group_entry_ptr(struct CarDbGroupEntry *e)
+{
+    return e;
+}
+
 int CAR_DB_FIND_ENTRY_FN(const char *name, void *data, int group, int checkFlag)
 {
     char *base = data;
@@ -14,7 +19,7 @@ int CAR_DB_FIND_ENTRY_FN(const char *name, void *data, int group, int checkFlag)
     count = list->count;
     entries = list->entries;
     for (; i < count; i++) {
-        struct CarDbGroupEntry *entry = (struct CarDbGroupEntry *)(i * sizeof(*entries) + (unsigned long)entries);
+        struct CarDbGroupEntry *entry = car_db_group_entry_ptr(&entries[i]);
         int index = entry->nameIndex;
 
         if (index != 0 && strcmp(names[index - 1].name, name) == 0) {

@@ -1,6 +1,6 @@
 # Assembly units and hardware operations
 
-Nineteen non-library `.s` code units, 60 Sony PsyQ Runtime Library `.s` units, and 11 pure-data asset wrappers ship in assembly across the tree. A `.s` suffix alone separates two distinct questions:
+Nineteen non-library `.s` code units, 60 Sony PlayStation Programmer Tool Runtime Library `.s` units, and 11 pure-data asset wrappers ship in assembly across the tree. A `.s` suffix alone separates two distinct questions:
 
 - Representation: what this reconstruction places in `.s` and which assembler turns it into object code.
 - Historical attribution: what binary evidence shows how the original routine was produced.
@@ -33,7 +33,7 @@ Counting each source unit once (regional releases appear in the Program(s) colum
 | `matrix_shift_left` fallthrough entries | 3 | GNU `as` 2.8.1 | Yes | Single-instruction `sub $6, $0, $6` falling into `matrix_shift_right` |
 | Program entry and BIOS exit contracts | 2 | GNU `as` 2.8.1 | Yes | `src/start.s` (`_start`, `_crt_return`) and `src/crt/_exit.s` (BIOS `A0:06`) |
 | **Total non-library `.s` code units** | **19** | | | |
-| Sony PsyQ Runtime Library `.s` units (`src/lib/`) | 60 | `ASMPSX` / Unix `as` | Yes (59) / Data (1) | SDK assembly units (`api` 35, `card` 11, `c2` 10, `gte` 2, `press` 1, `spu` 1); not game assembly |
+| Sony Runtime Library `.s` units (`src/lib/`) | 60 | `ASMPSX` / Unix `as` | Yes (59) / Data (1) | SDK assembly units (`api` 35, `card` 11, `c2` 10, `gte` 2, `press` 1, `spu` 1); not game assembly |
 | Extracted binary asset and font `.s` wrappers | 11 | `ASMPSX` 2.42 | No (`.data` only) | Pure data wrappers including extracted `content/*.inc` blobs and kerning pointer tables |
 
 All twenty-three structured data tables (trigonometry and inverse-trig tables, screen descriptors, sound pitch/pan tables, procedural wheel meshes, Huffman tables, and Japanese string banks) are compiled ANSI C89 `.c` units rather than `.s` files.
@@ -49,7 +49,7 @@ These two whole MIPS rendering routines save and restore GTE control state, driv
 
 ## CPU-side MIPS SPU voice-driver units
 
-These 8 shared assembly units under `src/sound/` execute on the main MIPS R3000A CPU to allocate, start, update, release, and key off slots in the driver's 24-slot × 40-byte voice pool in main RAM. They do not run on the PlayStation SPU, are not one routine per hardware voice, and are distinct from the 23 shared C units in `src/sound/` (20 strict ANSI C89 code modules compiled with SGI IDO C 7.1, including `src/sound/voice_stop_all.c`, plus 3 lookup-table C units) that drive sequencing, sample relocation, and the VSync hardware register flush ([systems/sound-driver.md](systems/sound-driver.md)).
+These 8 shared assembly units under `src/sound/` execute on the main MIPS R3000A CPU to allocate, start, update, release, and key off slots in the driver's 24-slot × 40-byte voice pool in main RAM. They do not run on the PlayStation SPU, are not one routine per hardware voice, and are distinct from the 23 shared C units in `src/sound/` (20 strict ANSI C89 code modules reconstructed with SGI IDO C 7.1, including `src/sound/voice_stop_all.c`, plus 3 lookup-table C units) that drive sequencing, sample relocation, and the VSync hardware register flush ([systems/sound-driver.md](systems/sound-driver.md)).
 
 All eight `.s` units are frameless leaf routines whose register idiom (indexing `slot * 40` via `$1`, using `$24`/`$25` directly, and coordinating with the VSync tick routine through the lock byte at `+4`) is evidence of hand-written assembly rather than recovered original source files or author spellings. Each executable links only the subset of voice-driver routines it calls (`GTEND`: 2; `GTOS`: 6; `GTMENU`: 6; `GTMAIN`: 8).
 
@@ -103,9 +103,9 @@ Every executable starts at `0x80010000` in `src/start.s`, which handles the low-
 
 `crt_exit`, `__do_global_dtors`, `__do_global_ctors`, `__main`, and their per-program runtime state now compile from ANSI C under `src/crt/` (`src/crt/exit.c`, `src/crt/ctors.c`, `src/crt/ctor_pad.c`, `src/crt/guard.c`, `src/crt/guard_padding.c`, `src/crt/state.c`, `src/crt/state_boot.c`, `src/crt/atexit_state.c`, `src/crt/format_state.c`, `src/crt/sprintf_cursor.c`, `src/crt/text_tail.c`), alongside `src/crt/libgcc2.c` (`__negdi2`, `__udivmoddi4`) and `src/crt/heap.c` (13 `.c` units total). Only the BIOS `A(0x06)` kernel call stub `src/crt/_exit.s` remains in assembly under `src/crt/`.
 
-## Sony PsyQ Runtime Library assembly units
+## Sony PlayStation Programmer Tool Runtime Library assembly units
 
-Separately from the 19 non-library code units above, `src/lib/` contains 60 Sony PsyQ Runtime Library `.s` units alongside 46 SDK `.c` units. These are SDK assembly units matching Sony's shipped Runtime Library archives, not game assembly. Complete per-build archive SHA-256 digests and release mappings live in [build-identities.md](build-identities.md#runtime-library-archives-linked-module-baselines) and `config/gt/libraries.tsv`.
+Separately from the 19 non-library code units above, `src/lib/` contains 60 Sony PlayStation Programmer Tool Runtime Library `.s` units alongside 46 SDK `.c` units. These are SDK assembly units matching Sony's shipped Runtime Library archives, not game assembly. Complete per-build archive SHA-256 digests and release mappings live in [build-identities.md](build-identities.md#runtime-library-archives-linked-module-baselines) and `config/gt/libraries.tsv`.
 
 | Directory | `.s` units | Member list | Releases | Contents & Evidence |
 | --- | ---: | --- | --- | --- |

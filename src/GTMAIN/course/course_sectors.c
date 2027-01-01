@@ -399,6 +399,11 @@ typedef struct ListLayout {
 
 static unsigned char k_gtmain_course_prim_list_strides[8] = { 12, 12, 20, 24, 12, 12, 20, 24 };
 
+static __inline__ char *advance_stride8(char (*r)[8]) { return *r; }
+static __inline__ char *advance_stride16(char (*r)[16]) { return *r; }
+static __inline__ char *advance_stride20(char (*r)[20]) { return *r; }
+static __inline__ char *advance_stride32(char (*r)[32]) { return *r; }
+
 char *course_fixup_block_mesh(char *p)
 {
     ListLayout *layout = (ListLayout *)p;
@@ -407,17 +412,17 @@ char *course_fixup_block_mesh(char *p)
 
     p += sizeof(*layout);
     layout->first = p;
-    end = (char *)(layout->firstCount * 8 + (unsigned long)p);
+    end = advance_stride8(&((char (*)[8])p)[layout->firstCount]);
     p = end;
     for (i = 0; i < 8; i++) {
         layout->lists[i] = p;
         p += layout->counts[i] * k_gtmain_course_prim_list_strides[i];
     }
     layout->tailA = p;
-    end = (char *)(layout->tailACount * 16 + (unsigned long)p);
+    end = advance_stride16(&((char (*)[16])p)[layout->tailACount]);
     p = end;
     layout->tailB = p;
-    return (char *)(layout->tailBCount * 20 + (unsigned long)p);
+    return advance_stride20(&((char (*)[20])p)[layout->tailBCount]);
 }
 
 char *course_skip_wall_edges(int *edges)
@@ -503,7 +508,7 @@ static int course_fixup_blocks(CourseBlockTable *m)
         p = course_skip_vis_list((unsigned short *)p);
     }
     m->tail = p;
-    end = (char *)(m->tex_entry_count * 32 + (unsigned long)p);
+    end = advance_stride32(&((char (*)[32])p)[m->tex_entry_count]);
     p = end;
     k = *(int *)p;
     p += 4;

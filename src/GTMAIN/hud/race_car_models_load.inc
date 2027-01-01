@@ -65,6 +65,11 @@ int load_race_car_models(void)
     return 1;
 }
 
+static __inline__ unsigned short *palette_row_ptr(unsigned short (*row)[16])
+{
+    return *row;
+}
+
 void tint_car_palette(unsigned short *dst, unsigned short *src, unsigned char *color, unsigned short *mask)
 {
     int r;
@@ -87,8 +92,8 @@ void tint_car_palette(unsigned short *dst, unsigned short *src, unsigned char *c
     alpha = color[3];
     alpha = alpha * 4096 / 100;
     for (y = 0; y < 16; y++) {
-        d = (unsigned short *)((y << 5) + (int)dst);
-        s = (unsigned short *)((y << 5) + (int)src);
+        d = palette_row_ptr(&((unsigned short (*)[16])dst)[y]);
+        s = palette_row_ptr(&((unsigned short (*)[16])src)[y]);
         x = 0;
         bits = mask[y];
         for (; x < 16; x++) {

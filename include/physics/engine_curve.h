@@ -207,6 +207,11 @@ extern void compute_car_spec_summary(void *garage_car);
 extern int engine_calc_boost_clamped(EngineCurve *eng, short rpm0, short rpm1);
 extern void step_race_physics(void);
 
+static __inline__ int *engine_turbo_scale_slot(int *slot)
+{
+    return slot;
+}
+
 #if GT_LOCALE_US
 #define DYNO_CONVERT_TORQUE(tq_val) ((tq_val) = ((tq_val) * 72329) / 10000)
 #else

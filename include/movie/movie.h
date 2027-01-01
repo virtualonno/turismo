@@ -34,4 +34,9 @@ extern void movie_set_ring(int capacity, u_long **frames);
 extern void movie_set_rl_buffers(u_long *buf0, u_long *buf1);
 extern Movie g_gtos_preview_movie_ctx;
 
+static __inline__ u_long *movie_slice_buf_ptr(u_long (*slot)[0x1400 / 4])
+{
+    return *slot;
+}
+
 #endif

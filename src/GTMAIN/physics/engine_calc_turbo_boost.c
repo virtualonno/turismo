@@ -1,4 +1,5 @@
 #include "../gtmain_internal.h"
+#include "physics/engine_curve.h"
 
 struct EngineTurboBoostParams {
     char pad_0[148];
@@ -22,9 +23,8 @@ loop:
     if (p->height[i] != 0) {
         if (in[i] < p->center[i] * 2) {
             int d = in[i] - p->center[i];
-            int *s = (int *)(i * 4 + (int)p);
+            int *s = engine_turbo_scale_slot(&p->scale[i]);
             long long m;
-            s += 41;
             m = (long long)(d * d / 4096) * *s;
             if (m < 0) m += 4095;
             sum += p->height[i] - (int)(m >> 12);

@@ -1,11 +1,11 @@
 scope	pattern	cc_ref	cc_os	cflags	as_ref	as_os	divide_checks	source_prefix	asflags	cxx_ref	cxx_os	cxx_flags	cxx_pp
 default	*	TOOL:CC1_4	TOOLOS:CC1_4	-O1 -fschedule-insns -fschedule-insns2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
 unit	src/crt/ctors.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char -fno-schedule-insns2	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-O00	-	-	-	-
-unit	src/crt/sprintf_cursor.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/crt/sprintf_cursor.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
 unit	src/crt/exit.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-O00	-	-	-	-
 unit	src/crt/guard.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-O00	-	-	-	-
 unit	src/crt/text_tail.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-float -G0 -mmips-as -fsigned-char -membedded-pic	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/crt/libgcc2.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -G0 -fsigned-char	ENV:AS_ASPSX_2_67_WIN32	external:aspsx-2.67-win32	yes	yes	-	-	-	-	-
+unit	src/crt/libgcc2.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -G0 -fsigned-char	TOOL:AS_6	TOOLOS:AS_6	yes	yes	-	-	-	-	-
 unit	src/lib/gpu/ext.c	ENV:CC1_GCC_2_7_2_SONY_LIB_4X	external:gcc-2.7.2-sony-lib-4x	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	ENV:AS_UNIX_MIPS_AS_REORDER	external:unix-mips-as-reorder	yes	yes	-	-	-	-	-
 unit	src/lib/gpu/ktrans.c	ENV:CC1_GCC_2_7_2_SONY_LIB_4X	external:gcc-2.7.2-sony-lib-4x	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	ENV:AS_UNIX_MIPS_AS_REORDER	external:unix-mips-as-reorder	yes	yes	-	-	-	-	-
 unit	src/lib/gpu/p00.c	ENV:CC1_GCC_2_7_2_SONY_LIB_4X	external:gcc-2.7.2-sony-lib-4x	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	ENV:AS_UNIX_MIPS_AS_REORDER	external:unix-mips-as-reorder	yes	yes	-	-	-	-	-
@@ -227,23 +227,23 @@ unit	src/GTMAIN/license/license_menu_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -mhard-f
 unit	src/GTMAIN/hud/championship_standings_draw.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -fno-strength-reduce -fno-rerun-cse-after-loop -mhard-float -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
 unit	src/GTMAIN/menus/quick_menu_update.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
 unit	src/GTOS/arcade/arcade_mode.c	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -G0 -mmips-as -fsigned-char	LIT:gnu-as-2.8.1-ecoff-align4	gnu-as	yes	yes	-	-	-	-	-
-unit	src/sound/engine_sound.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/inst_bank_relocate.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/seq_bank_relocate.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/seq_fade.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/seq_init.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/seq_open.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/seq_play.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/seq_set_master_volume.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/seq_stop.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/seq_update.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/sound_init.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/sound_quit.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/sound_update.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/spu_dma_upload.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/spu_reverb_mode.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/spu_reverb_volume.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/voice_note_to_pitch.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/voice_pan_volume.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/voice_play.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
-unit	src/sound/voice_stop_all.c	TOOL:CC_5	direct	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/engine_sound.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/inst_bank_relocate.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/seq_bank_relocate.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/seq_fade.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/seq_init.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/seq_open.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/seq_play.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/seq_set_master_volume.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/seq_stop.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/seq_update.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/sound_init.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/sound_quit.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/sound_update.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/spu_dma_upload.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/spu_reverb_mode.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/spu_reverb_volume.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/voice_note_to_pitch.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/voice_pan_volume.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/voice_play.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-
+unit	src/sound/voice_stop_all.c	TOOL:CC_5	direct:irix	-non_shared -G 0 -O2 -mips1 -EL	-	none	yes	yes	-	-	-	-	-

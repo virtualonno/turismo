@@ -334,11 +334,13 @@ static void arcade_load_assets(void)
             spr = g_gtos_arcade_drivetrain_sprites;
             for (; i < 4; i++) {
                 int idx;
-                unsigned char *uv;
+                unsigned int v;
+                unsigned int u;
                 spr[i].tpage = tp15;
                 idx = (i << 1) + (((unsigned char)((GtosSpuState *)session_cfg)->selected_language - 2) << 3);
-                uv = (unsigned char *)(idx + (int)table_base);
-                spr[i].uvclut = (spr[i].uvclut & mask) | (uv[0] | (((uv[1] + 96) & 0xff) << 8));
+                v = table_base[idx + 1];
+                u = table_base[idx];
+                spr[i].uvclut = (spr[i].uvclut & mask) | (u | (((v + 96) & 0xff) << 8));
             }
         }
     }

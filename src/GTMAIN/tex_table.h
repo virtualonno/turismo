@@ -10,4 +10,19 @@ struct TexSlot {
     short u, v;
 };
 
+struct TexEntry {
+    char name[16];
+    int offset;
+};
+
+struct TexList {
+    unsigned int count;
+    struct TexEntry entries[1];
+};
+
+static __inline__ char *tex_entry_name(struct TexEntry *e)
+{
+    return e->name;
+}
+
 #endif
