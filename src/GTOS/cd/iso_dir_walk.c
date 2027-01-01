@@ -1,4 +1,5 @@
 #include "cd/iso9660.h"
+#include "hw/psx_intrinsics.h"
 #include "gt_crt.h"
 #include <sys/types.h>
 #include <libcd.h>
@@ -34,12 +35,10 @@ int iso_dir_walk_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == 1) {
-                    /* kept: loop-note boundary stops GCC 2.7.2 CSE/sched from merging sector walk (+7 insns). */
-                    do {
-                        int lba = p->root.lba;
-                        ent = g_gtos_iso_dir_meta_ptr;
-                        g_gtos_cd_read_cur_lba = lba;
-                    } while (0);
+                    int lba;
+                    PSX_LOAD_UNALIGNED32_OFF(lba, p, ISO_PVD_ROOT_LBA_HI, ISO_PVD_ROOT_LBA_LO);
+                    ent = g_gtos_iso_dir_meta_ptr;
+                    g_gtos_cd_read_cur_lba = lba;
                     g_gtos_iso_path_cursor_ptr = g_gtos_cd_cached_dir_path;
                     state = ISO_WALK_DIR;
                     if (ent != 0) {
@@ -66,10 +65,9 @@ int iso_dir_walk_sector_cb(void)
                 *dst = 0;
                 ent = iso_find_dir_entry(name, 1, buf);
                 if (ent != 0) {
-                    /* kept: loop-note boundary keeps LBA store separate from sector_dest_ptr setup. */
-                    do {
-                        g_gtos_cd_read_cur_lba = ((DirRec *)ent)->lba;
-                    } while (0);
+                    int lba;
+                    PSX_LOAD_UNALIGNED32_OFF(lba, ent, ISO_DIRREC_LBA_HI, ISO_DIRREC_LBA_LO);
+                    g_gtos_cd_read_cur_lba = lba;
                     g_gtmain_cd_sector_dest_ptr = g_iso_sector_buf;
                     break;
                 }

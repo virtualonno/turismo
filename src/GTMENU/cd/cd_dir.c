@@ -1,5 +1,6 @@
 #include "gt_config.h"
 #include "cd/iso9660.h"
+#include "hw/psx_intrinsics.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include <libetc.h>
@@ -58,11 +59,10 @@ static int cd_dir_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == ISO_VOLUME_PRIMARY) {
-                    do {
-                        int lba = p->root.lba;
-                        ent = cd_dir_root_buf;
-                        g_gtmenu_cd_cur_sector_lba = lba;
-                    } while (0);
+                    int lba;
+                    PSX_LOAD_UNALIGNED32_OFF(lba, p, ISO_PVD_ROOT_LBA_HI, ISO_PVD_ROOT_LBA_LO);
+                    ent = cd_dir_root_buf;
+                    g_gtmenu_cd_cur_sector_lba = lba;
                     cd_dir_path_next = g_gtmenu_cd_dir_cached_path;
                     state = CD_DIR_WALK_PATH;
                     if (ent != 0) {
@@ -89,9 +89,9 @@ static int cd_dir_sector_cb(void)
                 *dst = 0;
                 ent = cd_dir_find_entry(name, 1, buf);
                 if (ent != 0) {
-                    do {
-                        g_gtmenu_cd_cur_sector_lba = ent->lba;
-                    } while (0);
+                    int lba;
+                    PSX_LOAD_UNALIGNED32_OFF(lba, ent, ISO_DIRREC_LBA_HI, ISO_DIRREC_LBA_LO);
+                    g_gtmenu_cd_cur_sector_lba = lba;
                     cd_dir_read_buf = g_gtmenu_cd_dir_sector_buf;
                     break;
                 }

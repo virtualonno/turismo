@@ -399,10 +399,10 @@ typedef struct ListLayout {
 
 static unsigned char k_gtmain_course_prim_list_strides[8] = { 12, 12, 20, 24, 12, 12, 20, 24 };
 
-static __inline__ char *advance_stride8(char (*r)[8]) { return *r; }
-static __inline__ char *advance_stride16(char (*r)[16]) { return *r; }
-static __inline__ char *advance_stride20(char (*r)[20]) { return *r; }
-static __inline__ char *advance_stride32(char (*r)[32]) { return *r; }
+static __inline__ char *course_mesh_vertices_end(char (*r)[8]) { return *r; }
+static __inline__ char *course_mesh_tail_a_end(char (*r)[16]) { return *r; }
+static __inline__ char *course_mesh_tail_b_end(char (*r)[20]) { return *r; }
+static __inline__ char *course_tex_entries_end(char (*r)[32]) { return *r; }
 
 char *course_fixup_block_mesh(char *p)
 {
@@ -412,17 +412,17 @@ char *course_fixup_block_mesh(char *p)
 
     p += sizeof(*layout);
     layout->first = p;
-    end = advance_stride8(&((char (*)[8])p)[layout->firstCount]);
+    end = course_mesh_vertices_end(&((char (*)[8])p)[layout->firstCount]);
     p = end;
     for (i = 0; i < 8; i++) {
         layout->lists[i] = p;
         p += layout->counts[i] * k_gtmain_course_prim_list_strides[i];
     }
     layout->tailA = p;
-    end = advance_stride16(&((char (*)[16])p)[layout->tailACount]);
+    end = course_mesh_tail_a_end(&((char (*)[16])p)[layout->tailACount]);
     p = end;
     layout->tailB = p;
-    return advance_stride20(&((char (*)[20])p)[layout->tailBCount]);
+    return course_mesh_tail_b_end(&((char (*)[20])p)[layout->tailBCount]);
 }
 
 char *course_skip_wall_edges(int *edges)
@@ -508,7 +508,7 @@ static int course_fixup_blocks(CourseBlockTable *m)
         p = course_skip_vis_list((unsigned short *)p);
     }
     m->tail = p;
-    end = advance_stride32(&((char (*)[32])p)[m->tex_entry_count]);
+    end = course_tex_entries_end(&((char (*)[32])p)[m->tex_entry_count]);
     p = end;
     k = *(int *)p;
     p += 4;

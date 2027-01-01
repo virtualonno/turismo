@@ -29,6 +29,12 @@ typedef struct {
     DirRec root;
 } IsoVolumeDescriptor;
 
+/* Byte offsets of the little-endian LBA field inside DirRec and IsoVolumeDescriptor. */
+#define ISO_DIRREC_LBA_LO       2
+#define ISO_DIRREC_LBA_HI       5
+#define ISO_PVD_ROOT_LBA_LO     158
+#define ISO_PVD_ROOT_LBA_HI     161
+
 #if GT_LOCALE_WEST
 #define CD_QUERY_CAPTURE_CALLER(caller_ra) PSX_GET_RETURN_ADDRESS(caller_ra)
 #define CD_QUERY_LOG_NOT_FOUND(query_path, caller_ra) \

@@ -133,22 +133,16 @@ An operation and its inverse that compute nothing, which the original's code sti
 - `src/sound/seq_bank_relocate.c`, `seq_bank_relocate`: `*(volatile unsigned int *)&b->entries[i].tracks[j]`
   Prevents GCC 2.7.2 CSE from reusing the != 0 check load (-2 insns).
 
-A declaration or form the original's code needs: each plainer one tried compiles differently. (28)
+A declaration or form the original's code needs: each plainer one tried compiles differently. (20)
 
-- `src/BOOT/cd/iso_dir.c`, `iso_dir_sector_cb`: `do {` (2 places)
-  Loop-note boundary stops GCC 2.7.2 CSE/sched from merging sector walk (+7 insns).
 - `src/GTEND/system/cd_read.c`, `spu_set_cd_vol_shift`: `do {`
   Under o2_hf (-O2), loop-note boundary blocks cse2 from folding SPU_REG_BASE+offset (+2 insns).
-- `src/GTEND/system/dir_lookup.c`, `dir_lookup_sector_cb`: `do {` (2 places)
-  Loop-note boundary stops GCC 2.7.2 CSE/sched from merging sector walk (+7 insns).
 - `src/GTEND/movie/stream_dat_locate.c`, `stream_dat_select_movie`: `clip = (MovieClip *)(movie * (int)sizeof(MovieClip) + (int)((SystemDat *)g_system_dat_buf)->movie_clips);`
   Offset + base integer add keeps clip in $a0.
 - `src/GTMAIN/audio/cd_xa_track.c`, `xa_set_cd_volume_shift`: `do {`
   Under o2_hf (-O2), loop-note boundary blocks cse2 from folding SPU_REG_BASE+offset (+2 insns).
 - `src/GTMAIN/course/course_blocks_draw.c`, `draw_course_blocks`: `do {` (2 places)
   Single-iteration do-while blocks around m10, m11, and w0 keep GCC 2.7.2 loop-note scheduling boundaries between the matrix halfword loads, stores, and word loads.
-- `src/GTMAIN/cd/iso_dir_cache.c`, `iso_dir_walk_sector_cb`: `do {` (2 places)
-  Loop-note boundary stops GCC 2.7.2 CSE/sched from merging sector walk (+7 insns).
 - `src/GTMAIN/audio/race_audio_banks.c`, `spu_enable_audio`: `do {`
   Under o2_hf (-O2), loop-note boundary blocks cse2 from folding SPU_REG_BASE+offset (+2 insns).
 - `src/GTMAIN/camera/race_camera.c`, `camera_place_car_angle`: `do {` (2 places)
@@ -169,8 +163,6 @@ A declaration or form the original's code needs: each plainer one tried compiles
   Balance global-alloc weights for new_v ($5).
 - `src/GTOS/graphics/frame_loop.c`, `frame_loop_exec`: `for (;;) {`
   The infinite loop with an internal break keeps the exit test at the top of the loop; a plain while loop causes GCC 2.7.2 jump optimization to copy the exit test below the loop body.
-- `src/GTOS/cd/iso_dir_walk.c`, `iso_dir_walk_sector_cb`: `do {` (2 places)
-  Loop-note boundary stops GCC 2.7.2 CSE/sched from merging sector walk (+7 insns).
 - `src/GTOS/input/pad_act_update_port.c`, `pad_act_poll_all`: `int bufs;`
   As a pointer, the sum puts the base first in the addu.
 - `src/GTOS/audio/spu_set_cd_volume.c`, `spu_set_cd_volume`: `do {`
@@ -203,7 +195,7 @@ counted. Thus the source contains 134 − 4 macro uses + 29 = **159 empty statem
 
 ### Audited GCC 2.7.2 compiler floor
 
-Exhaustive individual trial compilation of every remaining scheduling and allocation constraint site in `.c` translation units under the pinned GCC 2.7.2 recipes tested **212 sites** total — **157** empty inline-assembly barriers, **25** bare `do { ... } while (0);` loop-note boundaries, **18** non-MMIO `volatile` casts, and **12** register pins (excluding the mandatory PlayStation BIOS `A(0x43)` `$10` ABI binding in `src/common/cd/exec_image.c`) — confirming **0 / 212** directly removable without altering the emitted retail bytes. Separately, **2** genuine 4-byte zero `.data` gap words (`s_gtmain_west_pit_records_pad` in `src/GTMAIN/pit/gtmain_west_pit_records.c` and `s_gtmain_license_records_pad` in `src/GTMAIN/ui/gtmain_jp_strings.c`) and **3** integer-offset pointer casts (`offset + (int)base` / `offset + (unsigned long)base` across 3 files: `src/GTMAIN/ui/keyboard_ui.c`, `src/GTOS/arcade/carcade_loader_reset.c`, and `src/GTOS/ui/keyboard_grid.c`; down from 14 via typed indexing and call-site `static __inline__` helpers) remain empirically pinned under GCC 2.7.2 because rewriting those offset additions as typed pointer indexing swaps MIPS `addu` operand order.
+Exhaustive individual trial compilation of every remaining scheduling and allocation constraint site in `.c` translation units under the pinned GCC 2.7.2 recipes tested **202 sites** total — **157** empty inline-assembly barriers, **15** bare `do { ... } while (0);` loop-note boundaries (down from 25 after replacing the 10 unaligned ISO 9660 `DirRec.lba` loads across all five directory walkers with `PSX_LOAD_UNALIGNED32_OFF`), **18** non-MMIO `volatile` casts, and **12** register pins (excluding the mandatory PlayStation BIOS `A(0x43)` `$10` ABI binding in `src/common/cd/exec_image.c`) — confirming **0 / 202** directly removable without altering the emitted retail bytes. Separately, **2** genuine 4-byte zero `.data` gap words (`s_gtmain_west_pit_records_pad` in `src/GTMAIN/pit/gtmain_west_pit_records.c` and `s_gtmain_license_records_pad` in `src/GTMAIN/ui/gtmain_jp_strings.c`) and **3** integer-offset pointer casts (`offset + (int)base` / `offset + (unsigned long)base` across 3 files: `src/GTMAIN/ui/keyboard_ui.c`, `src/GTOS/arcade/carcade_loader_reset.c`, and `src/GTOS/ui/keyboard_grid.c`; down from 14 via typed indexing and call-site `static __inline__` helpers) remain empirically pinned under GCC 2.7.2 because rewriting those offset additions as typed pointer indexing swaps MIPS `addu` operand order.
 
 ## Kept with the cause not established
 

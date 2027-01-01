@@ -1,4 +1,5 @@
 #include "cd/iso9660.h"
+#include "hw/psx_intrinsics.h"
 #include <sys/types.h>
 #include <libcd.h>
 #include "../gtend_internal.h"
@@ -34,12 +35,10 @@ static int dir_lookup_sector_cb(void)
                 ret = 1;
             } else {
                 if (type == 1) {
-                    /* kept: loop-note boundary stops GCC 2.7.2 CSE/sched from merging sector walk (+7 insns). */
-                    do {
-                        int lba = p->root.lba;
-                        ent = dir_root_buf;
-                        g_gtend_cd_read_lba = lba;
-                    } while (0);
+                    int lba;
+                    PSX_LOAD_UNALIGNED32_OFF(lba, p, ISO_PVD_ROOT_LBA_HI, ISO_PVD_ROOT_LBA_LO);
+                    ent = dir_root_buf;
+                    g_gtend_cd_read_lba = lba;
                     dir_path_next = g_gtend_iso_cached_path;
                     state = DIR_LOOKUP_PATH;
                     if (ent != 0) {
@@ -66,10 +65,9 @@ static int dir_lookup_sector_cb(void)
                 *dst = 0;
                 ent = dir_find_record(name, 1, buf);
                 if (ent != 0) {
-                    /* kept: loop-note boundary keeps LBA store separate from dir_read_buf setup. */
-                    do {
-                        g_gtend_cd_read_lba = ent->lba;
-                    } while (0);
+                    int lba;
+                    PSX_LOAD_UNALIGNED32_OFF(lba, ent, ISO_DIRREC_LBA_HI, ISO_DIRREC_LBA_LO);
+                    g_gtend_cd_read_lba = lba;
                     dir_read_buf = g_gtend_iso_dir_sector_buf;
                     break;
                 }
